@@ -12,9 +12,10 @@
 // --ppm-design original|bbc|bbcStereo|ebu|din|nordic, --reference <dBFS> (meters; automatic without),
 // --layout circle|line (mirrored), --no-trails (particles), --strobe (club; as if its warning had been accepted),
 // --spectrum classic|noPeaks|smooth (bars), --club classic|waves, --cover label|sleeveFront|sleeveBehind (vinyl),
-// --side <s,s,…> --song <i> (vinyl: the lengths of the songs on the record's side, in seconds, and which is playing,
-// from 0), --turntable vespertine|studio|walnut|acrylic|console and --view top|threeQuarter|eyeLevel|stylus (vinyl),
-// --tube straight|sShaped|jShaped and --finish aluminium|black|gold (vinyl: the tonearm, over the turntable's), --calm (as with Reduce Motion), --cycle-cover <s> (vinyl: the cover moves on every <s> seconds, as a click does),
+// --no-light-ring (vinyl), --side <s,s,…> --song <i> (vinyl: the lengths of the songs on the record's side, in seconds,
+// and which is playing, from 0), --turntable vespertine|studio|walnut|acrylic|console and --view
+// top|threeQuarter|eyeLevel|stylus (vinyl), --tube straight|sShaped|jShaped and --finish aluminium|black|gold (vinyl:
+// the tonearm, over the turntable's), --calm (as with Reduce Motion), --cycle-cover <s> (vinyl: the cover moves on every <s> seconds, as a click does),
 // --frames <dir> (with --start/--seconds: every frame as a PNG there), --beats <file> (a CSV of every frame's beat,
 // pulse and lows, mids and highs). --no-peaks takes the peak caps off Spectrum and Mirrored alike.
 //
@@ -77,6 +78,7 @@ func parse() -> Options {
         case "--frames": o.frames = next()
         case "--beats": o.beats = next()
         case "--no-tonearm": o.settings.tonearm = false
+        case "--no-light-ring": o.settings.lightRing = false
         case "--strobe": o.settings.strobe = true; o.settings.strobeWarningAccepted = true
         case "--scope": o.settings.scopeMode = VisualizerScopeMode(rawValue: next()) ?? .goniometer
         case "--meter": o.settings.meterKind = VisualizerMeterKind(rawValue: next()) ?? .vu

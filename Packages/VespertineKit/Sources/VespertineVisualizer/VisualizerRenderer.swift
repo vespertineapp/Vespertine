@@ -489,6 +489,7 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
             let rest = VisualizerLayout.sleeveRest(place: CGFloat(pose.place))
             u.g = SIMD4(Float(layout.centre.x), Float(layout.centre.y), Float(layout.unit), 0)
             u.h = SIMD4(Float(rest.x + CGFloat(pose.offset)), Float(pose.front), Float(pose.opacity), Float(rest.tilt))
+            u.k = SIMD4(settings.lightRing ? 1 : 0, 0, 0, 0)
             vinyl = VinylUniforms(angle: recordAngle, side: side, hasArt: artwork != nil, arm: tonearmGeometry,
                                   yaw: arm.yaw, lift: arm.lift, armShown: settings.tonearm)
             if usesVinylDeck, let vinylDeck, let v = vinyl,

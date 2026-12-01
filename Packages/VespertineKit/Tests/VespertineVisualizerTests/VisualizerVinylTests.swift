@@ -88,6 +88,17 @@ struct VisualizerVinylTests {
         #expect(arm.yaw == rest && arm.lift == 0)
     }
 
+    @Test("The light ring is on by default, and settings saved before it existed keep it on")
+    func lightRing() throws {
+        #expect(VisualizerSettings().lightRing)
+        let old = try JSONDecoder().decode(VisualizerSettings.self, from: Data(#"{"style":"vinyl","tonearm":false}"#.utf8))
+        #expect(old.lightRing && !old.tonearm)
+        var off = VisualizerSettings()
+        off.lightRing = false
+        let back = try JSONDecoder().decode(VisualizerSettings.self, from: JSONEncoder().encode(off))
+        #expect(!back.lightRing)
+    }
+
     @Test("The uniforms the shader reads are laid out as it expects")
     func uniforms() {
         #expect(MemoryLayout<VinylUniforms>.stride == 16 * 16)

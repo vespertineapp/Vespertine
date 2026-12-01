@@ -554,6 +554,7 @@ fragment float4 vz_vinyl_deck(VOut in [[stage_in]], constant U &u [[buffer(0)]],
     bool keptShadow = w.view1.z > 0.5;
     int model = int(d.model + 0.5);
     float signal = u.e.w, pulse = u.b.w;
+    float ring = u.k.x;                                      // the ring of light: on 1, off 0
 
     // The room behind: the theme's darkest colour, faintly.
     float2 uv = in.uv;
@@ -575,8 +576,10 @@ fragment float4 vz_vinyl_deck(VOut in [[stage_in]], constant U &u [[buffer(0)]],
             VySurface s = vyRecordSurface(q.xy, aa, -rd, rec, vis, art);
             col = s.colour * (0.3 + 0.7 * g0.g);
         } else if (id == VD_LED) {
+            // Unlit with the ring switched off: a frosted diffuser in its groove.
             float level = vyCircular(fine, int(u.d.y), atan2(dp.x, dp.y)) * signal;
-            col = vyLinear(ramp(u, 0.45 + 0.55 * level)) * (0.12 + 2.2 * level);
+            col = mix(vyShade(n, -rd, float3(0.05), float3(0.04), 0.35, g0.r) * (0.3 + 0.7 * g0.g),
+                      vyLinear(ramp(u, 0.45 + 0.55 * level)) * (0.12 + 2.2 * level), ring);
         } else if (id == VD_STROBE_LAMP) {
             float3 shell = vyShade(n, -rd, float3(0.05, 0.02, 0.01), float3(0.04), 0.2, g0.r);
             col = shell + float3(1.0, 0.36, 0.07) * 1.6 * w.view1.x;
@@ -595,12 +598,12 @@ fragment float4 vz_vinyl_deck(VOut in [[stage_in]], constant U &u [[buffer(0)]],
                 }
             }
         }
-        if (model == 0) {
+        if (model == 0 && ring > 0.0) {
             // The ring of light on what's near it.
             float dr = length(float2(length(dp.xy) - VD_LED_R, dp.z + 0.008));
             float level = vyCircular(fine, int(u.d.y), atan2(dp.x, dp.y)) * signal;
             col += vyLinear(ramp(u, 0.45 + 0.55 * level)) * (0.02 + 0.9 * level)
-                 * (exp(-dr / 0.045) * 0.5 + exp(-dr / 0.012) * 0.6) * (0.7 + 0.6 * pulse);
+                 * (exp(-dr / 0.045) * 0.5 + exp(-dr / 0.012) * 0.6) * (0.7 + 0.6 * pulse) * ring;
         }
     }
 
@@ -632,7 +635,7 @@ fragment float4 vz_vinyl_deck(VOut in [[stage_in]], constant U &u [[buffer(0)]],
         }
     }
 
-    col += vyLinear(u.stops[2].rgb) * pulse * 0.010 * signal;
+    col += vyLinear(u.stops[2].rgb) * pulse * 0.010 * signal * ring;
     col *= 1.0 - 0.30 * pow(length(uv - 0.5) * 1.25, 2.5);
     float3 display = vyToneMap(col * 1.15);
     float4 ov = overlay.sample(linearClamp, in.uv);

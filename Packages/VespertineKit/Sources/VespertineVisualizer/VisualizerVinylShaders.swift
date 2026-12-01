@@ -151,7 +151,7 @@ VY_FN float3 vyShade(float3 n, float3 V, float3 albedo, float3 F0, float rough, 
 
 /// The record on the platter: where its grooves are and what's cut in them.
 struct VyRecord {
-    float angle;          // how far it has turned (radians, anticlockwise from above)
+    float angle;          // how far it has turned (radians, clockwise from above, as a platter turns)
     float outer;          // where the music starts (record units)
     float inner;          // where the music ends: the lead-out follows
     float seed;           // per album: dust, scratches, the music's texture
@@ -231,7 +231,7 @@ VY_FN VySurface vyRecordSurface(float2 q, float aa, float3 V, VyRecord rec, floa
     float r = length(q);
     s.coverage = 1.0 - smoothstep(VY_RECORD_R - aa, VY_RECORD_R + aa, r);
     if (s.coverage <= 0.0) return s;
-    float2 rq = vyRot(q, -rec.angle);                         // the record's own frame
+    float2 rq = vyRot(q, rec.angle);                          // the record's own frame (it turns clockwise)
     float rmm = r / VY_MM;
     float footprint = aa / VY_MM;                             // mm per pixel, about
     float turn = atan2(rq.y, rq.x) / VY_TAU;                  // 0…1 around, turning with the record
@@ -333,8 +333,8 @@ VY_FN VySurface vyRecordSurface(float2 q, float aa, float3 V, VyRecord rec, floa
             float arc = 1.0 - smoothstep(0.08, 0.16, abs(sin(along * 0.5)));
             if (arc <= 0.0) continue;
             float line = (1.0 - smoothstep(0.0, aa * 1.2, d)) * arc;
-            float3 st = normalize(float3(vyRot(float2(-dv.y, dv.x) / max(length(dv), 1e-5), rec.angle), 0.0));
-            float3 sb = normalize(float3(vyRot(dv / max(length(dv), 1e-5), rec.angle), 0.0));
+            float3 st = normalize(float3(vyRot(float2(-dv.y, dv.x) / max(length(dv), 1e-5), -rec.angle), 0.0));
+            float3 sb = normalize(float3(vyRot(dv / max(length(dv), 1e-5), -rec.angle), 0.0));
             float glint = vyGrooveSpec(vyLight(0).dir, vyLight(0).size * 0.4, V, st, sb, 0.0, 0.6, 0.35, 0.0);
             col += line * glint * vyLight(0).colour * vis * 1.2 * (0.3 + 0.7 * rec.wear);
         }
@@ -491,6 +491,9 @@ VY_FN float vyArmHull(float3 p, VyArm arm, VyArmPose pose) {
     d = min(d, vyCapsule(w, float3(0.0, 0.0, -arm.base), float3(0.0, 0.0, arm.height), 31.0));
     float2 restAt = float2(cos(arm.restYaw), sin(arm.restYaw)) * arm.length * 0.62;
     d = min(d, vyCapsule(w, float3(restAt, -arm.base), float3(restAt, arm.height), 13.0));
+    float2 restDir = float2(cos(arm.restYaw), sin(arm.restYaw));
+    float2 leverAt = restAt + vyRot(float2(-8.0, 21.0), arm.restYaw);
+    d = min(d, vyCapsule(w, float3(leverAt, -arm.base), float3(leverAt + restDir * 18.0, arm.height), 14.0));
     return d * VY_MM;
 }
 
@@ -603,13 +606,21 @@ VY_FN VyHit vyArmSDFFar(float3 p, VyArm arm, VyArmPose pose, float far) {
     // The rest: a post and a cradle under the tube where it lies when parked.
     float2 restAt = float2(cos(arm.restYaw), sin(arm.restYaw)) * arm.length * 0.62;
     float3 rq = w - float3(restAt, 0.0);
-    float postH = 0.5 * (arm.height + arm.base) - 5.0;
+    float postH = 0.5 * (arm.height + arm.base - 6.0);
     float post = vyCylZ(rq - float3(0.0, 0.0, -arm.height - arm.base + postH), 3.2, postH, 0.8);
     float3 rr = float3(vyRot(rq.xy, -arm.restYaw), rq.z);
-    float cradle = min(vyCapsule(rr, float3(-3.0, -6.5, -9.0), float3(-3.0, -6.5, -2.0), 1.4),
-                       vyCapsule(rr, float3(-3.0, 6.5, -9.0), float3(-3.0, 6.5, -2.0), 1.4));
-    cradle = min(cradle, vyBox(rr - float3(-3.0, 0.0, -9.5), float3(2.0, 7.5, 1.4), 0.8));
-    float rest = min(post, cradle);
+    // The cradle: a rubber-lined saddle the tube lies in, with a prong either side.
+    float cradle = min(vyCapsule(rr, float3(-3.0, -6.6, -5.6), float3(-3.0, -6.6, 1.5), 1.5),
+                       vyCapsule(rr, float3(-3.0, 6.6, -5.6), float3(-3.0, 6.6, 1.5), 1.5));
+    cradle = min(cradle, vyBox(rr - float3(-3.0, 0.0, -6.0), float3(2.4, 7.8, 1.8), 1.0));
+    // The cue lever beside it, its handle raised while the arm is lifted.
+    float3 cq2 = rr - float3(-8.0, 21.0, 0.0);
+    float housingTop = -10.0;
+    float housing = vyCylZ(cq2 - float3(0.0, 0.0, 0.5 * (housingTop - arm.height - arm.base)), 5.5,
+                           0.5 * (housingTop + arm.height + arm.base), 1.2);
+    float up = saturate(pose.lift / 6.0);
+    float lever = vyCapsule(cq2, float3(0.0, 0.0, housingTop + 1.0), float3(20.0, 3.0, housingTop + 1.0 + 7.0 * up), 1.8);
+    float rest = min(min(post, cradle), min(housing, lever));
     if (rest < h.d) { h.d = rest; h.id = 6.0; }
 
     h.d *= VY_MM;
@@ -757,6 +768,7 @@ struct VyDeck {
     float ledLevel;     // how brightly the music lights it here, 0…1
     float pulse;        // the beat, 0…1
     float strobe;       // the platter's speed, 0…1: the strobe lamp lights when it turns
+    float ring;         // the light ring shown, 0…1
 };
 
 VY_FN float3 vyDeckTopDown(float2 q, float aa, float2 uv, float vis, VyRecord rec, VyDeck deck) {
@@ -772,7 +784,7 @@ VY_FN float3 vyDeckTopDown(float2 q, float aa, float2 uv, float vis, VyRecord re
     float platterR = 0.95, ledR = 0.985;
     float ledBand = exp(-pow((r - ledR) / 0.008, 2.0));
     float ledGlow = exp(-abs(r - ledR) / (0.030 + 0.05 * deck.ledLevel));
-    col += deck.led * (ledBand * (0.10 + 1.4 * deck.ledLevel) + ledGlow * (0.03 + 0.5 * deck.ledLevel) * (0.7 + 0.6 * deck.pulse));
+    col += deck.ring * deck.led * (ledBand * (0.10 + 1.4 * deck.ledLevel) + ledGlow * (0.03 + 0.5 * deck.ledLevel) * (0.7 + 0.6 * deck.pulse));
 
     if (r < platterR + aa) {
         float edge = 1.0 - smoothstep(platterR - aa, platterR + aa, r);
@@ -943,12 +955,13 @@ fragment float4 vz_vinyl(VOut in [[stage_in]], constant U &u [[buffer(0)]], cons
 
     VyDeck deck;
     deck.plinth = mix(float3(0.016, 0.015, 0.016), vyLinear(u.stops[0].rgb) * 0.6, 0.5);
-    deck.glow = vyLinear(u.stops[1].rgb) * 0.02 * (0.6 + 0.8 * bass);
+    deck.glow = vyLinear(u.stops[1].rgb) * 0.02 * (0.6 + 0.8 * bass) * u.k.x;
     float spec = vyCircular(fine, fineCount, theta) * signal;
     deck.led = vyLinear(ramp(u, 0.45 + 0.55 * spec));
     deck.ledLevel = spec;
     deck.pulse = pulse;
     deck.strobe = u.f.y;
+    deck.ring = u.k.x;
     float3 col = vyDeckTopDown(q, aa, in.uv, vis, rec, deck);
 
     // The sleeve behind the record.
@@ -986,7 +999,7 @@ fragment float4 vz_vinyl(VOut in [[stage_in]], constant U &u [[buffer(0)]], cons
     }
 
     // A breath of the theme's light on a beat, a vignette, the film curve.
-    col += vyLinear(u.stops[2].rgb) * pulse * 0.010 * signal;
+    col += vyLinear(u.stops[2].rgb) * pulse * 0.010 * signal * u.k.x;
     col *= 1 - 0.30 * pow(length(in.uv - 0.5) * 1.25, 2.5);
     float3 display = vyToneMap(col * 1.15);
     float4 ov = overlay.sample(linearClamp, in.uv);
