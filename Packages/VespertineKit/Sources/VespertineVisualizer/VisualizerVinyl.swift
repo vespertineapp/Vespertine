@@ -310,4 +310,3 @@ struct VinylShadowKey: Equatable {
         size == now.size && place == now.place && arm == now.arm && abs(yaw - now.yaw) < 0.002 && abs(lift - now.lift) < 0.5
     }
 }
-
