@@ -385,6 +385,7 @@ struct VisualizerControls: View {
                 ForEach(VisualizerVinylCover.allCases) { Text($0.label).tag($0) }
             }
             Toggle("Tonearm", isOn: $settings.tonearm)
+            Toggle("Light Ring", isOn: $settings.lightRing)
             Picker("Speed", selection: $settings.rpm) {
                 Text("33⅓ RPM").tag(100.0 / 3)
                 Text("45 RPM").tag(45.0)

@@ -768,6 +768,7 @@ struct VyDeck {
     float ledLevel;     // how brightly the music lights it here, 0…1
     float pulse;        // the beat, 0…1
     float strobe;       // the platter's speed, 0…1: the strobe lamp lights when it turns
+    float ring;         // the light ring shown, 0…1
 };
 
 VY_FN float3 vyDeckTopDown(float2 q, float aa, float2 uv, float vis, VyRecord rec, VyDeck deck) {
@@ -783,7 +784,7 @@ VY_FN float3 vyDeckTopDown(float2 q, float aa, float2 uv, float vis, VyRecord re
     float platterR = 0.95, ledR = 0.985;
     float ledBand = exp(-pow((r - ledR) / 0.008, 2.0));
     float ledGlow = exp(-abs(r - ledR) / (0.030 + 0.05 * deck.ledLevel));
-    col += deck.led * (ledBand * (0.10 + 1.4 * deck.ledLevel) + ledGlow * (0.03 + 0.5 * deck.ledLevel) * (0.7 + 0.6 * deck.pulse));
+    col += deck.ring * deck.led * (ledBand * (0.10 + 1.4 * deck.ledLevel) + ledGlow * (0.03 + 0.5 * deck.ledLevel) * (0.7 + 0.6 * deck.pulse));
 
     if (r < platterR + aa) {
         float edge = 1.0 - smoothstep(platterR - aa, platterR + aa, r);
@@ -954,12 +955,13 @@ fragment float4 vz_vinyl(VOut in [[stage_in]], constant U &u [[buffer(0)]], cons
 
     VyDeck deck;
     deck.plinth = mix(float3(0.016, 0.015, 0.016), vyLinear(u.stops[0].rgb) * 0.6, 0.5);
-    deck.glow = vyLinear(u.stops[1].rgb) * 0.02 * (0.6 + 0.8 * bass);
+    deck.glow = vyLinear(u.stops[1].rgb) * 0.02 * (0.6 + 0.8 * bass) * u.k.x;
     float spec = vyCircular(fine, fineCount, theta) * signal;
     deck.led = vyLinear(ramp(u, 0.45 + 0.55 * spec));
     deck.ledLevel = spec;
     deck.pulse = pulse;
     deck.strobe = u.f.y;
+    deck.ring = u.k.x;
     float3 col = vyDeckTopDown(q, aa, in.uv, vis, rec, deck);
 
     // The sleeve behind the record.
@@ -997,7 +999,7 @@ fragment float4 vz_vinyl(VOut in [[stage_in]], constant U &u [[buffer(0)]], cons
     }
 
     // A breath of the theme's light on a beat, a vignette, the film curve.
-    col += vyLinear(u.stops[2].rgb) * pulse * 0.010 * signal;
+    col += vyLinear(u.stops[2].rgb) * pulse * 0.010 * signal * u.k.x;
     col *= 1 - 0.30 * pow(length(in.uv - 0.5) * 1.25, 2.5);
     float3 display = vyToneMap(col * 1.15);
     float4 ov = overlay.sample(linearClamp, in.uv);

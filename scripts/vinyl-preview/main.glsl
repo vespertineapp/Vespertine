@@ -36,7 +36,7 @@ void main() {
     float theta = atan(q.x, q.y);
     float spec = uDeck.x * (0.5 + 0.5 * sin(theta * 3.0)) ;
     deck.led = vyLinear(mix(vec3(0.35, 0.25, 0.75), vec3(0.95, 0.7, 0.4), spec));
-    deck.ledLevel = spec; deck.pulse = uDeck.y; deck.strobe = uDeck.z;
+    deck.ledLevel = spec; deck.pulse = uDeck.y; deck.strobe = uDeck.z; deck.ring = 1.0 - uDeck.w;
     vec3 col = vyDeckTopDown(q, aa, uv, vis, rec, deck);
     VySurface s = vyRecordSurface(q, aa, V, rec, vis);
     col = mix(col, s.colour, s.coverage);
