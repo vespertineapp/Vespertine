@@ -477,8 +477,30 @@ VY_FN float3 vyArmFrame(float3 p, VyArm arm, VyArmPose pose, float pitchOn) {
     return float3(a.x * c + a.z * s, a.y, -a.x * s + a.z * c);
 }
 
-/// The tonearm's distance field (record units), and which part is nearest.
-VY_FN VyHit vyArmSDF(float3 p, VyArm arm, VyArmPose pose) {
+/// A cheap hull round the whole arm (record units): never more than the true distance, so far from the arm the
+/// field answers from it alone.
+VY_FN float vyArmHull(float3 p, VyArm arm, VyArmPose pose) {
+    float3 w = float3((p.xy - arm.pivot) / VY_MM, p.z / VY_MM);
+    float2 dir = float2(cos(pose.yaw), sin(pose.yaw));
+    float3 back = float3(-dir * 82.0, arm.height);
+    float3 tip = float3(dir * (arm.length + 6.0), 10.0 + pose.lift);
+    float d = vyCapsule(w, back, tip, 34.0);
+    d = min(d, vyCapsule(w, float3(0.0, 0.0, -arm.base), float3(0.0, 0.0, arm.height), 31.0));
+    float2 restAt = float2(cos(arm.restYaw), sin(arm.restYaw)) * arm.length * 0.62;
+    d = min(d, vyCapsule(w, float3(restAt, -arm.base), float3(restAt, arm.height), 13.0));
+    return d * VY_MM;
+}
+
+/// The tonearm's distance field (record units), and which part is nearest. Further than `far` from the arm's hull,
+/// the hull's distance stands in for it.
+VY_FN VyHit vyArmSDFFar(float3 p, VyArm arm, VyArmPose pose, float far) {
+    float hull = vyArmHull(p, arm, pose);
+    if (hull > far) {
+        VyHit far;
+        far.d = hull;
+        far.id = 0.0;
+        return far;
+    }
     float3 a = vyArmFrame(p, arm, pose, 1.0);     // the moving arm
     float3 y = vyArmFrame(p, arm, pose, 0.0);     // turned, not lifted: the bearing's yoke
     float3 w = float3((p.xy - arm.pivot) / VY_MM, p.z / VY_MM - arm.height);    // fixed: base and rest
@@ -577,6 +599,8 @@ VY_FN VyHit vyArmSDF(float3 p, VyArm arm, VyArmPose pose) {
     return h;
 }
 
+VY_FN VyHit vyArmSDF(float3 p, VyArm arm, VyArmPose pose) { return vyArmSDFFar(p, arm, pose, 4.0 * VY_MM); }
+
 /// A box in the record's plane (record units) that holds the whole arm and its rest: centre, half-size (xy), and
 /// the top of it (z), for a camera's bounds test.
 VY_FN float4 vyArmBounds(VyArm arm, VyArmPose pose) {
@@ -603,7 +627,8 @@ VY_FN float vyArmShadow(float3 p, VyArm arm, VyArmPose pose) {
     for (int i = 0; i < 40; i++) {
         float3 x = p + L * t;
         if (x.z > top) break;
-        float d = vyArmSDF(x, arm, pose).d;
+        // Near enough to darken (within the penumbra's width), the true field; further, the hull's is enough.
+        float d = vyArmSDFFar(x, arm, pose, max(4.0 * VY_MM, t * 0.32)).d;
         vis = min(vis, 0.5 + 0.5 * d / (t * 0.30));    // the softbox's angular size sets the penumbra
         if (vis < 0.0) break;
         t += clamp(d, 0.4 * VY_MM, 8.0 * VY_MM);
@@ -736,10 +761,10 @@ VY_FN float3 vyDeckTopDown(float2 q, float aa, float2 uv, float vis, VyRecord re
         for (int i = 0; i < VY_LIGHTS; i++) {
             VyLight l = vyLight(i);
             float g = vyGrooveSpec(l.dir, l.size, V, T, B, 0.55, 0.25, 0.30, slope);
-            metal += l.colour * (i == 0 ? vis : 1.0) * (g * 6.0 + 0.30 * max(l.dir.z, 0.0) / VY_PI);
+            metal += l.colour * (i == 0 ? vis : 1.0) * (g * 2.5 + 0.22 * max(l.dir.z, 0.0) / VY_PI);
         }
         float3 n = normalize(float3(B.xy * sin(slope), cos(slope)));
-        metal += vyEnv(reflect(-V, n), 0.25) * 0.55;
+        metal += vyEnv(reflect(-V, n), 0.25) * 0.45;
         metal *= 0.92 + 0.08 * vyNoise1(r * 4000.0);
         float spinTheta = theta - rec.angle;
         float dots = 0.0;
