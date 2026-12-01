@@ -1,6 +1,7 @@
 //
 // Vespertine: keeps network-share sources connected: connects at launch, after sleep, when the
-// network (or a VPN such as Tailscale) comes and goes, and when a share is unmounted; owns the
+// network (or a VPN such as Tailscale) comes and goes, when a share is unmounted, and once the server of a share
+// that went offline answers again (within a health check, in the background too); owns the
 // local cache of network files.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
@@ -156,12 +157,32 @@ final class NetworkShareManager {
     /// When the health loop last checked every share.
     private var lastFullCheck = Date.now
 
-    /// One turn of the health loop (every `checkInterval`).
+    /// One turn of the health loop (every `checkInterval`). In use, every share is checked. Not in use, the full check waits
+    /// for `idleCheckInterval` (so a NAS's disks can sleep), but a share that's offline because its server stopped answering
+    /// is asked about every turn and mounted as soon as the server answers: what the "reconnects automatically when the
+    /// server is reachable" message promises. A server coming back behind a VPN (a Tailscale subnet router reconnecting, a
+    /// NAS finishing its boot) changes nothing on the Mac's own network, so no network change would trigger it either.
     func healthTick(inUse: Bool, now: Date = .now) async {
-        guard inUse || now.timeIntervalSince(lastFullCheck) >= Self.idleCheckInterval else { return }
+        guard inUse || now.timeIntervalSince(lastFullCheck) >= Self.idleCheckInterval else {
+            await reconnectAnswering()
+            return
+        }
         lastFullCheck = now
         await checkAll(listing: inUse)
     }
+
+    /// Shares offline because their server didn't answer (not ejected, not connecting): mounted once it answers again.
+    /// Only asking (a TCP connect) while it doesn't; no keychain read, no mount.
+    func reconnectAnswering() async {
+        for source in sources {
+            guard let id = source.id, let share = source.networkShare, waitingForServer.contains(id), !connecting.contains(id),
+                  !ejected.contains(id), !status(of: source).isConnected else { continue }
+            if await probe(share, 4) { await connect(source) }
+        }
+    }
+
+    /// Shares offline because their server didn't answer (rather than a password, a missing folder or a refused mount).
+    @ObservationIgnored private var waitingForServer: Set<Int64> = []
 
     /// Whether the share's server takes a connection: a TCP connect, which reaches none of its disks. Tests replace it.
     var probe: @Sendable (NetworkShare, TimeInterval) async -> Bool = { await NetworkVolume.isReachable($0, timeout: $1) }
@@ -241,6 +262,7 @@ final class NetworkShareManager {
                     continue
                 }
                 status[id] = .offline(NetworkShareError.unreachable(host: share.host).localizedDescription)
+                waitingForServer.insert(id)
                 try? library.database.setSourceOnline(id, false)
             } else if credentialFailedAt[id].map({ Date().timeIntervalSince($0) >= Self.credentialRetryInterval }) ?? true {
                 await connect(source)
@@ -324,6 +346,7 @@ final class NetworkShareManager {
             try library.database.setSourceOnline(id, true)
             status[id] = .connected
             credentialFailedAt[id] = nil
+            waitingForServer.remove(id)
             // File-system events don't cross the network: index new shares, and look for changes on
             // shares not checked for half an hour (incremental, so only new or changed files are read).
             // A known share waits until Vespertine is in front, so waking the Mac doesn't wake the NAS's disks.
@@ -338,6 +361,7 @@ final class NetworkShareManager {
             return true
         } catch {
             shareLog.error("share \(id, privacy: .public): connect failed: \(String(describing: error), privacy: .public)")
+            if case .unreachable = error as? NetworkShareError { waitingForServer.insert(id) } else { waitingForServer.remove(id) }
             if (error as? NetworkShareError)?.isCredentialProblem == true {
                 credentialFailedAt[id] = .now
                 status[id] = .offline(String(localized: "\(error.localizedDescription) Vespertine tries again in 30 minutes, or when you choose Reconnect.",
@@ -417,7 +441,7 @@ final class NetworkShareManager {
     /// Removes the share from the library and unmounts it if Vespertine mounted it.
     func remove(_ source: LibrarySource) async {
         library.removeSource(source)
-        if let id = source.id { status[id] = nil; credentialFailedAt[id] = nil; ejected.remove(id) }
+        if let id = source.id { status[id] = nil; credentialFailedAt[id] = nil; ejected.remove(id); waitingForServer.remove(id) }
         if let share = source.networkShare, let mount = NetworkVolume.existingMount(for: share) {
             await unmountOurselves(mount, force: false)
         }
