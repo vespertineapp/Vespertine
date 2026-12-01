@@ -42,7 +42,7 @@ const src = fs.readFileSync(path.join(__dirname, 'prelude.glsl'), 'utf8') + core
     gl.uniform2f(u('uSize'), W, H); gl.uniform2f(u('uCentre'), cfg.cx * W, cfg.cy * H); gl.uniform1f(u('uUnit'), cfg.unit * H);
     gl.uniform4fv(u('uRec0'), cfg.rec0); gl.uniform4fv(u('uRec1'), cfg.rec1); gl.uniform4fv(u('uTint'), cfg.tint);
     const gaps = new Float32Array(32); cfg.gaps.forEach((v, i) => gaps[i] = v); gl.uniform4fv(u('uGaps'), gaps);
-    gl.uniform4fv(u('uArm0'), cfg.arm0); gl.uniform4fv(u('uArm1'), cfg.arm1); gl.uniform4fv(u('uArm2'), cfg.arm2); gl.uniform4fv(u('uPose'), cfg.pose);
+    gl.uniform4fv(u('uArm0'), cfg.arm0); gl.uniform4fv(u('uArm1'), cfg.arm1); gl.uniform4fv(u('uArm2'), cfg.arm2); gl.uniform4fv(u('uPose'), cfg.pose); gl.uniform4fv(u('uArm3'), cfg.arm3 || [0, 0, 0, 0]);
     gl.uniform4fv(u('uDeck'), cfg.deck); gl.uniform1i(u('uArt'), 0);
     gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
     return c.toDataURL('image/png');

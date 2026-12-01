@@ -5,7 +5,7 @@ uniform vec2 uCentre;
 uniform float uUnit;
 uniform vec4 uRec0, uRec1, uTint;
 uniform vec4 uGaps[8];
-uniform vec4 uArm0, uArm1, uArm2, uPose;
+uniform vec4 uArm0, uArm1, uArm2, uPose, uArm3;
 uniform vec4 uDeck;  // led level, pulse, strobe, unused
 out vec4 outColour;
 
@@ -23,6 +23,7 @@ void main() {
     arm.pivot = uArm0.xy; arm.length = uArm0.z; arm.offset = uArm0.w;
     arm.height = uArm1.x; arm.base = uArm1.y; arm.style = uArm1.z; arm.finish = uArm1.w;
     arm.cartridge = uArm2.rgb; arm.restYaw = uArm2.w;
+    arm.weight = uArm3.x; arm.head = uArm3.y;
     VyArmPose pose; pose.yaw = uPose.x; pose.lift = uPose.y;
     bool showArm = uPose.z > 0.5;
     float r = length(q);

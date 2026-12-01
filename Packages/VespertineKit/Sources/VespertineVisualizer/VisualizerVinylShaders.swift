@@ -396,6 +396,8 @@ struct VyArm {
     float finish;         // 0 polished aluminium, 1 satin black, 2 champagne gold
     float3 cartridge;     // the cartridge body's colour (linear)
     float restYaw;        // where its rest holds it (radians)
+    float weight;         // the counterweight: 0 a knurled drum, 1 a DJ deck's black drum, 2 a unipivot's ball
+    float head;           // the headshell: 0 standard, 1 wide (a console's), 2 integrated (no collar)
 };
 
 struct VyArmPose {
@@ -539,20 +541,25 @@ VY_FN VyHit vyArmSDFFar(float3 p, VyArm arm, VyArmPose pose, float far) {
 
     // The collar where the headshell plugs in.
     float3 hq = float3(vyRot(a.xy - J, -atan2(dh.y, dh.x)), a.z);       // headshell frame: x along it, from the joint
-    float collar = vyCapsule(hq, float3(-8.0, 0.0, 0.0), float3(2.0, 0.0, 0.0), 5.0)
-                 + 0.35 * (1.0 - smoothstep(0.3, 0.8, abs(hq.x + 3.0)));      // a groove round its locking ring
-    if (collar < h.d) { h.d = collar; h.id = 7.0; }
+    if (arm.head < 1.5) {
+        float collar = vyCapsule(hq, float3(-8.0, 0.0, 0.0), float3(2.0, 0.0, 0.0), 5.0)
+                     + 0.35 * (1.0 - smoothstep(0.3, 0.8, abs(hq.x + 3.0)));      // a groove round its locking ring
+        if (collar < h.d) { h.d = collar; h.id = 7.0; }
+    }
     // The headshell: a plate with a raised spine, a finger lift curling up and out at its front.
     // The plate widens from the collar to the cartridge, its front rounded.
-    float halfW = mix(7.0, 10.0, saturate((hq.x - 4.0) / 26.0));
+    // A console's is wider and squarer; an integrated one runs straight on from the tube.
+    float wide = arm.head > 0.5 && arm.head < 1.5 ? 1.0 : 0.0;
+    float halfW = mix(7.0, 10.0 + 3.0 * wide, saturate((hq.x - 4.0) / mix(26.0, 12.0, wide)));
+    if (arm.head > 1.5) halfW = mix(4.2, 9.5, saturate((hq.x + 2.0) / 30.0));
     float2 pd = float2(abs(hq.x - 26.0) - 23.0, abs(hq.y) - halfW);
     float plate2 = min(max(pd.x, pd.y), 0.0) + length(max(pd, float2(0.0))) ;
-    plate2 = max(plate2, length(float2(max(hq.x - 37.0, 0.0), hq.y)) - 12.5);
+    plate2 = max(plate2, length(float2(max(hq.x - 37.0, 0.0), hq.y)) - mix(12.5, 30.0, wide));
     float2 pe = float2(plate2 + 1.0, abs(hq.z + 3.4) - 1.1);
     float plate = min(max(pe.x, pe.y), 0.0) + length(max(pe, float2(0.0))) - 1.0;
     float spine = vyBox(hq - float3(12.0, 0.0, -1.6), float3(12.0, 2.4, 1.6), 1.4);
     float3 lq = hq - float3(46.0, 9.0, -2.6);
-    float lift = vyCapsule(lq, float3(0.0), float3(7.0, 14.0, 9.0), 1.3);
+    float lift = vyCapsule(lq, float3(0.0), float3(7.0, 14.0 + 4.0 * wide, 9.0), 1.3 + 0.4 * wide);
     float head = min(min(plate, spine), lift);
     if (head < h.d) { h.d = head; h.id = 1.0; }
     // The cartridge, under the headshell: its stylus sits at the arm's effective length.
@@ -568,10 +575,19 @@ VY_FN VyHit vyArmSDFFar(float3 p, VyArm arm, VyArmPose pose, float far) {
 
     // The counterweight: a knurled drum on the stub, and its locking ring.
     float3 cq = float3(vyRot(a.xy, -atan2(-dirJ.y, -dirJ.x)), a.z);       // x along the stub, backward
-    float drum = length(max(float2(length(cq.yz) - 14.0, abs(cq.x - 46.0) - 11.5), float2(0.0))) - 1.6
-         + min(max(length(cq.yz) - 14.0, abs(cq.x - 46.0) - 11.5), 0.0);
-    float ring = max(length(cq.yz) - 12.0, abs(cq.x - 29.5) - 2.2);
-    float cw = min(drum, ring);
+    float cw;
+    if (arm.weight < 1.5) {
+        // A drum (a DJ deck's bigger, with a scale ring at its front), and its locking ring.
+        float dj = arm.weight > 0.5 ? 1.0 : 0.0;
+        float rad = 14.0 + 3.0 * dj, half_ = 11.5 + 3.5 * dj, at = 46.0 + 2.0 * dj;
+        float2 dd = float2(length(cq.yz) - rad, abs(cq.x - at) - half_);
+        float drum = length(max(dd, float2(0.0))) - 1.6 + min(max(dd.x, dd.y), 0.0);
+        float ring = max(length(cq.yz) - 12.0 - 2.5 * dj, abs(cq.x - (at - half_ - 4.0)) - 2.2);
+        cw = min(drum, ring);
+    } else {
+        // A unipivot's ball, hung a little low on its stub.
+        cw = length(cq - float3(42.0, 0.0, -3.0)) - 15.0;
+    }
     if (cw < h.d) { h.d = cw; h.id = 4.0; }
 
     // The bearing: a yoke that turns with the arm, a pillar, a wide collar on the plinth.
@@ -661,7 +677,13 @@ VY_FN float3 vyArmShade(float3 p, float3 n, float3 V, float id, VyArm arm, VyArm
         col = vyShade(n, V, float3(0.02), float3(0.95, 0.80, 0.50), 0.20, 1.0);   // cantilever and guard
     } else if (id < 4.5) {
         float knurl = 0.5 + 0.5 * sin(atan2(n.y, n.x) * 90.0);
-        col = vyShade(n, V, float3(0.0), float3(0.70, 0.70, 0.72), 0.22 + 0.12 * knurl, 1.0);
+        if (arm.weight > 0.5 && arm.weight < 1.5) {
+            col = vyShade(n, V, float3(0.014), float3(0.045), 0.32 + 0.1 * knurl, 1.0);     // DJ: black, knurled
+        } else if (arm.weight > 1.5) {
+            col = vyShade(n, V, float3(0.0), float3(0.80, 0.80, 0.82), 0.06, 1.0);           // the ball: polished
+        } else {
+            col = vyShade(n, V, float3(0.0), float3(0.70, 0.70, 0.72), 0.22 + 0.12 * knurl, 1.0);
+        }
     } else if (id < 5.5) {
         col = vyShade(n, V, float3(0.012), float3(0.05), 0.30, 1.0);          // bearing and base: satin black
     } else if (id < 6.5) {
@@ -806,6 +828,7 @@ struct VyU {
     float4 arm1;       // height, base, style, finish
     float4 arm2;       // cartridge rgb, rest yaw
     float4 pose;       // yaw, lift, arm shown, unused
+    float4 arm3;       // counterweight, headshell, unused, unused
 };
 
 static VyRecord vyRecordFrom(constant VyU &v) {
@@ -822,6 +845,7 @@ static VyArm vyArmFrom(constant VyU &v) {
     a.pivot = v.arm0.xy; a.length = v.arm0.z; a.offset = v.arm0.w;
     a.height = v.arm1.x; a.base = v.arm1.y; a.style = v.arm1.z; a.finish = v.arm1.w;
     a.cartridge = v.arm2.rgb; a.restYaw = v.arm2.w;
+    a.weight = v.arm3.x; a.head = v.arm3.y;
     return a;
 }
 

@@ -1,6 +1,6 @@
 # The Vinyl preview's scene (see render.js): python3 cfg.py [key=value …] > scene.json
 # Keys: progress (0…1 through the side), angle (the record's turn), style (0 straight, 1 S, 2 J), finish (0 aluminium,
-# 1 black, 2 gold), lift (mm), wear (0…1), yaw (radians, instead of progress), width, height, cx, cy, unit.
+# 1 black, 2 gold), weight (0 drum, 1 DJ, 2 ball), head (0 standard, 1 wide, 2 integrated), lift (mm), wear (0…1), yaw (radians, instead of progress), width, height, cx, cy, unit.
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json, math, sys
 MM = 0.86/150
@@ -26,7 +26,7 @@ r = outer - (outer-inner)*progress
 yaw = float(args['yaw']) if 'yaw' in args else yaw_for(r)
 rest = -math.pi/2 - 0.03
 cfg['arm0'] = [P[0], P[1], L, math.radians(22)]; cfg['arm1'] = [21.0, 30.0, style, finish]
-cfg['arm2'] = [0.55, 0.04, 0.03, rest]; cfg['pose'] = [yaw, lift, 1.0, 0.0]
+cfg['arm2'] = [0.55, 0.04, 0.03, rest]; cfg['arm3'] = [float(args.get('weight', 0)), float(args.get('head', 0)), 0.0, 0.0]; cfg['pose'] = [yaw, lift, 1.0, 0.0]
 for k in ('width','height'):
     if k in args: cfg[k] = int(args[k])
 for k in ('cx','cy','unit'):

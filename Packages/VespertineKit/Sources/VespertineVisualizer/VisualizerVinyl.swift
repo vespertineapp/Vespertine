@@ -134,6 +134,8 @@ public struct VinylSide: Sendable, Equatable {
 public struct TonearmGeometry: Sendable, Equatable {
     public enum Tube: Int, Sendable, CaseIterable { case straight = 0, sShaped = 1, jShaped = 2 }
     public enum Finish: Int, Sendable, CaseIterable { case aluminium = 0, black = 1, gold = 2 }
+    public enum Counterweight: Int, Sendable, CaseIterable { case drum = 0, dj = 1, ball = 2 }
+    public enum Headshell: Int, Sendable, CaseIterable { case standard = 0, wide = 1, integrated = 2 }
 
     /// The pivot's place, from the spindle (record units, y up).
     public var pivot: SIMD2<Double>
@@ -150,10 +152,13 @@ public struct TonearmGeometry: Sendable, Equatable {
     public var cartridge: SIMD3<Float>
     /// Where the rest holds the arm when it's parked (radians, the pivot-to-stylus line's direction).
     public var restYaw: Double
+    public var counterweight: Counterweight
+    public var headshell: Headshell
 
     public init(pivot: SIMD2<Double>, effectiveLength: Double, offsetAngle: Double, pivotHeight: Double = 21,
                 plinthDepth: Double = 30, tube: Tube = .straight, finish: Finish = .aluminium,
-                cartridge: SIMD3<Float> = SIMD3(0.55, 0.04, 0.03), restYaw: Double = -.pi / 2 - 0.03) {
+                cartridge: SIMD3<Float> = SIMD3(0.55, 0.04, 0.03), restYaw: Double = -.pi / 2 - 0.03,
+                counterweight: Counterweight = .drum, headshell: Headshell = .standard) {
         self.pivot = pivot
         self.effectiveLength = effectiveLength
         self.offsetAngle = offsetAngle
@@ -163,6 +168,8 @@ public struct TonearmGeometry: Sendable, Equatable {
         self.finish = finish
         self.cartridge = cartridge
         self.restYaw = restYaw
+        self.counterweight = counterweight
+        self.headshell = headshell
     }
 
     /// A nine-inch arm as most decks have: 211.5 mm from the spindle, 230 mm long (an overhang of 18.5 mm), its
@@ -269,6 +276,7 @@ struct VinylUniforms {
     var arm1 = SIMD4<Float>.zero     // height, base, tube, finish
     var arm2 = SIMD4<Float>.zero     // cartridge, rest yaw
     var pose = SIMD4<Float>.zero     // yaw, lift, arm shown, unused
+    var arm3 = SIMD4<Float>.zero     // counterweight, headshell
 
     init(angle: Double, side: VinylSide, hasArt: Bool, arm: TonearmGeometry, yaw: Double, lift: Double, armShown: Bool) {
         let seed = Float(side.seed % 997) * 0.731 + 1.3
@@ -284,5 +292,6 @@ struct VinylUniforms {
         arm1 = SIMD4(Float(arm.pivotHeight), Float(arm.plinthDepth), Float(arm.tube.rawValue), Float(arm.finish.rawValue))
         arm2 = SIMD4(arm.cartridge, Float(arm.restYaw))
         pose = SIMD4(Float(yaw), Float(lift), armShown ? 1 : 0, 0)
+        arm3 = SIMD4(Float(arm.counterweight.rawValue), Float(arm.headshell.rawValue), 0, 0)
     }
 }

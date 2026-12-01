@@ -90,7 +90,7 @@ struct VisualizerVinylTests {
 
     @Test("The uniforms the shader reads are laid out as it expects")
     func uniforms() {
-        #expect(MemoryLayout<VinylUniforms>.stride == 15 * 16)
+        #expect(MemoryLayout<VinylUniforms>.stride == 16 * 16)
         let side = VinylSide(durations: [100, 100, 100], current: 0)
         let u = VinylUniforms(angle: 1, side: side, hasArt: true, arm: .standard, yaw: -2, lift: 3, armShown: true)
         #expect(u.rec1.x == 2 && u.gaps.0.x == Float(side.bands[0]) && u.gaps.0.z == 0)
