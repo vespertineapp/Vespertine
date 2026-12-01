@@ -151,7 +151,7 @@ VY_FN float3 vyShade(float3 n, float3 V, float3 albedo, float3 F0, float rough, 
 
 /// The record on the platter: where its grooves are and what's cut in them.
 struct VyRecord {
-    float angle;          // how far it has turned (radians, anticlockwise from above)
+    float angle;          // how far it has turned (radians, clockwise from above, as a platter turns)
     float outer;          // where the music starts (record units)
     float inner;          // where the music ends: the lead-out follows
     float seed;           // per album: dust, scratches, the music's texture
@@ -231,7 +231,7 @@ VY_FN VySurface vyRecordSurface(float2 q, float aa, float3 V, VyRecord rec, floa
     float r = length(q);
     s.coverage = 1.0 - smoothstep(VY_RECORD_R - aa, VY_RECORD_R + aa, r);
     if (s.coverage <= 0.0) return s;
-    float2 rq = vyRot(q, -rec.angle);                         // the record's own frame
+    float2 rq = vyRot(q, rec.angle);                          // the record's own frame (it turns clockwise)
     float rmm = r / VY_MM;
     float footprint = aa / VY_MM;                             // mm per pixel, about
     float turn = atan2(rq.y, rq.x) / VY_TAU;                  // 0…1 around, turning with the record
@@ -333,8 +333,8 @@ VY_FN VySurface vyRecordSurface(float2 q, float aa, float3 V, VyRecord rec, floa
             float arc = 1.0 - smoothstep(0.08, 0.16, abs(sin(along * 0.5)));
             if (arc <= 0.0) continue;
             float line = (1.0 - smoothstep(0.0, aa * 1.2, d)) * arc;
-            float3 st = normalize(float3(vyRot(float2(-dv.y, dv.x) / max(length(dv), 1e-5), rec.angle), 0.0));
-            float3 sb = normalize(float3(vyRot(dv / max(length(dv), 1e-5), rec.angle), 0.0));
+            float3 st = normalize(float3(vyRot(float2(-dv.y, dv.x) / max(length(dv), 1e-5), -rec.angle), 0.0));
+            float3 sb = normalize(float3(vyRot(dv / max(length(dv), 1e-5), -rec.angle), 0.0));
             float glint = vyGrooveSpec(vyLight(0).dir, vyLight(0).size * 0.4, V, st, sb, 0.0, 0.6, 0.35, 0.0);
             col += line * glint * vyLight(0).colour * vis * 1.2 * (0.3 + 0.7 * rec.wear);
         }
