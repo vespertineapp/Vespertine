@@ -75,7 +75,7 @@ struct LyricsPanel: View {
         .task(id: request) {
             // The library's current row: a lyrics edit in the tag editor shows here at once.
             var latest = track
-            if let id = track.id, let row = (try? model.library.database.tracks(ids: [id]))?.first { latest = row }
+            if let id = track.id, let row = model.library.tracks(ids: [id]).first { latest = row }
             let found = await Lyrics.find(for: latest)
             guard !Task.isCancelled else { return }
             lyrics = found
