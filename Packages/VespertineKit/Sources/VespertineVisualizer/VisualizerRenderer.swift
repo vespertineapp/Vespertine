@@ -603,9 +603,9 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
         side = scene.side ?? .whole
         let geometry = tonearmGeometry
         let sway = 0.22 * VinylGeometry.unitsPerMM * cos(recordAngle + 0.7)
-        let target = scene.progress.map { geometry.yaw(stylusRadius: side.stylusRadius(progress: $0) + sway) }
+        let armTarget = scene.progress.map { geometry.yaw(stylusRadius: side.stylusRadius(progress: $0) + sway) }
         let ride = 0.25 * sin(2 * recordAngle + 1.1)
-        arm.step(toward: target, rest: geometry.restYaw, playing: scene.isPlaying, ride: ride, dt: dt, calm: reduceMotion)
+        arm.step(toward: armTarget, rest: geometry.restYaw, playing: scene.isPlaying, ride: ride, dt: dt, calm: reduceMotion)
 
         // Spectrum's Smooth mode: springs that follow the bars (only while it's shown, so it starts where the music is).
         if settings.style == .bars && settings.spectrumMode == .smooth {

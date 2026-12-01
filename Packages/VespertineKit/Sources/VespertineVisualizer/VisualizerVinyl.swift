@@ -52,8 +52,18 @@ public struct VinylSide: Sendable, Equatable {
         let d = durations.map { $0.isFinite && $0 > 0 ? $0 : 0 }
         guard !d.isEmpty else { return [] }
         let total = d.reduce(0, +)
-        let count = min(d.count, max(1, Int((total / VinylGeometry.sideLength).rounded(.up))))
-        // The fewest-longest-side split into `count` runs (linear partition: small, so a plain table).
+        // From as many sides as the album's length needs, one more at a time until the longest fits (or each song
+        // has its own).
+        var count = min(d.count, max(1, Int((total / VinylGeometry.sideLength).rounded(.up))))
+        while true {
+            let split = partition(d, into: count)
+            if count >= d.count || split.map({ d[$0].reduce(0, +) }).max()! <= VinylGeometry.sideLength { return split }
+            count += 1
+        }
+    }
+
+    /// `d` in `count` runs, in order, its longest run as short as it can be (linear partition: small, so a table).
+    private static func partition(_ d: [Double], into count: Int) -> [Range<Int>] {
         let n = d.count
         var prefix = [0.0]
         for x in d { prefix.append(prefix.last! + x) }

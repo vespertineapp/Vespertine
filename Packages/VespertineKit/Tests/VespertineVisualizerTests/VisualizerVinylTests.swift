@@ -11,7 +11,7 @@ import Testing
 struct VisualizerVinylTests {
     @Test("An album is split into as few sides as keep each under 22 minutes, songs in order, the sides even")
     func sides() {
-        // 46 minutes: three sides would do it, two can't (23 minutes each).
+        // 42½ minutes: two sides by length alone, but no split into two keeps both under 22 minutes, so three.
         let songs: [Double] = [300, 280, 310, 260, 290, 330, 270, 300, 220]
         let sides = VinylSide.sides(of: songs)
         #expect(sides.count == 3)
