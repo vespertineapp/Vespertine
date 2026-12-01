@@ -93,7 +93,7 @@ struct VinylCameraMotion {
 @MainActor
 final class VinylDeckRenderer {
     /// The most pixels the kept picture has (more than this, and it's drawn smaller and stretched to the window).
-    static let maxKeptPixels = 2_400_000.0
+    nonisolated static let maxKeptPixels = 2_400_000.0
 
     let scenePipeline: MTLRenderPipelineState
     private let device: MTLDevice
@@ -153,7 +153,7 @@ final class VinylDeckRenderer {
     }
 
     /// The kept picture's size for a window of `size` pixels.
-    static func keptSize(for size: CGSize) -> SIMD2<Int> {
+    nonisolated static func keptSize(for size: CGSize) -> SIMD2<Int> {
         let w = max(Double(size.width), 1), h = max(Double(size.height), 1)
         let k = min(1, (maxKeptPixels / (w * h)).squareRoot())
         return SIMD2(max(Int(w * k), 1), max(Int(h * k), 1))
