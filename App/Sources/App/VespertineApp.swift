@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import VespertineAudio
 import VespertineLibrary
 import VespertineVisualizer
 import SwiftUI
