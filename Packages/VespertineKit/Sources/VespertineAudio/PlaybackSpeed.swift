@@ -94,14 +94,15 @@ public enum PlaybackSpeed {
 public enum PlaybackSpeedControls {
     public enum Action: Sendable { case slower, faster, normal }
 
-    /// Whole steps of 0.05 from 1, so steps one way and back end exactly on 1.
+    /// Whole steps of 0.05 from 1, so steps one way and back end exactly on 1. A value between steps (from the slider)
+    /// moves to the next step in the direction pressed.
     public static func apply(_ action: Action, to speed: Double) -> Double {
-        let steps = ((PlaybackSpeed.clamped(speed) - 1) / PlaybackSpeed.step).rounded()
+        let exact = (PlaybackSpeed.clamped(speed) - 1) / PlaybackSpeed.step
         let next: Double
         switch action {
         case .normal: return PlaybackSpeed.normal
-        case .slower: next = steps - 1
-        case .faster: next = steps + 1
+        case .slower: next = (exact - 1e-6).rounded(.up) - 1
+        case .faster: next = (exact + 1e-6).rounded(.down) + 1
         }
         return PlaybackSpeed.rounded(1 + next * 5 / 100)
     }

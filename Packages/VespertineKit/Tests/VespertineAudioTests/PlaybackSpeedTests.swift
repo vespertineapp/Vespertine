@@ -55,6 +55,8 @@ struct PlaybackSpeedValueTests {
         #expect(PlaybackSpeedControls.apply(.faster, to: 2) == 2)
         #expect(PlaybackSpeedControls.apply(.normal, to: 0.74) == 1)
         #expect(PlaybackSpeedControls.apply(.faster, to: 0.74) == 0.75)
+        #expect(PlaybackSpeedControls.apply(.slower, to: 0.74) == 0.7)
+        #expect(PlaybackSpeedControls.apply(.faster, to: 0.75) == 0.8)
     }
 }
 
