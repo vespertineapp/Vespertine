@@ -491,6 +491,9 @@ VY_FN float vyArmHull(float3 p, VyArm arm, VyArmPose pose) {
     d = min(d, vyCapsule(w, float3(0.0, 0.0, -arm.base), float3(0.0, 0.0, arm.height), 31.0));
     float2 restAt = float2(cos(arm.restYaw), sin(arm.restYaw)) * arm.length * 0.62;
     d = min(d, vyCapsule(w, float3(restAt, -arm.base), float3(restAt, arm.height), 13.0));
+    float2 restDir = float2(cos(arm.restYaw), sin(arm.restYaw));
+    float2 leverAt = restAt + vyRot(float2(-8.0, 21.0), arm.restYaw);
+    d = min(d, vyCapsule(w, float3(leverAt, -arm.base), float3(leverAt + restDir * 18.0, arm.height), 14.0));
     return d * VY_MM;
 }
 
@@ -603,13 +606,21 @@ VY_FN VyHit vyArmSDFFar(float3 p, VyArm arm, VyArmPose pose, float far) {
     // The rest: a post and a cradle under the tube where it lies when parked.
     float2 restAt = float2(cos(arm.restYaw), sin(arm.restYaw)) * arm.length * 0.62;
     float3 rq = w - float3(restAt, 0.0);
-    float postH = 0.5 * (arm.height + arm.base) - 5.0;
+    float postH = 0.5 * (arm.height + arm.base - 6.0);
     float post = vyCylZ(rq - float3(0.0, 0.0, -arm.height - arm.base + postH), 3.2, postH, 0.8);
     float3 rr = float3(vyRot(rq.xy, -arm.restYaw), rq.z);
-    float cradle = min(vyCapsule(rr, float3(-3.0, -6.5, -9.0), float3(-3.0, -6.5, -2.0), 1.4),
-                       vyCapsule(rr, float3(-3.0, 6.5, -9.0), float3(-3.0, 6.5, -2.0), 1.4));
-    cradle = min(cradle, vyBox(rr - float3(-3.0, 0.0, -9.5), float3(2.0, 7.5, 1.4), 0.8));
-    float rest = min(post, cradle);
+    // The cradle: a rubber-lined saddle the tube lies in, with a prong either side.
+    float cradle = min(vyCapsule(rr, float3(-3.0, -6.6, -5.6), float3(-3.0, -6.6, 1.5), 1.5),
+                       vyCapsule(rr, float3(-3.0, 6.6, -5.6), float3(-3.0, 6.6, 1.5), 1.5));
+    cradle = min(cradle, vyBox(rr - float3(-3.0, 0.0, -6.0), float3(2.4, 7.8, 1.8), 1.0));
+    // The cue lever beside it, its handle raised while the arm is lifted.
+    float3 cq2 = rr - float3(-8.0, 21.0, 0.0);
+    float housingTop = -10.0;
+    float housing = vyCylZ(cq2 - float3(0.0, 0.0, 0.5 * (housingTop - arm.height - arm.base)), 5.5,
+                           0.5 * (housingTop + arm.height + arm.base), 1.2);
+    float up = saturate(pose.lift / 6.0);
+    float lever = vyCapsule(cq2, float3(0.0, 0.0, housingTop + 1.0), float3(20.0, 3.0, housingTop + 1.0 + 7.0 * up), 1.8);
+    float rest = min(min(post, cradle), min(housing, lever));
     if (rest < h.d) { h.d = rest; h.id = 6.0; }
 
     h.d *= VY_MM;
