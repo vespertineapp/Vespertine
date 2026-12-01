@@ -172,6 +172,21 @@ struct VespertineCommands: Commands {
                 .keyboardShortcut("0", modifiers: [.control, .command])
                 .disabled(model.balanceBypass != nil || model.balanceDevice.map { model.settings.balance(for: $0.uid) == 0 } ?? true)
             Divider()
+            // Playback speed, 0.05× a press: only while Speed control is on in Settings › Playback.
+            if model.settings.speedControl {
+                Button("Slower") { model.adjustSpeed(.slower) }
+                    .keyboardShortcut(",", modifiers: [.control, .command])
+                    .disabled(model.speedBypass != nil || model.settings.playbackSpeed <= PlaybackSpeed.range.lowerBound)
+                    .help(model.speedBypass?.explanation ?? "")
+                Button("Faster") { model.adjustSpeed(.faster) }
+                    .keyboardShortcut(".", modifiers: [.control, .command])
+                    .disabled(model.speedBypass != nil || model.settings.playbackSpeed >= PlaybackSpeed.range.upperBound)
+                    .help(model.speedBypass?.explanation ?? "")
+                Button(PlaybackSpeed.Preset.normal.name) { model.adjustSpeed(.normal) }
+                    .keyboardShortcut("1", modifiers: [.control, .command])
+                    .disabled(model.settings.playbackSpeed == PlaybackSpeed.normal)
+                Divider()
+            }
             Button("Go to Current Album") {
                 if let key = model.player.currentLibraryTrack?.albumKey {
                     model.sidebar = .albums
