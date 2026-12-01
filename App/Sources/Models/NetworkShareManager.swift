@@ -145,17 +145,26 @@ final class NetworkShareManager {
             }
         }
         healthTask = Task { [weak self] in
-            var lastCheck = Date.now
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(NetworkShareManager.checkInterval))
                 guard let self else { return }
-                let inUse = self.isInUse
-                guard inUse || Date().timeIntervalSince(lastCheck) >= NetworkShareManager.idleCheckInterval else { continue }
-                lastCheck = .now
-                await self.checkAll(listing: inUse)
+                await self.healthTick(inUse: self.isInUse)
             }
         }
     }
+
+    /// When the health loop last checked every share.
+    private var lastFullCheck = Date.now
+
+    /// One turn of the health loop (every `checkInterval`).
+    func healthTick(inUse: Bool, now: Date = .now) async {
+        guard inUse || now.timeIntervalSince(lastFullCheck) >= Self.idleCheckInterval else { return }
+        lastFullCheck = now
+        await checkAll(listing: inUse)
+    }
+
+    /// Whether the share's server takes a connection: a TCP connect, which reaches none of its disks. Tests replace it.
+    var probe: @Sendable (NetworkShare, TimeInterval) async -> Bool = { await NetworkVolume.isReachable($0, timeout: $1) }
 
     private func networkChanged(up: Bool) {
         defer { networkWasUp = up }
@@ -179,7 +188,7 @@ final class NetworkShareManager {
                 // The server still answers and nothing just woke or changed networks: someone unmounted it on
                 // purpose, so it stays disconnected. Otherwise the connection dropped, and it's mounted again.
                 let dropped = Date().timeIntervalSince(lastDisruption) < 60
-                if !dropped, await NetworkVolume.isReachable(share, timeout: 3) {
+                if !dropped, await probe(share, 3) {
                     status[id] = .offline(String(localized: "Disconnected. Choose Reconnect to use it again."))
                     return
                 }
@@ -211,7 +220,7 @@ final class NetworkShareManager {
                     shareLog.notice("share \(id, privacy: .public): mount disappeared; remounting")
                     await connect(source); continue
                 }
-                if await NetworkVolume.isReachable(share, timeout: 4) {
+                if await probe(share, 4) {
                     // Server answers, but is the mount itself still alive? (It can outlive a server
                     // restart or a dropped connection and then fail every read.) Two strikes, then remount.
                     if !listing { continue }
