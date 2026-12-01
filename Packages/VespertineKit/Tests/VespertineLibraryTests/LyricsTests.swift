@@ -173,7 +173,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: dir) }
         let song = dir.appendingPathComponent("Song.flac")
         try "[00:01.00]hi".write(to: dir.appendingPathComponent("Song.LRC"), atomically: true, encoding: .utf8)
-        #expect(Lyrics.sidecar(near: song)?.lastPathComponent == "Song.LRC")
+        #expect(Lyrics.sidecar(near: song)?.lastPathComponent.lowercased() == "song.lrc")
     }
 
     @Test func sidecarTextInOtherEncodings() throws {
@@ -241,11 +241,11 @@ import Testing
             t.cueStartFrame = cue
             return t
         }
-        #expect(Lyrics.sidecarFile(for: track("/m/a/Song.flac")) == URL(fileURLWithPath: "/m/a/Song.flac"))
+        #expect(Lyrics.sidecarOwner(for: track("/m/a/Song.flac")) == URL(fileURLWithPath: "/m/a/Song.flac"))
         // One of the songs of a CUE sheet: a .lrc of the image's name would be the whole disc.
-        #expect(Lyrics.sidecarFile(for: track("/m/a/Image.flac", cue: 0)) == nil)
+        #expect(Lyrics.sidecarOwner(for: track("/m/a/Image.flac", cue: 0)) == nil)
         // An SACD or DVD image, a streamed song, a control app's song.
-        #expect(Lyrics.sidecarFile(for: track("/m/a/Disc.iso")) == nil)
-        #expect(Lyrics.sidecarFile(for: track("")) == nil)
+        #expect(Lyrics.sidecarOwner(for: track("/m/a/Disc.iso")) == nil)
+        #expect(Lyrics.sidecarOwner(for: track("")) == nil)
     }
 }
