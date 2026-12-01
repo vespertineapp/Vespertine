@@ -328,9 +328,10 @@ VY_FN VySurface vyRecordSurface(float2 q, float aa, float3 V, VyRecord rec, floa
             float rr = length(c) + 0.25 + 0.3 * vyHash1(fk + rec.seed * 1.7);
             float2 dv = rq - c;
             float d = abs(length(dv) - rr);
+            if (d > aa * 3.0) continue;
             float along = atan2(dv.y, dv.x) - atan2(-c.y, -c.x);
             float arc = 1.0 - smoothstep(0.08, 0.16, abs(sin(along * 0.5)));
-            if (arc <= 0.0 || d > aa * 3.0) continue;
+            if (arc <= 0.0) continue;
             float line = (1.0 - smoothstep(0.0, aa * 1.2, d)) * arc;
             float3 st = normalize(float3(vyRot(float2(-dv.y, dv.x) / max(length(dv), 1e-5), rec.angle), 0.0));
             float3 sb = normalize(float3(vyRot(dv / max(length(dv), 1e-5), rec.angle), 0.0));
@@ -827,7 +828,7 @@ struct VyU {
     float4 arm0;       // pivot x, pivot y, length (mm), offset
     float4 arm1;       // height, base, style, finish
     float4 arm2;       // cartridge rgb, rest yaw
-    float4 pose;       // yaw, lift, arm shown, unused
+    float4 pose;       // yaw, lift, arm shown, the key light's shadow cached in texture 9 (1) or not (0)
     float4 arm3;       // counterweight, headshell, unused, unused
 };
 
@@ -893,9 +894,26 @@ static VySleeve vySleeve(float2 q, float aa, float centreX, float tilt, bool has
     return s;
 }
 
+/// How high the surface under the arm is at radius `r`: the record's top, the platter's, or the plinth.
+static float vySurfaceZ(float r, VyArm arm) {
+    return r < VY_RECORD_R ? 0.0 : r < 0.95 ? -1.8 * VY_MM : -arm.base * VY_MM;
+}
+
+/// The key light's visibility past the tonearm, for `vz_vinyl` to read back (drawn at half size, when the arm moves).
+fragment float4 vz_vinyl_shadow(VOut in [[stage_in]], constant U &u [[buffer(0)]], constant VyU &v [[buffer(4)]]) {
+    float2 q = (in.uv * u.a.xy - u.g.xy) / max(u.g.z, 1.0);
+    q.y = -q.y;
+    VyArm arm = vyArmFrom(v);
+    VyArmPose pose;
+    pose.yaw = v.pose.x;
+    pose.lift = v.pose.y;
+    return float4(vyArmShadow(float3(q, vySurfaceZ(length(q), arm)), arm, pose), 0, 0, 1);
+}
+
 fragment float4 vz_vinyl(VOut in [[stage_in]], constant U &u [[buffer(0)]], constant float *fine [[buffer(3)]],
                          constant VyU &v [[buffer(4)]],
-                         texture2d<float> art [[texture(2)]], texture2d<float> overlay [[texture(0)]]) {
+                         texture2d<float> art [[texture(2)]], texture2d<float> overlay [[texture(0)]],
+                         texture2d<float> shadows [[texture(9)]]) {
     // g: the record's centre (px, y down), px per unit; h: the sleeve's centre (x, record units), in front 0 or 1,
     // opacity 0…1, its turn (radians, anticlockwise)
     float2 size = u.a.xy;
@@ -919,8 +937,9 @@ fragment float4 vz_vinyl(VOut in [[stage_in]], constant U &u [[buffer(0)]], cons
     pose.lift = v.pose.y;
 
     // The tonearm's shadow where the key light meets this point (on the record, the platter or the plinth).
-    float surfaceZ = r < VY_RECORD_R ? 0.0 : r < 0.95 ? -1.8 * VY_MM : -arm.base * VY_MM;
-    float vis = showArm ? vyArmShadow(float3(q, surfaceZ), arm, pose) : 1.0;
+    // Drawn again only when the arm moves (`vz_vinyl_shadow`), as it seldom does by much.
+    float vis = !showArm ? 1.0 : v.pose.w > 0.5 ? shadows.sample(linearClamp, in.uv).r
+                                               : vyArmShadow(float3(q, vySurfaceZ(r, arm)), arm, pose);
 
     VyDeck deck;
     deck.plinth = mix(float3(0.016, 0.015, 0.016), vyLinear(u.stops[0].rgb) * 0.6, 0.5);

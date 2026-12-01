@@ -71,7 +71,7 @@ public struct VinylSide: Sendable, Equatable {
         var cut = Array(repeating: Array(repeating: 0, count: n + 1), count: count + 1)
         best[0][0] = 0
         for k in 1...count {
-            for i in 1...n {
+            for i in k...n {
                 for j in (k - 1)..<i where best[k - 1][j].isFinite {
                     let cost = max(best[k - 1][j], prefix[i] - prefix[j])
                     if cost < best[k][i] { best[k][i] = cost; cut[k][i] = j }
@@ -295,3 +295,19 @@ struct VinylUniforms {
         arm3 = SIMD4(Float(arm.counterweight.rawValue), Float(arm.headshell.rawValue), 0, 0)
     }
 }
+
+/// What the tonearm's cached shadows were drawn for (Vinyl).
+struct VinylShadowKey: Equatable {
+    var size: SIMD2<Int>
+    var place: SIMD4<Float>
+    var arm: TonearmGeometry
+    var yaw: Double
+    var lift: Double
+
+    /// Whether shadows drawn for this key still serve `now`: the same window and arm, the arm within about half a
+    /// millimetre at the stylus.
+    func stillGood(for now: VinylShadowKey) -> Bool {
+        size == now.size && place == now.place && arm == now.arm && abs(yaw - now.yaw) < 0.002 && abs(lift - now.lift) < 0.5
+    }
+}
+

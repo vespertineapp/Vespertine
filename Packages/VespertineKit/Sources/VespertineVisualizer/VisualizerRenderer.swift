@@ -147,6 +147,10 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
     private var lampDesign: MeterDesign?
     /// Everything in a design that stays still, drawn once into a texture; each frame draws only what moves over it.
     private var designStill: MTLTexture?
+    /// Vinyl: the key light's shadows of the tonearm, at half size, and what they were drawn for.
+    private var vinylShadowPipeline: MTLRenderPipelineState?
+    private var vinylShadows: MTLTexture?
+    private var vinylShadowsFor: VinylShadowKey?
     private var designStillKey = ""
 
     // Spectrogram history: one column of fine bins per step, written in place (a ring across the texture's width).
@@ -229,6 +233,11 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
                 d.colorAttachments[0].pixelFormat = pixelFormat
                 pipelines[style] = try device.makeRenderPipelineState(descriptor: d)
             }
+            let shadows = MTLRenderPipelineDescriptor()
+            shadows.vertexFunction = vertex
+            shadows.fragmentFunction = library.makeFunction(name: "vz_vinyl_shadow")
+            shadows.colorAttachments[0].pixelFormat = .r8Unorm
+            vinylShadowPipeline = try device.makeRenderPipelineState(descriptor: shadows)
             let designs = MTLRenderPipelineDescriptor()
             designs.vertexFunction = vertex
             designs.fragmentFunction = library.makeFunction(name: "vz_meters_real")
@@ -471,6 +480,10 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
             u.h = SIMD4(Float(rest.x + CGFloat(pose.offset)), Float(pose.front), Float(pose.opacity), Float(rest.tilt))
             vinyl = VinylUniforms(angle: recordAngle, side: side, hasArt: artwork != nil, arm: tonearmGeometry,
                                   yaw: arm.yaw, lift: arm.lift, armShown: settings.tonearm)
+            if settings.tonearm, var v = vinyl, updateVinylShadows(buffer: buffer, uniforms: u, vinyl: v, size: size) {
+                v.pose.w = 1
+                vinyl = v
+            }
         case .club where settings.clubMode == .waves:
             // The ripples grow with the mids and with the beat's punch; with Reduce Motion they're half the size.
             let amp = (0.03 + 0.09 * frame.mid * signal + 0.07 * Float(max(0, club.punch))) * (reduceMotion ? 0.5 : 1)
@@ -511,6 +524,7 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
         encoder.setFragmentTexture(trail ?? blank, index: 3)
         encoder.setFragmentTexture(meterFace ?? blank, index: 4)
         encoder.setFragmentTexture(designStill ?? blank, index: 5)
+        encoder.setFragmentTexture(vinylShadows ?? blank, index: 9)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         encoder.endEncoding()
         let gpu = self.gpu
@@ -943,6 +957,36 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
             let m = raw.bindMemory(to: SIMD4<Float>.self)
             for i in 0..<24 { m[i] = slots[i] }
         }
+    }
+
+    /// Vinyl: draws the tonearm's shadows again if it has moved enough to show (about half a millimetre at the stylus,
+    /// so the record's sway and warp don't redraw them every frame), or the window or the arm changed. Returns whether
+    /// they're there to read.
+    private func updateVinylShadows(buffer: MTLCommandBuffer, uniforms: VisualizerUniforms, vinyl: VinylUniforms, size: CGSize) -> Bool {
+        let w = max(Int(size.width) / 2, 1), h = max(Int(size.height) / 2, 1)
+        if vinylShadows?.width != w || vinylShadows?.height != h {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: w, height: h, mipmapped: false)
+            d.usage = [.renderTarget, .shaderRead]
+            d.storageMode = .private
+            vinylShadows = device.makeTexture(descriptor: d)
+            vinylShadowsFor = nil
+        }
+        guard let vinylShadows, let vinylShadowPipeline else { return false }
+        let key = VinylShadowKey(size: SIMD2(w, h), place: uniforms.g, arm: tonearmGeometry, yaw: arm.yaw, lift: arm.lift)
+        if let drawn = vinylShadowsFor, drawn.stillGood(for: key) { return true }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = vinylShadows
+        pass.colorAttachments[0].loadAction = .dontCare
+        pass.colorAttachments[0].storeAction = .store
+        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return false }
+        var u = uniforms, v = vinyl
+        encoder.setRenderPipelineState(vinylShadowPipeline)
+        encoder.setFragmentBytes(&u, length: MemoryLayout<VisualizerUniforms>.stride, index: 0)
+        encoder.setFragmentBytes(&v, length: MemoryLayout<VinylUniforms>.stride, index: 4)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        encoder.endEncoding()
+        vinylShadowsFor = key
+        return true
     }
 
     private func drawStill(buffer: MTLCommandBuffer, uniforms: VisualizerUniforms, slots: [SIMD4<Float>], size: CGSize) {
