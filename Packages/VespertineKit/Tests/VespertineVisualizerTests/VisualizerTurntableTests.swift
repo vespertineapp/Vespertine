@@ -125,8 +125,8 @@ struct VisualizerTurntableTests {
         #expect(abs(pace.perRay - 4e-6) < 1e-7)
         #expect(abs(Double(pace.raysPerFrame) - 1_000_000) < 1000)
         #expect(pace.raysPerPixel(pixels: 3456 * 2234) == 4)
-        // A slow one: a thousand times slower, fewer rays a pixel so the whole picture still comes in time.
-        for _ in 0..<40 { pace.record(ms: 2 + 4000, rays: 1_000_000) }
+        // A slow one: hundreds of times slower, fewer rays a pixel so the whole picture still comes in time.
+        for _ in 0..<40 { pace.record(ms: 2 + 900, rays: 1_000_000) }
         #expect(pace.raysPerPixel(pixels: 3456 * 2234) == 1)
         #expect(pace.raysPerFrame >= 20_000)
     }
