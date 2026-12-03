@@ -69,8 +69,25 @@ private final class Clock: @unchecked Sendable {
         return t
     }
 
-    private func client(_ fake: FakeLRCLIB, cache: URL, clock: Clock = Clock(), timeout: TimeInterval = 5) -> LRCLIBClient {
-        LRCLIBClient(cacheDirectory: cache, version: "1.3.5", timeout: timeout, now: { clock.now }, transport: fake.transport)
+    private func client(_ fake: FakeLRCLIB, cache: URL, clock: Clock = Clock(), timeout: TimeInterval = 5,
+                        maxFiles: Int = LRCLIBClient.defaultMaxFiles, maxBytes: Int = LRCLIBClient.defaultMaxBytes) -> LRCLIBClient {
+        LRCLIBClient(cacheDirectory: cache, version: "1.3.5", timeout: timeout, maxFiles: maxFiles, maxBytes: maxBytes,
+                     now: { clock.now }, transport: fake.transport)
+    }
+
+    /// A kept answer for a song titled `title`, last written at `age` seconds after 2001, as the client would name it.
+    @discardableResult
+    private func seed(_ cache: URL, title: String, age: TimeInterval, bytes: Int = 0) throws -> URL {
+        let url = cache.appendingPathComponent(try #require(LRCLIBQuery(track: song(title: title))).cacheName)
+        var body = #"{"asked":0,"found":true,"instrumental":false,"plain":"words of \#(title)"}"#
+        if bytes > body.utf8.count { body = body.replacingOccurrences(of: "words", with: "words" + String(repeating: " ", count: bytes - body.utf8.count)) }
+        try Data(body.utf8).write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceReferenceDate: age)], ofItemAtPath: url.path)
+        return url
+    }
+
+    private func kept(_ cache: URL) throws -> Set<String> {
+        Set(try FileManager.default.contentsOfDirectory(atPath: cache.path))
     }
 
     // MARK: Off means off
@@ -256,6 +273,67 @@ private final class Clock: @unchecked Sendable {
         #expect(await client(fake, cache: cache, timeout: 0.3).lyrics(for: song(), enabled: true) == nil)
         #expect(Date().timeIntervalSince(start) < 5)
         #expect(try FileManager.default.contentsOfDirectory(atPath: cache.path).isEmpty)
+    }
+
+    @Test("The cache keeps to its number of files: the oldest answers go first, the new one and other files stay")
+    func cacheKeepsToItsFileLimit() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let oldest = try seed(cache, title: "a", age: 100)
+        let older = try seed(cache, title: "b", age: 200)
+        let newer = try seed(cache, title: "c", age: 300)
+        // Not the client's: never counted or removed.
+        try Data("x".utf8).write(to: cache.appendingPathComponent("notes.txt"))
+
+        let fake = FakeLRCLIB([.status(200, Self.synced)])
+        let lrclib = client(fake, cache: cache, maxFiles: 2)
+        #expect(await lrclib.lyrics(for: song(title: "d"), enabled: true)?.isSynced == true)
+        let fresh = try #require(LRCLIBQuery(track: song(title: "d"))).cacheName
+        #expect(try kept(cache) == [newer.lastPathComponent, fresh, "notes.txt"])
+        #expect(!FileManager.default.fileExists(atPath: oldest.path) && !FileManager.default.fileExists(atPath: older.path))
+    }
+
+    @Test("The cache keeps to its size: the oldest answers go until the folder is under it")
+    func cacheKeepsToItsSize() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        try seed(cache, title: "a", age: 100, bytes: 400)
+        try seed(cache, title: "b", age: 200, bytes: 400)
+        let c = try seed(cache, title: "c", age: 300, bytes: 400)
+
+        let fake = FakeLRCLIB([.status(200, Self.plainOnly)])
+        let lrclib = client(fake, cache: cache, maxBytes: 700)
+        #expect(await lrclib.lyrics(for: song(title: "d"), enabled: true) != nil)
+        let fresh = try #require(LRCLIBQuery(track: song(title: "d"))).cacheName
+        #expect(try kept(cache) == [c.lastPathComponent, fresh])
+        let total = try kept(cache).reduce(0) { sum, name in
+            sum + ((try? cache.appendingPathComponent(name).resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        }
+        #expect(total <= 700)
+    }
+
+    @Test("An answer shown from the cache counts as recent, so the songs played most stay when it's full")
+    func cacheKeepsWhatIsPlayed() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let a = try seed(cache, title: "a", age: 100)
+        let b = try seed(cache, title: "b", age: 200)
+
+        let fake = FakeLRCLIB([.status(200, Self.synced)])
+        let lrclib = client(fake, cache: cache, maxFiles: 2)
+        // "a" is the oldest, but it's played again: shown from the cache, not asked for.
+        #expect(await lrclib.lyrics(for: song(title: "a"), enabled: true)?.lines.first?.text == "words of a")
+        #expect(fake.requests.isEmpty)
+        _ = await lrclib.lyrics(for: song(title: "c"), enabled: true)
+        let fresh = try #require(LRCLIBQuery(track: song(title: "c"))).cacheName
+        #expect(try kept(cache) == [a.lastPathComponent, fresh])
+        #expect(!FileManager.default.fileExists(atPath: b.path))
+    }
+
+    @Test("The default limits: 5,000 answers and 50 MB")
+    func defaultLimits() {
+        #expect(LRCLIBClient.defaultMaxFiles == 5_000)
+        #expect(LRCLIBClient.defaultMaxBytes == 50 * 1_024 * 1_024)
     }
 
     @Test("A cache file that can't be read is asked again, not trusted")
