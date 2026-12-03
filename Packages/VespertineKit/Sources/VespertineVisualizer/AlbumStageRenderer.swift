@@ -38,6 +38,11 @@ public struct AlbumStageQuality: Sendable, Equatable {
     public var samples: Int
     public var reflections: Bool
 
+    public init(samples: Int, reflections: Bool) {
+        self.samples = samples
+        self.reflections = reflections
+    }
+
     /// Best first.
     public static let ladder = [
         AlbumStageQuality(samples: 4, reflections: true), AlbumStageQuality(samples: 2, reflections: true),
