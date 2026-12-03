@@ -136,6 +136,8 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
     /// The side each cover has been asked for at, until it arrives.
     private var pending: [String: Int] = [:]
     static let coverLimit = 280
+    /// How many covers may be on their way at once.
+    static let requestsAtOnce = 8
 
     private var frame = 0
     private var dirty = true
@@ -201,12 +203,6 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
         // A bigger picture of a cover already showing takes its place without fading in again.
         let shown = covers[id].map { $0.cover.hasPicture ? $0.shown : 0 } ?? 0
         covers[id] = Entry(cover: cover, used: frame, shown: shown)
-        dirty = true
-    }
-
-    /// A cover that was asked for won't be coming (too many were waiting): it is asked for again if it is still wanted.
-    public func dropRequest(for id: String) {
-        pending[id] = nil
         dirty = true
     }
 
@@ -597,20 +593,19 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
         let focus = motion.focused
         // Nearest the chosen album first.
         let order = range.sorted { abs($0 - focus) < abs($1 - focus) }
-        var asked = 0
         for index in order {
+            // A few at a time: by the time more could be made ready, the row may have moved on to other albums.
+            guard pending.count < Self.requestsAtOnce else { return }
             let item = items[index]
             let near = abs(index - focus) <= 1
             let want = near ? front : others
             let have = covers[item.id].map { $0.cover.hasPicture ? $0.cover.side : want } ?? 0
             let spineMissing = wantsSpine && covers[item.id] != nil && covers[item.id]?.cover.spine == nil
-            guard have < want || spineMissing, (pending[item.id] ?? 0) < want else { continue }
+            guard have < want || spineMissing, pending[item.id] == nil else { continue }
             // While the row flies past, only the small pictures are worth fetching.
             if near && have > 0 && motion.settled < 0.5 && !spineMissing { continue }
             pending[item.id] = want
             coverRequest(item, want, wantsSpine)
-            asked += 1
-            if asked >= 24 { dirty = true; break }
         }
     }
 

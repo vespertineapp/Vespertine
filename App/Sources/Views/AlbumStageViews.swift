@@ -335,11 +335,6 @@ final class AlbumStageMTKView: MTKView {
     private var link: CADisplayLink?
     private var idleTicks = 0
     private var reported = -1
-    /// Covers being made ready, and the ones waiting their turn (the newest first).
-    private var loading = 0
-    private var waiting: [(item: AlbumStageItem, side: Int, spine: Bool)] = []
-    static let loadsAtOnce = 6
-    static let waitingLimit = 96
 
     // MARK: Drawing
 
@@ -398,37 +393,22 @@ final class AlbumStageMTKView: MTKView {
 
     // MARK: Covers
 
-    /// Makes an album's cover ready off the main thread, a few at a time. When more are waiting than could matter (the
-    /// row flew past them), the oldest are dropped; the renderer asks again for any that are still in view.
+    /// Makes an album's cover ready off the main thread (the renderer asks for a few at a time, nearest the chosen
+    /// album first).
     func load(_ item: AlbumStageItem, side: Int, spine: Bool) {
-        waiting.append((item, side, spine))
-        if waiting.count > Self.waitingLimit {
-            let dropped = waiting.removeFirst()
-            renderer?.dropRequest(for: dropped.item.id)
-        }
-        loadNext()
-    }
-
-    private func loadNext() {
-        while loading < Self.loadsAtOnce, let next = waiting.popLast() {
-            guard let renderer else { return }
-            loading += 1
-            let key = artwork[next.item.id] ?? nil
-            let url = key.flatMap { key in ArtworkCache.shared.store.map { $0.url(for: key, minimumSize: next.side) } }
-            let device = UncheckedDevice(device: renderer.device)
-            let item = next.item, side = next.side, spine = next.spine
-            Task { @MainActor [weak self] in
-                let cover = await Task.detached(priority: .utility) {
-                    let image = url.flatMap { VisualizerArtworkImage.load(contentsOf: $0) }
-                    return AlbumStageCover.prepare(image: image, title: item.title, artist: item.artist, seed: item.seed, side: side,
-                                                   spine: spine, device: device.device)
-                }.value
-                guard let self else { return }
-                self.loading -= 1
-                self.renderer?.setCover(cover, for: item.id)
-                self.wake()
-                self.loadNext()
-            }
+        guard let renderer else { return }
+        let key = artwork[item.id] ?? nil
+        let url = key.flatMap { key in ArtworkCache.shared.store.map { $0.url(for: key, minimumSize: side) } }
+        let device = UncheckedDevice(device: renderer.device)
+        Task { @MainActor [weak self] in
+            let cover = await Task.detached(priority: .utility) {
+                let image = url.flatMap { VisualizerArtworkImage.load(contentsOf: $0) }
+                return AlbumStageCover.prepare(image: image, title: item.title, artist: item.artist, seed: item.seed, side: side,
+                                               spine: spine, device: device.device)
+            }.value
+            guard let self else { return }
+            self.renderer?.setCover(cover, for: item.id)
+            self.wake()
         }
     }
 
