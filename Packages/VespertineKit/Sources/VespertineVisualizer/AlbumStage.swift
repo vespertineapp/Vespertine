@@ -195,10 +195,9 @@ public struct AlbumStageLayout: Sendable, Equatable {
     func shelfRow(position: Double, count: Int) -> Float {
         let rows = max((count + perRow - 1) / perRow, 1)
         let row = Float(position) / Float(perRow) - 0.5 + 0.5 / Float(perRow)
-        // A library of one or two shelves sits still; a longer one never scrolls past its first or last shelf.
-        let slack: Float = 0.45
-        guard Float(rows) > Self.shelvesInView - 0.6 else { return Float(rows - 1) / 2 }
-        return min(max(row, slack), Float(rows - 1) - slack)
+        // The bookcase's top stays at the top of the view, and a long library never scrolls past its last shelf.
+        let top: Float = 0.62
+        return min(max(row, top), max(Float(rows - 1) - 0.45, top))
     }
 
     // MARK: Poses
@@ -255,7 +254,8 @@ public struct AlbumStageLayout: Sendable, Equatable {
             let lift = focus * 0.16
             let fly = heroShare > 0 ? focus * Self.smooth(rest) : 0
             let camera = shelfCameraY(position: position, count: count)
-            let heroDepth: Float = 1.4
+            // As near as leaves the whole case in its share of the view.
+            let heroDepth = min(1.4, max(shelfDistance - 1.30 / (heroShare * Self.slope * aspect), 0.5))
             let seen = (shelfDistance - heroDepth) * Self.slope * aspect
             let hero = SIMD3(-seen / 2 + seen * heroShare * 0.5, camera - 0.5, heroDepth)
             // Out of the shelf first, then across: the case never passes through its neighbours.
@@ -267,11 +267,11 @@ public struct AlbumStageLayout: Sendable, Equatable {
                                   slideDirection: SIMD2(1, 0), dim: 0)
         case .crate:
             // Behind the chosen sleeve the others lean back; the ones already passed have been flipped towards the
-            // viewer and lie against the crate's front.
+            // viewer and lie on one another at the crate's front, their backs up.
             let flipped = Self.smooth(min(max(-offset, 0), 1))
-            let pitch = -0.21 + flipped * 1.20
+            let pitch = -0.21 + flipped * 1.50
             let gap: Float = 0.046
-            let z = -offset * gap + flipped * 0.34
+            let z = -offset * gap + flipped * 0.30
             let jitter = (seed - 0.5)
             let x = jitter * 0.03 * (1 - focus)
             let yaw = jitter * 0.035 * (1 - focus)

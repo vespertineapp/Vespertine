@@ -545,10 +545,9 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
             let width = span.upperBound - span.lowerBound + 0.10
             let middle = (span.upperBound + span.lowerBound) / 2
             let pitch = AlbumStageLayout.shelfPitch, t = AlbumStageLayout.boardThickness, deep = AlbumStageLayout.shelfDepth
-            let rows = max((items.count + layout.perRow - 1) / layout.perRow, 1)
             let at = Int((layout.shelfRow(position: motion.position, count: items.count) + 0.5).rounded(.down))
-            let first = max(at - 3, 0), last = min(at + 3, rows - 1)
-            guard first <= last else { return out }
+            // Empty shelves carry on under the last cases, so the bookcase fills the view.
+            let first = max(at - 3, 0), last = at + 3
             // A board under each shelf of cases, and one over the top shelf.
             for row in (first - 1)...last where row >= -1 {
                 wood(centre: SIMD3(middle, -Float(row) * pitch - t / 2 + (row < 0 ? 0 : 0), -deep / 2 + 0.06),
@@ -563,7 +562,7 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
             wood(centre: SIMD3(middle, (top + bottom) / 2, -deep + 0.045), size: SIMD3(width, tall, 0.03), light: 0.45, seed: 0.9)
         case .crate:
             let wall: Float = 0.036, half: Float = 0.555
-            let back: Float = -1.75, front: Float = 1.30
+            let back: Float = -1.75, front: Float = 1.50
             let length = front - back
             let mid = (front + back) / 2
             wood(centre: SIMD3(-half - wall / 2, 0.30, mid), size: SIMD3(wall, 0.60, length + 2 * wall), seed: 0.21,

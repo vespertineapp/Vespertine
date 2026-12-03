@@ -319,7 +319,8 @@ struct AlbumStageMetalView: NSViewRepresentable {
             renderer.motion.go(to: index, animated: false)
         }
         view.wake()
-        view.reportFocus()
+        // Not now: the page's own state can't change while SwiftUI is still making or updating this view.
+        DispatchQueue.main.async { [weak view] in view?.reportFocus() }
     }
 
     static func dismantleNSView(_ view: AlbumStageMTKView, coordinator: ()) {
