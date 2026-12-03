@@ -149,7 +149,7 @@ public struct AlbumStageLayout: Sendable, Equatable {
     /// How far the row's camera stands back: the cover in front is about half the view's height, and a narrow view
     /// still shows a neighbour each side.
     var rowDistance: Float {
-        let tall: Float = 2.2
+        let tall: Float = 2.05
         let wide: Float = (style == .carousel ? 2.7 : 3.2) / aspect
         return max(tall, wide) / Self.slope
     }
@@ -295,7 +295,7 @@ public struct AlbumStageLayout: Sendable, Equatable {
             let middle = discRoom * 0.40
             let d = rowDistance
             return AlbumStageCamera(eye: SIMD3(middle + lean.x * 0.10, 0.68 + lean.y * 0.05, d),
-                                    target: SIMD3(middle, 0.40, 0), fieldOfView: Self.fieldOfView)
+                                    target: SIMD3(middle, 0.30, 0), fieldOfView: Self.fieldOfView)
         case .shelf:
             let y = shelfCameraY(position: position, count: count)
             return AlbumStageCamera(eye: SIMD3(lean.x * 0.12, y + lean.y * 0.08, shelfDistance),

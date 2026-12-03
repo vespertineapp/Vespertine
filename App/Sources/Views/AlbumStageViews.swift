@@ -112,6 +112,11 @@ struct AlbumStagePage: View {
 
     private var chosen: AlbumFamily? { families.indices.contains(focus) ? families[focus] : families.last }
 
+    /// Developer aid: `-VespertineStageAlbum <title>` opens the stage on that album (screenshots).
+    private var qaStart: String? {
+        LaunchArguments().string(forKey: "VespertineStageAlbum").flatMap { title in families.first { $0.title == title }?.id }
+    }
+
     var body: some View {
         let playingKey = model.player.state != .stopped ? model.player.currentLibraryTrack?.albumKey : nil
         let playing = playingKey.flatMap { key in families.first { $0.contains(key) }?.id }
@@ -122,7 +127,7 @@ struct AlbumStagePage: View {
                     items: families.map { AlbumStageItem(id: $0.id, title: $0.title.libraryDisplayName, artist: $0.artist.libraryDisplayName) },
                     artwork: Dictionary(families.map { ($0.id, $0.representative.artworkKey) }, uniquingKeysWith: { a, _ in a }),
                     playing: playing, isPlaying: model.player.isPlaying, calm: reduceMotion, sortedByTitle: sortedByTitle,
-                    start: AlbumStageShared.lastAlbum[pageKey],
+                    start: AlbumStageShared.lastAlbum[pageKey] ?? qaStart,
                     onFocus: { index in
                         focus = index
                         if families.indices.contains(index) { AlbumStageShared.lastAlbum[pageKey] = families[index].id }
