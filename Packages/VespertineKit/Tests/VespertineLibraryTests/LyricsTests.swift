@@ -221,8 +221,9 @@ import Testing
         #expect(Lyrics.sidecar(near: song) == nil)
     }
 
-    /// The order: synced lyrics in the tag, then a .lrc beside the file, then a .txt beside it, then the tag's plain
-    /// lyrics. LRCLIB (when switched on) only when there are none of these: see LRCLIBTests.
+    /// The order: a file beside the song wins over the tag (it was put there on purpose), and synced beats plain
+    /// within each: a synced .lrc, a synced .txt, a plain .lrc, a plain .txt, then the tag's synced lyrics, then its
+    /// plain ones. LRCLIB (when switched on) only when there are none of these: see LRCLIBTests.
     @Test func whichLyricsWin() throws {
         let dir = try folder()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -240,36 +241,48 @@ import Testing
         #expect(found?.source == .embedded)
         #expect(found?.isSynced == true)
 
-        // A .lrc beside the file beats plain embedded lyrics, but not synced ones.
+        // A synced .lrc beside the file beats the tag's lyrics, synced or plain.
         try "[00:02.00]from the file".write(to: lrc, atomically: true, encoding: .utf8)
         found = Lyrics.find(embedded: "plain words", file: song)
         #expect(found?.source == .sidecar)
         #expect(found?.lines.first?.text == "from the file")
         found = Lyrics.find(embedded: "[00:01.00]synced words", file: song)
-        #expect(found?.source == .embedded)
-        #expect(found?.lines.first?.text == "synced words")
+        #expect(found?.source == .sidecar)
+        #expect(found?.lines.first?.text == "from the file")
 
-        // A .lrc without time stamps still beats plain embedded lyrics, and is used when there are none.
+        // A .lrc without time stamps still beats the tag, even synced lyrics in it, and is used when there are none.
         try "just words".write(to: lrc, atomically: true, encoding: .utf8)
         #expect(Lyrics.find(embedded: "plain words", file: song)?.lines.first?.text == "just words")
+        found = Lyrics.find(embedded: "[00:01.00]synced words", file: song)
+        #expect(found?.source == .sidecar)
+        #expect(found?.lines.first?.text == "just words")
         #expect(Lyrics.find(embedded: nil, file: song)?.source == .sidecar)
         #expect(Lyrics.find(embedded: "  ", file: song)?.source == .sidecar)
 
-        // A .txt beside the file: after the .lrc, before plain embedded lyrics.
+        // A plain .txt beside the file: after a plain .lrc, before the tag's lyrics, synced or plain.
         try "words from the txt".write(to: txt, atomically: true, encoding: .utf8)
         #expect(Lyrics.find(embedded: "plain words", file: song)?.lines.first?.text == "just words")
         try FileManager.default.removeItem(at: lrc)
         found = Lyrics.find(embedded: "plain words", file: song)
         #expect(found?.source == .sidecar)
         #expect(found?.lines.first?.text == "words from the txt")
-        #expect(Lyrics.find(embedded: "[00:01.00]synced words", file: song)?.source == .embedded)
+        found = Lyrics.find(embedded: "[00:01.00]synced words", file: song)
+        #expect(found?.source == .sidecar)
+        #expect(found?.lines.first?.text == "words from the txt")
 
         // A synced .lrc beats a .txt that has time stamps too, and a synced .txt beats a plain .lrc.
         try "[00:03.00]timed txt".write(to: txt, atomically: true, encoding: .utf8)
         try "[00:04.00]timed lrc".write(to: lrc, atomically: true, encoding: .utf8)
         #expect(Lyrics.find(embedded: nil, file: song)?.lines.first?.text == "timed lrc")
+        #expect(Lyrics.find(embedded: "[00:01.00]synced words", file: song)?.lines.first?.text == "timed lrc")
         try "plain lrc".write(to: lrc, atomically: true, encoding: .utf8)
         #expect(Lyrics.find(embedded: nil, file: song)?.lines.first?.text == "timed txt")
+        #expect(Lyrics.find(embedded: "[00:01.00]synced words", file: song)?.lines.first?.text == "timed txt")
+
+        // Only once there's nothing beside the file does the tag speak.
+        try FileManager.default.removeItem(at: lrc)
+        try FileManager.default.removeItem(at: txt)
+        #expect(Lyrics.find(embedded: "[00:01.00]synced words", file: song)?.source == .embedded)
     }
 
     @Test func emptySidecarsAreNoLyrics() throws {
