@@ -215,7 +215,7 @@ public struct AlbumStageLayout: Sendable, Equatable {
             lower = min((row - 2) * perRow, Int(position.rounded(.down)))
             upper = max((row + 3) * perRow - 1, Int(position.rounded(.up)))
         case .crate:
-            lower = Int(position.rounded(.down)) - 6
+            lower = Int(position.rounded(.down)) - 5
             upper = Int(position.rounded(.up)) + reach
         }
         let first = min(max(lower, 0), count - 1), last = min(max(upper, 0), count - 1)
@@ -271,7 +271,8 @@ public struct AlbumStageLayout: Sendable, Equatable {
             let flipped = Self.smooth(min(max(-offset, 0), 1))
             let pitch = -0.21 + flipped * 1.50
             let gap: Float = 0.046
-            let z = -offset * gap + flipped * 0.30
+            // The passed ones pile up, each lying on the one flipped before it, short of the crate's front.
+            let z = -max(offset, -1) * gap + flipped * 0.30 + max(-offset - 1, 0) * 0.05
             let jitter = (seed - 0.5)
             let x = jitter * 0.03 * (1 - focus)
             let yaw = jitter * 0.035 * (1 - focus)
