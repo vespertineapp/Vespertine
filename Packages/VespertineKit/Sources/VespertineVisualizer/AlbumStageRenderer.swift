@@ -204,6 +204,12 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
         dirty = true
     }
 
+    /// A cover that was asked for won't be coming (too many were waiting): it is asked for again if it is still wanted.
+    public func dropRequest(for id: String) {
+        pending[id] = nil
+        dirty = true
+    }
+
     /// Forgets every cover (the library's pictures changed).
     public func resetCovers() {
         covers.removeAll()
