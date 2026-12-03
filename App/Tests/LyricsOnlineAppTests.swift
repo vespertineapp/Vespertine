@@ -8,7 +8,7 @@ import Testing
 @Suite("Lyrics from LRCLIB in the app", .serialized) @MainActor
 struct LyricsOnlineAppTests {
     /// Counts what would have gone to LRCLIB, and answers with one synced line.
-    private final class Counter: @unchecked Sendable {
+    private nonisolated final class Counter: @unchecked Sendable {
         private let lock = NSLock()
         private var count = 0
         var requests: Int { lock.withLock { count } }
