@@ -8,7 +8,7 @@ import VespertineAudio
 
 /// The words of a song, line by line. Synced lyrics (LRC) carry the time each line is sung; plain ones don't.
 public struct Lyrics: Sendable, Hashable {
-    public enum Source: String, Sendable { case embedded, sidecar }
+    public enum Source: String, Sendable { case embedded, sidecar, online }
 
     public struct Line: Sendable, Hashable {
         /// When the line starts, in seconds into the song (offset applied). nil in plain lyrics.
@@ -156,6 +156,12 @@ public extension Lyrics {
             if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue { return url }
         }
         return nil
+    }
+
+    static func textSidecar(near file: URL) -> URL? { nil }
+
+    static func find(for track: Track, online: LRCLIBClient, fetchOnline: Bool, timeout: TimeInterval = 5) async -> Lyrics? {
+        await find(for: track, timeout: timeout)
     }
 
     /// Reads a .lrc file: UTF-8 or UTF-16 (with its byte order mark), else GB 18030 (most Chinese .lrc files), else

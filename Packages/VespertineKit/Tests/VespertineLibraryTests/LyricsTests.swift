@@ -123,6 +123,26 @@ import Testing
         let lyrics = try #require(Lyrics.parse("\n\n  Words  \n\n"))
         #expect(texts(lyrics) == ["Words"])
     }
+
+    @Test func syncedLyricsAsLRCLIBSendsThem() throws {
+        // A space after each stamp, an empty stamped line for the intro, a line ending at the end.
+        let lyrics = try #require(Lyrics.parse("[00:00.00] \n[00:17.12] I feel your breath upon my neck\n[00:21.84] A soft caress\n"))
+        #expect(lyrics.isSynced)
+        #expect(times(lyrics) == [0, 17.12, 21.84])
+        #expect(texts(lyrics) == ["", "I feel your breath upon my neck", "A soft caress"])
+    }
+
+    @Test func offsetMovesRepeatedLinesToo() throws {
+        let lyrics = try #require(Lyrics.parse("[offset:-500]\n[00:01.00][00:30.00]chorus\n[00:10.00]verse"))
+        #expect(times(lyrics) == [1.5, 10.5, 30.5])
+        #expect(texts(lyrics) == ["chorus", "verse", "chorus"])
+    }
+
+    @Test func tagsInCapitalsAreStillTags() throws {
+        let lyrics = try #require(Lyrics.parse("[AR:Artist]\n[Offset:+1000]\n[00:05.00]line"))
+        #expect(texts(lyrics) == ["line"])
+        #expect(times(lyrics) == [4])
+    }
 }
 
 @Suite struct LyricsTimingTests {
@@ -189,13 +209,28 @@ import Testing
         #expect(Lyrics.read(utf16)?.lines.first?.text == "Grüße")
     }
 
-    @Test func syncedWinsOverPlain() throws {
+    @Test func textSidecarSharesTheBaseName() throws {
+        let dir = try folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let song = dir.appendingPathComponent("01 Song.flac")
+        try Data().write(to: song)
+        #expect(Lyrics.textSidecar(near: song) == nil)
+        try "words".write(to: dir.appendingPathComponent("01 Song.TXT"), atomically: true, encoding: .utf8)
+        #expect(Lyrics.textSidecar(near: song)?.lastPathComponent.lowercased() == "01 song.txt")
+        // The .lrc is still only a .lrc.
+        #expect(Lyrics.sidecar(near: song) == nil)
+    }
+
+    /// The order: synced lyrics in the tag, then a .lrc beside the file, then a .txt beside it, then the tag's plain
+    /// lyrics. LRCLIB (when switched on) only when there are none of these: see LRCLIBTests.
+    @Test func whichLyricsWin() throws {
         let dir = try folder()
         defer { try? FileManager.default.removeItem(at: dir) }
         let song = dir.appendingPathComponent("Song.flac")
         try Data().write(to: song)
+        let lrc = dir.appendingPathComponent("Song.lrc"), txt = dir.appendingPathComponent("Song.txt")
 
-        // Plain embedded lyrics and no sidecar: the embedded ones.
+        // Plain embedded lyrics and nothing beside the file: the embedded ones.
         var found = Lyrics.find(embedded: "plain words", file: song)
         #expect(found?.source == .embedded)
         #expect(found?.isSynced == false)
@@ -205,19 +240,46 @@ import Testing
         #expect(found?.source == .embedded)
         #expect(found?.isSynced == true)
 
-        // A synced sidecar beats plain embedded lyrics, and embedded synced ones too (it was put there on purpose).
-        try "[00:02.00]from the file".write(to: dir.appendingPathComponent("Song.lrc"), atomically: true, encoding: .utf8)
+        // A .lrc beside the file beats plain embedded lyrics, but not synced ones.
+        try "[00:02.00]from the file".write(to: lrc, atomically: true, encoding: .utf8)
         found = Lyrics.find(embedded: "plain words", file: song)
         #expect(found?.source == .sidecar)
         #expect(found?.lines.first?.text == "from the file")
         found = Lyrics.find(embedded: "[00:01.00]synced words", file: song)
-        #expect(found?.source == .sidecar)
+        #expect(found?.source == .embedded)
+        #expect(found?.lines.first?.text == "synced words")
 
-        // A sidecar without time stamps loses to embedded lyrics, but is used when there are none.
-        try "just words".write(to: dir.appendingPathComponent("Song.lrc"), atomically: true, encoding: .utf8)
-        #expect(Lyrics.find(embedded: "plain words", file: song)?.source == .embedded)
+        // A .lrc without time stamps still beats plain embedded lyrics, and is used when there are none.
+        try "just words".write(to: lrc, atomically: true, encoding: .utf8)
+        #expect(Lyrics.find(embedded: "plain words", file: song)?.lines.first?.text == "just words")
         #expect(Lyrics.find(embedded: nil, file: song)?.source == .sidecar)
         #expect(Lyrics.find(embedded: "  ", file: song)?.source == .sidecar)
+
+        // A .txt beside the file: after the .lrc, before plain embedded lyrics.
+        try "words from the txt".write(to: txt, atomically: true, encoding: .utf8)
+        #expect(Lyrics.find(embedded: "plain words", file: song)?.lines.first?.text == "just words")
+        try FileManager.default.removeItem(at: lrc)
+        found = Lyrics.find(embedded: "plain words", file: song)
+        #expect(found?.source == .sidecar)
+        #expect(found?.lines.first?.text == "words from the txt")
+        #expect(Lyrics.find(embedded: "[00:01.00]synced words", file: song)?.source == .embedded)
+
+        // A synced .lrc beats a .txt that has time stamps too, and a synced .txt beats a plain .lrc.
+        try "[00:03.00]timed txt".write(to: txt, atomically: true, encoding: .utf8)
+        try "[00:04.00]timed lrc".write(to: lrc, atomically: true, encoding: .utf8)
+        #expect(Lyrics.find(embedded: nil, file: song)?.lines.first?.text == "timed lrc")
+        try "plain lrc".write(to: lrc, atomically: true, encoding: .utf8)
+        #expect(Lyrics.find(embedded: nil, file: song)?.lines.first?.text == "timed txt")
+    }
+
+    @Test func emptySidecarsAreNoLyrics() throws {
+        let dir = try folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let song = dir.appendingPathComponent("Song.flac")
+        try "[ti:Song]\n".write(to: dir.appendingPathComponent("Song.lrc"), atomically: true, encoding: .utf8)
+        try "\n\n".write(to: dir.appendingPathComponent("Song.txt"), atomically: true, encoding: .utf8)
+        #expect(Lyrics.find(embedded: "plain words", file: song)?.source == .embedded)
+        #expect(Lyrics.find(embedded: nil, file: song) == nil)
     }
 
     @Test func nothingAnywhere() throws {
