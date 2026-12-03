@@ -302,8 +302,9 @@ public struct AlbumStageLayout: Sendable, Equatable {
                                     target: SIMD3(0, y, 0), fieldOfView: Self.fieldOfView)
         case .crate:
             let back = max(1, 1.45 / aspect)
-            return AlbumStageCamera(eye: SIMD3(lean.x * 0.12, 0.55 + 1.75 * back + lean.y * 0.06, 0.60 + 3.30 * back),
-                                    target: SIMD3(0, 0.50, 0.12), fieldOfView: Self.fieldOfView)
+            // The whole crate, under the album's name at the top of the view.
+            return AlbumStageCamera(eye: SIMD3(lean.x * 0.12, 0.50 + 2.35 * back + lean.y * 0.06, 0.50 + 4.50 * back),
+                                    target: SIMD3(0, 0.65, 0.12), fieldOfView: Self.fieldOfView)
         }
     }
 
