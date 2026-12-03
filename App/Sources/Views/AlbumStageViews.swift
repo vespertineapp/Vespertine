@@ -201,10 +201,11 @@ struct AlbumStagePage: View {
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 22)
+        // Beside the bookcase the words keep to the room the album off the shelf has.
+        .padding(.horizontal, style == .shelf ? 10 : 22)
         .padding(.vertical, 14)
-        .frame(maxWidth: style == .shelf ? 330 : 520)
-        .padding(.horizontal, style == .shelf ? 16 : 0)
+        .frame(maxWidth: style == .shelf ? 280 : 520)
+        .padding(.horizontal, style == .shelf ? 8 : 0)
         .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
     }
