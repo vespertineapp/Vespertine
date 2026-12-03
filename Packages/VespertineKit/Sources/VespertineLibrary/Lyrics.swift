@@ -169,17 +169,15 @@ public extension Lyrics {
         return String(data: data, encoding: gb18030) ?? String(data: data, encoding: .windowsCP1252)
     }
 
-    /// The lyrics to show, the first there is of: synced lyrics in the tag, a .lrc beside the file, a .txt beside it,
-    /// the tag's plain lyrics. Beside the file, synced lyrics come first (a .txt with time stamps before a .lrc
-    /// without). Blocking: reads the folder of `file`, unless the tag's lyrics are synced.
+    /// The lyrics to show. A file beside the song wins over the tag (it was put there on purpose), and synced beats
+    /// plain within each: a synced .lrc, a synced .txt, a plain .lrc, a plain .txt, then the tag's lyrics (synced or
+    /// plain, it holds one or the other). Blocking: reads the folder of `file`.
     static func find(embedded: String?, file: URL?) -> Lyrics? {
-        let tag = embedded.flatMap { parse($0, source: .embedded) }
-        if let tag, tag.isSynced { return tag }
         let lrc = file.flatMap(sidecar(near:)).flatMap(read)
         if let lrc, lrc.isSynced { return lrc }
         let txt = file.flatMap(textSidecar(near:)).flatMap(read)
         if let txt, txt.isSynced { return txt }
-        return lrc ?? txt ?? tag
+        return lrc ?? txt ?? embedded.flatMap { parse($0, source: .embedded) }
     }
 
     /// The lyrics of `track`, from its tag and the .lrc or .txt beside its file. The folder is read off the calling
