@@ -195,7 +195,7 @@ fragment float4 as_fragment(ASOut in [[stage_in]], constant ASFrame &f [[buffer(
             col = vyShade(n, V, c, float3(0.04), 0.5, 1.0);
         } else {
             // The card's edge.
-            float3 c = float3(0.50, 0.48, 0.44) * (0.8 + 0.2 * vyNoise(lp.xy * 500.0 + lp.z * 900.0));
+            float3 c = float3(0.30, 0.285, 0.26) * (0.8 + 0.2 * vyNoise(lp.xy * 500.0 + lp.z * 900.0));
             col = vyShade(n, V, c, float3(0.04), 0.6, 1.0);
         }
     } else if (material == AS_CASE) {
@@ -222,8 +222,8 @@ fragment float4 as_fragment(ASOut in [[stage_in]], constant ASFrame &f [[buffer(
             }
             // The lid: clear, hard, and never quite without hairlines.
             float2 across = float2(lp.x * 0.83 + lp.y * 0.55, lp.y * 0.83 - lp.x * 0.55);
-            float hair = pow(vyNoise(float2(across.x * 420.0, across.y * 7.0) + d.p.z * 31.0), 7.0);
-            col = under + asPlastic(n, V, 0.045) * (1.0 + 3.0 * hair);
+            float hair = pow(vyNoise(float2(across.x * 420.0, across.y * 7.0) + d.p.z * 31.0), 16.0);
+            col = under + asPlastic(n, V, 0.045) * (1.0 + 1.5 * hair);
             // Its polished edge, and the half-moon tabs that hold the booklet at the top and the bottom.
             float border = min(min(x, w - x), h * 0.5 - abs(y));
             col += float3(0.05) * (1.0 - smoothstep(0.0, 0.005, border));
@@ -278,7 +278,7 @@ fragment float4 as_fragment(ASOut in [[stage_in]], constant ASFrame &f [[buffer(
             metal += l.colour * nl * exp(-ht * ht / 0.012) * pow(max(dot(n, H), 0.0), 3.0) * 0.45;
             float order = abs(dot(l.dir + V, B)) * 3.4;
             float band = smoothstep(0.12, 0.5, order) * (1.0 - smoothstep(2.3, 3.1, order));
-            rainbow += asSpectrum(fract(order)) * l.colour * nl * band * exp(-ht * ht / 0.22) * 0.20;
+            rainbow += asSpectrum(fract(order)) * l.colour * nl * band * exp(-ht * ht / 0.22) * 0.11;
         }
         float3 c = metal + rainbow * (printed ? 1.0 : 1.7);
         if (printed) {
@@ -324,9 +324,10 @@ fragment float4 as_fragment(ASOut in [[stage_in]], constant ASFrame &f [[buffer(
         col = vyShade(n, V, c, float3(0.04), 0.5, 1.0) * d.q.y;
     }
 
-    float3 shown = mix(vyToneMap(col * 1.15), bg, dim);
+    // Further from the front: first in less light, then gone into the room.
+    float3 shown = mix(vyToneMap(col * 1.15 * (1.0 - 0.5 * smoothstep(0.0, 0.35, dim))), bg, smoothstep(0.45, 1.0, dim));
     float alpha = 1.0;
-    if (mirrored) alpha = f.backdrop.w * exp(-world.y * 2.6) * (1.0 - dim);
+    if (mirrored) alpha = f.backdrop.w * exp(-world.y * 2.6) * (1.0 - smoothstep(0.2, 0.9, dim));
     return float4(shown + grain, alpha);
 }
 

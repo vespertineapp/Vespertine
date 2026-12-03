@@ -198,7 +198,7 @@ func run() -> Int32 {
     renderer.style = o.style
     renderer.items = items
     renderer.calm = o.calm
-    renderer.backdrop = o.light ? SIMD3(0.965, 0.955, 0.94) : SIMD3(0.075, 0.072, 0.078)
+    renderer.backdrop = o.light ? SIMD3(0.965, 0.955, 0.94) : SIMD3(0.051, 0.051, 0.059)
     renderer.pointer = o.pointer
     renderer.fixedQuality = AlbumStageQuality(samples: o.samples, reflections: o.reflections)
     if o.playing, items.indices.contains(o.at) {

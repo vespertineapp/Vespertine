@@ -138,19 +138,19 @@ public struct AlbumStageLayout: Sendable, Equatable {
     // MARK: The row (carousel, cases, records)
 
     /// How far to the side the first album from the front stands, and each one after it.
-    var firstStep: Float { style.medium.size.x * 0.80 }
+    var firstStep: Float { style.medium.size.x * 0.88 }
     var nextStep: Float { style == .cases ? 0.27 : 0.30 }
     /// How far the albums at the sides turn (radians) and stand back.
-    static let sideTurn: Float = 60 * .pi / 180
-    static let sideDepth: Float = 0.62
+    static let sideTurn: Float = 62 * .pi / 180
+    static let sideDepth: Float = 1.0
     /// Room made on the right of the album in front for its disc.
     var discRoom: Float { style == .carousel ? 0 : 0.42 }
 
     /// How far the row's camera stands back: the cover in front is about half the view's height, and a narrow view
     /// still shows a neighbour each side.
     var rowDistance: Float {
-        let tall: Float = 1.95
-        let wide: Float = (style == .carousel ? 2.5 : 3.0) / aspect
+        let tall: Float = 2.2
+        let wide: Float = (style == .carousel ? 2.7 : 3.2) / aspect
         return max(tall, wide) / Self.slope
     }
 
@@ -179,7 +179,7 @@ public struct AlbumStageLayout: Sendable, Equatable {
     var shelfDistance: Float { Self.shelvesInView * Self.shelfPitch / Self.slope }
     var shelfViewWidth: Float { Self.shelvesInView * Self.shelfPitch * aspect }
     /// The share of the view's width kept on the left for the album taken off the shelf.
-    var heroShare: Float { aspect < 1.15 ? 0 : 0.30 }
+    var heroShare: Float { aspect < 1.15 ? 0 : 0.34 }
     /// The shelf's left and right ends.
     var shelfSpan: ClosedRange<Float> {
         let w = shelfViewWidth
@@ -255,9 +255,9 @@ public struct AlbumStageLayout: Sendable, Equatable {
             let lift = focus * 0.16
             let fly = heroShare > 0 ? focus * Self.smooth(rest) : 0
             let camera = shelfCameraY(position: position, count: count)
-            let heroDepth: Float = 2.7
+            let heroDepth: Float = 1.4
             let seen = (shelfDistance - heroDepth) * Self.slope * aspect
-            let hero = SIMD3(-seen / 2 + seen * heroShare * 0.52, camera - 0.5, heroDepth)
+            let hero = SIMD3(-seen / 2 + seen * heroShare * 0.5, camera - 0.5, heroDepth)
             // Out of the shelf first, then across: the case never passes through its neighbours.
             let outFirst = Self.smooth(min(fly * 2.2, 1)), across = Self.smooth(max(fly * 1.6 - 0.6, 0))
             var place = slot + SIMD3(0, 0, lift + outFirst * 1.25)
@@ -294,16 +294,16 @@ public struct AlbumStageLayout: Sendable, Equatable {
             // The disc that comes out shares the middle with its cover.
             let middle = discRoom * 0.40
             let d = rowDistance
-            return AlbumStageCamera(eye: SIMD3(middle + lean.x * 0.10, 0.60 + lean.y * 0.05, d),
-                                    target: SIMD3(middle, 0.41, 0), fieldOfView: Self.fieldOfView)
+            return AlbumStageCamera(eye: SIMD3(middle + lean.x * 0.10, 0.68 + lean.y * 0.05, d),
+                                    target: SIMD3(middle, 0.40, 0), fieldOfView: Self.fieldOfView)
         case .shelf:
             let y = shelfCameraY(position: position, count: count)
             return AlbumStageCamera(eye: SIMD3(lean.x * 0.12, y + lean.y * 0.08, shelfDistance),
                                     target: SIMD3(0, y, 0), fieldOfView: Self.fieldOfView)
         case .crate:
             let back = max(1, 1.45 / aspect)
-            return AlbumStageCamera(eye: SIMD3(lean.x * 0.12, 0.62 + 1.38 * back + lean.y * 0.06, 0.55 + 2.75 * back),
-                                    target: SIMD3(0, 0.56, 0.02), fieldOfView: Self.fieldOfView)
+            return AlbumStageCamera(eye: SIMD3(lean.x * 0.12, 0.55 + 1.75 * back + lean.y * 0.06, 0.60 + 3.30 * back),
+                                    target: SIMD3(0, 0.50, 0.12), fieldOfView: Self.fieldOfView)
         }
     }
 
@@ -357,7 +357,7 @@ public struct AlbumStageLayout: Sendable, Equatable {
         switch style {
         case .carousel, .cases, .records:
             // One cover's width under the fingers moves one album.
-            let cover = height / 1.95
+            let cover = height / 2.2
             return Double(-points.x / (cover * 0.62))
         case .shelf:
             let shelf = height / Self.shelvesInView

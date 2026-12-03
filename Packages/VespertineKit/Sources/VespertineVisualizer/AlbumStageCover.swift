@@ -96,7 +96,7 @@ public struct AlbumStageCover: @unchecked Sendable {
             let f = k.map { v - v * s * max(0, min($0, 4 - $0, 1)) }
             return SIMD3(f[0], f[1], f[2])
         }
-        return (rgb(hue, 0.35, 0.34), rgb((hue + 0.08).truncatingRemainder(dividingBy: 1), 0.45, 0.16))
+        return (rgb(hue, 0.34, 0.46), rgb((hue + 0.08).truncatingRemainder(dividingBy: 1), 0.42, 0.24))
     }
 
     // MARK: Its spine

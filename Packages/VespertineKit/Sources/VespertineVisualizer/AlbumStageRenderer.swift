@@ -334,7 +334,7 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
 
         // The room takes a little of the chosen cover's colour.
         let focused = items.indices.contains(motion.focused) ? covers[items[motion.focused].id]?.cover.colour : nil
-        let wanted = SIMD4(focused ?? backdrop, focused == nil ? 0 : Self.luminance(backdrop) > 0.5 ? 0.10 : 0.16)
+        let wanted = SIMD4(focused ?? backdrop, focused == nil ? 0 : 0.09)
         if glow.w < 0 { glow = wanted } else { glow += (wanted - glow) * Float(1 - exp(-dt / 0.35)) }
         if simd_length(wanted - glow) > 0.004 { dirty = true }
 
