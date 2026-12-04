@@ -124,9 +124,13 @@ struct AlbumStagePage: View {
             if let renderer = AlbumStageShared.renderer {
                 AlbumStageMetalView(
                     renderer: renderer, proxy: proxy, style: style,
-                    items: families.map {
-                        AlbumStageItem(id: $0.id, title: $0.title.libraryDisplayName, artist: $0.artist.libraryDisplayName,
-                                       artworkKey: $0.representative.artworkKey)
+                    items: families.map { family in
+                        // The album's own picture, or failing it any other edition's (any song in the family with one).
+                        let keys = family.artworkKeys
+                        return AlbumStageItem(id: family.id, title: family.title.libraryDisplayName,
+                                              artist: family.artist.libraryDisplayName, artworkKey: keys.first,
+                                              otherArtworkKeys: Array(keys.dropFirst()),
+                                              artworkKeyFromOtherEdition: family.representative.artworkKey == nil && !keys.isEmpty)
                     },
                     playing: playing, isPlaying: model.player.isPlaying, calm: reduceMotion, sortedByTitle: sortedByTitle,
                     start: AlbumStageShared.lastAlbum[pageKey] ?? qaStart,
@@ -400,20 +404,22 @@ final class AlbumStageMTKView: MTKView {
     // MARK: Covers
 
     /// Makes an album's cover ready off the main thread (the renderer asks for a few at a time, nearest the chosen
-    /// album first).
+    /// album first). Every file of the album's picture is tried, then its other editions' pictures, each decoded as the
+    /// 2D grid would if ImageIO can't, and made a texture however this Mac's GPU takes it (`AlbumStageCoverLoader`); why
+    /// a cover came another way, or without its picture, goes to the system log once per album.
     func load(_ item: AlbumStageItem, side: Int, spine: Bool) {
         guard let renderer else { return }
-        let url = item.artworkKey.flatMap { key in ArtworkCache.shared.store.map { $0.url(for: key, minimumSize: side) } }
+        let keys = (item.artworkKey.map { [$0] } ?? []) + item.otherArtworkKeys
+        let files = ArtworkCache.shared.store.map { store in keys.map { store.candidateURLs(for: $0, minimumSize: side) } } ?? []
         let device = UncheckedDevice(device: renderer.device)
         // The answer always goes to the renderer, even if this view has gone by then (the page was left): the renderer
         // is shared between pages, and a request it never hears back about would count against it for good.
         Task { @MainActor [weak self] in
-            let cover = await Task.detached(priority: .utility) {
-                let image = url.flatMap { VisualizerArtworkImage.load(contentsOf: $0) }
-                return AlbumStageCover.prepare(image: image, title: item.title, artist: item.artist, seed: item.seed, side: side,
-                                               spine: spine, device: device.device)
+            let result = await Task.detached(priority: .utility) {
+                AlbumStageCoverLoader.cover(for: item, files: files, side: side, spine: spine, device: device.device)
             }.value
-            renderer.setCover(cover, for: item.id)
+            AlbumStageCoverLog.shared.note(result.fallbacks, album: item.id, title: item.title)
+            renderer.setCover(result.cover, for: item.id)
             self?.wake()
         }
     }

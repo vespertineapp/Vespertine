@@ -13,6 +13,12 @@ public struct AlbumFamily: Sendable, Identifiable {
     public var editions: [Album]
     public var representative: Album { editions[0] }
 
+    /// Every picture the family's editions have, the representative's first, each once. (An album's own key is any of
+    /// its songs' pictures, so this is any song in the family with one.)
+    public var artworkKeys: [String] {
+        [representative.artworkKey].compactMap { $0 }   // STUB: current behaviour
+    }
+
     /// An edition's tagged title is kept intact. Only the card title drops a recognized edition suffix.
     public func contains(_ albumKey: String) -> Bool { editions.contains { $0.key == albumKey } }
 }

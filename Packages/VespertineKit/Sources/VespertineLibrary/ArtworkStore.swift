@@ -95,6 +95,12 @@ public final class ArtworkStore: Sendable {
         return originalURL(key)
     }
 
+    /// Every file of `key` on disk, best first for a picture of `size` pixels: `url(for:minimumSize:)`'s pick, then the
+    /// original, then the thumbnails from the largest down. A reader whose first file won't decode goes on to the next.
+    public func candidateURLs(for key: String, minimumSize size: Int) -> [URL] {
+        [url(for: key, minimumSize: size)]   // STUB: current behaviour
+    }
+
     public func originalData(_ key: String) -> Data? { try? Data(contentsOf: originalURL(key)) }
 
     /// True when the file carries an embedded picture.

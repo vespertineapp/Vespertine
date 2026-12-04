@@ -26,28 +26,48 @@ public struct AlbumStageCover: @unchecked Sendable {
     /// album with no picture.
     public static func prepare(image: CGImage?, title: String, artist: String, seed: Float, side: Int, spine wantsSpine: Bool,
                                device: MTLDevice) -> AlbumStageCover {
+        prepared(image: image, title: title, artist: artist, seed: seed, side: side, spine: wantsSpine, device: device).cover
+    }
+
+    /// `prepare`, with the ways the picture's texture came other than the plain one. `loader`: stands in for the system's
+    /// texture loader (tests).
+    static func prepared(image: CGImage?, title: String, artist: String, seed: Float, side: Int, spine wantsSpine: Bool,
+                         device: MTLDevice, loader: TextureLoading? = nil) -> (cover: AlbumStageCover, fallbacks: [AlbumStageCoverFallback]) {
+        var fallbacks: [AlbumStageCoverFallback] = []
         let square = image.flatMap { Self.square($0, side: max(side, 16)) }
         let colours = square.flatMap(Self.colours(of:)) ?? Self.colours(seed: seed)
-        let art = square.flatMap { texture(from: $0, device: device) }
+        var art: MTLTexture?
+        if let square {
+            let made = texture(from: square, device: device, loader: loader)
+            art = made.texture
+            fallbacks += made.fallback.map { [$0] } ?? []
+            if art == nil { fallbacks.append(.noTexture) }
+        }
         let spine = wantsSpine
             ? Self.spine(title: title, artist: artist, colour: colours.colour, accent: colours.accent)
-                .flatMap { texture(from: $0, device: device) }
+                .flatMap { texture(from: $0, device: device, loader: loader).texture }
             : nil
-        return AlbumStageCover(art: art, spine: spine, colour: colours.colour, accent: colours.accent, side: side)
+        return (AlbumStageCover(art: art, spine: spine, colour: colours.colour, accent: colours.accent, side: side), fallbacks)
     }
 
     // MARK: Textures
 
+    /// Makes a texture of a picture with the given options (the system's texture loader, or a stand-in for it in tests).
+    public typealias TextureLoading = (CGImage, [MTKTextureLoader.Option: Any]) throws -> MTLTexture
+
     /// `image` (8-bit sRGB, as `square` and `spine` make it) as a mipmapped texture of its raw values. The system's texture
     /// loader is used first; if it refuses, or fails on a Mac or system it doesn't suit, the picture is uploaded by hand,
     /// so a cover that was decoded is never left without its texture.
-    static func texture(from image: CGImage, device: MTLDevice) -> MTLTexture? {
+    static func texture(from image: CGImage, device: MTLDevice, loader: TextureLoading? = nil)
+        -> (texture: MTLTexture?, fallback: AlbumStageCoverFallback?) {
+        let load: TextureLoading = loader ?? { image, options in try MTKTextureLoader(device: device).newTexture(cgImage: image, options: options) }
         let options: [MTKTextureLoader.Option: Any] = [
             .SRGB: false, .generateMipmaps: true, .textureUsage: MTLTextureUsage.shaderRead.rawValue,
             .textureStorageMode: MTLStorageMode.private.rawValue,
         ]
-        if let made = try? MTKTextureLoader(device: device).newTexture(cgImage: image, options: options) { return made }
-        return uploaded(image, device: device)
+        if let made = try? load(image, options) { return (made, nil) }
+        // STUB: current behaviour (straight to by hand).
+        return (uploaded(image, device: device), .uploadedByHand)
     }
 
     /// The picture's bytes copied into a texture with its mipmaps made on the GPU (call it off the main thread).
