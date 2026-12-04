@@ -766,7 +766,7 @@ struct SongsPage<Extra: View, Empty: View>: View {
     var kicker = ""
     var playlist: Playlist? = nil
     /// Set where the page shows its songs in 3D instead of in the table (Favorites, when the listener chooses to).
-    var stage: SongStage? = nil
+    var stage: FavoritesStage? = nil
     @ViewBuilder var extra: Extra
     @ViewBuilder var empty: Empty
 

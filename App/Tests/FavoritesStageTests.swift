@@ -21,7 +21,7 @@ struct FavoritesStageTests {
     @Test("A song stands under its own name, in its album's cover")
     func songEntry() {
         let track = song("So What", artist: "Miles Davis", album: "Kind of Blue")
-        let entry = SongStage.entry(track, album: album("Kind of Blue", artist: "Miles Davis", key: track.albumKey, art: "cover-kob"))
+        let entry = FavoritesStage.entry(track, album: album("Kind of Blue", artist: "Miles Davis", key: track.albumKey, art: "cover-kob"))
         #expect(entry.title == "So What")
         #expect(entry.artist == "Miles Davis")
         #expect(entry.byline == "Miles Davis · Kind of Blue")
@@ -32,14 +32,14 @@ struct FavoritesStageTests {
     @Test("A song's own picture is used before its album's")
     func songOwnPicture() {
         let track = song("So What", artist: "Miles Davis", album: "Kind of Blue", art: "own")
-        #expect(SongStage.entry(track, album: album("Kind of Blue", artist: "Miles Davis", key: track.albumKey, art: "cover-kob")).artworkKey == "own")
-        #expect(SongStage.entry(track, album: nil).artworkKey == "own")
+        #expect(FavoritesStage.entry(track, album: album("Kind of Blue", artist: "Miles Davis", key: track.albumKey, art: "cover-kob")).artworkKey == "own")
+        #expect(FavoritesStage.entry(track, album: nil).artworkKey == "own")
     }
 
     @Test("Two songs of one album are two different things on the stage")
     func songsAreDistinct() {
-        let a = SongStage.entry(song("So What", artist: "Miles Davis", album: "Kind of Blue"), album: nil)
-        let b = SongStage.entry(song("Blue in Green", artist: "Miles Davis", album: "Kind of Blue"), album: nil)
+        let a = FavoritesStage.entry(song("So What", artist: "Miles Davis", album: "Kind of Blue"), album: nil)
+        let b = FavoritesStage.entry(song("Blue in Green", artist: "Miles Davis", album: "Kind of Blue"), album: nil)
         #expect(a.id != b.id)
     }
 
@@ -51,7 +51,7 @@ struct FavoritesStageTests {
             song("Blue in Green", artist: "Miles Davis", album: "Kind of Blue"),
         ]
         let key = songs[0].albumKey
-        let albums = SongStage.albums(of: songs, library: [key: album("Kind of Blue", artist: "Miles Davis", key: key, art: "cover-kob")])
+        let albums = FavoritesStage.albums(of: songs, library: [key: album("Kind of Blue", artist: "Miles Davis", key: key, art: "cover-kob")])
         #expect(albums.count == 2)
         #expect(albums[0].entry.id == key)
         #expect(albums[0].entry.title == "Kind of Blue")
@@ -67,6 +67,6 @@ struct FavoritesStageTests {
 
     @Test("No songs, nothing on the stage")
     func empty() {
-        #expect(SongStage.albums(of: [], library: [:]).isEmpty)
+        #expect(FavoritesStage.albums(of: [], library: [:]).isEmpty)
     }
 }

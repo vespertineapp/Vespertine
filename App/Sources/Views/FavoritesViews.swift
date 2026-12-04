@@ -74,13 +74,13 @@ struct FavoriteCell: View {
 struct FavoritesView: View {
     @Environment(AppModel.self) private var model
     @State private var list = SongList()
-    @AppStorage(SongStage.displayKey) private var displayName = AlbumDisplay.grid.rawValue
-    @AppStorage(SongStage.byAlbumKey) private var byAlbum = false
+    @AppStorage(FavoritesStage.displayKey) private var displayName = AlbumDisplay.grid.rawValue
+    @AppStorage(FavoritesStage.byAlbumKey) private var byAlbum = false
 
     var body: some View {
         let style = AlbumStageShared.renderer == nil ? nil : AlbumDisplay(rawValue: displayName)?.stage
         SongsPage(scope: .sidebar(.favorites), title: String(localized: "Favorites"), list: list, countsSongs: true,
-                  stage: style.map { SongStage(style: $0, byAlbum: byAlbum) }) {
+                  stage: style.map { FavoritesStage(style: $0, byAlbum: byAlbum) }) {
             if !list.tracks.isEmpty {
                 if style != nil {
                     Picker("Show", selection: $byAlbum) {
@@ -92,7 +92,7 @@ struct FavoritesView: View {
                     .fixedSize()
                 }
                 if AlbumStageShared.renderer != nil {
-                    AlbumDisplayPicker(key: SongStage.displayKey,
+                    AlbumDisplayPicker(key: FavoritesStage.displayKey,
                                        plain: (String(localized: "List", comment: "Favorites page, a way of showing the favorite songs: the ordinary list (a table of songs), as opposed to the 3D ways (Carousel, CD Cases…)."), "list.bullet"))
                 }
             }
@@ -118,7 +118,7 @@ struct FavoritesView: View {
 // MARK: - Favorites in 3D
 
 /// A page of songs in 3D: which of the ways, and whether its songs stand there or the albums they are on.
-struct SongStage: Equatable {
+struct FavoritesStage: Equatable {
     var style: AlbumStageStyle
     var byAlbum: Bool
 
@@ -166,7 +166,7 @@ struct SongStage: Equatable {
 /// the page); Go to Album opens the album.
 struct SongStagePage: View {
     @Environment(AppModel.self) private var model
-    let stage: SongStage
+    let stage: FavoritesStage
     let songs: [Track]
     let pageKey: String
     /// The songs the page's filter lets play.
@@ -175,7 +175,7 @@ struct SongStagePage: View {
     var body: some View {
         let current = model.player.state != .stopped ? model.player.currentLibraryTrack : nil
         if stage.byAlbum {
-            let albums = SongStage.albums(of: songs, library: model.library.albumsByKey)
+            let albums = FavoritesStage.albums(of: songs, library: model.library.albumsByKey)
             StagePage(style: stage.style, entries: albums.map(\.entry), pageKey: pageKey + ".albums", sortedByTitle: true,
                       name: String(localized: "Favorites"), playing: current?.albumKey,
                       open: { index in if albums.indices.contains(index) { model.openAlbum(albums[index].entry.id) } },
@@ -185,7 +185,7 @@ struct SongStagePage: View {
                       menu: { index in if albums.indices.contains(index) { TrackMenu(tracks: albums[index].songs) } })
         } else {
             let albums = model.library.albumsByKey
-            let entries = songs.map { SongStage.entry($0, album: albums[$0.albumKey]) }
+            let entries = songs.map { FavoritesStage.entry($0, album: albums[$0.albumKey]) }
             StagePage(style: stage.style, entries: entries, pageKey: pageKey + ".songs", sortedByTitle: true,
                       name: String(localized: "Favorites"),
                       playing: current.flatMap { now in songs.firstIndex { $0.id == now.id } }.map { entries[$0].id },
