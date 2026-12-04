@@ -29,6 +29,8 @@ public enum AlbumStageCoverFallback: String, Sendable, Hashable, CaseIterable {
     case plainLoader = "texture loader took it only without its options"
     /// The texture loader refused the picture however asked; its bytes were uploaded by hand.
     case uploadedByHand = "uploaded by hand (texture loader refused it)"
+    /// The texture loader didn't answer in time; the bytes were uploaded by hand.
+    case loaderStalled = "uploaded by hand (texture loader didn't answer)"
     /// None of the picture's files is on disk.
     case noFile = "no file of the picture is on disk: no picture"
     /// No file of the picture decodes.
@@ -48,6 +50,25 @@ public enum AlbumStageCoverLoader {
     public static let appKitMaximumSide = 1024
 
     public typealias Decoder = @Sendable (URL) -> CGImage?
+
+    /// Where every cover is made, one at a time: a thread of its own, never one of the shared threads Swift's tasks run
+    /// on, since decoding and the texture loader block the thread they run on.
+    static let queue = DispatchQueue(label: "org.szeremeta.vespertine.album-stage-covers", qos: .utility)
+
+    /// `cover(for:files:side:spine:device:)`, made on the covers' own thread; the caller's thread is free meanwhile.
+    public static func load(for item: AlbumStageItem, files: [[URL]], side: Int, spine: Bool,
+                            device: MTLDevice) async -> AlbumStageCoverResult {
+        let device = UncheckedDevice(device: device)
+        return await withCheckedContinuation { continuation in
+            queue.async {
+                continuation.resume(returning: cover(for: item, files: files, side: side, spine: spine, device: device.device))
+            }
+        }
+    }
+
+    private struct UncheckedDevice: @unchecked Sendable {
+        let device: MTLDevice
+    }
 
     /// An album's cover for the stage, made off the main thread. `files`: the files of each of its pictures, one list a
     /// picture, its own first (`ArtworkStore.candidateURLs`), best file first.
@@ -72,16 +93,43 @@ public enum AlbumStageCoverLoader {
     /// The first of `files` that decodes, by ImageIO and failing that by AppKit, and how it was had.
     static func picture(from files: [[URL]], imageIO: Decoder, appKit: Decoder)
         -> (image: CGImage?, fallbacks: [AlbumStageCoverFallback]) {
-        // STUB: current behaviour (the first file, by ImageIO only).
-        guard let url = files.first?.first else { return (nil, [.noFile]) }
-        if let image = imageIO(url) { return (image, []) }
+        var fallbacks: [AlbumStageCoverFallback] = []
+        let existing = files.map { $0.filter { FileManager.default.fileExists(atPath: $0.path) } }
+        guard existing.contains(where: { !$0.isEmpty }) else { return (nil, [.noFile]) }
+        // ImageIO through every file first (it is the quicker and keeps the most of the picture), then AppKit.
+        for byAppKit in [false, true] {
+            for (picture, urls) in existing.enumerated() {
+                for (index, url) in urls.enumerated() {
+                    guard let image = byAppKit ? appKit(url) : imageIO(url) else { continue }
+                    if picture > 0 { fallbacks.append(.otherEditionFile) } else if index > 0 { fallbacks.append(.otherFile) }
+                    if byAppKit { fallbacks.append(.appKitDecoder) }
+                    return (image, fallbacks)
+                }
+            }
+        }
         return (nil, [.undecodable])
     }
 
     /// The picture in `url` as AppKit (NSImage, as the 2D grid shows it) reads it, drawn as 8-bit sRGB at no more than
     /// `maximumSide` on its long side. Nil when AppKit can't read it either.
     public static func appKitImage(contentsOf url: URL, maximumSide: Int = appKitMaximumSide) -> CGImage? {
-        nil   // STUB: current behaviour
+        guard let image = NSImage(contentsOf: url) else { return nil }
+        // Its size in pixels: its largest bitmap, or its size in points for a picture drawn at any size (PDF).
+        var width = image.representations.map(\.pixelsWide).max() ?? 0
+        var height = image.representations.map(\.pixelsHigh).max() ?? 0
+        if width <= 0 || height <= 0 { width = Int(image.size.width.rounded()); height = Int(image.size.height.rounded()) }
+        guard width > 0, height > 0 else { return nil }
+        let scale = min(1, Double(maximumSide) / Double(max(width, height)))
+        let w = max(1, Int((Double(width) * scale).rounded())), h = max(1, Int((Double(height) * scale).rounded()))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.interpolationQuality = .high
+        let previous = NSGraphicsContext.current
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+        image.draw(in: NSRect(x: 0, y: 0, width: w, height: h), from: .zero, operation: .copy, fraction: 1)
+        NSGraphicsContext.current = previous
+        return ctx.makeImage()
     }
 }
 
@@ -98,6 +146,13 @@ public final class AlbumStageCoverLog: @unchecked Sendable {
     /// logged now.
     @discardableResult
     public func note(_ fallbacks: [AlbumStageCoverFallback], album id: String, title: String) -> Bool {
-        false   // STUB: current behaviour
+        guard !fallbacks.isEmpty else { return false }
+        lock.lock()
+        let first = told.insert(id).inserted
+        lock.unlock()
+        guard first else { return false }
+        let why = fallbacks.map(\.rawValue).joined(separator: "; ")
+        Self.log.notice("Album stage cover of \(title, privacy: .private) (\(id, privacy: .private)): \(why, privacy: .public)")
+        return true
     }
 }

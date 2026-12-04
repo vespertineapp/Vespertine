@@ -14,7 +14,8 @@ import Testing
 import UniformTypeIdentifiers
 @testable import VespertineVisualizer
 
-@Suite("Album stage covers, any file, any Mac")
+// One at a time: several tests at once would stand in each other's way at the texture loader and make it time out.
+@Suite("Album stage covers, any file, any Mac", .serialized)
 struct AlbumStageCoverLoadingTests {
     // MARK: Fixtures
 
@@ -44,7 +45,7 @@ struct AlbumStageCoverLoadingTests {
         return out as Data
     }
 
-    /// A one-page PDF filled with the orange: a picture AppKit reads and ImageIO doesn't.
+    /// A one-page PDF filled with the orange (AppKit draws it at any size).
     static func pdf(side: CGFloat) throws -> Data {
         let out = NSMutableData()
         var box = CGRect(x: 0, y: 0, width: side, height: side)
@@ -74,7 +75,7 @@ struct AlbumStageCoverLoadingTests {
             ("6000 px JPEG", try encode(width: 6000, height: 6000), .orange),
             ("6000 × 4000 PNG", try encode(width: 6000, height: 4000, type: .png), .orange),
             ("TIFF", try encode(width: 640, height: 640, type: .tiff), .orange),
-            ("PDF (AppKit only)", try pdf(side: 500), .orange),
+            ("PDF", try pdf(side: 500), .orange),
         ]
         // HEIC, where this Mac can write it (Apple silicon can; some Intel Macs can't).
         if (CGImageDestinationCopyTypeIdentifiers() as? [String] ?? []).contains(UTType.heic.identifier) {
@@ -301,6 +302,80 @@ struct AlbumStageCoverLoadingTests {
         let result = AlbumStageCoverLoader.cover(for: Self.item, files: [[url]], side: 384, spine: true, device: device,
                                                  textureLoader: { _, _ in throw Refused() })
         #expect(result.cover.hasPicture && result.cover.spine != nil && result.fallbacks == [.uploadedByHand])
+    }
+
+    // MARK: Many at once
+
+    /// A cover file for the tests below, in a folder of its own.
+    static func coverFile() throws -> (dir: URL, url: URL) {
+        let dir = try scratch()
+        let url = dir.appendingPathComponent("k.img")
+        try encode(width: 900, height: 900).write(to: url)
+        return (dir, url)
+    }
+
+    @Test("Covers made the old way, many at once on Swift's shared threads, all arrive: the texture loader can't make them wait for each other for good",
+          .timeLimit(.minutes(1)))
+    func manyAtOnceOnSharedThreads() async throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let (dir, url) = try Self.coverFile()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        // As 1.3.5 made them: as many as the stage asks for at once (and twice that), each in a detached task, each
+        // waiting on the system's texture loader. With its synchronous call, as many of these as the Mac has cores waited
+        // for each other for good (an 8-core Mac: every cover a placeholder, forever).
+        let device1 = UncheckedDevice(device: device)
+        let pictures = await withTaskGroup(of: Bool.self) { group in
+            for n in 0..<(2 * ProcessInfo.processInfo.activeProcessorCount + 8) {
+                group.addTask {
+                    await Task.detached(priority: .utility) {
+                        let item = AlbumStageItem(id: "album-\(n)", title: "T", artist: "A", artworkKey: "k")
+                        return AlbumStageCoverLoader.cover(for: item, files: [[url]], side: 512, spine: false, device: device1.device)
+                            .cover.hasPicture
+                    }.value
+                }
+            }
+            return await group.reduce(into: [Bool]()) { $0.append($1) }
+        }
+        #expect(pictures.count == 2 * ProcessInfo.processInfo.activeProcessorCount + 8 && pictures.allSatisfy { $0 })
+    }
+
+    @Test("Covers asked for many at once, as the stage asks, all arrive with their pictures, made off Swift's shared threads",
+          .timeLimit(.minutes(1)))
+    func manyAtOnce() async throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let (dir, url) = try Self.coverFile()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let device1 = UncheckedDevice(device: device)
+        let results = await withTaskGroup(of: AlbumStageCoverResult.self) { group in
+            for n in 0..<32 {
+                group.addTask {
+                    let item = AlbumStageItem(id: "album-\(n)", title: "T", artist: "A", artworkKey: "k")
+                    return await AlbumStageCoverLoader.load(for: item, files: [[url]], side: 512, spine: n % 2 == 0, device: device1.device)
+                }
+            }
+            return await group.reduce(into: [AlbumStageCoverResult]()) { $0.append($1) }
+        }
+        #expect(results.count == 32)
+        #expect(results.allSatisfy { $0.cover.hasPicture && $0.cover.art?.width == 512 })
+        #expect(results.filter { $0.cover.spine != nil }.count == 16)
+    }
+
+    @Test("A texture loader that doesn't answer is given up on, and the picture uploaded by hand")
+    func loaderStalls() throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let image = try Self.picture(side: 64)
+        var asked = 0
+        let made = AlbumStageCover.texture(from: image, device: device, loader: { _, _ in
+            asked += 1
+            throw AlbumStageCover.LoaderStalled()
+        })
+        let texture = try #require(made.texture)
+        #expect(made.fallback == .loaderStalled && asked == 1)
+        Self.expectOrange(try Self.middle(texture, device: device), "after a stall")
+    }
+
+    struct UncheckedDevice: @unchecked Sendable {
+        let device: MTLDevice
     }
 
     // MARK: The log

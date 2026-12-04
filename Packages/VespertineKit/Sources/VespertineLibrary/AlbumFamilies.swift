@@ -16,7 +16,8 @@ public struct AlbumFamily: Sendable, Identifiable {
     /// Every picture the family's editions have, the representative's first, each once. (An album's own key is any of
     /// its songs' pictures, so this is any song in the family with one.)
     public var artworkKeys: [String] {
-        [representative.artworkKey].compactMap { $0 }   // STUB: current behaviour
+        var seen = Set<String>()
+        return editions.compactMap(\.artworkKey).filter { seen.insert($0).inserted }
     }
 
     /// An edition's tagged title is kept intact. Only the card title drops a recognized edition suffix.

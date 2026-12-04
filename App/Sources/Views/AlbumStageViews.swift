@@ -413,11 +413,10 @@ final class AlbumStageMTKView: MTKView {
         let files = ArtworkCache.shared.store.map { store in keys.map { store.candidateURLs(for: $0, minimumSize: side) } } ?? []
         let device = UncheckedDevice(device: renderer.device)
         // The answer always goes to the renderer, even if this view has gone by then (the page was left): the renderer
-        // is shared between pages, and a request it never hears back about would count against it for good.
+        // is shared between pages, and a request it never hears back about would count against it for good. Covers are
+        // made on a thread of their own, one at a time, never on the threads Swift's tasks share.
         Task { @MainActor [weak self] in
-            let result = await Task.detached(priority: .utility) {
-                AlbumStageCoverLoader.cover(for: item, files: files, side: side, spine: spine, device: device.device)
-            }.value
+            let result = await AlbumStageCoverLoader.load(for: item, files: files, side: side, spine: spine, device: device.device)
             AlbumStageCoverLog.shared.note(result.fallbacks, album: item.id, title: item.title)
             renderer.setCover(result.cover, for: item.id)
             self?.wake()
