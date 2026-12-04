@@ -37,6 +37,8 @@ public struct ScanSummary: Sendable {
     /// Missing files found again under a new name or folder (folded into the new entry): old ID → new ID.
     public var movedTracks: [Int64: Int64] = [:]
     public var moved: Int { movedTracks.count }
+    /// Songs whose files were still gone, and not found anywhere else, on a second complete scan: taken out of the library.
+    public var dropped = 0
     public var skipped = 0
     public var failed: [String] = []
     /// The source went away mid-scan (a network share dropped); nothing was marked missing.
