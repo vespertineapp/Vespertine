@@ -62,6 +62,7 @@ final class SystemTextureLoader: @unchecked Sendable {
     /// A texture of `image` made by the loader with `options`. Throws `Stalled` when the loader doesn't answer within
     /// `timeout` (the caller is free again by then), or at once while it still owes a late answer; else the loader's error.
     func texture(_ image: CGImage, options: [MTKTextureLoader.Option: Any], device: MTLDevice) throws -> MTLTexture {
+        if isStalled { throw Stalled() }
         let request = Request()
         ask(image, options, device) { [self] texture, error in
             lock.withLock {
