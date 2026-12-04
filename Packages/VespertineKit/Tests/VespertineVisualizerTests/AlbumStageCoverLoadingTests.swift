@@ -14,9 +14,16 @@ import Testing
 import UniformTypeIdentifiers
 @testable import VespertineVisualizer
 
-// One at a time: several tests at once would stand in each other's way at the texture loader and make it time out.
+// One at a time: several tests at once would stand in each other's way at the texture loader. Whatever waits for the
+// system's texture loader is worked out off Swift's shared threads (`SharedThreads.off`): the loader needs one of those
+// free, and on a three-core runner a test waiting for it on one of them could take the last.
 @Suite("Album stage covers, any file, any Mac", .serialized)
 struct AlbumStageCoverLoadingTests {
+    /// The system's texture loader, given all the time it could want: for the tests of which file or edition a cover
+    /// comes from, where it answering a little late on a busy runner is no failure (the stage's own gives up after 2 s and
+    /// uploads by hand, which `loaderStalls`, `loaderMissedItsTime` and `everySharedThreadTaken` look at).
+    static let patient = SystemTextureLoader(timeout: .seconds(120))
+
     // MARK: Fixtures
 
     /// The orange every RGB fixture is filled with.
@@ -103,7 +110,7 @@ struct AlbumStageCoverLoadingTests {
     // MARK: Any file
 
     @Test("Every kind of cover file the 2D grid shows is a picture on the stage: CMYK, 16-bit, grayscale, progressive, huge, HEIC, PDF")
-    func everyFormat() throws {
+    func everyFormat() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let dir = try Self.scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -113,7 +120,10 @@ struct AlbumStageCoverLoadingTests {
             // The 2D grid's way: AppKit reads it.
             #expect(NSImage(contentsOf: url) != nil, "\(fixture.name): the grid shows it")
             for side in [384, 1024] {
-                let result = AlbumStageCoverLoader.cover(for: Self.item, files: [[url]], side: side, spine: false, device: device)
+                // As the stage makes it: the stage's own texture loader, which may give up and upload by hand.
+                let result = try await SharedThreads.off {
+                    AlbumStageCoverLoader.cover(for: Self.item, files: [[url]], side: side, spine: false, device: device)
+                }
                 #expect(result.cover.hasPicture, "\(fixture.name) at \(side): \(result.fallbacks)")
                 guard let art = result.cover.art else { continue }
                 #expect(art.width == art.height && art.width <= side && art.width >= min(side, 384), "\(fixture.name): \(art.width)")
@@ -123,7 +133,7 @@ struct AlbumStageCoverLoadingTests {
     }
 
     @Test("A picture whose first file won't decode (cut off, empty, junk) shows from its other files")
-    func otherFile() throws {
+    func otherFile() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let dir = try Self.scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -133,14 +143,17 @@ struct AlbumStageCoverLoadingTests {
         try good.prefix(200).write(to: cut)
         try Data().write(to: empty)
         try good.write(to: fine)
-        let result = AlbumStageCoverLoader.cover(for: Self.item, files: [[cut, empty, fine]], side: 384, spine: false, device: device)
+        let result = try await SharedThreads.off {
+            AlbumStageCoverLoader.cover(for: Self.item, files: [[cut, empty, fine]], side: 384, spine: false, device: device,
+                                        textureLoader: Self.patient.loading(device: device))
+        }
         #expect(result.cover.hasPicture)
         #expect(result.fallbacks == [.otherFile])
         Self.expectColour(result.cover.colour, .orange, "other file")
     }
 
     @Test("An album none of whose own picture's files decode shows another edition's picture")
-    func otherEditionFile() throws {
+    func otherEditionFile() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let dir = try Self.scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -148,32 +161,40 @@ struct AlbumStageCoverLoadingTests {
         try Data(repeating: 7, count: 500).write(to: junk)
         try Self.encode(width: 600, height: 600).write(to: other)
         let item = AlbumStageItem(id: "album", title: "T", artist: "A", artworkKey: "a", otherArtworkKeys: ["b"])
-        let result = AlbumStageCoverLoader.cover(for: item, files: [[junk], [other]], side: 384, spine: false, device: device)
+        let result = try await SharedThreads.off {
+            AlbumStageCoverLoader.cover(for: item, files: [[junk], [other]], side: 384, spine: false, device: device,
+                                        textureLoader: Self.patient.loading(device: device))
+        }
         #expect(result.cover.hasPicture)
         #expect(result.fallbacks == [.otherEditionFile])
     }
 
     @Test("An album shown by an edition with no picture uses its other edition's, and says so once")
-    func otherEdition() throws {
+    func otherEdition() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let dir = try Self.scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
         let other = dir.appendingPathComponent("b.img")
         try Self.encode(width: 600, height: 600).write(to: other)
         let item = AlbumStageItem(id: "album", title: "T", artist: "A", artworkKey: "b", artworkKeyFromOtherEdition: true)
-        let result = AlbumStageCoverLoader.cover(for: item, files: [[other]], side: 384, spine: false, device: device)
+        let result = try await SharedThreads.off {
+            AlbumStageCoverLoader.cover(for: item, files: [[other]], side: 384, spine: false, device: device,
+                                        textureLoader: Self.patient.loading(device: device))
+        }
         #expect(result.cover.hasPicture && result.fallbacks == [.otherEdition])
     }
 
     @Test("When ImageIO can't decode a picture, AppKit's way (the 2D grid's) does")
-    func appKitDecodes() throws {
+    func appKitDecodes() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let dir = try Self.scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
         let url = dir.appendingPathComponent("k.img")
         try Self.encode(width: 2000, height: 2000, space: CGColorSpace(name: CGColorSpace.genericCMYK)!).write(to: url)
-        let result = AlbumStageCoverLoader.cover(for: Self.item, files: [[url]], side: 1280, spine: false, device: device,
-                                                 imageIO: { _ in nil })
+        let result = try await SharedThreads.off {
+            AlbumStageCoverLoader.cover(for: Self.item, files: [[url]], side: 1280, spine: false, device: device,
+                                        imageIO: { _ in nil }, textureLoader: Self.patient.loading(device: device))
+        }
         #expect(result.cover.hasPicture)
         #expect(result.fallbacks == [.appKitDecoder])
         #expect(result.cover.art?.width == AlbumStageCoverLoader.appKitMaximumSide)
@@ -196,7 +217,7 @@ struct AlbumStageCoverLoadingTests {
     }
 
     @Test("A picture with no file on disk, or none that decodes, is a cover without its picture, and says why")
-    func nothingToShow() throws {
+    func nothingToShow() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let dir = try Self.scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -208,7 +229,10 @@ struct AlbumStageCoverLoadingTests {
         #expect(!bad.cover.hasPicture && bad.fallbacks == [.undecodable])
         // An album with no picture at all is no fallback.
         let plain = AlbumStageItem(id: "x", title: "T", artist: "A")
-        let blank = AlbumStageCoverLoader.cover(for: plain, files: [], side: 384, spine: true, device: device)
+        let blank = try await SharedThreads.off {
+            AlbumStageCoverLoader.cover(for: plain, files: [], side: 384, spine: true, device: device,
+                                        textureLoader: Self.patient.loading(device: device))
+        }
         #expect(!blank.cover.hasPicture && blank.fallbacks.isEmpty && blank.cover.spine != nil)
     }
 
@@ -253,16 +277,18 @@ struct AlbumStageCoverLoadingTests {
     }
 
     @Test("A texture loader that refuses the options (sRGB off, mipmaps, private storage) is asked again without them")
-    func loaderWithoutOptions() throws {
+    func loaderWithoutOptions() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let image = try Self.picture()
-        var asked: [[MTKTextureLoader.Option]] = []
-        let picky: AlbumStageCover.TextureLoading = { image, options in
-            asked.append(Array(options.keys))
-            if options[.generateMipmaps] != nil || options[.textureStorageMode] != nil { throw Refused() }
-            return try MTKTextureLoader(device: device).newTexture(cgImage: image, options: options)
+        let (made, asked) = try await SharedThreads.off {
+            var asked: [[MTKTextureLoader.Option]] = []
+            let picky: AlbumStageCover.TextureLoading = { image, options in
+                asked.append(Array(options.keys))
+                if options[.generateMipmaps] != nil || options[.textureStorageMode] != nil { throw Refused() }
+                return try Self.patient.texture(image, options: options, device: device)
+            }
+            return (AlbumStageCover.texture(from: image, device: device, loader: picky), asked)
         }
-        let made = AlbumStageCover.texture(from: image, device: device, loader: picky)
         let texture = try #require(made.texture)
         #expect(made.fallback == .plainLoader)
         #expect(asked.count == 2)
@@ -271,14 +297,16 @@ struct AlbumStageCoverLoadingTests {
     }
 
     @Test("A texture loader that takes a picture only with no options at all gives its raw values, not sRGB-decoded ones")
-    func loaderWithNoOptionsAtAll() throws {
+    func loaderWithNoOptionsAtAll() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
         let image = try Self.picture()
-        let bare: AlbumStageCover.TextureLoading = { image, options in
-            if !options.isEmpty { throw Refused() }
-            return try MTKTextureLoader(device: device).newTexture(cgImage: image, options: [.SRGB: true])
+        let made = try await SharedThreads.off {
+            let bare: AlbumStageCover.TextureLoading = { image, options in
+                if !options.isEmpty { throw Refused() }
+                return try Self.patient.texture(image, options: [.SRGB: true], device: device)
+            }
+            return AlbumStageCover.texture(from: image, device: device, loader: bare)
         }
-        let made = AlbumStageCover.texture(from: image, device: device, loader: bare)
         let texture = try #require(made.texture)
         #expect(made.fallback == .plainLoader)
         #expect(!texture.pixelFormat.isSRGB, "\(texture.pixelFormat.rawValue)")
@@ -322,14 +350,17 @@ struct AlbumStageCoverLoadingTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         // As 1.3.5 made them: as many as the stage asks for at once (and twice that), each in a detached task, each
         // waiting on the system's texture loader. With its synchronous call, as many of these as the Mac has cores waited
-        // for each other for good (an 8-core Mac: every cover a placeholder, forever).
+        // for each other for good (an 8-core Mac: every cover a placeholder, forever). A loader of their own, so the stall
+        // they cause is theirs alone.
         let device1 = UncheckedDevice(device: device)
+        let loader = SystemTextureLoader()
         let pictures = await withTaskGroup(of: Bool.self) { group in
             for n in 0..<(2 * ProcessInfo.processInfo.activeProcessorCount + 8) {
                 group.addTask {
                     await Task.detached(priority: .utility) {
                         let item = AlbumStageItem(id: "album-\(n)", title: "T", artist: "A", artworkKey: "k")
-                        return AlbumStageCoverLoader.cover(for: item, files: [[url]], side: 512, spine: false, device: device1.device)
+                        return AlbumStageCoverLoader.cover(for: item, files: [[url]], side: 512, spine: false, device: device1.device,
+                                                           textureLoader: loader.loading(device: device1.device))
                             .cover.hasPicture
                     }.value
                 }
@@ -372,6 +403,72 @@ struct AlbumStageCoverLoadingTests {
         let texture = try #require(made.texture)
         #expect(made.fallback == .loaderStalled && asked == 1)
         Self.expectOrange(try Self.middle(texture, device: device), "after a stall")
+    }
+
+    /// Answers held back until let go, as the system's loader holds them while every shared thread is busy.
+    final class HeldLoader: @unchecked Sendable {
+        private let lock = NSLock()
+        private var held: [@Sendable (MTLTexture?, Error?) -> Void] = []
+        private(set) var asked = 0
+        var holds = true
+
+        func ask(_ image: CGImage, _ device: MTLDevice, _ answer: @escaping @Sendable (MTLTexture?, Error?) -> Void) {
+            let now: Bool = lock.withLock {
+                asked += 1
+                if holds { held.append(answer) }
+                return !holds
+            }
+            if now { answer(AlbumStageCover.uploaded(image, device: device), nil) }
+        }
+
+        /// Lets the held answers go (as the loader answers once a thread is free).
+        func letGo(_ image: CGImage, _ device: MTLDevice) {
+            let answers: [@Sendable (MTLTexture?, Error?) -> Void] = lock.withLock { holds = false; defer { held = [] }; return held }
+            for answer in answers { answer(AlbumStageCover.uploaded(image, device: device), nil) }
+        }
+    }
+
+    @Test("A texture loader that missed its time isn't waited for again until it has answered: one wait, not one a cover")
+    func loaderMissedItsTime() throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let image = try Self.picture(side: 64)
+        let stand = HeldLoader()
+        let loader = SystemTextureLoader(timeout: .milliseconds(200)) { image, _, device, answer in stand.ask(image, device, answer) }
+        // It doesn't answer: given up on after its time, the picture uploaded by hand.
+        let first = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+        #expect(first.texture != nil && first.fallback == .loaderStalled)
+        #expect(stand.asked == 1 && loader.isStalled)
+        // Until it answers, the covers after it don't wait on it at all.
+        for _ in 0..<5 {
+            let next = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+            #expect(next.texture != nil && next.fallback == .loaderStalled)
+        }
+        #expect(stand.asked == 1)
+        // Its late answer comes: it is asked again, and answers.
+        stand.letGo(image, device)
+        #expect(!loader.isStalled)
+        let after = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+        #expect(after.texture != nil && after.fallback == nil && stand.asked == 2)
+    }
+
+    @Test("With every one of Swift's shared threads taken, the system's texture loader is waited for no longer than its time, and the cover comes by hand",
+          .timeLimit(.minutes(1)))
+    func everySharedThreadTaken() async throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let image = try Self.picture(side: 256)
+        let loader = SystemTextureLoader(timeout: .milliseconds(300))
+        let (made, seconds) = try await SharedThreads.off {
+            SharedThreads.taken(upTo: 15) {
+                let start = Date()
+                let made = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+                return (made, Date().timeIntervalSince(start))
+            }
+        }
+        // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
+        #expect(seconds < 8, "the caller waited \(seconds) s")
+        let texture = try #require(made.texture)
+        #expect(made.fallback == .loaderStalled)
+        Self.expectOrange(try Self.middle(texture, device: device), "every shared thread taken")
     }
 
     struct UncheckedDevice: @unchecked Sendable {

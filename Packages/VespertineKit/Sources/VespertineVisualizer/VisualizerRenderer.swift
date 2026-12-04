@@ -346,6 +346,9 @@ public final class VisualizerRenderer: NSObject, MTKViewDelegate {
         return artwork != nil
     }
 
+    /// The texture loader the cover goes through (tests: one of their own).
+    var textureLoader = SystemTextureLoader.shared
+
     private func texture(from image: CGImage) -> MTLTexture? {
         let loader = MTKTextureLoader(device: device)
         return try? loader.newTexture(cgImage: image, options: [

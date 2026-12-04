@@ -55,46 +55,17 @@ public struct AlbumStageCover: @unchecked Sendable {
     /// Makes a texture of a picture with the given options (the system's texture loader, or a stand-in for it in tests).
     public typealias TextureLoading = (CGImage, [MTKTextureLoader.Option: Any]) throws -> MTLTexture
 
-    /// The texture loader didn't answer in time.
-    struct LoaderStalled: Error {}
-
-    /// How long the texture loader is given for one picture (it takes milliseconds when it works at all).
-    static let loaderTimeout: DispatchTimeInterval = .seconds(2)
-
-    /// The system's texture loader, asked without blocking a thread it might itself need: its own asynchronous call,
-    /// waited for at most `loaderTimeout`. (Its synchronous call waits for work of its own on the system's shared threads;
-    /// a few of those calls at once, as many as the Mac has cores, can each wait for the others for good, and then no
-    /// cover ever arrives.)
-    static func systemLoader(device: MTLDevice) -> TextureLoading {
-        { image, options in
-            let done = DispatchSemaphore(value: 0)
-            let answer = LoaderAnswer()
-            MTKTextureLoader(device: device).newTexture(cgImage: image, options: options) { texture, error in
-                answer.set(texture, error)
-                done.signal()
-            }
-            guard done.wait(timeout: .now() + loaderTimeout) == .success else { throw LoaderStalled() }
-            let (texture, error) = answer.get()
-            if let texture { return texture }
-            throw error ?? LoaderStalled()
-        }
-    }
-
-    private final class LoaderAnswer: @unchecked Sendable {
-        private let lock = NSLock()
-        private var texture: MTLTexture?
-        private var error: Error?
-        func set(_ texture: MTLTexture?, _ error: Error?) { lock.lock(); self.texture = texture; self.error = error; lock.unlock() }
-        func get() -> (MTLTexture?, Error?) { lock.lock(); defer { lock.unlock() }; return (texture, error) }
-    }
+    /// The texture loader didn't answer in time (`SystemTextureLoader`); stand-ins in tests throw it too.
+    typealias LoaderStalled = SystemTextureLoader.Stalled
 
     /// `image` (8-bit sRGB, as `square` and `spine` make it) as a mipmapped texture of its raw values. The system's texture
     /// loader is asked first with every option, then with fewer (some GPUs and systems refuse private storage or the
     /// loader's mipmaps), then with none; if it refuses every way, or doesn't answer, the picture is uploaded by hand. So a
-    /// cover that was decoded is never left without its texture.
+    /// cover that was decoded is never left without its texture. `loader`: the system's (`SystemTextureLoader.shared`)
+    /// unless given.
     static func texture(from image: CGImage, device: MTLDevice, loader: TextureLoading? = nil)
         -> (texture: MTLTexture?, fallback: AlbumStageCoverFallback?) {
-        let load = loader ?? systemLoader(device: device)
+        let load = loader ?? SystemTextureLoader.shared.loading(device: device)
         let attempts: [[MTKTextureLoader.Option: Any]] = [
             [.SRGB: false, .generateMipmaps: true, .textureUsage: MTLTextureUsage.shaderRead.rawValue,
              .textureStorageMode: MTLStorageMode.private.rawValue],
