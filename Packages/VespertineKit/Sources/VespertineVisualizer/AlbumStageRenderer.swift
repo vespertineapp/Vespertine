@@ -215,6 +215,8 @@ public final class AlbumStageRenderer: NSObject, MTKViewDelegate {
 
     /// The chosen album's main colour (sRGB), once its cover is in.
     public func colour(of id: String) -> SIMD3<Float>? { covers[id]?.cover.colour }
+    /// Whether an album's cover is in hand with its picture (not just its colours).
+    public func hasPicture(of id: String) -> Bool { covers[id]?.cover.hasPicture ?? false }
 
     // MARK: When to draw
 

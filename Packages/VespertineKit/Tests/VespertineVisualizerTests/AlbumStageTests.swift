@@ -375,6 +375,98 @@ struct AlbumStageTests {
         #expect(!renderer.needsFrame)
     }
 
+    // MARK: Pictures that arrive late, fail, or are never answered
+
+    /// A plain square picture (what a stored cover decodes to).
+    static func picture(side: Int = 64) throws -> CGImage {
+        let ctx = try #require(CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+                                         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        ctx.setFillColor(CGColor(srgbRed: 0.8, green: 0.2, blue: 0.1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
+        return try #require(ctx.makeImage())
+    }
+
+    static func stage(items: [AlbumStageItem]) throws -> AlbumStageRenderer {
+        let renderer = try #require(AlbumStageRenderer())
+        renderer.style = .carousel
+        renderer.items = items
+        renderer.fixedQuality = AlbumStageQuality(samples: 1, reflections: false)
+        return renderer
+    }
+
+    @Test("An album whose picture was not there when it was first drawn gets it once it is: a cover made without one is not the last word")
+    func pictureArrivesLate() throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { return }
+        let image = try Self.picture()
+        let bare = (0..<5).map { AlbumStageItem(id: "album-\($0)", title: "T\($0)", artist: "A") }
+        let renderer = try Self.stage(items: bare)
+        let device = renderer.device
+        var asked: [String: Int] = [:]
+        renderer.coverRequest = { item, side, spine in
+            asked[item.id, default: 0] += 1
+            let have = item.artworkKey != nil ? image : nil
+            renderer.setCover(AlbumStageCover.prepare(image: have, title: item.title, artist: item.artist, seed: item.seed, side: side,
+                                                      spine: spine, device: device), for: item.id)
+        }
+        for _ in 0..<3 { _ = renderer.renderOffscreen(width: 160, height: 100, settled: true) }
+        #expect(renderer.hasPicture(of: "album-0") == false)
+        // The library now knows their pictures.
+        renderer.items = bare.map { AlbumStageItem(id: $0.id, title: $0.title, artist: $0.artist, artworkKey: "key-\($0.id)") }
+        for _ in 0..<3 { _ = renderer.renderOffscreen(width: 160, height: 100, settled: true) }
+        #expect((0..<5).allSatisfy { renderer.hasPicture(of: "album-\($0)") })
+    }
+
+    @Test("A picture that could not be had at the first try is asked for again, and shows when it comes")
+    func failedPictureIsRetried() throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { return }
+        let image = try Self.picture()
+        let items = (0..<3).map { AlbumStageItem(id: "album-\($0)", title: "T\($0)", artist: "A", artworkKey: "key-\($0)") }
+        let renderer = try Self.stage(items: items)
+        let device = renderer.device
+        var asked = 0
+        renderer.coverRequest = { item, side, spine in
+            if item.id == "album-0" { asked += 1 }
+            // The first try finds no file (the scan has not written it yet); the second does.
+            let have = item.id == "album-0" && asked < 2 ? nil : image
+            renderer.setCover(AlbumStageCover.prepare(image: have, title: item.title, artist: item.artist, seed: item.seed, side: side,
+                                                      spine: spine, device: device), for: item.id)
+        }
+        for _ in 0..<700 { _ = renderer.renderOffscreen(width: 160, height: 100) }
+        #expect(asked >= 2)
+        #expect(renderer.hasPicture(of: "album-0"))
+    }
+
+    @Test("A picture that can never be had is not asked for over and over")
+    func hopelessPictureGivesUp() throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { return }
+        let items = [AlbumStageItem(id: "album-0", title: "T", artist: "A", artworkKey: "gone")]
+        let renderer = try Self.stage(items: items)
+        let device = renderer.device
+        var asked = 0
+        renderer.coverRequest = { item, side, spine in
+            asked += 1
+            renderer.setCover(AlbumStageCover.prepare(image: nil, title: item.title, artist: item.artist, seed: item.seed, side: side,
+                                                      spine: spine, device: device), for: item.id)
+        }
+        for _ in 0..<5000 { _ = renderer.renderOffscreen(width: 160, height: 100) }
+        #expect(asked >= 1 && asked <= 8)
+    }
+
+    @Test("Requests nobody answered (the page was left while they ran) do not stop the stage asking for covers for good")
+    func unansweredRequestsExpire() throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { return }
+        let items = (0..<60).map { AlbumStageItem(id: "album-\($0)", title: "T\($0)", artist: "A", artworkKey: "key-\($0)") }
+        let renderer = try Self.stage(items: items)
+        renderer.motion.go(to: 30, animated: false)
+        var asked = Set<String>()
+        renderer.coverRequest = { item, _, _ in asked.insert(item.id) }   // never answered
+        _ = renderer.renderOffscreen(width: 160, height: 100, settled: true)
+        let first = asked.count
+        #expect(first == AlbumStageRenderer.requestsAtOnce)
+        for _ in 0..<2000 { _ = renderer.renderOffscreen(width: 160, height: 100) }
+        #expect(asked.count > first, "still \(asked.count) albums asked for after 2000 frames")
+    }
+
     @Test("An empty page draws the empty room")
     func empty() throws {
         guard MTLCreateSystemDefaultDevice() != nil else { return }
