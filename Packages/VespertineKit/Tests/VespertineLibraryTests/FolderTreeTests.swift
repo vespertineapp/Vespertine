@@ -35,7 +35,7 @@ struct FolderTreeTests {
         #expect(album.children.isEmpty)
         #expect(tree.parent(of: album.path) == "/Music/Jazz/The Vesper Quartet")
         #expect(tree.ancestors(of: album.path) == ["/Music", "/Music/Jazz", "/Music/Jazz/The Vesper Quartet"])
-        #expect(tree.count == 7)
+        #expect(tree.count == 8)
     }
 
     @Test("A folder with only folders in it is still listed, and counts the songs below it")

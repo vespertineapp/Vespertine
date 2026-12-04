@@ -73,7 +73,7 @@ struct FolderTreeAppTests {
         let rock = "/Volumes/QA/Music/Rock"
         #expect(await until { library.albums(inFolder: rock, source: id).map(\.title) == ["First"] })
         // Only `album` changes; the album key the tree holds is a column SQLite works out from it.
-        try library.database.writer.write { db in try db.execute(sql: "UPDATE track SET album = 'First Light' WHERE album = 'First'") }
+        try await library.database.writer.write { db in try db.execute(sql: "UPDATE track SET album = 'First Light' WHERE album = 'First'") }
         #expect(await until { library.albums(inFolder: rock, source: id).map(\.title) == ["First Light"] })
     }
 
@@ -83,7 +83,7 @@ struct FolderTreeAppTests {
         defer { removeScratch(root) }
         let rock = "/Volumes/QA/Music/Rock"
         #expect(await until { library.folderTrees[id]?.node(at: rock) != nil })
-        try library.database.writer.write { db in try db.execute(sql: "UPDATE track SET isMissing = 1 WHERE filePath LIKE '%/Rock/%'") }
+        try await library.database.writer.write { db in try db.execute(sql: "UPDATE track SET isMissing = 1 WHERE filePath LIKE '%/Rock/%'") }
         #expect(await until { library.folderTrees[id] != nil && library.folderTrees[id]?.node(at: rock) == nil })
         #expect(library.folderTrees[id]?.children(of: "/Volumes/QA/Music").map(\.name) == ["Jazz"])
     }
