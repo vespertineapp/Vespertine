@@ -394,6 +394,23 @@ struct AlbumStageTests {
         return renderer
     }
 
+    @Test("A cover's picture becomes a texture of its own values with its mipmaps, by the loader and, should that refuse, by hand")
+    func pictureTextures() throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let image = try Self.picture(side: 100)
+        let made = AlbumStageCover.prepare(image: image, title: "T", artist: "A", seed: 0.3, side: 100, spine: false, device: device)
+        #expect(made.hasPicture)
+        let byHand = try #require(AlbumStageCover.uploaded(image, device: device))
+        #expect(byHand.width == 100 && byHand.height == 100 && byHand.mipmapLevelCount > 1)
+        var pixel = [UInt8](repeating: 0, count: 4)
+        byHand.getBytes(&pixel, bytesPerRow: 4, from: MTLRegionMake2D(50, 50, 1, 1), mipmapLevel: 0)
+        #expect(abs(Int(pixel[0]) - 204) <= 2 && abs(Int(pixel[1]) - 51) <= 2 && abs(Int(pixel[2]) - 26) <= 2 && pixel[3] == 255)
+        // The smallest mipmap is the picture's average, which for one flat colour is that colour.
+        var top = [UInt8](repeating: 0, count: 4)
+        byHand.getBytes(&top, bytesPerRow: 4, from: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: byHand.mipmapLevelCount - 1)
+        #expect(abs(Int(top[0]) - 204) <= 3)
+    }
+
     @Test("An album whose picture was not there when it was first drawn gets it once it is: a cover made without one is not the last word")
     func pictureArrivesLate() throws {
         guard MTLCreateSystemDefaultDevice() != nil else { return }
@@ -458,13 +475,13 @@ struct AlbumStageTests {
         let items = (0..<60).map { AlbumStageItem(id: "album-\($0)", title: "T\($0)", artist: "A", artworkKey: "key-\($0)") }
         let renderer = try Self.stage(items: items)
         renderer.motion.go(to: 30, animated: false)
-        var asked = Set<String>()
-        renderer.coverRequest = { item, _, _ in asked.insert(item.id) }   // never answered
+        var asked = 0
+        renderer.coverRequest = { _, _, _ in asked += 1 }   // never answered
         _ = renderer.renderOffscreen(width: 160, height: 100, settled: true)
-        let first = asked.count
+        let first = asked
         #expect(first == AlbumStageRenderer.requestsAtOnce)
         for _ in 0..<2000 { _ = renderer.renderOffscreen(width: 160, height: 100) }
-        #expect(asked.count > first, "still \(asked.count) albums asked for after 2000 frames")
+        #expect(asked > first, "still \(asked) requests after 2000 frames")
     }
 
     @Test("An empty page draws the empty room")
