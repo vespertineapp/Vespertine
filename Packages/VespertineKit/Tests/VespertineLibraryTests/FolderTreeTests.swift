@@ -80,7 +80,7 @@ struct FolderTreeTests {
     }
 
     @Test("Folders sort as the Finder sorts them: numbers by value, case and accents beside the plain letter")
-    func sorting() {
+    func sorting() throws {
         let tree = FolderTree(root: "/M", entries: ["Disc 10", "disc 2", "Disc 1", "Zappa", "Édith", "abba", "ABBA", "Beyoncé", "beyonce live", "10cc", "2Pac"]
             .map { entry("/M/\($0)") })
         let sorted = names(tree, "/M")
@@ -88,8 +88,8 @@ struct FolderTreeTests {
         #expect(Array(sorted.drop { !$0.hasPrefix("Disc") && !$0.hasPrefix("disc") }.prefix(3)) == ["Disc 1", "disc 2", "Disc 10"])
         #expect(sorted.last == "Zappa")
         // "Édith" sits with the E's, not after Zappa; the two spellings of ABBA sit together in a fixed order.
-        #expect(sorted.firstIndex(of: "Édith")! < sorted.firstIndex(of: "Zappa")!)
-        let abba = sorted.firstIndex(of: "ABBA")!, lower = sorted.firstIndex(of: "abba")!
+        #expect(try #require(sorted.firstIndex(of: "Édith")) < #require(sorted.firstIndex(of: "Zappa")))
+        let abba = try #require(sorted.firstIndex(of: "ABBA")), lower = try #require(sorted.firstIndex(of: "abba"))
         #expect(abs(abba - lower) == 1)
         let again = FolderTree(root: "/M", entries: ["Zappa", "abba", "ABBA", "Édith"].reversed().map { entry("/M/\($0)") })
         #expect(names(again, "/M").filter { $0.lowercased() == "abba" } == sorted.filter { $0.lowercased() == "abba" })
