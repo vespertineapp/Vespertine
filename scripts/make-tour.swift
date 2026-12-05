@@ -47,6 +47,9 @@ let shots: [Shot] = [
     Shot(file: "docs/screenshots/spatial-audio-airpods-max-path.png", from: CGRect(x: 600, y: 375, width: 1800, height: 1125),
          to: CGRect(x: 1380, y: 640, width: 1020, height: 637.5),
          caption: "7.1 as head-tracked Spatial Audio on AirPods Max"),
+    Shot(file: "docs/screenshots/albums-3d-records.png", from: full,
+         to: CGRect(x: 420, y: 330, width: 1760, height: 1100),   // the row of sleeves and the album in front
+         caption: "Albums in 3D: records, CD cases, a shelf or a crate"),
     Shot(file: "docs/screenshots/visualizer-vinyl.png", from: full,
          to: CGRect(x: 640, y: 200, width: 1280, height: 800),
          caption: "An optional Visualizer: a record on a turntable, and seven more styles"),
