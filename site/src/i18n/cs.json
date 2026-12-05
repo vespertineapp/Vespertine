@@ -282,6 +282,18 @@
         ],
         "alt": "Stránka Žánry: dlaždice pro každý žánr s mozaikou jeho obalů."
       },
+      "stage": {
+        "jack": "Vinyl a 3D",
+        "kicker": "Gramofon a alba ve 3D",
+        "title": "Sbírka, na kterou je radost se dívat.",
+        "lede": "Vizualizace Vinyl je fotorealistická deska s raménkem: jehla dosedne, když skladba začne, a dojde do výběhové drážky, když skončí.",
+        "body": [
+          "Na výběr je pět gramofonů a čtyři pohledy kamery, obal stojí vedle přístroje. Každá stránka alb může mřížku vyměnit za karusel obalů, krabičky CD, desky v obalech, polici hřbetů nebo bednu k listování. Synchronizovaný text sleduje skladbu, ve vlastním okně nebo jako styl vizualizace. Všechno je volitelné."
+        ],
+        "alt": "Stránka alb jako řada desek v obalech.",
+        "floatAlt": "Vizualizace Vinyl: černý studiový gramofon hraje Touch od Daft Punk, obal alba Random Access Memories stojí vedle na stojánku.",
+        "floatCaption": "Vizualizace Vinyl"
+      },
       "languages": {
         "jack": "Jazyky",
         "kicker": "{languages} jazyků",

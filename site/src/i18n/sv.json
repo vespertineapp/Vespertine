@@ -282,6 +282,18 @@
         ],
         "alt": "Sidan Genrer: en ruta per genre med en mosaik av dess omslag."
       },
+      "stage": {
+        "jack": "Vinyl & 3D",
+        "kicker": "Skivspelare & album i 3D",
+        "title": "En samling värd att titta på.",
+        "lede": "Vinylvisualiseringen är en fotorealistisk skiva med tonarm: nålen sänks när låten börjar och når utspåret när den slutar.",
+        "body": [
+          "Välj mellan fem skivspelare och fyra kameravinklar, med omslaget stående bredvid. Varje albumsida kan byta sitt rutnät mot en karusell av omslag, cd-fodral, skivor i sina konvolut, en hylla med ryggar eller en skivback att bläddra i. Synkade låttexter följer låten, i ett eget fönster eller som visualiseringsstil. Allt är valfritt."
+        ],
+        "alt": "Albumsidan som en rad skivor i sina konvolut.",
+        "floatAlt": "Vinylvisualiseringen: en svart studioskivspelare spelar Touch av Daft Punk, med omslaget till Random Access Memories på ett ställ bredvid.",
+        "floatCaption": "Vinylvisualiseringen"
+      },
       "languages": {
         "jack": "Språk",
         "kicker": "{languages} språk",

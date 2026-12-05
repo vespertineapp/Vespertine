@@ -282,6 +282,18 @@
         ],
         "alt": "Strona Gatunki: kafelek dla każdego gatunku z mozaiką jego okładek."
       },
+      "stage": {
+        "jack": "Winyl i 3D",
+        "kicker": "Gramofon i albumy w 3D",
+        "title": "Kolekcja, na którą chce się patrzeć.",
+        "lede": "Wizualizacja Winyl to fotorealistyczna płyta z ramieniem: igła opada, gdy utwór się zaczyna, i dociera do rowka wybiegowego, gdy się kończy.",
+        "body": [
+          "Do wyboru jest pięć gramofonów i cztery ujęcia kamery, a okładka stoi obok. Każda strona albumów może zamienić siatkę na karuzelę okładek, pudełka CD, płyty w okładkach, półkę z grzbietami albo skrzynkę do przeglądania. Zsynchronizowany tekst podąża za utworem, we własnym oknie albo jako styl wizualizacji. Wszystko to jest opcjonalne."
+        ],
+        "alt": "Strona albumów jako rząd płyt w okładkach.",
+        "floatAlt": "Wizualizacja Winyl: czarny gramofon studyjny odtwarza Touch zespołu Daft Punk, a okładka Random Access Memories stoi obok na podstawce.",
+        "floatCaption": "Wizualizacja Winyl"
+      },
       "languages": {
         "jack": "Języki",
         "kicker": "{languages} języki",

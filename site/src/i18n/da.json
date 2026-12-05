@@ -282,6 +282,18 @@
         ],
         "alt": "Siden Genrer: en flise pr. genre med en mosaik af dens omslag."
       },
+      "stage": {
+        "jack": "Vinyl & 3D",
+        "kicker": "Pladespiller & album i 3D",
+        "title": "En samling, der er værd at se på.",
+        "lede": "Vinyl-visualiseringen er en fotorealistisk plade med tonearm: nålen sænkes, når sangen begynder, og når udløbsrillen, når den slutter.",
+        "body": [
+          "Vælg mellem fem pladespillere og fire kameravinkler, med coveret stående ved siden af. Enhver albumside kan bytte sit gitter ud med en karrusel af covere, cd-æsker, plader i deres omslag, en hylde med rygge eller en pladekasse at bladre i. Synkroniserede sangtekster følger sangen, i deres eget vindue eller som visualiseringsstil. Det hele er valgfrit."
+        ],
+        "alt": "Albumsiden som en række plader i deres omslag.",
+        "floatAlt": "Vinyl-visualiseringen: en sort studiepladespiller spiller Touch af Daft Punk, med coveret til Random Access Memories på et stativ ved siden af.",
+        "floatCaption": "Vinyl-visualiseringen"
+      },
       "languages": {
         "jack": "Sprog",
         "kicker": "{languages} sprog",

@@ -282,6 +282,18 @@
         ],
         "alt": "The Genres page: a tile per genre with a mosaic of its covers."
       },
+      "stage": {
+        "jack": "Vinyl & 3D",
+        "kicker": "Turntable & 3D albums",
+        "title": "A collection worth looking at.",
+        "lede": "The Vinyl visualizer is a photoreal record and tonearm: the needle sets down when the song starts and reaches the run-out as it ends.",
+        "body": [
+          "Choose from five turntables and four camera views, with the cover standing beside the deck. Any albums page can swap its grid for a carousel of covers, CD cases, records in their sleeves, a shelf of spines or a crate to flip through. Synced lyrics follow the song, in their own window or as a visualizer style. All of it is optional."
+        ],
+        "alt": "The Albums page as a row of records in their sleeves.",
+        "floatAlt": "The Vinyl visualizer: a black studio turntable playing Daft Punk’s Touch, with the Random Access Memories cover on a stand beside the deck.",
+        "floatCaption": "The Vinyl visualizer"
+      },
       "languages": {
         "jack": "Languages",
         "kicker": "{languages} languages",

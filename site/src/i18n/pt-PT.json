@@ -282,6 +282,18 @@
         ],
         "alt": "A página Géneros: um bloco por género com um mosaico das suas capas."
       },
+      "stage": {
+        "jack": "Vinil e 3D",
+        "kicker": "Gira-discos e álbuns em 3D",
+        "title": "Uma coleção que dá gosto ver.",
+        "lede": "O visualizador Vinil é um disco e um braço fotorrealistas: a agulha desce quando a música começa e chega ao sulco final quando esta termina.",
+        "body": [
+          "Escolha entre cinco gira-discos e quatro ângulos de câmara, com a capa de pé ao lado do prato. Qualquer página de álbuns pode trocar a grelha por um carrossel de capas, caixas de CD, discos nas suas capas, uma prateleira de lombadas ou um caixote para folhear. As letras sincronizadas acompanham a música, numa janela própria ou como estilo do visualizador. Tudo isto é opcional."
+        ],
+        "alt": "A página Álbuns como uma fila de discos nas suas capas.",
+        "floatAlt": "O visualizador Vinil: um gira-discos de estúdio preto reproduz Touch, dos Daft Punk, com a capa de Random Access Memories num suporte ao lado.",
+        "floatCaption": "O visualizador Vinil"
+      },
       "languages": {
         "jack": "Idiomas",
         "kicker": "{languages} idiomas",

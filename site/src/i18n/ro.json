@@ -282,6 +282,18 @@
         ],
         "alt": "Pagina Genuri: câte o dală pentru fiecare gen, cu un mozaic din copertele sale."
       },
+      "stage": {
+        "jack": "Vinil și 3D",
+        "kicker": "Pick-up și albume în 3D",
+        "title": "O colecție la care merită să te uiți.",
+        "lede": "Vizualizarea Vinil este un disc cu braț, fotorealiste: acul coboară când începe piesa și ajunge la șanțul final când se termină.",
+        "body": [
+          "Alegeți dintre cinci pick-upuri și patru unghiuri de cameră, cu coperta așezată lângă aparat. Orice pagină de albume își poate schimba grila cu un carusel de coperte, carcase de CD, discuri în plicurile lor, un raft de cotoare sau o ladă de răsfoit. Versurile sincronizate urmăresc piesa, într-o fereastră proprie sau ca stil de vizualizare. Totul este opțional."
+        ],
+        "alt": "Pagina de albume ca un șir de discuri în plicurile lor.",
+        "floatAlt": "Vizualizarea Vinil: un pick-up negru de studio redă Touch de Daft Punk, cu coperta albumului Random Access Memories pe un suport alături.",
+        "floatCaption": "Vizualizarea Vinil"
+      },
       "languages": {
         "jack": "Limbi",
         "kicker": "{languages} de limbi",

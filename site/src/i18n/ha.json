@@ -282,6 +282,18 @@
         ],
         "alt": "Shafin Salo-salo: tayal ga kowane salo mai haɗaɗɗen hotunan bangon kundayensa."
       },
+      "stage": {
+        "jack": "Vinyl da 3D",
+        "kicker": "Na'urar faifai da kundin waƙoƙi a 3D",
+        "title": "Tarin da ya cancanci kallo.",
+        "lede": "Mai nuna hoton Vinyl faifai ne da hannun allura masu kama da hoto na gaske: allura tana sauka lokacin da waƙa ta fara, kuma tana kai ramin ƙarshe lokacin da ta ƙare.",
+        "body": [
+          "Zaɓi daga na'urorin faifai biyar da kusurwoyin kyamara huɗu, yayin da bangon kundin ke tsaye a gefe. Kowane shafin kundin waƙoƙi na iya sauya jadawalinsa da jerin bangwaye masu juyawa, akwatunan CD, fayafai a cikin jakunkunansu, kanta mai nuna gadon bango, ko akwati da ake bincikawa. Kalmomin waƙa da aka daidaita suna bin waƙar, a tagarsu ko a matsayin salon mai nuna hoto. Duk waɗannan na zaɓi ne."
+        ],
+        "alt": "Shafin Kundin Waƙoƙi a matsayin jerin fayafai a cikin jakunkunansu.",
+        "floatAlt": "Mai nuna hoton Vinyl: baƙar na'urar faifai ta studio tana kunna Touch na Daft Punk, bangon Random Access Memories kuma yana kan madauri a gefenta.",
+        "floatCaption": "Mai nuna hoton Vinyl"
+      },
       "languages": {
         "jack": "Harsuna",
         "kicker": "Harsuna {languages}",

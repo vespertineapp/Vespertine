@@ -282,6 +282,18 @@
         ],
         "alt": "Ukurasa wa Aina: kigae kwa kila aina chenye mosaiki ya majalada yake."
       },
+      "stage": {
+        "jack": "Vinyl na 3D",
+        "kicker": "Kicheza santuri na albamu za 3D",
+        "title": "Mkusanyiko unaostahili kutazamwa.",
+        "lede": "Kionyeshi cha Vinyl ni santuri na mkono wa sindano vinavyoonekana kama picha halisi: sindano hushuka wimbo unapoanza na hufika kwenye mfuo wa mwisho wimbo unapoisha.",
+        "body": [
+          "Chagua kati ya vicheza santuri vitano na pembe nne za kamera, huku jalada likisimama kando yake. Ukurasa wowote wa albamu unaweza kubadilisha gridi yake kuwa mzunguko wa majalada, visanduku vya CD, santuri ndani ya majalada yake, rafu ya migongo au kreti ya kupekua. Maneno ya wimbo yaliyosawazishwa hufuata wimbo, kwenye dirisha lake au kama mtindo wa kionyeshi. Yote haya ni ya hiari."
+        ],
+        "alt": "Ukurasa wa Albamu kama safu ya santuri ndani ya majalada yake.",
+        "floatAlt": "Kionyeshi cha Vinyl: kicheza santuri cheusi cha studio kinacheza Touch ya Daft Punk, na jalada la Random Access Memories likiwa kwenye kishikio kando yake.",
+        "floatCaption": "Kionyeshi cha Vinyl"
+      },
       "languages": {
         "jack": "Lugha",
         "kicker": "Lugha {languages}",

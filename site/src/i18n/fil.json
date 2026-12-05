@@ -282,6 +282,18 @@
         ],
         "alt": "Ang pahina ng Mga Genre: isang tile kada genre na may mosaic ng mga cover nito."
       },
+      "stage": {
+        "jack": "Vinyl at 3D",
+        "kicker": "Turntable at mga album sa 3D",
+        "title": "Koleksyong masarap pagmasdan.",
+        "lede": "Ang Vinyl visualizer ay photoreal na plaka at tonearm: bumababa ang karayom kapag nagsimula ang kanta at umaabot sa dulong uka kapag natapos ito.",
+        "body": [
+          "Pumili mula sa limang turntable at apat na anggulo ng camera, habang nakatayo ang cover sa tabi nito. Maaaring palitan ng anumang pahina ng mga album ang grid nito ng carousel ng mga cover, mga CD case, mga plaka sa kanilang sleeve, isang shelf ng mga spine, o isang crate na puwedeng halungkatin. Sumusunod sa kanta ang naka-sync na lyrics, sa sarili nitong window o bilang istilo ng visualizer. Opsyonal ang lahat ng ito."
+        ],
+        "alt": "Ang pahina ng Mga Album bilang hanay ng mga plaka sa kanilang sleeve.",
+        "floatAlt": "Ang Vinyl visualizer: isang itim na studio turntable na tumutugtog ng Touch ng Daft Punk, at ang cover ng Random Access Memories na nasa stand sa tabi nito.",
+        "floatCaption": "Ang Vinyl visualizer"
+      },
       "languages": {
         "jack": "Mga Wika",
         "kicker": "{languages} wika",

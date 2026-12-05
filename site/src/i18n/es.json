@@ -282,6 +282,18 @@
         ],
         "alt": "La página Géneros: una tarjeta por género con un mosaico de sus portadas."
       },
+      "stage": {
+        "jack": "Vinilo y 3D",
+        "kicker": "Tocadiscos y álbumes en 3D",
+        "title": "Una colección que da gusto mirar.",
+        "lede": "El visualizador Vinilo es un disco y un brazo fotorrealistas: la aguja baja cuando empieza la canción y llega al surco final cuando termina.",
+        "body": [
+          "Elige entre cinco tocadiscos y cuatro vistas de cámara, con la portada de pie junto al plato. Cualquier página de álbumes puede cambiar su cuadrícula por un carrusel de portadas, cajas de CD, discos en sus fundas, una estantería de lomos o un cajón para rebuscar. Las letras sincronizadas siguen la canción, en su propia ventana o como estilo del visualizador. Todo es opcional."
+        ],
+        "alt": "La página Álbumes como una fila de discos en sus fundas.",
+        "floatAlt": "El visualizador Vinilo: un tocadiscos de estudio negro reproduce Touch de Daft Punk, con la portada de Random Access Memories en un soporte al lado.",
+        "floatCaption": "El visualizador Vinilo"
+      },
       "languages": {
         "jack": "Idiomas",
         "kicker": "{languages} idiomas",

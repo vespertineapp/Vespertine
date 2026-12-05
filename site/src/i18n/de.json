@@ -282,6 +282,18 @@
         ],
         "alt": "Die Seite „Genres“: eine Kachel pro Genre mit einem Mosaik seiner Cover."
       },
+      "stage": {
+        "jack": "Vinyl & 3D",
+        "kicker": "Plattenspieler & 3D-Alben",
+        "title": "Eine Sammlung, die man gern ansieht.",
+        "lede": "Der Vinyl-Visualizer ist eine fotorealistische Schallplatte mit Tonarm: Die Nadel setzt auf, wenn der Titel beginnt, und erreicht die Auslaufrille, wenn er endet.",
+        "body": [
+          "Zur Wahl stehen fünf Plattenspieler und vier Kameraperspektiven, das Cover steht neben dem Gerät. Jede Albenseite kann ihr Raster gegen ein Karussell aus Covern, CD-Hüllen, Schallplatten in ihren Hüllen, ein Regal voller Rücken oder eine Plattenkiste zum Durchblättern tauschen. Synchronisierte Liedtexte folgen dem Titel, im eigenen Fenster oder als Visualizer-Stil. Alles davon ist optional."
+        ],
+        "alt": "Die Albenseite als Reihe von Schallplatten in ihren Hüllen.",
+        "floatAlt": "Der Vinyl-Visualizer: ein schwarzer Studio-Plattenspieler spielt „Touch“ von Daft Punk, das Cover von Random Access Memories steht auf einem Ständer daneben.",
+        "floatCaption": "Der Vinyl-Visualizer"
+      },
       "languages": {
         "jack": "Sprachen",
         "kicker": "{languages} Sprachen",

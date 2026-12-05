@@ -282,6 +282,18 @@
         ],
         "alt": "La pagina Generi: un riquadro per ogni genere con un mosaico delle sue copertine."
       },
+      "stage": {
+        "jack": "Vinile e 3D",
+        "kicker": "Giradischi e album in 3D",
+        "title": "Una collezione che è bello guardare.",
+        "lede": "Il visualizzatore Vinile è un disco con braccio fotorealistici: la puntina scende quando inizia il brano e arriva al solco finale quando finisce.",
+        "body": [
+          "Scegli tra cinque giradischi e quattro inquadrature, con la copertina in piedi accanto al piatto. Ogni pagina degli album può sostituire la griglia con un carosello di copertine, custodie di CD, dischi nelle loro buste, uno scaffale di dorsi o una cassa da sfogliare. I testi sincronizzati seguono il brano, in una finestra propria o come stile del visualizzatore. È tutto facoltativo."
+        ],
+        "alt": "La pagina Album come una fila di dischi nelle loro buste.",
+        "floatAlt": "Il visualizzatore Vinile: un giradischi da studio nero riproduce Touch dei Daft Punk, con la copertina di Random Access Memories su un supporto accanto.",
+        "floatCaption": "Il visualizzatore Vinile"
+      },
       "languages": {
         "jack": "Lingue",
         "kicker": "{languages} lingue",

@@ -282,6 +282,18 @@
         ],
         "alt": "Trang Thể loại: mỗi thể loại một ô với ảnh ghép từ các bìa album của thể loại đó."
       },
+      "stage": {
+        "jack": "Đĩa than & 3D",
+        "kicker": "Mâm đĩa than & album 3D",
+        "title": "Một bộ sưu tập đáng để ngắm.",
+        "lede": "Trình hiển thị Đĩa than là một đĩa nhạc và cần đọc chân thực như ảnh chụp: kim hạ xuống khi bài hát bắt đầu và tới rãnh cuối khi bài hát kết thúc.",
+        "body": [
+          "Chọn trong năm mâm đĩa và bốn góc máy, với bìa album dựng bên cạnh. Mọi trang album đều có thể đổi lưới thành băng chuyền bìa, hộp CD, đĩa than trong vỏ, một kệ gáy đĩa hoặc một thùng đĩa để lật xem. Lời bài hát đồng bộ chạy theo bài hát, trong cửa sổ riêng hoặc như một kiểu hiển thị. Tất cả đều là tùy chọn."
+        ],
+        "alt": "Trang Album dưới dạng một hàng đĩa than trong vỏ.",
+        "floatAlt": "Trình hiển thị Đĩa than: một mâm đĩa phòng thu màu đen đang phát Touch của Daft Punk, bìa Random Access Memories đặt trên giá bên cạnh.",
+        "floatCaption": "Trình hiển thị Đĩa than"
+      },
       "languages": {
         "jack": "Ngôn ngữ",
         "kicker": "{languages} ngôn ngữ",

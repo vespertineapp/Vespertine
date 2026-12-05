@@ -282,6 +282,18 @@
         ],
         "alt": "A página Gêneros: um bloco por gênero com um mosaico das suas capas."
       },
+      "stage": {
+        "jack": "Vinil e 3D",
+        "kicker": "Toca-discos e álbuns em 3D",
+        "title": "Uma coleção que dá gosto de olhar.",
+        "lede": "O visualizador Vinil é um disco e um braço fotorrealistas: a agulha desce quando a música começa e chega ao sulco final quando ela termina.",
+        "body": [
+          "Escolha entre cinco toca-discos e quatro ângulos de câmera, com a capa em pé ao lado do prato. Qualquer página de álbuns pode trocar a grade por um carrossel de capas, caixas de CD, discos em suas capas, uma estante de lombadas ou um caixote para folhear. As letras sincronizadas acompanham a música, em uma janela própria ou como estilo do visualizador. Tudo isso é opcional."
+        ],
+        "alt": "A página Álbuns como uma fileira de discos em suas capas.",
+        "floatAlt": "O visualizador Vinil: um toca-discos de estúdio preto toca Touch, do Daft Punk, com a capa de Random Access Memories em um suporte ao lado.",
+        "floatCaption": "O visualizador Vinil"
+      },
       "languages": {
         "jack": "Idiomas",
         "kicker": "{languages} idiomas",

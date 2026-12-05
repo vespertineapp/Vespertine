@@ -282,6 +282,18 @@
         ],
         "alt": "Tyylilajit-sivu: oma ruutu jokaiselle tyylilajille ja sen kansikuvista koottu mosaiikki."
       },
+      "stage": {
+        "jack": "Vinyyli ja 3D",
+        "kicker": "Levysoitin ja 3D-albumit",
+        "title": "Kokoelma, jota kelpaa katsella.",
+        "lede": "Vinyylivisualisointi on fotorealistinen levy ja äänivarsi: neula laskeutuu, kun kappale alkaa, ja saavuttaa loppu-uran, kun se päättyy.",
+        "body": [
+          "Valittavana on viisi levysoitinta ja neljä kamerakulmaa, ja kansi seisoo soittimen vieressä. Minkä tahansa albumisivun ruudukon voi vaihtaa kansien karuselliin, CD-koteloihin, levyihin kansissaan, selkämysten hyllyyn tai selattavaan levylaatikkoon. Synkronoidut sanoitukset seuraavat kappaletta omassa ikkunassaan tai visualisointityylinä. Kaikki tämä on valinnaista."
+        ],
+        "alt": "Albumisivu rivinä levyjä kansissaan.",
+        "floatAlt": "Vinyylivisualisointi: musta studiolevysoitin soittaa Daft Punkin kappaletta Touch, ja Random Access Memories -levyn kansi on telineessä vieressä.",
+        "floatCaption": "Vinyylivisualisointi"
+      },
       "languages": {
         "jack": "Kielet",
         "kicker": "{languages} kieltä",

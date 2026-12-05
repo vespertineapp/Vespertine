@@ -282,6 +282,18 @@
         ],
         "alt": "A Műfajok oldal: műfajonként egy csempe, az albumborítókból összeállított mozaikkal."
       },
+      "stage": {
+        "jack": "Bakelit és 3D",
+        "kicker": "Lemezjátszó és 3D-s albumok",
+        "title": "Gyűjtemény, amelyre jó ránézni.",
+        "lede": "A Bakelit vizualizáció fotorealisztikus lemez és hangkar: a tű leereszkedik, amikor a dal elkezdődik, és a kifutó barázdához ér, amikor véget ér.",
+        "body": [
+          "Öt lemezjátszó és négy kameranézet közül választhat, a borító a készülék mellett áll. Bármelyik albumoldal lecserélheti a rácsot borítókörhintára, CD-tokokra, tasakos lemezekre, gerincekkel teli polcra vagy lapozható lemezládára. A szinkronizált dalszöveg követi a dalt, saját ablakban vagy vizualizációs stílusként. Mindez nem kötelező."
+        ],
+        "alt": "Az albumoldal tasakos lemezek soraként.",
+        "floatAlt": "A Bakelit vizualizáció: fekete stúdió-lemezjátszó játssza a Daft Punk Touch című dalát, mellette állványon a Random Access Memories borítója.",
+        "floatCaption": "A Bakelit vizualizáció"
+      },
       "languages": {
         "jack": "Nyelvek",
         "kicker": "{languages} nyelv",

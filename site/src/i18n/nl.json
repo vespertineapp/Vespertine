@@ -282,6 +282,18 @@
         ],
         "alt": "De pagina Genres: een tegel per genre met een mozaïek van de bijbehorende hoezen."
       },
+      "stage": {
+        "jack": "Vinyl & 3D",
+        "kicker": "Platenspeler & albums in 3D",
+        "title": "Een collectie om naar te kijken.",
+        "lede": "De Vinyl-visualizer is een fotorealistische plaat met toonarm: de naald zakt wanneer het nummer begint en bereikt de uitloopgroef wanneer het eindigt.",
+        "body": [
+          "Kies uit vijf platenspelers en vier camerastandpunten, met de hoes rechtop naast de speler. Elke albumpagina kan het raster verruilen voor een carrousel van hoezen, cd-doosjes, platen in hun hoes, een plank vol ruggen of een platenbak om door te bladeren. Gesynchroniseerde songteksten volgen het nummer, in een eigen venster of als visualizerstijl. Alles is optioneel."
+        ],
+        "alt": "De albumpagina als een rij platen in hun hoes.",
+        "floatAlt": "De Vinyl-visualizer: een zwarte studioplatenspeler speelt Touch van Daft Punk, met de hoes van Random Access Memories op een standaard ernaast.",
+        "floatCaption": "De Vinyl-visualizer"
+      },
       "languages": {
         "jack": "Talen",
         "kicker": "{languages} talen",

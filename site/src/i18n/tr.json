@@ -282,6 +282,18 @@
         ],
         "alt": "Türler sayfası: her tür için, kapaklarından oluşan bir mozaikle bir karo."
       },
+      "stage": {
+        "jack": "Plak ve 3D",
+        "kicker": "Pikap ve 3D albümler",
+        "title": "Bakmaya değer bir koleksiyon.",
+        "lede": "Plak görselleştiricisi fotogerçekçi bir plak ve pikap koludur: şarkı başlayınca iğne iner, şarkı biterken çıkış oluğuna varır.",
+        "body": [
+          "Beş pikap ve dört kamera açısı arasından seçin; kapak pikabın yanında durur. Her albüm sayfası ızgarasını bir kapak karuseliyle, CD kutularıyla, kılıfındaki plaklarla, sırtlardan oluşan bir rafla veya karıştırılacak bir plak kasasıyla değiştirebilir. Eşzamanlı şarkı sözleri şarkıyı kendi penceresinde veya bir görselleştirici stili olarak izler. Hepsi isteğe bağlıdır."
+        ],
+        "alt": "Albümler sayfası, kılıfındaki plaklardan oluşan bir sıra olarak.",
+        "floatAlt": "Plak görselleştiricisi: siyah bir stüdyo pikabı Daft Punk’tan Touch’ı çalıyor, Random Access Memories kapağı yanındaki standda duruyor.",
+        "floatCaption": "Plak görselleştiricisi"
+      },
       "languages": {
         "jack": "Diller",
         "kicker": "{languages} dil",

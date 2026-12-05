@@ -282,6 +282,18 @@
         ],
         "alt": "Halaman Genre: satu ubin per genre dengan mozaik sampul albumnya."
       },
+      "stage": {
+        "jack": "Vinil & 3D",
+        "kicker": "Pemutar piringan hitam & album 3D",
+        "title": "Koleksi yang enak dipandang.",
+        "lede": "Visualizer Vinil adalah piringan hitam dan tonearm fotorealistis: jarum turun saat lagu dimulai dan mencapai alur akhir saat lagu selesai.",
+        "body": [
+          "Pilih dari lima pemutar piringan hitam dan empat sudut kamera, dengan sampul berdiri di sampingnya. Setiap halaman album dapat mengganti kisi dengan korsel sampul, kotak CD, piringan hitam dalam sampulnya, rak punggung album, atau peti yang bisa dibolak-balik. Lirik tersinkron mengikuti lagu, di jendela sendiri atau sebagai gaya visualizer. Semuanya opsional."
+        ],
+        "alt": "Halaman Album sebagai deretan piringan hitam dalam sampulnya.",
+        "floatAlt": "Visualizer Vinil: pemutar piringan hitam studio berwarna hitam memutar Touch dari Daft Punk, dengan sampul Random Access Memories pada penyangga di sampingnya.",
+        "floatCaption": "Visualizer Vinil"
+      },
       "languages": {
         "jack": "Bahasa",
         "kicker": "{languages} bahasa",
