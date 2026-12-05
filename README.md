@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/tour.gif" width="800" alt="TOUR_ALT">
+  <img src="docs/screenshots/tour.gif" width="800" alt="Vespertine's bit-perfect signal path on a Fosi Audio ZD3, room correction measured in a real room, DSD over DoP, stereo and 5.1 versions listed once, 7.1 as head-tracked Spatial Audio on AirPods Max, albums as records in a 3D row, and the Visualizer's photoreal turntable">
 </p>
 
 <p align="center">
@@ -70,11 +70,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/visualizer-vinyl.png" width="800" alt="VINYL_ALT">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/lyrics-window.png" width="800" alt="LYRICS_ALT">
+  <img src="docs/screenshots/visualizer-vinyl.png" width="800" alt="The Visualizer's Vinyl style, seen at eye level: a black studio turntable with strobe dots on its platter playing Daft Punk's Touch, the tonearm in the groove part-way through the song, and the Random Access Memories cover standing on a stand beside the deck">
 </p>
 
 ## The room

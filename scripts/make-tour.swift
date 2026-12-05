@@ -51,8 +51,8 @@ let shots: [Shot] = [
          to: CGRect(x: 420, y: 330, width: 1760, height: 1100),   // the row of sleeves and the album in front
          caption: "Albums in 3D: records, CD cases, a shelf or a crate"),
     Shot(file: "docs/screenshots/visualizer-vinyl.png", from: full,
-         to: CGRect(x: 640, y: 200, width: 1280, height: 800),
-         caption: "An optional Visualizer: a record on a turntable, and seven more styles"),
+         to: CGRect(x: 160, y: 150, width: 2080, height: 1300),   // the cover on its stand and the deck
+         caption: "A photoreal turntable that follows the song, and eight more styles"),
 ]
 let images = shots.map { image($0.file) }
 let lockup = image("docs/brand/logo.png")   // crescent + "vespertine", with its clear space
