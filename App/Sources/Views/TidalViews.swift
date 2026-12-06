@@ -213,6 +213,10 @@ private struct TidalAccountRow: View {
 enum TidalStatus {
     /// "Signed in as vesper.listener · Max"; otherwise what the music servers' rows say (a wait, a problem, a sync).
     @MainActor static func line(_ state: StreamingModel.AccountState, waitingUntil: Date?, ceiling: StreamQuality?) -> String {
+        if let waitingUntil {
+            let wait = StreamingError.wait(waitingUntil.timeIntervalSinceNow)
+            return String(localized: "TIDAL asked Vespertine to wait. It will try again in \(wait).", comment: "Settings: TIDAL answered “too many requests”. %@ is a duration such as “1 minute”.")
+        }
         if waitingUntil == nil, state.problem == nil, !state.syncing, case .signedIn(let user) = state.session {
             let tier = StreamDelivery.name(min(ceiling ?? .max, state.limit ?? .max))
             return String(localized: "Signed in as \(user) · \(tier)", comment: "Settings: the TIDAL account. First %@ is the user name, second the quality it plays at (Max, Lossless, High).")

@@ -308,7 +308,8 @@ public enum StreamingError: Error, LocalizedError, Equatable, Sendable {
         }
     }
 
-    static func wait(_ seconds: TimeInterval) -> String {
+    /// A wait in words: "1 minute", "55 seconds".
+    public static func wait(_ seconds: TimeInterval) -> String {
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
         formatter.allowedUnits = seconds >= 90 ? [.hour, .minute] : [.minute, .second]
