@@ -450,15 +450,13 @@ struct MacOnlyMark: View {
         .font(.caption)
         .foregroundStyle(.secondary)
         .accessibilityLabel(Text("Plays on the Mac"))
-        .accessibilityHint(service.isEmpty ? Text("") : Text("Streams from \(service)"))
+        .accessibilityHint(Text("Streams from \(service)"))
         .accessibilityIdentifier("mac-only")
     }
 
     /// What tapping it on this device says.
     static func refusal(title: String, service: String) -> String {
-        service.isEmpty
-            ? String(localized: "“\(title)” streams to the Mac, so it plays there only. Choose the Mac to play it.")
-            : String(localized: "“\(title)” streams from \(service) to the Mac, so it plays there only. Choose the Mac to play it.")
+        String(localized: "“\(title)” streams from \(service) to the Mac, so it plays there only. Choose the Mac to play it.")
     }
 }
 
