@@ -91,7 +91,7 @@ final class FakeTidal: @unchecked Sendable {
         case unknownManifest
     }
 
-    /// The default hi-res manifest for a track: three segments of half a second at 96 kHz, addressed by $Number$.
+    /// The default hi-res manifest for a track: the three segments of Fixtures/dash/hires at 96 kHz, addressed by $Number$.
     func defaultManifest(_ trackID: String, codecs: String = "flac", protected: Bool = false) -> String {
         let base = "http://127.0.0.1:\(port)/media/\(trackID)"
         return """
@@ -102,7 +102,7 @@ final class FakeTidal: @unchecked Sendable {
            \(protected ? #"<ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="00000000-0000-0000-0000-000000000000"/>"# : "")
            <Representation id="FLAC,96000,24" codecs="\(codecs)" bandwidth="2880000" audioSamplingRate="96000">
             <SegmentTemplate timescale="96000" initialization="\(base)/0.mp4?token=t&amp;v=1" media="\(base)/$Number$.mp4?token=t&amp;v=1" startNumber="1">
-             <SegmentTimeline><S d="48000" r="2"/></SegmentTimeline>
+             <SegmentTimeline><S d="40960" r="1"/><S d="38080"/></SegmentTimeline>
             </SegmentTemplate>
            </Representation>
           </AdaptationSet>
@@ -379,6 +379,13 @@ final class FakeTidal: @unchecked Sendable {
         case "/v1/sessions":
             guard let token = bearer(request), state.accessTokens.contains(token) else { return Self.json(["status": 401, "subStatus": 11002, "userMessage": "Token expired"], status: 401) }
             return Self.json(["sessionId": "session-1", "userId": 31_415_926, "countryCode": "NL", "channelId": 1, "partnerId": 1])
+        case let path where path.hasPrefix("/media/"):
+            // A hi-res song's segments are the hires fixture set's: /media/<id>/0.mp4 is its init segment.
+            let name = (path as NSString).lastPathComponent
+            guard let number = Int((name as NSString).deletingPathExtension) else { return .status(404) }
+            let file = number == 0 ? "dash/hires/init.mp4" : "dash/hires/segment-\(number).m4s"
+            guard let data = try? Data(contentsOf: Self.fixture(file)) else { return .status(404) }
+            return HTTPResponse(status: 200, headers: [("Content-Type", "video/mp4"), ("Content-Length", "\(data.count)")], body: .data(data))
         case let path where path.hasPrefix("/images/"):
             guard path.hasSuffix(".jpg"), request.headers["authorization"] == nil else { return .status(404) }
             let picture = Data("JFIF picture of \(path)".utf8)

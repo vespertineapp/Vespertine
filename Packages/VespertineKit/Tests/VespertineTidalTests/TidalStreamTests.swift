@@ -73,11 +73,31 @@ struct TidalStreamTests {
         #expect(mpd.codecs == "flac")
         #expect(mpd.timescale == 96_000)
         #expect(mpd.segments.count == 3)
-        #expect(mpd.totalDuration == 144_000)
+        #expect(mpd.totalDuration == 120_000)
         let base = "http://127.0.0.1:\(rig.server.port)/media/99900001"
         #expect(mpd.initialization.absoluteString == "\(base)/0.mp4?token=t&v=1", "an &amp; in the manifest is an & in the address")
         #expect(mpd.segments.map(\.url.absoluteString) == (1...3).map { "\(base)/\($0).mp4?token=t&v=1" })
-        #expect(mpd.segments.map(\.start) == [0, 48_000, 96_000])
+        #expect(mpd.segments.map(\.start) == [0, 40_960, 81_920])
+    }
+
+    @Test("A hi-res song resolved on the fake TIDAL and fetched segment by segment rewraps to the source file's frames")
+    func resolvedAndRewrapped() async throws {
+        let rig = try await rig()
+        defer { rig.server.stop() }
+        let stream = try await rig.resolver.resolve("99900001", ceiling: .max)
+        guard case .dash(let mpd) = stream.delivery else { Issue.record("not DASH"); return }
+        func fetch(_ url: URL) async throws -> Data {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            #expect((response as? HTTPURLResponse)?.statusCode == 200)
+            return data
+        }
+        var segments: [Data] = []
+        for segment in mpd.segments { segments.append(try await fetch(segment.url)) }
+        let file = try DASHFLAC.rewrap(initSegment: try await fetch(mpd.initialization), segments: segments, totalSamples: mpd.totalDuration)
+        let source = try DASHFLACTests.set("hires").source
+        let start = try DASHFLACTests.audioStart(source)
+        #expect(file.subdata(in: 42..<file.count) == source.subdata(in: start..<source.count))
+        #expect(try DASHFLAC.track(initSegment: try await fetch(mpd.initialization)).streamInfo.totalSamples == UInt64(mpd.totalDuration))
     }
 
     @Test("Asking Max of a song TIDAL has only at Lossless takes the Lossless TIDAL sends, and says so")
