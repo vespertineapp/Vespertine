@@ -1,9 +1,12 @@
 # Streaming
 
-Vespertine has no built-in client for any commercial streaming service. It has two things, each off by default behind its own switch:
+Vespertine has three ways to play music that isn't a file on your Mac, each off by default behind its own switch:
 
 - A receiver. Other apps on your network send it music, and it plays that music through the same engine and the same signal path as a file. See [Receive from Other Apps](#receive-from-other-apps-beta).
 - A client for your own music server. Servers that speak the open OpenSubsonic API (Navidrome, Gonic, Airsonic and others) get their own section in the sidebar, and their songs play like your files. See [Music servers](#music-servers-opensubsonic-beta).
+- TIDAL (unofficial, beta). Your own TIDAL subscription, played through Vespertine's engine and signal path. It uses the interface TIDAL's own apps use, without TIDAL's approval. See [TIDAL (unofficial, beta)](#tidal-unofficial-beta).
+
+TIDAL is the only commercial service Vespertine has a client for, and it is unofficial.
 
 ## Receive from Other Apps (beta)
 
@@ -24,11 +27,11 @@ While it is off, Vespertine opens no socket for it, announces nothing, adds noth
 
 The volume is yours by default: a control app can read it but can't change it. "Let those apps set the volume" allows it. On an output with no volume control of its own that means Vespertine's digital volume, which changes the samples below 100%, and the signal path says so.
 
-### How TIDAL, Qobuz and others work with it
+### How Qobuz, TIDAL and others work with it
 
-Vespertine contains no code for TIDAL, Qobuz, Apple Music, Spotify, Amazon Music or Deezer: no client ids, no sign-in, no private endpoints. Their terms don't offer a way for an open-source player to do that honestly.
+Vespertine contains no code for Qobuz, Apple Music, Spotify, Amazon Music or Deezer: no client ids, no sign-in, no private endpoints. TIDAL is the one exception, as an optional unofficial client ([below](#tidal-unofficial-beta)).
 
-Some of them work through the receiver anyway, because the signing in and the choosing happen in a control app that has its own agreement with the service. Apps such as mconnect and BubbleUPnP sign in to TIDAL or Qobuz with your account and hand the renderer an ordinary http address for each song. Vespertine plays that address like any other. What arrives is whatever the service sends that app (for these two, usually FLAC), and the signal path shows its real format once it plays.
+Some of these services work through the receiver anyway, because the signing in and the choosing happen in a control app that has its own agreement with the service. Apps such as mconnect and BubbleUPnP sign in to TIDAL or Qobuz with your account and hand the renderer an ordinary http address for each song. Vespertine plays that address like any other. What arrives is whatever the service sends that app (for these two, usually FLAC), and the signal path shows its real format once it plays.
 
 Services that only send protected streams (Apple Music, Spotify, Amazon Music) can't be played this way: a protected stream is refused with a sentence that says so.
 
@@ -93,13 +96,67 @@ Several servers can be added. Each is an account under the one switch.
 - A server's songs can't be sent on to a phone by the remote's own streaming.
 - Not yet tested against a real Navidrome, Gonic or Airsonic server: the tests use Vespertine's own test server over loopback. Reports are welcome.
 
+## TIDAL (unofficial, beta)
+
+Off by default. The switch is "TIDAL (unofficial, beta)" in Settings › Library, under Music Servers, and on Setup's "More ways to play" page. It plays your own TIDAL subscription through Vespertine's engine and signal path, as a music server's songs play. Mac only: the iPhone and iPad app can control the Mac while it plays TIDAL, but never plays TIDAL itself.
+
+### What "unofficial" means
+
+TIDAL has not made or approved this. Vespertine talks to the private interface TIDAL's own apps use, as open-source projects such as python-tidal (tidalapi) do. Its code is Vespertine's own; none of theirs is included. That has consequences you should weigh before turning it on:
+
+- It can stop working at any time, when TIDAL changes that interface or the client ids it accepts.
+- TIDAL's terms reserve their service for their own apps and approved partners. TIDAL could limit or close an account that uses an unofficial client. This is unverified either way; nothing in Vespertine can rule it out.
+- Nothing here works around protection. A stream TIDAL sends encrypted is refused with a sentence, and a preview is never played as if it were the song.
+
+### Signing in
+
+Vespertine needs a TIDAL client id to sign in with. A release build may carry one in a git-ignored resource (`App/Resources/TidalClient.json`, never in the repository). You can also add your own client file in Settings › Library › TIDAL (import or paste a JSON file naming a client id); it is kept in `~/Library/Application Support/Vespertine/tidal-client.json`, readable only by you, and it wins over the build's. Without either, the section says "Not available in this build", the switch can't be turned on, and the provider is never made.
+
+There are two ways to sign in, and Vespertine never sees your password in either:
+
+- **On TIDAL's page (recommended).** TIDAL's own sign-in page opens in a window that keeps nothing (no cookies, no cache). Vespertine catches the redirect at the end and exchanges its code (PKCE). This sign-in can get Max.
+- **With a code.** A short code to type at TIDAL's site on any device, with a countdown. TIDAL limits this kind of sign-in to Lossless, and Settings says so.
+
+The sign-in is kept as one item in your login Keychain (service `org.szeremeta.vespertine.streaming.tidal`): tokens, user id, country and the name the account goes by. Never an email address or a password. Signing out deletes it. Tokens refresh by themselves shortly before they expire; if TIDAL refuses a refresh, the account says "Sign in to TIDAL again" and its music stays listed.
+
+### Quality
+
+A picker in Settings: **Max** (up to 24-bit/192 kHz FLAC where TIDAL has it; the default), **Lossless** (16-bit/44.1 kHz FLAC) and **High** (AAC at 320 kb/s, the least data, never bit-perfect). Vespertine asks for the chosen tier, within what the sign-in allows. If TIDAL refuses a tier, or sends one that is protected or unreadable, it steps down one tier at a time, and the signal path says that a lower tier played. A song TIDAL only has at Lossless plays at Lossless without that note: it is the best the song has.
+
+### What you see
+
+- A TIDAL section in the sidebar: **My Collection** (your hearted songs and albums, and the songs of your own and hearted playlists) and your TIDAL playlists. Their songs join search, Favorites and the library's lists like a music server's, marked with the same glyph.
+- **Search** gains a scope, Library or TIDAL. Searching TIDAL shows artists, albums and songs from the whole catalogue.
+- **Album and artist pages** from the catalogue are read when you open them and write nothing to your library. Their songs play without being added. "Add to My Collection" hearts the album on TIDAL, and it joins the library with the next listing.
+- **The signal path** starts with a row that says what TIDAL sent: "From TIDAL · Max (24-bit/96 kHz, FLAC, rewrapped from DASH)". Hi-res FLAC arrives as MPEG-DASH segments; Vespertine puts the FLAC frames back into a plain FLAC stream without touching them, so `BIT-PERFECT` is possible exactly as for a FLAC file. Lossless arrives as one FLAC file. High is AAC and never reads `BIT-PERFECT`. A Dolby Atmos stream (E-AC-3) goes to macOS's renderer and reads "Dolby Atmos (48 kHz, E-AC-3)".
+- A format TIDAL only lists is marked "≈" until the song has played, as for a music server.
+
+### Telling TIDAL what you play
+
+"Tell TIDAL what I play" is its own switch, off by default. TIDAL counts plays from the reports its own apps send, and artists are paid per play, so with it off your listening here may not count toward the artist's payout. With it on, each song that counts as played would be reported as TIDAL's apps do; leave it off to send TIDAL less through an interface it hasn't approved for Vespertine. **In this beta nothing is sent even with it on:** the way TIDAL's apps report plays has not been checked against a real account yet, and Vespertine won't guess at it. Settings says so under the switch.
+
+### What is kept
+
+Nothing but the sign-in. Songs are streamed through the transient playback cache and deleted when they are let go (`.transientCacheOnly`). There are no downloads, no offline copies, no pins and no exports of TIDAL's songs. Covers go into the library's artwork store, as a music server's do.
+
+### What is not in this version
+
+- No downloads, ever, and no editing of TIDAL playlists from Vespertine.
+- One TIDAL account at a time.
+- Play reports send nothing yet (above).
+- Not yet tried against a real TIDAL account. Everything is tested against a fake TIDAL over loopback with fictional music: sign-in both ways, refresh, the catalogue, every tier, DASH rewrapping (byte for byte against the source FLAC), seeking, expired addresses, protected streams and the request gate. Whether TIDAL sends Atmos unprotected to this kind of client, the exact answers it gives for a tier an account can't have, and how quickly a long hi-res song starts are unverified until then.
+
+### Credits
+
+All of Vespertine's TIDAL code was written for Vespertine. marcocebrian's TIDAL work in [#323](https://github.com/vespertineapp/Vespertine/pull/323) shaped the streaming core it runs on (the Keychain store, the request gate and the hidden-while-off design, credited in those files), and showed what a TIDAL client in Vespertine could be.
+
 ## The rules every streaming provider is held to
 
-Music servers are built on a small core (`VespertineStreaming`) that any later provider would also have to go through. The core enforces these rules itself; they are not left to each provider.
+Music servers and TIDAL are built on a small core (`VespertineStreaming`) that every provider has to go through. The core enforces these rules itself; they are not left to each provider.
 
 1. **Off is off.** Each provider has one switch, `streaming.<id>.enabled`, registered off. While it is off the provider is never constructed, no request leaves the Mac for it, its Keychain item is not read, and its songs are left out of every library query: the counts, albums, artists, genres, songs, playlists, smart playlists, favorites, history and search. Nothing but the switch itself shows. Turning it off deletes nothing, and turning it on brings everything back.
-2. **Credentials only in the Keychain.** One generic-password item per provider and account in the login Keychain, service `org.szeremeta.vespertine.streaming.<id>`. Never in settings, the database, a log, crash text, the remote protocol, or an address written to disk. Signing out deletes the item. No client secret of any service is in the repository; a provider that needed a build-time secret would read it from a git-ignored resource and say "Not available in this build" without it.
-3. **No audio on disk unless the terms allow it.** A stream lives in the transient playback cache and is deleted when the song is let go. A provider declares `.transientCacheOnly` or `.offlineAllowed(termsReference:)`. For the first, the cache refuses to pin, copy or export its streams. OpenSubsonic is your own server and declares the second, but no offline copy is offered yet.
+2. **Credentials only in the Keychain.** One generic-password item per provider and account in the login Keychain, service `org.szeremeta.vespertine.streaming.<id>`. Never in settings, the database, a log, crash text, the remote protocol, or an address written to disk. Signing out deletes the item. No client secret of any service is in the repository. TIDAL's client id comes from a git-ignored resource in a release build, or from the listener's own client file; with neither it says "Not available in this build" and is never made.
+3. **No audio on disk unless the terms allow it.** A stream lives in the transient playback cache and is deleted when the song is let go. A provider declares `.transientCacheOnly` or `.offlineAllowed(termsReference:)`. For the first, the cache refuses to pin, copy or export its streams. TIDAL declares the first. OpenSubsonic is your own server and declares the second, but no offline copy is offered yet.
 4. **An honest verdict.** A provider that hands over the bytes (`.engine`) is played by Vespertine's engine and gets the normal signal path. A provider whose own player makes the sound (`.external`; none exists) can never read `BIT-PERFECT`. A stream that is not the file the server lists is marked as converted and can't read `BIT-PERFECT` either. A format that is only listed, not yet played, is marked "≈".
 5. **One gate per provider.** Every request of a provider goes through one gate, which spaces them, lets playback go ahead of background listing, and backs off when the server answers 429 or 503 with `Retry-After` (60 seconds when the server names no time). Settings then says in a plain sentence that the server asked Vespertine to wait, and for how long.
 6. **Library rows carry a source.** A provider's songs are rows of the one library, tied to a source that names the provider and a random account id. That is what lets an album held as files and on a server be one album with two copies. The migration that made room for them adds only empty tables and columns.
@@ -124,4 +181,4 @@ A provider implements `StreamingProvider`:
 
 A provider is registered with `StreamingCore` as a `ProviderDescriptor`, which says what it is before one is made. The core makes it only while its switch is on.
 
-No provider for TIDAL, Qobuz, Apple Music, Spotify, Amazon Music or Deezer exists, and none can be added without an agreement with that service that an open-source player can honour.
+Two providers exist: OpenSubsonic and TIDAL (unofficial, beta). None exists for Qobuz, Apple Music, Spotify, Amazon Music or Deezer.
