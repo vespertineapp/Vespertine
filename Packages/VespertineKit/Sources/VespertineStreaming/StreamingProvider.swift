@@ -26,6 +26,74 @@ public struct ProviderCapabilities: OptionSet, Sendable, Hashable {
     public static let rangeRequests = ProviderCapabilities(rawValue: 1 << 5)
     /// Several accounts (servers) under the provider's one switch.
     public static let severalAccounts = ProviderCapabilities(rawValue: 1 << 6)
+    /// Browses the service's whole catalogue, beyond the account's own library: search and album and artist pages that write
+    /// nothing to the library until the listener adds something.
+    public static let catalog = ProviderCapabilities(rawValue: 1 << 7)
+}
+
+/// How good a stream a service sends, for a provider that offers several. The listener chooses the most a provider may send
+/// (its quality ceiling); the provider sends the best it has up to that, and the signal path says what arrived.
+public enum StreamQuality: String, Sendable, Codable, CaseIterable, Comparable {
+    /// Lossy (AAC at up to 320 kb/s and the like). Never bit-perfect to the master.
+    case high
+    /// Lossless at CD quality: 16-bit, 44.1 kHz.
+    case lossless
+    /// Lossless above CD quality, up to the service's best.
+    case max
+
+    private var rank: Int {
+        switch self {
+        case .high: 0
+        case .lossless: 1
+        case .max: 2
+        }
+    }
+
+    public static func < (lhs: StreamQuality, rhs: StreamQuality) -> Bool { lhs.rank < rhs.rank }
+}
+
+/// How the listener signs in.
+public enum ProviderAuthStyle: Sendable, Equatable {
+    /// Typed into the sign-in fields: a server's address, a user name, and a password or key (`signIn(_:)`).
+    case typed
+    /// On the service's own terms: its own sign-in page, or a code typed on its site (`beginSignIn(_:)`, then
+    /// `finishSignIn(_:_:)`). Vespertine never sees the password. `methods`: the ways offered, the recommended one first.
+    case oauth(methods: [SignInMethod])
+
+    public var methods: [SignInMethod] {
+        if case .oauth(let methods) = self { methods } else { [] }
+    }
+}
+
+public enum SignInMethod: String, Sendable, Equatable, CaseIterable {
+    /// The service's own sign-in page, in a window of the app's that keeps nothing (no cookies, no cache).
+    case browser
+    /// A short code the listener types on the service's site, on any device (OAuth device authorization, RFC 8628).
+    case deviceCode
+}
+
+/// What the listener is asked to do to sign in with `.oauth`.
+public enum SignInChallenge: Sendable, Equatable {
+    /// Type `userCode` at `verificationURL` before `expires`. The service is asked whether it was every `interval` seconds.
+    case deviceCode(userCode: String, verificationURL: URL, expires: Date, interval: TimeInterval)
+    /// Sign in on the page at `url`. It ends by going to an address that starts with `redirectPrefix`: that address, which
+    /// is never loaded, carries the answer.
+    case browser(url: URL, redirectPrefix: String)
+
+    public var method: SignInMethod {
+        switch self {
+        case .deviceCode: .deviceCode
+        case .browser: .browser
+        }
+    }
+}
+
+/// How the listener answered a challenge.
+public enum SignInAnswer: Sendable, Equatable {
+    /// The code is on screen: ask the service until it says yes or no, or the code expires.
+    case waitForDeviceCode
+    /// The sign-in page went to this address.
+    case redirect(URL)
 }
 
 /// Who turns the provider's bytes into sound.
@@ -118,7 +186,16 @@ public protocol StreamingProvider: AnyObject, Sendable {
     /// Whether the account has a credential. Reads the Keychain, never the network.
     func session() async -> ProviderSession
     /// Checks what the listener typed with the server and, when it is accepted, keeps what is needed in the Keychain.
+    /// `.typed` providers only.
     func signIn(_ request: ProviderSignIn) async throws -> ProviderSession
+    /// Starts a sign-in on the service's own terms. Nothing is kept until it is finished. `.oauth` providers only.
+    func beginSignIn(_ method: SignInMethod) async throws -> SignInChallenge
+    /// Finishes the sign-in `challenge` began: waits until the service accepts the device code, or reads the sign-in page's
+    /// answer. When the service accepts it, keeps what is needed in the Keychain. Cancelling the task gives the sign-in up.
+    func finishSignIn(_ challenge: SignInChallenge, _ answer: SignInAnswer) async throws -> ProviderSession
+    /// The best the account's sign-in lets the service send, when that is less than the descriptor's ceiling (a sign-in that
+    /// is only sent CD quality); nil when it is not less. Reads the Keychain, never the network.
+    func signInQualityLimit() async -> StreamQuality?
     /// Deletes the account's Keychain item. The account's songs stay in the library until the account is removed.
     func signOut() async
     /// The address and name last signed in with, for filling the sign-in fields again. Read from the Keychain item only.
@@ -131,6 +208,9 @@ public protocol StreamingProvider: AnyObject, Sendable {
     /// The song's bytes, for the transient playback cache. Blocks while it asks the server: never called on the main thread.
     /// `.engine` providers only.
     func openStream(_ songID: String) throws -> any RemoteCacheReader
+    /// The same, sending at best `ceiling` (the listener's choice; nil for a provider with nothing to choose). The core
+    /// opens streams through this one; a provider that offers no choice need not implement it.
+    func openStream(_ songID: String, ceiling: StreamQuality?) throws -> any RemoteCacheReader
     /// `.external` providers only.
     var externalPlayer: (any ExternalPlayer)? { get }
 
@@ -146,6 +226,10 @@ public protocol StreamingProvider: AnyObject, Sendable {
 
 public extension StreamingProvider {
     var externalPlayer: (any ExternalPlayer)? { nil }
+    func beginSignIn(_ method: SignInMethod) async throws -> SignInChallenge { throw StreamingError.unsupported }
+    func finishSignIn(_ challenge: SignInChallenge, _ answer: SignInAnswer) async throws -> ProviderSession { throw StreamingError.unsupported }
+    func signInQualityLimit() async -> StreamQuality? { nil }
+    func openStream(_ songID: String, ceiling: StreamQuality?) throws -> any RemoteCacheReader { try openStream(songID) }
     func rememberedSignIn() async -> (server: String, user: String)? { nil }
     func setStarred(_ starred: Bool, songID: String) async throws { throw StreamingError.unsupported }
     func reportPlayed(songID: String, at date: Date) async throws { throw StreamingError.unsupported }
@@ -174,6 +258,16 @@ public enum StreamingError: Error, LocalizedError, Equatable, Sendable {
     /// The provider needs something this build was made without.
     case notAvailableInThisBuild
     case unsupported
+    /// The code or page of a sign-in was not used in time.
+    case signInExpired
+    /// The listener, or the service, turned the sign-in down.
+    case signInDeclined
+    /// The service sent a stream that is encrypted (DRM), which is refused rather than worked around. `service` is its name.
+    case protectedStream(service: String)
+    /// The service sent only a preview (a short excerpt) where the whole song was asked for.
+    case previewOnly(service: String)
+    /// The service lists the song but won't stream it (not in this country, or withdrawn).
+    case notStreamable(service: String)
 
     public var errorDescription: String? {
         switch self {
@@ -201,6 +295,16 @@ public enum StreamingError: Error, LocalizedError, Equatable, Sendable {
             String(localized: "Not available in this build.", comment: "A streaming provider needs something this copy of the app was built without.")
         case .unsupported:
             String(localized: "The server can’t do that.", comment: "A music server lacks the feature that was asked for.")
+        case .signInExpired:
+            String(localized: "The sign-in wasn’t finished in time. Start it again.", comment: "A streaming service's sign-in code or page expired before the listener finished.")
+        case .signInDeclined:
+            String(localized: "The sign-in was turned down.", comment: "The listener or a streaming service declined a sign-in on the service's own page.")
+        case .protectedStream(let service):
+            String(localized: "\(service) sent a protected stream, which Vespertine can’t play.", comment: "A streaming service sent an encrypted (DRM) stream. %@ is the service's name, such as TIDAL.")
+        case .previewOnly(let service):
+            String(localized: "\(service) sent only a preview of this song.", comment: "A streaming service sent a short excerpt instead of the whole song. %@ is the service's name.")
+        case .notStreamable(let service):
+            String(localized: "\(service) doesn’t stream this song here.", comment: "A streaming service lists a song but won't stream it (not in this country, or withdrawn). %@ is the service's name.")
         }
     }
 

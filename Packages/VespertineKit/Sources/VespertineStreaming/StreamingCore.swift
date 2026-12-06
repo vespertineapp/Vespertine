@@ -17,17 +17,24 @@ public struct ProviderDescriptor: Sendable {
     public var capabilities: ProviderCapabilities
     public var playbackMode: ProviderPlaybackMode
     public var storagePolicy: ProviderStoragePolicy
+    /// How the listener signs in: typed fields, or the service's own page or code.
+    public var authStyle: ProviderAuthStyle
+    /// The best the provider can send, which is also the ceiling it starts at until the listener lowers it. Nil for a
+    /// provider with nothing to choose, which sends each song's file as it is.
+    public var qualityCeiling: StreamQuality?
     /// Makes the provider for one account. Called only while the provider's switch is on.
     public var make: @Sendable (_ account: String, _ credentials: any CredentialStore) -> any StreamingProvider
 
     public init(id: String, name: String, capabilities: ProviderCapabilities, playbackMode: ProviderPlaybackMode,
-                storagePolicy: ProviderStoragePolicy,
+                storagePolicy: ProviderStoragePolicy, authStyle: ProviderAuthStyle = .typed, qualityCeiling: StreamQuality? = nil,
                 make: @escaping @Sendable (_ account: String, _ credentials: any CredentialStore) -> any StreamingProvider) {
         self.id = id
         self.name = name
         self.capabilities = capabilities
         self.playbackMode = playbackMode
         self.storagePolicy = storagePolicy
+        self.authStyle = authStyle
+        self.qualityCeiling = qualityCeiling
         self.make = make
     }
 }
@@ -71,6 +78,9 @@ public final class StreamingCore: @unchecked Sendable {
     /// The UserDefaults key of "tell the server what was played". Registered false, and separate from the provider's switch.
     public static func playReportsKey(_ id: String) -> String { "streaming.\(id).playReports" }
 
+    /// The UserDefaults key of the most a provider may send (a `StreamQuality`'s raw value), for providers that offer a choice.
+    public static func qualityKey(_ id: String) -> String { "streaming.\(id).quality" }
+
     /// Registers every provider's switch, and its play reports, as off.
     public static func registerDefaults(_ defaults: UserDefaults, providers ids: [String]) {
         var values: [String: Any] = [:]
@@ -81,6 +91,23 @@ public final class StreamingCore: @unchecked Sendable {
         defaults.register(defaults: values)
     }
 
+    /// Registers every provider's switch and play reports as off, and the quality of each that offers a choice as its best.
+    public static func registerDefaults(_ defaults: UserDefaults, descriptors: [ProviderDescriptor]) {
+        registerDefaults(defaults, providers: descriptors.map(\.id))
+        var values: [String: Any] = [:]
+        for descriptor in descriptors {
+            if let best = descriptor.qualityCeiling { values[qualityKey(descriptor.id)] = best.rawValue }
+        }
+        if !values.isEmpty { defaults.register(defaults: values) }
+    }
+
+    /// The quality stored for a provider, kept within what the provider can send. Nil for one with nothing to choose.
+    public static func storedQuality(_ defaults: UserDefaults, descriptor: ProviderDescriptor) -> StreamQuality? {
+        guard let best = descriptor.qualityCeiling else { return nil }
+        guard let stored = defaults.string(forKey: qualityKey(descriptor.id)).flatMap(StreamQuality.init(rawValue:)) else { return best }
+        return min(stored, best)
+    }
+
     public let database: LibraryDatabase
     public let credentials: any CredentialStore
 
@@ -88,6 +115,8 @@ public final class StreamingCore: @unchecked Sendable {
         var descriptors: [String: ProviderDescriptor] = [:]
         var enabled: Set<String> = []
         var reporting: Set<String> = []
+        /// What the listener lowered a provider's quality to; a provider not in here sends its best.
+        var quality: [String: StreamQuality] = [:]
         /// By "<provider>/<account>".
         var providers: [String: any StreamingProvider] = [:]
         var tasks: [String: [UUID: Task<Void, Never>]] = [:]
@@ -179,6 +208,25 @@ public final class StreamingCore: @unchecked Sendable {
         }
     }
 
+    // MARK: Quality
+
+    /// The most a provider may send: the listener's choice, kept within what the provider can send. Its best until the
+    /// listener lowers it; nil for a provider with nothing to choose.
+    public func qualityCeiling(_ id: String) -> StreamQuality? {
+        state.withLock { s in
+            guard let best = s.descriptors[id]?.qualityCeiling else { return nil }
+            return min(s.quality[id] ?? best, best)
+        }
+    }
+
+    /// Sets the most a provider may send, from the next song opened on. Ignored for a provider with nothing to choose.
+    public func setQualityCeiling(_ quality: StreamQuality, for id: String) {
+        state.withLock { s in
+            guard s.descriptors[id]?.qualityCeiling != nil else { return }
+            s.quality[id] = quality
+        }
+    }
+
     // MARK: Accounts
 
     /// The provider's accounts in the library; none while it is off.
@@ -221,7 +269,7 @@ public final class StreamingCore: @unchecked Sendable {
         guard let provider = provider(ref.provider, account: ref.account) else { throw StreamingError.off }
         guard provider.playbackMode == .engine else { throw StreamingError.unsupported }
         if let until = provider.waitingUntil { throw StreamingError.askedToWait(seconds: until.timeIntervalSinceNow) }
-        let reader = try provider.openStream(ref.id)
+        let reader = try provider.openStream(ref.id, ceiling: qualityCeiling(ref.provider))
         var listed = StreamListing()
         if let known = try? database.streamedListing(location: ref.location) { listed = StreamListing(size: known.size, suffix: known.suffix) }
         let converted = StreamVerdict.isConverted(listed: listed, size: reader.size, fileExtension: reader.fileExtension)

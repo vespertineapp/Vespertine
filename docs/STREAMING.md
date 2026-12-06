@@ -111,10 +111,12 @@ A provider implements `StreamingProvider`:
 | Member | What it is for |
 |---|---|
 | `id`, `account` | The provider's id (lower case, such as `opensubsonic`) and which of its accounts this instance reads. |
-| `capabilities` | What it can do: search, library, playlists, favorites, play reports, range requests, several accounts. The app shows only what is listed. |
+| `capabilities` | What it can do: search, library, playlists, favorites, play reports, range requests, several accounts, and browsing a catalogue beyond the account's library. The app shows only what is listed. |
 | `playbackMode` | `.engine` (hands over bytes) or `.external` (its own player makes the sound). |
 | `storagePolicy` | `.transientCacheOnly` or `.offlineAllowed(termsReference:)`. |
 | `session()`, `signIn(_:)`, `signOut()` | Whether there is a credential (Keychain only, no network), checking what was typed with the server and keeping the least needed, and deleting it. |
+| `beginSignIn(_:)`, `finishSignIn(_:_:)` | For a provider whose descriptor's `authStyle` is `.oauth`: a sign-in on the service's own page or with a code typed on its site. Vespertine never sees the password, and nothing is kept until the service accepts the sign-in. |
+| `signInQualityLimit()`, `openStream(_:ceiling:)` | For a provider whose descriptor has a `qualityCeiling` (High, Lossless or Max): the best the account's sign-in allows, and opening a song at no more than the listener chose (`streaming.<id>.quality`, registered at the provider's best). |
 | `search`, `library`, `tracks(of:)` | Listing. |
 | `openStream(_:)` | A song's bytes for the transient playback cache (`.engine` only). |
 | `setStarred`, `reportPlayed` | Favorites and play reports, when the capabilities list them. |
