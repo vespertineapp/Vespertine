@@ -101,7 +101,11 @@ struct TidalStreamResolver: Sendable {
             if refusal.status >= 500 { throw refusal.asStreamingError }
             throw TierProblem.refused(refusal)
         }
-        return try Self.read(data, trackID: trackID, asked: first, allowsLoopbackHTTP: allowsLoopbackHTTP)
+        var stream = try Self.read(data, trackID: trackID, asked: first, allowsLoopbackHTTP: allowsLoopbackHTTP)
+        // Asked for the first tier and answered with a lower one: that is the best TIDAL has of this song (a Lossless album
+        // asked for at Max), not a tier it refused, so the signal path doesn't call it a step down.
+        if tier == first, stream.tier < first { stream.asked = stream.tier }
+        return stream
     }
 
     /// What to tell the listener when no tier could be played.

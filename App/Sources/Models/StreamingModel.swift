@@ -70,7 +70,8 @@ final class StreamingModel {
     /// Where TIDAL's client comes from, or that this build has none.
     private(set) var tidal: TidalConfig.Availability
     @ObservationIgnored private let tidalFile: URL
-    @ObservationIgnored private let makeTidal: (TidalClientCredentials) -> ProviderDescriptor
+    @ObservationIgnored private var makeTidal: (TidalClientCredentials) -> ProviderDescriptor
+    @ObservationIgnored private let credentials: any CredentialStore
 
     /// `tidal`, `tidalFile`, `makeTidal`: where TIDAL's client comes from and how its provider is made (tests pass their own).
     init(library: LibraryStore, defaults: UserDefaults, player: PlayerController?, credentials: any CredentialStore = KeychainCredentialStore(),
@@ -81,6 +82,7 @@ final class StreamingModel {
         self.player = player
         self.tidalFile = tidalFile
         self.makeTidal = makeTidal
+        self.credentials = credentials
         let tidal = tidal ?? (descriptors == nil ? Self.tidalAvailability() : .notAvailable)
         self.tidal = tidal
         core = StreamingCore(database: library.database, credentials: credentials)
@@ -158,6 +160,19 @@ final class StreamingModel {
         default: break
         }
         states[path] = shown
+    }
+
+    /// QA only (`-VespertineTidalDemo`, on a test library with an in-memory credential store): signs in to the fake TIDAL at
+    /// `server` with a made-up client and lists its fictional collection. Nothing is sent to TIDAL.
+    func startTidalDemoForQA(_ server: TidalDemoServer) async {
+        let endpoints = TidalEndpoints.local(server.base)
+        makeTidal = { TidalProvider.descriptor(credentials: $0, endpoints: endpoints, allowsLoopbackHTTP: true) }
+        useTidal(.available(TidalDemoServer.credentials, origin: .bundled))
+        setOn(true, Tidal.providerID)
+        guard let account = try? accounts(Tidal.providerID).first?.streamedAccount?.account ?? core.addAccount(Tidal.providerID, name: Tidal.name),
+              let data = try? JSONEncoder().encode(TidalDemoServer.credential) else { return }
+        try? credentials.save(data, provider: Tidal.providerID, account: account)
+        signedIn(Tidal.providerID, account: account, session: .signedIn(user: "vesper.listener"))
     }
 
     // MARK: TIDAL's client

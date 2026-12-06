@@ -377,9 +377,13 @@ public struct StreamDelivery: Sendable, Equatable {
         } else if let sampleRate {
             parts.append(String(localized: "\(SampleRate.format(Double(sampleRate))) kHz", comment: "Sample rate of a stream, such as 48 kHz."))
         }
-        parts.append(isAtmos ? String(localized: "Dolby Atmos (\(codec))", comment: "A Dolby Atmos stream; %@ is its codec, such as E-AC-3.") : codec)
+        parts.append(codec)
         if rewrapped {
             parts.append(String(localized: "rewrapped from DASH", comment: "Signal path: FLAC that arrived as MPEG-DASH segments was put back into a plain FLAC file, frames untouched."))
+        }
+        // A Dolby Atmos mix is its own thing, not one of the stereo tiers: "Dolby Atmos (48 kHz, E-AC-3)".
+        if isAtmos {
+            return String(localized: "Dolby Atmos (\(parts.joined(separator: ", ")))", comment: "Signal path: a Dolby Atmos stream; %@ is its sample rate and codec, such as “48 kHz, E-AC-3”.")
         }
         return "\(Self.name(quality)) (\(parts.joined(separator: ", ")))"
     }

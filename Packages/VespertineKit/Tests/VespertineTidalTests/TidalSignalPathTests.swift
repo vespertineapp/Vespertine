@@ -112,6 +112,18 @@ struct TidalSignalPathTests {
         #expect(!finding.converted)
     }
 
+    @Test("A song TIDAL has only at Lossless or High, asked for at Max, is not called a step down")
+    func bestTheSongHas() async throws {
+        let rig = try await rig()
+        defer { finish(rig) }
+        let (_, lossless) = try await play(rig, "99900004")
+        let cd = try #require(lossless.delivery)
+        #expect(cd.quality == .lossless && !cd.steppedDown && cd.note == nil)
+        let (_, high) = try await play(rig, "99900006")
+        let aac = try #require(high.delivery)
+        #expect(aac.quality == .high && !aac.steppedDown && aac.note == nil)
+    }
+
     @Test("Dolby Atmos is passed on as fragmented MP4 for the system's player, and a protected stream is refused in words")
     func atmosAndProtected() async throws {
         let rig = try await rig()
@@ -124,7 +136,7 @@ struct TidalSignalPathTests {
         #expect(reader.fileExtension == "m4a" && (reader as? TidalDASHReader)?.rewraps == false)
         let delivery = try #require(finding.delivery)
         #expect(delivery.isAtmos && delivery.codec == "E-AC-3" && delivery.bitDepth == nil)
-        #expect(delivery.summary == "Max (96 kHz, Dolby Atmos (E-AC-3))")
+        #expect(delivery.summary == "Dolby Atmos (96 kHz, E-AC-3)")
 
         // Every tier protected.
         rig.server.change {

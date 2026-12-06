@@ -189,10 +189,7 @@ struct TidalAlbumView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         header(page).padding(24)
                         Hairline()
-                        TidalSongList(songs: page.songs, showsAlbum: false).padding(.top, 8)
-                        if let year = page.album.year {
-                            Text(verbatim: "\(year)").font(Typeface.mono(10.5)).foregroundStyle(Palette.text3).padding(24)
-                        }
+                        TidalSongList(songs: page.songs, showsAlbum: false).padding(.vertical, 8)
                     }
                 }
             } else {

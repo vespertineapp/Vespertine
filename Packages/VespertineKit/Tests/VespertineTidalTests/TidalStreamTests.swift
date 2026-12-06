@@ -100,12 +100,12 @@ struct TidalStreamTests {
         #expect(try DASHFLAC.track(initSegment: try await fetch(mpd.initialization)).streamInfo.totalSamples == UInt64(mpd.totalDuration))
     }
 
-    @Test("Asking Max of a song TIDAL has only at Lossless takes the Lossless TIDAL sends, and says so")
+    @Test("Asking Max of a song TIDAL has only at Lossless takes the Lossless TIDAL sends, as the best the song has (not a step down)")
     func tidalSendsLess() async throws {
         let rig = try await rig()
         defer { rig.server.stop() }
         let stream = try await rig.resolver.resolve("99900004", ceiling: .max)
-        #expect(stream.asked == .hiResLossless)
+        #expect(stream.asked == .lossless, "one answer, no refusal: Lossless is this song's best")
         #expect(stream.tier == .lossless)
         #expect(asked(rig.server, "99900004") == ["HI_RES_LOSSLESS"])
     }

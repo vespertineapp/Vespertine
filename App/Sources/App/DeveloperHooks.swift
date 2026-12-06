@@ -36,6 +36,9 @@ nonisolated struct LaunchArguments: Sendable {
 
 @MainActor
 enum DeveloperHooks {
+    /// The fake TIDAL a QA run started (`-VespertineTidalDemo`), kept for as long as the app runs.
+    @MainActor static var tidalDemo: TidalDemoServer?
+
     static func run(_ model: AppModel, openWindow: OpenWindowAction?) async {
         let d = LaunchArguments()
         let open = d.string(forKey: "VespertineOpenAlbum")
@@ -179,6 +182,44 @@ enum DeveloperHooks {
                 Form { TidalSettingsSection() }.formStyle(.grouped)
             }
             print("[qa] tidal preview: \(state)")
+        }
+        // `-VespertineTidalDemo <media dir>`: on a test library only, starts a fake TIDAL on 127.0.0.1 with a fictional catalogue and
+        // the media `scripts/make-tidal-demo-media.sh` makes, signs in to it in memory and lists its collection, so TIDAL's pages
+        // and a TIDAL song playing (its signal path) can be looked at. `-VespertineTidalAlbum <id>` / `-VespertineTidalArtist <id>`
+        // open a catalogue page; `-VespertineTidalPlay <track id>` plays that song (88800001: 24/192, 88800002: 24/96, 88800003:
+        // Lossless, 88800004: the Atmos stand-in, 88800005: High, 88800006: protected; a song's id is 999<album's last two
+        // digits>0<number>). `-VespertineSearch` with `-VespertineSearchTidal YES` searches it.
+        if d.string(forKey: "VespertineDataDirectory") != nil, let dir = d.string(forKey: "VespertineTidalDemo") {
+            do {
+                let server = try await TidalDemoServer(media: URL(fileURLWithPath: (dir as NSString).expandingTildeInPath))
+                tidalDemo = server
+                await model.streaming.startTidalDemoForQA(server)
+                print("[qa] tidal demo on \(server.base)")
+                for _ in 0..<60 where model.streaming.accounts(Tidal.providerID).first.map({ model.streaming.state($0).syncing || model.streaming.state($0).lastSync == nil }) ?? true {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                if let source = model.streaming.accounts(Tidal.providerID).first {
+                    let state = model.streaming.state(source)
+                    print("[qa] tidal demo synced: \(state.lastSync.map { "\($0.added) added, \($0.playlists) playlists" } ?? "-") \(state.problem ?? "")")
+                }
+                if d.bool(forKey: "VespertineSearchTidal") {
+                    model.searchTidal = true
+                    if let query = d.string(forKey: "VespertineSearch") { model.searchText = query }
+                }
+                if let id = d.string(forKey: "VespertineTidalAlbum") { model.openTidalAlbum(id) }
+                if let id = d.string(forKey: "VespertineTidalArtist") { model.openTidalArtist(id) }
+                if let id = d.string(forKey: "VespertineTidalPlay"), let (_, provider) = model.streaming.tidalAccount() {
+                    let albumID = "888000" + id.dropFirst(3).prefix(2)
+                    if let page = try? await provider.albumPage(albumID), let index = page.songs.firstIndex(where: { $0.id == id }) {
+                        model.playTidal(page.songs, startAt: index)
+                        print("[qa] tidal play: \(page.songs[index].title) from \(page.album.title)")
+                    } else {
+                        print("[qa] tidal play: no song \(id)")
+                    }
+                }
+            } catch {
+                print("[qa] tidal demo: \(error)")
+            }
         }
         // `-VespertineTidalState off|on|signedIn|code|unavailable`: the same states, with no window of their own, for the screens
         // that show TIDAL elsewhere (Setup's "More ways to play" with `-VespertineSetup show -VespertineSetupStep more`).
