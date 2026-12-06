@@ -49,7 +49,8 @@ struct TidalStreamChanged: Error, LocalizedError, Equatable {
 
 /// A BTS song: one file at one signed address, read by ranges with the playback cache's own reader. When the address
 /// expires, TIDAL is asked again for the same tier and the read goes on from the new address, if it is the same file.
-final class TidalFileReader: RemoteCacheReader, @unchecked Sendable {
+final class TidalFileReader: RemoteCacheReader, DeliveredStream, @unchecked Sendable {
+    let delivery: StreamDelivery
     let size: Int64
     let fileExtension: String
     let tier: TidalTier
@@ -72,6 +73,7 @@ final class TidalFileReader: RemoteCacheReader, @unchecked Sendable {
         guard case .file(let url) = stream.delivery else { throw StreamingError.malformedAnswer }
         self.policy = policy
         self.reresolve = reresolve
+        delivery = stream.delivered
         tier = stream.tier
         inner = try Self.reader(url, policy: policy, fallback: stream.fileExtension)
         size = inner.size
@@ -145,7 +147,8 @@ final class TidalFileReader: RemoteCacheReader, @unchecked Sendable {
 
 /// A DASH song, read segment by segment. FLAC is rewrapped into a plain FLAC file; anything else (the Dolby formats) is the
 /// initialization segment and the media segments back to back, a fragmented MP4 the system's player reads.
-final class TidalDASHReader: RemoteCacheReader, @unchecked Sendable {
+final class TidalDASHReader: RemoteCacheReader, DeliveredStream, @unchecked Sendable {
+    let delivery: StreamDelivery
     let size: Int64
     let fileExtension: String
     let tier: TidalTier
@@ -184,6 +187,7 @@ final class TidalDASHReader: RemoteCacheReader, @unchecked Sendable {
         guard case .dash(let manifest) = stream.delivery, !manifest.segments.isEmpty else { throw StreamingError.malformedAnswer }
         self.cdn = cdn
         self.reresolve = reresolve
+        delivery = stream.delivered
         tier = stream.tier
         codec = stream.codec
         rewraps = stream.isFLAC

@@ -25,4 +25,11 @@ make_set() {  # name rate format left right seconds segment
 }
 make_set hires 96000 pcm_s24le 440 550 1.25 0.4
 make_set cd 44100 pcm_s16le 330 495 0.75 0.3
-ls -l $OUT/*
+# A High (AAC) song's one file: 1 s, 44.1 kHz stereo, L 330 Hz, R 495 Hz, AAC-LC 128 kb/s in MP4 (Apple's encoder).
+mkdir -p $OUT/../aac
+work=$(mktemp -d)
+F -f lavfi -i "sine=f=330:r=44100:d=1" -f lavfi -i "sine=f=495:r=44100:d=1" \
+  -filter_complex "[0][1]join=inputs=2:channel_layout=stereo,volume=0.5" -c:a pcm_s16le $work/tones.wav
+afconvert -f m4af -d aac -b 128000 $work/tones.wav $OUT/../aac/source.m4a
+rm -r $work
+ls -l $OUT/* $OUT/../aac

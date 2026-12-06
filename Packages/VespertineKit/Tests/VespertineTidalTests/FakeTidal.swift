@@ -394,7 +394,9 @@ final class FakeTidal: @unchecked Sendable {
             // CD set's whole file (a Lossless song's one file).
             let name = (path as NSString).lastPathComponent
             let file: String
-            if name.hasSuffix(".flac") {
+            if name.hasSuffix(".m4a") {
+                file = "aac/source.m4a"
+            } else if name.hasSuffix(".flac") {
                 file = "dash/\(state.mediaSet[(name as NSString).deletingPathExtension] ?? "cd")/source.flac"
             } else {
                 let track = ((path as NSString).deletingLastPathComponent as NSString).lastPathComponent
@@ -409,7 +411,7 @@ final class FakeTidal: @unchecked Sendable {
                 file = number == 0 ? "dash/\(set == "enca" ? "hires" : set)/init.mp4" : "dash/\(set == "enca" ? "hires" : set)/segment-\(number).m4s"
             }
             guard let data = try? Data(contentsOf: Self.fixture(file)) else { return .status(404) }
-            let type = name.hasSuffix(".flac") ? "audio/flac" : "video/mp4"
+            let type = name.hasSuffix(".flac") ? "audio/flac" : (name.hasSuffix(".m4a") ? "audio/mp4" : "video/mp4")
             if !state.ignoresRanges, let range = request.headers["range"], let part = Self.range(range, count: data.count) {
                 return HTTPResponse(status: 206, headers: [("Content-Type", type), ("Content-Length", "\(part.count)"), ("Accept-Ranges", "bytes"),
                                                            ("Content-Range", "bytes \(part.lowerBound)-\(part.upperBound - 1)/\(data.count)")],

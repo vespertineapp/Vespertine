@@ -7,6 +7,7 @@ import AppKit
 import VespertineAudio
 import VespertineUPnP
 import VespertineLibrary
+import VespertineStreaming
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -96,7 +97,8 @@ struct NowPlayingPanel: View {
                         let sender = entry.received ? player.receiverSession?.app : nil
                         StatusBadges(path: path, receivedFrom: sender).padding(.top, 16)
                         Hairline().padding(.top, 18)
-                        SignalPathView(path: path, loopback: model.loopback.result(for: path), callMode: model.bluetoothCallMode, receivedFrom: sender).padding(.top, 14)
+                        SignalPathView(path: path, loopback: model.loopback.result(for: path), callMode: model.bluetoothCallMode, receivedFrom: sender,
+                                       streamedFrom: player.streamDelivery).padding(.top, 14)
                         DoPSetupCard(path: path).padding(.top, 10)
                         DoPOffer(path: path).padding(.top, 10)
                         if path.plan.mode == .bitstream, let bed = player.bedMeters, bed.names.count > 2 {
@@ -205,6 +207,8 @@ struct SignalPathView: View {
     /// The control app that sent the song (Receive from Other Apps): the path then begins with where the song came from. Everything
     /// after that step is the path of a file, unchanged.
     var receivedFrom: ReceiverControlApp? = nil
+    /// What a service that sends tiers (TIDAL) sent: the path then begins with the service, the tier and how it arrived.
+    var streamedFrom: StreamDelivery? = nil
 
     struct Step: Identifiable {
         let id = UUID()
@@ -216,8 +220,19 @@ struct SignalPathView: View {
     }
 
     var steps: [Step] {
+        if let streamedFrom { return [Self.streamStep(streamedFrom)] + pathSteps }
         guard let receivedFrom else { return pathSteps }
         return [Step(title: ReceiverText.pathTitle(receivedFrom), detail: ReceiverText.pathDetail, value: ReceiverText.pathValue)] + pathSteps
+    }
+
+    /// "From TIDAL · Max (24-bit/96 kHz, FLAC, rewrapped from DASH)". A tier the service refused is said, in the changed tone.
+    static func streamStep(_ delivery: StreamDelivery) -> Step {
+        let detail = [delivery.summary, delivery.note].compactMap { $0 }.joined(separator: ". ")
+        let value = delivery.rewrapped
+            ? String(localized: "frames untouched", comment: "Signal path, streamed song: FLAC rewrapped from DASH keeps every frame as it was sent.")
+            : (delivery.quality == .high ? String(localized: "lossy tier", comment: "Signal path, streamed song: the service sent its lossy (AAC) tier.")
+                                         : String(localized: "as sent", comment: "Signal path, streamed song: the service's stream reaches the decoder as it was sent."))
+        return Step(title: delivery.title, detail: detail, value: value, tone: delivery.steppedDown ? .changed : .plain)
     }
 
     private var pathSteps: [Step] {

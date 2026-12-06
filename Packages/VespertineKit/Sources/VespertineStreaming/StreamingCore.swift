@@ -57,6 +57,8 @@ public enum StreamFindings {
         public var converted: Bool
         public var fileExtension: String
         public var size: Int64
+        /// What a service that sends tiers said it sent; nil for a server that sends its file.
+        public var delivery: StreamDelivery? = nil
     }
 
     private static let table = Locked([String: Finding]())
@@ -272,8 +274,9 @@ public final class StreamingCore: @unchecked Sendable {
         let reader = try provider.openStream(ref.id, ceiling: qualityCeiling(ref.provider))
         var listed = StreamListing()
         if let known = try? database.streamedListing(location: ref.location) { listed = StreamListing(size: known.size, suffix: known.suffix) }
-        let converted = StreamVerdict.isConverted(listed: listed, size: reader.size, fileExtension: reader.fileExtension)
-        StreamFindings.record(.init(converted: converted, fileExtension: reader.fileExtension, size: reader.size), cacheKey: ref.cacheKey)
+        let delivery = (reader as? any DeliveredStream)?.delivery
+        let converted = StreamVerdict.isConverted(listed: listed, size: reader.size, fileExtension: reader.fileExtension, delivery: delivery)
+        StreamFindings.record(.init(converted: converted, fileExtension: reader.fileExtension, size: reader.size, delivery: delivery), cacheKey: ref.cacheKey)
         return reader
     }
 

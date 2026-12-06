@@ -185,3 +185,23 @@ struct TidalStreamResolver: Sendable {
         return scheme == "http" && allowsLoopbackHTTP && (host == "127.0.0.1" || host == "::1" || host == "localhost")
     }
 }
+
+public extension TidalStream {
+    /// The codec's name for display.
+    var codecName: String {
+        switch codec {
+        case "flac": "FLAC"
+        case "ec-3": "E-AC-3"
+        case "ac-4": "AC-4"
+        case let other where other.hasPrefix("mp4a"): "AAC"
+        case let other: other.uppercased()
+        }
+    }
+
+    /// What the signal path says arrived.
+    var delivered: StreamDelivery {
+        StreamDelivery(service: Tidal.name, quality: tier.quality, asked: asked.quality, codec: codecName,
+                       bitDepth: isFLAC ? bitDepth : nil, sampleRate: sampleRate, isAtmos: isAtmos, rewrapped: isRewrapped,
+                       fileExtension: fileExtension)
+    }
+}

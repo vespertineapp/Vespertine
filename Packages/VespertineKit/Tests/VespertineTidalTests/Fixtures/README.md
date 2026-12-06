@@ -13,3 +13,6 @@ encoder) and the same FLAC frames muxed by FFmpeg into fragmented-MP4 DASH: `ini
 
 - `hires`: 1.25 s, 24-bit 96 kHz stereo, L 440 Hz, R 550 Hz at -6 dB, 0.4 s segments (40960, 40960, 38080 samples).
 - `cd`: 0.75 s, 16-bit 44.1 kHz stereo, L 330 Hz, R 495 Hz at -6 dB, 0.3 s segments (16384, 16384, 307 samples).
+
+`aac/source.m4a`: made by the same script. 1 s of 44.1 kHz stereo tones (L 330 Hz, R 495 Hz) as AAC-LC at 128 kb/s in MP4,
+by Apple's encoder (`afconvert`): a High song's one file.

@@ -317,6 +317,85 @@ public enum StreamingError: Error, LocalizedError, Equatable, Sendable {
     }
 }
 
+/// What a service that sends tiers actually sent for one song: the tier, the codec, the depth and the rate, and how it
+/// reached the engine. The signal path's first row says it ("From TIDAL · Max (24-bit/96 kHz, FLAC, rewrapped from DASH)").
+public struct StreamDelivery: Sendable, Equatable {
+    /// The service's name as its makers write it: never translated.
+    public var service: String
+    /// The tier that arrived.
+    public var quality: StreamQuality
+    /// The tier asked for first: the listener's ceiling, within what the sign-in allows. Above `quality` when the service
+    /// refused it and a lower tier was played.
+    public var asked: StreamQuality
+    /// The codec's name for display ("FLAC", "AAC", "E-AC-3").
+    public var codec: String
+    public var bitDepth: Int?
+    public var sampleRate: Int?
+    /// Dolby Atmos (E-AC-3 JOC and the like).
+    public var isAtmos: Bool
+    /// FLAC that arrived in DASH segments and was rewrapped into a plain FLAC file, frame for frame.
+    public var rewrapped: Bool
+    /// The extension of the file the engine reads.
+    public var fileExtension: String
+
+    public init(service: String, quality: StreamQuality, asked: StreamQuality, codec: String, bitDepth: Int? = nil, sampleRate: Int? = nil,
+                isAtmos: Bool = false, rewrapped: Bool = false, fileExtension: String) {
+        self.service = service
+        self.quality = quality
+        self.asked = asked
+        self.codec = codec
+        self.bitDepth = bitDepth
+        self.sampleRate = sampleRate
+        self.isAtmos = isAtmos
+        self.rewrapped = rewrapped
+        self.fileExtension = fileExtension
+    }
+
+    /// The service refused the tier asked for, and a lower one played.
+    public var steppedDown: Bool { quality < asked }
+
+    /// The tier's name: "Max", "Lossless", "High".
+    public static func name(_ quality: StreamQuality) -> String {
+        switch quality {
+        case .max: String(localized: "Max", comment: "A streaming service's best quality tier (hi-res lossless). Shown in Settings and the signal path.")
+        case .lossless: String(localized: "Lossless", comment: "A streaming service's CD-quality tier (16-bit, 44.1 kHz lossless).")
+        case .high: String(localized: "High", comment: "A streaming service's lossy tier (AAC at up to 320 kb/s).")
+        }
+    }
+
+    /// "From TIDAL".
+    public var title: String {
+        String(localized: "From \(service)", comment: "First row of the signal path for a streamed song. %@ is the service's name, such as TIDAL.")
+    }
+
+    /// "Max (24-bit/96 kHz, FLAC, rewrapped from DASH)".
+    public var summary: String {
+        var parts: [String] = []
+        if let bitDepth, let sampleRate {
+            parts.append(String(localized: "\(String(bitDepth))-bit/\(SampleRate.format(Double(sampleRate))) kHz", comment: "Bit depth and sample rate of a stream, such as 24-bit/96 kHz."))
+        } else if let sampleRate {
+            parts.append(String(localized: "\(SampleRate.format(Double(sampleRate))) kHz", comment: "Sample rate of a stream, such as 48 kHz."))
+        }
+        parts.append(isAtmos ? String(localized: "Dolby Atmos (\(codec))", comment: "A Dolby Atmos stream; %@ is its codec, such as E-AC-3.") : codec)
+        if rewrapped {
+            parts.append(String(localized: "rewrapped from DASH", comment: "Signal path: FLAC that arrived as MPEG-DASH segments was put back into a plain FLAC file, frames untouched."))
+        }
+        return "\(Self.name(quality)) (\(parts.joined(separator: ", ")))"
+    }
+
+    /// Why the tier is what it is, when that is worth a sentence; nil when the tier asked for arrived.
+    public var note: String? {
+        guard steppedDown else { return nil }
+        let asked = Self.name(asked)
+        return String(localized: "\(service) didn’t send \(asked) for this song, so a lower tier played.", comment: "Signal path note: a streaming service refused the quality tier asked for. First %@ is the service (TIDAL), second the tier (Max).")
+    }
+}
+
+/// A stream that knows what its service sent (`StreamDelivery`).
+public protocol DeliveredStream {
+    var delivery: StreamDelivery { get }
+}
+
 /// The honest verdict for streamed songs.
 public enum StreamVerdict {
     /// Whether a song from a provider may be called bit-perfect at all, before the engine's own check of its path: never
@@ -331,6 +410,16 @@ public enum StreamVerdict {
         if listed.size > 0, size != listed.size { return true }
         if let suffix = listed.suffix, !suffix.isEmpty, family(suffix) != family(fileExtension) { return true }
         return false
+    }
+
+    /// The same for a service that sends tiers (TIDAL). The library lists such a song at the best tier the service has, and
+    /// the stream is whatever tier the listener's ceiling asked for (or the one below it the service sent): a FLAC-listed song
+    /// played at High arrives as AAC. That is the listener's choice or the service's tier, not a server converting its file,
+    /// so it is shown as the tier it is (`StreamDelivery`), and the lossy tier is never bit-perfect by the engine's own rule
+    /// for lossy sources. Converted only when what arrived is not what the service said it sent.
+    public static func isConverted(listed: StreamListing, size: Int64, fileExtension: String, delivery: StreamDelivery?) -> Bool {
+        guard let delivery else { return isConverted(listed: listed, size: size, fileExtension: fileExtension) }
+        return family(fileExtension) != family(delivery.fileExtension)
     }
 
     /// Extensions that name one container read as one.
