@@ -73,6 +73,85 @@ final class FakeTidal: @unchecked Sendable {
         var ignoresOffset = false
         /// The country the account's requests must name.
         var country = "NL"
+        /// What a playback request is answered with, by track and tier asked; anything not in here gets the track's own
+        /// best tier at most, as TIDAL answers.
+        var playback: [String: [TidalTier: Playback]] = [:]
+        /// What a track's DASH answer holds, when not the default manifest.
+        var manifests: [String: String] = [:]
+        /// Tracks whose answer says Dolby Atmos.
+        var atmos: Set<String> = []
+    }
+
+    /// One playback answer.
+    enum Playback: Equatable {
+        case bts(codec: String, mime: String, urls: [String], encryption: String)
+        case dash(String)
+        case refuse(status: Int, subStatus: Int?)
+        case preview
+        case unknownManifest
+    }
+
+    /// The default hi-res manifest for a track: three segments of half a second at 96 kHz, addressed by $Number$.
+    func defaultManifest(_ trackID: String, codecs: String = "flac", protected: Bool = false) -> String {
+        let base = "http://127.0.0.1:\(port)/media/\(trackID)"
+        return """
+        <?xml version='1.0' encoding='UTF-8'?>
+        <MPD xmlns="urn:mpeg:dash:schema:mpd:2011" xmlns:cenc="urn:mpeg:cenc:2013" profiles="urn:mpeg:dash:profile:isoff-main:2011" type="static" minBufferTime="PT3.993S" mediaPresentationDuration="PT1.500S">
+         <Period id="0">
+          <AdaptationSet id="0" contentType="audio" mimeType="audio/mp4" segmentAlignment="true">
+           \(protected ? #"<ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="00000000-0000-0000-0000-000000000000"/>"# : "")
+           <Representation id="FLAC,96000,24" codecs="\(codecs)" bandwidth="2880000" audioSamplingRate="96000">
+            <SegmentTemplate timescale="96000" initialization="\(base)/0.mp4?token=t&amp;v=1" media="\(base)/$Number$.mp4?token=t&amp;v=1" startNumber="1">
+             <SegmentTimeline><S d="48000" r="2"/></SegmentTimeline>
+            </SegmentTemplate>
+           </Representation>
+          </AdaptationSet>
+         </Period>
+        </MPD>
+        """
+    }
+
+    private func playback(_ trackID: String, _ asked: TidalTier, _ state: State) -> HTTPResponse {
+        guard let track = state.tracks[trackID] else {
+            return Self.json(["status": 404, "subStatus": 2001, "userMessage": "Asset is not available in your region"], status: 404)
+        }
+        let decoded = try! JSONDecoder().decode(TidalTrack.self, from: JSONSerialization.data(withJSONObject: track))
+        let tier = min(asked, decoded.bestTier)
+        let answer = state.playback[trackID]?[asked] ?? {
+            switch tier {
+            case .hiResLossless: return .dash(state.manifests[trackID] ?? defaultManifest(trackID))
+            case .lossless: return .bts(codec: "flac", mime: "audio/flac", urls: ["http://127.0.0.1:\(port)/media/\(trackID).flac"], encryption: "NONE")
+            case .high, .low: return .bts(codec: "mp4a.40.2", mime: "audio/mp4", urls: ["http://127.0.0.1:\(port)/media/\(trackID).m4a"], encryption: "NONE")
+            }
+        }()
+        var body: [String: Any] = ["trackId": Int(trackID)!, "assetPresentation": "FULL", "audioMode": state.atmos.contains(trackID) ? "DOLBY_ATMOS" : "STEREO",
+                                   "audioQuality": tier.rawValue, "manifestHash": "fake", "albumReplayGain": -7.5, "albumPeakAmplitude": 0.99,
+                                   "trackReplayGain": -7.25, "trackPeakAmplitude": 0.977]
+        if tier == .hiResLossless { body["bitDepth"] = 24; body["sampleRate"] = 96_000 }
+        if tier == .lossless { body["bitDepth"] = 16; body["sampleRate"] = 44_100 }
+        switch answer {
+        case .bts(let codec, let mime, let urls, let encryption):
+            var manifest: [String: Any] = ["mimeType": mime, "codecs": codec, "encryptionType": encryption, "urls": urls]
+            if encryption != "NONE" { manifest["keyId"] = "ZmFrZS1rZXk=" }
+            body["manifestMimeType"] = "application/vnd.tidal.bts"
+            body["manifest"] = try! JSONSerialization.data(withJSONObject: manifest).base64EncodedString()
+        case .dash(let mpd):
+            body["manifestMimeType"] = "application/dash+xml"
+            body["manifest"] = Data(mpd.utf8).base64EncodedString()
+        case .refuse(let status, let subStatus):
+            var refusal: [String: Any] = ["status": status, "userMessage": "Asset is not ready for playback"]
+            if let subStatus { refusal["subStatus"] = subStatus }
+            return Self.json(refusal, status: status)
+        case .preview:
+            body["assetPresentation"] = "PREVIEW"
+            body["manifestMimeType"] = "application/vnd.tidal.bts"
+            body["manifest"] = try! JSONSerialization.data(withJSONObject: ["mimeType": "audio/mp4", "codecs": "mp4a.40.2", "encryptionType": "NONE",
+                                                                         "urls": ["http://127.0.0.1:\(port)/media/preview.m4a"]]).base64EncodedString()
+        case .unknownManifest:
+            body["manifestMimeType"] = "application/vnd.tidal.emu"
+            body["manifest"] = Data("{}".utf8).base64EncodedString()
+        }
+        return Self.json(body)
     }
 
     static let userID = "31415926"
@@ -178,6 +257,10 @@ final class FakeTidal: @unchecked Sendable {
             let id = parts[parts.startIndex + 1]
             let tracks = state.tracks.values.filter { "\(($0["artist"] as? [String: Any])?["id"] ?? "")" == id }.sorted { "\($0["id"]!)" < "\($1["id"]!)" }
             return Self.page(tracks, request.query, state)
+        case 3 where parts.first == "tracks" && parts.last == "playbackinfopostpaywall":
+            guard request.query["playbackmode"] == "STREAM", request.query["assetpresentation"] == "FULL",
+                  let asked = TidalTier(rawValue: request.query["audioquality"] ?? "") else { return .status(400) }
+            return playback(parts[parts.startIndex + 1], asked, state)
         case 3 where parts.first == "playlists" && parts.last == "items":
             let uuid = parts[parts.startIndex + 1]
             guard let items = state.playlistItems[uuid] else { break }
