@@ -22,6 +22,7 @@ final class FakeTidal: @unchecked Sendable {
         var query: [String: String]
         var form: [String: String]
         var authorization: String?
+        var range: String? = nil
     }
 
     enum Mood: Equatable { case fine, tooMany(retryAfter: Int?), broken }
@@ -80,6 +81,12 @@ final class FakeTidal: @unchecked Sendable {
         var manifests: [String: String] = [:]
         /// Tracks whose answer says Dolby Atmos.
         var atmos: Set<String> = []
+        /// The signed media addresses' version: an address of an older one has expired (403), as TIDAL's do after a while.
+        var mediaVersion = 1
+        /// Which fixture set a track's DASH segments come from ("hires" unless named here).
+        var mediaSet: [String: String] = [:]
+        /// Media servers that ignore Range and send the whole file.
+        var ignoresRanges = false
     }
 
     /// One playback answer.
@@ -92,7 +99,7 @@ final class FakeTidal: @unchecked Sendable {
     }
 
     /// The default hi-res manifest for a track: the three segments of Fixtures/dash/hires at 96 kHz, addressed by $Number$.
-    func defaultManifest(_ trackID: String, codecs: String = "flac", protected: Bool = false) -> String {
+    func defaultManifest(_ trackID: String, codecs: String = "flac", protected: Bool = false, version: Int = 1) -> String {
         let base = "http://127.0.0.1:\(port)/media/\(trackID)"
         return """
         <?xml version='1.0' encoding='UTF-8'?>
@@ -101,7 +108,7 @@ final class FakeTidal: @unchecked Sendable {
           <AdaptationSet id="0" contentType="audio" mimeType="audio/mp4" segmentAlignment="true">
            \(protected ? #"<ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="00000000-0000-0000-0000-000000000000"/>"# : "")
            <Representation id="FLAC,96000,24" codecs="\(codecs)" bandwidth="2880000" audioSamplingRate="96000">
-            <SegmentTemplate timescale="96000" initialization="\(base)/0.mp4?token=t&amp;v=1" media="\(base)/$Number$.mp4?token=t&amp;v=1" startNumber="1">
+            <SegmentTemplate timescale="96000" initialization="\(base)/0.mp4?token=t&amp;v=\(version)" media="\(base)/$Number$.mp4?token=t&amp;v=\(version)" startNumber="1">
              <SegmentTimeline><S d="40960" r="1"/><S d="38080"/></SegmentTimeline>
             </SegmentTemplate>
            </Representation>
@@ -119,8 +126,8 @@ final class FakeTidal: @unchecked Sendable {
         let tier = min(asked, decoded.bestTier)
         let answer = state.playback[trackID]?[asked] ?? {
             switch tier {
-            case .hiResLossless: return .dash(state.manifests[trackID] ?? defaultManifest(trackID))
-            case .lossless: return .bts(codec: "flac", mime: "audio/flac", urls: ["http://127.0.0.1:\(port)/media/\(trackID).flac"], encryption: "NONE")
+            case .hiResLossless: return .dash(state.manifests[trackID] ?? defaultManifest(trackID, version: state.mediaVersion))
+            case .lossless: return .bts(codec: "flac", mime: "audio/flac", urls: ["http://127.0.0.1:\(port)/media/\(trackID).flac" + (state.mediaVersion == 1 ? "" : "?v=\(state.mediaVersion)")], encryption: "NONE")
             case .high, .low: return .bts(codec: "mp4a.40.2", mime: "audio/mp4", urls: ["http://127.0.0.1:\(port)/media/\(trackID).m4a"], encryption: "NONE")
             }
         }()
@@ -356,7 +363,8 @@ final class FakeTidal: @unchecked Sendable {
 
     private func handle(_ request: HTTPRequest) async -> HTTPResponse {
         let form = request.method == "POST" ? Self.form(request.body) : [:]
-        let noted = Request(method: request.method, path: request.path, query: request.query, form: form, authorization: request.headers["authorization"])
+        let noted = Request(method: request.method, path: request.path, query: request.query, form: form, authorization: request.headers["authorization"],
+                            range: request.headers["range"])
         let state = lock.withLock { () -> State in
             self.state.requests.append(noted)
             return self.state
@@ -380,12 +388,34 @@ final class FakeTidal: @unchecked Sendable {
             guard let token = bearer(request), state.accessTokens.contains(token) else { return Self.json(["status": 401, "subStatus": 11002, "userMessage": "Token expired"], status: 401) }
             return Self.json(["sessionId": "session-1", "userId": 31_415_926, "countryCode": "NL", "channelId": 1, "partnerId": 1])
         case let path where path.hasPrefix("/media/"):
-            // A hi-res song's segments are the hires fixture set's: /media/<id>/0.mp4 is its init segment.
+            // A signed address of an older version has expired.
+            if Int(request.query["v"] ?? "1") ?? 1 < state.mediaVersion { return .status(403) }
+            // A hi-res song's segments are its fixture set's: /media/<id>/0.mp4 is its init segment. /media/<id>.flac is the
+            // CD set's whole file (a Lossless song's one file).
             let name = (path as NSString).lastPathComponent
-            guard let number = Int((name as NSString).deletingPathExtension) else { return .status(404) }
-            let file = number == 0 ? "dash/hires/init.mp4" : "dash/hires/segment-\(number).m4s"
+            let file: String
+            if name.hasSuffix(".flac") {
+                file = "dash/\(state.mediaSet[(name as NSString).deletingPathExtension] ?? "cd")/source.flac"
+            } else {
+                let track = ((path as NSString).deletingLastPathComponent as NSString).lastPathComponent
+                guard let number = Int((name as NSString).deletingPathExtension) else { return .status(404) }
+                let set = state.mediaSet[track] ?? "hires"
+                // "enca": the hi-res set with its sample entry marked encrypted.
+                if set == "enca", number == 0, var data = try? Data(contentsOf: Self.fixture("dash/hires/init.mp4")),
+                   let range = data.range(of: Data("fLaC".utf8)) {
+                    data.replaceSubrange(range, with: Data("enca".utf8))
+                    return HTTPResponse(status: 200, headers: [("Content-Type", "video/mp4"), ("Content-Length", "\(data.count)")], body: .data(data))
+                }
+                file = number == 0 ? "dash/\(set == "enca" ? "hires" : set)/init.mp4" : "dash/\(set == "enca" ? "hires" : set)/segment-\(number).m4s"
+            }
             guard let data = try? Data(contentsOf: Self.fixture(file)) else { return .status(404) }
-            return HTTPResponse(status: 200, headers: [("Content-Type", "video/mp4"), ("Content-Length", "\(data.count)")], body: .data(data))
+            let type = name.hasSuffix(".flac") ? "audio/flac" : "video/mp4"
+            if !state.ignoresRanges, let range = request.headers["range"], let part = Self.range(range, count: data.count) {
+                return HTTPResponse(status: 206, headers: [("Content-Type", type), ("Content-Length", "\(part.count)"), ("Accept-Ranges", "bytes"),
+                                                           ("Content-Range", "bytes \(part.lowerBound)-\(part.upperBound - 1)/\(data.count)")],
+                                    body: .data(data.subdata(in: part)))
+            }
+            return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Content-Length", "\(data.count)")], body: .data(data))
         case let path where path.hasPrefix("/images/"):
             guard path.hasSuffix(".jpg"), request.headers["authorization"] == nil else { return .status(404) }
             let picture = Data("JFIF picture of \(path)".utf8)
@@ -395,6 +425,16 @@ final class FakeTidal: @unchecked Sendable {
         default:
             return Self.json(["status": 404, "subStatus": 2001, "userMessage": "Not found"], status: 404)
         }
+    }
+
+    /// The bytes a `Range: bytes=a-b` header asks for, within `count`.
+    static func range(_ header: String, count: Int) -> Range<Int>? {
+        guard header.hasPrefix("bytes=") else { return nil }
+        let parts = header.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 2, let start = Int(parts[0]), start < count else { return nil }
+        let end = parts[1].isEmpty ? count - 1 : min(count - 1, Int(parts[1]) ?? count - 1)
+        guard end >= start else { return nil }
+        return start..<end + 1
     }
 
     func bearer(_ request: HTTPRequest) -> String? {

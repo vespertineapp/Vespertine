@@ -161,6 +161,101 @@ public enum DASHFLAC {
 
     // MARK: A media segment
 
+    /// One sample a 'trun' box places: where it is in the segment, how long it is, and how long it lasts.
+    struct PlacedSample: Equatable {
+        var offset: Int
+        var size: Int
+        var duration: Int64
+    }
+
+    /// The samples of `track` that one 'moof' places, in order, with the decode time its 'tfdt' gives. `dataEnd`: where the
+    /// previous fragment's data ended, which is where this one's is counted from when it says nothing else. Only the moof's
+    /// own bytes are read, so a segment's frames can be measured from its first bytes before the rest arrives.
+    static func samples(in moof: MP4Box, _ bytes: MP4Bytes, track: DASHFLACTrack, dataEnd: inout Int?, segmentLength: Int) throws
+        -> (samples: [PlacedSample], decodeTime: Int64?) {
+        var placed: [PlacedSample] = []
+        var decodeTime: Int64?
+        for traf in try bytes.children(of: moof) where traf.type == "traf" {
+            guard let tfhd = try bytes.child("tfhd", of: traf) else { throw MP4Refusal.missing("tfhd") }
+            let (_, flags) = try versionAndFlags(bytes, tfhd)
+            var at = 4
+            try within(tfhd, at, 4)
+            guard try bytes.u32(tfhd.bodyStart + at) == track.trackID else { continue }
+            at += 4
+            var base: Int?
+            if flags & 0x01 != 0 {
+                try within(tfhd, at, 8)
+                let value = try bytes.u64(tfhd.bodyStart + at)
+                guard value < UInt64(segmentLength) else { throw MP4Refusal.malformed("base data offset") }
+                base = Int(value)
+                at += 8
+            }
+            if flags & 0x02 != 0 { at += 4 }
+            var defaultDuration = track.defaultDuration
+            var defaultSize = track.defaultSize
+            if flags & 0x08 != 0 {
+                try within(tfhd, at, 4)
+                defaultDuration = try bytes.u32(tfhd.bodyStart + at)
+                at += 4
+            }
+            if flags & 0x10 != 0 {
+                try within(tfhd, at, 4)
+                defaultSize = try bytes.u32(tfhd.bodyStart + at)
+                at += 4
+            }
+            // ISO/IEC 14496-12, 8.8.7.1: without an explicit base, the first fragment's data is counted from its moof,
+            // and a later one's from where the one before it ended (default-base-is-moof makes it the moof too).
+            let start = base ?? ((flags & 0x020000 != 0) ? moof.start : (dataEnd ?? moof.start))
+
+            if let tfdt = try bytes.child("tfdt", of: traf) {
+                let (version, _) = try versionAndFlags(bytes, tfdt)
+                try within(tfdt, 4, version == 1 ? 8 : 4)
+                let time = version == 1 ? try bytes.u64(tfdt.bodyStart + 4) : UInt64(try bytes.u32(tfdt.bodyStart + 4))
+                guard time < UInt64(Int64.max) else { throw MP4Refusal.malformed("tfdt") }
+                if decodeTime == nil { decodeTime = Int64(time) }
+            }
+
+            var next = start
+            for trun in try bytes.children(of: traf) where trun.type == "trun" {
+                let (_, runFlags) = try versionAndFlags(bytes, trun)
+                var field = 4
+                try within(trun, field, 4)
+                let samples = Int(try bytes.u32(trun.bodyStart + field))
+                field += 4
+                guard samples <= 1_000_000 else { throw MP4Refusal.malformed("sample count") }
+                if runFlags & 0x001 != 0 {
+                    try within(trun, field, 4)
+                    let offset = Int(try bytes.i32(trun.bodyStart + field))
+                    next = start + offset
+                    field += 4
+                }
+                if runFlags & 0x004 != 0 { field += 4 }
+                let perSample = [0x100, 0x200, 0x400, 0x800].filter { runFlags & UInt32($0) != 0 }.count * 4
+                try within(trun, field, samples * perSample)
+                for _ in 0..<samples {
+                    var sampleDuration = defaultDuration
+                    var sampleSize = defaultSize
+                    if runFlags & 0x100 != 0 {
+                        sampleDuration = try bytes.u32(trun.bodyStart + field)
+                        field += 4
+                    }
+                    if runFlags & 0x200 != 0 {
+                        sampleSize = try bytes.u32(trun.bodyStart + field)
+                        field += 4
+                    }
+                    if runFlags & 0x400 != 0 { field += 4 }
+                    if runFlags & 0x800 != 0 { field += 4 }
+                    let size = Int(sampleSize)
+                    guard size >= 2, next >= 0, next <= segmentLength - size else { throw MP4Refusal.malformed("sample outside mdat") }
+                    placed.append(PlacedSample(offset: next, size: size, duration: Int64(sampleDuration)))
+                    next += size
+                }
+            }
+            dataEnd = next
+        }
+        return (placed, decodeTime)
+    }
+
     /// The FLAC frames of one media segment, in order: every 'moof' and the samples its 'trun' boxes place in an 'mdat'.
     public static func segment(_ data: Data, track: DASHFLACTrack) throws -> DASHFLACSegment {
         let bytes = MP4Bytes(data)
@@ -172,93 +267,88 @@ public enum DASHFLAC {
         var decodeTime: Int64?
         for moof in top where moof.type == "moof" {
             var dataEnd: Int?
-            for traf in try bytes.children(of: moof) where traf.type == "traf" {
-                guard let tfhd = try bytes.child("tfhd", of: traf) else { throw MP4Refusal.missing("tfhd") }
-                let (_, flags) = try versionAndFlags(bytes, tfhd)
-                var at = 4
-                try within(tfhd, at, 4)
-                guard try bytes.u32(tfhd.bodyStart + at) == track.trackID else { continue }
-                at += 4
-                var base: Int?
-                if flags & 0x01 != 0 {
-                    try within(tfhd, at, 8)
-                    let value = try bytes.u64(tfhd.bodyStart + at)
-                    guard value < UInt64(bytes.count) else { throw MP4Refusal.malformed("base data offset") }
-                    base = Int(value)
-                    at += 8
+            let (placed, time) = try samples(in: moof, bytes, track: track, dataEnd: &dataEnd, segmentLength: bytes.count)
+            if decodeTime == nil { decodeTime = time }
+            for sample in placed {
+                guard let mdat = mdats.first(where: { $0.contains(sample.offset) }), sample.offset + sample.size <= mdat.upperBound else {
+                    throw MP4Refusal.malformed("sample outside mdat")
                 }
-                if flags & 0x02 != 0 { at += 4 }
-                var defaultDuration = track.defaultDuration
-                var defaultSize = track.defaultSize
-                if flags & 0x08 != 0 {
-                    try within(tfhd, at, 4)
-                    defaultDuration = try bytes.u32(tfhd.bodyStart + at)
-                    at += 4
-                }
-                if flags & 0x10 != 0 {
-                    try within(tfhd, at, 4)
-                    defaultSize = try bytes.u32(tfhd.bodyStart + at)
-                    at += 4
-                }
-                // ISO/IEC 14496-12, 8.8.7.1: without an explicit base, the first fragment's data is counted from its moof,
-                // and a later one's from where the one before it ended (default-base-is-moof makes it the moof too).
-                let start = base ?? ((flags & 0x020000 != 0) ? moof.start : (dataEnd ?? moof.start))
-
-                if let tfdt = try bytes.child("tfdt", of: traf) {
-                    let (version, _) = try versionAndFlags(bytes, tfdt)
-                    try within(tfdt, 4, version == 1 ? 8 : 4)
-                    let time = version == 1 ? try bytes.u64(tfdt.bodyStart + 4) : UInt64(try bytes.u32(tfdt.bodyStart + 4))
-                    guard time < UInt64(Int64.max) else { throw MP4Refusal.malformed("tfdt") }
-                    if decodeTime == nil { decodeTime = Int64(time) }
-                }
-
-                var next = start
-                for trun in try bytes.children(of: traf) where trun.type == "trun" {
-                    let (_, runFlags) = try versionAndFlags(bytes, trun)
-                    var field = 4
-                    try within(trun, field, 4)
-                    let samples = Int(try bytes.u32(trun.bodyStart + field))
-                    field += 4
-                    guard samples <= 1_000_000 else { throw MP4Refusal.malformed("sample count") }
-                    if runFlags & 0x001 != 0 {
-                        try within(trun, field, 4)
-                        let offset = Int(try bytes.i32(trun.bodyStart + field))
-                        next = start + offset
-                        field += 4
-                    }
-                    if runFlags & 0x004 != 0 { field += 4 }
-                    let perSample = [0x100, 0x200, 0x400, 0x800].filter { runFlags & UInt32($0) != 0 }.count * 4
-                    try within(trun, field, samples * perSample)
-                    for _ in 0..<samples {
-                        var sampleDuration = defaultDuration
-                        var sampleSize = defaultSize
-                        if runFlags & 0x100 != 0 {
-                            sampleDuration = try bytes.u32(trun.bodyStart + field)
-                            field += 4
-                        }
-                        if runFlags & 0x200 != 0 {
-                            sampleSize = try bytes.u32(trun.bodyStart + field)
-                            field += 4
-                        }
-                        if runFlags & 0x400 != 0 { field += 4 }
-                        if runFlags & 0x800 != 0 { field += 4 }
-                        let size = Int(sampleSize)
-                        guard size >= 2, next >= 0, let mdat = mdats.first(where: { $0.contains(next) }), next + size <= mdat.upperBound else {
-                            throw MP4Refusal.malformed("sample outside mdat")
-                        }
-                        // Every sample of a FLAC track is one frame, which starts with the frame sync code (RFC 9639, 9.1).
-                        guard try bytes.u8(next) == 0xff, try bytes.u8(next + 1) & 0xfe == 0xf8 else { throw MP4Refusal.malformed("not a FLAC frame") }
-                        frames.append(try bytes.slice(next..<next + size))
-                        next += size
-                        duration += Int64(sampleDuration)
-                        count += 1
-                    }
-                }
-                dataEnd = next
+                // Every sample of a FLAC track is one frame, which starts with the frame sync code (RFC 9639, 9.1).
+                guard try bytes.u8(sample.offset) == 0xff, try bytes.u8(sample.offset + 1) & 0xfe == 0xf8 else { throw MP4Refusal.malformed("not a FLAC frame") }
+                frames.append(try bytes.slice(sample.offset..<sample.offset + sample.size))
+                duration += sample.duration
+                count += 1
             }
         }
         guard count > 0 else { throw MP4Refusal.missing("samples") }
         return DASHFLACSegment(frames: frames, frameCount: count, duration: duration, decodeTime: decodeTime)
+    }
+
+    /// What a segment's frames will come to, measured from its first bytes alone: their length, how long they last (in the
+    /// track's timescale) and how long the first lasts. `prefix`: the segment's first bytes; `length`: the whole segment's.
+    /// Nil when the prefix doesn't hold every 'moof' (the whole segment must be read to know).
+    public static func measure(prefix: Data, length: Int, track: DASHFLACTrack) throws -> (bytes: Int, duration: Int64, firstDuration: Int64)? {
+        let bytes = MP4Bytes(prefix)
+        guard length >= bytes.count else { throw MP4Refusal.malformed("segment length") }
+        var offset = 0
+        var total = 0
+        var duration: Int64 = 0
+        var first: Int64?
+        var count = 0
+        while offset < length {
+            // Each box's header must be in the prefix to step over it; a moof must be there whole.
+            guard bytes.count - offset >= 8 else { return nil }
+            var size = UInt64(try bytes.u32(offset))
+            let type = try bytes.type(offset + 4)
+            var header = 8
+            if size == 1 {
+                guard bytes.count - offset >= 16 else { return nil }
+                size = try bytes.u64(offset + 8)
+                header = 16
+            } else if size == 0 {
+                size = UInt64(length - offset)
+            }
+            guard size >= UInt64(header), size <= UInt64(length - offset) else { throw MP4Refusal.malformed("size of '\(type)'") }
+            let box = MP4Box(type: type, start: offset, bodyStart: offset + header, end: offset + Int(size))
+            if type == "moof" {
+                guard box.end <= bytes.count else { return nil }
+                var dataEnd: Int?
+                let (placed, _) = try samples(in: box, bytes, track: track, dataEnd: &dataEnd, segmentLength: length)
+                for sample in placed {
+                    total += sample.size
+                    duration += sample.duration
+                    if first == nil { first = sample.duration }
+                    count += 1
+                }
+            }
+            offset = box.end
+            if count > 1_000_000 { throw MP4Refusal.malformed("sample count") }
+        }
+        guard count > 0, let first else { throw MP4Refusal.missing("samples") }
+        return (total, duration, first)
+    }
+
+    /// "fLaC", the STREAMINFO block, then a SEEKTABLE with one point per segment, marked last: the start of a file whose
+    /// frames are the segments' in order. `points`: each segment's first sample and where its frames begin, counted from the
+    /// first frame; `frameSamples`: each first frame's length in samples. A decoder that seeks lands on the segment at once,
+    /// instead of searching the file (and so fetching segment after segment) for the frame.
+    public static func header(_ track: DASHFLACTrack, points: [(sample: UInt64, offset: UInt64, frameSamples: UInt16)]) -> Data {
+        var header = Data("fLaC".utf8)
+        let usable = points.count <= 0xff_ffff / 18 ? points : []
+        header.append(contentsOf: [usable.isEmpty ? 0x80 : 0x00, 0x00, 0x00, UInt8(FLACStreamInfo.length)])
+        header.append(track.streamInfo.bytes)
+        guard !usable.isEmpty else { return header }
+        let length = usable.count * 18
+        header.append(contentsOf: [0x83, UInt8(length >> 16 & 0xff), UInt8(length >> 8 & 0xff), UInt8(length & 0xff)])
+        func put(_ value: UInt64, _ count: Int) {
+            for shift in stride(from: (count - 1) * 8, through: 0, by: -8) { header.append(UInt8(truncatingIfNeeded: value >> UInt64(shift))) }
+        }
+        for point in usable {
+            put(point.sample, 8)
+            put(point.offset, 8)
+            put(UInt64(point.frameSamples), 2)
+        }
+        return header
     }
 
     /// The whole plain FLAC file of an init segment and its media segments in order (for tests and short songs; the
