@@ -145,6 +145,16 @@ public final class StreamingCore: @unchecked Sendable {
 
     public func descriptor(_ id: String) -> ProviderDescriptor? { state.withLock { $0.descriptors[id] } }
 
+    /// Forgets a provider this build can no longer make (TIDAL whose client file was removed). It is turned off first, so
+    /// its work stops and its rows leave every list; nothing is deleted.
+    public func unregister(_ id: String) {
+        setEnabled(enabled.subtracting([id]))
+        state.withLock {
+            $0.descriptors[id] = nil
+            $0.quality[id] = nil
+        }
+    }
+
     // MARK: The switches
 
     /// The providers whose switch is on.
