@@ -334,7 +334,8 @@ final class AppModel {
         player = PlayerController(library: library, settings: settings, shares: shares)
         // A QA run that signs in to a test server by itself (`-VespertineStreamingDemo`) keeps its made-up sign-in in memory:
         // the listener's Keychain is not touched.
-        let demoServer = arguments.string(forKey: "VespertineStreamingDemo") != nil
+        let demoServer = arguments.string(forKey: "VespertineStreamingDemo") != nil || arguments.string(forKey: "VespertineTidalPreview") != nil
+            || arguments.string(forKey: "VespertineTidalSignIn") != nil
         streaming = StreamingModel(library: library, defaults: settings.store, player: player,
                                    credentials: demoServer ? MemoryCredentialStore() : KeychainCredentialStore())
         player.streamedSongPlayed = { [weak streaming = self.streaming] track, date in streaming?.played(track, at: date) }

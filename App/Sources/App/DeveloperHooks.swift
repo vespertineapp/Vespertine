@@ -12,6 +12,7 @@ import VespertineAudio
 import VespertineLibrary
 import VespertineOpenSubsonic
 import VespertineStreaming
+import VespertineTidal
 import VespertineUPnP
 import SwiftUI
 
@@ -167,6 +168,37 @@ enum DeveloperHooks {
                                                        name: d.string(forKey: "VespertineStreamingDemoName") ?? "Home Server",
                                                        request: ProviderSignIn(server: address, user: "listener", secret: .password("demo")))
             print("[qa] streaming demo: \(failure ?? "signed in")")
+        }
+        // `-VespertineTidalPreview off|on|signedIn|code|codeOnly|waiting|failed|syncing|own|unavailable`: on a test library only, shows
+        // Settings › Library's TIDAL section in that state, in a window of its own. `-VespertineTidalSignIn choosing|code|page|done|
+        // failed|codeOnly|finishing` shows the TIDAL sign-in at that step. Sign-ins are held in memory, a made-up client is used when
+        // the build has none, and nothing is sent to TIDAL.
+        if d.string(forKey: "VespertineDataDirectory") != nil, let state = d.string(forKey: "VespertineTidalPreview") {
+            await model.streaming.previewTidalForQA(state)
+            showForQA(titled: "TIDAL Settings \(state)", width: 640, height: 860, model: model) {
+                Form { TidalSettingsSection() }.formStyle(.grouped)
+            }
+            print("[qa] tidal preview: \(state)")
+        }
+        if d.string(forKey: "VespertineDataDirectory") != nil, let step = d.string(forKey: "VespertineTidalSignIn") {
+            await model.streaming.previewTidalForQA(step == "codeOnly" ? "codeOnly" : "on")
+            let flow = ServiceSignIn(Tidal.providerID, streaming: model.streaming)
+            switch step {
+            case "code":
+                flow.previewForQA(.code(userCode: "VSPR-QRTT", url: URL(string: "https://link.tidal.com/VSPR-QRTT")!, expires: Date().addingTimeInterval(272)))
+            case "page":
+                let page = "<html><body style='background:#16161A;color:#A29B8F;font:14px -apple-system;display:flex;align-items:center;justify-content:center;height:90vh'>TIDAL’s own sign-in page appears here.</body></html>"
+                flow.previewForQA(.page(url: URL(string: "data:text/html;charset=utf-8," + (page.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""))!,
+                                        redirectPrefix: TidalClientCredentials.defaultRedirectURI))
+            case "done": flow.previewForQA(.done(user: "vesper.listener", limit: nil))
+            case "failed": flow.previewForQA(.failed(StreamingError.signInExpired.localizedDescription, method: .deviceCode))
+            case "finishing": flow.previewForQA(.finishing)
+            default: flow.previewForQA(.choosing)
+            }
+            showForQA(titled: "TIDAL Sign-In \(step)", width: 440, height: step == "page" ? 604 : 420, model: model) {
+                TidalSignInSheet(source: nil, preview: flow)
+            }
+            print("[qa] tidal sign-in: \(step)")
         }
         // `-VespertineSpeakerGroupsDemo quad|5.1|7.1.4`: on a test library only (`-VespertineDataDirectory`), turns Speaker Groups on
         // and saves a group of pretend DACs laid out that way, so its screens can be looked at with no DAC attached and nothing

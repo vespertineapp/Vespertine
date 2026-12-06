@@ -123,6 +123,39 @@ final class StreamingModel {
     /// Bumped when a ceiling changes, so views that read it through `quality(_:)` draw again.
     private(set) var qualityVersion = 0
 
+    // MARK: QA
+
+    /// QA only: the wait TIDAL "asked for", for a snapshot of that state.
+    @ObservationIgnored private var previewWaiting: Date?
+
+    /// QA only (`-VespertineTidalPreview`, on a test library with an in-memory credential store): draws TIDAL's Settings
+    /// section in a given state. A made-up client is used when the build has none; nothing is sent to TIDAL.
+    func previewTidalForQA(_ state: String) async {
+        let demo = TidalClientCredentials.Client(id: "qa-preview")
+        let client = state == "codeOnly" ? TidalClientCredentials(deviceCode: demo) : TidalClientCredentials(deviceCode: demo, pkce: demo)
+        if state == "unavailable" {
+            useTidal(.notAvailable)
+            return
+        }
+        useTidal(.available(client, origin: state == "own" ? .listener : .bundled))
+        guard state != "off" else { return }
+        setOn(true, Tidal.providerID)
+        guard ["signedIn", "code", "waiting", "failed", "own", "syncing"].contains(state),
+              let account = try? core.addAccount(Tidal.providerID, name: Tidal.name) else { return }
+        // After the account's own look at the Keychain (which finds nothing in memory) has finished.
+        try? await Task.sleep(for: .seconds(1))
+        let path = StreamLocation.sourcePath(provider: Tidal.providerID, account: account)
+        var shown = AccountState(session: .signedIn(user: "vesper.listener"))
+        switch state {
+        case "code": shown.limit = .lossless
+        case "waiting": previewWaiting = Date().addingTimeInterval(60)
+        case "failed": shown.session = .signedOut
+        case "syncing": shown.syncing = true; shown.listed = 412
+        default: break
+        }
+        states[path] = shown
+    }
+
     // MARK: TIDAL's client
 
     /// Checks a TIDAL client file the listener pasted or imported, keeps it (readable by this user only) and signs in with
@@ -198,6 +231,7 @@ final class StreamingModel {
 
     /// When the account's server asked to wait, until when.
     func waitingUntil(_ source: LibrarySource) -> Date? {
+        if let previewWaiting, source.streamedAccount?.provider == Tidal.providerID { return previewWaiting }
         guard let account = source.streamedAccount, let until = core.provider(account.provider, account: account.account)?.waitingUntil,
               until > .now else { return nil }
         return until

@@ -152,6 +152,12 @@ final class ServiceSignIn {
         }
     }
 
+    /// QA only (`-VespertineTidalSignIn`): shows the sign-in at a given step, with nothing asked of the service.
+    func previewForQA(_ phase: Phase) {
+        stopTask()
+        self.phase = phase
+    }
+
     private func stopTask() {
         task?.cancel()
         task = nil
