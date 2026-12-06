@@ -55,6 +55,141 @@ final class FakeTidal: @unchecked Sendable {
         var tokenNamesUser = true
         var requests: [Request] = []
         var released = false
+
+        // The API's catalogue (Fixtures/api/catalogue.json) and the account's collection.
+        var tracks: [String: [String: Any]] = [:]
+        var albums: [String: [String: Any]] = [:]
+        var artists: [String: [String: Any]] = [:]
+        var playlists: [String: [String: Any]] = [:]
+        var playlistItems: [String: [String]] = [:]
+        var favoriteTracks: [String] = []
+        var favoriteAlbums: [String] = []
+        var favoriteArtists: [String] = []
+        var ownPlaylists: [String] = []
+        var heartedPlaylists: [String] = []
+        /// The most items a page holds, whatever was asked (TIDAL may send fewer than asked).
+        var pageCap = 100
+        /// Answers the first page whatever offset is asked (a server that ignores it).
+        var ignoresOffset = false
+        /// The country the account's requests must name.
+        var country = "NL"
+    }
+
+    static let userID = "31415926"
+
+    static func fixture(_ name: String) -> URL {
+        Bundle.module.resourceURL!.appending(path: "Fixtures").appending(path: name)
+    }
+
+    /// Loads the fictional catalogue, and gives the account a collection from it.
+    func loadCatalogue() throws {
+        let catalogue = try JSONSerialization.jsonObject(with: Data(contentsOf: Self.fixture("api/catalogue.json"))) as! [String: Any]
+        func byID(_ key: String, _ id: String = "id") -> [String: [String: Any]] {
+            var table: [String: [String: Any]] = [:]
+            for entry in catalogue[key] as! [[String: Any]] { table["\(entry[id]!)"] = entry }
+            return table
+        }
+        let items = (catalogue["playlistItems"] as! [String: [Any]]).mapValues { $0.map { "\($0)" } }
+        change { state in
+            state.tracks = byID("tracks")
+            state.albums = byID("albums")
+            state.artists = byID("artists")
+            state.playlists = byID("playlists", "uuid")
+            state.playlistItems = items
+            state.favoriteTracks = ["99900001", "99900002", "99900004", "99900006"]
+            state.favoriteAlbums = ["88800001", "88800002"]
+            state.favoriteArtists = ["7700001"]
+            state.ownPlaylists = ["5e6f7a8b-0000-4000-8000-00000000c001"]
+            state.heartedPlaylists = ["5e6f7a8b-0000-4000-8000-00000000c002", "5e6f7a8b-0000-4000-8000-00000000c001"]
+        }
+    }
+
+    /// A page of `items` as TIDAL answers one, for the offset and limit asked.
+    private static func page(_ items: [Any], _ query: [String: String], _ state: State) -> HTTPResponse {
+        let limit = min(Int(query["limit"] ?? "10") ?? 10, state.pageCap)
+        let offset = state.ignoresOffset ? 0 : Int(query["offset"] ?? "0") ?? 0
+        let slice = Array(items.dropFirst(offset).prefix(limit))
+        return json(["limit": limit, "offset": offset, "totalNumberOfItems": items.count, "items": slice])
+    }
+
+    private func api(_ request: HTTPRequest, _ state: State) -> HTTPResponse {
+        guard let token = bearer(request), state.accessTokens.contains(token) else {
+            return Self.json(["status": 401, "subStatus": 11002, "userMessage": "Token has expired"], status: 401)
+        }
+        guard request.query["countryCode"] == state.country else {
+            return Self.json(["status": 400, "subStatus": 1002, "userMessage": "Missing countryCode"], status: 400)
+        }
+        let parts = request.path.split(separator: "/").map(String.init).dropFirst()  // after "v1"
+        let user = "users/\(Self.userID)"
+        let path = parts.joined(separator: "/")
+        func favorites(_ ids: [String], _ table: [String: [String: Any]]) -> [Any] {
+            ids.compactMap { table[$0] }.map { ["created": "2026-11-01T10:00:00.000+0000", "item": $0] }
+        }
+        switch (request.method, path) {
+        case ("GET", "\(user)/favorites/tracks"):
+            return Self.page(favorites(state.favoriteTracks, state.tracks), request.query, state)
+        case ("GET", "\(user)/favorites/albums"):
+            return Self.page(favorites(state.favoriteAlbums, state.albums), request.query, state)
+        case ("GET", "\(user)/favorites/artists"):
+            return Self.page(favorites(state.favoriteArtists, state.artists), request.query, state)
+        case ("GET", "\(user)/playlists"):
+            return Self.page(state.ownPlaylists.compactMap { state.playlists[$0] }, request.query, state)
+        case ("GET", "\(user)/favorites/playlists"):
+            return Self.page(favorites(state.heartedPlaylists, state.playlists), request.query, state)
+        case ("POST", "\(user)/favorites/tracks"):
+            let form = Self.form(request.body)
+            guard let id = form["trackIds"], state.tracks[id] != nil else { return Self.json(["status": 404, "subStatus": 2001, "userMessage": "Track not found"], status: 404) }
+            change { if !$0.favoriteTracks.contains(id) { $0.favoriteTracks.insert(id, at: 0) } }
+            return HTTPResponse(status: 200, headers: [("Content-Length", "0")])
+        case ("DELETE", let p) where p.hasPrefix("\(user)/favorites/tracks/"):
+            let id = String(p.dropFirst("\(user)/favorites/tracks/".count))
+            change { $0.favoriteTracks.removeAll { $0 == id } }
+            return HTTPResponse(status: 200, headers: [("Content-Length", "0")])
+        case ("GET", "search"):
+            let text = (request.query["query"] ?? "").lowercased()
+            let tracks = state.tracks.values.filter { ($0["title"] as? String ?? "").lowercased().contains(text) }.sorted { "\($0["id"]!)" < "\($1["id"]!)" }
+            let albums = state.albums.values.filter { ($0["title"] as? String ?? "").lowercased().contains(text) }
+            let artists = state.artists.values.filter { ($0["name"] as? String ?? "").lowercased().contains(text) }
+            let playlists = state.playlists.values.filter { ($0["title"] as? String ?? "").lowercased().contains(text) }
+            func page(_ items: [Any]) -> [String: Any] { ["limit": 10, "offset": 0, "totalNumberOfItems": items.count, "items": items] }
+            return Self.json(["tracks": page(tracks), "albums": page(albums), "artists": page(artists), "playlists": page(playlists),
+                              "videos": page([]), "topHit": ["type": "TRACKS", "value": tracks.first ?? [:]]])
+        default:
+            break
+        }
+        guard request.method == "GET" else { return .status(405) }
+        switch parts.count {
+        case 2 where parts.first == "albums":
+            guard let album = state.albums[parts.last!] else { break }
+            return Self.json(album)
+        case 3 where parts.first == "albums" && parts.last == "tracks":
+            let id = parts[parts.startIndex + 1]
+            let tracks = state.tracks.values.filter { "\(($0["album"] as? [String: Any])?["id"] ?? "")" == id }
+                .sorted { (($0["volumeNumber"] as? Int ?? 1), ($0["trackNumber"] as? Int ?? 0)) < (($1["volumeNumber"] as? Int ?? 1), ($1["trackNumber"] as? Int ?? 0)) }
+            return Self.page(tracks, request.query, state)
+        case 2 where parts.first == "artists":
+            guard let artist = state.artists[parts.last!] else { break }
+            return Self.json(artist)
+        case 3 where parts.first == "artists" && parts.last == "albums":
+            let id = parts[parts.startIndex + 1]
+            let albums = state.albums.values.filter { "\(($0["artist"] as? [String: Any])?["id"] ?? "")" == id }.sorted { "\($0["id"]!)" < "\($1["id"]!)" }
+            return Self.page(albums, request.query, state)
+        case 3 where parts.first == "artists" && parts.last == "toptracks":
+            let id = parts[parts.startIndex + 1]
+            let tracks = state.tracks.values.filter { "\(($0["artist"] as? [String: Any])?["id"] ?? "")" == id }.sorted { "\($0["id"]!)" < "\($1["id"]!)" }
+            return Self.page(tracks, request.query, state)
+        case 3 where parts.first == "playlists" && parts.last == "items":
+            let uuid = parts[parts.startIndex + 1]
+            guard let items = state.playlistItems[uuid] else { break }
+            let entries: [Any] = items.map { id in
+                id == "video" ? ["type": "video", "item": ["id": 1, "title": "A video"]] as [String: Any]
+                    : ["type": "track", "item": state.tracks[id] ?? [:], "cut": NSNull()] as [String: Any]
+            }
+            return Self.page(entries, request.query, state)
+        default:
+            break
+        }
+        return Self.json(["status": 404, "subStatus": 2001, "userMessage": "The requested resource could not be found"], status: 404)
     }
 
     private let lock = NSLock()
@@ -161,6 +296,12 @@ final class FakeTidal: @unchecked Sendable {
         case "/v1/sessions":
             guard let token = bearer(request), state.accessTokens.contains(token) else { return Self.json(["status": 401, "subStatus": 11002, "userMessage": "Token expired"], status: 401) }
             return Self.json(["sessionId": "session-1", "userId": 31_415_926, "countryCode": "NL", "channelId": 1, "partnerId": 1])
+        case let path where path.hasPrefix("/images/"):
+            guard path.hasSuffix(".jpg"), request.headers["authorization"] == nil else { return .status(404) }
+            let picture = Data("JFIF picture of \(path)".utf8)
+            return HTTPResponse(status: 200, headers: [("Content-Type", "image/jpeg"), ("Content-Length", "\(picture.count)")], body: .data(picture))
+        case let path where path.hasPrefix("/v1/"):
+            return api(request, state)
         default:
             return Self.json(["status": 404, "subStatus": 2001, "userMessage": "Not found"], status: 404)
         }

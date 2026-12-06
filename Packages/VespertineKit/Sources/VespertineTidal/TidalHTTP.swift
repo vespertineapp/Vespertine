@@ -17,20 +17,25 @@ public struct TidalEndpoints: Sendable, Equatable {
     public var login: URL
     /// The private API TIDAL's own apps use, version 1.
     public var api: URL
+    /// Covers and pictures, by their UUID.
+    public var images: URL
 
-    public init(auth: URL, login: URL, api: URL) {
+    public init(auth: URL, login: URL, api: URL, images: URL) {
         self.auth = auth
         self.login = login
         self.api = api
+        self.images = images
     }
 
     public static let tidal = TidalEndpoints(auth: URL(string: "https://auth.tidal.com/v1/oauth2")!,
                                              login: URL(string: "https://login.tidal.com")!,
-                                             api: URL(string: "https://api.tidal.com/v1")!)
+                                             api: URL(string: "https://api.tidal.com/v1")!,
+                                             images: URL(string: "https://resources.tidal.com/images")!)
 
-    /// Everything under one address of a fake TIDAL: `<base>/v1/oauth2`, `<base>/login`, `<base>/v1`.
+    /// Everything under one address of a fake TIDAL: `<base>/v1/oauth2`, `<base>/login`, `<base>/v1`, `<base>/images`.
     public static func local(_ base: URL) -> TidalEndpoints {
-        TidalEndpoints(auth: base.appending(path: "v1/oauth2"), login: base.appending(path: "login"), api: base.appending(path: "v1"))
+        TidalEndpoints(auth: base.appending(path: "v1/oauth2"), login: base.appending(path: "login"), api: base.appending(path: "v1"),
+                       images: base.appending(path: "images"))
     }
 }
 
