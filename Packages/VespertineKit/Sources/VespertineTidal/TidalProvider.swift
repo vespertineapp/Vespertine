@@ -74,7 +74,7 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
         session.invalidateAndCancel()
     }
 
-    private func running() throws {
+    func running() throws {
         if stopped.withLock({ $0 }) { throw StreamingError.off }
     }
 

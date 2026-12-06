@@ -34,6 +34,9 @@ enum DetailRoute: Hashable {
     case albumFamily(String)
     case artist(String)
     case genre(String)
+    /// A page of TIDAL's catalogue, by TIDAL's id: read when opened, written nowhere.
+    case tidalAlbum(String)
+    case tidalArtist(String)
 }
 
 enum InspectorTab: String, CaseIterable, Identifiable {
@@ -236,6 +239,8 @@ final class AppModel {
     /// Typing a search shows its results (on top of any album or artist page you were on). Cleared here rather than by the
     /// window watching the text, which ran after the change and so also threw away a page opened in the same step.
     var searchText = "" { didSet { if searchText != oldValue { path = [] } } }
+    /// Search looks in TIDAL's catalogue rather than the library (only offered while TIDAL is on and has an account).
+    var searchTidal = false { didSet { if searchTidal != oldValue { path = [] } } }
     /// Each page's filter (see Browsing.swift). The sidebar's pages keep theirs across launches.
     var filters: [FilterScope: LibraryFilter] = [:] { didSet { if filters != oldValue { saveFilters() } } }
     /// Where filters are saved; nil for QA runs on a test library (`-VespertineDataDirectory`), so screenshots

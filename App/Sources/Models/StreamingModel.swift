@@ -384,6 +384,16 @@ final class StreamingModel {
         }
     }
 
+    // MARK: TIDAL in the sidebar
+
+    /// The library's playlists that stand for TIDAL's (the sidebar lists them under TIDAL rather than with the listener's own).
+    private(set) var tidalPlaylists: Set<Int64> = []
+
+    func refreshTidalPlaylists(_ database: LibraryDatabase) {
+        let ids = isOn(Tidal.providerID) ? ((try? database.streamedPlaylistIDs(provider: Tidal.providerID)) ?? []) : []
+        if ids != tidalPlaylists { tidalPlaylists = ids }
+    }
+
     // MARK: What the server is told
 
     func reports(_ id: String) -> Bool { reporting.contains(id) }
