@@ -102,7 +102,11 @@ final class StreamingModel {
     func isOn(_ id: String) -> Bool { enabled.contains(id) }
 
     /// Whether this build can make the provider (TIDAL needs a client to sign in with).
-    func isAvailable(_ id: String) -> Bool { core.descriptor(id) != nil }
+    /// Reads `tidal` too, so a view that asks draws again when a client file is added or removed.
+    func isAvailable(_ id: String) -> Bool {
+        _ = tidal
+        return core.descriptor(id) != nil
+    }
 
     func descriptor(_ id: String) -> ProviderDescriptor? { core.descriptor(id) }
 

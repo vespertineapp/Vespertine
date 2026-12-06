@@ -180,6 +180,12 @@ enum DeveloperHooks {
             }
             print("[qa] tidal preview: \(state)")
         }
+        // `-VespertineTidalState off|on|signedIn|code|unavailable`: the same states, with no window of their own, for the screens
+        // that show TIDAL elsewhere (Setup's "More ways to play" with `-VespertineSetup show -VespertineSetupStep more`).
+        if d.string(forKey: "VespertineDataDirectory") != nil, let state = d.string(forKey: "VespertineTidalState") {
+            await model.streaming.previewTidalForQA(state)
+            print("[qa] tidal state: \(state)")
+        }
         if d.string(forKey: "VespertineDataDirectory") != nil, let step = d.string(forKey: "VespertineTidalSignIn") {
             await model.streaming.previewTidalForQA(step == "codeOnly" ? "codeOnly" : "on")
             let flow = ServiceSignIn(Tidal.providerID, streaming: model.streaming)
