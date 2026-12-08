@@ -43,6 +43,17 @@ struct TidalAtmosAppTests {
         #expect(TidalBadges.albumLine(fossora, ceiling: .max, limit: nil, immersive: false) == ["Dolby Atmos album, plays in stereo here"])
     }
 
+    @Test("A song that is only an Atmos mix is marked ATMOS, or nothing with Atmos off, never TIDAL's HIGH (seen live)")
+    func atmosOnlySongBadge() {
+        let atmos = StreamedSong(id: "247844430", title: "Atopos", duration: 287, suffix: "m4a", mediaType: "audio/eac3")
+        #expect(TidalBadges.song(atmos, ceiling: .max, limit: nil, immersive: true) == "ATMOS")
+        #expect(TidalBadges.song(atmos, ceiling: .max, limit: nil, immersive: false) == nil)
+        let hires = StreamedSong(id: "1", title: "Breathe", duration: 163, suffix: "flac", bitDepth: 24)
+        #expect(TidalBadges.song(hires, ceiling: .max, limit: nil, immersive: true) == "MAX")
+        #expect(TidalBadges.song(hires, ceiling: .lossless, limit: nil, immersive: true) == "LOSSLESS")
+        #expect(TidalBadges.song(hires, ceiling: .max, limit: .lossless, immersive: true) == "LOSSLESS")
+    }
+
     @Test("The Dolby Atmos switch starts on, and the listener's choice is kept")
     func atmosSwitchKept() throws {
         let defaults = try #require(UserDefaults(suiteName: "tidal-atmos-app-\(UUID().uuidString)"))

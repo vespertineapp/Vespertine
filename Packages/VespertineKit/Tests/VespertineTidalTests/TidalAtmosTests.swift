@@ -177,6 +177,15 @@ struct TidalAtmosTests {
         #expect(both.hasAtmos && !both.atmosOnly && both.quality == .max)
     }
 
+    @Test("A track that is only an Atmos mix is kept as E-AC-3, not as TIDAL's lossy tier; a track with stereo too is not")
+    func atmosOnlyTrack() throws {
+        let only = #"{"id": 247844430, "title": "Atopos", "audioQuality": "LOW", "audioModes": ["DOLBY_ATMOS"], "mediaMetadata": {"tags": ["DOLBY_ATMOS"]}}"#
+        let song = try JSONDecoder().decode(TidalTrack.self, from: Data(only.utf8)).song()
+        #expect(song.mediaType == "audio/eac3" && song.suffix == "m4a")
+        let both = #"{"id": 99, "title": "Demo", "audioQuality": "LOSSLESS", "audioModes": ["STEREO", "DOLBY_ATMOS"], "mediaMetadata": {"tags": ["LOSSLESS", "HIRES_LOSSLESS", "DOLBY_ATMOS"]}}"#
+        #expect(try JSONDecoder().decode(TidalTrack.self, from: Data(both.utf8)).song().mediaType == "audio/flac")
+    }
+
     // MARK: The licence
 
     @Test("The FairPlay certificate is fetched without the token; the licence is asked for with it, as TIDAL's own player does")
