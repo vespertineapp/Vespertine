@@ -217,6 +217,9 @@ final class StreamingModel {
               let account = try? accounts(Tidal.providerID).first?.streamedAccount?.account ?? core.addAccount(Tidal.providerID, name: Tidal.name)
         else { return false }
         try? credentials.save(clean, provider: Tidal.providerID, account: account)
+        // A provider made before (an account kept by the test library) read the empty store once and keeps that: make it again.
+        core.setEnabled(enabled.subtracting([Tidal.providerID]))
+        core.setEnabled(enabled)
         signedIn(Tidal.providerID, account: account, session: .signedIn(user: credential.userName ?? ""))
         return true
     }

@@ -62,11 +62,22 @@ public enum StreamFindings {
     }
 
     private static let table = Locked([String: Finding]())
+    /// Songs macOS's player is playing from a protected stream: a stereo open of one meanwhile (a prefetch) leaves its finding.
+    private static let protectedKeys = Locked(Set<String>())
 
     static func record(_ finding: Finding, cacheKey: String) {
+        if finding.delivery?.protected != true, protectedKeys.withLock({ $0.contains(cacheKey) }) { return }
         table.withLock {
             if $0.count >= 512 { $0.removeAll() }
             $0[cacheKey] = finding
+        }
+    }
+
+    /// The song plays (or no longer plays) from a protected stream.
+    static func setProtected(_ on: Bool, cacheKey: String) {
+        protectedKeys.withLock {
+            if $0.count >= 512 { $0.removeAll() }
+            if on { $0.insert(cacheKey) } else { $0.remove(cacheKey) }
         }
     }
 
@@ -316,10 +327,13 @@ public final class StreamingCore: @unchecked Sendable {
         guard owns(ref), let provider = provider(ref.provider, account: ref.account) as? (any StreamingProvider & ProtectedStreamProviding),
               provider.capabilities.contains(.immersive) else { return nil }
         if let until = provider.waitingUntil { throw StreamingError.askedToWait(seconds: until.timeIntervalSinceNow) }
+        StreamFindings.setProtected(false, cacheKey: ref.cacheKey)
         guard let stream = try provider.openProtectedStream(ref.id, allowed: immersive(ref.provider)) else { return nil }
         let delivery = (stream as? any DeliveredStream)?.delivery
         StreamFindings.record(.init(converted: false, fileExtension: "m3u8", size: 0, delivery: delivery), cacheKey: ref.cacheKey)
-        return stream
+        StreamFindings.setProtected(true, cacheKey: ref.cacheKey)
+        return NotedProtectedStream(stream, cacheKey: ref.cacheKey,
+                                    delivery: delivery ?? StreamDelivery(service: provider.id, quality: .max, asked: .max, codec: "", isAtmos: true, fileExtension: "m3u8"))
     }
 
     // MARK: What the server is told
@@ -400,6 +414,24 @@ public final class StreamingCore: @unchecked Sendable {
             }
         }
         return summary
+    }
+}
+
+/// A provider's protected stream as the engine gets it: when macOS couldn't play it, the song's stereo version may say so again.
+private final class NotedProtectedStream: ProtectedStream, DeliveredStream, @unchecked Sendable {
+    let stream: any ProtectedStream
+    let cacheKey: String
+    let delivery: StreamDelivery
+    init(_ stream: any ProtectedStream, cacheKey: String, delivery: StreamDelivery) {
+        self.stream = stream; self.cacheKey = cacheKey; self.delivery = delivery
+    }
+    var playlist: URL { stream.playlist }
+    var rendering: SystemRendering { stream.rendering }
+    func certificate() async throws -> Data { try await stream.certificate() }
+    func contentKey(for request: Data) async throws -> Data { try await stream.contentKey(for: request) }
+    func couldNotPlay(_ error: any Error) {
+        StreamFindings.setProtected(false, cacheKey: cacheKey)
+        stream.couldNotPlay(error)
     }
 }
 
