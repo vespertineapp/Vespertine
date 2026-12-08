@@ -107,7 +107,7 @@ struct TidalSignInTests {
 
     private func clean(_ scratch: Scratch) {
         scratch.defaults.removePersistentDomain(forName: scratch.suite)
-        try? FileManager.default.removeItem(at: scratch.root)
+        removeScratch(scratch.root)
     }
 
     static let client = TidalClientCredentials(deviceCode: .init(id: "fixture-device"), pkce: .init(id: "fixture-pkce"))
