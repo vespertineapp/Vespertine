@@ -186,6 +186,26 @@ struct TidalAtmosTests {
         #expect(try JSONDecoder().decode(TidalTrack.self, from: Data(both.utf8)).song().mediaType == "audio/flac")
     }
 
+    @Test("While the mix plays, a stereo open of the same song (a prefetch) doesn't replace what the signal path says TIDAL sent (seen live)")
+    func protectedFindingKept() async throws {
+        let rig = try await rig()
+        defer { finish(rig) }
+        let stream = try #require(try await protected(rig, "99900002"))
+        let key = ref(rig, "99900002").cacheKey
+        let core = rig.core, songRef = ref(rig, "99900002")
+        _ = try await Task.detached { try core.open(songRef) }.value
+        #expect(StreamFindings.finding(cacheKey: key)?.delivery?.protected == true)
+        // Once macOS couldn't play it, the stereo version's own row (and why) is what the path says.
+        stream.couldNotPlay(StreamingError.status(403))
+        let delivery = try await stereo(rig, "99900002")
+        #expect(!delivery.protected && delivery.atmosMix == .couldNotPlay)
+        // Asked again with Atmos off: the protected row is gone too.
+        _ = try await protected(rig, "99900002")
+        rig.core.setImmersive(false, for: Tidal.providerID)
+        #expect(try await protected(rig, "99900002") == nil)
+        #expect(try await stereo(rig, "99900002").atmosMix == .off)
+    }
+
     // MARK: The licence
 
     @Test("The FairPlay certificate is fetched without the token; the licence is asked for with it, as TIDAL's own player does")
