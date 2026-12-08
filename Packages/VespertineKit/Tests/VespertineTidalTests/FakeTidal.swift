@@ -23,7 +23,37 @@ final class FakeTidal: @unchecked Sendable {
         var form: [String: String]
         var authorization: String?
         var range: String? = nil
+        /// Every header, names in lower case.
+        var headers: [String: String] = [:]
+        var body = Data()
     }
+
+    /// How the public API's track manifests answer a request for a song's Dolby Atmos mix (E-AC-3 JOC).
+    enum AtmosManifest: Equatable, CustomStringConvertible {
+        /// HLS with FairPlay, as TIDAL answers this client (measured 2026-12-08).
+        case fairPlay
+        /// The same manifest under Widevine.
+        case widevine
+        /// No DRM data at all.
+        case unprotected
+        case refuse(status: Int, code: String)
+        /// The stereo hi-res version only (what a song without a mix gets).
+        case stereoOnly
+
+        var description: String {
+            switch self {
+            case .fairPlay: "FairPlay"
+            case .widevine: "Widevine"
+            case .unprotected: "unprotected"
+            case .refuse(let status, let code): "refused \(status) \(code)"
+            case .stereoOnly: "stereo only"
+            }
+        }
+    }
+
+    static let fairPlayCertificate = Data("fake FairPlay application certificate".utf8)
+    /// The fake licence server's answer (CKC) to a request (SPC).
+    static func contentKey(for spc: Data) -> Data { Data("CKC for ".utf8) + spc }
 
     enum Mood: Equatable { case fine, tooMany(retryAfter: Int?), broken }
 
@@ -87,6 +117,11 @@ final class FakeTidal: @unchecked Sendable {
         var mediaSet: [String: String] = [:]
         /// Media servers that ignore Range and send the whole file.
         var ignoresRanges = false
+        /// The track manifests' answer for a song's Atmos mix, when not the default (FairPlay for a song with a mix, the
+        /// stereo version for one without).
+        var atmosManifests: [String: AtmosManifest] = [:]
+        /// The FairPlay licence server's status.
+        var licenceStatus = 200
     }
 
     /// One playback answer.
@@ -162,6 +197,35 @@ final class FakeTidal: @unchecked Sendable {
     }
 
     static let userID = "31415926"
+
+    /// The public API's track manifest (JSON:API), as TIDAL answers it: HLS for the song's Atmos mix under FairPlay.
+    private func trackManifest(_ request: HTTPRequest, _ trackID: String, _ state: State) -> HTTPResponse {
+        guard let token = bearer(request), state.accessTokens.contains(token) else {
+            return Self.json(["errors": [["code": "UNAUTHORIZED", "status": "401"]]], status: 401)
+        }
+        guard request.method == "GET", request.query["usage"] == "PLAYBACK", request.query["manifestType"] != nil,
+              request.query["formats"] != nil, request.query["uriScheme"] != nil, request.query["adaptive"] != nil else { return .status(400) }
+        guard let track = state.tracks[trackID] else {
+            return Self.json(["errors": [["code": "CONTENT_NOT_FOUND", "status": "404"]]], status: 404)
+        }
+        let modes = (track["audioModes"] as? [String] ?? []) + ((track["mediaMetadata"] as? [String: Any])?["tags"] as? [String] ?? [])
+        let answer = state.atmosManifests[trackID] ?? (modes.contains("DOLBY_ATMOS") ? .fairPlay : .stereoOnly)
+        let base = "http://127.0.0.1:\(port)"
+        var attributes: [String: Any] = ["trackPresentation": "FULL", "hash": "fake", "uri": "\(base)/hls/\(trackID)/master.m3u8?token=t",
+                                         "formats": ["EAC3_JOC"]]
+        let fairPlay: [String: Any] = ["drmSystem": "FAIRPLAY", "licenseUrl": "\(base)/fp/license", "certificateUrl": "\(base)/fp/certificate",
+                                       "initData": ["skd://0123456789ABCDEF0123456789ABCDEF"]]
+        switch answer {
+        case .fairPlay: attributes["drmData"] = fairPlay
+        case .widevine: attributes["drmData"] = ["drmSystem": "WIDEVINE", "licenseUrl": "\(base)/wv/license"]
+        case .unprotected: break
+        case .refuse(let status, let code): return Self.json(["errors": [["code": code, "status": "\(status)"]]], status: status)
+        case .stereoOnly:
+            attributes["formats"] = ["FLAC_HIRES"]
+            attributes["drmData"] = ["drmSystem": "WIDEVINE", "licenseUrl": "\(base)/wv/license"]
+        }
+        return Self.json(["data": ["id": trackID, "type": "trackManifests", "attributes": attributes], "links": ["self": "/trackManifests/\(trackID)"]])
+    }
 
     static func fixture(_ name: String) -> URL {
         Bundle.module.resourceURL!.appending(path: "Fixtures").appending(path: name)
@@ -253,6 +317,9 @@ final class FakeTidal: @unchecked Sendable {
             let tracks = state.tracks.values.filter { "\(($0["album"] as? [String: Any])?["id"] ?? "")" == id }
                 .sorted { (($0["volumeNumber"] as? Int ?? 1), ($0["trackNumber"] as? Int ?? 0)) < (($1["volumeNumber"] as? Int ?? 1), ($1["trackNumber"] as? Int ?? 0)) }
             return Self.page(tracks, request.query, state)
+        case 2 where parts.first == "tracks":
+            guard let track = state.tracks[parts.last!] else { break }
+            return Self.json(track)
         case 2 where parts.first == "artists":
             guard let artist = state.artists[parts.last!] else { break }
             return Self.json(artist)
@@ -364,7 +431,7 @@ final class FakeTidal: @unchecked Sendable {
     private func handle(_ request: HTTPRequest) async -> HTTPResponse {
         let form = request.method == "POST" ? Self.form(request.body) : [:]
         let noted = Request(method: request.method, path: request.path, query: request.query, form: form, authorization: request.headers["authorization"],
-                            range: request.headers["range"])
+                            range: request.headers["range"], headers: request.headers, body: request.body)
         let state = lock.withLock { () -> State in
             self.state.requests.append(noted)
             return self.state
@@ -418,6 +485,19 @@ final class FakeTidal: @unchecked Sendable {
                                     body: .data(data.subdata(in: part)))
             }
             return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Content-Length", "\(data.count)")], body: .data(data))
+        case let path where path.hasPrefix("/v2/trackManifests/"):
+            return trackManifest(request, String(path.dropFirst("/v2/trackManifests/".count)), state)
+        case "/fp/certificate":
+            guard request.method == "GET", request.headers["authorization"] == nil else { return .status(400) }
+            return HTTPResponse(status: 200, headers: [("Content-Type", "application/octet-stream"), ("Content-Length", "\(Self.fairPlayCertificate.count)")], body: .data(Self.fairPlayCertificate))
+        case "/fp/license":
+            guard request.method == "POST", let token = bearer(request), state.accessTokens.contains(token),
+                  request.headers["content-type"] == "application/octet-stream", request.headers["x-tidal-streaming-session-id"] != nil else {
+                return .status(401)
+            }
+            guard state.licenceStatus == 200 else { return Self.json(["status": state.licenceStatus], status: state.licenceStatus) }
+            let ckc = Self.contentKey(for: request.body)
+            return HTTPResponse(status: 200, headers: [("Content-Type", "application/octet-stream"), ("Content-Length", "\(ckc.count)")], body: .data(ckc))
         case let path where path.hasPrefix("/images/"):
             guard path.hasSuffix(".jpg"), request.headers["authorization"] == nil else { return .status(404) }
             let picture = Data("JFIF picture of \(path)".utf8)
