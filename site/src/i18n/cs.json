@@ -147,6 +147,27 @@
         "floatAlt": "Panel testu loopbacku: 24 bitů při 44,1 a 96 kHz, doplněný 16bitový zvuk a dvojice bez mezer, vše bitově přesné.",
         "floatCaption": "Test loopbacku · softwarová kontrola"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (neoficiální, beta)",
+        "title": "TIDAL stejnou signálovou cestou.",
+        "lede": "Vaše vlastní předplatné TIDAL hraje přes jádro Vespertine stejně jako vaše soubory: Max až 24 bitů/192 kHz ve FLAC, složený zpět rámec po rámci, takže <span class=\"mono nowrap\">BIT-PERFECT</span> je možné.",
+        "body": [
+          "Hledejte v celém katalogu TIDAL vedle své knihovny a přehrávejte Moji sbírku a své playlisty TIDAL z postranního panelu. DAC se přepne na vzorkovací frekvenci každé skladby; exkluzivní režim, ekvalizér, korekce místnosti a skupiny reproduktorů fungují jako u souborů a první řádek signálové cesty říká, co TIDAL skutečně poslal."
+        ],
+        "list": [
+          "Max (až 24 bitů/192 kHz FLAC), Bezeztrátové (16 bitů/44,1 kHz FLAC) nebo Vysoká (AAC, nikdy bit-perfect).",
+          "Přihlášení na vlastní stránce TIDAL: Vespertine nikdy nevidí vaše heslo a uchová jen přihlášení, ve vaší klíčence.",
+          "Nic se nestahuje. Dolby Atmos z TIDAL brzy přijde."
+        ],
+        "note": "Ve výchozím stavu vypnuto a potřebujete vlastní placené předplatné TIDAL. TIDAL to nevytvořil ani neschválil: používá rozhraní, které používají aplikace TIDAL, takže může přestat fungovat, když ho TIDAL změní, a TIDAL by mohl omezit účet, který používá neoficiální přehrávač.",
+        "links": [
+          "Jak TIDAL ve Vespertine funguje"
+        ],
+        "alt": "Hledání v TIDAL ve Vespertine: interpreti, alba a skladby z katalogu TIDAL, každá označená kvalitou, ve které hraje, vedle postranního panelu vlastní knihovny.",
+        "floatAlt": "Signálová cesta skladby z TIDAL, začínající tím, co TIDAL poslal: Max, 24bitový FLAC, přebalený z DASH.",
+        "floatCaption": "Signálová cesta · z TIDAL"
+      },
       "speaker-groups": {
         "jack": "Skupiny reproduktorů",
         "kicker": "Skupiny reproduktorů · beta",

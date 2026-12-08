@@ -147,6 +147,27 @@
         "floatAlt": "Loopback-testin taulukko: 24-bit 44,1 ja 96 kHz:llä, täytetty 16-bit sekä katkoton pari, jokainen bittitarkka.",
         "floatCaption": "Loopback-testi · ohjelmistotarkistus"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (epävirallinen, beta)",
+        "title": "TIDAL, saman signaalipolun kautta.",
+        "lede": "Oma TIDAL-tilauksesi soi Vespertinen moottorin kautta kuten tiedostosi: Max jopa 24-bittisenä/192 kHz FLACina, koottuna kehys kehykseltä, joten <span class=\"mono nowrap\">BIT-PERFECT</span> on mahdollinen.",
+        "body": [
+          "Hae koko TIDAL-luettelosta kirjastosi rinnalla ja soita Oma kokoelma ja TIDAL-soittolistasi sivupalkista. DAC vaihtaa jokaisen kappaleen näytetaajuudelle; yksinoikeustila, taajuuskorjain, huonekorjaus ja kaiutinryhmät toimivat kuten tiedostoilla, ja signaalipolun ensimmäinen rivi kertoo, mitä TIDAL todella lähetti."
+        ],
+        "list": [
+          "Max (enintään 24-bittinen/192 kHz FLAC), Häviötön (16-bittinen/44,1 kHz FLAC) tai Korkea (AAC, ei koskaan bittitarkka).",
+          "Kirjaudu TIDALin omalla sivulla: Vespertine ei koskaan näe salasanaasi, ja vain kirjautuminen säilytetään, avainnipussasi.",
+          "Mitään ei ladata. TIDALin Dolby Atmos on tulossa."
+        ],
+        "note": "Oletuksena pois päältä, ja tarvitset oman maksullisen TIDAL-tilauksen. TIDAL ei ole tehnyt tai hyväksynyt tätä: se käyttää samaa rajapintaa kuin TIDALin omat sovellukset, joten se voi lakata toimimasta, kun TIDAL muuttaa sitä, ja TIDAL voi rajoittaa tiliä, joka käyttää epävirallista soitinta.",
+        "links": [
+          "Näin TIDAL toimii Vespertinessä"
+        ],
+        "alt": "TIDAL-haku Vespertinessä: artisteja, albumeja ja kappaleita TIDALin luettelosta, kukin merkittynä laadulla, jolla se soi, oman kirjaston sivupalkin vieressä.",
+        "floatAlt": "TIDALista tulevan kappaleen signaalipolku, joka alkaa siitä, mitä TIDAL lähetti: Max, 24-bittinen FLAC, uudelleenpakattu DASHista.",
+        "floatCaption": "Signaalipolku · TIDALista"
+      },
       "speaker-groups": {
         "jack": "Kaiutinryhmät",
         "kicker": "Kaiutinryhmät · beta",

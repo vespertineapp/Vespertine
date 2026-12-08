@@ -147,6 +147,27 @@
         "floatAlt": "Helaian ujian gelung balik: 24-bit pada 44.1 dan 96 kHz, 16-bit dipad dan sepasang trek tanpa jurang, setiap satunya sama bit demi bit.",
         "floatCaption": "Ujian Gelung Balik · semakan perisian"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (tidak rasmi, beta)",
+        "title": "TIDAL, melalui laluan isyarat yang sama.",
+        "lede": "Langganan TIDAL anda sendiri dimainkan melalui enjin Vespertine sama seperti fail anda: Max sehingga 24-bit/192 kHz FLAC, dicantum semula bingkai demi bingkai, jadi <span class=\"mono nowrap\">BIT-PERFECT</span> boleh dicapai.",
+        "body": [
+          "Cari dalam seluruh katalog TIDAL di sebelah pustaka anda, dan mainkan Koleksi Saya serta senarai main TIDAL anda dari bar sisi. DAC anda bertukar kepada kadar setiap lagu; mod eksklusif, penyama, pembetulan bilik dan kumpulan pembesar suara berfungsi seperti untuk fail, dan baris pertama laluan isyarat menyatakan apa yang sebenarnya dihantar oleh TIDAL."
+        ],
+        "list": [
+          "Max (sehingga 24-bit/192 kHz FLAC), Tanpa kehilangan (16-bit/44.1 kHz FLAC) atau Tinggi (AAC, tidak pernah bit-perfect).",
+          "Log masuk di halaman TIDAL sendiri: Vespertine tidak pernah melihat kata laluan anda, dan hanya menyimpan log masuk, dalam rantai kunci anda.",
+          "Tiada apa-apa dimuat turun. Dolby Atmos daripada TIDAL akan datang."
+        ],
+        "note": "Dimatikan secara lalai, dan anda perlukan langganan TIDAL berbayar sendiri. TIDAL tidak membuat atau meluluskan ini: ia menggunakan antara muka yang digunakan oleh aplikasi TIDAL sendiri, jadi ia boleh berhenti berfungsi apabila TIDAL mengubahnya, dan TIDAL boleh menyekat akaun yang menggunakan pemain tidak rasmi.",
+        "links": [
+          "Cara TIDAL berfungsi dalam Vespertine"
+        ],
+        "alt": "Carian TIDAL dalam Vespertine: artis, album dan lagu daripada katalog TIDAL, setiap satu ditanda dengan kualiti yang dimainkan, di sebelah bar sisi sebuah pustaka peribadi.",
+        "floatAlt": "Laluan isyarat sebuah lagu daripada TIDAL, bermula dengan apa yang dihantar TIDAL: Max, FLAC 24-bit, dibungkus semula daripada DASH.",
+        "floatCaption": "Laluan isyarat · daripada TIDAL"
+      },
       "speaker-groups": {
         "jack": "Kumpulan Pembesar Suara",
         "kicker": "Kumpulan Pembesar Suara · beta",

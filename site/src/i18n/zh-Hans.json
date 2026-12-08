@@ -147,6 +147,27 @@
         "floatAlt": "回环测试表：44.1 kHz 和 96 kHz 下的 24 位、补零的 16 位，以及一组无缝衔接曲目，均逐位一致。",
         "floatCaption": "回环测试 · 软件检查"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL（非官方，测试版）",
+        "title": "TIDAL，走同一条信号路径。",
+        "lede": "你自己的 TIDAL 订阅和你的文件一样，由 Vespertine 的引擎播放：Max 最高 24 位/192 kHz FLAC，逐帧原样重组，因此可以达到 <span class=\"mono nowrap\">BIT-PERFECT</span>。",
+        "body": [
+          "在资料库旁边搜索整个 TIDAL 曲库，并从边栏播放“我的收藏”和你的 TIDAL 播放列表。DAC 会切换到每首歌的采样率；独占模式、均衡器、房间校正和扬声器组都和播放文件时一样工作；信号路径的第一行会写明 TIDAL 实际发送了什么。"
+        ],
+        "list": [
+          "Max（最高 24 位/192 kHz FLAC）、无损（16 位/44.1 kHz FLAC）或高（AAC，永远不是比特完美）。",
+          "在 TIDAL 自己的页面登录：Vespertine 永远看不到你的密码，只保存登录信息，存放在你的钥匙串中。",
+          "不下载任何内容。TIDAL 的 Dolby Atmos 即将推出。"
+        ],
+        "note": "默认关闭，并且需要你自己的付费 TIDAL 订阅。这不是 TIDAL 制作或认可的：它使用 TIDAL 自家应用所用的接口，因此 TIDAL 更改接口时可能失效，TIDAL 也可能限制使用非官方播放器的账户。",
+        "links": [
+          "TIDAL 在 Vespertine 中如何工作"
+        ],
+        "alt": "在 Vespertine 中搜索 TIDAL：来自 TIDAL 曲库的艺人、专辑和歌曲，各自标明播放音质，旁边是个人资料库的边栏。",
+        "floatAlt": "一首 TIDAL 歌曲的信号路径，第一行是 TIDAL 发送的内容：Max，24 位 FLAC，由 DASH 重新封装。",
+        "floatCaption": "信号路径 · 来自 TIDAL"
+      },
       "speaker-groups": {
         "jack": "扬声器组",
         "kicker": "扬声器组 · 测试版",

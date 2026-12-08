@@ -147,6 +147,27 @@
         "floatAlt": "Der Dialog des Loopback-Tests: 24 Bit bei 44,1 und 96 kHz, 16 Bit aufgefüllt und ein lückenloses Paar, jeweils bitgenau.",
         "floatCaption": "Loopback-Test · Softwareprüfung"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (inoffiziell, Beta)",
+        "title": "TIDAL, über denselben Signalweg.",
+        "lede": "Dein eigenes TIDAL-Abo spielt über Vespertines Engine wie deine Dateien: Max mit bis zu 24 Bit/192 kHz FLAC, Frame für Frame wieder zusammengesetzt, sodass <span class=\"mono nowrap\">BIT-PERFECT</span> möglich ist.",
+        "body": [
+          "Durchsuche den ganzen TIDAL-Katalog neben deiner Mediathek und spiele Meine Sammlung und deine TIDAL-Playlists aus der Seitenleiste. Dein DAC wechselt auf die Rate jedes Songs; Exklusivmodus, Equalizer, Raumkorrektur und Lautsprechergruppen funktionieren wie bei Dateien, und die erste Zeile des Signalwegs sagt, was TIDAL wirklich geschickt hat."
+        ],
+        "list": [
+          "Max (bis 24 Bit/192 kHz FLAC), Verlustfrei (16 Bit/44,1 kHz FLAC) oder Hoch (AAC, nie bitgenau).",
+          "Anmeldung auf TIDALs eigener Seite: Vespertine sieht dein Passwort nie, und nur die Anmeldung wird gespeichert, in deinem Schlüsselbund.",
+          "Nichts wird heruntergeladen. Dolby Atmos von TIDAL kommt noch."
+        ],
+        "note": "Standardmäßig aus, und du brauchst ein eigenes bezahltes TIDAL-Abo. TIDAL hat das weder gemacht noch genehmigt: Es nutzt die Schnittstelle, die TIDALs eigene Apps nutzen, kann also aufhören zu funktionieren, wenn TIDAL sie ändert, und TIDAL könnte ein Konto einschränken, das einen inoffiziellen Player nutzt.",
+        "links": [
+          "So funktioniert TIDAL in Vespertine"
+        ],
+        "alt": "TIDAL-Suche in Vespertine: Künstler, Alben und Songs aus dem TIDAL-Katalog, jeweils mit der Qualität, in der sie spielen, neben der Seitenleiste einer eigenen Mediathek.",
+        "floatAlt": "Der Signalweg eines Songs von TIDAL, beginnend mit dem, was TIDAL geschickt hat: Max, 24-Bit-FLAC, aus DASH neu verpackt.",
+        "floatCaption": "Signalweg · von TIDAL"
+      },
       "speaker-groups": {
         "jack": "Lautsprechergruppen",
         "kicker": "Lautsprechergruppen · Beta",

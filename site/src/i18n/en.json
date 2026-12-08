@@ -147,6 +147,27 @@
         "floatAlt": "The loopback test sheet: 24-bit at 44.1 and 96 kHz, 16-bit padded and a gapless pair, each bit-exact.",
         "floatCaption": "Loopback test · software check"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (unofficial, beta)",
+        "title": "TIDAL, through the same signal path.",
+        "lede": "Your own TIDAL subscription plays through Vespertine’s engine like your files: Max up to 24-bit/192 kHz FLAC, put back together frame for frame, so <span class=\"mono nowrap\">BIT-PERFECT</span> is possible.",
+        "body": [
+          "Search TIDAL’s whole catalogue next to your library, and play My Collection and your TIDAL playlists from the sidebar. Your DAC switches to each song’s rate; exclusive mode, the equalizer, room correction and Speaker Groups work as they do for files; and the first row of the signal path says what TIDAL actually sent."
+        ],
+        "list": [
+          "Max (up to 24-bit/192 kHz FLAC), Lossless (16-bit/44.1 kHz FLAC) or High (AAC, never bit-perfect).",
+          "Sign in on TIDAL’s own page: Vespertine never sees your password, and only the sign-in is kept, in your Keychain.",
+          "Nothing is downloaded. Dolby Atmos from TIDAL is coming."
+        ],
+        "note": "Off by default, and you need your own paid TIDAL subscription. TIDAL hasn’t made or approved this: it uses the interface TIDAL’s own apps use, so it can stop working when TIDAL changes it, and TIDAL could limit an account that uses an unofficial player.",
+        "links": [
+          "How TIDAL works in Vespertine"
+        ],
+        "alt": "Searching TIDAL in Vespertine: artists, albums and songs from TIDAL’s catalogue, each marked with the quality it plays at, beside the sidebar of a personal library.",
+        "floatAlt": "The signal path of a song from TIDAL, starting with what TIDAL sent: Max, 24-bit FLAC, rewrapped from DASH.",
+        "floatCaption": "Signal path · from TIDAL"
+      },
       "speaker-groups": {
         "jack": "Speaker Groups",
         "kicker": "Speaker Groups · Beta",

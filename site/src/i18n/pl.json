@@ -147,6 +147,27 @@
         "floatAlt": "Arkusz testu loopback: 24-bit przy 44,1 i 96 kHz, 16-bit z dopełnieniem oraz para bez przerw, każdy zgodny bit w bit.",
         "floatCaption": "Test loopback · test programowy"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (nieoficjalnie, beta)",
+        "title": "TIDAL tą samą ścieżką sygnału.",
+        "lede": "Twoja własna subskrypcja TIDAL gra przez silnik Vespertine tak jak twoje pliki: Max do 24 bitów/192 kHz we FLAC, składany z powrotem ramka po ramce, więc <span class=\"mono nowrap\">BIT-PERFECT</span> jest możliwe.",
+        "body": [
+          "Przeszukuj cały katalog TIDAL obok swojej biblioteki i odtwarzaj Moją kolekcję oraz playlisty TIDAL z paska bocznego. DAC przełącza się na częstotliwość każdego utworu; tryb wyłączny, korektor, korekcja pomieszczenia i grupy głośników działają jak dla plików, a pierwszy wiersz ścieżki sygnału mówi, co TIDAL naprawdę przysłał."
+        ],
+        "list": [
+          "Max (do 24 bitów/192 kHz FLAC), Bezstratna (16 bitów/44,1 kHz FLAC) lub Wysoka (AAC, nigdy bit-perfect).",
+          "Logujesz się na stronie TIDAL: Vespertine nigdy nie widzi twojego hasła i przechowuje tylko logowanie, w twoim pęku kluczy.",
+          "Nic nie jest pobierane. Dolby Atmos z TIDAL już wkrótce."
+        ],
+        "note": "Domyślnie wyłączone; potrzebujesz własnej płatnej subskrypcji TIDAL. TIDAL tego nie stworzył ani nie zatwierdził: korzysta z interfejsu, którego używają aplikacje TIDAL, więc może przestać działać, gdy TIDAL go zmieni, a TIDAL może ograniczyć konto używające nieoficjalnego odtwarzacza.",
+        "links": [
+          "Jak TIDAL działa w Vespertine"
+        ],
+        "alt": "Wyszukiwanie w TIDAL w Vespertine: wykonawcy, albumy i utwory z katalogu TIDAL, każdy oznaczony jakością odtwarzania, obok paska bocznego własnej biblioteki.",
+        "floatAlt": "Ścieżka sygnału utworu z TIDAL, zaczynająca się od tego, co przysłał TIDAL: Max, 24-bitowy FLAC, przepakowany z DASH.",
+        "floatCaption": "Ścieżka sygnału · z TIDAL"
+      },
       "speaker-groups": {
         "jack": "Grupy głośników",
         "kicker": "Grupy głośników · beta",

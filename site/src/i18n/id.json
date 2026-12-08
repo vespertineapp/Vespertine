@@ -147,6 +147,27 @@
         "floatAlt": "Lembar tes loopback: 24-bit pada 44,1 dan 96 kHz, 16-bit yang diisi, dan sepasang trek gapless, masing-masing identik bit demi bit.",
         "floatCaption": "Tes Loopback · pemeriksaan perangkat lunak"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (tidak resmi, beta)",
+        "title": "TIDAL, lewat jalur sinyal yang sama.",
+        "lede": "Langganan TIDAL Anda sendiri diputar lewat mesin Vespertine seperti file Anda: Max hingga 24-bit/192 kHz FLAC, disusun ulang bingkai demi bingkai, jadi <span class=\"mono nowrap\">BIT-PERFECT</span> bisa tercapai.",
+        "body": [
+          "Cari di seluruh katalog TIDAL di samping pustaka Anda, dan putar Koleksi Saya serta playlist TIDAL Anda dari bar samping. DAC Anda beralih ke laju setiap lagu; mode eksklusif, ekualiser, koreksi ruangan, dan grup speaker bekerja seperti pada file, dan baris pertama jalur sinyal menyebut apa yang benar-benar dikirim TIDAL."
+        ],
+        "list": [
+          "Max (hingga 24-bit/192 kHz FLAC), Lossless (16-bit/44,1 kHz FLAC), atau Tinggi (AAC, tidak pernah bit-perfect).",
+          "Masuk di halaman TIDAL sendiri: Vespertine tidak pernah melihat kata sandi Anda, dan hanya menyimpan info masuk, di rantai kunci Anda.",
+          "Tidak ada yang diunduh. Dolby Atmos dari TIDAL segera hadir."
+        ],
+        "note": "Mati secara bawaan, dan Anda perlu langganan TIDAL berbayar milik sendiri. TIDAL tidak membuat atau menyetujui ini: ia memakai antarmuka yang dipakai aplikasi TIDAL sendiri, jadi bisa berhenti bekerja saat TIDAL mengubahnya, dan TIDAL bisa membatasi akun yang memakai pemutar tidak resmi.",
+        "links": [
+          "Cara TIDAL bekerja di Vespertine"
+        ],
+        "alt": "Pencarian TIDAL di Vespertine: artis, album, dan lagu dari katalog TIDAL, masing-masing ditandai dengan kualitas putarnya, di samping bar samping sebuah pustaka pribadi.",
+        "floatAlt": "Jalur sinyal sebuah lagu dari TIDAL, dimulai dari apa yang dikirim TIDAL: Max, FLAC 24-bit, dikemas ulang dari DASH.",
+        "floatCaption": "Jalur sinyal · dari TIDAL"
+      },
       "speaker-groups": {
         "jack": "Grup Speaker",
         "kicker": "Grup Speaker · beta",

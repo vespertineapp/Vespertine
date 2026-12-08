@@ -147,6 +147,27 @@
         "floatAlt": "La fiche du test de bouclage : 24 bits à 44,1 et 96 kHz, 16 bits complété et une paire enchaînée sans blanc, chacun exact au bit près.",
         "floatCaption": "Test de bouclage · vérification logicielle"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (non officiel, bêta)",
+        "title": "TIDAL, par le même chemin du signal.",
+        "lede": "Votre propre abonnement TIDAL passe par le moteur de Vespertine comme vos fichiers : Max jusqu’à 24 bits/192 kHz en FLAC, réassemblé trame par trame, donc <span class=\"mono nowrap\">BIT-PERFECT</span> est possible.",
+        "body": [
+          "Cherchez dans tout le catalogue TIDAL à côté de votre bibliothèque, et lancez Ma collection et vos playlists TIDAL depuis la barre latérale. Votre DAC passe à la fréquence de chaque morceau ; le mode exclusif, l’égaliseur, la correction de pièce et les groupes d’enceintes fonctionnent comme pour les fichiers ; et la première ligne du chemin du signal dit ce que TIDAL a vraiment envoyé."
+        ],
+        "list": [
+          "Max (jusqu’à 24 bits/192 kHz FLAC), Sans perte (16 bits/44,1 kHz FLAC) ou Élevée (AAC, jamais bit-perfect).",
+          "Connexion sur la page de TIDAL : Vespertine ne voit jamais votre mot de passe, et seule la connexion est gardée, dans votre trousseau.",
+          "Rien n’est téléchargé. Le Dolby Atmos de TIDAL arrive bientôt."
+        ],
+        "note": "Désactivé par défaut, et il vous faut votre propre abonnement TIDAL payant. TIDAL ne l’a ni fait ni approuvé : il passe par l’interface des applications de TIDAL, il peut donc cesser de marcher quand TIDAL la change, et TIDAL pourrait limiter un compte qui utilise un lecteur non officiel.",
+        "links": [
+          "Comment TIDAL fonctionne dans Vespertine"
+        ],
+        "alt": "Recherche TIDAL dans Vespertine : artistes, albums et morceaux du catalogue TIDAL, chacun marqué de la qualité de lecture, à côté de la barre latérale d’une bibliothèque personnelle.",
+        "floatAlt": "Le chemin du signal d’un morceau TIDAL, qui commence par ce que TIDAL a envoyé : Max, FLAC 24 bits, réemballé depuis DASH.",
+        "floatCaption": "Chemin du signal · depuis TIDAL"
+      },
       "speaker-groups": {
         "jack": "Groupes d’enceintes",
         "kicker": "Groupes d’enceintes · bêta",

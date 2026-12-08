@@ -147,6 +147,27 @@
         "floatAlt": "La hoja de la prueba de loopback: 24 bits a 44,1 y 96 kHz, 16 bits con relleno y un par sin pausas, todos idénticos bit a bit.",
         "floatCaption": "Prueba de loopback · comprobación por software"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (no oficial, beta)",
+        "title": "TIDAL, por la misma ruta de señal.",
+        "lede": "Tu propia suscripción a TIDAL suena con el motor de Vespertine igual que tus archivos: Max hasta 24 bits/192 kHz en FLAC, recompuesto trama a trama, así que <span class=\"mono nowrap\">BIT-PERFECT</span> es posible.",
+        "body": [
+          "Busca en todo el catálogo de TIDAL junto a tu biblioteca y reproduce Mi colección y tus listas de TIDAL desde la barra lateral. Tu DAC cambia a la frecuencia de cada canción; el modo exclusivo, el ecualizador, la corrección de sala y los grupos de altavoces funcionan como con los archivos, y la primera fila de la ruta de señal dice qué envió TIDAL de verdad."
+        ],
+        "list": [
+          "Max (hasta 24 bits/192 kHz FLAC), Sin pérdida (16 bits/44,1 kHz FLAC) o Alta (AAC, nunca bit-perfect).",
+          "Inicias sesión en la página de TIDAL: Vespertine nunca ve tu contraseña y solo guarda la sesión, en tu llavero.",
+          "No se descarga nada. Dolby Atmos de TIDAL llegará pronto."
+        ],
+        "note": "Desactivado por defecto, y necesitas tu propia suscripción de pago a TIDAL. TIDAL no lo ha hecho ni aprobado: usa la interfaz de las propias apps de TIDAL, así que puede dejar de funcionar cuando TIDAL la cambie, y TIDAL podría limitar una cuenta que use un reproductor no oficial.",
+        "links": [
+          "Cómo funciona TIDAL en Vespertine"
+        ],
+        "alt": "Búsqueda en TIDAL dentro de Vespertine: artistas, álbumes y canciones del catálogo de TIDAL, cada uno con la calidad a la que suena, junto a la barra lateral de una biblioteca personal.",
+        "floatAlt": "La ruta de señal de una canción de TIDAL, que empieza por lo que envió TIDAL: Max, FLAC de 24 bits, reempaquetado desde DASH.",
+        "floatCaption": "Ruta de señal · desde TIDAL"
+      },
       "speaker-groups": {
         "jack": "Grupos de altavoces",
         "kicker": "Grupos de altavoces · beta",

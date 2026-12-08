@@ -147,6 +147,27 @@
         "floatAlt": "A loopback-teszt panelje: 24 bit 44,1 és 96 kHz-en, kitöltött 16 bites jel és egy szünetmentesen lejátszott számpár; mindegyik bitre pontos.",
         "floatCaption": "Loopback-teszt · szoftveres ellenőrzés"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (nem hivatalos, béta)",
+        "title": "TIDAL, ugyanazon a jelúton.",
+        "lede": "A saját TIDAL-előfizetésed a Vespertine motorján szól, akárcsak a fájljaid: Max akár 24 bit/192 kHz FLAC-ban, keretenként újra összerakva, így a <span class=\"mono nowrap\">BIT-PERFECT</span> lehetséges.",
+        "body": [
+          "Keress a teljes TIDAL-katalógusban a könyvtárad mellett, és játszd le a Saját gyűjteményt és a TIDAL-lejátszási listáidat az oldalsávból. A DAC minden dal mintavételi frekvenciájára vált; a kizárólagos mód, a hangszínszabályzó, a térkorrekció és a hangszórócsoportok ugyanúgy működnek, mint fájloknál, és a jelút első sora megmondja, mit küldött valójában a TIDAL."
+        ],
+        "list": [
+          "Max (akár 24 bit/192 kHz FLAC), Veszteségmentes (16 bit/44,1 kHz FLAC) vagy Magas (AAC, sosem bitpontos).",
+          "Bejelentkezés a TIDAL saját oldalán: a Vespertine sosem látja a jelszavadat, és csak a bejelentkezést őrzi meg, a kulcskarikádban.",
+          "Semmi sem töltődik le. A TIDAL Dolby Atmos hamarosan jön."
+        ],
+        "note": "Alapból ki van kapcsolva, és saját fizetős TIDAL-előfizetés kell hozzá. A TIDAL nem készítette és nem hagyta jóvá: azt a felületet használja, amelyet a TIDAL saját alkalmazásai, ezért leállhat, ha a TIDAL megváltoztatja, és a TIDAL korlátozhat egy fiókot, amely nem hivatalos lejátszót használ.",
+        "links": [
+          "Így működik a TIDAL a Vespertine-ben"
+        ],
+        "alt": "TIDAL-keresés a Vespertine-ben: előadók, albumok és dalok a TIDAL katalógusából, mindegyik a lejátszási minőségével jelölve, egy saját könyvtár oldalsávja mellett.",
+        "floatAlt": "Egy TIDAL-dal jelútja, azzal kezdve, amit a TIDAL küldött: Max, 24 bites FLAC, DASH-ből újracsomagolva.",
+        "floatCaption": "Jelút · a TIDAL-ból"
+      },
       "speaker-groups": {
         "jack": "Hangszórócsoportok",
         "kicker": "Hangszórócsoportok · béta",

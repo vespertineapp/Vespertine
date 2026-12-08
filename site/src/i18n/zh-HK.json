@@ -147,6 +147,27 @@
         "floatAlt": "迴路測試表：44.1 及 96 kHz 的 24 位元、補零的 16 位元，以及一組無間斷曲目，每項均逐位元一致。",
         "floatCaption": "迴路測試 · 軟件檢查"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL（非官方，測試版）",
+        "title": "TIDAL，走同一條訊號路徑。",
+        "lede": "你自己的 TIDAL 訂閱和你的檔案一樣，由 Vespertine 的引擎播放：Max 最高 24 位元/192 kHz FLAC，逐格原樣重組，因此可以做到 <span class=\"mono nowrap\">BIT-PERFECT</span>。",
+        "body": [
+          "在資料庫旁邊搜尋整個 TIDAL 曲庫，並從側邊欄播放「我的收藏」和你的 TIDAL 播放清單。DAC 會切換到每首歌的取樣率；獨佔模式、等化器、房間校正和喇叭組合都和播放檔案時一樣運作；訊號路徑的第一行會寫明 TIDAL 實際傳來了甚麼。"
+        ],
+        "list": [
+          "Max（最高 24 位元/192 kHz FLAC）、無損（16 位元/44.1 kHz FLAC）或高（AAC，永遠不是位元完美）。",
+          "在 TIDAL 自己的頁面登入：Vespertine 永遠看不到你的密碼，只保存登入資料，存放在你的鑰匙圈中。",
+          "不會下載任何內容。TIDAL 的 Dolby Atmos 即將推出。"
+        ],
+        "note": "預設關閉，並且需要你自己的付費 TIDAL 訂閱。這不是 TIDAL 製作或認可的：它使用 TIDAL 自家 App 所用的介面，因此 TIDAL 更改介面時可能失效，TIDAL 亦可能限制使用非官方播放器的帳戶。",
+        "links": [
+          "TIDAL 在 Vespertine 中如何運作"
+        ],
+        "alt": "在 Vespertine 中搜尋 TIDAL：來自 TIDAL 曲庫的歌手、專輯和歌曲，各自標明播放音質，旁邊是個人資料庫的側邊欄。",
+        "floatAlt": "一首 TIDAL 歌曲的訊號路徑，第一行是 TIDAL 傳來的內容：Max，24 位元 FLAC，由 DASH 重新封裝。",
+        "floatCaption": "訊號路徑 · 來自 TIDAL"
+      },
       "speaker-groups": {
         "jack": "喇叭群組",
         "kicker": "喇叭群組 · 測試版",

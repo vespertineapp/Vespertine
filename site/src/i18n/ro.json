@@ -147,6 +147,27 @@
         "floatAlt": "Fișa testului loopback: 24 de biți la 44,1 și 96 kHz, 16 biți completați și o pereche fără pauze, fiecare identic bit cu bit.",
         "floatCaption": "Test loopback · verificare software"
       },
+      "tidal": {
+        "jack": "TIDAL",
+        "kicker": "TIDAL (neoficial, beta)",
+        "title": "TIDAL, pe aceeași cale a semnalului.",
+        "lede": "Propriul abonament TIDAL cântă prin motorul Vespertine ca fișierele tale: Max până la 24 de biți/192 kHz în FLAC, refăcut cadru cu cadru, deci <span class=\"mono nowrap\">BIT-PERFECT</span> e posibil.",
+        "body": [
+          "Caută în tot catalogul TIDAL lângă biblioteca ta și redă Colecția mea și playlisturile TIDAL din bara laterală. DAC-ul trece la frecvența fiecărei piese; modul exclusiv, egalizatorul, corecția camerei și grupurile de difuzoare merg ca pentru fișiere, iar primul rând al căii semnalului spune ce a trimis de fapt TIDAL."
+        ],
+        "list": [
+          "Max (până la 24 de biți/192 kHz FLAC), Fără pierderi (16 biți/44,1 kHz FLAC) sau Înaltă (AAC, niciodată bit-perfect).",
+          "Te conectezi pe pagina TIDAL: Vespertine nu-ți vede niciodată parola și păstrează doar conectarea, în portchei.",
+          "Nu se descarcă nimic. Dolby Atmos de la TIDAL vine curând."
+        ],
+        "note": "Dezactivat implicit și ai nevoie de propriul abonament TIDAL plătit. TIDAL nu l-a făcut și nu l-a aprobat: folosește interfața aplicațiilor TIDAL, deci poate înceta să meargă când TIDAL o schimbă, iar TIDAL ar putea limita un cont care folosește un player neoficial.",
+        "links": [
+          "Cum funcționează TIDAL în Vespertine"
+        ],
+        "alt": "Căutare în TIDAL în Vespertine: artiști, albume și piese din catalogul TIDAL, fiecare marcată cu calitatea în care cântă, lângă bara laterală a unei biblioteci personale.",
+        "floatAlt": "Calea semnalului unei piese din TIDAL, care începe cu ce a trimis TIDAL: Max, FLAC pe 24 de biți, reîmpachetat din DASH.",
+        "floatCaption": "Calea semnalului · de la TIDAL"
+      },
       "speaker-groups": {
         "jack": "Grupuri de boxe",
         "kicker": "Grupuri de boxe · beta",
