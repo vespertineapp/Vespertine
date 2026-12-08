@@ -91,6 +91,25 @@ struct TidalLivePassTests {
         #expect(covers.key(for: tracks[1]) == nil)
     }
 
+    // MARK: Now Playing's format mark
+
+    @Test("Now Playing's format mark follows what TIDAL sent once the song plays, not what TIDAL lists")
+    func markFollowsDelivery() {
+        // Listed as hi-res FLAC, as TIDAL lists a Max album's songs.
+        let track = StreamedSong(id: "1", title: "Time", duration: 60, suffix: "flac", bitDepth: 24, coverArt: nil)
+            .transientTrack(provider: Tidal.providerID, account: "acct", sourceID: 7)
+        #expect(FormatMark.nowPlaying(track, delivered: nil)?.text == "HI-RES LOSSLESS", "before it plays: what TIDAL lists")
+        func sent(_ quality: StreamQuality, _ codec: String, _ depth: Int?, _ rate: Int?, atmos: Bool = false) -> StreamDelivery {
+            StreamDelivery(service: "TIDAL", quality: quality, asked: quality, codec: codec, bitDepth: depth, sampleRate: rate, isAtmos: atmos,
+                           rewrapped: codec == "FLAC", fileExtension: codec == "FLAC" ? "flac" : "m4a")
+        }
+        #expect(FormatMark.nowPlaying(track, delivered: sent(.max, "FLAC", 24, 96_000))?.text == "HI-RES LOSSLESS")
+        #expect(FormatMark.nowPlaying(track, delivered: sent(.lossless, "FLAC", 16, 44_100))?.text == "LOSSLESS",
+                "the listener chose Lossless: CD quality played, not hi-res")
+        #expect(FormatMark.nowPlaying(track, delivered: sent(.high, "AAC", nil, 44_100)) == nil, "AAC is lossy: no lossless mark")
+        #expect(FormatMark.nowPlaying(track, delivered: sent(.max, "E-AC-3", nil, 48_000, atmos: true))?.text == "DOLBY ATMOS")
+    }
+
     @Test("The library's own picture of an album wins; a catalogue song outside it gets its kept cover")
     func libraryWins() {
         let (_, tracks) = Self.songs([Self.coverA])
