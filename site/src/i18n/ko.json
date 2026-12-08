@@ -147,27 +147,6 @@
         "floatAlt": "루프백 테스트 시트: 44.1 및 96 kHz의 24비트 오디오, 패딩된 16비트 오디오, 갭리스 트랙 쌍이 모두 비트 단위로 일치합니다.",
         "floatCaption": "루프백 테스트 · 소프트웨어 검사"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL(비공식, 베타)",
-        "title": "TIDAL도 같은 신호 경로로.",
-        "lede": "내 TIDAL 구독이 파일과 똑같이 Vespertine 엔진으로 재생됩니다. Max는 최대 24비트/192kHz FLAC이며 프레임 단위로 그대로 다시 묶기 때문에 <span class=\"mono nowrap\">BIT-PERFECT</span>도 가능합니다.",
-        "body": [
-          "보관함 옆에서 TIDAL 카탈로그 전체를 검색하고, 사이드바에서 내 컬렉션과 TIDAL 재생목록을 재생하세요. DAC는 곡마다 샘플레이트를 바꾸고, 독점 모드, 이퀄라이저, 룸 보정, 스피커 그룹도 파일과 똑같이 작동하며, 신호 경로의 첫 줄은 TIDAL이 실제로 보낸 것을 알려 줍니다."
-        ],
-        "list": [
-          "Max(최대 24비트/192kHz FLAC), 무손실(16비트/44.1kHz FLAC), 높음(AAC, 비트퍼펙트 아님).",
-          "TIDAL 자체 페이지에서 로그인합니다. Vespertine은 암호를 보지 않으며 로그인 정보만 키체인에 보관합니다.",
-          "아무것도 다운로드하지 않습니다. TIDAL의 Dolby Atmos는 곧 지원됩니다."
-        ],
-        "note": "기본값은 꺼짐이며, 본인의 유료 TIDAL 구독이 필요합니다. TIDAL이 만들거나 승인한 기능이 아닙니다. TIDAL 앱이 쓰는 인터페이스를 사용하므로 TIDAL이 이를 바꾸면 작동이 멈출 수 있고, TIDAL이 비공식 플레이어를 쓰는 계정을 제한할 수도 있습니다.",
-        "links": [
-          "Vespertine에서 TIDAL이 작동하는 방식"
-        ],
-        "alt": "Vespertine에서 TIDAL 검색: TIDAL 카탈로그의 아티스트, 앨범, 곡이 각각 재생 음질 표시와 함께 개인 보관함 사이드바 옆에 나열되어 있습니다.",
-        "floatAlt": "TIDAL 곡의 신호 경로. 첫 줄은 TIDAL이 보낸 것: Max, 24비트 FLAC, DASH에서 다시 묶음.",
-        "floatCaption": "신호 경로 · TIDAL에서"
-      },
       "speaker-groups": {
         "jack": "스피커 그룹",
         "kicker": "스피커 그룹 · 베타",

@@ -147,27 +147,6 @@
         "floatAlt": "Ang sheet ng loopback test: 24-bit sa 44.1 at 96 kHz, 16-bit na padded at isang gapless na pares, bawat isa bit-exact.",
         "floatCaption": "Loopback test · software check"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL (hindi opisyal, beta)",
-        "title": "TIDAL, sa parehong signal path.",
-        "lede": "Ang sarili mong subscription sa TIDAL ay tumutugtog sa engine ng Vespertine gaya ng mga file mo: Max hanggang 24-bit/192 kHz FLAC, binubuo muli frame por frame, kaya posible ang <span class=\"mono nowrap\">BIT-PERFECT</span>.",
-        "body": [
-          "Maghanap sa buong katalogo ng TIDAL katabi ng library mo, at patugtugin ang Aking Koleksyon at ang mga playlist mo sa TIDAL mula sa sidebar. Lumilipat ang DAC mo sa rate ng bawat kanta; gumagana ang exclusive mode, ang equalizer, ang room correction at ang mga Speaker Group gaya ng sa mga file, at sinasabi ng unang hanay ng signal path kung ano talaga ang ipinadala ng TIDAL."
-        ],
-        "list": [
-          "Max (hanggang 24-bit/192 kHz FLAC), Lossless (16-bit/44.1 kHz FLAC) o Mataas (AAC, hindi kailanman bit-perfect).",
-          "Mag-sign in sa sariling pahina ng TIDAL: hindi kailanman nakikita ng Vespertine ang password mo, at ang sign-in lang ang itinatago, sa Keychain mo.",
-          "Walang dina-download. Paparating na ang Dolby Atmos mula sa TIDAL."
-        ],
-        "note": "Naka-off bilang default, at kailangan mo ng sarili mong bayad na subscription sa TIDAL. Hindi ito ginawa o inaprubahan ng TIDAL: ginagamit nito ang interface na gamit ng mga sariling app ng TIDAL, kaya puwede itong tumigil kapag binago ito ng TIDAL, at puwedeng limitahan ng TIDAL ang account na gumagamit ng di-opisyal na player.",
-        "links": [
-          "Paano gumagana ang TIDAL sa Vespertine"
-        ],
-        "alt": "Paghahanap sa TIDAL sa loob ng Vespertine: mga artist, album at kanta mula sa katalogo ng TIDAL, bawat isa may markang kalidad na tutugtugin, katabi ng sidebar ng isang personal na library.",
-        "floatAlt": "Ang signal path ng isang kanta mula sa TIDAL, nagsisimula sa ipinadala ng TIDAL: Max, 24-bit na FLAC, muling binalot mula sa DASH.",
-        "floatCaption": "Signal path · mula sa TIDAL"
-      },
       "speaker-groups": {
         "jack": "Mga Speaker Group",
         "kicker": "Mga Speaker Group · beta",

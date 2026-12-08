@@ -43,10 +43,6 @@
 
 Your own TIDAL subscription, played by the same engine as your files. It is an **unofficial beta, off by default**: turn it on in Settings › Library › TIDAL (or on Setup's "More ways to play" page) and sign in. You need a paid TIDAL subscription of your own.
 
-<p align="center">
-  <img src="docs/screenshots/tidal-search.png" width="800" alt="TIDAL_SEARCH_ALT">
-</p>
-
 - **Your music and the whole catalogue.** The sidebar gets a TIDAL section with My Collection (your hearted songs and albums) and your TIDAL playlists. Search gets a Library | TIDAL switch that searches TIDAL's artists, albums and songs. Album and artist pages from the catalogue play without adding anything to your library, and Add to My Collection hearts an album on TIDAL and brings it in.
 - **Max, put back together untouched.** Choose Max (up to 24-bit/192 kHz FLAC, the default), Lossless (16-bit/44.1 kHz FLAC) or High (AAC). TIDAL sends hi-res FLAC in DASH segments; Vespertine joins the FLAC frames back into a plain FLAC stream without changing them, so the decoder sees what it would see in a file.
 - **Your DAC at the song's own rate.** The device switches to each TIDAL song's sample rate, exclusive (hog) mode and integer mode work as they do for files, and BIT-PERFECT appears under the same conditions as for a FLAC file. AAC never reads BIT-PERFECT.
@@ -57,10 +53,6 @@ Your own TIDAL subscription, played by the same engine as your files. It is an *
 - **Nothing is downloaded or kept.** Songs stream through the temporary playback cache and are deleted when they're done. No downloads, no offline copies.
 - **Dolby Atmos from TIDAL is coming.**
 - **On your iPhone or iPad,** the remote shows TIDAL songs with a "Plays on the Mac" mark and controls them there.
-
-<p align="center">
-  <img src="docs/screenshots/tidal-signal-path.png" width="800" alt="TIDAL_PATH_ALT">
-</p>
 
 > **Please read this before you turn it on.** TIDAL hasn't made or approved this. Vespertine uses the same private interface TIDAL's own apps use, so it can stop working whenever TIDAL changes it, and TIDAL could limit an account that uses an unofficial player. Nothing protected is worked around. "Tell TIDAL what I play" is its own switch, off by default, and in this beta it sends nothing even when on. [How it works, and what is and isn't verified](docs/STREAMING.md#tidal-unofficial-beta).
 

@@ -147,27 +147,6 @@
         "floatAlt": "Takardar Gwajin Loopback: bit 24 a 44.1 da 96 kHz, bit 16 da aka cike da sifili da waƙoƙi biyu marasa tazara, kowanne daidai bit da bit.",
         "floatCaption": "Gwajin Loopback · gwajin manhaja"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL (ba na hukuma ba, beta)",
-        "title": "TIDAL, ta hanyar siginar guda.",
-        "lede": "Biyan kuɗin TIDAL naka yana kunnawa ta injin Vespertine kamar fayilolinka: Max har zuwa bit 24/192 kHz a FLAC, ana sake haɗa shi firam bayan firam, don haka <span class=\"mono nowrap\">BIT-PERFECT</span> yana yiwuwa.",
-        "body": [
-          "Bincika dukan kundin TIDAL kusa da ɗakin karatunka, kuma ka kunna Tarina da jerin waƙoƙinka na TIDAL daga gefen allo. DAC ɗinka yana komawa zuwa ƙimar kowace waƙa; yanayin keɓewa, mai daidaita sauti, gyaran ɗaki da ƙungiyoyin lasifika suna aiki kamar yadda suke yi wa fayiloli, kuma layin farko na hanyar sigina yana faɗin abin da TIDAL ta aiko da gaske."
-        ],
-        "list": [
-          "Max (har zuwa bit 24/192 kHz FLAC), Ba asara (bit 16/44.1 kHz FLAC) ko Babba (AAC, ba bit-perfect ba har abada).",
-          "Shiga a shafin TIDAL na kanta: Vespertine ba ya ganin kalmar sirrinka, kuma shigarka kawai ake ajiyewa, a cikin sarƙar makullanka.",
-          "Babu abin da ake saukewa. Dolby Atmos daga TIDAL yana zuwa nan ba da daɗewa ba."
-        ],
-        "note": "A kashe yake ta asali, kuma kana buƙatar biyan kuɗin TIDAL naka. TIDAL ba ta yi wannan ba kuma ba ta amince da shi ba: yana amfani da hanyar sadarwar da manhajojin TIDAL ke amfani da ita, don haka zai iya daina aiki idan TIDAL ta canza ta, kuma TIDAL za ta iya taƙaita asusun da ke amfani da na'urar kunnawa da ba ta hukuma ba.",
-        "links": [
-          "Yadda TIDAL ke aiki a cikin Vespertine"
-        ],
-        "alt": "Bincike a TIDAL cikin Vespertine: mawaƙa, kundi da waƙoƙi daga kundin TIDAL, kowanne da alamar ingancin da zai kunna da shi, kusa da gefen allo na ɗakin karatu na kai.",
-        "floatAlt": "Hanyar sigina ta waƙa daga TIDAL, tana farawa da abin da TIDAL ta aiko: Max, FLAC na bit 24, an sake naɗe shi daga DASH.",
-        "floatCaption": "Hanyar sigina · daga TIDAL"
-      },
       "speaker-groups": {
         "jack": "Ƙungiyoyin Lasifika",
         "kicker": "Ƙungiyoyin Lasifika · beta",

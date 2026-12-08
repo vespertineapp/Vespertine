@@ -147,27 +147,6 @@
         "floatAlt": "Dirisha la jaribio la loopback: biti 24 kwa 44.1 na 96 kHz, biti 16 iliyojazwa na jozi isiyo na mapengo, kila moja sawa biti kwa biti.",
         "floatCaption": "Jaribio la Loopback · ukaguzi wa kiprogramu"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL (isiyo rasmi, beta)",
-        "title": "TIDAL, kupitia njia ileile ya mawimbi.",
-        "lede": "Usajili wako mwenyewe wa TIDAL unachezwa kupitia injini ya Vespertine kama faili zako: Max hadi biti 24/192 kHz kwa FLAC, ikiunganishwa upya fremu kwa fremu, kwa hivyo <span class=\"mono nowrap\">BIT-PERFECT</span> inawezekana.",
-        "body": [
-          "Tafuta katika katalogi nzima ya TIDAL kando ya maktaba yako, na ucheze Mkusanyiko Wangu na orodha zako za TIDAL kutoka utepe wa pembeni. DAC yako inabadilika kwenda kiwango cha kila wimbo; hali ya kipekee, kisawazishi, urekebishaji wa chumba na vikundi vya spika hufanya kazi kama kwa faili, na mstari wa kwanza wa njia ya mawimbi unasema TIDAL ilituma nini hasa."
-        ],
-        "list": [
-          "Max (hadi biti 24/192 kHz FLAC), Bila hasara (biti 16/44.1 kHz FLAC) au Juu (AAC, kamwe si bit-perfect).",
-          "Ingia kwenye ukurasa wa TIDAL wenyewe: Vespertine haioni nenosiri lako kamwe, na huhifadhi kuingia tu, kwenye mnyororo wako wa funguo.",
-          "Hakuna kinachopakuliwa. Dolby Atmos kutoka TIDAL inakuja hivi karibuni."
-        ],
-        "note": "Imezimwa kwa chaguomsingi, na unahitaji usajili wako mwenyewe wa TIDAL wa kulipia. TIDAL haikutengeneza wala kuidhinisha hili: linatumia kiolesura ambacho programu za TIDAL zenyewe hutumia, kwa hivyo linaweza kuacha kufanya kazi TIDAL ikikibadilisha, na TIDAL inaweza kuzuia akaunti inayotumia kicheza kisicho rasmi.",
-        "links": [
-          "Jinsi TIDAL inavyofanya kazi katika Vespertine"
-        ],
-        "alt": "Kutafuta TIDAL ndani ya Vespertine: wasanii, albamu na nyimbo kutoka katalogi ya TIDAL, kila kimoja kimewekwa alama ya ubora kitakaochezwa, kando ya utepe wa pembeni wa maktaba ya mtu binafsi.",
-        "floatAlt": "Njia ya mawimbi ya wimbo kutoka TIDAL, ikianza na kile TIDAL ilichotuma: Max, FLAC ya biti 24, iliyofungwa upya kutoka DASH.",
-        "floatCaption": "Njia ya mawimbi · kutoka TIDAL"
-      },
       "speaker-groups": {
         "jack": "Vikundi vya Spika",
         "kicker": "Vikundi vya Spika · beta",

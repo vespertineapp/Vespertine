@@ -147,27 +147,6 @@
         "floatAlt": "Bảng kết quả kiểm tra loopback: 24 bit ở 44,1 và 96 kHz, 16 bit chèn 0 và một cặp bài liền mạch, mỗi mục đều khớp từng bit.",
         "floatCaption": "Kiểm tra loopback · kiểm tra bằng phần mềm"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL (không chính thức, beta)",
-        "title": "TIDAL, qua cùng một đường tín hiệu.",
-        "lede": "Gói TIDAL của riêng bạn phát qua bộ máy của Vespertine giống như tệp của bạn: Max tới 24 bit/192 kHz FLAC, được ghép lại từng khung, nên <span class=\"mono nowrap\">BIT-PERFECT</span> là có thể.",
-        "body": [
-          "Tìm trong toàn bộ danh mục TIDAL ngay cạnh thư viện của bạn, và phát Bộ sưu tập của tôi cùng các danh sách phát TIDAL từ thanh bên. DAC chuyển sang tần số của từng bài; chế độ độc quyền, bộ chỉnh âm, hiệu chỉnh phòng và nhóm loa hoạt động như với tệp, và dòng đầu của đường tín hiệu cho biết TIDAL thực sự đã gửi gì."
-        ],
-        "list": [
-          "Max (tới 24 bit/192 kHz FLAC), Lossless (16 bit/44,1 kHz FLAC) hoặc Cao (AAC, không bao giờ bit-perfect).",
-          "Đăng nhập trên trang của chính TIDAL: Vespertine không bao giờ thấy mật khẩu của bạn và chỉ giữ phiên đăng nhập, trong chuỗi khóa của bạn.",
-          "Không tải xuống gì cả. Dolby Atmos từ TIDAL sắp có."
-        ],
-        "note": "Tắt theo mặc định, và bạn cần gói TIDAL trả phí của riêng mình. TIDAL không làm cũng không phê duyệt điều này: nó dùng giao diện mà các ứng dụng của TIDAL dùng, nên có thể ngừng hoạt động khi TIDAL thay đổi, và TIDAL có thể hạn chế tài khoản dùng trình phát không chính thức.",
-        "links": [
-          "TIDAL hoạt động thế nào trong Vespertine"
-        ],
-        "alt": "Tìm kiếm TIDAL trong Vespertine: nghệ sĩ, album và bài hát từ danh mục TIDAL, mỗi mục ghi chất lượng sẽ phát, bên cạnh thanh bên của một thư viện cá nhân.",
-        "floatAlt": "Đường tín hiệu của một bài từ TIDAL, bắt đầu bằng thứ TIDAL đã gửi: Max, FLAC 24 bit, đóng gói lại từ DASH.",
-        "floatCaption": "Đường tín hiệu · từ TIDAL"
-      },
       "speaker-groups": {
         "jack": "Nhóm loa",
         "kicker": "Nhóm loa · beta",

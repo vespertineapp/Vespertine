@@ -147,27 +147,6 @@
         "floatAlt": "Loopbacktest-arket: 24-bit ved 44,1 og 96 kHz, utfylt 16-bit og et gapløst par, alle bitnøyaktige.",
         "floatCaption": "Loopbacktest · programvaresjekk"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL (uoffisiell, beta)",
-        "title": "TIDAL, gjennom den samme signalveien.",
-        "lede": "Ditt eget TIDAL-abonnement spilles gjennom Vespertines motor akkurat som filene dine: Max opptil 24 bit/192 kHz FLAC, satt sammen igjen ramme for ramme, så <span class=\"mono nowrap\">BIT-PERFECT</span> er mulig.",
-        "body": [
-          "Søk i hele TIDAL-katalogen ved siden av biblioteket ditt, og spill Min samling og TIDAL-spillelistene dine fra sidepanelet. DAC-en bytter til hver sangs samplingsfrekvens; eksklusiv modus, equalizeren, romkorreksjon og høyttalergrupper virker som for filer, og første linje i signalveien sier hva TIDAL faktisk sendte."
-        ],
-        "list": [
-          "Max (opptil 24 bit/192 kHz FLAC), Tapsfri (16 bit/44,1 kHz FLAC) eller Høy (AAC, aldri bitperfekt).",
-          "Logg inn på TIDALs egen side: Vespertine ser aldri passordet ditt, og bare innloggingen lagres, i nøkkelringen din.",
-          "Ingenting lastes ned. Dolby Atmos fra TIDAL kommer snart."
-        ],
-        "note": "Av som standard, og du trenger ditt eget betalte TIDAL-abonnement. TIDAL har ikke laget eller godkjent dette: det bruker grensesnittet TIDALs egne apper bruker, så det kan slutte å virke når TIDAL endrer det, og TIDAL kan begrense en konto som bruker en uoffisiell spiller.",
-        "links": [
-          "Slik virker TIDAL i Vespertine"
-        ],
-        "alt": "Søk i TIDAL i Vespertine: artister, album og sanger fra TIDAL-katalogen, hver merket med kvaliteten de spilles i, ved siden av sidepanelet til et eget bibliotek.",
-        "floatAlt": "Signalveien for en sang fra TIDAL, som starter med det TIDAL sendte: Max, 24-biters FLAC, pakket om fra DASH.",
-        "floatCaption": "Signalvei · fra TIDAL"
-      },
       "speaker-groups": {
         "jack": "Høyttalergrupper",
         "kicker": "Høyttalergrupper · beta",

@@ -147,27 +147,6 @@
         "floatAlt": "Loopback testi penceresi: 44,1 ve 96 kHz’de 24 bit, doldurulmuş 16 bit ve bir boşluksuz çift; her biri bit düzeyinde aynı.",
         "floatCaption": "Loopback Testi · yazılım denetimi"
       },
-      "tidal": {
-        "jack": "TIDAL",
-        "kicker": "TIDAL (resmî olmayan, beta)",
-        "title": "TIDAL, aynı sinyal yolundan.",
-        "lede": "Kendi TIDAL aboneliğiniz, dosyalarınız gibi Vespertine’in motorundan çalar: 24 bit/192 kHz’e kadar FLAC olarak Max, kare kare yeniden birleştirilir, böylece <span class=\"mono nowrap\">BIT-PERFECT</span> mümkündür.",
-        "body": [
-          "Kitaplığınızın yanında tüm TIDAL kataloğunda arayın; Koleksiyonum’u ve TIDAL çalma listelerinizi kenar çubuğundan çalın. DAC’niz her şarkının hızına geçer; özel mod, ekolayzer, oda düzeltme ve hoparlör grupları dosyalardaki gibi çalışır ve sinyal yolunun ilk satırı TIDAL’ın gerçekte ne gönderdiğini söyler."
-        ],
-        "list": [
-          "Max (24 bit/192 kHz’e kadar FLAC), Kayıpsız (16 bit/44,1 kHz FLAC) veya Yüksek (AAC, asla bit-perfect değil).",
-          "TIDAL’ın kendi sayfasında oturum açın: Vespertine parolanızı asla görmez ve yalnızca oturumu anahtar zincirinizde saklar.",
-          "Hiçbir şey indirilmez. TIDAL’dan Dolby Atmos yakında geliyor."
-        ],
-        "note": "Varsayılan olarak kapalıdır ve kendi ücretli TIDAL aboneliğiniz gerekir. Bunu TIDAL yapmadı ya da onaylamadı: TIDAL’ın kendi uygulamalarının kullandığı arayüzü kullanır, bu yüzden TIDAL onu değiştirdiğinde çalışmayı bırakabilir ve TIDAL resmî olmayan bir oynatıcı kullanan bir hesabı kısıtlayabilir.",
-        "links": [
-          "TIDAL, Vespertine’de nasıl çalışır"
-        ],
-        "alt": "Vespertine’de TIDAL araması: TIDAL kataloğundan sanatçılar, albümler ve şarkılar, her biri çalacağı kaliteyle işaretli, kişisel bir kitaplığın kenar çubuğunun yanında.",
-        "floatAlt": "TIDAL’dan bir şarkının sinyal yolu, TIDAL’ın gönderdiğiyle başlıyor: Max, 24 bit FLAC, DASH’ten yeniden paketlenmiş.",
-        "floatCaption": "Sinyal yolu · TIDAL’dan"
-      },
       "speaker-groups": {
         "jack": "Hoparlör Grupları",
         "kicker": "Hoparlör Grupları · beta",
