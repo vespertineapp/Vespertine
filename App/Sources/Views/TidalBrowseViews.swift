@@ -28,10 +28,13 @@ extension StreamingModel {
 
 extension AppModel {
     /// Plays catalogue songs from TIDAL without adding them to the library.
+    /// Their covers are fetched as they start and kept in memory (`CatalogueCovers`), as nothing in the library has them.
     func playTidal(_ songs: [StreamedSong], startAt index: Int = 0, shuffled: Bool = false) {
-        guard let (source, _) = streaming.tidalAccount(), let account = source.streamedAccount?.account, !songs.isEmpty else { return }
+        guard let (source, provider) = streaming.tidalAccount(), let account = source.streamedAccount?.account, !songs.isEmpty else { return }
         let tracks = songs.map { $0.transientTrack(provider: Tidal.providerID, account: account, sourceID: source.id) }
         player.play(tracks, startAt: index, shuffled: shuffled)
+        let covers = catalogueCovers
+        Task { await covers.remember(songs, as: tracks, startAt: index) { try? await provider.cover($0, size: 640) } }
     }
 
     func openTidalAlbum(_ id: String) { path.append(.tidalAlbum(id)) }

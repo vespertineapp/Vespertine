@@ -208,6 +208,8 @@ final class AppModel {
     /// Music servers. Always there, and does nothing while every provider's switch is off: no provider is made, nothing is
     /// sent and no Keychain item is read (see StreamingModel).
     let streaming: StreamingModel
+    /// Covers of TIDAL catalogue songs playing without being in the library, kept in memory only.
+    let catalogueCovers = CatalogueCovers()
     /// Mac Sound Output (beta): speaker groups published as outputs of the Mac.
     let systemOutput: SystemOutputModel
     let library: LibraryStore
@@ -958,9 +960,16 @@ final class AppModel {
     /// embedded art, or art from a folder image), so Now Playing matches the album page.
     func artworkKey(_ track: Track?) -> String? {
         guard let track else { return nil }
-        // A control app's song belongs to no album of the library: it shows the picture it came with, or none.
         if track.isTransient { return track.artworkKey }
-        return track.artworkKey ?? library.album(key: track.albumKey)?.artworkKey
+        return Self.artworkKey(track, album: library.album(key: track.albumKey)?.artworkKey, catalogue: catalogueCovers.key(for: track))
+    }
+
+    /// The picture of `track`: its own, else its album's in the library, else (a TIDAL catalogue song outside the library)
+    /// the cover kept for it in memory. A control app's song belongs to no album of the library: it shows the picture it
+    /// came with, or none.
+    nonisolated static func artworkKey(_ track: Track, album: String?, catalogue: String?) -> String? {
+        if track.isTransient { return track.artworkKey }
+        return track.artworkKey ?? album ?? catalogue
     }
 
     func openAlbum(_ key: String) {

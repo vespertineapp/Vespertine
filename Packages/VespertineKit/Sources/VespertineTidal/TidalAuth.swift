@@ -156,9 +156,11 @@ public actor TidalAuth {
         loaded = true
     }
 
+    /// Signed in under the name the account goes by. An account TIDAL names by its email only (common) is signed in with
+    /// no name: the email is never shown, and the app then says just "Signed in".
     public func session() -> ProviderSession {
         guard let credential = stored(), credential.canSignIn else { return .signedOut }
-        return .signedIn(user: credential.userName ?? Tidal.name)
+        return .signedIn(user: credential.userName ?? "")
     }
 
     public func signOut() {

@@ -211,6 +211,13 @@ private struct TidalAccountRow: View {
 }
 
 enum TidalStatus {
+    /// "Signed in as vesper.listener · Max", or "Signed in · Max" for an account TIDAL knows by its email only (no name).
+    static func signedIn(_ user: String, tier: String) -> String {
+        user.isEmpty
+            ? String(localized: "Signed in · \(tier)", comment: "Settings and the TIDAL sign-in: signed in to an account that has no name besides its email (never shown). %@ is the quality it plays at (Max, Lossless, High).")
+            : String(localized: "Signed in as \(user) · \(tier)", comment: "Settings: the TIDAL account. First %@ is the user name, second the quality it plays at (Max, Lossless, High).")
+    }
+
     /// "Signed in as vesper.listener · Max"; otherwise what the music servers' rows say (a wait, a problem, a sync).
     @MainActor static func line(_ state: StreamingModel.AccountState, waitingUntil: Date?, ceiling: StreamQuality?) -> String {
         if let waitingUntil {
@@ -218,8 +225,7 @@ enum TidalStatus {
             return String(localized: "TIDAL asked Vespertine to wait. It will try again in \(wait).", comment: "Settings: TIDAL answered “too many requests”. %@ is a duration such as “1 minute”.")
         }
         if waitingUntil == nil, state.problem == nil, !state.syncing, case .signedIn(let user) = state.session {
-            let tier = StreamDelivery.name(min(ceiling ?? .max, state.limit ?? .max))
-            return String(localized: "Signed in as \(user) · \(tier)", comment: "Settings: the TIDAL account. First %@ is the user name, second the quality it plays at (Max, Lossless, High).")
+            return signedIn(user, tier: StreamDelivery.name(min(ceiling ?? .max, state.limit ?? .max)))
         }
         if state.session == .signedOut, state.problem == nil, waitingUntil == nil {
             return String(localized: "Sign in to TIDAL again. Its music stays listed, and plays again once you do.", comment: "Settings: the TIDAL account has no usable sign-in.")
@@ -307,7 +313,7 @@ struct TidalSignInSheet: View {
         case .done(let user, let limit):
             let tier = StreamDelivery.name(limit ?? model.streaming.descriptor(Tidal.providerID)?.qualityCeiling ?? .max)
             Label {
-                Text(String(localized: "Signed in as \(user) · \(tier)", comment: "Settings: the TIDAL account. First %@ is the user name, second the quality it plays at (Max, Lossless, High)."))
+                Text(TidalStatus.signedIn(user, tier: tier))
                     .font(Typeface.ui(13.5, weight: .medium)).foregroundStyle(Palette.text)
             } icon: {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.brass)

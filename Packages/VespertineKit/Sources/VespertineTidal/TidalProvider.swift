@@ -93,7 +93,7 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
     public func finishSignIn(_ challenge: SignInChallenge, _ answer: SignInAnswer) async throws -> ProviderSession {
         try running()
         let credential = try await auth.finish(challenge, answer)
-        return .signedIn(user: credential.userName ?? Tidal.name)
+        return .signedIn(user: credential.userName ?? "")
     }
 
     public func signInQualityLimit() async -> StreamQuality? { await auth.stored()?.qualityLimit }
