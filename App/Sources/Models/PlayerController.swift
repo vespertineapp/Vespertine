@@ -1318,7 +1318,9 @@ final class PlayerController {
         if requested == nil {
             let path = streamVerdict(snap.signalPath)
             if signalPath != path { signalPath = path }
-            let delivery = path == nil ? nil : current?.track.streamRef.flatMap { StreamFindings.finding(cacheKey: $0.cacheKey)?.delivery }
+            // What the service sent, for the engine's signal path or for macOS's player of a protected stream.
+            let delivery = path == nil && snap.systemRendering == nil ? nil
+                : current?.track.streamRef.flatMap { StreamFindings.finding(cacheKey: $0.cacheKey)?.delivery }
             if streamDelivery != delivery { streamDelivery = delivery }
             confirmStreamedFormat()
             reportServerAnswering(snap)

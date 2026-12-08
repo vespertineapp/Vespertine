@@ -108,6 +108,7 @@ struct NowPlayingPanel: View {
                         }
                     } else if let system = player.systemRendering {
                         SystemRenderingView(rendering: system, device: player.outputDevice?.name, callMode: model.bluetoothCallMode,
+                                            streamedFrom: player.streamDelivery,
                                             bypassedEqualizer: player.outputDevice.flatMap { model.settings.eqPreset(for: $0) }.flatMap { $0.isFlat ? nil : $0.name }).padding(.top, 16)
                         if let bed = player.bedMeters, bed.names.count > 2 {
                             ChannelMetersView(bed: bed, bitstream: false, levels: model.player.channelLevels).padding(.top, 14)
@@ -228,7 +229,9 @@ struct SignalPathView: View {
     /// "From TIDAL · Max (24-bit/96 kHz, FLAC, rewrapped from DASH)". A tier the service refused is said, in the changed tone.
     static func streamStep(_ delivery: StreamDelivery) -> Step {
         let detail = [delivery.summary, delivery.note].compactMap { $0 }.joined(separator: ". ")
-        let value = delivery.rewrapped
+        let value = delivery.protected
+            ? String(localized: "protected", comment: "Signal path, streamed song: a stream protected by FairPlay, which only macOS’s own player plays.")
+            : delivery.rewrapped
             ? String(localized: "frames untouched", comment: "Signal path, streamed song: FLAC rewrapped from DASH keeps every frame as it was sent.")
             : (delivery.quality == .high ? String(localized: "lossy tier", comment: "Signal path, streamed song: the service sent its lossy (AAC) tier.")
                                          : String(localized: "as sent", comment: "Signal path, streamed song: the service's stream reaches the decoder as it was sent."))
@@ -541,6 +544,8 @@ struct SystemRenderingView: View {
     /// The output is a Bluetooth headset in call mode: macOS renders to it at phone quality, without Spatial Audio, whatever
     /// the setting says, so that is what the path shows (on 2026-11-13 it said "Spatial Audio on" through eight minutes of it).
     var callMode: BluetoothCallMode? = nil
+    /// What a streaming service sent (a protected Dolby Atmos stream from TIDAL), shown first.
+    var streamedFrom: StreamDelivery? = nil
     /// The equalizer chosen for this output, which macOS's renderer doesn't pass through.
     var bypassedEqualizer: String?
 
@@ -568,8 +573,8 @@ struct SystemRenderingView: View {
         }
     }
 
-    private var steps: [SignalPathView.Step] {
-        [
+    var steps: [SignalPathView.Step] {
+        (streamedFrom.map { [SignalPathView.streamStep($0)] } ?? []) + [
             .init(title: String(localized: "Source", comment: "First step of the signal path: the file being played"),
                   detail: rendering.protected
                       ? String(localized: "Dolby Digital Plus with Atmos objects (JOC) · lossy · protected (FairPlay)", comment: "Signal path: a streamed Dolby Atmos mix protected by FairPlay.")

@@ -269,10 +269,14 @@ public extension TidalTrack {
         var name = title ?? id.value
         if let version, !version.isEmpty, !name.contains(version) { name += " (\(version))" }
         let albumID = album?.id?.value ?? full?.id.value
+        // Only a Dolby Atmos mix is listed: TIDAL's LOW or HIGH is the mix's, not a stereo tier. Kept as E-AC-3, so nothing
+        // marks it with a stereo tier it may not play at.
+        let modes = audioModes ?? [], tags = mediaMetadata?.tags ?? []
+        let atmosOnly = modes.contains("DOLBY_ATMOS") && !modes.contains("STEREO") && !tags.contains("LOSSLESS") && !tags.contains("HIRES_LOSSLESS")
         var song = StreamedSong(
             id: id.value, title: name, artist: artistName, album: album?.title ?? full?.title, albumArtist: full?.artistName ?? artist?.name,
             albumId: albumID, year: full?.year, trackNumber: trackNumber, discNumber: volumeNumber, duration: duration ?? 0,
-            suffix: lossless ? "flac" : "m4a", mediaType: lossless ? "audio/flac" : "audio/mp4",
+            suffix: lossless ? "flac" : "m4a", mediaType: atmosOnly ? "audio/eac3" : (lossless ? "audio/flac" : "audio/mp4"),
             bitrate: lossless ? nil : (tier == .high ? 320 : 96), bitDepth: tier == .hiResLossless ? 24 : (lossless ? 16 : nil),
             sampleRate: tier == .lossless ? 44_100 : nil, channels: 2, size: 0, coverArt: album?.cover ?? full?.cover, isrc: isrc,
             starred: starred)

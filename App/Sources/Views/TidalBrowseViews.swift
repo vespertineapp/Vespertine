@@ -68,6 +68,14 @@ enum TidalBadges {
         return [listed, ceiling ?? .max, limit ?? .max].min()
     }
 
+    /// A song's mark: ATMOS for a song that is only a Dolby Atmos mix (nothing while the switch is off: its stereo tier isn't
+    /// known until it plays), else its tier as above.
+    static func song(_ song: StreamedSong, ceiling: StreamQuality?, limit: StreamQuality?, immersive: Bool) -> String? {
+        if song.mediaType == "audio/eac3" { return immersive ? "ATMOS" : nil }
+        let listed: StreamQuality = song.bitDepth == 24 ? .max : (song.suffix == "flac" ? .lossless : .high)
+        return tier(listed, ceiling: ceiling, limit: limit).map(TidalWords.badge)
+    }
+
     static var atmosInStereo: String {
         String(localized: "Dolby Atmos album, plays in stereo here", comment: "A TIDAL album page: the album is a Dolby Atmos mix, and the listener’s Dolby Atmos switch is off, so its stereo version plays.")
     }
@@ -525,9 +533,8 @@ private struct TidalSongRow: View {
     @State private var hovering = false
 
     var body: some View {
-        let listed: StreamQuality = song.bitDepth == 24 ? .max : (song.suffix == "flac" ? .lossless : .high)
         let (ceiling, limit) = model.streaming.tidalCeiling
-        let quality = TidalBadges.tier(listed, ceiling: ceiling, limit: limit) ?? listed
+        let badge = TidalBadges.song(song, ceiling: ceiling, limit: limit, immersive: model.streaming.immersive(Tidal.providerID))
         HStack(spacing: 12) {
             ZStack {
                 if playing {
@@ -549,9 +556,9 @@ private struct TidalSongRow: View {
             if showsAlbum, let album = song.album {
                 Text(album).font(Typeface.ui(12)).foregroundStyle(Palette.text2).lineLimit(1).frame(maxWidth: 260, alignment: .leading)
             }
-            Text(TidalWords.badge(quality))
+            Text(verbatim: badge ?? "")
                 .font(Typeface.mono(9.5, weight: .semibold))
-                .foregroundStyle(quality == .max ? Palette.brass : Palette.text3)
+                .foregroundStyle(badge == "MAX" || badge == "ATMOS" ? Palette.brass : Palette.text3)
                 .frame(width: 72, alignment: .trailing)
             StreamMarkView(name: Tidal.name)
             Text(Duration.seconds(song.duration).formatted(.time(pattern: .minuteSecond)))
@@ -566,7 +573,7 @@ private struct TidalSongRow: View {
         .focusable(interactions: .activate)
         .onKeyPress(keys: [.return]) { _ in play(); return .handled }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([song.title, song.artist, TidalWords.badge(quality)].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([song.title, song.artist, badge == "ATMOS" ? "Dolby Atmos" : badge].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text("Play"), play)
     }
