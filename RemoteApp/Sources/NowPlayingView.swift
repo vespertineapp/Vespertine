@@ -16,6 +16,7 @@ struct NowPlayingView: View {
     @State private var feedback = CommandFeedback()
     @State private var scrub = Scrubber()
     @State private var showingLyrics = false
+    @State private var showingPlayback = false
 
     private var player: PlayerState? { session.shownPlayer }
 
@@ -60,10 +61,18 @@ struct NowPlayingView: View {
             _ = session.phone?.readOutput?(.shown)
             // A launch straight to the lyrics (screenshots, UI tests): they open over Now Playing.
             if model.startScreen == "lyrics" { model.startScreen = nil; showingLyrics = true }
+            if model.startScreen == "playback" { model.startScreen = nil; showingPlayback = true }
         }
         .readsNowPlayingLyrics(model, session: session)
         // The song's lyrics, big, over a blur of its cover: the Mac's Lyrics window.
         .fullScreenCover(isPresented: $showingLyrics) { LyricsScreen(session: session) }
+        .sheet(isPresented: $showingPlayback) {
+            NavigationStack {
+                PlaybackView(session: session)
+                    .solidTopEdge()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPlayback = false } } }
+            }
+        }
         .sensoryFeedback(.impact(weight: .light), trigger: player?.playback)
         .sensoryFeedback(.selection, trigger: player?.nowPlaying?.entry)
     }
@@ -208,6 +217,40 @@ struct NowPlayingView: View {
             if !signal.deviceFormat.isEmpty, !track.format.hasSuffix(signal.deviceFormat) {
                 Chip(text: "→ " + signal.deviceFormat)
             }
+        }
+        // Away from normal speed it says so, and a tap opens the controls: a song at a speed nobody remembers choosing sounds like a fault.
+        if output, let speed = player?.speed {
+            Button { showingPlayback = true } label: { Chip(text: PlaybackWords.speed(speed), highlighted: true) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Speed"))
+                .accessibilityValue(Text(verbatim: PlaybackWords.spokenSpeed(speed)))
+                .accessibilityIdentifier("speed-chip")
+        }
+        // A timer that is running shows its countdown; a tap opens the controls.
+        if output, let deadline = session.phone?.playback.sleepDeadline {
+            Button { showingPlayback = true } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "moon.zzz")
+                    Text(deadline, style: .timer).monospacedDigit()
+                }
+                .font(.signal(.caption2).weight(.medium)).foregroundStyle(Palette.brassHi)
+                .padding(.horizontal, 7).padding(.vertical, 3)
+                .background(Capsule().fill(Palette.brass.opacity(0.14)))
+                .overlay(Capsule().strokeBorder(Palette.brass.opacity(0.45), lineWidth: 0.5))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Sleep Timer"))
+            .accessibilityIdentifier("sleep-chip")
+        } else if output, session.phone?.playback.sleepMode == .endOfSong {
+            Button { showingPlayback = true } label: {
+                Image(systemName: "moon.zzz").font(.caption2).foregroundStyle(Palette.brassHi)
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Capsule().fill(Palette.brass.opacity(0.14)))
+                    .overlay(Capsule().strokeBorder(Palette.brass.opacity(0.45), lineWidth: 0.5))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Sleep Timer"))
+            .accessibilityValue(Text("End of Song"))
         }
         if output, let name = player?.output {
             Label(name, systemImage: "hifispeaker").font(.caption2).foregroundStyle(Palette.text3).lineLimit(1)

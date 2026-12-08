@@ -135,7 +135,40 @@ public final class PhonePlayback {
     public var livePosition: Double { player.state == .playing || player.state == .paused ? player.position : anchor.position }
     public private(set) var anchor = PositionAnchor()
     private var advancing: Bool { player.state == .playing && !player.isBuffering }
-    private func place(_ seconds: Double) { anchor.place(seconds, moving: advancing) }
+    /// Seconds of song per second heard: the speed, when it is being applied to what plays.
+    public var speedRate: Double { player.speedApplies ? player.effects.speed : 1 }
+    private func place(_ seconds: Double) { anchor.place(seconds, moving: advancing, rate: speedRate) }
+
+    // MARK: Effects
+
+    /// Seconds over which the end of a song blends into the start of the next (1 to 12); 0, the starting point, is off and every
+    /// song follows the one before it without a gap. Songs that belong together (an album's own order), songs at another rate
+    /// or channel count, and DoP are never blended. Changing it carries on from the same place; what follows is made ready again.
+    public var crossfade: Double = 0 {
+        didSet {
+            guard PhoneCrossfade.clamped(crossfade) != PhoneCrossfade.clamped(oldValue) else { return }
+            player.crossfade = crossfade
+            if let id = decoding ?? nowPlaying?.id, player.state != .idle { prepareFollowing(after: id) }
+        }
+    }
+
+    /// The equalizer preset to play with; nil: off. Carries on from the same place when it changes.
+    public var equalizer: PhoneEQPreset? {
+        get { player.equalizer }
+        set { if newValue != player.equalizer { player.equalizer = newValue } }
+    }
+
+    /// What the listener asked to be done to the sound (speed). Neutral until asked. Changing it while a song plays carries on
+    /// from the same place; DSD sent as DoP is never changed, whatever this says.
+    public var effects: PhoneEffects {
+        get { player.effects }
+        set {
+            guard newValue != player.effects else { return }
+            player.effects = newValue
+            // Where the song is stays; what counts on from it is at the new speed.
+            if nowPlaying != nil, player.state != .idle { place(player.position) }
+        }
+    }
 
     /// How long to wait for a conversion on the Mac, and how often to ask again.
     @ObservationIgnored public var preparingTimeout: Duration = .seconds(600)
@@ -163,6 +196,13 @@ public final class PhonePlayback {
     /// carries on from the same place with the new choice. DSD sent as DoP is never changed, whatever this says.
     public var replayGain: ReplayGainChoice = .off {
         didSet { if replayGain != oldValue { replayGainChanged() } }
+    }
+    /// Decibels added to every gain ReplayGain gives (-12...6), as the Mac's pre-amp does; 0 unless asked. Only songs that have
+    /// ReplayGain values are moved by it, and none is ever taken past full scale.
+    public var replayGainPreamp = 0.0 {
+        didSet {
+            if PhoneReplayGain.clampedPreamp(replayGainPreamp) != PhoneReplayGain.clampedPreamp(oldValue), replayGain != .off { replayGainChanged() }
+        }
     }
     /// What is being done to the song being heard for ReplayGain; nil when nothing is (off, DoP, a song with no values).
     public private(set) var appliedGain: AppliedGain?
@@ -201,7 +241,7 @@ public final class PhonePlayback {
         }
         let values = await values(for: opened.song)
         // The choice as it is now: it may have changed while the Mac was being asked.
-        let applied = PhoneReplayGain.applied(values, choice: replayGain)
+        let applied = PhoneReplayGain.applied(values, choice: replayGain, preamp: replayGainPreamp)
         gains[entry.id] = applied
         return applied
     }
@@ -375,9 +415,9 @@ public final class PhonePlayback {
         }
     }
 
-    private func item(_ entry: PhoneQueue.Entry, _ opened: Open, _ applied: AppliedGain?) -> PhonePlayer.Item {
+    private func item(_ entry: PhoneQueue.Entry, _ opened: Open, _ applied: AppliedGain?, blendsIn: Bool = false) -> PhonePlayer.Item {
         PhonePlayer.Item(id: entry.id, source: opened.source, format: opened.descriptor.format,
-                         gain: opened.descriptor.dsdRate == nil ? applied?.scale ?? 1 : 1)
+                         gain: opened.descriptor.dsdRate == nil ? applied?.scale ?? 1 : 1, passthrough: opened.descriptor.dsdRate != nil, crossfadeIn: blendsIn)
     }
 
     /// The stream for `entry`: the one already open, or a new one (asking again while the Mac converts).
@@ -513,7 +553,10 @@ public final class PhonePlayback {
             let applied = await gain(for: next, opened)
             guard !Task.isCancelled, queue.following(after: id)?.id == next.id else { return }
             followingEntry = next.id
-            player.setFollowing(item(next, opened, applied))
+            // Blended in unless the two are an album's own order, which plays without a gap.
+            let before = queue.entries.first { $0.id == id }?.track
+            let blends = PhoneCrossfade.clamped(crossfade) > 0 && !(before.map { PhoneCrossfade.isAlbumJoin(from: $0, to: next.track) } ?? false)
+            player.setFollowing(item(next, opened, applied, blendsIn: blends))
         }
     }
 
@@ -748,12 +791,42 @@ public final class PhonePlayback {
         }
     }
 
+    // MARK: Sleep timer
+
+    /// What time it is (tests set it).
+    @ObservationIgnored var now: () -> Date = { Date() }
+    public private(set) var sleepClock = SleepClock()
+    public var sleepMode: PhoneSleep { sleepClock.mode }
+    /// When a timer by length goes off; nil for none and for "end of song".
+    public var sleepDeadline: Date? { sleepClock.deadline }
+
+    /// Starts, changes or cancels the sleep timer. Off until asked, and never kept between launches.
+    public func setSleep(_ mode: PhoneSleep) {
+        sleepClock.set(mode, now: now())
+        if sleepClock.mode == .off, player.fade != 1 { player.fade = 1 }
+    }
+
+    private func sleepStep() {
+        guard sleepClock.mode != .off else { return }
+        switch sleepClock.step(now: now(), position: player.position, duration: duration, rate: speedRate, playing: player.state == .playing) {
+        case .nothing:
+            if player.fade != 1 { player.fade = 1 }
+        case .fade(let fraction):
+            player.fade = Float(fraction)
+        case .sleep:
+            if player.state == .playing { pause() }
+            // The volume is back for whenever the music is played again.
+            player.fade = 1
+        }
+    }
+
     /// Reads where the song is (and whether the next one has begun).
     public func tick() {
         player.tick()
+        sleepStep()
         if player.state == .playing || player.state == .paused {
             var next = anchor
-            if next.read(player.position, moving: advancing) { anchor = next }
+            if next.read(player.position, moving: advancing, rate: speedRate) { anchor = next }
         }
     }
 }

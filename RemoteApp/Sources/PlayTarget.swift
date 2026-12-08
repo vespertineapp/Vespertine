@@ -70,6 +70,76 @@ final class PlayTarget {
         }
     }
     private static let replayGainKey = "replayGainOnThisDevice"
+    /// Decibels added to every ReplayGain (-12...6, as the Mac's pre-amp); 0 until moved. Kept between launches.
+    var replayGainPreamp = PhoneReplayGain.clampedPreamp(UserDefaults.standard.double(forKey: PlayTarget.replayGainPreampKey)) {
+        didSet {
+            if replayGainPreamp == 0 { UserDefaults.standard.removeObject(forKey: Self.replayGainPreampKey) } else { UserDefaults.standard.set(replayGainPreamp, forKey: Self.replayGainPreampKey) }
+            made?.remote.playback.replayGainPreamp = replayGainPreamp
+        }
+    }
+    private static let replayGainPreampKey = "replayGainPreampOnThisDevice"
+
+    /// What the listener asked to be done to the sound of what plays on this device (speed). Neutral until asked, which is
+    /// also what Reset puts back. Kept between launches.
+    var effects = PhoneEffects(stored: UserDefaults.standard.data(forKey: PlayTarget.effectsKey)) {
+        didSet {
+            // The balance is kept by output (`balances`), not here: it belongs to where the sound goes.
+            var kept = effects
+            kept.balance = 0
+            if kept == PhoneEffects() { UserDefaults.standard.removeObject(forKey: Self.effectsKey) } else { UserDefaults.standard.set(kept.stored, forKey: Self.effectsKey) }
+            if effects.balance != oldValue.balance {
+                balances.set(effects.balance, for: made?.remote.route)
+                if balances.values.isEmpty { UserDefaults.standard.removeObject(forKey: Self.balancesKey) } else { UserDefaults.standard.set(balances.stored, forKey: Self.balancesKey) }
+            }
+            made?.remote.playback.effects = effects
+        }
+    }
+    /// The balance each output was left at (a speaker, headphones and each DAC have their own).
+    private(set) var balances = BalanceByOutput(stored: UserDefaults.standard.data(forKey: PlayTarget.balancesKey))
+    private static let balancesKey = "balanceByOutput"
+
+    /// Seconds over which a song blends into the next (1 to 12); 0 is off (gapless, as always). The length chosen is kept
+    /// while it is off, so switching it on again comes back to it. Kept between launches.
+    var crossfade = PlayTarget.storedCrossfade() {
+        didSet {
+            UserDefaults.standard.set(crossfade, forKey: Self.crossfadeKey)
+            made?.remote.playback.crossfade = crossfade
+        }
+    }
+    private static let crossfadeKey = "crossfadeSeconds"
+    /// The length last chosen, kept while crossfade is off (6 seconds until one is).
+    static var lastCrossfade: Double {
+        get { PhoneCrossfade.clamped(UserDefaults.standard.double(forKey: "crossfadeLastSeconds")).nonZero ?? PhoneCrossfade.defaultSeconds }
+        set { if newValue > 0 { UserDefaults.standard.set(newValue, forKey: "crossfadeLastSeconds") } }
+    }
+    /// What is kept: 0 for off or nothing yet.
+    static func storedCrossfade() -> Double { PhoneCrossfade.clamped(UserDefaults.standard.double(forKey: crossfadeKey)) }
+
+    /// The equalizer presets, and the one each output plays with.
+    private(set) var eqBook = PhoneEQBook(stored: UserDefaults.standard.data(forKey: PlayTarget.eqKey))
+    private static let eqKey = "equalizerBook"
+
+    /// Changes the book, keeps it, and plays with what the current output has chosen from it.
+    func updateEqualizer(_ change: (inout PhoneEQBook) -> Void) {
+        var next = eqBook
+        change(&next)
+        guard next != eqBook else { return }
+        eqBook = next
+        if next == PhoneEQBook() { UserDefaults.standard.removeObject(forKey: Self.eqKey) } else { UserDefaults.standard.set(next.stored, forKey: Self.eqKey) }
+        made?.remote.playback.equalizer = next.chosen(for: made?.remote.route)
+    }
+
+    /// The preset the current output plays with, by id.
+    func chosenEqualizerID(_ route: PhoneRoute?) -> String? { eqBook.chosenID(for: route) }
+
+    /// The sound goes to another output: its own balance and equalizer come back (centered and flat for one never seen).
+    func follow(_ route: PhoneRoute?) {
+        made?.remote.playback.equalizer = eqBook.chosen(for: route)
+        var next = effects
+        next.balance = balances.value(for: route)
+        if next != effects { effects = next }
+    }
+    private static let effectsKey = "playbackEffectsOnThisDevice"
 
     /// The choice kept from an earlier launch, or Off for someone who never made one.
     static func replayGain(stored: String?) -> ReplayGainChoice { stored.flatMap(ReplayGainChoice.init(rawValue:)) ?? .off }
@@ -169,6 +239,11 @@ final class PlayTarget {
         playback.keptGain = { [weak keeper] song in keeper?.store.kept(song)?.replayGain }
         playback.onGainValues = { [weak keeper] song, values in keeper?.store.noteReplayGain(values, of: song) }
         playback.replayGain = replayGain
+        playback.replayGainPreamp = replayGainPreamp
+        playback.crossfade = crossfade
+        playback.effects = effects
+        playback.equalizer = eqBook.chosen(for: remote.route)
+        remote.onRouteChanged = { [weak self] route in self?.follow(route) }
         remote.macName = session.server?.name ?? session.pairing.name
         let system = PhoneSystem(remote: remote) { [weak session] key in
             guard let session, case .artwork(_, _, _, let data) = await session.send(.artwork(key: key, size: 600)) else { return nil }
@@ -423,6 +498,18 @@ final class PlayTarget {
         } else if signal.replayGainHasNothing {
             rows.append((String(localized: "ReplayGain"), String(localized: "None for this song", comment: "Value on the iPhone's Output screen, for the row ReplayGain: ReplayGain is turned on, but the playing song has no ReplayGain values (or is DSD sent as DoP), so it plays unchanged.")))
         }
+        // Only while a speed is applied: the song's samples are no longer in time with the file.
+        if let speed = signal.speed {
+            let value = PlaybackWords.speed(speed)
+            rows.append((String(localized: "Speed"), signal.keepsPitch ? String(localized: "\(value), pitch kept", comment: "Value on the iPhone's Output screen, for the row Speed: the song plays at another speed than it was recorded at, and its pitch is kept where it was recorded. %@ is the speed, e.g. 0.85×.")
+                                                                      : String(localized: "\(value), pitch follows speed", comment: "Value on the iPhone's Output screen, for the row Speed: the song plays at another speed than it was recorded at, and its pitch moves with the speed, as a record's does. %@ is the speed, e.g. 0.85×.")))
+        }
+        if let preset = signal.equalizer {
+            rows.append((String(localized: "Equalizer"), PlaybackWords.name(preset)))
+        }
+        if let balance = signal.balance {
+            rows.append((String(localized: "Balance"), MacSoundSection.caption(balance)))
+        }
         // Always said while there is an output: a volume iOS doesn't report is a fact too, and it rules out "no processing".
         if route != nil { rows.append((String(localized: "Volume"), volumeWords(signal.volume, onDAC: signal.volumeOnDAC))) }
         if signal.onDAC, !signal.volumeOnDAC, signal.volumeReduced || signal.volume == nil, signal.wouldBeUntouchedAtFullVolume {
@@ -471,4 +558,8 @@ extension RemoteSession {
         if let phone, PhoneRemote.handles(command) { return await phone.run(command) }
         return await send(command)
     }
+}
+
+private extension Double {
+    var nonZero: Double? { self == 0 ? nil : self }
 }

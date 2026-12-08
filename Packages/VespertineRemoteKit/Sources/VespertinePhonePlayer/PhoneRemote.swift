@@ -141,6 +141,14 @@ public struct PhoneSignal: Equatable, Sendable {
     public var replayGain: Double?
     /// ReplayGain is on and this song has nothing done to it: its file has no values, or it is DSD sent as DoP.
     public var replayGainHasNothing = false
+    /// The playback speed being applied to the song (1 = as recorded); nil when none is.
+    public var speed: Double?
+    /// The equalizer preset being applied to the song; nil when none is.
+    public var equalizer: PhoneEQPreset?
+    /// The left/right balance being applied to the song (-1...1); nil when none is.
+    public var balance: Double?
+    /// The speed is applied with the pitch kept where it was recorded (otherwise the pitch follows the speed).
+    public var keepsPitch = false
 
     /// Nothing between the file and the DAC is known to change the song's samples: it is the lossless file itself,
     /// Vespertine does nothing to it, and iOS reports a DAC running at the song's own rate and channel count with the
@@ -219,13 +227,15 @@ public final class PhoneRemote {
     public var output = OutputState() {
         didSet {
             guard output != oldValue else { return }
-            if output.route != oldValue.route { applySurround() }
+            if output.route != oldValue.route { applySurround(); onRouteChanged?(output.route) }
             // The volume and the output decide together whether a DAC is sent DoP: told once, with both as they are now.
             if output.route != oldValue.route || output.volume != oldValue.volume { playback.outputChanged() }
             // A new output may want a song's other version: the songs still to come follow it.
             if output.route != oldValue.route { followOutput() }
         }
     }
+    /// Told when the sound goes somewhere else (the app puts that output's own balance back).
+    @ObservationIgnored public var onRouteChanged: ((PhoneRoute?) -> Void)?
     /// Where the sound goes.
     public var route: PhoneRoute? {
         get { output.route }
@@ -455,7 +465,12 @@ public final class PhoneRemote {
             // ReplayGain multiplies every sample: the song is no longer the file's own samples while it does.
             signal.replayGain = playback.appliedGain?.decibels
             signal.replayGainHasNothing = playback.replayGainHasNothing
-            signal.processed = playback.appliedGain != nil
+            // A speed other than 1 changes every sample in time as well: the song is not the file's own samples while it applies.
+            signal.processed = playback.appliedGain != nil || playback.player.speedApplies || playback.player.balanceApplies || playback.player.equalizerApplies
+            signal.balance = playback.player.balanceApplies ? playback.player.effects.balance : nil
+            signal.equalizer = playback.player.equalizerApplies ? playback.player.equalizer : nil
+            signal.speed = playback.player.speedApplies ? playback.player.effects.speed : nil
+            signal.keepsPitch = playback.player.speedApplies && playback.player.effects.keepsPitch
             return signal
         }
     }
@@ -473,7 +488,8 @@ public final class PhoneRemote {
         return PlayerState(playback: value, loading: waiting, nowPlaying: entry.map { NowPlaying(entry: $0.id, track: $0.track) },
                            position: playback.position, positionAt: playback.positionAt, duration: playback.duration,
                            shuffle: playback.queue.shuffle, repeatMode: playback.queue.repeatMode, signal: summary, output: route?.name,
-                           volume: VolumeState(route: .fixed, level: outputVolume, muted: false), waitingFor: playback.waitingForMac ? macName : nil, error: playback.notice, transitions: nil)
+                           volume: VolumeState(route: .fixed, level: outputVolume, muted: false), waitingFor: playback.waitingForMac ? macName : nil, error: playback.notice, transitions: nil,
+                           speed: playback.speedRate == 1 ? nil : playback.speedRate)
     }
 }
 #endif
