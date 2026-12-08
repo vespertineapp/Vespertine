@@ -112,10 +112,12 @@ struct TidalSignInTests {
 
     static let client = TidalClientCredentials(deviceCode: .init(id: "fixture-device"), pkce: .init(id: "fixture-pkce"))
 
-    private func model(_ scratch: Scratch, tidal: TidalConfig.Availability = .available(client, origin: .bundled)) -> StreamingModel {
+    /// `bundled`: the build's own client file. None by default, whatever this test build carries (a release build has one).
+    private func model(_ scratch: Scratch, tidal: TidalConfig.Availability = .available(client, origin: .bundled), bundled: URL? = nil) -> StreamingModel {
         let notes = scratch.notes
         return StreamingModel(library: scratch.library, defaults: scratch.defaults, player: nil, credentials: scratch.credentials,
-                              descriptors: [], tidal: tidal, tidalFile: scratch.clientFile, makeTidal: { _ in OAuthProvider.descriptor(notes) })
+                              descriptors: [], tidal: tidal, tidalFile: scratch.clientFile, tidalBundled: bundled,
+                              makeTidal: { _ in OAuthProvider.descriptor(notes) })
     }
 
     private func until(_ condition: @MainActor () -> Bool) async -> Bool {
@@ -173,6 +175,20 @@ struct TidalSignInTests {
         streaming.removeTidalClient()
         #expect(!streaming.isAvailable(Tidal.providerID))
         #expect(!FileManager.default.fileExists(atPath: scratch.clientFile.path))
+    }
+
+    @Test("In a build with its own client, removing the listener's file goes back to the build's")
+    func removeClientKeepsBuilds() throws {
+        let scratch = try scratch()
+        defer { clean(scratch) }
+        let bundled = scratch.root.appendingPathComponent("TidalClient.json")
+        try Data(#"{"pkce": {"clientId": "build-pkce"}}"#.utf8).write(to: bundled)
+        let streaming = model(scratch, tidal: .notAvailable, bundled: bundled)
+        #expect(streaming.installTidalClient(Data(#"{"clientId": "fixture-device"}"#.utf8)) == nil)
+        #expect(streaming.tidal == .available(TidalClientCredentials(deviceCode: .init(id: "fixture-device")), origin: .listener))
+        streaming.removeTidalClient()
+        #expect(streaming.isAvailable(Tidal.providerID))
+        #expect(streaming.tidal == .available(TidalClientCredentials(pkce: .init(id: "build-pkce")), origin: .bundled))
     }
 
     // MARK: Signing in

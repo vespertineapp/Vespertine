@@ -70,17 +70,22 @@ final class StreamingModel {
     /// Where TIDAL's client comes from, or that this build has none.
     private(set) var tidal: TidalConfig.Availability
     @ObservationIgnored private let tidalFile: URL
+    /// The build's own client file (a release build's git-ignored resource), if it has one.
+    @ObservationIgnored private let tidalBundled: URL?
     @ObservationIgnored private var makeTidal: (TidalClientCredentials) -> ProviderDescriptor
     @ObservationIgnored private let credentials: any CredentialStore
 
-    /// `tidal`, `tidalFile`, `makeTidal`: where TIDAL's client comes from and how its provider is made (tests pass their own).
+    /// `tidal`, `tidalFile`, `tidalBundled`, `makeTidal`: where TIDAL's client comes from and how its provider is made (tests pass
+    /// their own).
     init(library: LibraryStore, defaults: UserDefaults, player: PlayerController?, credentials: any CredentialStore = KeychainCredentialStore(),
          descriptors: [ProviderDescriptor]? = nil, tidal: TidalConfig.Availability? = nil, tidalFile: URL = TidalConfig.defaultListenerFile(),
+         tidalBundled: URL? = TidalConfig.bundledFile(in: .main),
          makeTidal: @escaping (TidalClientCredentials) -> ProviderDescriptor = { TidalProvider.descriptor(credentials: $0) }) {
         self.library = library
         self.defaults = defaults
         self.player = player
         self.tidalFile = tidalFile
+        self.tidalBundled = tidalBundled
         self.makeTidal = makeTidal
         self.credentials = credentials
         let tidal = tidal ?? (descriptors == nil ? Self.tidalAvailability() : .notAvailable)
@@ -192,7 +197,7 @@ final class StreamingModel {
     /// Deletes the listener's own TIDAL client file: the build's own is used again, or TIDAL is not available.
     func removeTidalClient() {
         TidalConfig.removeListenerFile(at: tidalFile)
-        let bundled = TidalConfig.availability(bundled: TidalConfig.bundledFile(in: .main), listener: nil)
+        let bundled = TidalConfig.availability(bundled: tidalBundled, listener: nil)
         useTidal(bundled)
     }
 
