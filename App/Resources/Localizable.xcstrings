@@ -6620,6 +6620,274 @@
         }
       }
     },
+    "%@ didn’t send its Dolby Atmos mix, so the stereo version played.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ የDolby Atmos ቅይጡን አልላከም፣ ስለዚህ የስቴሪዮ ስሪቱ ተጫወተ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يرسل %@ مزج Dolby Atmos، لذا شُغّلت نسخة الستيريو."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ তার Dolby Atmos মিক্স পাঠায়নি, তাই স্টেরিও সংস্করণ বেজেছে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ neposlal svůj mix v Dolby Atmos, takže hrála stereo verze."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sendte ikke sit Dolby Atmos-mix, så stereoudgaven blev afspillet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat seinen Dolby Atmos-Mix nicht gesendet, daher lief die Stereofassung."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το %@ δεν έστειλε τη μίξη Dolby Atmos, οπότε έπαιξε η στερεοφωνική εκδοχή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no envió su mezcla Dolby Atmos, así que sonó la versión estéreo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ میکس Dolby Atmos خود را نفرستاد، پس نسخهٔ استریو پخش شد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ei lähettänyt Dolby Atmos -miksaustaan, joten stereoversio soi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi ipinadala ng %@ ang Dolby Atmos mix nito, kaya ang stereo na bersyon ang tumugtog."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas envoyé son mixage Dolby Atmos, donc la version stéréo a été lue."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@એ તેનું Dolby Atmos મિક્સ મોકલ્યું નહીં, તેથી સ્ટીરિયો આવૃત્તિ વાગી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bai aika gaurayen Dolby Atmos ɗinsa ba, don haka sigar stereo ta kunna."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%@ לא שלח את מיקס ה-Dolby Atmos שלו, ולכן התנגנה גרסת הסטריאו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ने अपना Dolby Atmos मिक्स नहीं भेजा, इसलिए स्टीरियो संस्करण बजा।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %@ nem küldte el a Dolby Atmos keverését, ezért a sztereó változat szólt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tidak mengirim mix Dolby Atmos-nya, jadi versi stereo yang diputar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non ha inviato il suo mix Dolby Atmos, quindi è stata riprodotta la versione stereo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@がDolby Atmosミックスを送らなかったため、ステレオ版を再生しました。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ತನ್ನ Dolby Atmos ಮಿಕ್ಸ್ ಕಳುಹಿಸಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಸ್ಟೀರಿಯೋ ಆವೃತ್ತಿ ಪ್ಲೇ ಆಯಿತು."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) Dolby Atmos 믹스를 보내지 않아 스테레오 버전이 재생되었습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ അതിന്റെ Dolby Atmos മിക്സ് അയച്ചില്ല, അതിനാൽ സ്റ്റീരിയോ പതിപ്പ് പ്ലേ ചെയ്തു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ने त्याचा Dolby Atmos मिक्स पाठवला नाही, म्हणून स्टिरिओ आवृत्ती वाजली."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tidak menghantar adunan Dolby Atmosnya, jadi versi stereo dimainkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sendte ikke Dolby Atmos-miksen sin, så stereoversjonen ble spilt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ stuurde zijn Dolby Atmos-mix niet, dus de stereoversie speelde."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ਨੇ ਆਪਣਾ Dolby Atmos ਮਿਕਸ ਨਹੀਂ ਭੇਜਿਆ, ਇਸ ਲਈ ਸਟੀਰੀਓ ਸੰਸਕਰਣ ਵੱਜਿਆ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nie wysłał swojego miksu Dolby Atmos, więc zagrała wersja stereo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %@ não enviou sua mixagem Dolby Atmos, então tocou a versão estéreo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %@ não enviou a sua mistura Dolby Atmos, por isso tocou a versão estéreo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nu a trimis mixajul Dolby Atmos, așa că s-a auzit versiunea stereo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ skickade inte sin Dolby Atmos-mix, så stereoversionen spelades."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ haikutuma mchanganyiko wake wa Dolby Atmos, kwa hivyo toleo la stereo lilicheza."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ தன் Dolby Atmos கலவையை அனுப்பவில்லை, எனவே ஸ்டீரியோ பதிப்பு ஒலித்தது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ తన Dolby Atmos మిక్స్‌ను పంపలేదు, కాబట్టి స్టీరియో వెర్షన్ ప్లే అయింది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ไม่ได้ส่งมิกซ์ Dolby Atmos มา จึงเล่นเวอร์ชันสเตอริโอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Dolby Atmos miksini göndermedi, bu yüzden stereo sürüm çaldı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ не надіслав свій мікс Dolby Atmos, тож грала стереоверсія."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ نے اپنا Dolby Atmos مکس نہیں بھیجا، اس لیے اسٹیریو ورژن چلا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ không gửi bản phối Dolby Atmos, nên bản stereo đã được phát."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 沒有傳送其 Dolby Atmos 混音，因此播放了立體聲版本。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 没有发送其杜比全景声混音，因此播放了立体声版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 沒有傳送其杜比全景聲混音，因此播放了立體聲版本。"
+          }
+        }
+      }
+    },
     "%@ discrete": {
       "localizations": {
         "am": {
@@ -29357,6 +29625,274 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@×"
+          }
+        }
+      }
+    },
+    "%@’s Dolby Atmos mix couldn’t play here, so the stereo version played.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የ%@ Dolby Atmos ቅይጥ እዚህ መጫወት አልቻለም፣ ስለዚህ የስቴሪዮ ስሪቱ ተጫወተ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تشغيل مزج Dolby Atmos من %@ هنا، لذا شُغّلت نسخة الستيريو."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-এর Dolby Atmos মিক্স এখানে বাজানো যায়নি, তাই স্টেরিও সংস্করণ বেজেছে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix v Dolby Atmos od %@ tu nemohl hrát, takže hrála stereo verze."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-mixet fra %@ kunne ikke afspilles her, så stereoudgaven blev afspillet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Dolby Atmos-Mix von %@ konnte hier nicht spielen, daher lief die Stereofassung."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η μίξη Dolby Atmos του %@ δεν μπόρεσε να παίξει εδώ, οπότε έπαιξε η στερεοφωνική εκδοχή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mezcla Dolby Atmos de %@ no pudo sonar aquí, así que sonó la versión estéreo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میکس Dolby Atmos از %@ اینجا پخش نشد، پس نسخهٔ استریو پخش شد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelun %@ Dolby Atmos -miksaus ei voinut soida täällä, joten stereoversio soi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi ma-play rito ang Dolby Atmos mix ng %@, kaya ang stereo na bersyon ang tumugtog."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mixage Dolby Atmos de %@ n’a pas pu être lu ici, donc la version stéréo a été lue."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@નું Dolby Atmos મિક્સ અહીં વાગી શક્યું નહીં, તેથી સ્ટીરિયો આવૃત્તિ વાગી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaurayen Dolby Atmos na %@ bai iya kunnawa a nan ba, don haka sigar stereo ta kunna."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מיקס ה-Dolby Atmos של %@ לא הצליח להתנגן כאן, ולכן התנגנה גרסת הסטריאו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ का Dolby Atmos मिक्स यहाँ नहीं बज सका, इसलिए स्टीरियो संस्करण बजा।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %@ Dolby Atmos keverése itt nem tudott szólni, ezért a sztereó változat szólt."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix Dolby Atmos dari %@ tidak bisa diputar di sini, jadi versi stereo yang diputar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mix Dolby Atmos di %@ non è stato riprodotto qui, quindi è stata riprodotta la versione stereo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のDolby Atmosミックスをここで再生できなかったため、ステレオ版を再生しました。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ನ Dolby Atmos ಮಿಕ್ಸ್ ಇಲ್ಲಿ ಪ್ಲೇ ಆಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಸ್ಟೀರಿಯೋ ಆವೃತ್ತಿ ಪ್ಲೇ ಆಯಿತು."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@의 Dolby Atmos 믹스를 여기서 재생할 수 없어 스테레오 버전이 재생되었습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-ന്റെ Dolby Atmos മിക്സ് ഇവിടെ പ്ലേ ചെയ്യാനായില്ല, അതിനാൽ സ്റ്റീരിയോ പതിപ്പ് പ്ലേ ചെയ്തു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ चा Dolby Atmos मिक्स इथे वाजू शकला नाही, म्हणून स्टिरिओ आवृत्ती वाजली."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adunan Dolby Atmos daripada %@ tidak dapat dimainkan di sini, jadi versi stereo dimainkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-miksen fra %@ kunne ikke spilles her, så stereoversjonen ble spilt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Dolby Atmos-mix van %@ kon hier niet spelen, dus de stereoversie speelde."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ਦਾ Dolby Atmos ਮਿਕਸ ਇੱਥੇ ਨਹੀਂ ਵੱਜ ਸਕਿਆ, ਇਸ ਲਈ ਸਟੀਰੀਓ ਸੰਸਕਰਣ ਵੱਜਿਆ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miks Dolby Atmos z %@ nie mógł tu zagrać, więc zagrała wersja stereo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mixagem Dolby Atmos do %@ não pôde tocar aqui, então tocou a versão estéreo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mistura Dolby Atmos do %@ não pôde tocar aqui, por isso tocou a versão estéreo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixajul Dolby Atmos de pe %@ nu a putut fi redat aici, așa că s-a auzit versiunea stereo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-mixen från %@ kunde inte spelas här, så stereoversionen spelades."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mchanganyiko wa Dolby Atmos wa %@ haukuweza kucheza hapa, kwa hivyo toleo la stereo lilicheza."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-இன் Dolby Atmos கலவை இங்கே ஒலிக்க முடியவில்லை, எனவே ஸ்டீரியோ பதிப்பு ஒலித்தது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Dolby Atmos మిక్స్ ఇక్కడ ప్లే కాలేకపోయింది, కాబట్టి స్టీరియో వెర్షన్ ప్లే అయింది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มิกซ์ Dolby Atmos ของ %@ เล่นที่นี่ไม่ได้ จึงเล่นเวอร์ชันสเตอริโอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Dolby Atmos miksi burada çalınamadı, bu yüzden stereo sürüm çaldı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікс Dolby Atmos від %@ не вдалося відтворити тут, тож грала стереоверсія."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ کا Dolby Atmos مکس یہاں نہیں چل سکا، اس لیے اسٹیریو ورژن چلا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản phối Dolby Atmos của %@ không phát được ở đây, nên bản stereo đã được phát."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的 Dolby Atmos 混音無法在這裡播放，因此播放了立體聲版本。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的杜比全景声混音无法在这里播放，因此播放了立体声版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的杜比全景聲混音無法在這裡播放，因此播放了立體聲版本。"
           }
         }
       }
@@ -138071,6 +138607,810 @@
         }
       }
     },
+    "Dolby Atmos album, plays in stereo here": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos አልበም፣ እዚህ በስቴሪዮ ይጫወታል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألبوم Dolby Atmos، يُشغَّل هنا بالستيريو"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos অ্যালবাম, এখানে স্টেরিওতে বাজে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album v Dolby Atmos, tady hraje stereo"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-album, afspilles i stereo her"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-Album, spielt hier in Stereo"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άλμπουμ Dolby Atmos, παίζει στερεοφωνικά εδώ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbum Dolby Atmos, suena en estéreo aquí"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آلبوم Dolby Atmos، اینجا استریو پخش می‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos -albumi, soi täällä stereona"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album na Dolby Atmos, naka-stereo rito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, lu en stéréo ici"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos આલ્બમ, અહીં સ્ટીરિયોમાં વાગે છે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kundin Dolby Atmos, yana kunna da stereo a nan"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אלבום Dolby Atmos, מתנגן כאן בסטריאו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos एल्बम, यहाँ स्टीरियो में बजता है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos album, itt sztereóban szól"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, diputar stereo di sini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, qui suona in stereo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmosアルバム、ここではステレオで再生"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos ಆಲ್ಬಮ್, ಇಲ್ಲಿ ಸ್ಟೀರಿಯೋದಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos 앨범, 여기서는 스테레오로 재생"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos ആൽബം, ഇവിടെ സ്റ്റീരിയോയിൽ പ്ലേ ചെയ്യുന്നു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos अल्बम, इथे स्टिरिओमध्ये वाजतो"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, dimainkan dalam stereo di sini"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-album, spilles i stereo her"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-album, speelt hier in stereo"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos ਐਲਬਮ, ਇੱਥੇ ਸਟੀਰੀਓ ਵਿੱਚ ਵੱਜਦੀ ਹੈ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, gra tu w stereo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbum Dolby Atmos, toca em estéreo aqui"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbum Dolby Atmos, toca em estéreo aqui"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, se aude în stereo aici"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-album, spelas i stereo här"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albamu ya Dolby Atmos, inacheza kwa stereo hapa"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos ஆல்பம், இங்கே ஸ்டீரியோவில் ஒலிக்கும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos ఆల్బమ్, ఇక్కడ స్టీరియోలో ప్లే అవుతుంది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อัลบั้ม Dolby Atmos เล่นแบบสเตอริโอที่นี่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos albümü, burada stereo çalar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Альбом Dolby Atmos, тут грає в стерео"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos البم، یہاں اسٹیریو میں چلتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Dolby Atmos, phát stereo ở đây"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos 專輯，在這裡以立體聲播放"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "杜比全景声专辑，在这里以立体声播放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "杜比全景聲專輯，在這裡以立體聲播放"
+          }
+        }
+      }
+    },
+    "Dolby Atmos when TIDAL has it": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL ሲኖረው Dolby Atmos"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos عندما يتوفر في TIDAL"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL-এ থাকলে Dolby Atmos"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, když ho TIDAL má"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, når TIDAL har det"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, wenn TIDAL es hat"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos όταν το έχει το TIDAL"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos cuando TIDAL lo tenga"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos وقتی TIDAL آن را دارد"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, kun TIDALilla on se"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos kapag mayroon ang TIDAL"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos quand TIDAL l’a"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL પાસે હોય ત્યારે Dolby Atmos"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos idan TIDAL na da shi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos כשיש ב-TIDAL"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos जब TIDAL के पास हो"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, ha a TIDAL-nak van"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos saat TIDAL memilikinya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos quando TIDAL ce l’ha"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDALにある場合はDolby Atmos"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL ಬಳಿ ಇದ್ದಾಗ Dolby Atmos"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL에 있으면 Dolby Atmos"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL-ൽ ഉള്ളപ്പോൾ Dolby Atmos"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL कडे असल्यास Dolby Atmos"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos apabila TIDAL memilikinya"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos når TIDAL har det"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos als TIDAL het heeft"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜਦੋਂ TIDAL ਕੋਲ ਹੋਵੇ ਤਾਂ Dolby Atmos"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, gdy TIDAL go ma"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos quando o TIDAL tiver"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos quando o TIDAL o tiver"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos când TIDAL îl are"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos när TIDAL har det"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos TIDAL inapokuwa nayo"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL-இல் இருந்தால் Dolby Atmos"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL వద్ద ఉన్నప్పుడు Dolby Atmos"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos เมื่อ TIDAL มี"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL'da varsa Dolby Atmos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos, коли він є в TIDAL"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos جب TIDAL کے پاس ہو"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos khi TIDAL có"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL 有提供時使用 Dolby Atmos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL 提供时使用杜比全景声"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL 提供時使用杜比全景聲"
+          }
+        }
+      }
+    },
+    "Dolby Digital Plus with Atmos objects (JOC) · lossy · protected (FairPlay)": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus ከAtmos objects (JOC) ጋር · ኪሳራ ያለው · የተጠበቀ (FairPlay)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus مع كائنات Atmos (JOC) · مع فقد · محمي (FairPlay)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos অবজেক্টসহ Dolby Digital Plus (JOC) · লসি · সুরক্ষিত (FairPlay)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus s objekty Atmos (JOC) · ztrátový · chráněný (FairPlay)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus med Atmos-objekter (JOC) · tabsgivende · beskyttet (FairPlay)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus mit Atmos-Objekten (JOC) · verlustbehaftet · geschützt (FairPlay)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus με αντικείμενα Atmos (JOC) · με απώλειες · προστατευμένο (FairPlay)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus con objetos Atmos (JOC) · con pérdida · protegido (FairPlay)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus با اشیای Atmos (JOC) · بااتلاف · محافظت‌شده (FairPlay)"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus Atmos-objekteilla (JOC) · häviöllinen · suojattu (FairPlay)"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus na may mga Atmos object (JOC) · lossy · protektado (FairPlay)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus avec objets Atmos (JOC) · avec perte · protégé (FairPlay)"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ઑબ્જેક્ટ સાથે Dolby Digital Plus (JOC) · લૉસી · સુરક્ષિત (FairPlay)"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus mai abubuwan Atmos (JOC) · mai asara · mai kariya (FairPlay)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus עם אובייקטי Atmos (JOC) · מאבד נתונים · מוגן (FairPlay)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ऑब्जेक्ट (JOC) के साथ Dolby Digital Plus · लॉसी · सुरक्षित (FairPlay)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus Atmos-objektumokkal (JOC) · veszteséges · védett (FairPlay)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus dengan objek Atmos (JOC) · lossy · terlindungi (FairPlay)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus con oggetti Atmos (JOC) · lossy · protetto (FairPlay)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmosオブジェクト付きDolby Digital Plus（JOC） · ロッシー · 保護（FairPlay）"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ಆಬ್ಜೆಕ್ಟ್‌ಗಳೊಂದಿಗೆ (JOC) Dolby Digital Plus · ಲಾಸಿ · ಸಂರಕ್ಷಿತ (FairPlay)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos 오브젝트가 포함된 Dolby Digital Plus(JOC) · 손실 · 보호됨(FairPlay)"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ഒബ്ജക്റ്റുകളുള്ള Dolby Digital Plus (JOC) · ലോസി · സംരക്ഷിതം (FairPlay)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ऑब्जेक्ट्ससह Dolby Digital Plus (JOC) · लॉसी · संरक्षित (FairPlay)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus dengan objek Atmos (JOC) · berkehilangan · dilindungi (FairPlay)"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus med Atmos-objekter (JOC) · tapsbasert · beskyttet (FairPlay)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus met Atmos-objecten (JOC) · lossy · beschermd (FairPlay)"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ਆਬਜੈਕਟਾਂ (JOC) ਵਾਲਾ Dolby Digital Plus · ਲੌਸੀ · ਸੁਰੱਖਿਅਤ (FairPlay)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus z obiektami Atmos (JOC) · stratny · chroniony (FairPlay)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus com objetos Atmos (JOC) · com perdas · protegido (FairPlay)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus com objetos Atmos (JOC) · com perdas · protegido (FairPlay)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus cu obiecte Atmos (JOC) · cu pierderi · protejat (FairPlay)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus med Atmos-objekt (JOC) · med förlust · skyddad (FairPlay)"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus yenye vitu vya Atmos (JOC) · yenye upotevu · imelindwa (FairPlay)"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ஆப்ஜெக்ட்களுடன் (JOC) Dolby Digital Plus · இழப்புள்ளது · பாதுகாக்கப்பட்டது (FairPlay)"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos ఆబ్జెక్ట్‌లతో (JOC) Dolby Digital Plus · లాసీ · రక్షితం (FairPlay)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus พร้อมออบเจ็กต์ Atmos (JOC) · สูญเสียข้อมูล · มีการป้องกัน (FairPlay)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos nesneli Dolby Digital Plus (JOC) · kayıplı · korumalı (FairPlay)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus з об’єктами Atmos (JOC) · із втратами · захищений (FairPlay)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmos آبجیکٹس (JOC) کے ساتھ Dolby Digital Plus · لاسی · محفوظ (FairPlay)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus với đối tượng Atmos (JOC) · có tổn hao · được bảo vệ (FairPlay)"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Digital Plus 含全景聲物件（JOC）· 有損 · 受保護（FairPlay）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "带全景声对象的杜比数字增强版（JOC）· 有损 · 受保护（FairPlay）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含全景聲物件的杜比數位增強版（JOC）· 有損 · 受保護（FairPlay）"
+          }
+        }
+      }
+    },
     "Fetch lyrics online from LRCLIB": {
       "comment": "Settings toggle. LRCLIB is the name of an online lyrics database; keep it.",
       "localizations": {
@@ -139147,6 +140487,274 @@
         }
       }
     },
+    "macOS decrypts, decodes and renders the stream itself; Vespertine never sees the samples, so the meters and the Visualizer stay still": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ዥረቱን ራሱ ይፈታል፣ ዲኮድ ያደርጋል እና ያሰማዋል፤ Vespertine ናሙናዎቹን በፍጹም አያይም፣ ስለዚህ መለኪያዎቹ እና ምስላዊ ማሳያው ይቆማሉ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفك macOS تشفير البث ويفك ترميزه ويعرضه بنفسه؛ لا يرى Vespertine العينات أبدًا، لذا تبقى المقاييس والمؤثرات المرئية ساكنة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS নিজেই স্ট্রিম ডিক্রিপ্ট, ডিকোড ও রেন্ডার করে; Vespertine কখনো স্যাম্পল দেখে না, তাই মিটার ও ভিজ্যুয়ালাইজার স্থির থাকে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS stream sám dešifruje, dekóduje a vykreslí; Vespertine vzorky nikdy nevidí, takže měřiče a vizualizér stojí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS dekrypterer, afkoder og gengiver selv streamen; Vespertine ser aldrig samples, så målerne og visualiseringen står stille"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS entschlüsselt, dekodiert und rendert den Stream selbst; Vespertine sieht die Samples nie, daher bleiben die Pegelanzeigen und der Visualizer still"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το macOS αποκρυπτογραφεί, αποκωδικοποιεί και αποδίδει τη ροή μόνο του· το Vespertine δεν βλέπει ποτέ τα δείγματα, οπότε οι μετρητές και ο Οπτικοποιητής μένουν ακίνητοι"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS descifra, decodifica y reproduce el flujo por sí mismo; Vespertine nunca ve las muestras, así que los medidores y el Visualizador se quedan quietos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS خودش رمز جریان را باز می‌کند، آن را رمزگشایی و پخش می‌کند؛ Vespertine هرگز نمونه‌ها را نمی‌بیند، پس سنجه‌ها و نمایشگر تصویری بی‌حرکت می‌مانند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS purkaa salauksen, dekoodaa ja renderöi virran itse; Vespertine ei koskaan näe näytteitä, joten mittarit ja visualisoija pysyvät paikallaan"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ang macOS mismo ang nagde-decrypt, nagde-decode at nagre-render ng stream; hindi kailanman nakikita ng Vespertine ang mga sample, kaya hindi gumagalaw ang mga meter at ang Visualizer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS déchiffre, décode et restitue le flux lui-même ; Vespertine ne voit jamais les échantillons, donc les indicateurs de niveau et le Visualiseur restent immobiles"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS સ્ટ્રીમને જાતે ડિક્રિપ્ટ, ડિકોડ અને રેન્ડર કરે છે; Vespertine ક્યારેય સેમ્પલ જોતું નથી, તેથી મીટર અને વિઝ્યુઅલાઇઝર સ્થિર રહે છે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS da kansa yake buɗe ɓoyewar rafin, yana fassara shi kuma yana kunna shi; Vespertine ba ya taɓa ganin samfuran, don haka mitoci da Mai nuna sauti suna tsaye"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS מפענח את ההצפנה, מפענח ומעבד את הזרם בעצמו; Vespertine לעולם לא רואה את הדגימות, ולכן המדים והוויזואלייזר עומדים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS स्ट्रीम को खुद डिक्रिप्ट, डिकोड और रेंडर करता है; Vespertine कभी सैंपल नहीं देखता, इसलिए मीटर और विज़ुअलाइज़र स्थिर रहते हैं"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A macOS maga fejti vissza, dekódolja és jeleníti meg a streamet; a Vespertine sosem látja a mintákat, ezért a mérők és a vizualizáló állnak"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS mendekripsi, mendekode, dan merender stream itu sendiri; Vespertine tidak pernah melihat sampelnya, jadi meter dan Visualizer diam"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS decifra, decodifica e riproduce il flusso da sé; Vespertine non vede mai i campioni, quindi gli indicatori di livello e il Visualizzatore restano fermi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがストリームの暗号を解除し、デコードしてレンダリングします。Vespertineはサンプルを一切見ないため、メーターとビジュアライザは動きません"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ಸ್ಟ್ರೀಮ್ ಅನ್ನು ತಾನೇ ಡೀಕ್ರಿಪ್ಟ್, ಡೀಕೋಡ್ ಮಾಡಿ ರೆಂಡರ್ ಮಾಡುತ್ತದೆ; Vespertine ಮಾದರಿಗಳನ್ನು ಎಂದಿಗೂ ನೋಡುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಮೀಟರ್‌ಗಳು ಮತ್ತು ದೃಶ್ಯೀಕರಣ ಸ್ಥಿರವಾಗಿರುತ್ತವೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS가 스트림의 암호를 풀고 디코딩해 직접 렌더링합니다. Vespertine은 샘플을 전혀 보지 않으므로 미터와 비주얼라이저는 멈춰 있습니다"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS സ്ട്രീം സ്വയം ഡീക്രിപ്റ്റ് ചെയ്ത്, ഡീകോഡ് ചെയ്ത്, റെൻഡർ ചെയ്യുന്നു; Vespertine സാമ്പിളുകൾ ഒരിക്കലും കാണുന്നില്ല, അതിനാൽ മീറ്ററുകളും വിഷ്വലൈസറും അനങ്ങാതെ നിൽക്കും"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS स्ट्रीम स्वतःच डिक्रिप्ट, डिकोड आणि रेंडर करते; Vespertine ला सॅम्पल कधीच दिसत नाहीत, म्हणून मीटर आणि व्हिज्युअलायझर स्थिर राहतात"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS menyahsulit, menyahkod dan memaparkan strim itu sendiri; Vespertine tidak pernah melihat sampelnya, jadi meter dan Pemvisual kekal diam"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS dekrypterer, dekoder og gjengir strømmen selv; Vespertine ser aldri samplene, så målerne og visualiseringen står stille"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ontsleutelt, decodeert en rendert de stream zelf; Vespertine ziet de samples nooit, dus de meters en de Visualizer staan stil"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ਸਟ੍ਰੀਮ ਨੂੰ ਆਪ ਡੀਕ੍ਰਿਪਟ, ਡੀਕੋਡ ਅਤੇ ਰੈਂਡਰ ਕਰਦਾ ਹੈ; Vespertine ਕਦੇ ਸੈਂਪਲ ਨਹੀਂ ਵੇਖਦਾ, ਇਸ ਲਈ ਮੀਟਰ ਅਤੇ ਵਿਜ਼ੂਅਲਾਈਜ਼ਰ ਸਥਿਰ ਰਹਿੰਦੇ ਹਨ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS sam odszyfrowuje, dekoduje i renderuje strumień; Vespertine nigdy nie widzi próbek, więc mierniki i Wizualizator stoją w miejscu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS decifra, decodifica e reproduz o fluxo por conta própria; o Vespertine nunca vê as amostras, então os medidores e o Visualizador ficam parados"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS decifra, descodifica e reproduz o fluxo por si; o Vespertine nunca vê as amostras, por isso os medidores e o Visualizador ficam parados"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS decriptează, decodează și redă singur fluxul; Vespertine nu vede niciodată eșantioanele, așa că indicatoarele și Vizualizatorul stau pe loc"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS dekrypterar, avkodar och renderar strömmen själv; Vespertine ser aldrig samplen, så mätarna och visualiseraren står stilla"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS yenyewe hufungua usimbaji, hufasiri na kucheza mtiririko; Vespertine haioni sampuli kamwe, kwa hivyo mita na Kionyeshi hubaki tuli"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ஸ்ட்ரீமைத் தானே மறைகுறியாக்கம் நீக்கி, டிகோட் செய்து, ரெண்டர் செய்கிறது; Vespertine மாதிரிகளை ஒருபோதும் பார்ப்பதில்லை, எனவே மீட்டர்களும் காட்சிப்படுத்தியும் அசையாமல் இருக்கும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS స్ట్రీమ్‌ను తానే డీక్రిప్ట్, డీకోడ్ చేసి రెండర్ చేస్తుంది; Vespertine శాంపిల్స్‌ను ఎప్పుడూ చూడదు, కాబట్టి మీటర్లు మరియు విజువలైజర్ కదలకుండా ఉంటాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ถอดรหัสการเข้ารหัส ถอดรหัสเสียง และเรนเดอร์สตรีมเอง Vespertine ไม่เคยเห็นแซมเปิล มิเตอร์และภาพเคลื่อนไหวตามเสียงจึงนิ่ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS akışın şifresini kendisi çözer, kodunu çözer ve işler; Vespertine örnekleri hiç görmez, bu yüzden göstergeler ve Görselleştirici durur"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS сам розшифровує, декодує та відтворює потік; Vespertine ніколи не бачить семплів, тож індикатори й Візуалізатор не рухаються"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS اسٹریم کو خود ڈکرپٹ، ڈی کوڈ اور رینڈر کرتا ہے؛ Vespertine نمونے کبھی نہیں دیکھتا، اس لیے میٹر اور بصری نمائش ساکن رہتے ہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS tự giải mã bảo vệ, giải mã và kết xuất luồng; Vespertine không bao giờ thấy các mẫu, nên đồng hồ đo và Trình hiển thị đứng yên"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 自行解密、解碼並渲染該串流；Vespertine 從不接觸取樣，因此音量計與視覺效果保持靜止"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 自行解密、解码并渲染该流；Vespertine 从不接触采样，因此电平表和可视化保持静止"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 自行解密、解碼並渲染該串流；Vespertine 從不接觸取樣，因此音量表與視覺效果保持靜止"
+          }
+        }
+      }
+    },
     "Off by default. For a song with no lyrics of its own, asks lrclib.net for them with the song’s title, artist, album and length, and keeps the answer on this Mac. Nothing else is sent, and nothing at all while this is off.": {
       "comment": "Settings caption under the LRCLIB toggle. lrclib.net is a web address; keep it.",
       "localizations": {
@@ -139681,6 +141289,542 @@
           "stringUnit": {
             "state": "translated",
             "value": "列表"
+          }
+        }
+      }
+    },
+    "protected": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የተጠበቀ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محمي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সুরক্ষিত"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chráněný"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beskyttet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geschützt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "προστατευμένο"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protegido"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محافظت‌شده"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suojattu"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protektado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protégé"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સુરક્ષિત"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mai kariya"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מוגן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षित"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "védett"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terlindungi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protetto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保護"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸಂರಕ್ಷಿತ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보호됨"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സംരക്ഷിതം"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संरक्षित"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dilindungi"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beskyttet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beschermd"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸੁਰੱਖਿਅਤ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chroniony"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protegido"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protegido"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "protejat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skyddad"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "imelindwa"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பாதுகாக்கப்பட்டது"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రక్షితం"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีการป้องกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "korumalı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "захищений"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "được bảo vệ"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保護"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保護"
+          }
+        }
+      }
+    },
+    "Protected stream (FairPlay): macOS plays it, and Vespertine never sees the samples.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የተጠበቀ ዥረት (FairPlay)፦ macOS ያጫውተዋል፣ Vespertine ደግሞ ናሙናዎቹን በፍጹም አያይም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بث محمي (FairPlay): يشغّله macOS، ولا يرى Vespertine العينات أبدًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সুরক্ষিত স্ট্রিম (FairPlay): এটি macOS বাজায়, আর Vespertine কখনো স্যাম্পল দেখে না।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chráněný stream (FairPlay): přehrává ho macOS a Vespertine vzorky nikdy nevidí."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskyttet stream (FairPlay): macOS afspiller den, og Vespertine ser aldrig samples."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschützter Stream (FairPlay): macOS spielt ihn ab, und Vespertine sieht die Samples nie."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προστατευμένη ροή (FairPlay): την παίζει το macOS, και το Vespertine δεν βλέπει ποτέ τα δείγματα."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flujo protegido (FairPlay): lo reproduce macOS, y Vespertine nunca ve las muestras."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جریان محافظت‌شده (FairPlay): macOS آن را پخش می‌کند و Vespertine هرگز نمونه‌ها را نمی‌بیند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suojattu virta (FairPlay): macOS toistaa sen, eikä Vespertine koskaan näe näytteitä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protektadong stream (FairPlay): ang macOS ang nagpe-play nito, at hindi kailanman nakikita ng Vespertine ang mga sample."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux protégé (FairPlay) : macOS le lit, et Vespertine ne voit jamais les échantillons."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સુરક્ષિત સ્ટ્રીમ (FairPlay): તેને macOS વગાડે છે, અને Vespertine ક્યારેય સેમ્પલ જોતું નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rafi mai kariya (FairPlay): macOS ke kunna shi, kuma Vespertine ba ya taɓa ganin samfuran."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זרם מוגן (FairPlay): macOS מנגן אותו, ו-Vespertine לעולם לא רואה את הדגימות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षित स्ट्रीम (FairPlay): इसे macOS बजाता है, और Vespertine कभी सैंपल नहीं देखता।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Védett stream (FairPlay): a macOS játssza le, a Vespertine pedig sosem látja a mintákat."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream terlindungi (FairPlay): macOS memutarnya, dan Vespertine tidak pernah melihat sampelnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flusso protetto (FairPlay): lo riproduce macOS, e Vespertine non vede mai i campioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保護されたストリーム（FairPlay）：macOSが再生し、Vespertineはサンプルを一切見ません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸಂರಕ್ಷಿತ ಸ್ಟ್ರೀಮ್ (FairPlay): ಇದನ್ನು macOS ಪ್ಲೇ ಮಾಡುತ್ತದೆ, Vespertine ಮಾದರಿಗಳನ್ನು ಎಂದಿಗೂ ನೋಡುವುದಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보호된 스트림(FairPlay): macOS가 재생하며, Vespertine은 샘플을 전혀 보지 않습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സംരക്ഷിത സ്ട്രീം (FairPlay): ഇത് macOS പ്ലേ ചെയ്യുന്നു, Vespertine സാമ്പിളുകൾ ഒരിക്കലും കാണുന്നില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संरक्षित स्ट्रीम (FairPlay): तो macOS वाजवते, आणि Vespertine ला सॅम्पल कधीच दिसत नाहीत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strim dilindungi (FairPlay): macOS memainkannya, dan Vespertine tidak pernah melihat sampelnya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskyttet strøm (FairPlay): macOS spiller den, og Vespertine ser aldri samplene."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschermde stream (FairPlay): macOS speelt hem af, en Vespertine ziet de samples nooit."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸੁਰੱਖਿਅਤ ਸਟ੍ਰੀਮ (FairPlay): ਇਸ ਨੂੰ macOS ਵਜਾਉਂਦਾ ਹੈ, ਅਤੇ Vespertine ਕਦੇ ਸੈਂਪਲ ਨਹੀਂ ਵੇਖਦਾ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chroniony strumień (FairPlay): odtwarza go macOS, a Vespertine nigdy nie widzi próbek."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fluxo protegido (FairPlay): o macOS o reproduz, e o Vespertine nunca vê as amostras."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fluxo protegido (FairPlay): o macOS reprodu-lo, e o Vespertine nunca vê as amostras."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux protejat (FairPlay): îl redă macOS, iar Vespertine nu vede niciodată eșantioanele."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skyddad ström (FairPlay): macOS spelar den, och Vespertine ser aldrig samplen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mtiririko uliolindwa (FairPlay): macOS huucheza, na Vespertine haioni sampuli kamwe."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பாதுகாக்கப்பட்ட ஸ்ட்ரீம் (FairPlay): macOS இதை இயக்குகிறது, Vespertine மாதிரிகளை ஒருபோதும் பார்ப்பதில்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రక్షిత స్ట్రీమ్ (FairPlay): దీన్ని macOS ప్లే చేస్తుంది, Vespertine శాంపిల్స్‌ను ఎప్పుడూ చూడదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สตรีมที่มีการป้องกัน (FairPlay): macOS เป็นผู้เล่น และ Vespertine ไม่เคยเห็นแซมเปิล"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korumalı akış (FairPlay): macOS çalar ve Vespertine örnekleri hiç görmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захищений потік (FairPlay): його відтворює macOS, а Vespertine ніколи не бачить семплів."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ اسٹریم (FairPlay): اسے macOS چلاتا ہے، اور Vespertine نمونے کبھی نہیں دیکھتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luồng được bảo vệ (FairPlay): macOS phát nó, và Vespertine không bao giờ thấy các mẫu."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保護的串流（FairPlay）：由 macOS 播放，Vespertine 從不接觸取樣。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护的流（FairPlay）：由 macOS 播放，Vespertine 从不接触采样。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保護的串流（FairPlay）：由 macOS 播放，Vespertine 從不接觸取樣。"
           }
         }
       }
@@ -148285,6 +150429,542 @@
           "stringUnit": {
             "state": "translated",
             "value": "速度由軟體改變，因此在回到 1.00× 之前，輸出不是位元完美。"
+          }
+        }
+      }
+    },
+    "This song has a Dolby Atmos mix on %@. It plays in stereo here because Dolby Atmos is off in Settings.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ይህ ዘፈን በ%@ ላይ የDolby Atmos ቅይጥ አለው። በቅንብሮች ውስጥ Dolby Atmos ስለጠፋ እዚህ በስቴሪዮ ይጫወታል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لهذه الأغنية مزج Dolby Atmos على %@. تُشغَّل هنا بالستيريو لأن Dolby Atmos متوقف في الإعدادات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই গানের %@-এ একটি Dolby Atmos মিক্স আছে। সেটিংসে Dolby Atmos বন্ধ থাকায় এটি এখানে স্টেরিওতে বাজে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato skladba má na %@ mix v Dolby Atmos. Tady hraje stereo, protože Dolby Atmos je v Nastavení vypnutý."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne sang har et Dolby Atmos-mix på %@. Den afspilles i stereo her, fordi Dolby Atmos er slået fra i Indstillinger."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Titel hat bei %@ einen Dolby Atmos-Mix. Er spielt hier in Stereo, weil Dolby Atmos in den Einstellungen aus ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το τραγούδι έχει μίξη Dolby Atmos στο %@. Παίζει στερεοφωνικά εδώ επειδή το Dolby Atmos είναι ανενεργό στις Ρυθμίσεις."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta canción tiene una mezcla Dolby Atmos en %@. Suena en estéreo aquí porque Dolby Atmos está desactivado en Ajustes."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این آهنگ در %@ میکس Dolby Atmos دارد. اینجا استریو پخش می‌شود چون Dolby Atmos در تنظیمات خاموش است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tällä kappaleella on Dolby Atmos -miksaus palvelussa %@. Se soi täällä stereona, koska Dolby Atmos on pois päältä asetuksissa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "May Dolby Atmos mix ang kantang ito sa %@. Naka-stereo ito rito dahil naka-off ang Dolby Atmos sa Settings."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce morceau a un mixage Dolby Atmos sur %@. Il est lu en stéréo ici parce que Dolby Atmos est désactivé dans les Réglages."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ ગીતનું %@ પર Dolby Atmos મિક્સ છે. સેટિંગ્સમાં Dolby Atmos બંધ હોવાથી તે અહીં સ્ટીરિયોમાં વાગે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wannan waƙar tana da gaurayen Dolby Atmos a %@. Tana kunna da stereo a nan saboda an kashe Dolby Atmos a Saituna."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשיר הזה יש מיקס Dolby Atmos ב-%@. הוא מתנגן כאן בסטריאו כי Dolby Atmos כבוי בהגדרות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस गाने का %@ पर Dolby Atmos मिक्स है। यह यहाँ स्टीरियो में बजता है क्योंकि सेटिंग्स में Dolby Atmos बंद है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek a dalnak van Dolby Atmos keverése a(z) %@ szolgáltatásban. Itt sztereóban szól, mert a Dolby Atmos ki van kapcsolva a Beállításokban."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu ini punya mix Dolby Atmos di %@. Di sini diputar stereo karena Dolby Atmos mati di Pengaturan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo brano ha un mix Dolby Atmos su %@. Qui suona in stereo perché Dolby Atmos è disattivato in Impostazioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この曲には%@にDolby Atmosミックスがあります。設定でDolby Atmosがオフのため、ここではステレオで再生されます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಹಾಡಿಗೆ %@ ನಲ್ಲಿ Dolby Atmos ಮಿಕ್ಸ್ ಇದೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ Dolby Atmos ಆಫ್ ಆಗಿರುವುದರಿಂದ ಇದು ಇಲ್ಲಿ ಸ್ಟೀರಿಯೋದಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 노래는 %@에 Dolby Atmos 믹스가 있습니다. 설정에서 Dolby Atmos가 꺼져 있어 여기서는 스테레오로 재생됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ പാട്ടിന് %@-ൽ ഒരു Dolby Atmos മിക്സ് ഉണ്ട്. ക്രമീകരണങ്ങളിൽ Dolby Atmos ഓഫ് ആയതിനാൽ ഇത് ഇവിടെ സ്റ്റീരിയോയിൽ പ്ലേ ചെയ്യുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या गाण्याचा %@ वर Dolby Atmos मिक्स आहे. सेटिंग्जमध्ये Dolby Atmos बंद असल्याने ते इथे स्टिरिओमध्ये वाजते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu ini mempunyai adunan Dolby Atmos di %@. Ia dimainkan dalam stereo di sini kerana Dolby Atmos dimatikan dalam Tetapan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne sangen har en Dolby Atmos-miks på %@. Den spilles i stereo her fordi Dolby Atmos er slått av i Innstillinger."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit nummer heeft een Dolby Atmos-mix op %@. Het speelt hier in stereo omdat Dolby Atmos uit staat in Instellingen."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਸ ਗੀਤ ਦਾ %@ ’ਤੇ Dolby Atmos ਮਿਕਸ ਹੈ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ Dolby Atmos ਬੰਦ ਹੋਣ ਕਰਕੇ ਇਹ ਇੱਥੇ ਸਟੀਰੀਓ ਵਿੱਚ ਵੱਜਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten utwór ma miks Dolby Atmos w %@. Gra tu w stereo, bo Dolby Atmos jest wyłączony w Ustawieniach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta música tem uma mixagem Dolby Atmos no %@. Ela toca em estéreo aqui porque o Dolby Atmos está desativado nos Ajustes."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta música tem uma mistura Dolby Atmos no %@. Toca em estéreo aqui porque o Dolby Atmos está desativado nas Definições."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această melodie are un mixaj Dolby Atmos pe %@. Se aude în stereo aici pentru că Dolby Atmos este dezactivat în Setări."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här låten har en Dolby Atmos-mix på %@. Den spelas i stereo här eftersom Dolby Atmos är avstängt i Inställningar."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wimbo huu una mchanganyiko wa Dolby Atmos kwenye %@. Unacheza kwa stereo hapa kwa sababu Dolby Atmos imezimwa katika Mipangilio."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தப் பாடலுக்கு %@-இல் Dolby Atmos கலவை உள்ளது. அமைப்புகளில் Dolby Atmos அணைக்கப்பட்டிருப்பதால் இது இங்கே ஸ்டீரியோவில் ஒலிக்கிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ పాటకు %@లో Dolby Atmos మిక్స్ ఉంది. సెట్టింగ్‌లలో Dolby Atmos ఆఫ్ అయినందున ఇది ఇక్కడ స్టీరియోలో ప్లే అవుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลงนี้มีมิกซ์ Dolby Atmos บน %@ ที่นี่จะเล่นแบบสเตอริโอเพราะปิด Dolby Atmos ไว้ในการตั้งค่า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu şarkının %@ üzerinde bir Dolby Atmos miksi var. Ayarlar'da Dolby Atmos kapalı olduğu için burada stereo çalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця пісня має мікс Dolby Atmos у %@. Тут вона грає в стерео, бо Dolby Atmos вимкнено в Налаштуваннях."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس گانے کا %@ پر Dolby Atmos مکس ہے۔ یہ یہاں اسٹیریو میں چلتا ہے کیونکہ ترتیبات میں Dolby Atmos بند ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài hát này có bản phối Dolby Atmos trên %@. Ở đây nó phát stereo vì Dolby Atmos đang tắt trong Cài đặt."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這首歌在 %@ 上有 Dolby Atmos 混音。由於在設定中關閉了 Dolby Atmos，這裡以立體聲播放。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这首歌在 %@ 上有杜比全景声混音。由于在设置中关闭了杜比全景声，这里以立体声播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這首歌在 %@ 上有杜比全景聲混音。由於在設定中關閉了杜比全景聲，這裡以立體聲播放。"
+          }
+        }
+      }
+    },
+    "TIDAL sends its Dolby Atmos mixes protected (FairPlay), so macOS’s own player plays them, as TIDAL’s app does: Spatial Audio on headphones, the speakers of a multichannel output. Vespertine never sees those samples: no meters, never bit-perfect. Off, the stereo version plays.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL የDolby Atmos ቅይጦቹን ተጠብቀው (FairPlay) ይልካል፣ ስለዚህ እንደ TIDAL መተግበሪያ የmacOS የራሱ ማጫወቻ ያጫውታቸዋል፦ በጆሮ ማዳመጫ Spatial Audio፣ የባለብዙ ቻናል ውፅዓት ድምጽ ማጉያዎች። Vespertine እነዚያን ናሙናዎች በፍጹም አያይም፦ መለኪያ የለም፣ በፍጹም bit-perfect አይደለም። ሲጠፋ የስቴሪዮ ስሪቱ ይጫወታል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسل TIDAL مزجات Dolby Atmos محمية (FairPlay)، لذا يشغّلها مشغّل macOS نفسه، كما يفعل تطبيق TIDAL: الصوت المكاني في سماعات الرأس، ومكبرات الصوت لمخرج متعدد القنوات. لا يرى Vespertine تلك العينات أبدًا: لا مقاييس، ولا تطابق بتّي أبدًا. عند الإيقاف تُشغَّل نسخة الستيريو."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL তার Dolby Atmos মিক্স সুরক্ষিত (FairPlay) অবস্থায় পাঠায়, তাই সেগুলো macOS-এর নিজের প্লেয়ার বাজায়, যেমন TIDAL-এর অ্যাপ: হেডফোনে স্পেশিয়াল অডিও, মাল্টিচ্যানেল আউটপুটের স্পিকার। Vespertine সেই স্যাম্পল কখনো দেখে না: কোনো মিটার নেই, কখনো bit-perfect নয়। বন্ধ থাকলে স্টেরিও সংস্করণ বাজে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL posílá své mixy Dolby Atmos chráněné (FairPlay), takže je přehrává vlastní přehrávač macOS, stejně jako aplikace TIDAL: prostorový zvuk ve sluchátkách, reproduktory vícekanálového výstupu. Vespertine tyto vzorky nikdy nevidí: žádné měřiče, nikdy bit-perfect. Vypnuto, hraje stereo verze."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL sender sine Dolby Atmos-mix beskyttet (FairPlay), så macOS’ egen afspiller afspiller dem, som TIDAL-appen gør: rumlig lyd i hovedtelefoner, højttalerne på en flerkanalsudgang. Vespertine ser aldrig de samples: ingen målere, aldrig bitperfekt. Slået fra afspilles stereoudgaven."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL sendet seine Dolby Atmos-Mixe geschützt (FairPlay), daher spielt sie der eigene Player von macOS, wie in der TIDAL-App: 3D-Audio mit Kopfhörern, die Lautsprecher einer Mehrkanal-Ausgabe. Vespertine sieht diese Samples nie: keine Pegelanzeigen, nie bitgenau. Aus, spielt die Stereofassung."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το TIDAL στέλνει τις μίξεις Dolby Atmos προστατευμένες (FairPlay), οπότε τις παίζει η δική του εφαρμογή αναπαραγωγής του macOS, όπως η εφαρμογή του TIDAL: χωρικός ήχος στα ακουστικά, τα ηχεία μιας πολυκαναλικής εξόδου. Το Vespertine δεν βλέπει ποτέ αυτά τα δείγματα: χωρίς μετρητές, ποτέ bit-perfect. Όταν είναι ανενεργό, παίζει η στερεοφωνική εκδοχή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL envía sus mezclas Dolby Atmos protegidas (FairPlay), así que las reproduce el propio reproductor de macOS, como la app de TIDAL: Audio espacial con auriculares, los altavoces de una salida multicanal. Vespertine nunca ve esas muestras: sin medidores, nunca bit-perfect. Desactivado, suena la versión estéreo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL میکس‌های Dolby Atmos خود را محافظت‌شده (FairPlay) می‌فرستد، پس پخش‌کنندهٔ خود macOS آن‌ها را پخش می‌کند، مانند اپ TIDAL: صدای فضایی در هدفون، بلندگوهای یک خروجی چندکاناله. Vespertine هرگز آن نمونه‌ها را نمی‌بیند: بدون سنجه، هرگز بیت‌به‌بیت دقیق نیست. خاموش، نسخهٔ استریو پخش می‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL lähettää Dolby Atmos -miksauksensa suojattuina (FairPlay), joten macOS:n oma soitin toistaa ne, kuten TIDAL-appi: tilaääni kuulokkeilla, monikanavaisen ulostulon kaiuttimet. Vespertine ei koskaan näe näitä näytteitä: ei mittareita, ei koskaan bittitarkka. Pois päältä soi stereoversio."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipinapadala ng TIDAL ang mga Dolby Atmos mix nito nang protektado (FairPlay), kaya ang sariling player ng macOS ang nagpe-play sa mga ito, gaya ng app ng TIDAL: Spatial Audio sa headphones, ang mga speaker ng multichannel na output. Hindi kailanman nakikita ng Vespertine ang mga sample na iyon: walang meter, hindi kailanman bit-perfect. Kapag naka-off, ang stereo na bersyon ang tumutugtog."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL envoie ses mixages Dolby Atmos protégés (FairPlay), donc le lecteur de macOS les lit, comme l’app TIDAL : Audio spatial au casque, les haut-parleurs d’une sortie multicanal. Vespertine ne voit jamais ces échantillons : pas d’indicateurs de niveau, jamais bit-perfect. Désactivé, la version stéréo est lue."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL તેના Dolby Atmos મિક્સ સુરક્ષિત (FairPlay) મોકલે છે, તેથી macOSનું પોતાનું પ્લેયર તેને વગાડે છે, જેમ TIDALની ઍપ: હેડફોન પર સ્પેશિયલ ઑડિયો, મલ્ટિચેનલ આઉટપુટના સ્પીકર. Vespertine તે સેમ્પલ ક્યારેય જોતું નથી: કોઈ મીટર નહીં, ક્યારેય bit-perfect નહીં. બંધ હોય તો સ્ટીરિયો આવૃત્તિ વાગે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL na aika gaurayen Dolby Atmos ɗinsa da kariya (FairPlay), don haka mai kunnawa na macOS da kansa ke kunna su, kamar manhajar TIDAL: Spatial Audio a belun kunne, lasifikan fitarwa mai tashoshi da yawa. Vespertine ba ya taɓa ganin waɗannan samfuran: babu mitoci, ba bit-perfect ba har abada. Idan an kashe, sigar stereo ce ke kunnawa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏TIDAL שולח את מיקסי ה-Dolby Atmos שלו מוגנים (FairPlay), ולכן הנגן של macOS עצמו מנגן אותם, כמו האפליקציה של TIDAL: שמע מרחבי באוזניות, הרמקולים של יציאה רב-ערוצית. Vespertine לעולם לא רואה את הדגימות האלה: בלי מדים, לעולם לא bit-perfect. כשכבוי, מתנגנת גרסת הסטריאו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL अपने Dolby Atmos मिक्स सुरक्षित (FairPlay) भेजता है, इसलिए उन्हें macOS का अपना प्लेयर बजाता है, जैसे TIDAL का ऐप: हेडफ़ोन पर स्पेशियल ऑडियो, मल्टीचैनल आउटपुट के स्पीकर। Vespertine वे सैंपल कभी नहीं देखता: कोई मीटर नहीं, कभी bit-perfect नहीं। बंद होने पर स्टीरियो संस्करण बजता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A TIDAL védetten (FairPlay) küldi a Dolby Atmos keveréseit, ezért a macOS saját lejátszója játssza le őket, ahogy a TIDAL appja: térhatású hang fejhallgatón, egy többcsatornás kimenet hangszórói. A Vespertine sosem látja ezeket a mintákat: nincsenek mérők, sosem bitpontos. Kikapcsolva a sztereó változat szól."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL mengirim mix Dolby Atmos-nya dalam bentuk terlindungi (FairPlay), jadi pemutar milik macOS sendiri yang memutarnya, seperti app TIDAL: Audio Spasial di headphone, speaker dari output multikanal. Vespertine tidak pernah melihat sampel itu: tanpa meter, tidak pernah bit-perfect. Saat mati, versi stereo yang diputar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL invia i suoi mix Dolby Atmos protetti (FairPlay), quindi li riproduce il player di macOS, come l’app di TIDAL: Audio spaziale in cuffia, gli altoparlanti di un’uscita multicanale. Vespertine non vede mai quei campioni: niente indicatori di livello, mai bit-perfect. Disattivato, suona la versione stereo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDALはDolby Atmosミックスを保護（FairPlay）付きで送るため、TIDALのアプリと同じくmacOS自身のプレーヤーが再生します。ヘッドフォンでは空間オーディオ、マルチチャンネル出力ではそのスピーカーで。Vespertineはそのサンプルを一切見ません。メーターはなく、ビットパーフェクトにもなりません。オフにするとステレオ版が再生されます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL ತನ್ನ Dolby Atmos ಮಿಕ್ಸ್‌ಗಳನ್ನು ಸಂರಕ್ಷಿತವಾಗಿ (FairPlay) ಕಳುಹಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ TIDAL ಆ್ಯಪ್‌ನಂತೆಯೇ macOS ನ ಸ್ವಂತ ಪ್ಲೇಯರ್ ಅವುಗಳನ್ನು ಪ್ಲೇ ಮಾಡುತ್ತದೆ: ಹೆಡ್‌ಫೋನ್‌ಗಳಲ್ಲಿ ಸ್ಪೇಷಿಯಲ್ ಆಡಿಯೋ, ಮಲ್ಟಿಚಾನೆಲ್ ಔಟ್‌ಪುಟ್‌ನ ಸ್ಪೀಕರ್‌ಗಳು. Vespertine ಆ ಮಾದರಿಗಳನ್ನು ಎಂದಿಗೂ ನೋಡುವುದಿಲ್ಲ: ಮೀಟರ್‌ಗಳಿಲ್ಲ, ಎಂದಿಗೂ bit-perfect ಅಲ್ಲ. ಆಫ್ ಆದರೆ ಸ್ಟೀರಿಯೋ ಆವೃತ್ತಿ ಪ್ಲೇ ಆಗುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL은 Dolby Atmos 믹스를 보호된 상태(FairPlay)로 보내므로, TIDAL 앱처럼 macOS 자체 플레이어가 재생합니다. 헤드폰에서는 공간 음향, 멀티채널 출력에서는 그 스피커로 재생됩니다. Vespertine은 그 샘플을 전혀 보지 않습니다. 미터가 없고, 비트퍼펙트가 되지 않습니다. 끄면 스테레오 버전이 재생됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL അതിന്റെ Dolby Atmos മിക്സുകൾ സംരക്ഷിതമായി (FairPlay) അയയ്ക്കുന്നു, അതിനാൽ TIDAL ആപ്പ് ചെയ്യുന്നതുപോലെ macOS-ന്റെ സ്വന്തം പ്ലേയർ അവ പ്ലേ ചെയ്യുന്നു: ഹെഡ്‌ഫോണുകളിൽ സ്പേഷ്യൽ ഓഡിയോ, മൾട്ടിചാനൽ ഔട്ട്‌പുട്ടിന്റെ സ്പീക്കറുകൾ. Vespertine ആ സാമ്പിളുകൾ ഒരിക്കലും കാണുന്നില്ല: മീറ്ററുകളില്ല, ഒരിക്കലും bit-perfect അല്ല. ഓഫ് ആണെങ്കിൽ സ്റ്റീരിയോ പതിപ്പ് പ്ലേ ചെയ്യുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL त्याचे Dolby Atmos मिक्स संरक्षित (FairPlay) पाठवते, म्हणून ते macOS चा स्वतःचा प्लेयर वाजवतो, जसे TIDAL चे ॲप: हेडफोनवर स्पेशियल ऑडिओ, मल्टिचॅनल आउटपुटचे स्पीकर. Vespertine ला ते सॅम्पल कधीच दिसत नाहीत: मीटर नाहीत, कधीच bit-perfect नाही. बंद असल्यास स्टिरिओ आवृत्ती वाजते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL menghantar adunan Dolby Atmos dalam bentuk dilindungi (FairPlay), jadi pemain macOS sendiri yang memainkannya, seperti apl TIDAL: Audio Ruang pada fon kepala, pembesar suara output berbilang saluran. Vespertine tidak pernah melihat sampel itu: tiada meter, tidak pernah bit-perfect. Apabila dimatikan, versi stereo dimainkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL sender Dolby Atmos-miksene sine beskyttet (FairPlay), så macOS sin egen spiller spiller dem, slik TIDAL-appen gjør: romlig lyd i hodetelefoner, høyttalerne på en flerkanalsutgang. Vespertine ser aldri de samplene: ingen målere, aldri bitperfekt. Av spilles stereoversjonen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL stuurt zijn Dolby Atmos-mixen beschermd (FairPlay), dus de eigen speler van macOS speelt ze af, zoals de TIDAL-app: ruimtelijke audio op een koptelefoon, de luidsprekers van een meerkanaals uitvoer. Vespertine ziet die samples nooit: geen meters, nooit bit-perfect. Uit speelt de stereoversie."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL ਆਪਣੇ Dolby Atmos ਮਿਕਸ ਸੁਰੱਖਿਅਤ (FairPlay) ਭੇਜਦਾ ਹੈ, ਇਸ ਲਈ ਉਨ੍ਹਾਂ ਨੂੰ macOS ਦਾ ਆਪਣਾ ਪਲੇਅਰ ਵਜਾਉਂਦਾ ਹੈ, ਜਿਵੇਂ TIDAL ਦੀ ਐਪ: ਹੈੱਡਫ਼ੋਨਾਂ ’ਤੇ ਸਪੇਸ਼ੀਅਲ ਆਡੀਓ, ਮਲਟੀਚੈਨਲ ਆਊਟਪੁੱਟ ਦੇ ਸਪੀਕਰ। Vespertine ਉਹ ਸੈਂਪਲ ਕਦੇ ਨਹੀਂ ਵੇਖਦਾ: ਕੋਈ ਮੀਟਰ ਨਹੀਂ, ਕਦੇ bit-perfect ਨਹੀਂ। ਬੰਦ ਹੋਵੇ ਤਾਂ ਸਟੀਰੀਓ ਸੰਸਕਰਣ ਵੱਜਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL wysyła swoje miksy Dolby Atmos jako chronione (FairPlay), więc odtwarza je własny odtwarzacz macOS, jak aplikacja TIDAL: dźwięk przestrzenny w słuchawkach, głośniki wyjścia wielokanałowego. Vespertine nigdy nie widzi tych próbek: bez mierników, nigdy bit-perfect. Wyłączone, gra wersja stereo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TIDAL envia suas mixagens Dolby Atmos protegidas (FairPlay), então o próprio player do macOS as reproduz, como o app do TIDAL: Áudio Espacial nos fones, os alto-falantes de uma saída multicanal. O Vespertine nunca vê essas amostras: sem medidores, nunca bit-perfect. Desativado, toca a versão estéreo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TIDAL envia as suas misturas Dolby Atmos protegidas (FairPlay), por isso é o próprio leitor do macOS que as reproduz, como a app do TIDAL: Áudio espacial com auscultadores, os altifalantes de uma saída multicanal. O Vespertine nunca vê essas amostras: sem medidores, nunca bit-perfect. Desativado, toca a versão estéreo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL trimite mixajele Dolby Atmos protejate (FairPlay), așa că le redă playerul propriu al macOS, ca aplicația TIDAL: audio spațial în căști, difuzoarele unei ieșiri multicanal. Vespertine nu vede niciodată acele eșantioane: fără indicatoare, niciodată bit-perfect. Dezactivat, se aude versiunea stereo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL skickar sina Dolby Atmos-mixar skyddade (FairPlay), så macOS egen spelare spelar dem, som TIDAL-appen gör: rumsligt ljud i hörlurar, högtalarna i en flerkanalsutgång. Vespertine ser aldrig de samplen: inga mätare, aldrig bitperfekt. Av spelas stereoversionen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL hutuma michanganyiko yake ya Dolby Atmos ikiwa imelindwa (FairPlay), kwa hivyo kicheza cha macOS chenyewe huicheza, kama programu ya TIDAL: Spatial Audio kwenye vipokea sauti, spika za towe la chaneli nyingi. Vespertine haioni sampuli hizo kamwe: hakuna mita, kamwe si bit-perfect. Ikizimwa, toleo la stereo hucheza."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL தன் Dolby Atmos கலவைகளைப் பாதுகாக்கப்பட்ட (FairPlay) வடிவில் அனுப்புகிறது, எனவே TIDAL ஆப்பைப் போலவே macOS-இன் சொந்த பிளேயர் அவற்றை இயக்குகிறது: ஹெட்ஃபோன்களில் ஸ்பேஷியல் ஆடியோ, மல்டிசேனல் வெளியீட்டின் ஸ்பீக்கர்கள். Vespertine அந்த மாதிரிகளை ஒருபோதும் பார்ப்பதில்லை: மீட்டர்கள் இல்லை, ஒருபோதும் bit-perfect இல்லை. அணைத்தால் ஸ்டீரியோ பதிப்பு ஒலிக்கும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL తన Dolby Atmos మిక్స్‌లను రక్షితంగా (FairPlay) పంపుతుంది, కాబట్టి TIDAL యాప్ లాగే macOS సొంత ప్లేయర్ వాటిని ప్లే చేస్తుంది: హెడ్‌ఫోన్‌లలో స్పేషియల్ ఆడియో, మల్టీఛానల్ అవుట్‌పుట్ స్పీకర్లు. Vespertine ఆ శాంపిల్స్‌ను ఎప్పుడూ చూడదు: మీటర్లు లేవు, ఎప్పుడూ bit-perfect కాదు. ఆఫ్ చేస్తే స్టీరియో వెర్షన్ ప్లే అవుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL ส่งมิกซ์ Dolby Atmos แบบมีการป้องกัน (FairPlay) ตัวเล่นของ macOS เองจึงเล่นมิกซ์เหล่านั้น เหมือนแอป TIDAL: เสียงตามตำแหน่งบนหูฟัง ลำโพงของเอาต์พุตหลายช่องสัญญาณ Vespertine ไม่เคยเห็นแซมเปิลเหล่านั้น: ไม่มีมิเตอร์ ไม่เคย bit-perfect เมื่อปิดจะเล่นเวอร์ชันสเตอริโอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL, Dolby Atmos mikslerini korumalı (FairPlay) gönderir; bu yüzden onları TIDAL uygulamasında olduğu gibi macOS'un kendi oynatıcısı çalar: kulaklıkta Uzamsal Ses, çok kanallı bir çıkışın hoparlörleri. Vespertine bu örnekleri hiç görmez: gösterge yok, asla bit-perfect değil. Kapalıyken stereo sürüm çalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL надсилає свої мікси Dolby Atmos захищеними (FairPlay), тож їх відтворює власний плеєр macOS, як у застосунку TIDAL: просторове аудіо в навушниках, динаміки багатоканального виходу. Vespertine ніколи не бачить цих семплів: без індикаторів, ніколи не bit-perfect. Вимкнено — грає стереоверсія."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL اپنے Dolby Atmos مکس محفوظ (FairPlay) بھیجتا ہے، اس لیے انہیں macOS کا اپنا پلیئر چلاتا ہے، جیسے TIDAL کی ایپ: ہیڈفونز پر اسپیشل آڈیو، ملٹی چینل آؤٹ پٹ کے اسپیکر۔ Vespertine وہ نمونے کبھی نہیں دیکھتا: کوئی میٹر نہیں، کبھی bit-perfect نہیں۔ بند ہو تو اسٹیریو ورژن چلتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL gửi các bản phối Dolby Atmos ở dạng được bảo vệ (FairPlay), nên trình phát của chính macOS phát chúng, như ứng dụng TIDAL: Âm thanh không gian trên tai nghe, loa của đầu ra đa kênh. Vespertine không bao giờ thấy các mẫu đó: không có đồng hồ đo, không bao giờ bit-perfect. Khi tắt, bản stereo được phát."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL 以受保護（FairPlay）的形式傳送 Dolby Atmos 混音，因此由 macOS 自己的播放器播放，與 TIDAL App 一樣：耳機上為空間音訊，多聲道輸出上為其喇叭。Vespertine 從不接觸這些取樣：沒有音量計，永遠不會位元完美。關閉時播放立體聲版本。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL 以受保护（FairPlay）的形式发送杜比全景声混音，因此由 macOS 自己的播放器播放，与 TIDAL 应用一样：耳机上为空间音频，多声道输出上为其扬声器。Vespertine 从不接触这些采样：没有电平表，永远不会比特完美。关闭时播放立体声版本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TIDAL 以受保護（FairPlay）的形式傳送杜比全景聲混音，因此由 macOS 自己的播放器播放，與 TIDAL App 相同：耳機上為空間音訊，多聲道輸出上為其揚聲器。Vespertine 從不接觸這些取樣：沒有音量表，永遠不會位元完美。關閉時播放立體聲版本。"
           }
         }
       }
