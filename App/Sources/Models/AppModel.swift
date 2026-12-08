@@ -344,6 +344,7 @@ final class AppModel {
         let demoServer = arguments.string(forKey: "VespertineStreamingDemo") != nil || arguments.string(forKey: "VespertineTidalPreview") != nil
             || arguments.string(forKey: "VespertineTidalSignIn") != nil || arguments.string(forKey: "VespertineTidalState") != nil
             || arguments.string(forKey: "VespertineTidalDemo") != nil
+            || (arguments.string(forKey: "VespertineTidalLive") != nil && arguments.string(forKey: "VespertineDataDirectory") != nil)
         streaming = StreamingModel(library: library, defaults: settings.store, player: player,
                                    credentials: demoServer ? MemoryCredentialStore() : KeychainCredentialStore())
         player.streamedSongPlayed = { [weak streaming = self.streaming] track, date in streaming?.played(track, at: date) }
