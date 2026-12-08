@@ -17,9 +17,10 @@ public protocol TidalPlayReporting: Sendable {
     func reportPlayed(trackID: String, at date: Date, credential: TidalCredential) async throws
 }
 
-public final class TidalProvider: StreamingProvider, @unchecked Sendable {
-    /// What the provider can do. `.playReports` is the listener's separate switch, off by default.
-    public static let supported: ProviderCapabilities = [.search, .library, .playlists, .favorites, .catalog, .playReports, .rangeRequests]
+public final class TidalProvider: StreamingProvider, ProtectedStreamProviding, @unchecked Sendable {
+    /// What the provider can do. `.playReports` is the listener's separate switch, off by default; `.immersive` (Dolby Atmos
+    /// through macOS's own player) is the listener's switch too, on by default.
+    public static let supported: ProviderCapabilities = [.search, .library, .playlists, .favorites, .catalog, .playReports, .rangeRequests, .immersive]
 
     /// What the streaming core is told of TIDAL with these client credentials: sign-in on TIDAL's own page (Max) when the
     /// client allows it, else with a code (Lossless); a ceiling that starts at the best the client can get; nothing kept.
@@ -49,6 +50,14 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
     private let allowsLoopbackHTTP: Bool
     private let reporter: (any TidalPlayReporting)?
     private let stopped = Locked(false)
+
+    /// What the provider knows of songs' Dolby Atmos mixes, in memory: whether a song has one (from every list of songs it read),
+    /// and why a song's mix didn't play, for its stereo version's signal path.
+    private struct AtmosBook {
+        var hasMix: [String: Bool] = [:]
+        var stereoBecause: [String: StreamDelivery.AtmosMix] = [:]
+    }
+    private let atmos = Locked(AtmosBook())
 
     public init(account: String, store: any CredentialStore, client credentials: TidalClientCredentials, endpoints: TidalEndpoints = .tidal,
                 allowsLoopbackHTTP: Bool = false, timeout: TimeInterval = 20, gate: RequestGate = RequestGate(),
@@ -109,7 +118,7 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
 
     public func search(_ text: String, limit: Int) async throws -> [StreamedSong] {
         try running()
-        return try await client.search(text, limit: limit).tracks.filter(\.isStreamable).map { $0.song() }
+        return try await noted(client.search(text, limit: limit).tracks).filter(\.isStreamable).map { $0.song() }
     }
 
     public func tracks(of albumID: String) async throws -> [StreamedSong] {
@@ -117,7 +126,7 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
         async let album = client.album(albumID)
         async let tracks = client.albumTracks(albumID)
         let full = try? await album
-        return try await tracks.filter(\.isStreamable).map { $0.song(album: full) }
+        return try await noted(tracks).filter(\.isStreamable).map { $0.song(album: full) }
     }
 
     /// The account's collection: hearted tracks, the tracks of hearted albums, and the tracks of its own and hearted
@@ -127,6 +136,7 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
         var songs: [StreamedSong] = []
         var seen = Set<String>()
         func add(_ track: TidalTrack, album: TidalAlbum? = nil, starred: Bool = false) {
+            _ = noted([track])
             guard track.isStreamable, seen.insert(track.id.value).inserted else { return }
             songs.append(track.song(album: album, starred: starred))
         }
@@ -175,6 +185,47 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
         return try await client.image(coverArt)
     }
 
+    // MARK: Dolby Atmos
+
+    /// Notes which of `tracks` have a Dolby Atmos mix, and answers them as they were.
+    func noted(_ tracks: [TidalTrack]) -> [TidalTrack] {
+        atmos.withLock { book in
+            for track in tracks { book.hasMix[track.id.value] = track.hasAtmos }
+            if book.hasMix.count > 20_000 { book.hasMix.removeAll() }
+        }
+        return tracks
+    }
+
+    /// Whether the song has a Dolby Atmos mix: from the lists already read, else from TIDAL once.
+    private func hasMix(_ songID: String) throws -> Bool {
+        if let known = atmos.withLock({ $0.hasMix[songID] }) { return known }
+        let client = client
+        let track = try TidalBlocking.wait { try await client.track(songID, .playback) }
+        return noted([track]).first?.hasAtmos == true
+    }
+
+    /// The song's Dolby Atmos mix as TIDAL sends it, protected HLS under FairPlay, for macOS's own player; nil for a song with
+    /// no mix (nothing is asked), while the listener's switch is off, or when TIDAL sends anything else. Blocks.
+    public func openProtectedStream(_ songID: String, allowed: Bool) throws -> (any ProtectedStream)? {
+        try running()
+        guard TidalID.isNumeric(songID), try hasMix(songID) else { return nil }
+        guard allowed else {
+            atmos.withLock { $0.stereoBecause[songID] = .off }
+            return nil
+        }
+        try gate.throwIfWaiting()
+        let client = client, loopback = allowsLoopbackHTTP
+        let answer = try TidalBlocking.wait { try await TidalAtmos.ask(songID, client: client, allowsLoopbackHTTP: loopback) }
+        guard case .fairPlay(let playlist, let certificate, let licence) = answer else {
+            atmos.withLock { $0.stereoBecause[songID] = .notSent }
+            return nil
+        }
+        atmos.withLock { $0.stereoBecause[songID] = nil }
+        return TidalProtectedStream(trackID: songID, playlist: playlist, certificate: certificate, licence: licence, client: client, ceiling: .max) {
+            [atmos] id, _ in atmos.withLock { $0.stereoBecause[id] = .couldNotPlay }
+        }
+    }
+
     // MARK: Playing
 
     public func openStream(_ songID: String) throws -> any RemoteCacheReader { try openStream(songID, ceiling: nil) }
@@ -185,10 +236,11 @@ public final class TidalProvider: StreamingProvider, @unchecked Sendable {
         try gate.throwIfWaiting()
         let resolver = resolver
         let auth = auth
-        let stream = try TidalBlocking.wait {
+        var stream = try TidalBlocking.wait {
             let limit = await auth.stored()?.qualityLimit
             return try await resolver.resolve(songID, ceiling: ceiling ?? .max, limit: limit)
         }
+        stream.atmosMix = atmos.withLock { $0.stereoBecause[songID] }
         let tier = stream.tier
         let cdn = TidalCDN(timeout: timeout, allowsLoopbackHTTP: allowsLoopbackHTTP)
         return try TidalReader.open(stream, cdn: cdn, policy: allowsLoopbackHTTP ? .listenersOwn : .fromTheNetwork) {

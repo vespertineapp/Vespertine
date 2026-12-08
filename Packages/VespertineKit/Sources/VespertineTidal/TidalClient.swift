@@ -87,6 +87,49 @@ struct TidalClient: Sendable {
         }
     }
 
+    /// A GET of TIDAL's public API (version 2, JSON:API), with the account's token, sent again once with a fresh token if TIDAL
+    /// turns the token down.
+    func openAPI(_ path: String, _ items: [(String, String)], _ priority: RequestPriority) async throws -> Data {
+        try await authorized(priority) { token in
+            var request = URLRequest(url: TidalHTTP.url(endpoints.openAPI.appending(path: path), items), cachePolicy: .reloadIgnoringLocalCacheData)
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/vnd.api+json", forHTTPHeaderField: "Accept")
+            return request
+        }
+    }
+
+    /// A FairPlay licence from TIDAL's licence server: the key request (SPC) in, the content key (CKC) out, with the account's
+    /// token and the song's playback session, as TIDAL's own player asks.
+    func licence(_ url: URL, body: Data, sessionID: String) async throws -> Data {
+        try await authorized(.playback) { token in
+            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+            request.httpMethod = "POST"
+            request.httpBody = body
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+            request.setValue(sessionID, forHTTPHeaderField: "X-Tidal-Streaming-Session-Id")
+            return request
+        }
+    }
+
+    /// Sends the request `make` builds with the account's token; a 401 about the token gets one more try with a fresh one.
+    private func authorized(_ priority: RequestPriority, _ make: (String) -> URLRequest) async throws -> Data {
+        var credential = try await auth.current(priority)
+        var turnedDown = false
+        while true {
+            guard let token = credential.accessToken else { throw StreamingError.signedOut }
+            let (data, response) = try await http.send(make(token), priority, secrets: credential.secrets)
+            if (200..<300).contains(response.statusCode) { return data }
+            let refusal = TidalRefusal(status: response.statusCode, data: data)
+            if refusal.isTokenProblem, !turnedDown {
+                turnedDown = true
+                credential = try await auth.turnedDown(token, priority)
+                continue
+            }
+            throw refusal
+        }
+    }
+
     func decode<T: Decodable>(_ type: T.Type, _ path: String, _ items: [(String, String)] = [], _ priority: RequestPriority) async throws -> T {
         let data = try await data(.get, path, items, priority)
         do {
@@ -200,6 +243,11 @@ struct TidalClient: Sendable {
                                                                          ("limit", "\(max(1, min(limit, 100)))"), ("offset", "0")], priority)
         return TidalSearchResult(tracks: answer.tracks?.items ?? [], albums: answer.albums?.items ?? [],
                                  artists: answer.artists?.items ?? [], playlists: answer.playlists?.items ?? [])
+    }
+
+    func track(_ id: String, _ priority: RequestPriority = .browsing) async throws -> TidalTrack {
+        guard TidalID.isNumeric(id) else { throw StreamingError.malformedAnswer }
+        return try await decode(TidalTrack.self, "tracks/\(id)", [], priority)
     }
 
     func album(_ id: String, _ priority: RequestPriority = .browsing) async throws -> TidalAlbum {

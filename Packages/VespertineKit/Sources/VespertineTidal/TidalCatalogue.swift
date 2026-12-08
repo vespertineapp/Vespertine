@@ -107,7 +107,7 @@ public extension TidalProvider {
         let found = try await client.search(text, limit: limit)
         return TidalSearchPage(artists: found.artists.map(\.catalogue),
                                albums: found.albums.filter { $0.streamReady != false }.map(\.catalogue),
-                               songs: found.tracks.filter(\.isStreamable).map { $0.song() })
+                               songs: noted(found.tracks).filter(\.isStreamable).map { $0.song() })
     }
 
     /// An album's page. Whether it is in the collection is read from the account's hearted albums.
@@ -117,7 +117,7 @@ public extension TidalProvider {
         async let tracks = client.albumTracks(id)
         async let hearted = client.favoriteAlbums(.browsing)
         let full = try await album
-        let songs = try await tracks.filter(\.isStreamable).map { $0.song(album: full) }
+        let songs = try await noted(tracks).filter(\.isStreamable).map { $0.song(album: full) }
         let inCollection = (try? await hearted)?.contains { $0.id == full.id } ?? false
         return TidalAlbumPage(album: full.catalogue, songs: songs, inCollection: inCollection)
     }
@@ -130,7 +130,7 @@ public extension TidalProvider {
         async let albums = client.artistAlbums(id)
         async let singles = client.artistAlbums(id, filter: "EPSANDSINGLES")
         func newest(_ list: [TidalAlbum]) -> [TidalCatalogueAlbum] { list.map(\.catalogue).sorted { ($0.year ?? 0) > ($1.year ?? 0) } }
-        return TidalArtistPage(artist: try await artist.catalogue, topSongs: try await top.filter(\.isStreamable).map { $0.song() },
+        return TidalArtistPage(artist: try await artist.catalogue, topSongs: try await noted(top).filter(\.isStreamable).map { $0.song() },
                                albums: newest(try await albums), singles: newest((try? await singles) ?? []))
     }
 

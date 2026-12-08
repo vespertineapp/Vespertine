@@ -35,6 +35,8 @@ public struct TidalStream: Sendable, Equatable {
     public var trackPeak: Double?
     public var albumGain: Double?
     public var albumPeak: Double?
+    /// The song has a Dolby Atmos mix that didn't play, and why (this is its stereo version).
+    public var atmosMix: StreamDelivery.AtmosMix? = nil
 
     public var isFLAC: Bool { codec.lowercased() == "flac" }
 
@@ -204,8 +206,10 @@ public extension TidalStream {
 
     /// What the signal path says arrived.
     var delivered: StreamDelivery {
-        StreamDelivery(service: Tidal.name, quality: tier.quality, asked: asked.quality, codec: codecName,
-                       bitDepth: isFLAC ? bitDepth : nil, sampleRate: sampleRate, isAtmos: isAtmos, rewrapped: isRewrapped,
-                       fileExtension: fileExtension)
+        var delivery = StreamDelivery(service: Tidal.name, quality: tier.quality, asked: asked.quality, codec: codecName,
+                                      bitDepth: isFLAC ? bitDepth : nil, sampleRate: sampleRate, isAtmos: isAtmos, rewrapped: isRewrapped,
+                                      fileExtension: fileExtension)
+        delivery.atmosMix = isAtmos ? nil : atmosMix
+        return delivery
     }
 }

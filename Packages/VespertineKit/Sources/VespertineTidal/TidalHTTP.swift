@@ -19,23 +19,27 @@ public struct TidalEndpoints: Sendable, Equatable {
     public var api: URL
     /// Covers and pictures, by their UUID.
     public var images: URL
+    /// TIDAL's public API (version 2), whose track manifests send Dolby Atmos.
+    public var openAPI: URL
 
-    public init(auth: URL, login: URL, api: URL, images: URL) {
+    public init(auth: URL, login: URL, api: URL, images: URL, openAPI: URL = URL(string: "https://openapi.tidal.com/v2")!) {
         self.auth = auth
         self.login = login
         self.api = api
         self.images = images
+        self.openAPI = openAPI
     }
 
     public static let tidal = TidalEndpoints(auth: URL(string: "https://auth.tidal.com/v1/oauth2")!,
                                              login: URL(string: "https://login.tidal.com")!,
                                              api: URL(string: "https://api.tidal.com/v1")!,
-                                             images: URL(string: "https://resources.tidal.com/images")!)
+                                             images: URL(string: "https://resources.tidal.com/images")!,
+                                             openAPI: URL(string: "https://openapi.tidal.com/v2")!)
 
-    /// Everything under one address of a fake TIDAL: `<base>/v1/oauth2`, `<base>/login`, `<base>/v1`, `<base>/images`.
+    /// Everything under one address of a fake TIDAL: `<base>/v1/oauth2`, `<base>/login`, `<base>/v1`, `<base>/images`, `<base>/v2`.
     public static func local(_ base: URL) -> TidalEndpoints {
         TidalEndpoints(auth: base.appending(path: "v1/oauth2"), login: base.appending(path: "login"), api: base.appending(path: "v1"),
-                       images: base.appending(path: "images"))
+                       images: base.appending(path: "images"), openAPI: base.appending(path: "v2"))
     }
 }
 

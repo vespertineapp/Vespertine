@@ -29,6 +29,17 @@ public struct ProviderCapabilities: OptionSet, Sendable, Hashable {
     /// Browses the service's whole catalogue, beyond the account's own library: search and album and artist pages that write
     /// nothing to the library until the listener adds something.
     public static let catalog = ProviderCapabilities(rawValue: 1 << 7)
+    /// Plays a song's Dolby Atmos mix, which the service sends only as a protected stream, through macOS's own player
+    /// (`ProtectedStreamProviding`). Behind the listener's own switch, on by default.
+    public static let immersive = ProviderCapabilities(rawValue: 1 << 8)
+}
+
+/// A provider whose service sends some songs' Dolby Atmos mixes only as protected streams (FairPlay), which macOS's own player
+/// plays (`.immersive`).
+public protocol ProtectedStreamProviding: AnyObject {
+    /// The protected stream to play `songID` from, or nil to play its ordinary stream. `allowed`: the listener's Atmos switch;
+    /// off, nothing is asked of the service, and the ordinary stream says the song has a mix that is off here. Blocks.
+    func openProtectedStream(_ songID: String, allowed: Bool) throws -> (any ProtectedStream)?
 }
 
 /// How good a stream a service sends, for a provider that offers several. The listener chooses the most a provider may send
@@ -334,8 +345,22 @@ public struct StreamDelivery: Sendable, Equatable {
     public var sampleRate: Int?
     /// Dolby Atmos (E-AC-3 JOC and the like).
     public var isAtmos: Bool
+    /// A protected stream (FairPlay) that macOS's own player plays: Vespertine never sees its samples.
+    public var protected: Bool = false
+    /// A stereo stream of a song that has a Dolby Atmos mix on the service, and why the mix didn't play.
+    public var atmosMix: AtmosMix? = nil
     /// FLAC that arrived in DASH segments and was rewrapped into a plain FLAC file, frame for frame.
     public var rewrapped: Bool
+
+    /// Why a song's Dolby Atmos mix didn't play, and its stereo version did.
+    public enum AtmosMix: Sendable, Equatable {
+        /// The listener's Atmos switch is off.
+        case off
+        /// The service didn't send the mix in a form macOS's player takes.
+        case notSent
+        /// macOS's player couldn't play it (no licence, no stream).
+        case couldNotPlay
+    }
     /// The extension of the file the engine reads.
     public var fileExtension: String
 
@@ -390,6 +415,19 @@ public struct StreamDelivery: Sendable, Equatable {
 
     /// Why the tier is what it is, when that is worth a sentence; nil when the tier asked for arrived.
     public var note: String? {
+        if protected {
+            return String(localized: "Protected stream (FairPlay): macOS plays it, and Vespertine never sees the samples.", comment: "Signal path note: a Dolby Atmos stream protected by FairPlay that macOS’s own player plays.")
+        }
+        switch atmosMix {
+        case .off:
+            return String(localized: "This song has a Dolby Atmos mix on \(service). It plays in stereo here because Dolby Atmos is off in Settings.", comment: "Signal path note: the song’s Dolby Atmos mix is switched off by the listener. %@ is the service (TIDAL).")
+        case .notSent:
+            return String(localized: "\(service) didn’t send its Dolby Atmos mix, so the stereo version played.", comment: "Signal path note: the service didn’t send a song’s Dolby Atmos mix. %@ is the service (TIDAL).")
+        case .couldNotPlay:
+            return String(localized: "\(service)’s Dolby Atmos mix couldn’t play here, so the stereo version played.", comment: "Signal path note: macOS couldn’t play a song’s Dolby Atmos mix. %@ is the service (TIDAL).")
+        case nil:
+            break
+        }
         guard steppedDown else { return nil }
         let asked = Self.name(asked)
         return String(localized: "\(service) didn’t send \(asked) for this song, so a lower tier played.", comment: "Signal path note: a streaming service refused the quality tier asked for. First %@ is the service (TIDAL), second the tier (Max).")

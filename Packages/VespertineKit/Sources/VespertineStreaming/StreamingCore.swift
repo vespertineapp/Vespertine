@@ -83,6 +83,10 @@ public final class StreamingCore: @unchecked Sendable {
     /// The UserDefaults key of the most a provider may send (a `StreamQuality`'s raw value), for providers that offer a choice.
     public static func qualityKey(_ id: String) -> String { "streaming.\(id).quality" }
 
+    /// The UserDefaults key of "Dolby Atmos when the service has it", for providers that play Atmos mixes (`.immersive`).
+    /// Registered true.
+    public static func immersiveKey(_ id: String) -> String { "streaming.\(id).immersive" }
+
     /// Registers every provider's switch, and its play reports, as off.
     public static func registerDefaults(_ defaults: UserDefaults, providers ids: [String]) {
         var values: [String: Any] = [:]
@@ -99,6 +103,7 @@ public final class StreamingCore: @unchecked Sendable {
         var values: [String: Any] = [:]
         for descriptor in descriptors {
             if let best = descriptor.qualityCeiling { values[qualityKey(descriptor.id)] = best.rawValue }
+            if descriptor.capabilities.contains(.immersive) { values[immersiveKey(descriptor.id)] = true }
         }
         if !values.isEmpty { defaults.register(defaults: values) }
     }
@@ -119,6 +124,8 @@ public final class StreamingCore: @unchecked Sendable {
         var reporting: Set<String> = []
         /// What the listener lowered a provider's quality to; a provider not in here sends its best.
         var quality: [String: StreamQuality] = [:]
+        /// Providers whose Dolby Atmos the listener turned off.
+        var immersiveOff: Set<String> = []
         /// By "<provider>/<account>".
         var providers: [String: any StreamingProvider] = [:]
         var tasks: [String: [UUID: Task<Void, Never>]] = [:]
@@ -239,6 +246,19 @@ public final class StreamingCore: @unchecked Sendable {
         }
     }
 
+    /// Whether a provider plays songs' Dolby Atmos mixes when its service has them: only one that can (`.immersive`), and only
+    /// while the listener's switch is on (it starts on).
+    public func immersive(_ id: String) -> Bool {
+        state.withLock { s in s.descriptors[id]?.capabilities.contains(.immersive) == true && !s.immersiveOff.contains(id) }
+    }
+
+    /// Sets the listener's Dolby Atmos switch for a provider, from the next song opened on.
+    public func setImmersive(_ on: Bool, for id: String) {
+        state.withLock { s in
+            if on { s.immersiveOff.remove(id) } else { s.immersiveOff.insert(id) }
+        }
+    }
+
     // MARK: Accounts
 
     /// The provider's accounts in the library; none while it is off.
@@ -288,6 +308,18 @@ public final class StreamingCore: @unchecked Sendable {
         let converted = StreamVerdict.isConverted(listed: listed, size: reader.size, fileExtension: reader.fileExtension, delivery: delivery)
         StreamFindings.record(.init(converted: converted, fileExtension: reader.fileExtension, size: reader.size, delivery: delivery), cacheKey: ref.cacheKey)
         return reader
+    }
+
+    /// The protected stream `ref` plays from through macOS's own player (a Dolby Atmos mix under FairPlay), or nil to open its
+    /// ordinary stream. What the service sent is noted for the signal path. Blocks.
+    func openProtected(_ ref: StreamLocation.Ref) throws -> (any ProtectedStream)? {
+        guard owns(ref), let provider = provider(ref.provider, account: ref.account) as? (any StreamingProvider & ProtectedStreamProviding),
+              provider.capabilities.contains(.immersive) else { return nil }
+        if let until = provider.waitingUntil { throw StreamingError.askedToWait(seconds: until.timeIntervalSinceNow) }
+        guard let stream = try provider.openProtectedStream(ref.id, allowed: immersive(ref.provider)) else { return nil }
+        let delivery = (stream as? any DeliveredStream)?.delivery
+        StreamFindings.record(.init(converted: false, fileExtension: "m3u8", size: 0, delivery: delivery), cacheKey: ref.cacheKey)
+        return stream
     }
 
     // MARK: What the server is told
@@ -397,8 +429,10 @@ enum StreamScheme {
     private static func update(had: Bool, has: Bool) {
         if has, !had {
             NetworkPlaybackCache.registerRemoteReader(scheme: StreamLocation.scheme, notAnsweringMessage: notAnswering) { try open($0) }
+            ProtectedStreams.register(scheme: StreamLocation.scheme) { try openProtected($0) }
         } else if had, !has {
             NetworkPlaybackCache.unregisterRemoteReader(scheme: StreamLocation.scheme)
+            ProtectedStreams.unregister(scheme: StreamLocation.scheme)
         }
     }
 
@@ -407,6 +441,13 @@ enum StreamScheme {
         let candidates = cores.withLock { $0.values.compactMap(\.core) }
         guard let core = candidates.first(where: { $0.owns(ref) }) else { throw StreamingError.off }
         return try core.open(ref)
+    }
+
+    static func openProtected(_ url: URL) throws -> (any ProtectedStream)? {
+        guard let ref = StreamLocation.ref(url) else { return nil }
+        let candidates = cores.withLock { $0.values.compactMap(\.core) }
+        guard let core = candidates.first(where: { $0.owns(ref) }) else { return nil }
+        return try core.openProtected(ref)
     }
 
     static var notAnswering: String {
