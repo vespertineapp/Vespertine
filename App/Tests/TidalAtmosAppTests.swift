@@ -52,6 +52,21 @@ struct TidalAtmosAppTests {
         #expect(!defaults.bool(forKey: StreamingCore.immersiveKey(Tidal.providerID)))
     }
 
+    @Test("A protected Atmos stream's signal path starts with what TIDAL sent, said to be protected (seen live: the row was missing)")
+    func protectedStreamRow() {
+        var atmos = StreamDelivery(service: Tidal.name, quality: .max, asked: .max, codec: "E-AC-3 JOC", sampleRate: 48_000, isAtmos: true,
+                                   fileExtension: "m3u8")
+        atmos.protected = true
+        let rendering = SystemRendering(format: "Dolby Atmos", objectLayout: nil, spatial: true, protected: true)
+        let steps = SystemRenderingView(rendering: rendering, device: "Headphones", streamedFrom: atmos).steps
+        #expect(steps.first?.title == "From TIDAL")
+        #expect(steps.first?.detail == "Dolby Atmos (48 kHz, E-AC-3 JOC). Protected stream (FairPlay): macOS plays it, and Vespertine never sees the samples.")
+        #expect(steps.first?.value == "protected")
+        #expect(steps.contains { $0.detail.contains("protected (FairPlay)") })
+        // A Dolby Atmos file has no such row.
+        #expect(SystemRenderingView(rendering: SystemRendering(format: "Dolby Atmos", objectLayout: "9.1.6", spatial: true), device: nil).steps.first?.title == "Source")
+    }
+
     @Test("Now Playing marks a protected Atmos stream as Dolby Atmos, and its stereo version by what arrived")
     func nowPlayingMark() {
         let track = StreamedSong(id: "247844430", title: "Atopos", album: "Fossora (Dolby Atmos)", albumId: "247844429", duration: 60, suffix: "flac")
