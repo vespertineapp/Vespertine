@@ -59,6 +59,37 @@ enum TidalWords {
     static func badge(_ quality: StreamQuality) -> String { StreamDelivery.name(quality).uppercased() }
 }
 
+/// What a TIDAL album or song is marked with: never more than this listener will get.
+enum TidalBadges {
+    /// The tier TIDAL lists, kept within the listener's quality and what the sign-in allows; none for an album that is only a
+    /// Dolby Atmos mix (TIDAL's tier there describes the lossy mix, not the stereo version that may play).
+    static func tier(_ listed: StreamQuality, ceiling: StreamQuality?, limit: StreamQuality?, atmosOnly: Bool = false) -> StreamQuality? {
+        guard !atmosOnly else { return nil }
+        return [listed, ceiling ?? .max, limit ?? .max].min()
+    }
+
+    static var atmosInStereo: String {
+        String(localized: "Dolby Atmos album, plays in stereo here", comment: "A TIDAL album page: the album is a Dolby Atmos mix, and the listener’s Dolby Atmos switch is off, so its stereo version plays.")
+    }
+
+    /// An album's marks after its year and song count: its tier (as above), then DOLBY ATMOS, or that it plays in stereo here.
+    static func albumLine(_ album: TidalCatalogueAlbum, ceiling: StreamQuality?, limit: StreamQuality?, immersive: Bool) -> [String] {
+        var parts: [String] = []
+        if let tier = tier(album.quality, ceiling: ceiling, limit: limit, atmosOnly: album.atmosOnly) { parts.append(TidalWords.badge(tier)) }
+        if album.hasAtmos { parts.append(immersive ? "DOLBY ATMOS" : atmosInStereo) }
+        return parts
+    }
+}
+
+extension StreamingModel {
+    /// The most TIDAL sends this listener: their quality, and what the signed-in account allows.
+    var tidalCeiling: (ceiling: StreamQuality?, limit: StreamQuality?) {
+        _ = qualityVersion
+        let limit = accounts(Tidal.providerID).first.flatMap { state($0).limit }
+        return (quality(Tidal.providerID), limit)
+    }
+}
+
 // MARK: - Sidebar
 
 /// The sidebar's TIDAL section: My Collection (the account's page) and the account's playlists.
@@ -245,8 +276,8 @@ struct TidalAlbumView: View {
         var parts: [String] = []
         if let year = page.album.year { parts.append("\(year)") }
         parts.append(String(localized: "\(page.songs.count) songs"))
-        parts.append(TidalWords.badge(page.album.quality))
-        if page.album.hasAtmos { parts.append("DOLBY ATMOS") }
+        let (ceiling, limit) = model.streaming.tidalCeiling
+        parts += TidalBadges.albumLine(page.album, ceiling: ceiling, limit: limit, immersive: model.streaming.immersive(Tidal.providerID))
         return parts.joined(separator: " · ")
     }
 
@@ -427,8 +458,10 @@ struct TidalAlbumCard: View {
                 .scaleEffect(hovering ? 1.015 : 1)
             Text(album.title).font(Typeface.serif(14)).foregroundStyle(Palette.text).lineLimit(1).padding(.top, 10)
             Text(album.artist ?? "").font(Typeface.ui(12)).foregroundStyle(Palette.text2).lineLimit(1).padding(.top, 2)
-            Text(([album.year.map { "\($0)" }, TidalWords.badge(album.quality)].compactMap { $0 }).joined(separator: " · "))
-                .font(Typeface.mono(10)).foregroundStyle(album.quality == .max ? Palette.brass : Palette.text3).padding(.top, 5)
+            let (ceiling, limit) = model.streaming.tidalCeiling
+            let tier = TidalBadges.tier(album.quality, ceiling: ceiling, limit: limit, atmosOnly: album.atmosOnly)
+            Text(([album.year.map { "\($0)" }, tier.map(TidalWords.badge), album.hasAtmos ? "ATMOS" : nil].compactMap { $0 }).joined(separator: " · "))
+                .font(Typeface.mono(10)).foregroundStyle(tier == .max ? Palette.brass : Palette.text3).padding(.top, 5)
         }
         .contentShape(Rectangle())
         .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hovering = h } }
@@ -492,7 +525,9 @@ private struct TidalSongRow: View {
     @State private var hovering = false
 
     var body: some View {
-        let quality: StreamQuality = song.bitDepth == 24 ? .max : (song.suffix == "flac" ? .lossless : .high)
+        let listed: StreamQuality = song.bitDepth == 24 ? .max : (song.suffix == "flac" ? .lossless : .high)
+        let (ceiling, limit) = model.streaming.tidalCeiling
+        let quality = TidalBadges.tier(listed, ceiling: ceiling, limit: limit) ?? listed
         HStack(spacing: 12) {
             ZStack {
                 if playing {

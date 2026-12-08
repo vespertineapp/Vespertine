@@ -49,6 +49,14 @@ enum TidalSwitch {
     static let about = URL(string: "https://github.com/vespertineapp/Vespertine/blob/main/docs/STREAMING.md")!
 
     /// "Max", "Lossless", "High" and what each is.
+    static var atmosTitle: String {
+        String(localized: "Dolby Atmos when TIDAL has it", comment: "Settings, TIDAL: play a song’s Dolby Atmos mix when TIDAL has one.")
+    }
+
+    static var atmosExplanation: String {
+        String(localized: "TIDAL sends its Dolby Atmos mixes protected (FairPlay), so macOS’s own player plays them, as TIDAL’s app does: Spatial Audio on headphones, the speakers of a multichannel output. Vespertine never sees those samples: no meters, never bit-perfect. Off, the stereo version plays.", comment: "Settings, TIDAL: what the Dolby Atmos switch does.")
+    }
+
     static func qualityDetail(_ quality: StreamQuality) -> String {
         switch quality {
         case .max: String(localized: "Up to 24-bit/192 kHz FLAC where TIDAL has it.", comment: "Settings: what TIDAL’s Max quality is.")
@@ -116,6 +124,9 @@ struct TidalSettingsSection: View {
             Button(String(localized: "Sign In to TIDAL…", comment: "Settings: opens the TIDAL sign-in.")) { signingIn = SignInTarget() }
         }
         qualityPicker(streaming, limit: accounts.first.flatMap { streaming.state($0).limit })
+        Toggle(TidalSwitch.atmosTitle, isOn: Binding(get: { streaming.immersive(id) }, set: { streaming.setImmersive($0, id) }))
+            .accessibilityLabel(TidalSwitch.atmosTitle)
+        Text(TidalSwitch.atmosExplanation).font(.caption).foregroundStyle(.secondary)
         Toggle(TidalSwitch.reportsTitle, isOn: Binding(get: { streaming.reports(id) }, set: { streaming.setReports($0, id) }))
             .accessibilityLabel(TidalSwitch.reportsTitle)
         Text(TidalSwitch.reportsExplanation).font(.caption).foregroundStyle(.secondary)

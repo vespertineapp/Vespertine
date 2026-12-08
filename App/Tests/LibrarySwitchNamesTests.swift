@@ -51,7 +51,7 @@ struct LibrarySwitchNamesTests {
     /// play" while TIDAL is on.
     @MainActor static func expected(_ model: AppModel) -> [String] {
         guard model.streaming.isAvailable(Tidal.providerID) else { return expected }
-        return expected + [TidalSwitch.title] + (model.streaming.isOn(Tidal.providerID) ? [TidalSwitch.reportsTitle] : [])
+        return expected + [TidalSwitch.title] + (model.streaming.isOn(Tidal.providerID) ? [TidalSwitch.atmosTitle, TidalSwitch.reportsTitle] : [])
     }
 
     @Test("Each of the six switches in Settings › Library has a name, and the names are the ones on the screen")

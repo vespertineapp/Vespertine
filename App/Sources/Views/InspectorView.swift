@@ -570,7 +570,10 @@ struct SystemRenderingView: View {
 
     private var steps: [SignalPathView.Step] {
         [
-            .init(title: String(localized: "Source", comment: "First step of the signal path: the file being played"), detail: String(localized: "Dolby Digital Plus with Atmos objects (JOC) · lossy"),
+            .init(title: String(localized: "Source", comment: "First step of the signal path: the file being played"),
+                  detail: rendering.protected
+                      ? String(localized: "Dolby Digital Plus with Atmos objects (JOC) · lossy · protected (FairPlay)", comment: "Signal path: a streamed Dolby Atmos mix protected by FairPlay.")
+                      : String(localized: "Dolby Digital Plus with Atmos objects (JOC) · lossy"),
                   value: rendering.objectLayout.map { String(localized: "up to \($0)", comment: "Up to a speaker layout, e.g. up to 9.1.6") }
                       ?? String(localized: "objects", comment: "Dolby Atmos audio objects")),
             .init(title: String(localized: "Dolby Atmos renderer"), detail: String(localized: "macOS renders the objects for this output (the same renderer Apple Music uses)"),
@@ -584,7 +587,10 @@ struct SystemRenderingView: View {
                   value: spatial ? String(localized: "on", comment: "A signal path step (equalizer, Spatial Audio) is switched on")
                       : String(localized: "channels", comment: "Audio goes out as the output's channels"),
                   tone: spatial ? .changed : .plain),
-            .init(title: device ?? String(localized: "Output"), detail: String(localized: "Frames go to macOS untouched; the meters and the Visualizer read a separate decode of the bed"),
+            .init(title: device ?? String(localized: "Output"),
+                  detail: rendering.protected
+                      ? String(localized: "macOS decrypts, decodes and renders the stream itself; Vespertine never sees the samples, so the meters and the Visualizer stay still", comment: "Signal path: a FairPlay-protected Dolby Atmos stream played by macOS’s own player.")
+                      : String(localized: "Frames go to macOS untouched; the meters and the Visualizer read a separate decode of the bed"),
                   value: String(localized: "system", comment: "The macOS system renderer handles this step")),
         ] + (bypassedEqualizer.map { [.init(title: String(localized: "Equalizer"), detail: "\($0) · \(EqualizerStatus.Bypass.systemRendered.explanation)",
                                            value: String(localized: "bypassed", comment: "A signal path step (equalizer) is chosen but not applied to this stream"))] } ?? [])

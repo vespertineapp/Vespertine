@@ -36,7 +36,8 @@ final class StreamingModel {
     /// Registers every switch and play report off, and each quality ceiling at its provider's best (TIDAL: Max).
     nonisolated static func registerDefaults(_ defaults: UserDefaults) {
         StreamingCore.registerDefaults(defaults, providers: ids)
-        defaults.register(defaults: [StreamingCore.qualityKey(Tidal.providerID): StreamQuality.max.rawValue])
+        defaults.register(defaults: [StreamingCore.qualityKey(Tidal.providerID): StreamQuality.max.rawValue,
+                                     StreamingCore.immersiveKey(Tidal.providerID): true])
     }
 
     /// The providers whose switch is on, as stored. Read before the library is, so that the first list drawn already
@@ -96,6 +97,7 @@ final class StreamingModel {
         for descriptor in all { core.register(descriptor) }
         for descriptor in all {
             if let quality = StreamingCore.storedQuality(defaults, descriptor: descriptor) { core.setQualityCeiling(quality, for: descriptor.id) }
+            Self.applyImmersive(descriptor, core: core, defaults: defaults)
         }
         let ids = all.map(\.id)
         enabled = Set(ids.filter { defaults.bool(forKey: StreamingCore.enabledKey($0)) })
@@ -133,6 +135,32 @@ final class StreamingModel {
 
     /// Bumped when a ceiling changes, so views that read it through `quality(_:)` draw again.
     private(set) var qualityVersion = 0
+
+    // MARK: Dolby Atmos
+
+    /// Whether the provider plays songs' Dolby Atmos mixes through macOS's own player when its service has them (on until the
+    /// listener turns it off). False for a provider that can't.
+    func immersive(_ id: String) -> Bool {
+        _ = immersiveVersion
+        return core.immersive(id)
+    }
+
+    /// Sets the listener's Dolby Atmos switch, from the next song on, and keeps the choice.
+    func setImmersive(_ on: Bool, _ id: String) {
+        guard core.descriptor(id)?.capabilities.contains(.immersive) == true else { return }
+        defaults.set(on, forKey: StreamingCore.immersiveKey(id))
+        core.setImmersive(on, for: id)
+        immersiveVersion += 1
+    }
+
+    /// Bumped when the Atmos switch changes, so views that read it draw again.
+    private(set) var immersiveVersion = 0
+
+    private static func applyImmersive(_ descriptor: ProviderDescriptor, core: StreamingCore, defaults: UserDefaults) {
+        guard descriptor.capabilities.contains(.immersive) else { return }
+        let key = StreamingCore.immersiveKey(descriptor.id)
+        core.setImmersive(defaults.object(forKey: key) == nil ? true : defaults.bool(forKey: key), for: descriptor.id)
+    }
 
     // MARK: QA
 
@@ -180,6 +208,19 @@ final class StreamingModel {
         signedIn(Tidal.providerID, account: account, session: .signedIn(user: "vesper.listener"))
     }
 
+    /// QA only (`-VespertineTidalLive`, on a test library with an in-memory credential store): takes a sign-in made outside the
+    /// app (a TIDAL credential, as the Keychain item holds it), so a rebuilt test copy needs no second sign-in. False when the
+    /// data isn't one.
+    func adoptTidalCredentialForQA(_ data: Data) -> Bool {
+        guard credentials is MemoryCredentialStore, let credential = try? JSONDecoder().decode(TidalCredential.self, from: data),
+              let clean = try? JSONEncoder().encode(credential),
+              let account = try? accounts(Tidal.providerID).first?.streamedAccount?.account ?? core.addAccount(Tidal.providerID, name: Tidal.name)
+        else { return false }
+        try? credentials.save(clean, provider: Tidal.providerID, account: account)
+        signedIn(Tidal.providerID, account: account, session: .signedIn(user: credential.userName ?? ""))
+        return true
+    }
+
     // MARK: TIDAL's client
 
     /// Checks a TIDAL client file the listener pasted or imported, keeps it (readable by this user only) and signs in with
@@ -211,6 +252,7 @@ final class StreamingModel {
             let descriptor = makeTidal(credentials)
             core.register(descriptor)
             if let quality = StreamingCore.storedQuality(defaults, descriptor: descriptor) { core.setQualityCeiling(quality, for: descriptor.id) }
+            Self.applyImmersive(descriptor, core: core, defaults: defaults)
         } else {
             core.unregister(Tidal.providerID)
         }

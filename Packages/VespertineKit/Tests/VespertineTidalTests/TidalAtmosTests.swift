@@ -165,6 +165,18 @@ struct TidalAtmosTests {
         #expect(delivery.note == "TIDAL’s Dolby Atmos mix couldn’t play here, so the stereo version played.")
     }
 
+    // MARK: Albums
+
+    @Test("TIDAL's Atmos-only albums are read as such from what TIDAL lists")
+    func atmosOnlyRead() throws {
+        let json = #"{"id": 247844429, "title": "Fossora (Dolby Atmos)", "audioQuality": "LOW", "audioModes": ["DOLBY_ATMOS"], "mediaMetadata": {"tags": ["DOLBY_ATMOS"]}}"#
+        let album = try JSONDecoder().decode(TidalAlbum.self, from: Data(json.utf8)).catalogue
+        #expect(album.hasAtmos && album.atmosOnly)
+        let mixed = #"{"id": 2, "title": "Demo", "audioQuality": "LOSSLESS", "audioModes": ["STEREO", "DOLBY_ATMOS"], "mediaMetadata": {"tags": ["LOSSLESS", "HIRES_LOSSLESS", "DOLBY_ATMOS"]}}"#
+        let both = try JSONDecoder().decode(TidalAlbum.self, from: Data(mixed.utf8)).catalogue
+        #expect(both.hasAtmos && !both.atmosOnly && both.quality == .max)
+    }
+
     // MARK: The licence
 
     @Test("The FairPlay certificate is fetched without the token; the licence is asked for with it, as TIDAL's own player does")

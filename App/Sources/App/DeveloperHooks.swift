@@ -718,7 +718,8 @@ private struct QAChosenRendererDetails: View {
 /// TIDAL on, then reads commands, one a line, as they are added to `<dir>/cmd`, and prints what happens (`[live]` lines):
 ///   signin page|code · status · quality max|lossless|high · search <text> · album <id> · artist <id> · collection ·
 ///   heart <albumID> · unheart <albumID> · play <albumID> <trackID> · seek <seconds> · pause · resume · next · stop ·
-///   probe <label> · watch <seconds> · inspector on|off · settings · wait <seconds> · quit
+///   probe <label> · watch <seconds> · inspector on|off · settings · wait <seconds> · quit ·
+///   adopt <credential file> (a sign-in made outside the app) · atmos on|off (the Dolby Atmos switch)
 /// A sign-in shows the real sign-in sheet in a window. Its page address or code is written to `<dir>/challenge.txt`; for the
 /// page, the address it ended on is read from `<dir>/redirect.txt` when someone who finished it there writes it (the file is
 /// then emptied).
@@ -826,6 +827,13 @@ extension DeveloperHooks {
                 showForQA(titled: "TIDAL Settings live", width: 640, height: 860, model: model) {
                     Form { TidalSettingsSection() }.formStyle(.grouped)
                 }
+            case "adopt":
+                let file = URL(fileURLWithPath: (arg as NSString).expandingTildeInPath)
+                guard let data = try? Data(contentsOf: file) else { print("[live] adopt: can't read the file"); return }
+                print("[live] adopt: \(model.streaming.adoptTidalCredentialForQA(data) ? "signed in" : "not a TIDAL credential")")
+            case "atmos":
+                model.streaming.setImmersive(arg != "off", Tidal.providerID)
+                print("[live] atmos now \(model.streaming.immersive(Tidal.providerID) ? "on" : "off")")
             case "wait":
                 try? await Task.sleep(for: .seconds(Double(arg) ?? 1))
             case "quit":
@@ -885,7 +893,7 @@ extension DeveloperHooks {
         var line = String(format: "[live] probe %@: \"%@\" %.1f/%.1f s · %@", label, player.current?.track.title ?? "-", player.position, player.duration,
                           String(describing: player.state))
         if let delivery = player.streamDelivery {
-            line += " · delivery \"\(delivery.title)\" \"\(delivery.summary)\" note \(delivery.note ?? "-") · tier \(delivery.quality) asked \(delivery.asked) codec \(delivery.codec) \(delivery.bitDepth.map { "\($0)-bit" } ?? "-") \(delivery.sampleRate.map { "\($0) Hz" } ?? "-") atmos \(delivery.isAtmos) rewrapped \(delivery.rewrapped) .\(delivery.fileExtension)"
+            line += " · delivery \"\(delivery.title)\" \"\(delivery.summary)\" note \(delivery.note ?? "-") · tier \(delivery.quality) asked \(delivery.asked) codec \(delivery.codec) \(delivery.bitDepth.map { "\($0)-bit" } ?? "-") \(delivery.sampleRate.map { "\($0) Hz" } ?? "-") atmos \(delivery.isAtmos) protected \(delivery.protected) atmosMix \(delivery.atmosMix.map { "\($0)" } ?? "-") rewrapped \(delivery.rewrapped) .\(delivery.fileExtension)"
         } else {
             line += " · delivery -"
         }

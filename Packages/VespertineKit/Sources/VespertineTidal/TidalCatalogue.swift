@@ -22,10 +22,12 @@ public struct TidalCatalogueAlbum: Sendable, Hashable, Identifiable {
     /// The best TIDAL lists for it: Max (hi-res), Lossless or High.
     public var quality: StreamQuality
     public var hasAtmos: Bool
+    /// Only a Dolby Atmos mix is listed (no stereo version): TIDAL's tier then describes the lossy mix, not what may play.
+    public var atmosOnly: Bool
     public var explicit: Bool
 
     public init(id: String, title: String, artist: String? = nil, artistID: String? = nil, year: Int? = nil, songCount: Int? = nil,
-                cover: String? = nil, quality: StreamQuality = .lossless, hasAtmos: Bool = false, explicit: Bool = false) {
+                cover: String? = nil, quality: StreamQuality = .lossless, hasAtmos: Bool = false, atmosOnly: Bool = false, explicit: Bool = false) {
         self.id = id
         self.title = title
         self.artist = artist
@@ -35,6 +37,7 @@ public struct TidalCatalogueAlbum: Sendable, Hashable, Identifiable {
         self.cover = cover
         self.quality = quality
         self.hasAtmos = hasAtmos
+        self.atmosOnly = atmosOnly
         self.explicit = explicit
     }
 }
@@ -92,7 +95,10 @@ extension TidalAlbum {
             : (TidalTier(api: audioQuality)?.quality ?? (tags.contains("LOSSLESS") ? .lossless : .high))
         return TidalCatalogueAlbum(id: id.value, title: name, artist: artistName, artistID: (artists?.first { $0.type != "FEATURED" }?.id ?? artist?.id)?.value,
                                    year: year, songCount: numberOfTracks, cover: cover, quality: quality,
-                                   hasAtmos: audioModes?.contains("DOLBY_ATMOS") == true || tags.contains("DOLBY_ATMOS"), explicit: explicit == true)
+                                   hasAtmos: audioModes?.contains("DOLBY_ATMOS") == true || tags.contains("DOLBY_ATMOS"),
+                                   atmosOnly: (audioModes ?? []).contains("DOLBY_ATMOS") && !(audioModes ?? []).contains("STEREO")
+                                       && !tags.contains("LOSSLESS") && !tags.contains("HIRES_LOSSLESS"),
+                                   explicit: explicit == true)
     }
 }
 
