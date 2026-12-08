@@ -115,7 +115,9 @@ struct TidalAuthTests {
         #expect(credential.qualityLimit == nil, "the page's sign-in is sent Max")
         #expect(credential.expiresAt == rig.clock.now.addingTimeInterval(604_800))
         #expect(try kept(rig.store) == credential)
-        #expect(await rig.auth.session() == .signedIn(user: "TIDAL"), "no name was given, and an email is never shown")
+        // A real account often has no name but its email (seen live): the session is nameless, so the app says "Signed in"
+        // rather than "Signed in as TIDAL". An email is never shown.
+        #expect(await rig.auth.session() == .signedIn(user: ""), "no name was given, and an email is never shown")
 
         let exchange = try #require(rig.server.requests("/v1/oauth2/token").first)
         #expect(exchange.form["grant_type"] == "authorization_code")
