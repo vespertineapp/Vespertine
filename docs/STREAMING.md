@@ -128,7 +128,7 @@ A picker in Settings: **Max** (up to 24-bit/192 kHz FLAC where TIDAL has it; the
 - A TIDAL section in the sidebar: **My Collection** (your hearted songs and albums, and the songs of your own and hearted playlists) and your TIDAL playlists. Their songs join search, Favorites and the library's lists like a music server's, marked with the same glyph.
 - **Search** gains a scope, Library or TIDAL. Searching TIDAL shows artists, albums and songs from the whole catalogue.
 - **Album and artist pages** from the catalogue are read when you open them and write nothing to your library. Their songs play without being added. "Add to My Collection" hearts the album on TIDAL, and it joins the library with the next listing.
-- **The signal path** starts with a row that says what TIDAL sent: "From TIDAL · Max (24-bit/96 kHz, FLAC, rewrapped from DASH)". Hi-res FLAC arrives as MPEG-DASH segments; Vespertine puts the FLAC frames back into a plain FLAC stream without touching them, so `BIT-PERFECT` is possible exactly as for a FLAC file. Lossless arrives as one FLAC file. High is AAC and never reads `BIT-PERFECT`. A Dolby Atmos stream (E-AC-3) goes to macOS's renderer and reads "Dolby Atmos (48 kHz, E-AC-3)".
+- **The signal path** starts with a row that says what TIDAL sent: "From TIDAL · Max (24-bit/96 kHz, FLAC, rewrapped from DASH)". FLAC arrives as MPEG-DASH segments (TIDAL may also send Lossless as one file); Vespertine puts the FLAC frames back into a plain FLAC stream without touching them, so `BIT-PERFECT` is possible exactly as for a FLAC file. High is AAC and never reads `BIT-PERFECT`. A Dolby Atmos stream (E-AC-3) would go to macOS's renderer and read "Dolby Atmos (48 kHz, E-AC-3)", but TIDAL hasn't sent one (below).
 - A format TIDAL only lists is marked "≈" until the song has played, as for a music server.
 
 ### Telling TIDAL what you play
@@ -144,7 +144,8 @@ Nothing but the sign-in. Songs are streamed through the transient playback cache
 - No downloads, ever, and no editing of TIDAL playlists from Vespertine.
 - One TIDAL account at a time.
 - Play reports send nothing yet (above).
-- Not yet tried against a real TIDAL account. Everything is tested against a fake TIDAL over loopback with fictional music: sign-in both ways, refresh, the catalogue, every tier, DASH rewrapping (byte for byte against the source FLAC), seeking, expired addresses, protected streams and the request gate. Whether TIDAL sends Atmos unprotected to this kind of client, the exact answers it gives for a tier an account can't have, and how quickly a long hi-res song starts are unverified until then.
+- No Dolby Atmos from TIDAL. Tried against a real account, TIDAL sent its Dolby Atmos albums to Vespertine in stereo (24-bit/96 kHz FLAC), and the signal path says so. Their album pages still carry TIDAL's DOLBY ATMOS label.
+- Tried against a real TIDAL account (Max) in December 2026, on a Mac whose output was a virtual device: signing in on TIDAL's page, search, album pages, adding an album to My Collection and taking it out, and playback at Max (24-bit FLAC at 192, 96 and 44.1 kHz), Lossless (16-bit/44.1 kHz) and High (AAC), with the device following each song's rate, gapless between songs and seeking within one. Songs started in about a second and a half. Everything is also tested against a fake TIDAL over loopback with fictional music: sign-in both ways, refresh, the catalogue, every tier, DASH rewrapping (byte for byte against the source FLAC), seeking, expired addresses, protected streams and the request gate. Not yet verified: `BIT-PERFECT` on a real DAC, the code sign-in to its end, a token refresh after a day, and the answers TIDAL gives for a tier an account can't have.
 
 ### Credits
 
