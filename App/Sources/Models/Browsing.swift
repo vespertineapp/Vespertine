@@ -375,6 +375,10 @@ extension AppModel {
     /// listener's preferred copy first), as Favorites lists a song it has in several copies.
     func listedCopy(of copies: [Track]) -> Track {
         let wanted = outputWantsMultichannel() ?? true
+        // A song you have as a file and on TIDAL lists the copy that plays: the file while it can.
+        if let linked = copies.first(where: library.playsInsteadOfItsLink), copies.contains(where: { library.copyPartner(of: linked)?.location == $0.location }) {
+            return linked
+        }
         return TrackVersions.choose(copies, multichannel: wanted, isLocal: { [shares] in !shares.isNetwork($0) }, isPreferred: library.isPreferredCopy) ?? copies[0]
     }
 
