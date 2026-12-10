@@ -58,7 +58,7 @@ struct TidalCopiesAppTests {
         var file = Track.transient(location: "/nowhere/The Vesper Quartet/Obsidian Hours (Remastered)/01 Lantern Theme.mp3",
                                    title: "Lantern Theme (Remastered)", artist: "The Vesper Quartet", album: "Obsidian Hours (Remastered)", duration: 40.4)
         file.filePath = file.location; file.albumArtist = "The Vesper Quartet"; file.codec = "MP3"; file.sampleRate = 44_100; file.bitrate = 320
-        file = try library.database.writer.write { [file] db in
+        file = try await library.database.writer.write { [file] db in
             var inserted = file
             try inserted.insert(db)
             return inserted
@@ -89,12 +89,12 @@ struct TidalCopiesAppTests {
         #expect(player.queue.map(\.track.location) == [tidal.location])
 
         // The file gone: TIDAL's copy plays in its place.
-        try library.database.writer.write { db in try db.execute(sql: "UPDATE track SET isMissing = 1 WHERE id = ?", arguments: [fileID]) }
+        try await library.database.writer.write { db in try db.execute(sql: "UPDATE track SET isMissing = 1 WHERE id = ?", arguments: [fileID]) }
         await library.relinkCopies()
         #expect(!library.playsInsteadOfItsLink(try #require(library.copyPartner(of: tidal))))
         player.play([tidal])
         #expect(player.queue.map(\.track.location) == [tidal.location])
-        try library.database.writer.write { db in try db.execute(sql: "UPDATE track SET isMissing = 0 WHERE id = ?", arguments: [fileID]) }
+        try await library.database.writer.write { db in try db.execute(sql: "UPDATE track SET isMissing = 0 WHERE id = ?", arguments: [fileID]) }
 
         // Not the Same Song: two songs again, kept apart; taken back, one song again.
         await library.setNotSameSong(true, file: fileID, streamed: tidalID)

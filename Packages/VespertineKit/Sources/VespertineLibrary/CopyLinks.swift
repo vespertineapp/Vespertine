@@ -177,3 +177,20 @@ public extension LibraryDatabase {
         }
     }
 }
+
+public extension LibraryDatabase {
+    /// The files and streamed songs linked as one song now (refusals left out), each as its track.
+    func linkedCopies() throws -> [(file: Track, streamed: Track)] {
+        try writer.read { db in
+            let links = try CopyLink.filter(Column("how") != CopyLink.How.notSame.rawValue).fetchAll(db)
+            guard !links.isEmpty else { return [] }
+            let ids = Set(links.flatMap { [$0.trackId, $0.otherTrackId] })
+            let tracks = Dictionary(try Track.filter(ids.contains(Column("id"))).fetchAll(db).compactMap { t in t.id.map { ($0, t) } },
+                                    uniquingKeysWith: { a, _ in a })
+            return links.compactMap { link in
+                guard let file = tracks[link.trackId], let streamed = tracks[link.otherTrackId] else { return nil }
+                return (file, streamed)
+            }
+        }
+    }
+}
