@@ -224,7 +224,9 @@ struct RowCover: View {
         .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
         .accessibilityHidden(true)
         .task(id: key) {
-            guard let key, ArtworkCache.shared.cachedRowCover(key, side: side) == nil else { return }
+            // The picture is always handed to the view, even when the cache has it by now: the row may have been drawn before it
+            // was made (an album's rows ask together), and nothing else tells it to draw again.
+            guard let key, loaded?.key != key else { return }
             let picture = await ArtworkCache.shared.rowCover(key, side: side)
             guard !Task.isCancelled, let picture else { return }
             loaded = (key, picture)
