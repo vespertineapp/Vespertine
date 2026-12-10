@@ -717,6 +717,10 @@ struct TrackMenu: View {
           Button("Look Up on MusicBrainz…") { model.lookupTracks = tracks }
         }
         if tracks.contains(where: { !$0.isStreamed }) { Button("Show in Finder") { model.showInFinder(tracks) } }
+        // A song taken for one song as a file and on TIDAL: parts them (Edit › Undo joins them again).
+        if tracks.count == 1, let track = tracks.first, model.library.copyPartner(of: track) != nil {
+            Button(TidalSwitch.notSame) { model.notTheSameSong(track) }
+        }
         if let playlist, !playlist.isSmart {
             Divider()
             Button("Remove from Playlist", role: .destructive) {
@@ -787,7 +791,8 @@ struct SongsPage<Extra: View, Empty: View>: View {
         let favorites = model.library.favoriteIDs
         let indices = filter.isEmpty || list.facts.count != list.tracks.count ? Array(list.tracks.indices)
             : list.tracks.indices.filter { filter.matches(list.facts[$0], favorite: favorites.contains(list.tracks[$0].id ?? -1)) }
-        let (shown, others): ([Track], [Int64: [Track]]) = list.songOf.map { oneVersionEach(indices, songOf: $0) } ?? (indices.map { list.tracks[$0] }, [:])
+        let (shown, songCopies): ([Track], [Int64: [Track]]) = list.songOf.map { oneVersionEach(indices, songOf: $0) } ?? (indices.map { list.tracks[$0] }, [:])
+        let others = withLinkedCopies(shown, songCopies)
         VStack(spacing: 0) {
             PageHeader(title: title, meta: meta(shown, filtered: !filter.isEmpty)) {
                 extra
@@ -832,6 +837,18 @@ struct SongsPage<Extra: View, Empty: View>: View {
             guard let id = t.id, copies.count > 1 else { return nil }
             return (id, copies)
         }, uniquingKeysWith: { a, _ in a }))
+    }
+
+    /// A page that lists every entry (a playlist, TIDAL's among them) shows a song you have as a file and on TIDAL with its
+    /// two copies a click away too, where Not the Same Song is.
+    private func withLinkedCopies(_ shown: [Track], _ copies: [Int64: [Track]]) -> [Int64: [Track]] {
+        guard !model.library.copyPartners.isEmpty else { return copies }
+        var copies = copies
+        for t in shown {
+            guard let id = t.id, copies[id] == nil, let partner = model.library.copyPartner(of: t) else { continue }
+            copies[id] = [t, partner]
+        }
+        return copies
     }
 
     private func meta(_ shown: [Track], filtered: Bool) -> String {
