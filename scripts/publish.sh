@@ -8,6 +8,8 @@
 # .../releases/latest/download/appcast.xml, so the newest release always serves the feed. Any other release must be
 # created with --latest=false: a Latest release without appcast.xml breaks every installed copy's update check.
 # Each entry is EdDSA-signed with the Sparkle key stored in the login keychain under the account `nocturne` (kept from before the rename so the EdDSA key never changes).
+# Checks made after publishing (does the live feed still verify?) use scripts/verify-appcast.py, which needs no key and no
+# keychain. Sparkle's `sign_update --verify` reads the private key, so without --ed-key-file it stops at the keychain prompt.
 set -euo pipefail
 cd "$(dirname $0)/.."
 
