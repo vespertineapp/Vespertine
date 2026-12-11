@@ -48,17 +48,13 @@ public enum PlaylistOrder {
 }
 
 public extension LibraryDatabase {
-    /// Keeps `ids` as the order of those playlists (the first is listed first). With `all`, the playlists in `ids` are the shown
-    /// part of `all` and the others stay where they were; without it, `ids` is the whole list and any playlist it leaves out
-    /// follows them in the order it had. Every playlist is numbered again, 0 up, so a library whose numbers tie is made clear.
-    func setPlaylistOrder(_ ids: [Int64], among all: [Int64]? = nil) throws {
+    /// Keeps `ids` as the order of those playlists (the first is listed first). They may be only the playlists the sidebar shows:
+    /// the others (a playlist of a server that is switched off, say) stay in the places they had among them. Every playlist is
+    /// numbered again, 0 up, so a library whose numbers tie (made before playlists had an order) is made clear.
+    func setPlaylistOrder(_ ids: [Int64]) throws {
         try writer.write { db in
             let current = try Int64.fetchAll(db, sql: "SELECT id FROM playlist ORDER BY sortIndex, name")
-            let base = all.map { $0.filter(Set(current).contains) } ?? ids.filter(Set(current).contains)
-            let arranged = PlaylistOrder.applying(ids, to: base)
-            let known = Set(arranged)
-            let final = arranged + current.filter { !known.contains($0) }
-            for (index, id) in final.enumerated() {
+            for (index, id) in PlaylistOrder.applying(ids, to: current).enumerated() {
                 try db.execute(sql: "UPDATE playlist SET sortIndex = ? WHERE id = ? AND sortIndex != ?", arguments: [index, id, index])
             }
         }

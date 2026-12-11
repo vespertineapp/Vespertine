@@ -105,10 +105,9 @@ struct PlaylistOrderStoreTests {
     @Test("Arranging the shown playlists leaves a hidden one where it was")
     func partialOrder() throws {
         let db = try library()
-        let all = try db.playlists().compactMap(\.id)
         let hidden = try id(db, "Morning")
-        let shown = all.filter { $0 != hidden }
-        try db.setPlaylistOrder(shown.reversed(), among: all)
+        let shown = try db.playlists().compactMap(\.id).filter { $0 != hidden }
+        try db.setPlaylistOrder(shown.reversed())
         #expect(try names(db) == ["Zebra", "Jazz", "Road Trip", "Morning", Playlist.suspectName, Playlist.hiResName])
     }
 
