@@ -40,12 +40,18 @@ final class PlaylistTests: XCTestCase {
         let titles = collect(in: element("playlist-page"), rows)
         XCTAssertEqual(titles.count, 14)
         // A song further down, not the first (TestFlight feedback tf-7adda59b4b).
-        let row = rows().allElementsBoundByIndex.filter(\.isHittable)[2]
+        // The rows in the clear: a row behind the mini player still counts as one that can be tapped, and a tap there
+        // lands on the mini player. Under the playlist's header a small phone shows one row, so the list comes up first.
+        element("playlist-page").swipeUp()
+        let top = element("mini-player").exists ? element("mini-player").frame.minY : app.frame.maxY
+        let clear = rows().allElementsBoundByIndex.filter { $0.isHittable && $0.frame.maxY < top }
+        XCTAssertGreaterThan(clear.count, 2)
+        let row = clear[2]
         let tapped = Self.title(of: row.label)
         row.tap()
         let start = titles.firstIndex(of: tapped) ?? 0
         XCTAssertGreaterThan(start, 0)
-        tab("Queue").tap()
+        openQueue()
         XCTAssertTrue(waitFor { self.queueTitles().first == tapped }, "playing: \(queueTitles().first ?? "nothing")")
         capture("queue-after-tap")
         XCTAssertEqual(collect(in: element("queue-list"), queueRows), Array(titles[start...]), "the rest follows in the playlist's order")
@@ -56,7 +62,7 @@ final class PlaylistTests: XCTestCase {
         XCTAssertTrue(rows().firstMatch.waitForExistence(timeout: 10))
         let titles = collect(in: element("playlist-page"), rows)
         element("playlist-play").tap()
-        tab("Queue").tap()
+        openQueue()
         XCTAssertTrue(waitFor { self.queueTitles().first == titles[0] })
         XCTAssertEqual(collect(in: element("queue-list"), queueRows), titles)
     }
@@ -68,7 +74,7 @@ final class PlaylistTests: XCTestCase {
         var firsts: Set<String> = []
         for round in 0..<4 {
             element("playlist-shuffle").tap()
-            tab("Queue").tap()
+            openQueue()
             XCTAssertTrue(waitFor { !self.queueTitles().isEmpty })
             firsts.insert(queueTitles()[0])
             if firsts.count == 1 && round == 0 {
@@ -76,12 +82,12 @@ final class PlaylistTests: XCTestCase {
                 XCTAssertEqual(queued.count, 14, "every song is queued")
                 XCTAssertEqual(Set(queued), Set(titles))
             }
-            tab("Library").tap()
+            closeQueue()
             XCTAssertTrue(element("playlist-shuffle").waitForExistence(timeout: 5))
         }
         // 4 shuffles of 14 songs all starting on the same one: about 1 in 2,700.
         XCTAssertGreaterThan(firsts.count, 1, "Shuffle starts from a random song")
-        tab("Queue").tap()
+        openQueue()
         capture("queue-after-shuffle")
     }
 
@@ -100,7 +106,7 @@ final class PlaylistTests: XCTestCase {
         rows().element(boundBy: 3).press(forDuration: 1.2)
         XCTAssertTrue(later.waitForExistence(timeout: 5))
         later.tap()
-        tab("Queue").tap()
+        openQueue()
         // Now Playing (the first song), then Playing Next: the song for Play Next, then the one for Play Later.
         XCTAssertTrue(waitFor { self.queueTitles().count >= 3 && self.queueTitles()[1] == titles[2] })
         XCTAssertEqual(Array(queueTitles()[0..<3]), [titles[0], titles[2], titles[3]])
@@ -121,7 +127,7 @@ final class PlaylistTests: XCTestCase {
         let row = visible[visible.count / 2]
         let title = Self.title(of: row.label)
         row.tap()
-        tab("Queue").tap()
+        openQueue()
         XCTAssertTrue(waitFor { self.queueTitles().first == title })
         capture("long-playlist-queue")
     }
@@ -139,7 +145,7 @@ final class PlaylistTests: XCTestCase {
         // The rows' covers are drawn (screenshot); a playlist found by search opens the same page.
         open("Late Night")
         XCTAssertTrue(rows().firstMatch.waitForExistence(timeout: 10))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        tab("Search").tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
@@ -160,6 +166,27 @@ final class PlaylistTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10), "no playlist \(name)")
         row.tap()
         XCTAssertTrue(element("playlist-page").waitForExistence(timeout: 10))
+    }
+
+    /// The queue is inside the player: the mini player raises the player, and its Queue button shows the queue.
+    private func openQueue() {
+        if !element("queue-button").exists {
+            let mini = element("mini-player")
+            XCTAssertTrue(mini.waitForExistence(timeout: 10), "nothing is playing: no mini player")
+            mini.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+        }
+        let queue = element("queue-button")
+        XCTAssertTrue(queue.waitForExistence(timeout: 5))
+        queue.tap()
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 5))
+    }
+
+    /// Back to the page under the player: the queue's Done, then the player's own close button (either may be gone
+    /// already: a swipe down on a list at its top closes its sheet).
+    private func closeQueue() {
+        if element("queue-done").waitForExistence(timeout: 2) { element("queue-done").tap() }
+        if element("player-close").waitForExistence(timeout: 3) { element("player-close").tap() }
+        XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5))
     }
 
     private func rows() -> XCUIElementQuery {
@@ -191,7 +218,8 @@ final class PlaylistTests: XCTestCase {
             still = titles.count == before ? still + 1 : 0
             list.swipeUp()
         }
-        for _ in 0..<6 { list.swipeDown(velocity: .fast) }
+        // Back to the top. Not for the queue: it is a sheet, and a swipe down at its top closes it.
+        if list.identifier != "queue-list" { for _ in 0..<6 { list.swipeDown(velocity: .fast) } }
         return titles
     }
 

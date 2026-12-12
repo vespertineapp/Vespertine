@@ -47,10 +47,22 @@ final class AdaptiveNavigationTests: XCTestCase {
             XCTAssertTrue(app.navigationBars["Sources"].waitForExistence(timeout: 5))
         } else {
             XCTAssertTrue(element("compact-layout").exists)
-            tab("Queue").tap()
+            // The player is over the tabs, with the queue inside it; closed, the tabs and the mini player are there.
+            XCTAssertFalse(app.tabBars.buttons["Now Playing"].exists)
+            XCTAssertFalse(app.tabBars.buttons["Queue"].exists)
+            element("queue-button").tap()
             XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 5))
-            tab("Library").tap()
-            XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
+            element("queue-done").tap()
+            element("player-close").tap()
+            XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 5))
+            XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5))
+            // The mini player raises the player again.
+            element("mini-player").coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+            XCTAssertTrue(element("player-close").waitForExistence(timeout: 5))
+            element("player-close").tap()
+            tab("Search").tap()
+            XCTAssertTrue(app.navigationBars["Search"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.searchFields.firstMatch.exists, "the search field is in sight without pulling anything down")
             // Macs, shares and folders are added and turned on or off in a tab of their own.
             tab("Sources").tap()
             XCTAssertTrue(app.navigationBars["Sources"].waitForExistence(timeout: 5))
@@ -118,7 +130,7 @@ final class AdaptiveNavigationTests: XCTestCase {
 
     /// At the largest text size the demo bar is one line and a button, not half the screen; a tap on the line opens it.
     func testDemoNoticeStaysSmallAtTheLargestTextSize() {
-        launch(screen: "queue", largeText: true)
+        launch(screen: "library", largeText: true)
         let notice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Demo: a made-up library")).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 15))
         let leave = app.buttons["Leave Demo"]

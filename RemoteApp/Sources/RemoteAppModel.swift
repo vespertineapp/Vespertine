@@ -30,6 +30,10 @@ final class RemoteAppModel {
     private(set) var sourcesAsked = 0
     /// Play On is showing: opened from Now Playing, the mini player, or a launch straight to it.
     var showingPlayOn = false
+    /// The player is showing over the tabs (a phone): it rises from the mini player and is swiped away again.
+    var showingPlayer = false
+    /// A page of the Library to open (a song's album or artist): counted, so every ask is seen.
+    private(set) var libraryAsked = 0
     /// The SMB shares this device plays from by itself, without a Mac.
     private(set) var shares: [SavedShare]
     /// The folders of music on this device that were added from Files.
@@ -206,6 +210,13 @@ final class RemoteAppModel {
 
     /// Shows Sources over the open library.
     func showSources() { sourcesAsked += 1 }
+
+    /// Opens a song's album or artist in the Library, from wherever the song was (the player, a song's menu).
+    func showInLibrary(_ route: LibraryRoute) {
+        libraryPlace = LibraryPlace(key: "library", path: NavigationPath([route]))
+        showingPlayer = false
+        libraryAsked += 1
+    }
 
     /// The open session with a Mac, whether it is open by itself or as one of several libraries; nil when it isn't open.
     func openMac(_ serverID: String) -> RemoteSession? { linkToMac(serverID) }

@@ -20,39 +20,58 @@ struct RemoteView: View {
     /// The library's counts and sources, for the sidebar.
     @State private var overview: LibraryOverview?
 
+    /// The tabs and the player over them (a phone), not the sidebar (an iPad's wide window).
+    @State private var compact = true
+
     var body: some View {
         GeometryReader { geometry in
-            if RemoteLayout.usesSidebar(regularWidth: sizeClass == .regular, width: geometry.size.width) {
-                splitView.accessibilityIdentifier("regular-layout")
-            } else {
-                VStack(spacing: 0) {
-                    ConnectionBanner(session: session)
-                    tabs
+            let sidebar = RemoteLayout.usesSidebar(regularWidth: sizeClass == .regular, width: geometry.size.width)
+            Group {
+                if sidebar {
+                    splitView.accessibilityIdentifier("regular-layout")
+                } else {
+                    VStack(spacing: 0) {
+                        ConnectionBanner(session: session)
+                        tabs
+                    }
+                    .accessibilityIdentifier("compact-layout")
                 }
-                .accessibilityIdentifier("compact-layout")
             }
+            .onChange(of: sidebar, initial: true) { compact = !sidebar }
         }
         .background(Palette.base.ignoresSafeArea())
         .sheet(isPresented: $showingSettings) { SettingsView() }
         .feedback(feedback)
-        .handOff()
-        // Play On, from Now Playing or the mini player, over whatever is showing.
-        .sheet(isPresented: Binding(get: { model.showingPlayOn }, set: { model.showingPlayOn = $0 })) {
+        .handOff(over: !model.showingPlayer)
+        // The player, over the tabs: it rises from the mini player and is swiped down again.
+        .sheet(isPresented: Binding(get: { model.showingPlayer && compact }, set: { model.showingPlayer = $0 })) {
+            PlayerSheet(session: session)
+        }
+        // Play On, from the mini player, over whatever is showing. From the player, the player shows it itself.
+        .sheet(isPresented: Binding(get: { model.showingPlayOn && !(model.showingPlayer && compact) }, set: { model.showingPlayOn = $0 })) {
             PlayOnView(session: session).withoutMiniPlayer()
         }
         .onAppear {
             destination = .starting(at: model.startScreen)
-            // A launch straight to Play On, on a phone: it opens over Now Playing.
-            if destination == .output, sizeClass != .regular {
-                model.showingPlayOn = true
+            // A launch straight to the player, the queue or Play On, on a phone: they open over Home.
+            if sizeClass != .regular {
+                if destination.opensPlayer { model.showingPlayer = true }
+                if destination == .output { model.showingPlayOn = true }
             }
         }
         // A banner's or Settings' "Sources" button.
         .onChange(of: model.sourcesAsked) { destination = .sources }
+        // A song's album or artist, asked for from the player or a song's menu.
+        .onChange(of: model.libraryAsked) { destination = .library }
         // Again whenever a page is chosen: a heart or a scan since then shows in the counts.
         .task(id: "\(session.isConnected)#\(destination.id)#\(model.libraryRevision)") {
             if case .library(let loaded) = await session.send(.library) { overview = loaded }
         }
+    }
+
+    /// The mini player's tap: the player rises over the tabs on a phone, and is a page of the sidebar on an iPad.
+    private func openPlayer() {
+        if compact { model.showingPlayer = true } else { destination = .nowPlaying }
     }
 
     private var splitView: some View {
@@ -62,8 +81,10 @@ struct RemoteView: View {
                 if let selected = $0 { destination = selected }
             })) {
                 Section {
+                    sidebarLink(.home)
                     sidebarLink(.nowPlaying)
                     sidebarLink(.queue)
+                    sidebarLink(.search)
                 }
                 // With several sources: all of them, or one.
                 if !model.sourceChips.isEmpty {
@@ -136,6 +157,12 @@ struct RemoteView: View {
         case .queue:
             QueueView(session: session).readablePane()
                 .miniPlayer(session: session) { destination = .nowPlaying }
+        case .search:
+            SearchView(session: session)
+                .miniPlayer(session: session) { destination = .nowPlaying }
+        case .home:
+            HomeView(session: session)
+                .miniPlayer(session: session) { destination = .nowPlaying }
         case .output:
             PlayOnView(session: session, sheet: false).readablePane()
                 .miniPlayer(session: session) { destination = .nowPlaying }
@@ -151,21 +178,22 @@ struct RemoteView: View {
 
     private var tabs: some View {
         TabView(selection: Binding(get: { destination.compactTab }, set: { destination = $0 })) {
-            NowPlayingView(session: session)
-                .tabItem { Label("Now Playing", systemImage: "play.circle") }
-                .tag(RemoteDestination.nowPlaying)
+            HomeView(session: session)
+                .miniPlayer(session: session, open: openPlayer)
+                .tabItem { Label("Home", systemImage: RemoteDestination.home.symbol) }
+                .tag(RemoteDestination.home)
             LibraryView(session: session, section: destination.isLibrary && destination != .library ? destination : nil)
                 // A share's scan found new or changed songs: the lists are loaded again.
                 .id(model.libraryRevision)
-                .miniPlayer(session: session) { destination = .nowPlaying }
+                .miniPlayer(session: session, open: openPlayer)
                 .tabItem { Label("Library", systemImage: "square.stack") }
                 .tag(RemoteDestination.library)
-            QueueView(session: session)
-                .miniPlayer(session: session) { destination = .nowPlaying }
-                .tabItem { Label("Queue", systemImage: "list.bullet") }
-                .tag(RemoteDestination.queue)
+            SearchView(session: session)
+                .miniPlayer(session: session, open: openPlayer)
+                .tabItem { Label("Search", systemImage: RemoteDestination.search.symbol) }
+                .tag(RemoteDestination.search)
             SourcesView()
-                .miniPlayer(session: session) { destination = .nowPlaying }
+                .miniPlayer(session: session, open: openPlayer)
                 .tabItem { Label("Sources", systemImage: RemoteDestination.sources.symbol) }
                 .tag(RemoteDestination.sources)
         }
@@ -173,11 +201,13 @@ struct RemoteView: View {
 
     private var navigationMenu: some View {
         Menu {
+            Button("Home") { destination = .home }.keyboardShortcut("0")
             Button("Now Playing") { destination = .nowPlaying }.keyboardShortcut("1")
             Button("Library") { destination = .library }.keyboardShortcut("2")
             Button("Queue") { destination = .queue }.keyboardShortcut("3")
             Button("Play On") { destination = .output }.keyboardShortcut("4")
             Button("Sources") { destination = .sources }.keyboardShortcut("5")
+            Button("Search") { destination = .search }.keyboardShortcut("f")
             Divider()
             Button("Play / Pause") { feedback.run(session, .playPause) }.keyboardShortcut("p")
                 .disabled(!session.canControl)
@@ -246,6 +276,10 @@ struct MiniPlayer: View {
             .frame(maxWidth: .infinity)
             .sensoryFeedback(.impact(weight: .light), trigger: session.shownPlayer?.playback)
             .dynamicTypeSize(...RemoteLayout.miniPlayerLargestText)
+            // A flick up raises the player, as a tap does.
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { drag in
+                if RemoteLayout.flickOpensPlayer(drag.translation) { open() }
+            })
         }
     }
 }
@@ -672,10 +706,11 @@ final class HandOff {
 }
 
 extension View {
-    /// Asks, once for the whole app, whether to play here what only this device can play.
-    func handOff() -> some View {
+    /// Asks, once for the whole app, whether to play here what only this device can play. `over`: this screen is the
+    /// one on top (the tabs, or the player while it covers them), so only one of the two ever asks.
+    func handOff(over: Bool = true) -> some View {
         confirmationDialog(Text("Only this device can play this. It isn’t in the Mac’s library."),
-                           isPresented: Binding(get: { HandOff.shared.offer != nil }, set: { if !$0 { HandOff.shared.offer = nil } }),
+                           isPresented: Binding(get: { over && HandOff.shared.offer != nil }, set: { if !$0 { HandOff.shared.offer = nil } }),
                            titleVisibility: .visible) {
             Button(UIDevice.current.userInterfaceIdiom == .pad ? String(localized: "Play on This iPad") : String(localized: "Play on This iPhone")) {
                 HandOff.shared.playHere()

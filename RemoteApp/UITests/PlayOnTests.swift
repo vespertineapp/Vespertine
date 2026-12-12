@@ -73,7 +73,7 @@ final class PlayOnTests: XCTestCase {
 
         // No Output tab; the mini player opens the same list.
         XCTAssertFalse(app.tabBars.buttons["Output"].exists)
-        app.tabBars.buttons["Library"].tap()
+        element("player-close").tap()
         let mini = element("play-on-mini")
         XCTAssertTrue(mini.waitForExistence(timeout: 10))
         mini.tap()

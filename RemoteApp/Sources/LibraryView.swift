@@ -13,7 +13,6 @@ struct LibraryView: View {
     @Environment(RemoteAppModel.self) private var model
     let session: RemoteSession
     var section: RemoteDestination? = nil
-    @State private var search = ""
     /// What the pages pushed are kept under: the Library's tab, or the sidebar's section on an iPad.
     private var placeKey: String { section?.id ?? "library" }
     /// The pages pushed: places by name (`"albums"`, `"songs"`…) and sources (`SourceSummary`).
@@ -29,15 +28,12 @@ struct LibraryView: View {
             Group {
                 if let section {
                     sectionContent(section)
-                } else if search.trimmingCharacters(in: .whitespaces).isEmpty {
-                    root
                 } else {
-                    SearchPage(session: session, text: search)
+                    root
                 }
             }
             .obsidianList()
             .navigationTitle(section?.title ?? String(localized: "Library"))
-            .searchable(text: $search, prompt: Text("Songs, artists, albums"))
             .navigationDestination(for: String.self) { place in
                 switch place {
                 case "artists": ArtistsList(session: session)
@@ -51,13 +47,16 @@ struct LibraryView: View {
                 }
             }
             .navigationDestination(for: SourceSummary.self) { SourcePage(session: session, source: $0) }
+            .navigationDestination(for: LibraryRoute.self) { route in
+                switch route {
+                case .album: AlbumView(session: session, album: route.album ?? AlbumSummary(key: "", title: "", artist: "", year: nil, trackCount: 0, duration: 0, format: "", artworkKey: nil, hiRes: false, dsd: false, multichannel: false))
+                case .artist(let name): AlbumsGrid(session: session, listing: .artist(name))
+                }
+            }
             .task(id: session.isConnected) {
                 if case .library(let loaded) = await session.send(.library) { overview = loaded }
             }
             .onAppear {
-                #if DEBUG
-                if model.startScreen == "search" { search = "Harbor"; model.startScreen = nil }
-                #endif
                 guard section == nil else { return }
                 switch model.startScreen {
                 case "albums", "coverFlow", "album": path.wrappedValue = NavigationPath(["albums"]); if model.startScreen != "album" { model.startScreen = nil }
@@ -109,9 +108,7 @@ struct LibraryView: View {
     }
 
     @ViewBuilder private func sectionContent(_ place: RemoteDestination) -> some View {
-        if !search.trimmingCharacters(in: .whitespaces).isEmpty {
-            SearchPage(session: session, text: search)
-        } else {
+        do {
             switch place {
             case .artists: ArtistsList(session: session).readablePane()
             case .songs: SongsList(session: session).readablePane()
@@ -133,7 +130,7 @@ struct LibraryView: View {
 }
 
 /// What the Mac found, in the groups its own search shows: artists, albums, playlists, then songs.
-private struct SearchPage: View {
+struct SearchPage: View {
     let session: RemoteSession
     let text: String
     @State private var found = SearchResults(tracks: [], albums: [], artists: [], playlists: [])
@@ -595,6 +592,8 @@ struct TrackRows: View {
     var numbered = false
     /// A word beside each song (its plays or a date, when the list is sorted by one); nil: none.
     var detail: ((TrackSummary) -> String?)? = nil
+    /// Outside a list (a shelf on Home): the rows draw their own hairlines and keep their own room.
+    var divided = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var feedback = CommandFeedback()
@@ -606,6 +605,9 @@ struct TrackRows: View {
             // At the accessibility sizes the copies button goes under the song, which keeps the row's whole width.
             let row = RemoteLayout.rowStacks(accessibilityText: typeSize.isAccessibilitySize)
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+            // The song in the player is the brass row, as on the Mac, with bars that move while it plays.
+            let current = NowPlayingMark.isCurrent(track, current: session.shownPlayer?.nowPlaying?.track)
+            let playing = current && session.shownPlayer?.playback == .playing
             row {
                 Button {
                     // A song the Mac streams (a music server's, TIDAL's) has no file to send: on this device it is refused
@@ -616,11 +618,22 @@ struct TrackRows: View {
                         feedback.run(session, play(index))
                     }
                 } label: {
-                    MediaRow(title: track.title, subtitle: numbered ? track.format : "\(track.artist) — \(track.album)") {
+                    MediaRow(title: track.title, subtitle: numbered ? track.format : "\(track.artist) — \(track.album)",
+                             titleStyle: current ? Palette.brassHi : nil) {
                         if numbered {
-                            Text(track.trackNumber.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).rowIconColumn(alignment: .trailing)
+                            if current {
+                                PlayingBars(moving: playing).rowIconColumn(alignment: .trailing)
+                            } else {
+                                Text(track.trackNumber.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).rowIconColumn(alignment: .trailing)
+                            }
                         } else {
                             ArtworkView(key: track.artworkKey, size: 120, cornerRadius: 4).frame(width: 44)
+                                .overlay {
+                                    if current {
+                                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(.black.opacity(0.55))
+                                        PlayingBars(moving: playing)
+                                    }
+                                }
                         }
                     } trailing: {
                         if model.onlyHere(id: track.id) { OnlyHereMark() }
@@ -629,7 +642,7 @@ struct TrackRows: View {
                             Text(words).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                         }
                         if track.favorite {
-                            Image(systemName: "heart.fill").font(.caption).foregroundStyle(.secondary)
+                            Image(systemName: "heart.fill").font(.caption).foregroundStyle(Palette.brass)
                                 .accessibilityLabel(Text("Favorites"))
                         }
                         if RemoteLayout.rowShowsLength(copies: track.copies?.count ?? 0, regularWidth: sizeClass == .regular) {
@@ -640,9 +653,14 @@ struct TrackRows: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("song-row")
+                .accessibilityAddTraits(current ? .isSelected : [])
                 if let copies = track.copies, copies.count > 1 {
                     SongCopiesButton(session: session, track: track, list: tracks, index: index)
                 }
+            }
+            .padding(.vertical, divided ? 8 : 0)
+            .overlay(alignment: .bottom) {
+                if divided, index < tracks.count - 1 { Rectangle().fill(Palette.hairline).frame(height: 1) }
             }
             .contextMenu {
                 if let id = track.id {
@@ -656,6 +674,16 @@ struct TrackRows: View {
                     }
                     if !session.isShare {
                         Button { adding = PlaylistAddition(id: id, title: track.title) } label: { Label("Add to a Playlist…", systemImage: "text.badge.plus") }
+                    }
+                }
+                // From a song to where it is from. Not in the album's own list, which is already there.
+                if !numbered {
+                    Divider()
+                    if !track.albumKey.isEmpty {
+                        Button { model.showInLibrary(.album(track)) } label: { Label("Go to Album", systemImage: "square.stack") }
+                    }
+                    if !track.artist.isEmpty {
+                        Button { model.showInLibrary(.artist(track.artist)) } label: { Label("Go to Artist", systemImage: "music.mic") }
                     }
                 }
             }
@@ -719,6 +747,24 @@ struct AddToPlaylistSheet: View {
             default: dismiss()
             }
         }
+    }
+}
+
+/// A page of the Library reached from a song rather than from a list: its album, or its artist.
+nonisolated enum LibraryRoute: Hashable, Sendable {
+    case album(key: String, title: String, artist: String, artworkKey: String?)
+    case artist(String)
+
+    /// The album a song is on.
+    static func album(_ track: TrackSummary) -> LibraryRoute {
+        .album(key: track.albumKey, title: track.album, artist: track.artist, artworkKey: track.artworkKey)
+    }
+
+    /// The album as far as a song knows it: its page fills in the rest (how many songs, how long) from its songs.
+    var album: AlbumSummary? {
+        guard case .album(let key, let title, let artist, let artworkKey) = self else { return nil }
+        return AlbumSummary(key: key, title: title, artist: artist, year: nil, trackCount: 0, duration: 0, format: "", artworkKey: artworkKey,
+                            hiRes: false, dsd: false, multichannel: false)
     }
 }
 

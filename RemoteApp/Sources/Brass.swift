@@ -6,6 +6,8 @@
 
 import SwiftUI
 import UIKit
+import VespertineRemoteClient
+import VespertineRemoteProtocol
 
 // MARK: - Letter spacing
 
@@ -122,6 +124,51 @@ struct Overline: View {
             .letterSpacing(0.8)
             .foregroundStyle(Palette.brass)
             .multilineTextAlignment(.center)
+    }
+}
+
+// MARK: - The song that is playing
+
+/// Which row of a list is the song in the player.
+nonisolated enum NowPlayingMark {
+    /// Whether `track` is the song loaded in the player, playing or paused: the same song, or one of its copies (a
+    /// list shows a song the library has twice as one row).
+    static func isCurrent(_ track: TrackSummary, current: TrackSummary?) -> Bool {
+        guard let playing = current?.id else { return false }
+        if track.id == playing { return true }
+        return track.copies?.contains { $0.id == playing } ?? false
+    }
+}
+
+extension NowPlayingMark {
+    @MainActor static func isPlaying(_ track: TrackSummary, in session: RemoteSession) -> Bool {
+        isCurrent(track, current: session.shownPlayer?.nowPlaying?.track)
+    }
+}
+
+/// Three small brass bars for the song that is playing: they move while it plays and rest while it is paused (and
+/// with Reduce Motion on).
+struct PlayingBars: View {
+    var moving: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// A bar's height, 0…1, at a moment: each bar on its own slow wave, never at rest together.
+    nonisolated static func height(bar: Int, at time: Double) -> Double {
+        let speeds = [2.9, 3.7, 2.3], phases = [0.0, 1.3, 2.6]
+        return 0.35 + 0.65 * abs(sin(time * speeds[bar % 3] + phases[bar % 3]))
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !moving || reduceMotion)) { context in
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(0..<3, id: \.self) { bar in
+                    let height = moving && !reduceMotion ? Self.height(bar: bar, at: context.date.timeIntervalSinceReferenceDate) : [0.5, 0.9, 0.65][bar]
+                    Capsule().fill(Palette.brassHi).frame(width: 3, height: 14 * height)
+                }
+            }
+            .frame(width: 13, height: 14, alignment: .bottom)
+        }
+        .accessibilityLabel(Text("Now Playing"))
     }
 }
 

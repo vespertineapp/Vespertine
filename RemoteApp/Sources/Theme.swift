@@ -142,6 +142,8 @@ struct MediaRow<Leading: View, Trailing: View>: View {
     let title: String
     var subtitle: String? = nil
     var titleFont: Font? = nil
+    /// The name's colour when it isn't the ordinary one (the song that is playing).
+    var titleStyle: Color? = nil
     var subtitleStyle: Color = .secondary
     /// Push what trails to the far edge (rows that fill the width); off for rows a chevron already ends.
     var spread = true
@@ -152,7 +154,7 @@ struct MediaRow<Leading: View, Trailing: View>: View {
         let stacked = RemoteLayout.rowStacks(accessibilityText: typeSize.isAccessibilitySize)
         if stacked {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(titleFont)
+                Text(title).font(titleFont).foregroundStyle(titleStyle ?? Palette.text)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle).font(.caption).foregroundStyle(subtitleStyle).lineLimit(RemoteLayout.rowDetailLines(accessibilityText: true))
                 }
@@ -163,7 +165,7 @@ struct MediaRow<Leading: View, Trailing: View>: View {
             HStack(spacing: 12) {
                 leading
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(titleFont).lineLimit(RemoteLayout.rowTitleLines(accessibilityText: false))
+                    Text(title).font(titleFont).foregroundStyle(titleStyle ?? Palette.text).lineLimit(RemoteLayout.rowTitleLines(accessibilityText: false))
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle).font(.caption).foregroundStyle(subtitleStyle).lineLimit(RemoteLayout.rowDetailLines(accessibilityText: false))
                     }

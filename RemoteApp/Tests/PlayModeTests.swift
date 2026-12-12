@@ -66,7 +66,8 @@ import Testing
     }
 
     @Test func playOnHasNoTabOfItsOwnOnAPhone() {
-        #expect(RemoteDestination.output.compactTab == .nowPlaying)
+        #expect(RemoteDestination.output.compactTab == .home)
+        #expect(!RemoteDestination.output.opensPlayer)
         #expect(RemoteDestination.starting(at: "output") == .output)
         #expect(RemoteDestination.output.title == String(localized: "Play On"))
     }

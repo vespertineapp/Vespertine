@@ -8,7 +8,10 @@ import VespertineRemoteClient
 import VespertineRemoteProtocol
 
 struct QueueView: View {
+    @Environment(\.dismiss) private var dismiss
     let session: RemoteSession
+    /// Shown over the player (a phone), with Done; on an iPad it is a page of the sidebar.
+    var sheet = false
     @State private var feedback = CommandFeedback()
 
     var body: some View {
@@ -53,6 +56,11 @@ struct QueueView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Clear") { feedback.run(session, .clearUpcoming) }
                         .disabled((session.shownQueue?.playingNext.isEmpty ?? true) && (session.shownQueue?.continuing.isEmpty ?? true))
+                }
+                if sheet {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }.accessibilityIdentifier("queue-done")
+                    }
                 }
             }
             .feedback(feedback)

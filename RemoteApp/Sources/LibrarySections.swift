@@ -195,6 +195,8 @@ struct SongSortMenu: View {
 struct GenresGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let session: RemoteSession
+    /// Names the page "Genres". Off where the tiles sit on another page (Search, before anything is typed).
+    var titled = true
     @State private var genres: [GenreSummary] = []
     @State private var loaded = false
     @State private var problem: String?
@@ -231,7 +233,7 @@ struct GenresGrid: View {
             .accessibilityIdentifier("genres-grid")
         }
         .obsidianBackground()
-        .navigationTitle("Genres").screenTitleStyle()
+        .modifier(GenresTitle(titled: titled))
         .task(id: session.isConnected) {
             switch await session.send(.genres) {
             case .genres(let items): genres = items; problem = nil; loaded = true
@@ -239,6 +241,14 @@ struct GenresGrid: View {
             default: break
             }
         }
+    }
+}
+
+private struct GenresTitle: ViewModifier {
+    let titled: Bool
+
+    func body(content: Content) -> some View {
+        if titled { content.navigationTitle("Genres").screenTitleStyle() } else { content }
     }
 }
 
