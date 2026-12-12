@@ -82,8 +82,12 @@ final class AdaptiveNavigationTests: XCTestCase {
     /// A favorite the library has twice (a stereo file and a Dolby Atmos mix) is one row, with its copies a tap away.
     func testAFavoriteInTwoCopiesIsOneRowWithItsCopies() {
         launch(screen: "favorites")
+        XCTAssertTrue(app.buttons["list-play"].waitForExistence(timeout: 15))
+        // Favorites are listed by title, and the list builds its rows as they come into view: the song with two copies
+        // is a few rows down, behind the mini player on a small phone, until the list is scrolled.
         let copies = app.buttons["2 COPIES"]
-        XCTAssertTrue(copies.waitForExistence(timeout: 15))
+        for _ in 0..<6 where !copies.exists { app.swipeUp() }
+        XCTAssertTrue(copies.waitForExistence(timeout: 5))
         // One row of the list (the mini player names the song too).
         XCTAssertEqual(app.cells.containing(NSPredicate(format: "label CONTAINS 'Harbor Lights'")).count, 1)
         copies.tap()
