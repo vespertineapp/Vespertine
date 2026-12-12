@@ -541,12 +541,18 @@ struct ConnectionBanner: View {
             .padding(.horizontal).padding(.vertical, 8)
             .background(Palette.surface)
         } else {
+            // One line beside the button: the notice says it is the demo and stays out of the way. A tap on the words
+            // shows all of them.
             HStack(spacing: 10) {
-                words
+                words.lineLimit(demoNoticeOpen ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Palette.text2)
+                    .contentShape(Rectangle())
+                    .onTapGesture { demoNoticeOpen.toggle() }
                 Spacer(minLength: 0)
                 Button("Leave Demo") { model.leave() }.font(.footnote.weight(.medium))
             }
-            .padding(.horizontal).padding(.vertical, 8)
+            .padding(.horizontal).padding(.vertical, 6)
             .background(Palette.surface)
         }
     }

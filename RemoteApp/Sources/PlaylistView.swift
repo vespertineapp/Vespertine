@@ -13,7 +13,7 @@ import VespertineRemoteProtocol
 /// What a playlist page says about the playlist, and what its buttons send.
 enum PlaylistFacts {
     /// The songs' total length, in whole minutes once over a minute ("1 hr, 12 min"), in the device's language.
-    static func length(_ tracks: [TrackSummary], locale: Locale = .current) -> String {
+    nonisolated static func length(_ tracks: [TrackSummary], locale: Locale = .current) -> String {
         let seconds = tracks.reduce(0) { $0 + max(0, $1.duration.isFinite ? $1.duration : 0) }
         let units: Set<Duration.UnitsFormatStyle.Unit> = seconds < 60 ? [.seconds] : [.hours, .minutes]
         return Duration.seconds(seconds.rounded()).formatted(.units(allowed: units, width: .abbreviated).locale(locale))
@@ -64,6 +64,7 @@ struct PlaylistView: View {
                 emptyNote(String(localized: "This playlist has no songs."))
             }
         }
+        .listSectionSpacing(.compact)
         .obsidianList()
         .accessibilityIdentifier("playlist-page")
         .navigationTitle(Text(playlist.name))
@@ -93,7 +94,8 @@ struct PlaylistView: View {
                 }
             } else {
                 VStack(spacing: 16) {
-                    PlaylistCover(keys: covers).frame(maxWidth: 240)
+                    PlaylistCover(keys: covers).frame(maxWidth: 260)
+                        .shadow(color: .black.opacity(0.45), radius: 20, y: 12)
                     info(leading: false)
                 }
             }
@@ -110,7 +112,7 @@ struct PlaylistView: View {
 
     private func info(leading: Bool) -> some View {
         VStack(alignment: leading ? .leading : .center, spacing: 8) {
-            Text(playlist.name).font(.serif(leading ? .title2 : .title3, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
+            Text(playlist.name).font(.serif(leading ? .title : .title2, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if let count = total ?? playlist.trackCount {

@@ -42,10 +42,22 @@ struct QueueView: View {
                         }
                     }
                     if queue.current == nil && queue.playingNext.isEmpty && queue.continuing.isEmpty {
-                        Text("The queue is empty.").foregroundStyle(.secondary)
+                        Text("The queue is empty.").font(.serif(.title3)).foregroundStyle(Palette.text2)
+                            .frame(maxWidth: .infinity).padding(.vertical, 36)
+                            .listRowBackground(Color.clear)
+                            .accessibilityIdentifier("queue-empty")
                     }
                 } else {
-                    ProgressView()
+                    // No queue to show: a library that isn't connected says so, rather than a spinner that never ends.
+                    Group {
+                        switch QueueNotice.shown(hasQueue: false, connected: session.isConnected) {
+                        case .notConnected: Text("Not connected").font(.serif(.title3)).foregroundStyle(Palette.text2)
+                        default: ProgressView()
+                        }
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 36)
+                    .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("queue-notice")
                 }
             }
             .obsidianList()

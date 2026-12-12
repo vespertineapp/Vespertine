@@ -122,6 +122,7 @@ struct SongsList: View {
     @State private var listedSort: SongSort?
     /// The order of the page on its way, if one is.
     @State private var loadingSort: SongSort?
+    @State private var load = ListLoad.loading
     private var sort: SongSort { SongSort(rawValue: sortName) ?? .title }
 
     var body: some View {
@@ -134,6 +135,7 @@ struct SongsList: View {
                     .listRowBackground(Color.clear)
                     .onAppear { Task { await loadMore() } }
             }
+            ListNotice(load: load, isEmpty: songs.isEmpty) { Task { await loadMore() } }
         }
         .obsidianList()
         .navigationTitle("Songs").screenTitleStyle()
@@ -149,11 +151,16 @@ struct SongsList: View {
         if let total, songs.count >= total { return }
         loadingSort = sort
         defer { if loadingSort == sort { loadingSort = nil } }
+        if songs.isEmpty { load = .loading }
         // Title is the order every Mac knows; it goes as no sort at all, so an older Mac answers it too.
-        if case .songs(let items, let all) = await session.send(.songs(offset: songs.count, limit: 200, sort: sort == .title ? nil : sort)),
-           listedSort == sort {
+        let reply = await session.send(.songs(offset: songs.count, limit: 200, sort: sort == .title ? nil : sort))
+        guard listedSort == sort else { return }
+        if case .songs(let items, let all) = reply {
             songs += items
             total = all
+            load = .loaded
+        } else {
+            load = ListLoad.after(reply, listed: false)
         }
     }
 }

@@ -398,9 +398,11 @@ struct AlbumsGrid: View {
 }
 
 struct AlbumView: View {
+    @Environment(RemoteAppModel.self) private var model
     let session: RemoteSession
     let album: AlbumSummary
     @State private var tracks: [TrackSummary] = []
+    @State private var load = ListLoad.loading
     @State private var feedback = CommandFeedback()
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -413,23 +415,29 @@ struct AlbumView: View {
                 Group {
                     if sizeClass == .regular && !typeSize.isAccessibilitySize {
                         HStack(alignment: .bottom, spacing: 28) {
-                            ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10).frame(width: 240, height: 240)
+                            cover.frame(width: 240, height: 240)
                             albumInfo(leading: true).frame(maxWidth: 420)
                             Spacer(minLength: 0)
                         }
                     } else {
-                        VStack(spacing: 16) {
-                            ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10).frame(maxWidth: 280)
+                        VStack(spacing: 18) {
+                            cover.frame(maxWidth: 300)
                             albumInfo(leading: false)
                         }
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
-            TrackRows(session: session, tracks: tracks, play: SongTap.album(key: album.key), numbered: true)
+            Section {
+                TrackRows(session: session, tracks: tracks, play: SongTap.album(key: album.key), numbered: true)
+                ListNotice(load: load, isEmpty: tracks.isEmpty) { Task { await loadTracks() } }
+            }
         }
+        .listSectionSpacing(.compact)
         .obsidianList()
+        .accessibilityIdentifier("album-page")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -440,17 +448,40 @@ struct AlbumView: View {
             }
         }
         .feedback(feedback)
-        .task(id: session.isConnected) { if tracks.isEmpty, case .tracks(let items) = await session.send(.albumTracks(key: album.key)) { tracks = items } }
+        .task(id: session.isConnected) { if tracks.isEmpty { await loadTracks() } }
+    }
+
+    private var cover: some View {
+        ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10)
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Palette.hairlineStrong, lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.45), radius: 20, y: 12)
+    }
+
+    private func loadTracks() async {
+        load = .loading
+        let reply = await session.send(.albumTracks(key: album.key))
+        if case .tracks(let items) = reply { tracks = items }
+        load = ListLoad.after(reply, listed: { if case .tracks = reply { true } else { false } }())
     }
 
     private func albumInfo(leading: Bool) -> some View {
-        VStack(alignment: leading ? .leading : .center, spacing: 10) {
-            Text(album.title).font(.serif(leading ? .title2 : .title3, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
+        VStack(alignment: leading ? .leading : .center, spacing: 8) {
+            // What it is, when it is from, how much of it there is: the Mac's line over an album's name.
+            Overline(facts: AlbumFacts.overline(album, tracks: tracks))
+                .accessibilityIdentifier("album-facts")
+            Text(album.title).font(.serif(leading ? .title : .title2, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(album.artist).foregroundStyle(Palette.text2)
-            FlowLayout(spacing: 6, lineSpacing: 6) {
-                Chip(text: album.format, highlighted: album.hiRes || album.dsd)
-                if let year = album.year { Chip(text: String(year)) }
+                .accessibilityAddTraits(.isHeader)
+            // The artist in brass, as on the Mac; a tap lists the artist's albums.
+            Button { model.showInLibrary(.artist(album.artist)) } label: {
+                Text(album.artist).font(.body.weight(.medium)).foregroundStyle(Palette.brass)
+                    .multilineTextAlignment(leading ? .leading : .center)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Go to Artist"))
+            .accessibilityIdentifier("album-artist")
+            if let format = AlbumFacts.format(album, tracks: tracks) {
+                Badge(text: format, kind: album.hiRes || album.dsd ? .highlighted : .neutral)
             }
             // Side by side under the cover; one over the other beside it (an iPad with its sidebar open leaves the two
             // words no room on one line) and at the largest text sizes. Chosen outright, never measured: a one-line
@@ -461,47 +492,70 @@ struct AlbumView: View {
                                shuffle: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) })
                 .frame(maxWidth: leading ? 240 : .infinity)
                 .disabled(!session.isConnected)
+                .padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
     }
-
 }
 
 struct ArtistsList: View {
     let session: RemoteSession
     @State private var artists: [ArtistSummary] = []
+    @State private var load = ListLoad.loading
     @State private var filter = ""
 
     var body: some View {
-        List(artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }) { artist in
-            NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
-                MediaRow(title: artist.name, subtitle: String(localized: "Albums: \(artist.albumCount)"), spread: false) {
-                    ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
-                } trailing: {}
+        List {
+            ForEach(artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }) { artist in
+                NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
+                    MediaRow(title: artist.name, subtitle: String(localized: "Albums: \(artist.albumCount)"), titleFont: .serif(.body, weight: .medium), spread: false) {
+                        ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
+                    } trailing: {}
+                }
             }
+            ListNotice(load: load, isEmpty: artists.isEmpty) { Task { await ask() } }
         }
         .obsidianList()
         .searchable(text: $filter)
         .navigationTitle("Artists").screenTitleStyle()
-        .task(id: session.isConnected) { if case .artists(let items) = await session.send(.artists) { artists = items } }
+        .accessibilityIdentifier("artists-list")
+        .task(id: session.isConnected) { await ask() }
+    }
+
+    private func ask() async {
+        if artists.isEmpty { load = .loading }
+        let reply = await session.send(.artists)
+        if case .artists(let items) = reply { artists = items }
+        load = ListLoad.after(reply, listed: { if case .artists = reply { true } else { false } }())
     }
 }
 
 struct PlaylistsList: View {
     let session: RemoteSession
     @State private var playlists: [PlaylistSummary] = []
+    @State private var load = ListLoad.loading
 
     var body: some View {
-        List(playlists) { playlist in
-            NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
-                .accessibilityIdentifier("playlist-\(playlist.id)")
+        List {
+            ForEach(playlists) { playlist in
+                NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
+                    .accessibilityIdentifier("playlist-\(playlist.id)")
+            }
+            ListNotice(load: load, isEmpty: playlists.isEmpty) { Task { await ask() } }
         }
         .obsidianList()
         .navigationTitle("Playlists").screenTitleStyle()
         .accessibilityIdentifier("playlists-list")
         // Again each time the list shows: a song added to a playlist since then shows in its count.
-        .task(id: session.isConnected) { if case .playlists(let items) = await session.send(.playlists) { playlists = items } }
-        .refreshable { if case .playlists(let items) = await session.send(.playlists) { playlists = items } }
+        .task(id: session.isConnected) { await ask() }
+        .refreshable { await ask() }
+    }
+
+    private func ask() async {
+        if playlists.isEmpty { load = .loading }
+        let reply = await session.send(.playlists)
+        if case .playlists(let items) = reply { playlists = items }
+        load = ListLoad.after(reply, listed: { if case .playlists = reply { true } else { false } }())
     }
 }
 
@@ -557,6 +611,7 @@ struct TrackListView: View {
     var sorts = false
     @AppStorage("favoriteSort") private var sortName = SongSort.title.rawValue
     @State private var loaded: [TrackSummary] = []
+    @State private var state = ListLoad.loading
     @State private var feedback = CommandFeedback()
     private var sort: SongSort? { sorts ? SongSort(rawValue: sortName) ?? .title : nil }
     /// The songs as listed: as the Mac sent them, or in the order chosen.
@@ -573,12 +628,20 @@ struct TrackListView: View {
                 .listRowBackground(Color.clear)
             }
             TrackRows(session: session, tracks: tracks, play: play ?? SongTap.songs(tracks), detail: sort.flatMap(SongSortMenu.detail(for:)))
+            ListNotice(load: state, isEmpty: tracks.isEmpty) { Task { await ask() } }
         }
         .feedback(feedback)
         .obsidianList()
         .navigationTitle(title).screenTitleStyle()
         .toolbar { if sorts { ToolbarItem(placement: .topBarTrailing) { SongSortMenu(sortName: $sortName) } } }
-        .task(id: session.isConnected) { if case .tracks(let items) = await session.send(load) { loaded = items } }
+        .task(id: session.isConnected) { await ask() }
+    }
+
+    private func ask() async {
+        if loaded.isEmpty { state = .loading }
+        let reply = await session.send(load)
+        if case .tracks(let items) = reply { loaded = items }
+        state = ListLoad.after(reply, listed: { if case .tracks = reply { true } else { false } }())
     }
 }
 
@@ -624,7 +687,8 @@ struct TrackRows: View {
                             if current {
                                 PlayingBars(moving: playing).rowIconColumn(alignment: .trailing)
                             } else {
-                                Text(track.trackNumber.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).rowIconColumn(alignment: .trailing)
+                                Text(verbatim: AlbumFacts.number(track, among: tracks)).font(.signal(.footnote)).foregroundStyle(Palette.text3)
+                                    .lineLimit(1).fixedSize().rowIconColumn(alignment: .trailing)
                             }
                         } else {
                             ArtworkView(key: track.artworkKey, size: 120, cornerRadius: 4).frame(width: 44)
