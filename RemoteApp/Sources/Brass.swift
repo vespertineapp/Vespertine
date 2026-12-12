@@ -124,6 +124,8 @@ struct Overline: View {
             .letterSpacing(0.8)
             .foregroundStyle(Palette.brass)
             .multilineTextAlignment(.center)
+            // Read as it is written, not letter by letter as capitals can be.
+            .accessibilityLabel(Text(verbatim: Self.line(facts)))
     }
 }
 
@@ -168,7 +170,8 @@ struct PlayingBars: View {
             }
             .frame(width: 13, height: 14, alignment: .bottom)
         }
-        .accessibilityLabel(Text("Now Playing"))
+        // The row says it is the chosen one; the bars are its picture.
+        .accessibilityHidden(true)
     }
 }
 

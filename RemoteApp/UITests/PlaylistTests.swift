@@ -96,14 +96,18 @@ final class PlaylistTests: XCTestCase {
         XCTAssertTrue(rows().firstMatch.waitForExistence(timeout: 10))
         let titles = rowTitles()
         element("playlist-play").tap()
-        rows().element(boundBy: 2).press(forDuration: 1.2)
+        // The rows come up from under the header and clear of the mini player before they are pressed.
+        element("playlist-page").swipeUp()
+        // By name: once the list has moved, a row's place among the rows that exist isn't its place in the playlist.
+        func row(_ title: String) -> XCUIElement { rows().matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch }
+        row(titles[2]).press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Play Next"].waitForExistence(timeout: 5))
         let later = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Play Later'")).firstMatch
         XCTAssertTrue(later.exists)
         XCTAssertTrue(app.buttons["Add to Favorites"].exists || app.buttons["Remove from Favorites"].exists)
         capture("song-menu")
         app.buttons["Play Next"].tap()
-        rows().element(boundBy: 3).press(forDuration: 1.2)
+        row(titles[3]).press(forDuration: 1.2)
         XCTAssertTrue(later.waitForExistence(timeout: 5))
         later.tap()
         openQueue()

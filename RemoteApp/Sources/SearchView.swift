@@ -42,6 +42,5 @@ struct SearchView: View {
                 #endif
             }
         }
-        .accessibilityIdentifier("search")
     }
 }

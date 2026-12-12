@@ -94,7 +94,7 @@ struct PlaylistView: View {
                 }
             } else {
                 VStack(spacing: 16) {
-                    PlaylistCover(keys: covers).frame(maxWidth: 260)
+                    PlaylistCover(keys: covers).frame(maxWidth: 220)
                         .shadow(color: .black.opacity(0.45), radius: 20, y: 12)
                     info(leading: false)
                 }

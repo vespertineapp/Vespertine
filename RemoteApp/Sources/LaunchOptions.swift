@@ -1,7 +1,9 @@
 //
 // Vespertine Remote: launch arguments for taking screenshots and trying screens in the Simulator (debug builds only):
 //   -VTDemo YES                  open the demo Mac
-//   -VTScreen <name>             nowPlaying | lyrics | library | albums | coverFlow | album | artists | songs | genres | recentlyAdded | playlists | favorites | search | queue | output | settings | connection | macs
+//   -VTScreen <name>             home | nowPlaying | lyrics | queue | playback | output | library | albums | coverFlow | album | artists | songs |
+//                                genres | recentlyAdded | playlists | favorites | kept | search | sources | settings | connection | addShare
+//                                (home when not given; on a phone nowPlaying, lyrics, queue and playback open the player over Home)
 //   -VTSpeed <0.5-2>             Playback speed for this launch (kept like a choice made on the Playback screen); with `-VTScreen playback`
 //                                Now Playing opens the Playback sheet
 //   -VTVinyl YES|NO              Now Playing's record on or off

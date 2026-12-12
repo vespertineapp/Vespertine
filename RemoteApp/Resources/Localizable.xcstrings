@@ -45496,275 +45496,6 @@
         }
       }
     },
-    "On the Mac’s DAC and speakers, on this device’s headphones, or both. With both turned on, the switch on Now Playing moves the music between them.": {
-      "comment": "First-run setup on the iPhone and iPad. Under the heading “Choose where it plays”, above two cards (the Mac, this device) that can each be turned on. Now Playing is the app's screen of that name.",
-      "localizations": {
-        "am": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "በMac ዳክ እና ስፒከሮች፣ በዚህ መሣሪያ የጆሮ ማዳመጫዎች፣ ወይም በሁለቱም። ሁለቱም ሲበሩ በ«አሁን በመጫወት ላይ» ያለው ማብሪያ ሙዚቃውን በመካከላቸው ያዘዋውራል።"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "على DAC والسماعات الموصولة بالـ Mac، أو على سماعات الرأس لهذا الجهاز، أو كليهما. عند تفعيل الاثنين، ينقل المفتاح في «قيد التشغيل» الموسيقى بينهما."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac-এর DAC ও স্পিকারে, এই ডিভাইসের হেডফোনে, অথবা দুটোতেই। দুটোই চালু থাকলে “এখন চলছে”-এর সুইচটি সংগীতকে এক থেকে অন্যটিতে সরায়।"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na DAC a reproduktorech Macu, ve sluchátkách tohoto zařízení, nebo obojí. Když je zapnuté obojí, přepínač na obrazovce Právě hraje přesouvá hudbu mezi nimi."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På Mac’ens DAC og højttalere, i denne enheds hovedtelefoner eller begge dele. Når begge er slået til, flytter kontakten på Spiller nu musikken mellem dem."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über DAC und Lautsprecher des Mac, über die Kopfhörer dieses Geräts oder beides. Ist beides eingeschaltet, wechselt der Schalter in „Jetzt läuft“ die Musik zwischen ihnen."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Στο DAC και τα ηχεία του Mac, στα ακουστικά αυτής της συσκευής ή και στα δύο. Με ενεργά και τα δύο, ο διακόπτης στο «Παίζει τώρα» μεταφέρει τη μουσική από το ένα στο άλλο."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En el DAC y los altavoces del Mac, en los auriculares de este dispositivo, o en ambos. Con los dos activados, el selector de Ahora suena pasa la música de uno a otro."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "روی DAC و بلندگوهای Mac، روی هدفون این دستگاه، یا هر دو. وقتی هر دو روشن باشند، کلید در «در حال پخش» موسیقی را بین آن‌ها جابه‌جا می‌کند."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Macin DAC:ssa ja kaiuttimissa, tämän laitteen kuulokkeissa tai molemmissa. Kun molemmat ovat päällä, Toistetaan nyt -näkymän kytkin siirtää musiikin niiden välillä."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sa DAC at mga speaker ng Mac, sa headphones ng device na ito, o pareho. Kapag parehong naka-on, inililipat ng switch sa Nagpe-play Ngayon ang musika sa pagitan ng dalawa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sur le DAC et les enceintes du Mac, sur le casque de cet appareil, ou les deux. Avec les deux activés, le sélecteur de l’écran À l’écoute fait passer la musique de l’un à l’autre."
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac ના DAC અને સ્પીકર પર, આ ડિવાઇસના હેડફોન પર, અથવા બંને પર. બંને ચાલુ હોય ત્યારે “હમણાં વાગી રહ્યું છે” પરની સ્વિચ સંગીતને બંને વચ્ચે ખસેડે છે."
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A kan DAC da lasifikokin Mac, a kan belun kunne na wannan na'ura, ko duka biyun. Idan an kunna duka biyun, maɓallin da ke kan Ana Kunnawa Yanzu yana matsar da kiɗan tsakaninsu."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ב‑DAC וברמקולים של ה‑Mac, באוזניות של המכשיר הזה, או בשניהם. כששניהם מופעלים, המתג ב״מתנגן כעת״ מעביר את המוזיקה ביניהם."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac के DAC और स्पीकर पर, इस डिवाइस के हेडफ़ोन पर, या दोनों पर। दोनों चालू होने पर “अभी चल रहा है” का स्विच संगीत को एक से दूसरे पर ले जाता है।"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Mac DAC-ján és hangszóróin, ennek az eszköznek a fejhallgatóján, vagy mindkettőn. Ha mindkettő be van kapcsolva, a Most játszott képernyő kapcsolója viszi át a zenét egyikről a másikra."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di DAC dan speaker Mac, di headphone perangkat ini, atau keduanya. Jika keduanya aktif, sakelar di Sedang Diputar memindahkan musik di antara keduanya."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sul DAC e sugli altoparlanti del Mac, sulle cuffie di questo dispositivo, oppure entrambi. Con entrambi attivi, il selettore in In riproduzione sposta la musica dall’uno all’altro."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MacのDACとスピーカーで、このデバイスのヘッドフォンで、またはその両方で。両方をオンにすると、「再生中」のスイッチで音楽を切り替えられます。"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac ನ DAC ಮತ್ತು ಸ್ಪೀಕರ್‌ಗಳಲ್ಲಿ, ಈ ಸಾಧನದ ಹೆಡ್‌ಫೋನ್‌ಗಳಲ್ಲಿ, ಅಥವಾ ಎರಡರಲ್ಲೂ. ಎರಡೂ ಆನ್ ಆಗಿದ್ದಾಗ “ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿದೆ” ಯಲ್ಲಿರುವ ಸ್ವಿಚ್ ಸಂಗೀತವನ್ನು ಅವುಗಳ ನಡುವೆ ಬದಲಿಸುತ್ತದೆ."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac의 DAC와 스피커에서, 이 기기의 헤드폰에서, 또는 둘 다에서. 둘 다 켜면 지금 재생 중 화면의 스위치로 음악을 서로 옮길 수 있습니다."
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac-ന്റെ DAC-ലും സ്പീക്കറുകളിലും, ഈ ഉപകരണത്തിന്റെ ഹെഡ്‌ഫോണിൽ, അല്ലെങ്കിൽ രണ്ടിലും. രണ്ടും ഓണായിരിക്കുമ്പോൾ “ഇപ്പോൾ പ്ലേ ചെയ്യുന്നത്” എന്നതിലെ സ്വിച്ച് സംഗീതം അവയ്ക്കിടയിൽ മാറ്റും."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac च्या DAC आणि स्पीकरवर, या डिव्हाइसच्या हेडफोनवर, किंवा दोन्हीवर. दोन्ही चालू असताना “आता वाजत आहे” मधील स्विच संगीत एकावरून दुसऱ्यावर नेतो."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pada DAC dan pembesar suara Mac, pada fon kepala peranti ini, atau kedua-duanya. Apabila kedua-duanya dihidupkan, suis pada Sedang Dimainkan memindahkan muzik antara kedua-duanya."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På Mac-ens DAC og høyttalere, i hodetelefonene til denne enheten, eller begge deler. Når begge er slått på, flytter bryteren på Spilles nå musikken mellom dem."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Op de DAC en speakers van de Mac, op de koptelefoon van dit apparaat, of allebei. Als beide aanstaan, zet de schakelaar in Speelt nu de muziek van de een naar de ander."
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac ਦੇ DAC ਅਤੇ ਸਪੀਕਰਾਂ ’ਤੇ, ਇਸ ਡਿਵਾਈਸ ਦੇ ਹੈੱਡਫ਼ੋਨਾਂ ’ਤੇ, ਜਾਂ ਦੋਵਾਂ ’ਤੇ। ਦੋਵੇਂ ਚਾਲੂ ਹੋਣ ’ਤੇ “ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ” ਵਿਚਲਾ ਸਵਿੱਚ ਸੰਗੀਤ ਨੂੰ ਇੱਕ ਤੋਂ ਦੂਜੇ ’ਤੇ ਲੈ ਜਾਂਦਾ ਹੈ।"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na DAC-u i głośnikach Maca, na słuchawkach tego urządzenia albo na obu. Gdy włączone są oba, przełącznik na ekranie Teraz odtwarzane przenosi muzykę między nimi."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No DAC e nos alto-falantes do Mac, nos fones deste dispositivo, ou em ambos. Com os dois ativados, o seletor em Tocando Agora passa a música de um para o outro."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No DAC e nas colunas do Mac, nos auscultadores deste dispositivo, ou em ambos. Com os dois ativados, o seletor em A reproduzir passa a música de um para o outro."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pe DAC-ul și difuzoarele Mac-ului, în căștile acestui dispozitiv sau pe amândouă. Cu amândouă activate, comutatorul din În redare mută muzica de la unul la celălalt."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På Macens DAC och högtalare, i den här enhetens hörlurar, eller båda. När båda är påslagna flyttar reglaget i Spelas nu musiken mellan dem."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kwenye DAC na spika za Mac, kwenye vipokea sauti vya kifaa hiki, au vyote viwili. Vyote viwili vikiwashwa, swichi iliyo kwenye Inacheza Sasa huhamisha muziki kati yake."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac-இன் DAC மற்றும் ஸ்பீக்கர்களில், இந்தச் சாதனத்தின் ஹெட்ஃபோன்களில், அல்லது இரண்டிலும். இரண்டும் இயக்கத்தில் இருக்கும்போது, “இப்போது இயங்குவது” திரையில் உள்ள சுவிட்ச் இசையை அவற்றுக்கிடையே மாற்றும்."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac యొక్క DAC మరియు స్పీకర్లలో, ఈ పరికరం హెడ్‌ఫోన్‌లలో, లేదా రెండింటిలోనూ. రెండూ ఆన్‌లో ఉన్నప్పుడు “ఇప్పుడు ప్లే అవుతోంది” లోని స్విచ్ సంగీతాన్ని వాటి మధ్య మారుస్తుంది."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "บน DAC และลำโพงของ Mac บนหูฟังของอุปกรณ์นี้ หรือทั้งสองอย่าง เมื่อเปิดทั้งสองอย่าง สวิตช์ในหน้ากำลังเล่นจะย้ายเพลงไปมาระหว่างกัน"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac’in DAC’inde ve hoparlörlerinde, bu aygıtın kulaklığında ya da her ikisinde. İkisi de açıkken Şu An Çalan ekranındaki anahtar müziği aralarında taşır."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На ЦАП і динаміках Mac, у навушниках цього пристрою або і там, і там. Коли ввімкнено обидва варіанти, перемикач на екрані «Зараз грає» переносить музику між ними."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac کے DAC اور اسپیکرز پر، اس ڈیوائس کے ہیڈفونز پر، یا دونوں پر۔ دونوں آن ہوں تو ”ابھی چل رہا ہے“ میں موجود سوئچ موسیقی کو ایک سے دوسرے پر لے جاتا ہے۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trên DAC và loa của máy Mac, trên tai nghe của thiết bị này, hoặc cả hai. Khi bật cả hai, công tắc trong Đang phát sẽ chuyển nhạc qua lại giữa hai nơi."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 的 DAC 和扬声器上、在这台设备的耳机上，或两者皆可。两者都开启时，“正在播放”中的开关可让音乐在两者之间切换。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 的 DAC 和揚聲器上、在這部裝置的耳機上，或兩者皆可。兩者都開啟時，「正在播放」中的開關可讓音樂在兩者之間切換。"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Mac 的 DAC 和揚聲器上、在這部裝置的耳筒上，或兩者皆可。兩者都開啟時，「正在播放」中的開關可讓音樂在兩者之間切換。"
-          }
-        }
-      }
-    },
     "A Mac running Vespertine": {
       "comment": "First-run setup on the iPhone and iPad. Card title in the Music step.",
       "localizations": {
@@ -139150,6 +138881,275 @@
           "stringUnit": {
             "state": "translated",
             "value": "這裡尚無內容"
+          }
+        }
+      }
+    },
+    "On the Mac’s DAC and speakers, on this device’s headphones, or both.": {
+      "comment": "Shown on the iPhone or iPad in the setup assistant, under the heading “Choose where it plays”: the music can play on the Mac’s outputs, on this device, or on both.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "በMac ዳክ እና ስፒከሮች፣ በዚህ መሣሪያ የጆሮ ማዳመጫዎች፣ ወይም በሁለቱም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على DAC والسماعات الموصولة بالـ Mac، أو على سماعات الرأس لهذا الجهاز، أو كليهما."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac-এর DAC ও স্পিকারে, এই ডিভাইসের হেডফোনে, অথবা দুটোতেই।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na DAC a reproduktorech Macu, ve sluchátkách tohoto zařízení, nebo obojí."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På Mac’ens DAC og højttalere, i denne enheds hovedtelefoner eller begge dele."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über DAC und Lautsprecher des Mac, über die Kopfhörer dieses Geräts oder beides."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στο DAC και τα ηχεία του Mac, στα ακουστικά αυτής της συσκευής ή και στα δύο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el DAC y los altavoces del Mac, en los auriculares de este dispositivo, o en ambos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روی DAC و بلندگوهای Mac، روی هدفون این دستگاه، یا هر دو."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macin DAC:ssa ja kaiuttimissa, tämän laitteen kuulokkeissa tai molemmissa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa DAC at mga speaker ng Mac, sa headphones ng device na ito, o pareho."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le DAC et les enceintes du Mac, sur le casque de cet appareil, ou les deux."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ના DAC અને સ્પીકર પર, આ ડિવાઇસના હેડફોન પર, અથવા બંને પર."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kan DAC da lasifikokin Mac, a kan belun kunne na wannan na'ura, ko duka biyun."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ב‑DAC וברמקולים של ה‑Mac, באוזניות של המכשיר הזה, או בשניהם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac के DAC और स्पीकर पर, इस डिवाइस के हेडफ़ोन पर, या दोनों पर।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Mac DAC-ján és hangszóróin, ennek az eszköznek a fejhallgatóján, vagy mindkettőn."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di DAC dan speaker Mac, di headphone perangkat ini, atau keduanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul DAC e sugli altoparlanti del Mac, sulle cuffie di questo dispositivo, oppure entrambi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのDACとスピーカーで、このデバイスのヘッドフォンで、またはその両方で。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ನ DAC ಮತ್ತು ಸ್ಪೀಕರ್‌ಗಳಲ್ಲಿ, ಈ ಸಾಧನದ ಹೆಡ್‌ಫೋನ್‌ಗಳಲ್ಲಿ, ಅಥವಾ ಎರಡರಲ್ಲೂ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac의 DAC와 스피커에서, 이 기기의 헤드폰에서, 또는 둘 다에서."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac-ന്റെ DAC-ലും സ്പീക്കറുകളിലും, ഈ ഉപകരണത്തിന്റെ ഹെഡ്‌ഫോണിൽ, അല്ലെങ്കിൽ രണ്ടിലും."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac च्या DAC आणि स्पीकरवर, या डिव्हाइसच्या हेडफोनवर, किंवा दोन्हीवर."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pada DAC dan pembesar suara Mac, pada fon kepala peranti ini, atau kedua-duanya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På Mac-ens DAC og høyttalere, i hodetelefonene til denne enheten, eller begge deler."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op de DAC en speakers van de Mac, op de koptelefoon van dit apparaat, of allebei."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ਦੇ DAC ਅਤੇ ਸਪੀਕਰਾਂ ’ਤੇ, ਇਸ ਡਿਵਾਈਸ ਦੇ ਹੈੱਡਫ਼ੋਨਾਂ ’ਤੇ, ਜਾਂ ਦੋਵਾਂ ’ਤੇ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na DAC-u i głośnikach Maca, na słuchawkach tego urządzenia albo na obu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No DAC e nos alto-falantes do Mac, nos fones deste dispositivo, ou em ambos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No DAC e nas colunas do Mac, nos auscultadores deste dispositivo, ou em ambos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe DAC-ul și difuzoarele Mac-ului, în căștile acestui dispozitiv sau pe amândouă."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På Macens DAC och högtalare, i den här enhetens hörlurar, eller båda."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kwenye DAC na spika za Mac, kwenye vipokea sauti vya kifaa hiki, au vyote viwili."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac-இன் DAC மற்றும் ஸ்பீக்கர்களில், இந்தச் சாதனத்தின் ஹெட்ஃபோன்களில், அல்லது இரண்டிலும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac యొక్క DAC మరియు స్పీకర్లలో, ఈ పరికరం హెడ్‌ఫోన్‌లలో, లేదా రెండింటిలోనూ."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บน DAC และลำโพงของ Mac บนหูฟังของอุปกรณ์นี้ หรือทั้งสองอย่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac’in DAC’inde ve hoparlörlerinde, bu aygıtın kulaklığında ya da her ikisinde."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На ЦАП і динаміках Mac, у навушниках цього пристрою або і там, і там."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac کے DAC اور اسپیکرز پر، اس ڈیوائس کے ہیڈفونز پر، یا دونوں پر۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên DAC và loa của máy Mac, trên tai nghe của thiết bị này, hoặc cả hai."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 的 DAC 和揚聲器上、在這部裝置的耳筒上，或兩者皆可。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 的 DAC 和扬声器上、在这台设备的耳机上，或两者皆可。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 的 DAC 和揚聲器上、在這部裝置的耳機上，或兩者皆可。"
           }
         }
       }

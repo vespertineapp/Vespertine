@@ -420,8 +420,8 @@ struct AlbumView: View {
                             Spacer(minLength: 0)
                         }
                     } else {
-                        VStack(spacing: 18) {
-                            cover.frame(maxWidth: 300)
+                        VStack(spacing: 16) {
+                            cover.frame(maxWidth: 250)
                             albumInfo(leading: false)
                         }
                     }
