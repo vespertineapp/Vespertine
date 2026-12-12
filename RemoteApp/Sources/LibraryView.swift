@@ -410,23 +410,11 @@ struct AlbumView: View {
     var body: some View {
         List {
             Section {
-                // One layout, chosen outright: a row that measures two candidates inside a self-sizing list row is more
-                // than this header needs.
-                Group {
-                    if sizeClass == .regular && !typeSize.isAccessibilitySize {
-                        HStack(alignment: .bottom, spacing: 28) {
-                            cover.frame(width: 240, height: 240)
-                            albumInfo(leading: true).frame(maxWidth: 420)
-                            Spacer(minLength: 0)
-                        }
-                    } else {
-                        VStack(spacing: 16) {
-                            cover.frame(maxWidth: 250)
-                            albumInfo(leading: false)
-                        }
-                    }
+                SongListHeader(facts: AlbumFacts.overline(album, tracks: tracks), factsID: "album-facts", title: album.title) {
+                    ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10)
+                } details: { besideCover in
+                    albumDetails(leading: besideCover)
                 }
-                .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
@@ -451,12 +439,6 @@ struct AlbumView: View {
         .task(id: session.isConnected) { if tracks.isEmpty { await loadTracks() } }
     }
 
-    private var cover: some View {
-        ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10)
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Palette.hairlineStrong, lineWidth: 0.5))
-            .shadow(color: .black.opacity(0.45), radius: 20, y: 12)
-    }
-
     private func loadTracks() async {
         load = .loading
         let reply = await session.send(.albumTracks(key: album.key))
@@ -464,14 +446,7 @@ struct AlbumView: View {
         load = ListLoad.after(reply, listed: { if case .tracks = reply { true } else { false } }())
     }
 
-    private func albumInfo(leading: Bool) -> some View {
-        VStack(alignment: leading ? .leading : .center, spacing: 8) {
-            // What it is, when it is from, how much of it there is: the Mac's line over an album's name.
-            Overline(facts: AlbumFacts.overline(album, tracks: tracks))
-                .accessibilityIdentifier("album-facts")
-            Text(album.title).font(.serif(leading ? .title : .title2, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+    @ViewBuilder private func albumDetails(leading: Bool) -> some View {
             // The artist in brass, as on the Mac; a tap lists the artist's albums.
             Button { model.showInLibrary(.artist(album.artist)) } label: {
                 Text(album.artist).font(.body.weight(.medium)).foregroundStyle(Palette.brass)
@@ -493,8 +468,6 @@ struct AlbumView: View {
                 .frame(maxWidth: leading ? 240 : .infinity)
                 .disabled(!session.isConnected)
                 .padding(.top, 6)
-        }
-        .frame(maxWidth: .infinity)
     }
 }
 

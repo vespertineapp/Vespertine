@@ -112,6 +112,8 @@ struct SectionLabel: View {
 /// A line of facts over a title ("ALBUM · 2021 · 8 SONGS · 34 MIN"): uppercase, in the signal face, joined by dots.
 struct Overline: View {
     let facts: [String]
+    /// From the leading edge (beside a cover) rather than centred (under one).
+    var leading = false
 
     /// The facts as one line; empty ones are left out.
     nonisolated static func line(_ facts: [String]) -> String {
@@ -123,7 +125,7 @@ struct Overline: View {
             .font(.signal(.caption2).weight(.medium))
             .letterSpacing(0.8)
             .foregroundStyle(Palette.brass)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(leading ? .leading : .center)
             // Read as it is written, not letter by letter as capitals can be.
             .accessibilityLabel(Text(verbatim: Self.line(facts)))
     }
