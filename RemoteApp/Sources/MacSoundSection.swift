@@ -88,11 +88,10 @@ struct MacSoundSection: View {
             // Left is the left speaker in every language: this row never mirrors.
             HStack(spacing: 10) {
                 Text("Left").font(.caption).foregroundStyle(Color.secondary).accessibilityHidden(true)
-                Slider(value: Binding(get: { shown }, set: { move(to: $0) }), in: -1...1) { editing in
+                BrassSlider(value: Binding(get: { shown }, set: { move(to: $0) }), in: -1...1, tint: .clear) { editing in
+                    // Neither side of the knob is "filled": this is a position, not a level.
                     if !editing { letGo() }
                 }
-                // Neither side of the knob is "filled": this is a position, not a level.
-                .tint(Color(uiColor: .systemGray4))
                 .accessibilityLabel(Text("Balance"))
                 .accessibilityValue(Text(Self.caption(shown)))
                 .accessibilityIdentifier("mac-sound-balance")

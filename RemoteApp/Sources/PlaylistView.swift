@@ -124,20 +124,11 @@ struct PlaylistView: View {
                 .font(.subheadline).foregroundStyle(Palette.text2)
                 .accessibilityIdentifier("playlist-facts")
             }
-            let buttons = RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize)
-                ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout())
-            buttons {
-                Button { feedback.run(session, PlaylistFacts.play(playlist.id)) } label: {
-                    Label("Play", systemImage: "play.fill").lineLimit(1).frame(maxWidth: .infinity)
-                }
-                .accessibilityIdentifier("playlist-play")
-                Button { feedback.run(session, PlaylistFacts.shuffle(playlist.id)) } label: {
-                    Label("Shuffle", systemImage: "shuffle").lineLimit(1).frame(maxWidth: .infinity)
-                }
-                .accessibilityIdentifier("playlist-shuffle")
-            }
+            PlayShuffleButtons(stacked: RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize),
+                               playID: "playlist-play", shuffleID: "playlist-shuffle",
+                               play: { feedback.run(session, PlaylistFacts.play(playlist.id)) },
+                               shuffle: { feedback.run(session, PlaylistFacts.shuffle(playlist.id)) })
             .frame(maxWidth: leading ? 240 : .infinity)
-            .buttonStyle(.bordered)
             .disabled(!session.isConnected || (total != nil && tracks.isEmpty))
             .padding(.top, 4)
         }

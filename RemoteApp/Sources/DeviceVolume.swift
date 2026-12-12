@@ -134,9 +134,8 @@ struct DeviceVolumeRow: View {
             Image(systemName: level <= 0 ? "speaker.slash.fill" : "speaker.fill")
                 .frame(width: 36, height: 44)
                 .accessibilityHidden(true)
-            Slider(value: Binding(get: { level }, set: { volume.drag(to: $0) }), in: 0...1,
-                   onEditingChanged: { editing in if !editing { volume.end() } })
-                .tint(Palette.text2)
+            BrassSlider(value: Binding(get: { level }, set: { volume.drag(to: $0) }), in: 0...1, tint: Palette.text2,
+                        onEditingChanged: { editing in if !editing { volume.end() } })
                 .accessibilityLabel(Text("Volume"))
                 .accessibilityValue(known ? Text(verbatim: DeviceVolume.percent(level)) : Text("Not reported by iOS"))
                 .accessibilityIdentifier("device-volume")

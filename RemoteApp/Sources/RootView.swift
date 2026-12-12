@@ -13,6 +13,8 @@ import VespertineShare
 struct RootView: View {
     @Environment(RemoteAppModel.self) private var model
 
+    init() { TitleFaces.installed }
+
     var body: some View {
         Group {
             if SetupAssistant.shared.isShowing {

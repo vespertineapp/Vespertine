@@ -458,24 +458,16 @@ struct AlbumView: View {
             // Side by side under the cover; one over the other beside it (an iPad with its sidebar open leaves the two
             // words no room on one line) and at the largest text sizes. Chosen outright, never measured: a one-line
             // label "fits" anywhere by losing its word to an ellipsis.
-            let buttons = RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize)
-                ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout())
-            buttons { playButtons }
+            PlayShuffleButtons(stacked: RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize),
+                               playID: "album-play", shuffleID: "album-shuffle",
+                               play: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: false)) },
+                               shuffle: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) })
                 .frame(maxWidth: leading ? 240 : .infinity)
-            .buttonStyle(.bordered)
-            .disabled(!session.isConnected)
+                .disabled(!session.isConnected)
         }
         .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var playButtons: some View {
-        Button { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: false)) } label: {
-            Label("Play", systemImage: "play.fill").lineLimit(1).frame(maxWidth: .infinity)
-        }
-        Button { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) } label: {
-            Label("Shuffle", systemImage: "shuffle").lineLimit(1).frame(maxWidth: .infinity)
-        }
-    }
 }
 
 struct ArtistsList: View {
@@ -578,17 +570,8 @@ struct TrackListView: View {
         List {
             // Play and Shuffle, as a playlist's page has them (Favorites is a list of songs like one).
             if !tracks.isEmpty {
-                HStack {
-                    Button { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: false)) } label: {
-                        Label("Play", systemImage: "play.fill").lineLimit(1).frame(maxWidth: .infinity)
-                    }
-                    .accessibilityIdentifier("list-play")
-                    Button { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: true)) } label: {
-                        Label("Shuffle", systemImage: "shuffle").lineLimit(1).frame(maxWidth: .infinity)
-                    }
-                    .accessibilityIdentifier("list-shuffle")
-                }
-                .buttonStyle(.bordered)
+                PlayShuffleButtons(play: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: false)) },
+                                   shuffle: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: true)) })
                 .disabled(!session.isConnected)
                 .listRowBackground(Color.clear)
             }

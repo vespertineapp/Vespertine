@@ -276,7 +276,7 @@ struct DeviceSoundView: View {
                                     .foregroundStyle(PlayTarget.shared.replayGainPreamp == 0 ? Color.secondary : Palette.copper)
                             }
                             .accessibilityHidden(true)
-                            Slider(value: Binding(get: { PlayTarget.shared.replayGainPreamp }, set: { PlayTarget.shared.replayGainPreamp = $0 }),
+                            BrassSlider(value: Binding(get: { PlayTarget.shared.replayGainPreamp }, set: { PlayTarget.shared.replayGainPreamp = $0 }),
                                    in: PhoneReplayGain.preampRange, step: 0.5)
                                 .tint(Palette.brass)
                                 .accessibilityLabel(Text("Preamp"))

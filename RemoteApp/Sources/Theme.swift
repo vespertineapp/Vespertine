@@ -9,8 +9,9 @@ import UIKit
 enum Palette {
     // Ivory is the plan's existing light field. Reuse the brand tokens for contrast.
     static let base = adaptive(light: 0xECE6DA, dark: 0x09090A)
-    static let surface = adaptive(light: 0xECE6DA, dark: 0x16161A)
-    static let raised = adaptive(light: 0xECE6DA, dark: 0x1C1C21)
+    // In the light appearance a card is a paler ivory than the ground it sits on, so it has an edge.
+    static let surface = adaptive(light: 0xF5F1E8, dark: 0x16161A)
+    static let raised = adaptive(light: 0xFBF8F2, dark: 0x1C1C21)
     static let hairline = adaptive(light: 0x09090A, dark: 0xECE6DA).opacity(0.07)
     static let hairlineStrong = adaptive(light: 0x09090A, dark: 0xECE6DA).opacity(0.12)
     static let text = adaptive(light: 0x09090A, dark: 0xECE6DA)
@@ -59,9 +60,10 @@ extension Font {
         .system(style, design: .serif, weight: weight)
     }
 
-    /// SF Mono, for every number that describes the signal.
+    /// SF Mono, for every number that describes the signal. Arabic, Indic and Thai script stretch into its fixed-width
+    /// cells, so in those languages it is SF Pro with fixed-width digits, as on the Mac.
     static func signal(_ style: Font.TextStyle = .caption) -> Font {
-        .system(style, design: .monospaced)
+        Locale.spacesLetters ? .system(style, design: .monospaced) : .system(style).monospacedDigit()
     }
 }
 
@@ -198,19 +200,13 @@ struct PlayPauseFace: View {
     }
 }
 
-/// A small capsule saying one thing ("BIT-PERFECT", "24/96").
+/// A small badge saying one thing ("FLAC · 24/96"): the Mac's badge, brass when it is worth a second look.
 struct Chip: View {
     let text: String
     var highlighted = false
 
     var body: some View {
-        Text(text)
-            .font(.signal(.caption2).weight(.medium))
-            .foregroundStyle(highlighted ? Palette.brassHi : Palette.text2)
-            .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(Capsule().fill(highlighted ? Palette.brass.opacity(0.14) : Palette.text.opacity(0.06)))
-            .overlay(Capsule().strokeBorder(highlighted ? Palette.brass.opacity(0.45) : Palette.hairlineStrong, lineWidth: 0.5))
-            .lineLimit(1)
+        Badge(text: text, kind: highlighted ? .highlighted : .neutral)
     }
 }
 

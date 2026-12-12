@@ -56,7 +56,7 @@ struct SpeedSection: View {
                 .accessibilityHidden(true)
                 HStack(spacing: 8) {
                     stepButton("minus.circle", label: Text("Slower"), action: .slower, id: "speed-slower")
-                    Slider(value: Binding(get: { PhoneSpeed.position(of: effects.speed) },
+                    BrassSlider(value: Binding(get: { PhoneSpeed.position(of: effects.speed) },
                                           set: { target.effects.speed = PhoneSpeed.quantized(PhoneSpeed.speed(atPosition: $0)) }), in: 0...1)
                         .tint(Palette.brass)
                         .accessibilityLabel(Text("Speed"))
@@ -135,9 +135,8 @@ struct BalanceSection: View {
                 // Left is the left speaker in every language: this row never mirrors.
                 HStack(spacing: 10) {
                     Text("Left").font(.caption).foregroundStyle(Color.secondary).accessibilityHidden(true)
-                    Slider(value: Binding(get: { balance }, set: { target.effects.balance = PhoneBalance.settled(PhoneBalance.quantized($0)) }), in: -1...1)
+                    BrassSlider(value: Binding(get: { balance }, set: { target.effects.balance = PhoneBalance.settled(PhoneBalance.quantized($0)) }), in: -1...1, tint: .clear)
                         // Neither side of the knob is "filled": this is a position, not a level.
-                        .tint(Color(uiColor: .systemGray4))
                         .accessibilityLabel(Text("Balance"))
                         .accessibilityValue(Text(verbatim: MacSoundSection.caption(balance)))
                         .accessibilityAdjustableAction { direction in
@@ -238,7 +237,7 @@ struct GraphicEqualizerView: View {
                     HStack(spacing: 10) {
                         Text(verbatim: PlaybackWords.frequency(graphic.bands[index].frequency))
                             .font(.caption).monospacedDigit().frame(width: 58, alignment: .leading)
-                        Slider(value: Binding(get: { graphic.bands[index].gain }, set: { value in change { $0.bands[index].gain = value } }), in: -12...12, step: 0.5)
+                        BrassSlider(value: Binding(get: { graphic.bands[index].gain }, set: { value in change { $0.bands[index].gain = value } }), in: -12...12, step: 0.5)
                             .tint(Palette.brass)
                             .accessibilityLabel(Text(verbatim: PlaybackWords.frequency(graphic.bands[index].frequency)))
                             .accessibilityValue(Text(verbatim: PlaybackWords.gain(graphic.bands[index].gain)))
@@ -252,7 +251,7 @@ struct GraphicEqualizerView: View {
             Section {
                 HStack(spacing: 10) {
                     Text("Preamp").font(.caption).frame(width: 58, alignment: .leading)
-                    Slider(value: Binding(get: { graphic.preamp }, set: { value in change { $0.preamp = value } }), in: -12...6, step: 0.5)
+                    BrassSlider(value: Binding(get: { graphic.preamp }, set: { value in change { $0.preamp = value } }), in: -12...6, step: 0.5)
                         .tint(Palette.brass)
                         .accessibilityLabel(Text("Preamp"))
                         .accessibilityValue(Text(verbatim: PlaybackWords.gain(graphic.preamp)))
@@ -337,7 +336,7 @@ struct CrossfadeSection: View {
                         Text(verbatim: Self.length(seconds)).monospacedDigit().foregroundStyle(Palette.copper)
                     }
                     .accessibilityHidden(true)
-                    Slider(value: Binding(get: { seconds }, set: { target.crossfade = PhoneCrossfade.clamped($0.rounded()); PlayTarget.lastCrossfade = target.crossfade }),
+                    BrassSlider(value: Binding(get: { seconds }, set: { target.crossfade = PhoneCrossfade.clamped($0.rounded()); PlayTarget.lastCrossfade = target.crossfade }),
                            in: PhoneCrossfade.range, step: 1)
                         .tint(Palette.brass)
                         .accessibilityLabel(Text("Length"))

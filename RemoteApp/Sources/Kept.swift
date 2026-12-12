@@ -265,15 +265,8 @@ struct KeptListPage: View {
                             Chip(text: KeptListsView.count(keeper.progress(of: id)))
                             if keeper.store.madeSmaller(id) { Chip(text: String(localized: "SMALLER COPIES", comment: "Chip on a kept album: its songs were kept in the smaller form.")) }
                         }
-                        HStack {
-                            Button { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: false, session: session) } label: {
-                                Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity)
-                            }
-                            Button { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: true, session: session) } label: {
-                                Label("Shuffle", systemImage: "shuffle").frame(maxWidth: .infinity)
-                            }
-                        }
-                        .buttonStyle(.bordered)
+                        PlayShuffleButtons(play: { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: false, session: session) },
+                                           shuffle: { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: true, session: session) })
                         .disabled(keeper.progress(of: id).done == 0 && !session.isConnected)
                     }
                     .frame(maxWidth: .infinity)

@@ -268,11 +268,10 @@ struct NowPlayingView: View {
             let duration = max(player?.duration ?? 0, 0)
             let position = max(0, scrub.shown(position: player?.expectedPosition(at: context.date) ?? 0))
             VStack(spacing: 2) {
-                Slider(value: Binding(get: { min(position, duration) }, set: { scrub.drag(to: min($0, duration)) }),
+                BrassSlider(value: Binding(get: { min(position, duration) }, set: { scrub.drag(to: min($0, duration)) }),
                        in: 0...max(duration, 1), onEditingChanged: { editing in
                     if !editing { scrub.end() }
                 })
-                .tint(Palette.brass)
                 .disabled(duration <= 0 || !session.canControl)
                 .accessibilityLabel(Text("Position"))
                 .accessibilityValue(Text("\(formatTime(position)) of \(formatTime(duration))"))
@@ -420,9 +419,8 @@ struct NowPlayingView: View {
                     .accessibilityLabel(volume.muted ? Text("Unmute") : Text("Mute"))
                     if let level = volume.level {
                         // Sent while it moves (the newest level only), and shown where the finger put it until the Mac agrees.
-                        Slider(value: Binding(get: { session.volume.shown(reported: level) }, set: { session.volume.drag(to: $0) }), in: 0...1,
-                               onEditingChanged: { editing in if !editing { session.volume.end() } })
-                        .tint(Palette.text2)
+                        BrassSlider(value: Binding(get: { session.volume.shown(reported: level) }, set: { session.volume.drag(to: $0) }), in: 0...1, tint: Palette.text2,
+                                    onEditingChanged: { editing in if !editing { session.volume.end() } })
                         .accessibilityLabel(Text("Volume"))
                         Image(systemName: "speaker.wave.3.fill").foregroundStyle(Palette.text3).accessibilityHidden(true)
                     } else {
