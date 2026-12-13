@@ -49,6 +49,10 @@ final class RemoteAppModel {
     /// Where the Library is, kept here rather than on the screen: the screen is made anew each time the library changes
     /// (a Mac connects again, a share's scan ends), and the page open stays open, its list loaded again.
     var libraryPlace = LibraryPlace()
+    /// The album or artist last asked for with `showInLibrary`, until the Library has shown it. On an iPad the
+    /// Library's page may only be made by the asking (from Now Playing, a page of its own there), and a stack made
+    /// with a page already on it dropped the page: the Library pushes it once it is there.
+    var libraryRouteAsked: LibraryRoute?
     /// A pairing link opened from the Camera app or scanned, waiting for its Mac to show up on Bonjour.
     var pendingLink: PairingLink?
     /// What went wrong with the last pairing attempt, for the pairing screen.
@@ -214,6 +218,7 @@ final class RemoteAppModel {
     /// Opens a song's album or artist in the Library, from wherever the song was (the player, a song's menu).
     func showInLibrary(_ route: LibraryRoute) {
         libraryPlace = LibraryPlace(key: "library", path: NavigationPath([route]))
+        libraryRouteAsked = route
         showingPlayer = false
         libraryAsked += 1
     }

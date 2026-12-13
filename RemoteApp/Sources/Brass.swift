@@ -143,6 +143,7 @@ struct SectionLabel: View {
             .textCase(nil)
             .accessibilityLabel(Text(verbatim: text))
             .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("section-label")
     }
 }
 

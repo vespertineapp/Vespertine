@@ -30,6 +30,7 @@ nonisolated enum ListCount {
 /// is nothing to say.
 struct CountLine: View {
     let text: String?
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     init(_ text: String?) { self.text = text }
 
@@ -40,7 +41,8 @@ struct CountLine: View {
                 .foregroundStyle(Palette.text3)
                 .textCase(nil)
                 // From the title's own edge, close under it, as on the Mac: not set in with the rows' words.
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
+                // In a wide window the title is in the bar, and the line needs air under the bar instead.
+                .listRowInsets(EdgeInsets(top: sizeClass == .regular ? 14 : 0, leading: 0, bottom: 8, trailing: 0))
                 .accessibilityIdentifier("count-line")
         }
     }
@@ -49,12 +51,14 @@ struct CountLine: View {
 /// The line at the top of a grid of covers, from the grid's leading edge.
 struct GridCountLine: View {
     let text: String?
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         if text != nil {
             CountLine(text)
                 .frame(maxWidth: 1200, alignment: .leading)
                 .padding(.horizontal)
+                .padding(.top, sizeClass == .regular ? 14 : 0)
                 .frame(maxWidth: .infinity)
         }
     }

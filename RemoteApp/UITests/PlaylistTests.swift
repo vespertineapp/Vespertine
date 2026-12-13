@@ -163,7 +163,12 @@ final class PlaylistTests: XCTestCase {
 
     // MARK: Helpers
 
+    private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// The playlist last opened.
+    private var opened: String?
+
     private func open(_ name: String) {
+        opened = name
         let list = element("playlists-list")
         XCTAssertTrue(list.waitForExistence(timeout: 15))
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
@@ -174,6 +179,12 @@ final class PlaylistTests: XCTestCase {
 
     /// The queue is inside the player: the mini player raises the player, and its Queue button shows the queue.
     private func openQueue() {
+        // On an iPad the queue is a page of the sidebar.
+        if pad {
+            element("sidebar-queue").tap()
+            XCTAssertTrue(element("queue-list").waitForExistence(timeout: 5))
+            return
+        }
         if !element("queue-button").exists {
             let mini = element("mini-player")
             XCTAssertTrue(mini.waitForExistence(timeout: 10), "nothing is playing: no mini player")
@@ -188,6 +199,12 @@ final class PlaylistTests: XCTestCase {
     /// Back to the page under the player: the queue's Done, then the player's own close button (either may be gone
     /// already: a swipe down on a list at its top closes its sheet).
     private func closeQueue() {
+        if pad {
+            // Back to the playlists, and into the playlist again if its page didn't stay open.
+            element("sidebar-playlists").tap()
+            if !element("playlist-page").waitForExistence(timeout: 3), let opened { open(opened) }
+            return
+        }
         if element("queue-done").waitForExistence(timeout: 2) { element("queue-done").tap() }
         if element("player-close").waitForExistence(timeout: 3) { element("player-close").tap() }
         XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5))
@@ -244,7 +261,9 @@ final class PlaylistTests: XCTestCase {
         var still = 0
         while still < 2 {
             let before = titles.count
-            for label in rows().allElementsBoundByIndex.map(\.label) {
+            // From the top down: on an iPad's tall list the rows don't come in the order they are drawn.
+            let shown = rows().allElementsBoundByIndex.map { (label: $0.label, top: $0.frame.minY) }.sorted { $0.top < $1.top }
+            for label in shown.map(\.label) {
                 let title = Self.title(of: label)
                 if !titles.contains(title) { titles.append(title) }
             }

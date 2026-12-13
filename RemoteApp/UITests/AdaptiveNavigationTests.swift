@@ -155,6 +155,33 @@ final class AdaptiveNavigationTests: XCTestCase {
         XCTAssertTrue(leave.exists)
     }
 
+    /// The sidebar's groups are headed as every list in the app is: the small uppercase label, not the system's own.
+    func testTheSidebarHeadsItsGroupsAsTheAppDoes() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "The iPad's sidebar.")
+        launch()
+        XCTAssertTrue(sidebar("library").waitForExistence(timeout: 10))
+        let label = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'section-label' AND label == 'Library'")).firstMatch
+        XCTAssertTrue(label.waitForExistence(timeout: 5), "the sidebar's Library group has the system's header, not the app's label")
+        capture("ipad-sidebar")
+    }
+
+    /// On an iPad the lyrics open over Now Playing and close back to it, not to Home.
+    func testClosingTheLyricsOnAnIPadLeavesNowPlaying() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "The iPad's sidebar.")
+        launch()
+        sidebar("nowPlaying").tap()
+        let button = app.buttons["lyrics-button"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "a song with lyrics has the Lyrics button")
+        button.tap()
+        XCTAssertTrue(app.buttons["lyrics-line-0"].waitForExistence(timeout: 10))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        let close = app.buttons["lyrics-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 2))
+        close.tap()
+        XCTAssertTrue(element("now-playing-art").waitForExistence(timeout: 10), "closing the lyrics left Now Playing for another page")
+        XCTAssertTrue(app.navigationBars["Now Playing"].exists)
+    }
+
     func testNarrowWindowUsesTabsNotSidebar() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad window-width harness")
         // Exercises real views constrained to 440 pt; this is not an OS Split View test, and the system still reports a

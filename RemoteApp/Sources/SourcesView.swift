@@ -110,7 +110,7 @@ struct SourcesView: View {
             .readablePane(maxWidth: 760)
             .accessibilityIdentifier("sources")
             .onChange(of: model.unpairedMacs.count, initial: true) { model.searchChanged() }
-            .navigationTitle("Sources")
+            .navigationTitle("Sources").screenTitleStyle()
             .toolbar {
                 // On an iPad's wide window the gear is in the window's own bar.
                 if sizeClass != .regular {

@@ -56,6 +56,13 @@ struct LibraryView: View {
             .task(id: session.isConnected) {
                 if case .library(let loaded) = await session.send(.library) { overview = loaded }
             }
+            // A song's album or artist, asked for from elsewhere: shown once this page is there to push it.
+            .task(id: model.libraryAsked) {
+                guard placeKey == "library", let route = model.libraryRouteAsked else { return }
+                model.libraryRouteAsked = nil
+                await Task.yield()
+                if model.libraryPlace.key != placeKey || model.libraryPlace.path.isEmpty { path.wrappedValue = NavigationPath([route]) }
+            }
             .onAppear {
                 guard section == nil else { return }
                 switch model.startScreen {

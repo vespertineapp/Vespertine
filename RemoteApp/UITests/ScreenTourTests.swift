@@ -26,7 +26,11 @@ final class ScreenTourTests: XCTestCase {
         XCTAssertTrue(element("home-favorites").exists)
         XCTAssertTrue(element("home-album").exists)
         XCTAssertTrue(element("mini-player").exists)
-        for name in ["Home", "Library", "Search", "Sources"] { XCTAssertTrue(app.tabBars.buttons[name].exists, "no \(name) tab") }
+        if pad {
+            for place in ["home", "nowPlaying", "queue", "search", "library", "output", "sources"] { XCTAssertTrue(element("sidebar-" + place).exists, "no \(place) in the sidebar") }
+        } else {
+            for name in ["Home", "Library", "Search", "Sources"] { XCTAssertTrue(app.tabBars.buttons[name].exists, "no \(name) tab") }
+        }
         keep("home")
         // A shelf's title opens the whole list.
         element("home-recently-added-all").tap()
@@ -35,9 +39,10 @@ final class ScreenTourTests: XCTestCase {
 
     func testLibrary() {
         demo("library")
-        XCTAssertTrue(element("library-root").waitForExistence(timeout: 15))
+        // A phone lists the library's pages; an iPad has them in its sidebar, beside the albums.
+        XCTAssertTrue(element(pad ? "albums-grid" : "library-root").waitForExistence(timeout: 15))
         for place in ["library", "artists", "songs", "genres", "recentlyAdded", "favorites", "playlists"] {
-            XCTAssertTrue(element("library-" + place).exists, "no \(place) row")
+            XCTAssertTrue(element((pad ? "sidebar-" : "library-") + place).exists, "no \(place) row")
         }
         keep("library")
     }
@@ -64,7 +69,8 @@ final class ScreenTourTests: XCTestCase {
     func testPlayer() {
         demo("nowPlaying")
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 15))
-        for id in ["player-close", "play-on", "player-more", "now-playing-art", "queue-button", "player-artist", "player-album"] {
+        // On an iPad the player is a page of the sidebar: nothing to close, and the queue is the page beside it.
+        for id in (pad ? [] : ["player-close", "queue-button"]) + ["play-on", "player-more", "now-playing-art", "player-artist", "player-album"] {
             XCTAssertTrue(element(id).exists, "no \(id)")
         }
         for name in ["Shuffle", "Previous", "Next", "Repeat"] { XCTAssertTrue(app.buttons[name].exists, "no \(name)") }
@@ -73,7 +79,8 @@ final class ScreenTourTests: XCTestCase {
         // The artist's name leads to the artist's albums, in the Library, with the player put away.
         element("player-artist").tap()
         XCTAssertTrue(app.navigationBars["Marisol Vance"].waitForExistence(timeout: 5))
-        XCTAssertTrue(element("mini-player").exists)
+        XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5), "the mini player stays under a page opened from the player")
+        keep("player-artist")
     }
 
     func testPlayerWithTheRecord() {
@@ -86,12 +93,20 @@ final class ScreenTourTests: XCTestCase {
 
     func testQueue() {
         demo("queue")
-        // In the cover's place, with the song and the transport still under it.
-        XCTAssertTrue(element("queue-panel").waitForExistence(timeout: 15))
-        XCTAssertTrue(element("queue-row").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("queue-clear").exists)
-        XCTAssertTrue(element("player-artist").exists)
-        XCTAssertFalse(element("now-playing-art").exists)
+        if pad {
+            // A page of its own, with the mini player under it.
+            XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 15))
+            XCTAssertTrue(element("queue-row").waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["Clear"].exists)
+            XCTAssertTrue(element("mini-player").exists)
+        } else {
+            // In the cover's place, with the song and the transport still under it.
+            XCTAssertTrue(element("queue-panel").waitForExistence(timeout: 15))
+            XCTAssertTrue(element("queue-row").waitForExistence(timeout: 5))
+            XCTAssertTrue(element("queue-clear").exists)
+            XCTAssertTrue(element("player-artist").exists)
+            XCTAssertFalse(element("now-playing-art").exists)
+        }
         keep("queue")
     }
 
@@ -137,6 +152,9 @@ final class ScreenTourTests: XCTestCase {
         XCTAssertTrue(waitFor { facts.label.localizedCaseInsensitiveContains("8 songs") }, "the facts say how many songs: \(facts.label)")
         XCTAssertTrue(element("album-play").exists)
         XCTAssertTrue(element("album-shuffle").exists)
+        // An album's page is a page pushed over the list of albums: the mini player and the demo's notice stay.
+        XCTAssertTrue(element("mini-player").exists, "the mini player left when an album opened")
+        XCTAssertTrue(app.buttons["Leave Demo"].exists, "the demo's notice left when an album opened")
         // The song in the player is the marked row.
         let playing = app.buttons.matching(identifier: "song-row").matching(NSPredicate(format: "label CONTAINS 'Harbor Lights'")).firstMatch
         element("album-page").swipeUp()
@@ -212,7 +230,9 @@ final class ScreenTourTests: XCTestCase {
         XCTAssertTrue(app.buttons["kept-play"].exists)
         XCTAssertTrue(app.buttons["kept-shuffle"].exists)
         keep("kept-album")
-        app.navigationBars.buttons.firstMatch.tap()
+        // Back (on an iPad the bar's first button is the sidebar's).
+        let back = app.navigationBars.buttons["BackButton"]
+        (back.exists ? back : app.navigationBars.buttons.firstMatch).tap()
         // The playlist is part of the way there, and says how far.
         let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Late Night'")).firstMatch
         XCTAssertTrue(playlist.waitForExistence(timeout: 10))
@@ -271,11 +291,14 @@ final class ScreenTourTests: XCTestCase {
         app.launch()
         // The banner says what is wrong in one line, with one button.
         XCTAssertTrue(app.buttons["Try Again"].waitForExistence(timeout: 20))
-        XCTAssertTrue(element("library-root").exists)
+        XCTAssertTrue(element(pad ? "sidebar-library" : "library-root").exists)
         keep("unreachable")
     }
 
     // MARK: Helpers
+
+    /// An iPad's wide window: the sidebar, where a phone has tabs and the player over them.
+    private var pad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     private func demo(_ screen: String, vinyl: Bool = false) {
         // The demo plays on its pretend Mac whatever an earlier run left chosen, so no test makes a sound.

@@ -22,13 +22,25 @@ struct RemoteView: View {
 
     /// The tabs and the player over them (a phone), not the sidebar (an iPad's wide window).
     @State private var compact = true
+    /// How wide the sidebar is drawn: the mini player keeps to the detail column beside it.
+    @State private var sidebarWidth: CGFloat = 0
 
     var body: some View {
         GeometryReader { geometry in
             let sidebar = RemoteLayout.usesSidebar(regularWidth: sizeClass == .regular, width: geometry.size.width)
             Group {
                 if sidebar {
-                    splitView.accessibilityIdentifier("regular-layout")
+                    // The banner and the mini player are the window's, not a page's: a page pushed in the detail
+                    // column covers the whole column, and took both away with it.
+                    VStack(spacing: 0) {
+                        ConnectionBanner(session: session)
+                        splitView
+                            // Named here, inside the mini player's host: a name given outside it replaced the mini
+                            // player's own.
+                            .accessibilityIdentifier("regular-layout")
+                            .miniPlayer(session: session, shown: destination != .nowPlaying,
+                                        leadingInset: visibility == .detailOnly ? 0 : sidebarWidth) { destination = .nowPlaying }
+                    }
                 } else {
                     VStack(spacing: 0) {
                         ConnectionBanner(session: session)
@@ -52,7 +64,13 @@ struct RemoteView: View {
             PlayOnView(session: session).withoutMiniPlayer()
         }
         .onAppear {
+            #if DEBUG
+            // A page inside may have taken the launch's screen for itself already (the lyrics, over Now Playing):
+            // what the launch asked for still says which page that is.
+            destination = .starting(at: model.startScreen ?? LaunchOptions.screen)
+            #else
             destination = .starting(at: model.startScreen)
+            #endif
             // A launch straight to the player, the queue or Play On, on a phone: they open over Home.
             if sizeClass != .regular {
                 if destination.opensPlayer { model.showingPlayer = true }
@@ -92,7 +110,7 @@ struct RemoteView: View {
                         .listRowBackground(Color.clear)
                 }
                 // The Mac's sidebar: its Library pages in its order, then the playlists and the sources.
-                Section("Library") {
+                Section(label: "Library") {
                     sidebarLink(.library, count: overview?.albums)
                     sidebarLink(.artists, count: overview?.artists)
                     sidebarLink(.songs, count: overview?.songs)
@@ -105,7 +123,7 @@ struct RemoteView: View {
                 }
                 // The Mac's own folders, under its name: "Sources" is this app's Macs, shares and folders.
                 if !session.isShare, let sources = overview?.sources, !sources.isEmpty {
-                    Section(header: Text(verbatim: model.macInUse?.name ?? session.pairing.name)) {
+                    Section(header: SectionLabel(verbatim: model.macInUse?.name ?? session.pairing.name)) {
                         ForEach(sources) { source in
                             NavigationLink(value: RemoteDestination.source(source.id)) { SourceLabel(source: source, selected: destination == .source(source.id)) }
                                 .accessibilityIdentifier("sidebar-source")
@@ -121,13 +139,13 @@ struct RemoteView: View {
             }
             .listStyle(.sidebar)
             .obsidianList()
+            // The mini player isn't over the sidebar: its rows need no room kept for it.
+            .withoutMiniPlayer()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { sidebarWidth = $0 }
             .navigationTitle(session.pairing.name)
             .navigationSplitViewColumnWidth(min: sidebar.min, ideal: sidebar.ideal, max: sidebar.max)
         } detail: {
-            VStack(spacing: 0) {
-                ConnectionBanner(session: session)
-                regularDetail.frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            regularDetail.frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.base)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -156,23 +174,17 @@ struct RemoteView: View {
             }
         case .queue:
             QueueView(session: session).readablePane()
-                .miniPlayer(session: session) { destination = .nowPlaying }
         case .search:
             SearchView(session: session)
-                .miniPlayer(session: session) { destination = .nowPlaying }
         case .home:
             HomeView(session: session)
-                .miniPlayer(session: session) { destination = .nowPlaying }
         case .output:
             PlayOnView(session: session, sheet: false).readablePane()
-                .miniPlayer(session: session) { destination = .nowPlaying }
         case .sources:
             SourcesView()
-                .miniPlayer(session: session) { destination = .nowPlaying }
         case .library, .artists, .songs, .genres, .recentlyAdded, .favorites, .playlists, .kept, .source:
             LibraryView(session: session, section: destination)
                 .id("\(destination.id)#\(model.libraryRevision)")
-                .miniPlayer(session: session) { destination = .nowPlaying }
         }
     }
 
@@ -342,8 +354,8 @@ private struct MiniProgress: View {
 extension View {
     /// Keeps the mini player above the tab bar on this tab, and tells every list inside how much room it takes
     /// (`clearsMiniPlayer`), so their last rows scroll clear of it.
-    func miniPlayer(session: RemoteSession, open: @escaping () -> Void) -> some View {
-        modifier(MiniPlayerHost(session: session, open: open))
+    func miniPlayer(session: RemoteSession, shown: Bool = true, leadingInset: CGFloat = 0, open: @escaping () -> Void) -> some View {
+        modifier(MiniPlayerHost(session: session, shown: shown, leadingInset: leadingInset, open: open))
     }
 
     /// On a list or a scrolling page: its end stops above the mini player rather than under it. A safe-area inset set
@@ -361,6 +373,10 @@ extension EnvironmentValues {
 
 private struct MiniPlayerHost: ViewModifier {
     let session: RemoteSession
+    /// Off on the page that is the player itself (an iPad's Now Playing).
+    var shown = true
+    /// Room left at the leading edge: the sidebar's width, where the host is a whole split view.
+    var leadingInset: CGFloat = 0
     let open: () -> Void
     @State private var height: CGFloat = 0
 
@@ -370,10 +386,11 @@ private struct MiniPlayerHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             // The last row stops above the fade, not in it.
-            .environment(\.miniPlayerClearance, height + Self.fade)
+            .environment(\.miniPlayerClearance, shown ? height + Self.fade : 0)
             // The tab bar floats, and the mini player above it: the rows that scrolled under them showed in the gap
             // between the two and below the tab bar, and read as clutter. The ground fades in behind both instead.
             .overlay {
+                if shown {
                 GeometryReader { geometry in
                     LinearGradient(stops: [.init(color: Palette.base.opacity(0), location: 0),
                                            .init(color: Palette.base.opacity(0.94), location: min(0.5, Self.fade * 2 / max(1, height + Self.fade))),
@@ -383,15 +400,20 @@ private struct MiniPlayerHost: ViewModifier {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                         .ignoresSafeArea(edges: .bottom)
                 }
+                .padding(.leading, leadingInset)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+                }
             }
             .overlay(alignment: .bottom) {
+                if shown {
                 MiniPlayer(session: session, open: open)
                     // One container named "mini-player", its buttons keeping their own names (Play On's among them).
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("mini-player")
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                    .padding(.leading, leadingInset)
+                }
             }
     }
 }

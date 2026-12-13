@@ -71,24 +71,43 @@ struct SourceLabel: View {
 
     private var label: some View {
         Label {
-            HStack {
-                Text(source.name).lineLimit(RemoteLayout.rowDetailLines(accessibilityText: typeSize.isAccessibilitySize)).truncationMode(.middle)
-                Spacer(minLength: 4)
-                if source.scanning {
-                    ProgressView().controlSize(.mini)
-                } else if !source.online {
-                    Text("OFFLINE")
-                        .font(.signal(.caption2).weight(.semibold))
-                        .foregroundStyle(selected ? Palette.onBrass.opacity(0.75) : Palette.text3)
-                        .padding(.horizontal, 4).padding(.vertical, 2)
-                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.hairlineStrong))
+            // The name whole beside its state where both fit; in a narrow sidebar the state goes under the name
+            // rather than the name losing its middle ("Archi…Drive").
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    name.fixedSize()
+                    Spacer(minLength: 4)
+                    state
                 }
+                VStack(alignment: .leading, spacing: 3) {
+                    name
+                    state
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         } icon: {
             if !RemoteLayout.rowStacks(accessibilityText: typeSize.isAccessibilitySize) { Image(systemName: Self.symbol(source.kind)) }
         }
         .opacity(source.online ? 1 : 0.55)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private extension SourceLabel {
+    var name: some View {
+        Text(source.name).lineLimit(RemoteLayout.rowDetailLines(accessibilityText: typeSize.isAccessibilitySize)).truncationMode(.middle)
+    }
+
+    @ViewBuilder var state: some View {
+        if source.scanning {
+            ProgressView().controlSize(.mini)
+        } else if !source.online {
+            Text("OFFLINE")
+                .font(.signal(.caption2).weight(.semibold))
+                .foregroundStyle(selected ? Palette.onBrass.opacity(0.75) : Palette.text3)
+                .padding(.horizontal, 4).padding(.vertical, 2)
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.hairlineStrong))
+        }
     }
 }
 
