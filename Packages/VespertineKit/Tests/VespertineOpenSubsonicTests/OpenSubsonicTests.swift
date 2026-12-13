@@ -549,6 +549,53 @@ struct OpenSubsonicTests {
         #expect(try credential(store).canSignIn, "not answering is no reason to sign out")
     }
 
+    @Test("A stream with no length (chunked) is played from the start, not refused: the whole file arrives and can be read from anywhere")
+    func chunkedStream() async throws {
+        let (server, provider, _) = try await rig()
+        let file = FakeSubsonic.flac(bytes: 300_000, seed: 7)
+        server.change { $0.songs[0].data = file; $0.songs[0].delivery = .chunked }
+        try await signIn(provider, server)
+        let reader = try provider.openStream("song-0-0")
+        #expect(reader.size == Int64(file.count))
+        #expect(reader.fileExtension == "flac")
+        #expect(try reader.read(at: 0, count: file.count) == file)
+        #expect(try reader.read(at: 200_000, count: 4096) == file.subdata(in: 200_000..<204_096))
+        #expect(try reader.read(at: 10, count: 100) == file.subdata(in: 10..<110))
+        #expect(server.requests("stream").count == 1, "the stream is asked for once, not once for each read")
+    }
+
+    @Test("A server that sends the whole file and ignores ranges is played sequentially: a read ahead waits for the download, a read behind is already there")
+    func streamWithoutRanges() async throws {
+        let (server, provider, _) = try await rig()
+        let file = FakeSubsonic.flac(bytes: 500_000, seed: 8)
+        server.change { $0.songs[0].data = file; $0.songs[0].delivery = .whole(acceptRanges: nil) }
+        try await signIn(provider, server)
+        let reader = try provider.openStream("song-0-0")
+        #expect(reader.size == Int64(file.count))
+        #expect(try reader.read(at: 400_000, count: 5000) == file.subdata(in: 400_000..<405_000))
+        #expect(try reader.read(at: 100_000, count: 5000) == file.subdata(in: 100_000..<105_000))
+        #expect(try reader.read(at: 0, count: 100) == file.subdata(in: 0..<100))
+        #expect(try reader.read(at: Int64(file.count) - 10, count: 100) == file.suffix(10))
+        #expect(server.requests("stream").count == 1)
+        // The same when the server says outright that it has no ranges.
+        server.change { $0.songs[0].delivery = .whole(acceptRanges: "none") }
+        let again = try provider.openStream("song-0-0")
+        #expect(try again.read(at: 450_000, count: 100) == file.subdata(in: 450_000..<450_100))
+    }
+
+    @Test("A server that says “Accept-Ranges: bytes” is read by ranges even when it answered the first request whole")
+    func acceptRangesHonoured() async throws {
+        let (server, provider, _) = try await rig()
+        let file = FakeSubsonic.flac(bytes: 500_000, seed: 9)
+        server.change { $0.songs[0].data = file; $0.songs[0].delivery = .ignoresFirstRange }
+        try await signIn(provider, server)
+        let reader = try provider.openStream("song-0-0")
+        #expect(reader.size == Int64(file.count))
+        #expect(try reader.read(at: 300_000, count: 4096) == file.subdata(in: 300_000..<304_096))
+        let ranges = server.requests("stream").compactMap(\.range)
+        #expect(ranges.contains("bytes=300000-304095"), "the middle was asked for by range: \(ranges)")
+    }
+
     @Test("A server that goes away mid-song is given up on after its own short limit, not the two minutes a share is waited for")
     func serverGoneMidSong() async throws {
         let (server, provider, _) = try await rig()
