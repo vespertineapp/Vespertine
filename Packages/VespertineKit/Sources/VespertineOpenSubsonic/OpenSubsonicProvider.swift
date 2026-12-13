@@ -334,7 +334,9 @@ public final class OpenSubsonicProvider: StreamingProvider, @unchecked Sendable 
     // MARK: Playing
 
     /// Opens the song's file as the server has it: "format=raw" asks for no conversion. The bytes are read by ranges, so a
-    /// seek fetches from where it lands. Blocks while the server is asked: the playback cache calls it on its own thread.
+    /// seek fetches from where it lands. A server (or a proxy in front of it) that sends the whole file whatever is asked for, or
+    /// doesn't say how long it is, is played from the start instead: a seek ahead waits for the download. Blocks while the server
+    /// is asked: the playback cache calls it on its own thread.
     public func openStream(_ songID: String) throws -> any RemoteCacheReader {
         let client = try client()
         try OpenSubsonicAddress.check(client.base)
@@ -352,8 +354,9 @@ public final class OpenSubsonicProvider: StreamingProvider, @unchecked Sendable 
             case .status(401), .status(403):
                 refused(client.credential)
                 throw StreamingError.signedOut
-            case .notDecodable, .empty, .unknownLength:
+            case .notDecodable, .empty, .unknownLength, .noRanges:
                 // The API reports a failure in place of the song, with status 200. Asking again for its first bytes reads it.
+                // (A stream with no length or no ranges is no refusal: it is played from its start. These are what is left.)
                 try diagnose(client, url)
                 throw refusal
             default:

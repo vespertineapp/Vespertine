@@ -332,7 +332,7 @@ struct ReceiverRefusalTests {
         await scene.close()
     }
 
-    @Test("Video, a playlist of segments, a copy-protected stream, a stream without ranges and a missing one are each refused with its reason")
+    @Test("Video, a playlist of segments, a copy-protected stream and a missing one are each refused with its reason")
     func undecodable() async throws {
         let scene = try await ReceiverScene()
         scene.host.add("/film.mp4", .init(data: Data(repeating: 7, count: 4096), type: "video/mp4"))
@@ -341,10 +341,9 @@ struct ReceiverRefusalTests {
         var protected = Data([0, 0, 0, 0x1c]) + Data("ftypM4A ".utf8) + Data(repeating: 0, count: 64)
         protected += Data("moovtrakmdiaminfstblstsd".utf8) + Data("enca".utf8) + Data(repeating: 0, count: 256)
         scene.host.add("/drm.m4a", .init(data: protected, type: "audio/mp4"))
-        scene.host.add("/whole.wav", .init(data: TestSong.wav(TestSong.noise(frames: TestSong.rate * 2, seed: 4)), type: "audio/wav", ranges: false))
         let cases: [(String, Int, StreamRefusal)] = [
             ("/film.mp4", 714, .notDecodable("video/mp4")), ("/unknown", 714, .notDecodable("application/octet-stream")),
-            ("/live.m3u8", 714, .segmented), ("/drm.m4a", 704, .protected), ("/whole.wav", 704, .noRanges), ("/missing.flac", 716, .status(404)),
+            ("/live.m3u8", 714, .segmented), ("/drm.m4a", 704, .protected), ("/missing.flac", 716, .status(404)),
         ]
         for (path, code, refusal) in cases {
             let fault = await scene.setURI(scene.host.url(path).absoluteString)
@@ -355,6 +354,16 @@ struct ReceiverRefusalTests {
         #expect(dead?.code == 716 && dead?.description.isEmpty == false)
         #expect(scene.refusals.withLock { $0.count } == cases.count + 1)
         #expect(await scene.receiver.snapshot.current == nil)
+        await scene.close()
+    }
+
+    @Test("A stream from a server without ranges is accepted and played from its start, not refused")
+    func withoutRanges() async throws {
+        let scene = try await ReceiverScene()
+        scene.host.add("/whole.wav", .init(data: TestSong.wav(TestSong.noise(frames: TestSong.rate * 2, seed: 4)), type: "audio/wav", ranges: false))
+        #expect(await scene.setURI(scene.host.url("/whole.wav").absoluteString) == nil)
+        #expect(scene.refusals.withLock { $0.isEmpty })
+        #expect(await scene.receiver.snapshot.current != nil)
         await scene.close()
     }
 

@@ -1,7 +1,9 @@
 //
 // Vespertine: a song at an http or https address (sent by a control app, or served by a music server), read by byte ranges into
-// the transient playback cache like a share's file. It says in plain words why an address is refused, and never follows one to
-// this Mac itself or to a link-local address unless its owner says the address is the listener's own.
+// the transient playback cache like a share's file. A server that sends the whole stream whatever is asked for (no ranges, or no
+// length) is played from the start instead: what arrives is kept, so a read behind is there and a read ahead waits for it. It says in
+// plain words why an address is refused, and never follows one to this Mac itself or to a link-local address unless its owner
+// says the address is the listener's own.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
@@ -17,9 +19,9 @@ public enum StreamRefusal: Error, LocalizedError, Equatable, Sendable {
     /// The server redirected to an address that is refused.
     case forbiddenRedirect
     case status(Int)
-    /// The server sends the whole stream or nothing: no reading from the middle.
+    /// The server sends the whole stream or nothing, and what it sent was not the stream it had (or it stopped short): no reading from the middle.
     case noRanges
-    /// No length is stated (a live or converted stream).
+    /// No length is stated and none could be found out: the stream has no end within what is kept (a live stream), or a range answer without a total.
     case unknownLength
     case empty
     /// Copy-protected: only the app it came from can play it.
@@ -223,6 +225,156 @@ public enum StreamSniffer {
     }
 }
 
+/// A stream read from its start in one request, because the server won't read from the middle (no ranges) or doesn't say how long
+/// the stream is. What arrives is kept in a file of its own until the reader lets go: a read behind what has arrived is served from
+/// it, and a read ahead waits for the download.
+final class StreamSpool: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    /// A stream that never ends is given up on at this size (a song is far smaller).
+    static let ceiling: Int64 = 4 << 30
+
+    enum Ending: Error { case tooLong, short, failed(Error) }
+
+    let file: URL
+    private let handle: FileHandle
+    private let condition = NSCondition()
+    private var written: Int64 = 0
+    private var finished = false
+    private var ending: Error?
+    private var closed = false
+    private var task: URLSessionDataTask?
+    private var session: URLSession?
+    private var onBytes: (@Sendable () -> Void)?
+    private let policy: StreamAddressPolicy?
+    private var refusedRedirect = false
+    /// The length the stream had when the reader opened it: a request made later for the whole of it that finds another is of another stream.
+    var expectedSize: Int64?
+
+    /// `policy`: when the spool makes its own request (`begin`), where it may be redirected to.
+    init(policy: StreamAddressPolicy? = nil) throws {
+        self.policy = policy
+        file = FileManager.default.temporaryDirectory.appendingPathComponent("vespertine-stream-\(UUID().uuidString)")
+        guard FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { throw CocoaError(.fileWriteUnknown) }
+        handle = try FileHandle(forUpdating: file)
+        super.init()
+    }
+
+    deinit { close() }
+
+    /// Called whenever bytes arrive (the reader's count of the server's silence).
+    func notify(_ onBytes: @escaping @Sendable () -> Void) { condition.withLock { self.onBytes = onBytes } }
+
+    /// Takes over a request already under way: the session that carries it is kept until the spool is done with it.
+    func adopt(_ session: URLSession, _ task: URLSessionDataTask) { condition.withLock { self.session = session; self.task = task } }
+
+    /// Asks for the whole stream on a session of its own.
+    func begin(url: URL, headers: [String: String], configuration: URLSessionConfiguration, timeout: TimeInterval) {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+        request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        let task = session.dataTask(with: request)
+        adopt(session, task)
+        task.resume()
+    }
+
+    var bytes: Int64 { condition.withLock { written } }
+    var isFinished: Bool { condition.withLock { finished } }
+
+    func append(_ data: Data) {
+        guard !data.isEmpty else { return }
+        let callback: (@Sendable () -> Void)? = condition.withLock {
+            guard !finished, !closed else { return nil }
+            do {
+                try handle.seekToEnd()
+                try handle.write(contentsOf: data)
+            } catch {
+                finished = true; ending = Ending.failed(error)
+                task?.cancel()
+                condition.broadcast()
+                return nil
+            }
+            written += Int64(data.count)
+            if written > Self.ceiling { finished = true; ending = Ending.tooLong; task?.cancel() }
+            condition.broadcast()
+            return onBytes
+        }
+        callback?()
+    }
+
+    func finish(_ error: Error? = nil) {
+        condition.withLock {
+            guard !finished else { return }
+            finished = true
+            if let error { ending = Ending.failed(error) }
+            condition.broadcast()
+        }
+    }
+
+    /// Waits until `end` bytes have arrived or the download is over. Returns how many have arrived, and why it ended if it did.
+    func wait(for end: Int64, cancelled: () -> Bool) -> (bytes: Int64, ending: Error?, done: Bool) {
+        condition.lock()
+        defer { condition.unlock() }
+        while written < end, !finished, !cancelled() { _ = condition.wait(until: Date().addingTimeInterval(0.25)) }
+        return (written, ending, finished)
+    }
+
+    func read(at offset: Int64, count: Int) throws -> Data {
+        try condition.withLock {
+            try handle.seek(toOffset: UInt64(offset))
+            return try handle.read(upToCount: count) ?? Data()
+        }
+    }
+
+    /// Stops the download and removes the file.
+    func close() {
+        let (task, session) = condition.withLock { () -> (URLSessionDataTask?, URLSession?) in
+            let kept = (self.task, self.session)
+            guard !closed else { return kept }
+            closed = true
+            finished = true
+            try? handle.close()
+            try? FileManager.default.removeItem(at: file)
+            condition.broadcast()
+            return kept
+        }
+        task?.cancel()
+        session?.invalidateAndCancel()
+    }
+
+    // MARK: URLSession (its own request, see `begin`)
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void) {
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+            finish(StreamRefusal.status((response as? HTTPURLResponse)?.statusCode ?? 0))
+            completionHandler(.cancel)
+            return
+        }
+        if let expectedSize, http.expectedContentLength >= 0, http.expectedContentLength != expectedSize {
+            finish(NetworkPlaybackCache.Failure.changed)
+            completionHandler(.cancel)
+            return
+        }
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) { append(data) }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        finish(refusedRedirect ? StreamRefusal.forbiddenRedirect : error)
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        guard let target = request.url, let policy, (try? policy.check(target, redirect: true)) != nil else {
+            refusedRedirect = true
+            completionHandler(nil)
+            return
+        }
+        completionHandler(request)
+    }
+}
+
 /// A song at an http(s) address, read by ranges. Opening it asks for its first bytes (blocking: call it off the main thread).
 public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionDataDelegate, @unchecked Sendable {
     public struct Options: Sendable {
@@ -277,8 +429,11 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         lock.withLock { uptime = clock; lastByteAt = clock(); askedSince = lastByteAt }
     }
     private let options: Options
+    private let configuration: URLSessionConfiguration
     private var session: URLSession!
     private let head: Data
+    /// The stream read from its start, when the server won't read from the middle. Under `lock`.
+    private var spool: StreamSpool?
 
     private final class Pending {
         var data = Data()
@@ -309,15 +464,27 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         configuration.timeoutIntervalForRequest = options.silenceLimit.map { min($0, options.idleTimeout) } ?? options.idleTimeout
         configuration.httpMaximumConnectionsPerHost = 4
         configuration.waitsForConnectivity = false
-        (size, fileExtension, mediaType, head) = try Probe(url: url, options: options, configuration: configuration).run()
+        self.configuration = configuration
+        let opened = try Probe(url: url, options: options, configuration: configuration).run()
+        (size, fileExtension, mediaType, head, spool) = (opened.size, opened.fileExtension, opened.mediaType, opened.head, opened.spool)
         super.init()
         session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        opened.spool?.notify { [weak self] in self?.heardFromServer() }
     }
 
-    deinit { session?.invalidateAndCancel() }
+    deinit {
+        session?.invalidateAndCancel()
+        spool?.close()
+    }
+
+    private func heardFromServer() { lock.withLock { lastByteAt = uptime() } }
+
+    /// Whether the song is read from its start, in one request, rather than by ranges.
+    public var isSequential: Bool { lock.withLock { spool != nil } }
 
     public func cancel() {
-        lock.withLock { cancelled = true }
+        let spool = lock.withLock { () -> StreamSpool? in cancelled = true; return self.spool }
+        spool?.close()
         // Each request in flight ends with an error, which wakes the read that waits on it.
         session.getAllTasks { $0.forEach { $0.cancel() } }
         wake.withLock { wake.broadcast() }
@@ -338,9 +505,12 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         // cache gives the song up after its own limit without a byte, and cancels this reader then.
         while true {
             if isCancelled { throw CancellationError() }
+            if let spool = lock.withLock({ spool }) { return try readSequentially(spool, offset: offset, end: end) }
             do {
                 return try fetch(offset: offset, end: end)
             } catch let refusal as StreamRefusal {
+                // The server said it reads from the middle and does not: from here on the song is read from its start.
+                if case .noRanges = refusal, startSequentialReading() { continue }
                 // A busy or restarting server (5xx) may answer the next time; anything else it said is its answer.
                 guard case .status(let code) = refusal, code >= 500 else { throw refusal }
             } catch let error as URLError where Self.isTransient(error) {
@@ -348,6 +518,33 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
             }
             wake.withLock { if !cancelled { _ = wake.wait(until: Date().addingTimeInterval(0.5)) } }
         }
+    }
+
+    /// Begins the stream's download from its start, for a server that answered a range with the whole stream. False once cancelled.
+    private func startSequentialReading() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if cancelled { return false }
+        if spool != nil { return true }
+        guard let fresh = try? StreamSpool(policy: options.policy) else { return false }
+        fresh.expectedSize = size
+        fresh.notify { [weak self] in self?.heardFromServer() }
+        spool = fresh
+        fresh.begin(url: url, headers: options.headers, configuration: configuration, timeout: options.idleTimeout)
+        return true
+    }
+
+    /// Bytes `offset..<end` of a stream that is downloaded from its start: what has arrived is read at once, and the rest is waited for.
+    private func readSequentially(_ spool: StreamSpool, offset: Int64, end: Int64) throws -> Data {
+        let result = spool.wait(for: end) { isCancelled }
+        if isCancelled { throw CancellationError() }
+        if result.bytes >= end { return try spool.read(at: offset, count: Int(end - offset)) }
+        // The download is over and stopped short of what is asked for.
+        guard case .failed(let error)? = result.ending as? StreamSpool.Ending else { throw NetworkPlaybackCache.Failure.unexpectedEOF }
+        if let refusal = error as? StreamRefusal { throw refusal }
+        if let failure = error as? NetworkPlaybackCache.Failure { throw failure }
+        // Not asked for again: a stream that is sent whole can't be picked up where it stopped.
+        throw StreamRefusal.unreachable(error.localizedDescription)
     }
 
     static func isTransient(_ error: URLError) -> Bool {
@@ -398,6 +595,14 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         return Int64(value[value.index(after: slash)...].trimmingCharacters(in: .whitespaces))
     }
 
+    /// What `Accept-Ranges` says: true for `bytes`, false for `none`, nil when the header is missing or says something else.
+    static func acceptsRanges(_ response: HTTPURLResponse) -> Bool? {
+        guard let value = response.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased() else { return nil }
+        let units = value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        if units.contains("bytes") { return true }
+        return units.contains("none") ? false : nil
+    }
+
     // MARK: URLSession
 
     public func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
@@ -441,12 +646,24 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         completionHandler(request)
     }
 
-    /// The first request: how long the stream is, what it is, and its first bytes.
+    /// What the first request found.
+    private struct Opened {
+        var size: Int64
+        var fileExtension: String
+        var mediaType: String?
+        var head: Data
+        /// The stream's download, still under way or done, when the server sends it whole.
+        var spool: StreamSpool?
+    }
+
+    /// The first request: how long the stream is, what it is, and its first bytes. A server that answers with the whole stream
+    /// (200) to the request for a part is not hung up on: its stream is kept as it arrives and played from its start.
     private final class Probe: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         let url: URL
         let options: Options
         let configuration: URLSessionConfiguration
         private let done = DispatchSemaphore(value: 0)
+        private var signalled = false
         private var data = Data()
         private var response: HTTPURLResponse?
         private var error: Error?
@@ -454,6 +671,10 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         private var wholeBodyTooLong = false
         /// The request was ended here once enough had arrived: its "cancelled" is no failure.
         private var stoppedHere = false
+        /// The stream arrives whole and is kept (see `StreamSpool`).
+        private var spool: StreamSpool?
+        /// The server answered the range with 200 but says it has ranges, and the length is known: read by ranges after all.
+        private var rangesAdvertised = false
 
         init(url: URL, options: Options, configuration: URLSessionConfiguration) {
             self.url = url
@@ -461,9 +682,21 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
             self.configuration = configuration
         }
 
-        func run() throws -> (Int64, String, String?, Data) {
+        private func signal() {
+            guard !signalled else { return }
+            signalled = true
+            done.signal()
+        }
+
+        fileprivate func run() throws -> Opened {
             let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
-            defer { session.invalidateAndCancel() }
+            var kept = false
+            defer {
+                if !kept {
+                    session.invalidateAndCancel()
+                    spool?.close()
+                }
+            }
             var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: configuration.timeoutIntervalForRequest)
             for (name, value) in options.headers { request.setValue(value, forHTTPHeaderField: name) }
             request.setValue("bytes=0-\(HTTPStreamReader.probeBytes - 1)", forHTTPHeaderField: "Range")
@@ -484,49 +717,104 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
             guard let response else { throw StreamRefusal.unreachable(URLError(.badServerResponse).localizedDescription) }
             let type = response.value(forHTTPHeaderField: "Content-Type")?.split(separator: ";").first
                 .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-            let size: Int64
+            // Nil: the length is not known until the stream has arrived (see below).
+            var size: Int64?
             switch response.statusCode {
             case 206:
                 guard let total = HTTPStreamReader.total(of: response) else { throw StreamRefusal.unknownLength }
                 size = total
             case 200:
-                // A short stream sent whole: all of it is here.
-                size = Int64(data.count)
+                if spool != nil {
+                    size = response.expectedContentLength >= 0 ? response.expectedContentLength : nil
+                } else if rangesAdvertised {
+                    size = response.expectedContentLength
+                } else {
+                    // A short stream sent whole: all of it is here.
+                    size = Int64(data.count)
+                }
             case 416:
                 throw StreamRefusal.empty
             default:
                 throw StreamRefusal.status(response.statusCode)
             }
-            guard size > 0, !data.isEmpty else { throw StreamRefusal.empty }
+            if let size { guard size > 0, !data.isEmpty else { throw StreamRefusal.empty } }
+            let ext: String
             switch StreamSniffer.finding(forMediaType: type) ?? StreamSniffer.sniff(data) {
             case .protected: throw StreamRefusal.protected
             case .segmented: throw StreamRefusal.segmented
-            case .audio(let ext): return (size, ext, type, data)
+            case .audio(let found): ext = found
             case .unknown:
                 if let type, type.hasPrefix("video/") || type.hasPrefix("image/") || type.hasPrefix("text/") { throw StreamRefusal.notDecodable(type) }
                 // Not recognised by its first bytes: the decoders are asked, under the extension its address or its sender names.
                 let named = url.pathExtension.lowercased()
-                guard let ext = named.isEmpty ? options.fallbackExtension : named, !ext.isEmpty else { throw StreamRefusal.notDecodable(type) }
-                return (size, ext, type, data)
+                guard let found = named.isEmpty ? options.fallbackExtension : named, !found.isEmpty else { throw StreamRefusal.notDecodable(type) }
+                ext = found
             }
+            if let spool {
+                if size == nil {
+                    // No length: it is the length of what arrives. The stream is waited for here, since the copy needs to know how big it is.
+                    let result = spool.wait(for: .max, cancelled: { false })
+                    if let ending = result.ending as? StreamSpool.Ending {
+                        switch ending {
+                        case .tooLong, .short: throw StreamRefusal.unknownLength
+                        case .failed(let failure):
+                            if let refusal = failure as? StreamRefusal { throw refusal }
+                            if options.silenceLimit != nil, let gone = failure as? URLError, HTTPStreamReader.isTransient(gone) {
+                                throw NetworkPlaybackCache.Failure.notAnswering(options.notAnsweringMessage)
+                            }
+                            throw StreamRefusal.unreachable(failure.localizedDescription)
+                        }
+                    }
+                    guard result.bytes > 0 else { throw StreamRefusal.empty }
+                    size = result.bytes
+                }
+                kept = true
+                session.finishTasksAndInvalidate()
+                return Opened(size: size!, fileExtension: ext, mediaType: type, head: data, spool: spool)
+            }
+            return Opened(size: size!, fileExtension: ext, mediaType: type, head: data, spool: nil)
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                         completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void) {
             self.response = response as? HTTPURLResponse
             if let http = response as? HTTPURLResponse, http.statusCode == 200 {
-                // Without ranges only a stream that fits in the first request is taken; a longer one is stopped here.
                 let length = http.expectedContentLength
-                if length < 0 || length > Int64(HTTPStreamReader.probeBytes) {
-                    wholeBodyTooLong = true
-                    completionHandler(.cancel)
+                if length >= 0 && length <= Int64(HTTPStreamReader.probeBytes) {
+                    // A stream that fits in the first request: all of it is taken.
+                    completionHandler(.allow)
                     return
                 }
+                // The server says it has ranges, though it sent the whole stream this once: only its first bytes are taken, and the
+                // rest is asked for by range.
+                if length > 0, HTTPStreamReader.acceptsRanges(http) == true {
+                    rangesAdvertised = true
+                    completionHandler(.allow)
+                    return
+                }
+                // No ranges, or no length: the stream is played from its start, and kept as it arrives.
+                if let fresh = try? StreamSpool() {
+                    fresh.adopt(session, dataTask)
+                    spool = fresh
+                    completionHandler(.allow)
+                    return
+                }
+                wholeBodyTooLong = true
+                completionHandler(.cancel)
+                return
             }
             completionHandler(.allow)
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            if let spool {
+                spool.append(data)
+                if self.data.count < HTTPStreamReader.probeBytes {
+                    self.data.append(data.prefix(HTTPStreamReader.probeBytes - self.data.count))
+                    if self.data.count >= HTTPStreamReader.probeBytes { signal() }
+                }
+                return
+            }
             self.data.append(data)
             if self.data.count > HTTPStreamReader.probeBytes {
                 self.data = self.data.prefix(HTTPStreamReader.probeBytes)
@@ -536,8 +824,13 @@ public final class HTTPStreamReader: NSObject, RemoteCacheReader, URLSessionData
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            if !wholeBodyTooLong, !stoppedHere { self.error = error }
-            done.signal()
+            if let spool {
+                spool.finish(refusedRedirect ? StreamRefusal.forbiddenRedirect : error)
+                if !signalled { self.error = error }
+            } else if !wholeBodyTooLong, !stoppedHere {
+                self.error = error
+            }
+            signal()
         }
 
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,

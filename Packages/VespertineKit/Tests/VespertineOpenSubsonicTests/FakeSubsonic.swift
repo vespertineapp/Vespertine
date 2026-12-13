@@ -254,7 +254,7 @@ final class FakeSubsonic: @unchecked Sendable {
                 guard let file = try? GrowingFile(url: FileManager.default.temporaryDirectory.appendingPathComponent("fake-subsonic-\(UUID().uuidString)")) else { return .status(500) }
                 try? data.write(to: file.url)
                 file.finish()
-                return HTTPResponse(status: 200, headers: [("Content-Type", type)], body: .growing(file))
+                return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Transfer-Encoding", "chunked")], body: .growing(file))
             case .whole(let acceptRanges):
                 lock.withLock { self.state.bytesServed += data.count }
                 return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Content-Length", "\(size)")] + (acceptRanges.map { [("Accept-Ranges", $0)] } ?? []),
