@@ -325,9 +325,13 @@ struct AlbumsGrid: View {
         }
     }
 
+    /// How many albums the page has, once the library has said (all of them, not only the ones fetched so far).
+    private var countLine: String? { ListCount.line(.albums, total: total ?? (loading ? nil : albums.count)) }
+
     private var grid: some View {
         GeometryReader { geometry in
             ScrollView {
+                GridCountLine(text: countLine)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: RemoteLayout.albumColumns(width: min(geometry.size.width, 1200), accessibilityText: typeSize.isAccessibilitySize)), spacing: 20) {
                     ForEach(albums) { album in
                         NavigationLink { AlbumView(session: session, album: album) } label: {
@@ -349,7 +353,8 @@ struct AlbumsGrid: View {
                         .onAppear { if album.key == albums.last?.key { Task { await loadMore() } } }
                     }
                 }
-                .padding()
+                .padding([.horizontal, .bottom])
+                .padding(.top, countLine == nil ? 16 : 10)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
                 if loading { ProgressView().padding() }
@@ -478,13 +483,18 @@ struct ArtistsList: View {
     @State private var filter = ""
 
     var body: some View {
+        let shown = artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
         List {
-            ForEach(artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }) { artist in
-                NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
-                    MediaRow(title: artist.name, subtitle: String(localized: "\(artist.albumCount) albums"), titleFont: .serif(.body, weight: .medium), spread: false) {
-                        ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
-                    } trailing: {}
+            Section {
+                ForEach(shown) { artist in
+                    NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
+                        MediaRow(title: artist.name, subtitle: String(localized: "\(artist.albumCount) albums"), titleFont: .serif(.body, weight: .medium), spread: false) {
+                            ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
+                        } trailing: {}
+                    }
                 }
+            } header: {
+                CountLine(ListCount.line(.artists, total: artists.count, shown: shown.count))
             }
             ListNotice(load: load, isEmpty: artists.isEmpty) { Task { await ask() } }
         }
@@ -510,9 +520,13 @@ struct PlaylistsList: View {
 
     var body: some View {
         List {
-            ForEach(playlists) { playlist in
-                NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
-                    .accessibilityIdentifier("playlist-\(playlist.id)")
+            Section {
+                ForEach(playlists) { playlist in
+                    NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
+                        .accessibilityIdentifier("playlist-\(playlist.id)")
+                }
+            } header: {
+                CountLine(ListCount.line(.playlists, total: playlists.count))
             }
             ListNotice(load: load, isEmpty: playlists.isEmpty) { Task { await ask() } }
         }
@@ -594,13 +608,20 @@ struct TrackListView: View {
         let tracks = tracks
         List {
             // Play and Shuffle, as a playlist's page has them (Favorites is a list of songs like one).
+            // Over them how many songs there are, as under the name of a page on the Mac.
             if !tracks.isEmpty {
-                PlayShuffleButtons(play: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: false)) },
-                                   shuffle: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: true)) })
-                .disabled(!session.isConnected)
-                .listRowBackground(Color.clear)
+                Section {
+                    PlayShuffleButtons(play: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: false)) },
+                                       shuffle: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: true)) })
+                    .disabled(!session.isConnected)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } header: {
+                    CountLine(ListCount.line(.songs, total: tracks.count))
+                }
+                .listSectionSpacing(.compact)
             }
-            TrackRows(session: session, tracks: tracks, play: play ?? SongTap.songs(tracks), detail: sort.flatMap(SongSortMenu.detail(for:)))
+            Section { TrackRows(session: session, tracks: tracks, play: play ?? SongTap.songs(tracks), detail: sort.flatMap(SongSortMenu.detail(for:))) }
             ListNotice(load: state, isEmpty: tracks.isEmpty) { Task { await ask() } }
         }
         .feedback(feedback)

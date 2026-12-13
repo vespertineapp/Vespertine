@@ -149,6 +149,7 @@ final class ScreenTourTests: XCTestCase {
         demo("artists")
         XCTAssertTrue(element("artists-list").waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Anselm Roth'")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(countLine(), "18 artists", "under the title, how many there are")
         keep("artists")
     }
 
@@ -157,6 +158,7 @@ final class ScreenTourTests: XCTestCase {
         XCTAssertTrue(element("songs-list").waitForExistence(timeout: 15))
         XCTAssertTrue(element("song-row").waitForExistence(timeout: 10))
         XCTAssertTrue(element("song-sort").exists)
+        XCTAssertEqual(countLine(), "103 songs")
         XCTAssertFalse(app.searchFields.firstMatch.exists, "the search field belongs to the Search tab, not to a page of the Library")
         keep("songs")
     }
@@ -164,6 +166,7 @@ final class ScreenTourTests: XCTestCase {
     func testGenres() {
         demo("genres")
         XCTAssertTrue(element("genres-grid").waitForExistence(timeout: 15))
+        XCTAssertEqual(countLine(), "8 genres")
         keep("genres")
     }
 
@@ -177,6 +180,7 @@ final class ScreenTourTests: XCTestCase {
     func testPlaylists() {
         demo("playlists")
         XCTAssertTrue(element("playlists-list").waitForExistence(timeout: 15))
+        XCTAssertTrue(element("count-line").waitForExistence(timeout: 10), "under the title, how many playlists there are")
         keep("playlists")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Late Night'")).firstMatch.tap()
         XCTAssertTrue(element("playlist-play").waitForExistence(timeout: 10))
@@ -187,6 +191,7 @@ final class ScreenTourTests: XCTestCase {
         demo("favorites")
         XCTAssertTrue(app.buttons["list-play"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["list-shuffle"].exists)
+        XCTAssertEqual(countLine(), "20 songs")
         keep("favorites")
     }
 
@@ -203,6 +208,13 @@ final class ScreenTourTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 15))
         keep("settings")
+        // What stands under a group of switches is read whole: its second paragraph too.
+        for words in ["To hear a particular version", "Fetching goes on for a while"] {
+            let text = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+            for _ in 0..<6 where !text.exists { app.swipeUp() }
+            XCTAssertTrue(text.exists, "Settings doesn't say “\(words)…”")
+        }
+        keep("settings-lower")
         app.terminate()
         app.launchArguments = ["-VTSamplePairing", "YES", "-VTScreen", "connection"]
         app.launch()
@@ -247,6 +259,12 @@ final class ScreenTourTests: XCTestCase {
 
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    /// The small line under a list's title, once it is there.
+    private func countLine() -> String? {
+        let line = element("count-line")
+        return line.waitForExistence(timeout: 10) ? line.label : nil
     }
 
     private func waitFor(timeout: TimeInterval = 10, _ condition: @escaping () -> Bool) -> Bool {

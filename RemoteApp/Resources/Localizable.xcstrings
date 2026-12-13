@@ -3887,274 +3887,6 @@
         }
       }
     },
-    "A song you have in stereo and in surround or Dolby Atmos plays on this device as the version that fits the output: the surround one on a surround output or with Surround on Headphones, the stereo one everywhere else. From a share or a folder, such a song is listed once, and a heart on one version is a heart on the song. To hear a particular version, open the song’s copies and play it there. Off, every file plays as itself.": {
-      "localizations": {
-        "am": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "በስቴሪዮም በሰራውንድ ወይም በDolby Atmos ያለህ ዘፈን በዚህ መሣሪያ ላይ ለውፅዓቱ በሚስማማው ስሪት ይጫወታል፦ በሰራውንድ ውፅዓት ወይም “ሰራውንድ በጆሮ ማዳመጫ” ሲበራ የሰራውንድ ስሪቱ፣ በሌላ ቦታ ሁሉ የስቴሪዮ ስሪቱ። ከማጋሪያ ወይም ከአቃፊ እንዲህ ያለ ዘፈን አንድ ጊዜ ብቻ ይዘረዘራል፤ በአንዱ ስሪት ላይ ያለ ልብ የዘፈኑ ልብ ነው። የተወሰነ ስሪት ለመስማት የዘፈኑን ቅጂዎች ክፈትና እዚያ አጫውተው። ሲጠፋ እያንዳንዱ ፋይል እንደ ራሱ ይጫወታል።"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأغنية التي لديك بالستيريو وبالصوت المحيطي أو Dolby Atmos تُشغَّل على هذا الجهاز بالإصدار الذي يناسب المخرج: الإصدار المحيطي على مخرج محيطي أو مع «الصوت المحيطي على سماعات الرأس»، وإصدار الستيريو في كل ما عدا ذلك. ومن مشاركة أو مجلد تُدرَج هذه الأغنية مرة واحدة، والقلب على أحد الإصدارين قلبٌ على الأغنية. لسماع إصدار بعينه، افتح نُسخ الأغنية وشغّله من هناك. عند الإيقاف، يُشغَّل كل ملف كما هو."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "যে গান আপনার কাছে স্টেরিওতে এবং সারাউন্ড বা Dolby Atmos-এ আছে, সেটি এই ডিভাইসে আউটপুটের সঙ্গে মানানসই সংস্করণে বাজে: সারাউন্ড আউটপুটে বা “হেডফোনে সারাউন্ড” চালু থাকলে সারাউন্ড সংস্করণ, বাকি সব জায়গায় স্টেরিও সংস্করণ। শেয়ার বা ফোল্ডার থেকে এমন গান একবারই তালিকায় থাকে, আর একটি সংস্করণে দেওয়া হার্ট গোটা গানেরই হার্ট। নির্দিষ্ট কোনো সংস্করণ শুনতে গানের কপিগুলো খুলে সেখান থেকে বাজান। বন্ধ থাকলে প্রতিটি ফাইল নিজের মতোই বাজে।"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skladba, kterou máte ve stereu i v surroundu nebo Dolby Atmos, se na tomto zařízení přehraje ve verzi, která odpovídá výstupu: surround verze na surround výstupu nebo se zapnutou volbou Surround ve sluchátkách, stereo verze všude jinde. Ze sdílené složky nebo ze složky je taková skladba uvedena jednou a srdce u jedné verze je srdcem celé skladby. Chcete-li slyšet konkrétní verzi, otevřete kopie skladby a přehrajte ji tam. Je-li vypnuto, každý soubor se přehraje tak, jak je."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En sang, du har i stereo og i surround eller Dolby Atmos, afspilles på denne enhed i den version, der passer til udgangen: surroundversionen på en surroundudgang eller med Surround i hovedtelefoner, stereoversionen alle andre steder. Fra en delt mappe eller en mappe vises sådan en sang én gang, og et hjerte på én version er et hjerte på sangen. Vil du høre en bestemt version, skal du åbne sangens kopier og afspille den der. Når det er slået fra, afspilles hver fil som sig selv."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Titel, den du in Stereo und in Surround oder Dolby Atmos hast, wird auf diesem Gerät in der Version wiedergegeben, die zum Ausgang passt: die Surround-Version an einem Surround-Ausgang oder mit „Surround auf Kopfhörern“, die Stereo-Version überall sonst. Von einer Freigabe oder aus einem Ordner wird ein solcher Titel einmal aufgeführt, und ein Herz an einer Version ist ein Herz für den Titel. Um eine bestimmte Version zu hören, öffne die Kopien des Titels und spiele sie dort ab. Ausgeschaltet wird jede Datei als sie selbst wiedergegeben."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ένα τραγούδι που έχετε σε στέρεο και σε surround ή Dolby Atmos παίζει σε αυτή τη συσκευή στην εκδοχή που ταιριάζει στην έξοδο: η εκδοχή surround σε έξοδο surround ή με το «Surround στα ακουστικά», η στερεοφωνική παντού αλλού. Από κοινόχρηστο φάκελο ή φάκελο, ένα τέτοιο τραγούδι εμφανίζεται μία φορά, και μια καρδιά σε μία εκδοχή είναι καρδιά για το τραγούδι. Για να ακούσετε συγκεκριμένη εκδοχή, ανοίξτε τα αντίγραφα του τραγουδιού και παίξτε την από εκεί. Όταν είναι ανενεργό, κάθε αρχείο παίζει ως έχει."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una canción que tienes en estéreo y en sonido envolvente o Dolby Atmos se reproduce en este dispositivo en la versión que corresponde a la salida: la envolvente en una salida envolvente o con «Sonido envolvente en auriculares», la estéreo en todas las demás. Desde un recurso compartido o una carpeta, esa canción aparece una sola vez, y un corazón en una versión es un corazón en la canción. Para oír una versión concreta, abre las copias de la canción y reprodúcela desde ahí. Si está desactivado, cada archivo se reproduce tal cual."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "آهنگی که هم به‌صورت استریو و هم با صدای فراگیر یا Dolby Atmos دارید، در این دستگاه با نسخه‌ای پخش می‌شود که با خروجی جور است: نسخهٔ فراگیر در خروجی فراگیر یا با «صدای فراگیر در هدفون»، و نسخهٔ استریو در هر جای دیگر. از یک اشتراک یا پوشه، چنین آهنگی یک بار فهرست می‌شود و قلب روی یک نسخه، قلب خود آهنگ است. برای شنیدن نسخه‌ای مشخص، نسخه‌های آهنگ را باز کنید و همان‌جا پخشش کنید. در حالت خاموش، هر فایل همان‌طور که هست پخش می‌شود."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kappale, joka sinulla on sekä stereona että surround- tai Dolby Atmos -versiona, toistetaan tällä laitteella lähtöön sopivana versiona: surround-versio surround-lähdössä tai kun Surround kuulokkeissa on käytössä, stereoversio kaikkialla muualla. Jaosta tai kansiosta tällainen kappale näkyy luettelossa kerran, ja yhden version sydän on koko kappaleen sydän. Jos haluat kuulla tietyn version, avaa kappaleen kopiot ja toista se sieltä. Kun asetus on pois päältä, jokainen tiedosto toistetaan sellaisenaan."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ang kantang mayroon ka sa stereo at sa surround o Dolby Atmos ay tumutugtog sa device na ito sa bersyong akma sa output: ang surround sa surround na output o kapag naka-on ang Surround sa Headphones, at ang stereo sa lahat ng iba pa. Mula sa share o folder, isang beses lang nakalista ang ganitong kanta, at ang puso sa isang bersyon ay puso sa kanta. Para marinig ang isang partikular na bersyon, buksan ang mga kopya ng kanta at doon ito i-play. Kapag naka-off, tumutugtog ang bawat file bilang ito mismo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un morceau que vous avez en stéréo et en surround ou Dolby Atmos est lu sur cet appareil dans la version qui convient à la sortie : la version surround sur une sortie surround ou avec « Surround au casque », la version stéréo partout ailleurs. Depuis un partage ou un dossier, un tel morceau n’apparaît qu’une fois, et un cœur sur une version est un cœur sur le morceau. Pour écouter une version précise, ouvrez les copies du morceau et lisez-la depuis cette liste. Désactivé, chaque fichier est lu tel quel."
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "જે ગીત તમારી પાસે સ્ટીરિયોમાં અને સરાઉન્ડ અથવા Dolby Atmosમાં છે, તે આ ડિવાઇસ પર આઉટપુટને અનુરૂપ આવૃત્તિમાં વાગે છે: સરાઉન્ડ આઉટપુટ પર અથવા “હેડફોન પર સરાઉન્ડ” ચાલુ હોય ત્યારે સરાઉન્ડ આવૃત્તિ, બાકી બધે સ્ટીરિયો આવૃત્તિ. શેર અથવા ફોલ્ડરમાંથી આવું ગીત એક જ વાર યાદીમાં આવે છે, અને એક આવૃત્તિ પરનું હાર્ટ એ ગીતનું હાર્ટ છે. કોઈ ચોક્કસ આવૃત્તિ સાંભળવા માટે ગીતની કૉપિ ખોલો અને ત્યાંથી વગાડો. બંધ હોય ત્યારે દરેક ફાઇલ જેમ છે તેમ વાગે છે."
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waƙar da kake da ita a stereo da kuma a sautin kewaye ko Dolby Atmos tana kunnawa a wannan na'ura da nau'in da ya dace da mafitar sauti: na kewaye a mafitar kewaye ko idan an kunna Sautin Kewaye a Belun Kunne, na stereo a ko'ina kuma. Daga share ko babban fayil, irin wannan waƙa ana jera ta sau ɗaya, kuma zuciya a kan nau'i ɗaya zuciya ce a kan waƙar. Don jin wani nau'i na musamman, buɗe kwafin waƙar ka kunna shi a can. Idan an kashe, kowane fayil yana kunnawa yadda yake."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "שיר שיש לך גם בסטריאו וגם בסראונד או ב-Dolby Atmos מתנגן במכשיר הזה בגרסה שמתאימה ליציאה: גרסת הסראונד ביציאת סראונד או עם ״סראונד באוזניות״, וגרסת הסטריאו בכל מקום אחר. משיתוף או מתיקייה, שיר כזה מופיע ברשימה פעם אחת, ולב על גרסה אחת הוא לב על השיר. כדי לשמוע גרסה מסוימת, פתח את העותקים של השיר ונגן אותה משם. כשהאפשרות כבויה, כל קובץ מתנגן כמות שהוא."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "जो गीत आपके पास स्टीरियो में और सराउंड या Dolby Atmos में है, वह इस डिवाइस पर आउटपुट के अनुकूल संस्करण में चलता है: सराउंड आउटपुट पर या “हेडफ़ोन पर सराउंड” चालू होने पर सराउंड संस्करण, बाक़ी हर जगह स्टीरियो संस्करण। शेयर या फ़ोल्डर से ऐसा गीत एक ही बार सूची में आता है, और एक संस्करण पर लगा दिल पूरे गीत का दिल है। कोई ख़ास संस्करण सुनने के लिए गीत की कॉपी खोलें और वहीं से चलाएँ। बंद होने पर हर फ़ाइल जैसी है वैसी ही चलती है।"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Az a dal, amely sztereóban és surround vagy Dolby Atmos változatban is megvan, ezen az eszközön a kimenethez illő változatban szól: a surround változat surround kimeneten vagy bekapcsolt „Surround fejhallgatón” mellett, a sztereó változat mindenhol máshol. Megosztásból vagy mappából az ilyen dal egyszer szerepel a listán, és az egyik változatra tett szív a dal szíve. Ha egy bizonyos változatot szeretnél hallani, nyisd meg a dal másolatait, és ott játszd le. Kikapcsolva minden fájl önmagaként szól."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lagu yang Anda miliki dalam stereo dan dalam surround atau Dolby Atmos diputar di perangkat ini sebagai versi yang sesuai dengan output: versi surround pada output surround atau dengan Surround di Headphone, versi stereo di tempat lain. Dari share atau folder, lagu seperti itu dicantumkan sekali, dan hati pada satu versi adalah hati untuk lagu tersebut. Untuk mendengar versi tertentu, buka salinan lagu itu dan putar dari sana. Jika dimatikan, setiap file diputar apa adanya."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un brano che hai in stereo e in surround o Dolby Atmos viene riprodotto su questo dispositivo nella versione adatta all’uscita: quella surround su un’uscita surround o con “Surround in cuffia”, quella stereo in tutti gli altri casi. Da una condivisione o da una cartella, un brano così compare una sola volta, e un cuore su una versione è un cuore sul brano. Per ascoltare una versione precisa, apri le copie del brano e riproducila da lì. Se disattivato, ogni file viene riprodotto così com’è."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ステレオ版と、サラウンド版またはDolby Atmos版の両方がある曲は、このデバイスでは出力に合ったバージョンで再生されます。サラウンド出力のとき、または「ヘッドフォンでのサラウンド」を使っているときはサラウンド版、それ以外ではステレオ版です。共有やフォルダからの曲は1回だけ表示され、どちらかのバージョンに付けたハートはその曲のハートになります。特定のバージョンを聴くには、曲のコピーを開いてそこから再生してください。オフにすると、どのファイルもそのまま再生されます。"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ನಿಮ್ಮ ಬಳಿ ಸ್ಟೀರಿಯೋದಲ್ಲಿ ಮತ್ತು ಸರೌಂಡ್ ಅಥವಾ Dolby Atmos ನಲ್ಲಿ ಇರುವ ಹಾಡು ಈ ಸಾಧನದಲ್ಲಿ ಔಟ್‌ಪುಟ್‌ಗೆ ಹೊಂದುವ ಆವೃತ್ತಿಯಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ: ಸರೌಂಡ್ ಔಟ್‌ಪುಟ್‌ನಲ್ಲಿ ಅಥವಾ “ಹೆಡ್‌ಫೋನ್‌ಗಳಲ್ಲಿ ಸರೌಂಡ್” ಆನ್ ಇದ್ದಾಗ ಸರೌಂಡ್ ಆವೃತ್ತಿ, ಉಳಿದೆಲ್ಲೆಡೆ ಸ್ಟೀರಿಯೋ ಆವೃತ್ತಿ. ಶೇರ್ ಅಥವಾ ಫೋಲ್ಡರ್‌ನಿಂದ ಅಂತಹ ಹಾಡು ಒಮ್ಮೆ ಮಾತ್ರ ಪಟ್ಟಿಯಾಗುತ್ತದೆ, ಮತ್ತು ಒಂದು ಆವೃತ್ತಿಯ ಮೇಲಿನ ಹಾರ್ಟ್ ಆ ಹಾಡಿನ ಹಾರ್ಟ್ ಆಗಿರುತ್ತದೆ. ನಿರ್ದಿಷ್ಟ ಆವೃತ್ತಿಯನ್ನು ಕೇಳಲು ಹಾಡಿನ ನಕಲುಗಳನ್ನು ತೆರೆದು ಅಲ್ಲಿಂದ ಪ್ಲೇ ಮಾಡಿ. ಆಫ್ ಇದ್ದಾಗ ಪ್ರತಿಯೊಂದು ಫೈಲ್ ಇದ್ದ ಹಾಗೆಯೇ ಪ್ಲೇ ಆಗುತ್ತದೆ."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스테레오와 서라운드 또는 Dolby Atmos로 모두 가지고 있는 노래는 이 기기에서 출력에 맞는 버전으로 재생됩니다. 서라운드 출력이거나 ‘헤드폰에서 서라운드’를 사용할 때는 서라운드 버전, 그 밖에는 스테레오 버전입니다. 공유나 폴더의 노래는 목록에 한 번만 표시되며, 한 버전에 누른 하트는 그 노래의 하트입니다. 특정 버전을 들으려면 노래의 사본을 열어 거기에서 재생하십시오. 끄면 모든 파일이 있는 그대로 재생됩니다."
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "സ്റ്റീരിയോയിലും സറൗണ്ടിലോ Dolby Atmos-ലോ നിങ്ങളുടെ പക്കലുള്ള ഒരു പാട്ട് ഈ ഉപകരണത്തിൽ ഔട്ട്‌പുട്ടിന് ചേരുന്ന പതിപ്പായി പ്ലേ ചെയ്യും: സറൗണ്ട് ഔട്ട്‌പുട്ടിലോ “ഹെഡ്‌ഫോണുകളിൽ സറൗണ്ട്” ഓണായിരിക്കുമ്പോഴോ സറൗണ്ട് പതിപ്പ്, മറ്റെല്ലായിടത്തും സ്റ്റീരിയോ പതിപ്പ്. ഷെയറിൽ നിന്നോ ഫോൾഡറിൽ നിന്നോ ഉള്ള അത്തരം പാട്ട് ഒരു തവണ മാത്രം പട്ടികയിൽ വരും; ഒരു പതിപ്പിലെ ഹാർട്ട് ആ പാട്ടിന്റെ ഹാർട്ടാണ്. ഒരു പ്രത്യേക പതിപ്പ് കേൾക്കാൻ പാട്ടിന്റെ പകർപ്പുകൾ തുറന്ന് അവിടെ നിന്ന് പ്ലേ ചെയ്യുക. ഓഫായിരിക്കുമ്പോൾ ഓരോ ഫയലും അതേപടി പ്ലേ ചെയ്യും."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "जे गाणे तुमच्याकडे स्टिरिओमध्ये आणि सराउंड किंवा Dolby Atmos मध्ये आहे, ते या डिव्हाइसवर आउटपुटला साजेशा आवृत्तीत वाजते: सराउंड आउटपुटवर किंवा “हेडफोनवर सराउंड” चालू असताना सराउंड आवृत्ती, इतर सर्वत्र स्टिरिओ आवृत्ती. शेअर किंवा फोल्डरमधून असे गाणे यादीत एकदाच येते, आणि एका आवृत्तीवरील हार्ट हे त्या गाण्याचे हार्ट असते. एखादी विशिष्ट आवृत्ती ऐकण्यासाठी गाण्याच्या प्रती उघडा आणि तिथून वाजवा. बंद असताना प्रत्येक फाइल जशी आहे तशीच वाजते."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lagu yang anda ada dalam stereo dan dalam bunyi keliling atau Dolby Atmos dimainkan pada peranti ini sebagai versi yang sesuai dengan output: versi bunyi keliling pada output bunyi keliling atau dengan Bunyi Keliling pada Fon Kepala, versi stereo di tempat lain. Daripada perkongsian atau folder, lagu sebegitu disenaraikan sekali, dan hati pada satu versi ialah hati pada lagu itu. Untuk mendengar versi tertentu, buka salinan lagu itu dan mainkannya dari situ. Apabila dimatikan, setiap fail dimainkan seadanya."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En sang du har i stereo og i surround eller Dolby Atmos, spilles på denne enheten i den versjonen som passer til utgangen: surroundversjonen på en surroundutgang eller med Surround i hodetelefoner, stereoversjonen alle andre steder. Fra en delt mappe eller en mappe vises en slik sang én gang, og et hjerte på én versjon er et hjerte på sangen. Vil du høre en bestemt versjon, åpner du sangens kopier og spiller den derfra. Når det er av, spilles hver fil som seg selv."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Een nummer dat je in stereo en in surround of Dolby Atmos hebt, wordt op dit apparaat afgespeeld in de versie die bij de uitvoer past: de surroundversie op een surrounduitvoer of met Surround op koptelefoon, de stereoversie overal elders. Vanaf een share of uit een map staat zo’n nummer één keer in de lijst, en een hartje bij één versie is een hartje bij het nummer. Wil je een bepaalde versie horen, open dan de kopieën van het nummer en speel die daar af. Uitgeschakeld wordt elk bestand als zichzelf afgespeeld."
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ਜਿਹੜਾ ਗੀਤ ਤੁਹਾਡੇ ਕੋਲ ਸਟੀਰੀਓ ਵਿੱਚ ਅਤੇ ਸਰਾਊਂਡ ਜਾਂ Dolby Atmos ਵਿੱਚ ਹੈ, ਉਹ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਆਉਟਪੁੱਟ ਦੇ ਅਨੁਕੂਲ ਸੰਸਕਰਣ ਵਿੱਚ ਚੱਲਦਾ ਹੈ: ਸਰਾਊਂਡ ਆਉਟਪੁੱਟ ’ਤੇ ਜਾਂ “ਹੈੱਡਫ਼ੋਨਾਂ ’ਤੇ ਸਰਾਊਂਡ” ਚਾਲੂ ਹੋਣ ’ਤੇ ਸਰਾਊਂਡ ਸੰਸਕਰਣ, ਬਾਕੀ ਹਰ ਥਾਂ ਸਟੀਰੀਓ ਸੰਸਕਰਣ। ਸ਼ੇਅਰ ਜਾਂ ਫ਼ੋਲਡਰ ਤੋਂ ਅਜਿਹਾ ਗੀਤ ਸੂਚੀ ਵਿੱਚ ਇੱਕੋ ਵਾਰ ਆਉਂਦਾ ਹੈ, ਅਤੇ ਇੱਕ ਸੰਸਕਰਣ ’ਤੇ ਲੱਗਾ ਦਿਲ ਉਸ ਗੀਤ ਦਾ ਦਿਲ ਹੈ। ਕੋਈ ਖ਼ਾਸ ਸੰਸਕਰਣ ਸੁਣਨ ਲਈ ਗੀਤ ਦੀਆਂ ਕਾਪੀਆਂ ਖੋਲ੍ਹੋ ਅਤੇ ਉੱਥੋਂ ਚਲਾਓ। ਬੰਦ ਹੋਣ ’ਤੇ ਹਰ ਫ਼ਾਈਲ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਹੀ ਚੱਲਦੀ ਹੈ।"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utwór, który masz w stereo oraz w surround lub Dolby Atmos, jest odtwarzany na tym urządzeniu w wersji pasującej do wyjścia: wersja surround na wyjściu surround lub przy włączonej opcji Surround na słuchawkach, wersja stereo wszędzie indziej. Z udziału lub folderu taki utwór jest na liście raz, a serce przy jednej wersji jest sercem utworu. Aby usłyszeć konkretną wersję, otwórz kopie utworu i odtwórz ją stamtąd. Po wyłączeniu każdy plik jest odtwarzany taki, jaki jest."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma música que você tem em estéreo e em surround ou Dolby Atmos é reproduzida neste dispositivo na versão adequada à saída: a surround em uma saída surround ou com Surround em Fones de Ouvido, a estéreo em todos os outros casos. De um compartilhamento ou de uma pasta, uma música assim aparece uma única vez, e um coração em uma versão é um coração na música. Para ouvir uma versão específica, abra as cópias da música e reproduza por lá. Desativado, cada arquivo é reproduzido como ele mesmo."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma música que tem em estéreo e em surround ou Dolby Atmos é reproduzida neste dispositivo na versão adequada à saída: a surround numa saída surround ou com Surround em auscultadores, a estéreo em todos os outros casos. A partir de uma partilha ou de uma pasta, uma música assim aparece uma única vez, e um coração numa versão é um coração na música. Para ouvir uma versão específica, abra as cópias da música e reproduza-a a partir daí. Desativado, cada ficheiro é reproduzido tal como é."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O melodie pe care o ai în stereo și în surround sau Dolby Atmos este redată pe acest dispozitiv în versiunea potrivită ieșirii: cea surround pe o ieșire surround sau cu „Surround în căști”, cea stereo oriunde altundeva. Dintr-un partaj sau dintr-un dosar, o astfel de melodie apare o singură dată, iar o inimă pe o versiune este o inimă pe melodie. Pentru a asculta o anumită versiune, deschide copiile melodiei și redă-o de acolo. Dezactivat, fiecare fișier este redat ca atare."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En låt som du har i stereo och i surround eller Dolby Atmos spelas på den här enheten i den version som passar utgången: surroundversionen på en surroundutgång eller med Surround i hörlurar, stereoversionen överallt annars. Från en delad mapp eller en mapp visas en sådan låt en gång, och ett hjärta på en version är ett hjärta på låten. Vill du höra en viss version öppnar du låtens kopior och spelar den där. Avstängt spelas varje fil som den är."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wimbo ulio nao katika stereo na katika sauti ya kuzunguka au Dolby Atmos huchezwa kwenye kifaa hiki kwa toleo linalofaa towe la sauti: toleo la kuzunguka kwenye towe la kuzunguka au ukiwasha Sauti ya Kuzunguka kwenye Vipokea Sauti, na toleo la stereo kwingineko kote. Kutoka kwa hifadhi shirikishi au folda, wimbo kama huo huorodheshwa mara moja, na moyo kwenye toleo moja ni moyo wa wimbo. Ili kusikia toleo mahususi, fungua nakala za wimbo na ulicheze hapo. Ikizimwa, kila faili huchezwa kama ilivyo."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ஸ்டீரியோவிலும், சரவுண்ட் அல்லது Dolby Atmos-இலும் உங்களிடம் உள்ள பாடல், இந்தச் சாதனத்தில் வெளியீட்டுக்குப் பொருந்தும் பதிப்பாக இயங்கும்: சரவுண்ட் வெளியீட்டில் அல்லது “ஹெட்ஃபோன்களில் சரவுண்ட்” இயக்கத்தில் இருக்கும்போது சரவுண்ட் பதிப்பு, மற்ற எல்லா இடங்களிலும் ஸ்டீரியோ பதிப்பு. பகிர்வு அல்லது கோப்புறையிலிருந்து அத்தகைய பாடல் ஒரு முறை மட்டுமே பட்டியலிடப்படும்; ஒரு பதிப்பின் மீதான இதயம் அந்தப் பாடலின் இதயமாகும். குறிப்பிட்ட பதிப்பைக் கேட்க, பாடலின் நகல்களைத் திறந்து அங்கிருந்து இயக்கவும். முடக்கப்பட்டிருக்கும்போது ஒவ்வொரு கோப்பும் அப்படியே இயங்கும்."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "స్టీరియోలోనూ, సరౌండ్ లేదా Dolby Atmos లోనూ మీ దగ్గర ఉన్న పాట ఈ పరికరంలో అవుట్‌పుట్‌కు సరిపోయే వెర్షన్‌గా ప్లే అవుతుంది: సరౌండ్ అవుట్‌పుట్‌లో లేదా “హెడ్‌ఫోన్‌లలో సరౌండ్” ఆన్‌లో ఉన్నప్పుడు సరౌండ్ వెర్షన్, మిగతా అన్ని చోట్లా స్టీరియో వెర్షన్. షేర్ లేదా ఫోల్డర్ నుండి అలాంటి పాట ఒక్కసారే జాబితాలో కనిపిస్తుంది, ఒక వెర్షన్‌పై ఉన్న హార్ట్ ఆ పాటకు హార్ట్ అవుతుంది. నిర్దిష్ట వెర్షన్ వినాలంటే పాట కాపీలను తెరిచి అక్కడి నుండి ప్లే చేయండి. ఆఫ్‌లో ఉన్నప్పుడు ప్రతి ఫైల్ ఉన్నది ఉన్నట్టే ప్లే అవుతుంది."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เพลงที่คุณมีทั้งแบบสเตอริโอและแบบเสียงรอบทิศทางหรือ Dolby Atmos จะเล่นบนอุปกรณ์นี้ด้วยเวอร์ชันที่เหมาะกับเอาต์พุต: เวอร์ชันเสียงรอบทิศทางบนเอาต์พุตเสียงรอบทิศทางหรือเมื่อใช้ “เสียงรอบทิศทางบนหูฟัง” และเวอร์ชันสเตอริโอในกรณีอื่นทั้งหมด เพลงเช่นนี้จากแชร์หรือโฟลเดอร์จะแสดงในรายการเพียงครั้งเดียว และหัวใจบนเวอร์ชันหนึ่งคือหัวใจของเพลงนั้น หากต้องการฟังเวอร์ชันใดโดยเฉพาะ ให้เปิดสำเนาของเพลงแล้วเล่นจากที่นั่น เมื่อปิดอยู่ ทุกไฟล์จะเล่นตามที่เป็น"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hem stereo hem de surround veya Dolby Atmos olarak sahip olduğunuz bir şarkı, bu aygıtta çıkışa uygun sürümüyle çalınır: surround çıkışta veya Kulaklıkta Surround açıkken surround sürümü, diğer her yerde stereo sürümü. Bir paylaşımdan veya klasörden gelen böyle bir şarkı listede bir kez yer alır ve bir sürümdeki kalp şarkının kalbidir. Belirli bir sürümü dinlemek için şarkının kopyalarını açın ve oradan çalın. Kapalıyken her dosya olduğu gibi çalınır."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пісня, яку ви маєте у стерео та в об’ємному звуку чи Dolby Atmos, відтворюється на цьому пристрої у версії, що відповідає виходу: об’ємна версія на об’ємному виході або з параметром «Об’ємний звук у навушниках», стереоверсія в усіх інших випадках. Зі спільного ресурсу чи з папки така пісня показується у списку один раз, а сердечко на одній версії є сердечком пісні. Щоб почути певну версію, відкрийте копії пісні й відтворіть її звідти. Коли вимкнено, кожен файл відтворюється сам по собі."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جو گانا آپ کے پاس اسٹیریو میں اور سراؤنڈ یا Dolby Atmos میں ہے، وہ اس ڈیوائس پر اُس ورژن میں چلتا ہے جو آؤٹ پٹ کے مطابق ہو: سراؤنڈ آؤٹ پٹ پر یا ”ہیڈ فونز پر سراؤنڈ“ آن ہونے پر سراؤنڈ ورژن، باقی ہر جگہ اسٹیریو ورژن۔ شیئر یا فولڈر سے ایسا گانا فہرست میں ایک ہی بار آتا ہے، اور ایک ورژن پر لگا دل پورے گانے کا دل ہے۔ کوئی خاص ورژن سننے کے لیے گانے کی کاپیاں کھولیں اور وہیں سے چلائیں۔ بند ہونے پر ہر فائل جیسی ہے ویسی ہی چلتی ہے۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bài hát mà bạn có cả ở dạng stereo lẫn âm thanh vòm hoặc Dolby Atmos sẽ phát trên thiết bị này bằng phiên bản phù hợp với đầu ra: phiên bản âm thanh vòm trên đầu ra âm thanh vòm hoặc khi dùng Âm thanh vòm trên tai nghe, phiên bản stereo ở mọi trường hợp khác. Từ một thư mục chia sẻ hoặc thư mục, bài hát như vậy chỉ được liệt kê một lần, và trái tim trên một phiên bản là trái tim của bài hát. Để nghe một phiên bản cụ thể, hãy mở các bản sao của bài hát và phát từ đó. Khi tắt, mỗi tệp được phát đúng như chính nó."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你同時有立體聲同環繞聲或 Dolby Atmos 版本嘅歌曲，喺呢部裝置上會以配合輸出嘅版本播放：喺環繞聲輸出或者開咗「耳機環繞聲」時播放環繞聲版本，其他情況一律播放立體聲版本。嚟自共享或資料夾嘅呢類歌曲只會列出一次，而喺其中一個版本上嘅心形就係成首歌嘅心形。想聽某個特定版本，請打開歌曲嘅副本並喺嗰度播放。關閉後，每個檔案都會照原樣播放。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同时拥有立体声和环绕声或 Dolby Atmos 版本的歌曲，在此设备上会以适合输出的版本播放：在环绕声输出上或开启“耳机环绕声”时播放环绕声版本，其他情况下一律播放立体声版本。来自共享或文件夹的这类歌曲只列出一次，给其中一个版本点的红心就是这首歌的红心。要听某个特定版本，请打开歌曲的副本并在那里播放。关闭后，每个文件都按原样播放。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同時擁有立體聲與環繞聲或 Dolby Atmos 版本的歌曲，在此裝置上會以適合輸出的版本播放：在環繞聲輸出上或開啟「耳機環繞聲」時播放環繞聲版本，其他情況一律播放立體聲版本。來自共享或檔案夾的這類歌曲只會列出一次，而其中一個版本上的愛心就是這首歌的愛心。若要聆聽特定版本，請打開歌曲的拷貝並在該處播放。關閉後，每個檔案都會照原樣播放。"
-          }
-        }
-      }
-    },
     "About": {
       "localizations": {
         "am": {
@@ -14305,7 +14037,7 @@
       }
     },
     "A song you have in stereo and in surround plays as the version that fits the output. Off, every file plays as itself.": {
-      "comment": "First-run setup on the iPhone and iPad, under the switch Combine Stereo and Surround Versions. A short form of the longer explanation in Settings.",
+      "comment": "On the iPhone and iPad, under the switch Combine Stereo and Surround Versions, in first-run setup and in Settings.",
       "localizations": {
         "am": {
           "stringUnit": {
@@ -20211,275 +19943,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已為此 DAC 開啟 DoP。"
-          }
-        }
-      }
-    },
-    "Fetching goes on for a while after you leave Vespertine on iOS 26 and later, and overnight while this device is charging and online. A song that was cut off carries on from where it stopped.": {
-      "comment": "Shown on the iPhone or iPad in Settings, under the section about music kept on the device for listening offline. Says when kept music is fetched while the app is not open: iOS 26 lets it continue for a while after leaving the app; any version may fetch overnight while charging with a network connection.",
-      "localizations": {
-        "am": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "በiOS 26 እና ከዚያ በኋላ Vespertineን ከለቀቁ በኋላ ለተወሰነ ጊዜ ማምጣቱ ይቀጥላል፣ እንዲሁም ይህ መሣሪያ ኃይል እየሞላና በመስመር ላይ ሆኖ በሌሊት ይቀጥላል። የተቋረጠ ዘፈን ካቆመበት ይቀጥላል።"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يستمر الجلب لبعض الوقت بعد مغادرة Vespertine على iOS 26 والإصدارات الأحدث، وطوال الليل أثناء شحن هذا الجهاز واتصاله بالإنترنت. الأغنية التي انقطعت تُستكمل من حيث توقفت."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 ও পরবর্তী সংস্করণে Vespertine ছেড়ে যাওয়ার পরেও কিছুক্ষণ আনা চলতে থাকে, আর এই ডিভাইস চার্জে ও অনলাইনে থাকলে রাতভর চলে। যে গান মাঝপথে থেমে গিয়েছিল, সেটি যেখানে থেমেছিল সেখান থেকে চলতে থাকে।"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Na iOS 26 a novějším stahování po odchodu z Vespertine ještě chvíli pokračuje, a také přes noc, když se zařízení nabíjí a je online. Přerušená skladba pokračuje tam, kde se zastavila."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På iOS 26 og nyere fortsætter hentningen et stykke tid, efter du har forladt Vespertine, og om natten, mens enheden lader og er online. En sang, der blev afbrudt, fortsætter, hvor den slap."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unter iOS 26 und neuer geht das Laden noch eine Weile weiter, nachdem du Vespertine verlassen hast, und nachts, während dieses Gerät lädt und online ist. Ein unterbrochener Titel wird dort fortgesetzt, wo er aufgehört hat."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Στο iOS 26 και νεότερο, η λήψη συνεχίζεται για λίγο αφού βγείτε από το Vespertine, καθώς και τη νύχτα όσο η συσκευή φορτίζει και είναι συνδεδεμένη. Ένα τραγούδι που διακόπηκε συνεχίζει από εκεί που σταμάτησε."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En iOS 26 y posterior, la descarga continúa un rato después de salir de Vespertine, y por la noche mientras este dispositivo se carga y tiene conexión. Una canción que se cortó continúa desde donde se quedó."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "در iOS 26 و بالاتر، دریافت تا مدتی پس از خروج از Vespertine ادامه می‌یابد، و همچنین شب‌ها وقتی این دستگاه در حال شارژ و آنلاین است. آهنگی که قطع شده بود از همان جایی که متوقف شد ادامه می‌یابد."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26:ssa ja uudemmissa haku jatkuu vielä hetken Vespertinesta poistumisen jälkeen sekä yöllä, kun laite latautuu ja on verkossa. Keskeytynyt kappale jatkuu siitä, mihin se jäi."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sa iOS 26 at mas bago, tuloy ang pagkuha nang ilang sandali pagkaalis mo sa Vespertine, at magdamag habang nagcha-charge at online ang device na ito. Ang kantang naputol ay itutuloy mula sa kung saan ito huminto."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sous iOS 26 et versions ultérieures, la récupération continue un moment après que vous avez quitté Vespertine, ainsi que la nuit pendant que cet appareil est en charge et connecté. Un morceau interrompu reprend là où il s’était arrêté."
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 અને પછીના સંસ્કરણોમાં Vespertine છોડ્યા પછી થોડા સમય સુધી લાવવાનું ચાલુ રહે છે, અને આ ઉપકરણ ચાર્જ થતું હોય અને ઑનલાઇન હોય ત્યારે આખી રાત. અટકી ગયેલું ગીત જ્યાં અટક્યું હતું ત્યાંથી આગળ વધે છે."
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A iOS 26 zuwa sama, ɗauko waƙoƙi yana ci gaba na ɗan lokaci bayan ka bar Vespertine, kuma cikin dare yayin da wannan na'urar ke caji kuma tana kan layi. Waƙar da aka katse tana ci gaba daga inda ta tsaya."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ב־iOS 26 ואילך ההורדה נמשכת זמן מה אחרי שיוצאים מ־Vespertine, וגם בלילה בזמן שהמכשיר בטעינה ומחובר לרשת. שיר שנקטע ממשיך מהמקום שבו נעצר."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 और बाद के संस्करणों पर Vespertine छोड़ने के बाद कुछ देर तक लाना जारी रहता है, और रात भर भी जब यह डिवाइस चार्ज हो रहा हो और ऑनलाइन हो। जो गाना बीच में कट गया था, वह वहीं से आगे बढ़ता है जहाँ रुका था।"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26-on és újabb rendszeren a letöltés még egy ideig folytatódik, miután elhagyta a Vespertine-t, valamint éjszaka, amíg az eszköz töltődik és online van. A megszakadt dal onnan folytatódik, ahol abbamaradt."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di iOS 26 dan yang lebih baru, pengambilan berlanjut sebentar setelah Anda meninggalkan Vespertine, dan sepanjang malam saat perangkat ini sedang diisi daya dan online. Lagu yang terputus dilanjutkan dari tempat ia berhenti."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Su iOS 26 e versioni successive, il download continua per un po’ dopo che esci da Vespertine, e durante la notte mentre questo dispositivo è in carica e online. Un brano interrotto riprende da dove si era fermato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26以降では、Vespertineを離れたあともしばらく取得が続き、このデバイスが充電中でオンラインのときは夜間にも続きます。途中で止まった曲は、止まったところから続きを取得します。"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 ಮತ್ತು ನಂತರದಲ್ಲಿ Vespertine ಬಿಟ್ಟ ನಂತರವೂ ಸ್ವಲ್ಪ ಸಮಯ ತರುವುದು ಮುಂದುವರಿಯುತ್ತದೆ, ಮತ್ತು ಈ ಸಾಧನ ಚಾರ್ಜ್ ಆಗುತ್ತಿರುವಾಗ ಹಾಗೂ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ರಾತ್ರಿಯಿಡೀ. ಅರ್ಧಕ್ಕೆ ನಿಂತ ಹಾಡು ನಿಂತಲ್ಲಿಂದಲೇ ಮುಂದುವರಿಯುತ್ತದೆ."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 이상에서는 Vespertine을 떠난 후에도 한동안 가져오기가 계속되며, 이 기기가 충전 중이고 온라인일 때는 밤사이에도 계속됩니다. 중간에 끊긴 곡은 멈춘 지점부터 이어서 가져옵니다."
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26-ലും പിന്നീടുള്ളവയിലും Vespertine വിട്ടതിനുശേഷവും കുറച്ചുനേരം കൊണ്ടുവരൽ തുടരും, ഈ ഉപകരണം ചാർജ് ചെയ്യുകയും ഓൺലൈനിലായിരിക്കുകയും ചെയ്യുമ്പോൾ രാത്രി മുഴുവനും. ഇടയ്ക്ക് നിന്ന പാട്ട് നിന്നിടത്തുനിന്ന് തുടരും."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 आणि नंतरच्या आवृत्त्यांवर Vespertine सोडल्यानंतरही काही वेळ आणणे सुरू राहते, आणि हे डिव्हाइस चार्ज होत असताना व ऑनलाइन असताना रात्रभर. मध्येच थांबलेले गाणे जिथे थांबले होते तिथून पुढे सुरू होते."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pada iOS 26 dan lebih baharu, pengambilan diteruskan untuk seketika selepas anda meninggalkan Vespertine, dan sepanjang malam semasa peranti ini dicas dan dalam talian. Lagu yang terputus disambung dari tempat ia berhenti."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På iOS 26 og nyere fortsetter hentingen en stund etter at du har forlatt Vespertine, og om natten mens enheten lader og er på nett. En sang som ble avbrutt, fortsetter der den stoppet."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Op iOS 26 en later gaat het ophalen nog een tijdje door nadat je Vespertine hebt verlaten, en ’s nachts terwijl dit apparaat oplaadt en online is. Een nummer dat werd onderbroken, gaat verder waar het was gebleven."
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 ਅਤੇ ਬਾਅਦ ਵਾਲੇ ਸੰਸਕਰਣਾਂ 'ਤੇ Vespertine ਛੱਡਣ ਤੋਂ ਬਾਅਦ ਵੀ ਕੁਝ ਸਮੇਂ ਲਈ ਲਿਆਉਣਾ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਰਾਤ ਭਰ ਜਦੋਂ ਇਹ ਡਿਵਾਈਸ ਚਾਰਜ ਹੋ ਰਿਹਾ ਹੋਵੇ ਅਤੇ ਔਨਲਾਈਨ ਹੋਵੇ। ਜੋ ਗੀਤ ਵਿੱਚ ਕੱਟ ਗਿਆ ਸੀ, ਉਹ ਜਿੱਥੇ ਰੁਕਿਆ ਸੀ ਉੱਥੋਂ ਅੱਗੇ ਚੱਲਦਾ ਹੈ।"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "W systemie iOS 26 i nowszym pobieranie trwa jeszcze przez jakiś czas po wyjściu z Vespertine, a także w nocy, gdy to urządzenie się ładuje i jest online. Przerwany utwór jest pobierany dalej od miejsca, w którym się zatrzymał."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No iOS 26 e posterior, a busca continua por um tempo depois que você sai do Vespertine, e durante a noite enquanto este dispositivo está carregando e conectado. Uma música que foi interrompida continua de onde parou."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No iOS 26 e posterior, a obtenção continua durante algum tempo depois de sair do Vespertine, e durante a noite enquanto este dispositivo está a carregar e ligado à rede. Uma música que foi interrompida continua a partir de onde parou."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pe iOS 26 și versiunile ulterioare, aducerea continuă o vreme după ce ieșiți din Vespertine, și peste noapte cât timp acest dispozitiv se încarcă și este online. O melodie întreruptă continuă de unde s-a oprit."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "På iOS 26 och senare fortsätter hämtningen en stund efter att du lämnat Vespertine, och under natten medan enheten laddas och är online. En låt som avbröts fortsätter där den slutade."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kwenye iOS 26 na matoleo mapya zaidi, kuleta nyimbo kunaendelea kwa muda baada ya kuondoka kwenye Vespertine, na usiku kucha wakati kifaa hiki kinachajiwa na kiko mtandaoni. Wimbo uliokatika unaendelea kutoka pale ulipoishia."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 மற்றும் அதற்குப் பிந்தையவற்றில் Vespertine-ஐ விட்டு வெளியேறிய பிறகும் சிறிது நேரம் பெறுதல் தொடரும், மேலும் இந்தச் சாதனம் சார்ஜ் ஆகிக்கொண்டும் ஆன்லைனிலும் இருக்கும்போது இரவு முழுவதும் தொடரும். இடையில் நின்ற பாடல் நின்ற இடத்திலிருந்து தொடரும்."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 మరియు తర్వాతి వాటిలో Vespertine నుండి వెళ్లిన తర్వాత కూడా కొంతసేపు తేవడం కొనసాగుతుంది, అలాగే ఈ పరికరం ఛార్జ్ అవుతూ ఆన్‌లైన్‌లో ఉన్నప్పుడు రాత్రంతా కొనసాగుతుంది. మధ్యలో ఆగిన పాట ఆగిన చోటు నుండి కొనసాగుతుంది."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ใน iOS 26 ขึ้นไป การดึงเพลงจะดำเนินต่อไปอีกระยะหนึ่งหลังจากคุณออกจาก Vespertine และตลอดคืนขณะที่อุปกรณ์นี้กำลังชาร์จและออนไลน์ เพลงที่ถูกตัดกลางคันจะดึงต่อจากจุดที่หยุดไว้"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 ve sonrasında, Vespertine’den çıktıktan sonra bir süre ve bu aygıt şarj olurken ve çevrimiçiyken gece boyunca alma işlemi sürer. Yarıda kesilen bir şarkı kaldığı yerden devam eder."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На iOS 26 і новіших завантаження триває ще деякий час після виходу з Vespertine, а також уночі, поки цей пристрій заряджається й онлайн. Перервана пісня продовжується з того місця, де зупинилася."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS 26 اور بعد کے ورژنز پر Vespertine چھوڑنے کے بعد بھی کچھ دیر تک لانا جاری رہتا ہے، اور رات بھر بھی جب یہ ڈیوائس چارج ہو رہی ہو اور آن لائن ہو۔ جو گانا بیچ میں کٹ گیا تھا وہ وہیں سے آگے چلتا ہے جہاں رکا تھا۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trên iOS 26 trở lên, việc tải tiếp tục một lúc sau khi bạn rời Vespertine, và suốt đêm khi thiết bị này đang sạc và có mạng. Bài hát bị ngắt giữa chừng sẽ tiếp tục từ chỗ đã dừng."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 iOS 26 或之後版本，離開 Vespertine 後仍會繼續取得一段時間；此裝置充電並連線時，亦會在夜間繼續。中斷的歌曲會從停下的地方繼續。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 iOS 26 或更高版本上，离开 Vespertine 后仍会继续获取一段时间；此设备充电并联网时，也会在夜间继续。中断的歌曲会从停下的地方继续。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 iOS 26 或更新版本上，離開 Vespertine 後仍會繼續取得一段時間；此裝置充電並連線時，也會在夜間繼續。中斷的歌曲會從停下的地方繼續。"
           }
         }
       }
@@ -109189,274 +108652,6 @@
         }
       }
     },
-    "When music plays on this device, its songs come from your Mac. Lossless and hi-res songs are large: an album can be several hundred megabytes. The count is since the app was opened.": {
-      "localizations": {
-        "am": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ሙዚቃ በዚህ መሣሪያ ላይ ሲጫወት ዘፈኖቹ ከMacዎ ይመጣሉ። ኪሳራ አልባና hi-res ዘፈኖች ትልልቅ ናቸው፦ አንድ አልበም በመቶዎች የሚቆጠር ሜጋባይት ሊሆን ይችላል። ቆጠራው መተግበሪያው ከተከፈተ ጀምሮ ያለው ነው።"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عند تشغيل الموسيقى على هذا الجهاز، تأتي الأغاني من الـ Mac الخاص بك. الأغاني بلا فقد وعالية الدقة كبيرة الحجم: فقد يبلغ حجم الألبوم عدة مئات من الميغابايت. يُحتسب هذا المقدار منذ فتح التطبيق."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "এই ডিভাইসে মিউজিক চললে তার গানগুলো আপনার Mac থেকে আসে। লসলেস ও হাই-রেজ গান বড় হয়: একটি অ্যালবাম কয়েকশো মেগাবাইট হতে পারে। এই হিসাব অ্যাপ খোলার পর থেকে।"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Když hudba hraje v tomto zařízení, skladby přicházejí z vašeho Macu. Bezeztrátové a Hi-Res skladby jsou velké: jedno album může mít několik set megabajtů. Údaj se počítá od otevření aplikace."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Når der afspilles musik på denne enhed, kommer sangene fra din Mac. Tabsfri sange og hi-res-sange er store: Et album kan fylde flere hundrede megabyte. Tallet gælder, siden appen blev åbnet."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn Musik auf diesem Gerät läuft, kommen die Titel von deinem Mac. Verlustfreie und Hi-Res-Titel sind groß: Ein Album kann mehrere Hundert Megabyte umfassen. Gezählt wird seit dem Öffnen der App."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Όταν η μουσική παίζει σε αυτήν τη συσκευή, τα τραγούδια έρχονται από το Mac σας. Τα τραγούδια χωρίς απώλειες και Hi-Res είναι μεγάλα: ένα άλμπουμ μπορεί να είναι αρκετές εκατοντάδες megabyte. Η μέτρηση ξεκινά από το άνοιγμα της εφαρμογής."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando la música se reproduce en este dispositivo, las canciones proceden de tu Mac. Las canciones sin pérdida y Hi-Res ocupan mucho: un álbum puede tener varios cientos de megabytes. El recuento empieza al abrir la app."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "وقتی موسیقی در این دستگاه پخش می‌شود، آهنگ‌ها از Mac شما می‌آیند. آهنگ‌های بی‌اتلاف و وضوح بالا حجیم هستند: یک آلبوم می‌تواند چند صد مگابایت باشد. این مقدار از زمان باز شدن برنامه شمرده می‌شود."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kun musiikkia toistetaan tässä laitteessa, kappaleet tulevat Macistasi. Häviöttömät ja hi-res-kappaleet ovat suuria: albumi voi olla useita satoja megatavuja. Määrä lasketaan apin avaamisesta."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapag nagpe-play ang musika sa device na ito, galing sa Mac mo ang mga kanta. Malalaki ang mga lossless at hi-res na kanta: puwedeng umabot ng ilang daang megabyte ang isang album. Ang bilang ay mula nang buksan ang app."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lorsque la musique est lue sur cet appareil, les morceaux proviennent de votre Mac. Les morceaux sans perte et Hi-Res sont volumineux : un album peut peser plusieurs centaines de mégaoctets. Le décompte part de l’ouverture de l’app."
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "જ્યારે સંગીત આ ડિવાઇસ પર વાગે છે, ત્યારે તેનાં ગીતો તમારા Mac પરથી આવે છે. લૉસલેસ અને હાઇ-રેઝ ગીતો મોટાં હોય છે: એક આલ્બમ કેટલાક સો મેગાબાઇટનું હોઈ શકે. આ ગણતરી ઍપ ખોલ્યા પછીની છે."
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idan waƙa tana kunnuwa a wannan na'ura, waƙoƙinta suna zuwa daga Mac ɗinku. Waƙoƙi marasa asara da na hi-res manya ne: kundi ɗaya na iya kai megabytes ɗari da yawa. Ƙidayar tun lokacin da aka buɗe manhajar ce."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "כשמוזיקה מתנגנת במכשיר זה, השירים מגיעים מה־Mac שלך. שירים ללא איבוד נתונים ושירי Hi-Res הם גדולים: אלבום יכול לתפוס כמה מאות מגה־בייט. הספירה היא מאז פתיחת היישום."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "जब संगीत इस डिवाइस पर चलता है, तो उसके गीत आपके Mac से आते हैं। लॉसलेस और हाई-रेज़ गीत बड़े होते हैं: एक एल्बम कई सौ मेगाबाइट का हो सकता है। यह गिनती ऐप खोलने के बाद से है।"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amikor ezen az eszközön szól a zene, a dalok a Macről érkeznek. A veszteségmentes és a Hi-Res dalok nagyok: egy album több száz megabájt is lehet. A számláló az app megnyitása óta mér."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saat musik diputar di perangkat ini, lagunya berasal dari Mac Anda. Lagu lossless dan hi-res berukuran besar: satu album bisa mencapai beberapa ratus megabyte. Jumlah ini dihitung sejak app dibuka."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando la musica viene riprodotta su questo dispositivo, i brani arrivano dal tuo Mac. I brani lossless e Hi-Res sono grandi: un album può occupare diverse centinaia di megabyte. Il conteggio parte dall’apertura dell’app."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このデバイスで音楽を再生するとき、曲はMacから送られます。ロスレスやハイレゾの曲はサイズが大きく、アルバム1枚で数百MBになることもあります。この数値は、アプリを開いてからの合計です。"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಈ ಸಾಧನದಲ್ಲಿ ಸಂಗೀತ ಪ್ಲೇ ಆಗುವಾಗ, ಅದರ ಹಾಡುಗಳು ನಿಮ್ಮ Mac ನಿಂದ ಬರುತ್ತವೆ. ಲಾಸ್‌ಲೆಸ್ ಮತ್ತು ಹೈ-ರೆಸ್ ಹಾಡುಗಳು ದೊಡ್ಡದಾಗಿರುತ್ತವೆ: ಒಂದು ಆಲ್ಬಮ್ ಹಲವು ನೂರು ಮೆಗಾಬೈಟ್‌ಗಳಷ್ಟಿರಬಹುದು. ಈ ಎಣಿಕೆ ಆ್ಯಪ್ ತೆರೆದಾಗಿನಿಂದ."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서 음악을 재생할 때 노래는 Mac에서 전송됩니다. 무손실 및 하이레즈 노래는 용량이 커서 앨범 하나가 수백 메가바이트에 이를 수 있습니다. 이 수치는 앱을 연 이후의 합계입니다."
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ഈ ഉപകരണത്തിൽ സംഗീതം പ്ലേ ചെയ്യുമ്പോൾ, അതിന്റെ പാട്ടുകൾ നിങ്ങളുടെ Mac-ൽ നിന്നാണ് വരുന്നത്. ലോസ്‌ലെസ്, ഹൈ-റെസ് പാട്ടുകൾ വലുതാണ്: ഒരു ആൽബം നൂറുകണക്കിന് മെഗാബൈറ്റ് വരാം. ഈ കണക്ക് ആപ്പ് തുറന്നതു മുതലുള്ളതാണ്."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "या डिव्हाइसवर संगीत वाजते तेव्हा त्याची गाणी तुमच्या Mac वरून येतात. लॉसलेस आणि हाय-रेझ गाणी मोठी असतात: एक अल्बम काहीशे मेगाबाइटचा असू शकतो. ही मोजणी ॲप उघडल्यापासूनची आहे."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apabila muzik dimainkan pada peranti ini, lagunya datang daripada Mac anda. Lagu tanpa kehilangan dan hi-res bersaiz besar: sebuah album boleh mencecah beberapa ratus megabait. Kiraan ini bermula sejak app dibuka."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Når musikk spilles på denne enheten, kommer sangene fra Macen din. Tapsfrie sanger og hi-res-sanger er store: Et album kan være flere hundre megabyte. Tallet gjelder siden appen ble åpnet."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als er muziek op dit apparaat speelt, komen de nummers van je Mac. Lossless en hi-res nummers zijn groot: een album kan enkele honderden megabytes zijn. Er wordt geteld vanaf het openen van de app."
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ਜਦੋਂ ਸੰਗੀਤ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਚੱਲਦਾ ਹੈ, ਤਾਂ ਉਸਦੇ ਗੀਤ ਤੁਹਾਡੇ Mac ਤੋਂ ਆਉਂਦੇ ਹਨ। ਲੌਸਲੈੱਸ ਅਤੇ ਹਾਈ-ਰੈਜ਼ ਗੀਤ ਵੱਡੇ ਹੁੰਦੇ ਹਨ: ਇੱਕ ਐਲਬਮ ਕਈ ਸੌ ਮੈਗਾਬਾਈਟ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। ਇਹ ਗਿਣਤੀ ਐਪ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਦੀ ਹੈ।"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy muzyka gra na tym urządzeniu, utwory pochodzą z Twojego Maca. Utwory bezstratne i Hi-Res są duże: album może zajmować kilkaset megabajtów. Licznik obejmuje czas od otwarcia aplikacji."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando a música toca neste dispositivo, as músicas vêm do seu Mac. Músicas sem perdas e Hi-Res são grandes: um álbum pode ter várias centenas de megabytes. A contagem é feita desde que o app foi aberto."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando a música é reproduzida neste dispositivo, as músicas vêm do seu Mac. As músicas sem perdas e Hi-Res são grandes: um álbum pode ter várias centenas de megabytes. A contagem é feita desde que a app foi aberta."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Când muzica este redată pe acest dispozitiv, melodiile vin de pe Mac-ul dvs. Melodiile fără pierderi și Hi-Res sunt mari: un album poate avea câteva sute de megabyți. Contorul pornește de la deschiderea aplicației."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "När musik spelas på den här enheten kommer låtarna från din Mac. Förlustfria låtar och Hi-Res-låtar är stora: ett album kan vara flera hundra megabyte. Siffran räknas från att appen öppnades."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muziki unapocheza kwenye kifaa hiki, nyimbo zake hutoka kwenye Mac yako. Nyimbo za bila upotevu na za hi-res ni kubwa: albamu moja inaweza kuwa megabaiti mia kadhaa. Hesabu ni tangu programu ilipofunguliwa."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "இந்தச் சாதனத்தில் இசை இயங்கும்போது, அதன் பாடல்கள் உங்கள் Mac-இலிருந்து வரும். இழப்பற்ற மற்றும் ஹை-ரெஸ் பாடல்கள் பெரியவை: ஓர் ஆல்பம் பல நூறு மெகாபைட்கள் இருக்கலாம். இந்தக் கணக்கு ஆப் திறக்கப்பட்டதிலிருந்து உள்ளது."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఈ పరికరంలో సంగీతం ప్లే అవుతున్నప్పుడు, దాని పాటలు మీ Mac నుండి వస్తాయి. లాస్‌లెస్, హై-రెస్ పాటలు పెద్దవి: ఒక ఆల్బమ్ కొన్ని వందల మెగాబైట్‌లు ఉండవచ్చు. ఈ లెక్క యాప్ తెరిచినప్పటి నుండి."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เมื่อเล่นเพลงบนอุปกรณ์เครื่องนี้ เพลงจะมาจาก Mac ของคุณ เพลงแบบไม่สูญเสียข้อมูลและไฮเรสมีขนาดใหญ่ โดยหนึ่งอัลบั้มอาจมีขนาดหลายร้อยเมกะไบต์ จำนวนนี้นับตั้งแต่เปิดแอป"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Müzik bu aygıtta çalarken şarkılar Mac’inizden gelir. Kayıpsız ve Hi-Res şarkılar büyüktür: bir albüm birkaç yüz megabayt olabilir. Sayım, uygulamanın açıldığı andan itibarendir."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Коли музика відтворюється на цьому пристрої, пісні надходять із вашого Mac. Пісні без втрат і Hi-Res великі: альбом може займати кількасот мегабайтів. Обсяг рахується від моменту відкриття програми."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جب موسیقی اس ڈیوائس پر چلتی ہے تو گانے آپ کے Mac سے آتے ہیں۔ لاس لیس اور ہائی ریز گانے بڑے ہوتے ہیں: ایک البم کئی سو میگا بائٹس کا ہو سکتا ہے۔ یہ گنتی ایپ کھلنے کے وقت سے ہے۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khi nhạc phát trên thiết bị này, các bài hát được lấy từ máy Mac của bạn. Bài hát không tổn hao và Hi-Res có dung lượng lớn: một album có thể lên đến vài trăm megabyte. Số liệu được tính từ khi mở ứng dụng."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在此裝置上播放音樂時，歌曲來自你的 Mac。無損和 Hi-Res 歌曲的檔案較大：一張專輯可能達數百 MB。此數值由開啟 App 起計算。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在此设备上播放音乐时，歌曲来自你的 Mac。无损和高解析度歌曲体积较大：一张专辑可能有几百 MB。此数值从打开 App 时算起。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在此裝置上播放音樂時，歌曲來自你的 Mac。無損和高解析度歌曲的檔案很大：一張專輯可能有數百 MB。此數值從打開 App 起計算。"
-          }
-        }
-      }
-    },
     "Yes": {
       "comment": "Shown on the iPhone or iPad. Output screen, in a small table titled “What Reaches the Output” that lists facts read back from iOS while a song plays on an external DAC or audio interface. Value for the row “Resampled by iOS”.",
       "localizations": {
@@ -139499,6 +138694,3766 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 張專輯"
+          }
+        }
+      }
+    },
+    "%lld playlists": {
+      "comment": "How many playlists there are: the small line under the title of the Playlists page.",
+      "localizations": {
+        "am": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld አጫዋች ዝርዝር"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld አጫዋች ዝርዝሮች"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld قائمة تشغيل"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "قائمة تشغيل واحدة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "قائمتا تشغيل"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld قوائم تشغيل"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld قائمة تشغيل"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld قائمة تشغيل"
+                }
+              }
+            }
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-টি প্লেলিস্ট"
+          }
+        },
+        "cs": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlisty"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlistů"
+                }
+              }
+            }
+          }
+        },
+        "da": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld spilleliste"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld spillelister"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Playlists"
+                }
+              }
+            }
+          }
+        },
+        "el": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld λίστα αναπαραγωγής"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld λίστες αναπαραγωγής"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld lista de reproducción"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld listas de reproducción"
+                }
+              }
+            }
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld فهرست پخش"
+          }
+        },
+        "fi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld soittolista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld soittolistaa"
+                }
+              }
+            }
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld playlist"
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlists"
+                }
+              }
+            }
+          }
+        },
+        "gu": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld પ્લેલિસ્ટ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld પ્લેલિસ્ટ"
+                }
+              }
+            }
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jerin waƙoƙi %lld"
+          }
+        },
+        "he": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "רשימת השמעה אחת"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld רשימות השמעה"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld רשימות השמעה"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld प्लेलिस्ट"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld प्लेलिस्ट"
+                }
+              }
+            }
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lejátszási lista"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld daftar putar"
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld個のプレイリスト"
+          }
+        },
+        "kn": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ಪ್ಲೇಲಿಸ್ಟ್"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이리스트 %lld개"
+          }
+        },
+        "ml": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld പ്ലേലിസ്റ്റ്"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld പ്ലേലിസ്റ്റുകൾ"
+                }
+              }
+            }
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld प्लेलिस्ट"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld senarai main"
+          }
+        },
+        "nb": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld spilleliste"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld spillelister"
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlists"
+                }
+              }
+            }
+          }
+        },
+        "pa": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ਪਲੇਲਿਸਟ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ਪਲੇਲਿਸਟਾਂ"
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlista"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlisty"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlisty"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlists"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlists"
+                }
+              }
+            }
+          }
+        },
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlisturi"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de playlisturi"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld spellista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld spellistor"
+                }
+              }
+            }
+          }
+        },
+        "sw": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Orodha %lld ya nyimbo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Orodha %lld za nyimbo"
+                }
+              }
+            }
+          }
+        },
+        "ta": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld பிளேலிஸ்ட்"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld பிளேலிஸ்ட்கள்"
+                }
+              }
+            }
+          }
+        },
+        "te": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ప్లేలిస్ట్"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ప్లేలిస్ట్‌లు"
+                }
+              }
+            }
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld เพลย์ลิสต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld çalma listesi"
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld плейлист"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld плейлисти"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld плейлистів"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld плейлиста"
+                }
+              }
+            }
+          }
+        },
+        "ur": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld پلے لسٹ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld پلے لسٹس"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld danh sách phát"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個播放列表"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个播放列表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個播放列表"
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld playlists"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld artists": {
+      "localizations": {
+        "am": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld አርቲስት"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld አርቲስቶች"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld فنان"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فنان واحد"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "فنانان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld فنانين"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld فنانًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld فنان"
+                }
+              }
+            }
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld জন শিল্পী"
+          }
+        },
+        "cs": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld interpret"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld interpreti"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld interpretů"
+                }
+              }
+            }
+          }
+        },
+        "da": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kunstner"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld kunstnere"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Künstler"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Künstler"
+                }
+              }
+            }
+          }
+        },
+        "el": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld καλλιτέχνης"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld καλλιτέχνες"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artists"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artistas"
+                }
+              }
+            }
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld هنرمند"
+          }
+        },
+        "fi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artisti"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artistia"
+                }
+              }
+            }
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld artist"
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artiste"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artistes"
+                }
+              }
+            }
+          }
+        },
+        "gu": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld કલાકાર"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld કલાકારો"
+                }
+              }
+            }
+          }
+        },
+        "ha": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mawaƙi %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mawaƙa %lld"
+                }
+              }
+            }
+          }
+        },
+        "he": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "אמן אחד"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld אמנים"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld אמנים"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld कलाकार"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld előadó"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld artis"
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artisti"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld人のアーティスト"
+          }
+        },
+        "kn": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ಕಲಾವಿದ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ಕಲಾವಿದರು"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아티스트 %lld명"
+          }
+        },
+        "ml": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ആർട്ടിസ്റ്റ്"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ആർട്ടിസ്റ്റുകൾ"
+                }
+              }
+            }
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld कलाकार"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld artis"
+          }
+        },
+        "nb": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artister"
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artiest"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artiesten"
+                }
+              }
+            }
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ਕਲਾਕਾਰ"
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wykonawca"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wykonawcy"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wykonawców"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld wykonawców"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artistas"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artista"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artistas"
+                }
+              }
+            }
+          }
+        },
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artist"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artiști"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de artiști"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artist"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld artister"
+                }
+              }
+            }
+          }
+        },
+        "sw": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Msanii %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wasanii %lld"
+                }
+              }
+            }
+          }
+        },
+        "ta": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld கலைஞர்"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld கலைஞர்கள்"
+                }
+              }
+            }
+          }
+        },
+        "te": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ఆర్టిస్ట్"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ఆర్టిస్ట్‌లు"
+                }
+              }
+            }
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ศิลปิน %lld ราย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sanatçı"
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld виконавець"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld виконавці"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld виконавців"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld виконавців"
+                }
+              }
+            }
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld فنکار"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nghệ sĩ"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位藝人"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位艺人"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位藝人"
+          }
+        }
+      }
+    },
+    "%lld genres": {
+      "localizations": {
+        "am": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ዘውግ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ዘውጎች"
+                }
+              }
+            }
+          }
+        },
+        "ar": {
+          "variations": {
+            "plural": {
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld نوع"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نوع واحد"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "نوعان"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld أنواع"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld نوعًا"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld نوع"
+                }
+              }
+            }
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-টি ধরন"
+          }
+        },
+        "cs": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld žánr"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld žánry"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld žánrů"
+                }
+              }
+            }
+          }
+        },
+        "da": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genre"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genrer"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Genre"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Genres"
+                }
+              }
+            }
+          }
+        },
+        "el": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld είδος"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld είδη"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genre"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genres"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld género"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld géneros"
+                }
+              }
+            }
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ژانر"
+          }
+        },
+        "fi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tyylilaji"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tyylilajia"
+                }
+              }
+            }
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld genre"
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genre"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genres"
+                }
+              }
+            }
+          }
+        },
+        "gu": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld શૈલી"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld શૈલીઓ"
+                }
+              }
+            }
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salo %lld"
+          }
+        },
+        "he": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ז׳אנר אחד"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ז׳אנרים"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ז׳אנרים"
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld शैली"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld शैलियाँ"
+                }
+              }
+            }
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld műfaj"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld genre"
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genere"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld generi"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld個のジャンル"
+          }
+        },
+        "kn": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ಪ್ರಕಾರ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ಪ್ರಕಾರಗಳು"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "장르 %lld개"
+          }
+        },
+        "ml": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld വിഭാഗം"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld വിഭാഗങ്ങൾ"
+                }
+              }
+            }
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld शैली"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld genre"
+          }
+        },
+        "nb": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sjanger"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sjangre"
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genre"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genres"
+                }
+              }
+            }
+          }
+        },
+        "pa": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ਸ਼ੈਲੀ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ਸ਼ੈਲੀਆਂ"
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gatunek"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gatunki"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gatunków"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gatunków"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gênero"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gêneros"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld género"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld géneros"
+                }
+              }
+            }
+          }
+        },
+        "ro": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld gen"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genuri"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld de genuri"
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genre"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld genrer"
+                }
+              }
+            }
+          }
+        },
+        "sw": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aina %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aina %lld"
+                }
+              }
+            }
+          }
+        },
+        "ta": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld வகை"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld வகைகள்"
+                }
+              }
+            }
+          }
+        },
+        "te": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld జానర్"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld జానర్‌లు"
+                }
+              }
+            }
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ประเภท"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tür"
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld жанр"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld жанри"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld жанрів"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld жанрів"
+                }
+              }
+            }
+          }
+        },
+        "ur": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld صنف"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld اصناف"
+                }
+              }
+            }
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld thể loại"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 種類型"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个类型"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個類型"
+          }
+        }
+      }
+    },
+    "%lld of %lld artists": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከ%2$lld አርቲስቶች %1$lld"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld من %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg فنان"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg فنان"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg فنانَين"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg فنانين"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg فنانًا"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg فنان"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld জনের মধ্যে %1$lld জন শিল্পী"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld z %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg interpreta"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg interpretů"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg interpretů"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld af %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kunstner"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kunstnere"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Künstler"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Künstlern"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld από %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg καλλιτέχνη"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg καλλιτέχνες"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %#@artists@"
+          },
+          "substitutions": {
+            "artists": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artist"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artists"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artista"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artistas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld از %lld هنرمند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artisti"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artistia"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sa %lld artist"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sur %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artiste"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artistes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld માંથી %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg કલાકાર"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg કલાકારો"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ cikin %2$lld"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Mawaƙi %arg"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Mawaƙa %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld מתוך %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg אמן"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg אמנים"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg אמנים"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld में से %1$lld कलाकार"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld előadó"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dari %lld artis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld di %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artista"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artisti"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld人中%1$lld人のアーティスト"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@b@ %1$lld"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ಕಲಾವಿದರಲ್ಲಿ"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ಕಲಾವಿದರಲ್ಲಿ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아티스트 %2$lld명 중 %1$lld명"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld / %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ആർട്ടിസ്റ്റ്"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ആർട്ടിസ്റ്റുകൾ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld पैकी %1$lld कलाकार"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld daripada %lld artis"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld av %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artist"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artister"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld van %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artiest"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artiesten"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld ਵਿੱਚੋਂ %1$lld ਕਲਾਕਾਰ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld z %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg wykonawcy"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg wykonawców"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg wykonawców"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg wykonawców"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artista"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artistas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %#@a@"
+          },
+          "substitutions": {
+            "a": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artista"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artistas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld din %#@a@"
+          },
+          "substitutions": {
+            "a": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artist"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artiști"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg de artiști"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld av %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artist"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg artister"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@n@ kati ya %2$lld"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Msanii %arg"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Wasanii %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld-இல் %#@n@"
+          },
+          "substitutions": {
+            "n": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg கலைஞர்"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg கலைஞர்கள்"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@b@ %1$lld"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ఆర్టిస్ట్‌లో"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ఆర్టిస్ట్‌లలో"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ศิลปิน %lld จาก %lld ราย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld sanatçıdan %1$lld tanesi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld з %#@b@"
+          },
+          "substitutions": {
+            "b": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg виконавця"
+                    }
+                  },
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg виконавців"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg виконавців"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg виконавців"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld میں سے %1$lld فنکار"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld trên %lld nghệ sĩ"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld／%lld 位藝人"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位艺人，共 %lld 位"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位藝人，共 %lld 位"
+          }
+        }
+      }
+    },
+    "To hear a particular version, open the song’s copies and play it there.": {
+      "comment": "Settings on the iPhone and iPad, under the switch Combine Stereo and Surround Versions, after the sentence that says what the switch does.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የተወሰነ ስሪት ለመስማት የዘፈኑን ቅጂዎች ክፈትና እዚያ አጫውተው።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لسماع إصدار بعينه، افتح نُسخ الأغنية وشغّله من هناك."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নির্দিষ্ট কোনো সংস্করণ শুনতে গানের কপিগুলো খুলে সেখান থেকে বাজান।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete-li slyšet konkrétní verzi, otevřete kopie skladby a přehrajte ji tam."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vil du høre en bestemt version, skal du åbne sangens kopier og afspille den der."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um eine bestimmte Version zu hören, öffne die Kopien des Titels und spiele sie dort ab."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για να ακούσετε συγκεκριμένη εκδοχή, ανοίξτε τα αντίγραφα του τραγουδιού και παίξτε την από εκεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para oír una versión concreta, abre las copias de la canción y reprodúcela desde ahí."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای شنیدن نسخه‌ای مشخص، نسخه‌های آهنگ را باز کنید و همان‌جا پخشش کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jos haluat kuulla tietyn version, avaa kappaleen kopiot ja toista se sieltä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para marinig ang isang partikular na bersyon, buksan ang mga kopya ng kanta at doon ito i-play."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour écouter une version précise, ouvrez les copies du morceau et lisez-la depuis cette liste."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કોઈ ચોક્કસ આવૃત્તિ સાંભળવા માટે ગીતની કૉપિ ખોલો અને ત્યાંથી વગાડો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don jin wani nau'i na musamman, buɗe kwafin waƙar ka kunna shi a can."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי לשמוע גרסה מסוימת, פתח את העותקים של השיר ונגן אותה משם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई ख़ास संस्करण सुनने के लिए गीत की कॉपी खोलें और वहीं से चलाएँ।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha egy bizonyos változatot szeretnél hallani, nyisd meg a dal másolatait, és ott játszd le."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk mendengar versi tertentu, buka salinan lagu itu dan putar dari sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ascoltare una versione precisa, apri le copie del brano e riproducila da lì."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特定のバージョンを聴くには、曲のコピーを開いてそこから再生してください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿರ್ದಿಷ್ಟ ಆವೃತ್ತಿಯನ್ನು ಕೇಳಲು ಹಾಡಿನ ನಕಲುಗಳನ್ನು ತೆರೆದು ಅಲ್ಲಿಂದ ಪ್ಲೇ ಮಾಡಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "특정 버전을 들으려면 노래의 사본을 열어 거기에서 재생하십시오."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഒരു പ്രത്യേക പതിപ്പ് കേൾക്കാൻ പാട്ടിന്റെ പകർപ്പുകൾ തുറന്ന് അവിടെ നിന്ന് പ്ലേ ചെയ്യുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एखादी विशिष्ट आवृत्ती ऐकण्यासाठी गाण्याच्या प्रती उघडा आणि तिथून वाजवा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk mendengar versi tertentu, buka salinan lagu itu dan mainkannya dari situ."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vil du høre en bestemt versjon, åpner du sangens kopier og spiller den derfra."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wil je een bepaalde versie horen, open dan de kopieën van het nummer en speel die daar af."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੋਈ ਖ਼ਾਸ ਸੰਸਕਰਣ ਸੁਣਨ ਲਈ ਗੀਤ ਦੀਆਂ ਕਾਪੀਆਂ ਖੋਲ੍ਹੋ ਅਤੇ ਉੱਥੋਂ ਚਲਾਓ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby usłyszeć konkretną wersję, otwórz kopie utworu i odtwórz ją stamtąd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ouvir uma versão específica, abra as cópias da música e reproduza por lá."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ouvir uma versão específica, abra as cópias da música e reproduza-a a partir daí."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru a asculta o anumită versiune, deschide copiile melodiei și redă-o de acolo."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vill du höra en viss version öppnar du låtens kopior och spelar den där."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ili kusikia toleo mahususi, fungua nakala za wimbo na ulicheze hapo."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "குறிப்பிட்ட பதிப்பைக் கேட்க, பாடலின் நகல்களைத் திறந்து அங்கிருந்து இயக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నిర్దిష్ట వెర్షన్ వినాలంటే పాట కాపీలను తెరిచి అక్కడి నుండి ప్లే చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการฟังเวอร์ชันใดโดยเฉพาะ ให้เปิดสำเนาของเพลงแล้วเล่นจากที่นั่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirli bir sürümü dinlemek için şarkının kopyalarını açın ve oradan çalın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб почути певну версію, відкрийте копії пісні й відтворіть її звідти."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوئی خاص ورژن سننے کے لیے گانے کی کاپیاں کھولیں اور وہیں سے چلائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để nghe một phiên bản cụ thể, hãy mở các bản sao của bài hát và phát từ đó."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想聽某個特定版本，請打開歌曲嘅副本並喺嗰度播放。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要听某个特定版本，请打开歌曲的副本并在那里播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要聆聽特定版本，請打開歌曲的拷貝並在該處播放。"
+          }
+        }
+      }
+    },
+    "Fetching goes on for a while after you leave Vespertine on iOS 26 and later, and overnight while this device is charging and online.": {
+      "comment": "Shown on the iPhone or iPad in Settings, under the section about music kept on the device for listening offline. Says when kept music is fetched while the app is not open: iOS 26 lets it continue for a while after leaving the app; any version may fetch overnight while charging with a network connection.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "በiOS 26 እና ከዚያ በኋላ Vespertineን ከለቀቁ በኋላ ለተወሰነ ጊዜ ማምጣቱ ይቀጥላል፣ እንዲሁም ይህ መሣሪያ ኃይል እየሞላና በመስመር ላይ ሆኖ በሌሊት ይቀጥላል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستمر الجلب لبعض الوقت بعد مغادرة Vespertine على iOS 26 والإصدارات الأحدث، وطوال الليل أثناء شحن هذا الجهاز واتصاله بالإنترنت."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ও পরবর্তী সংস্করণে Vespertine ছেড়ে যাওয়ার পরেও কিছুক্ষণ আনা চলতে থাকে, আর এই ডিভাইস চার্জে ও অনলাইনে থাকলে রাতভর চলে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na iOS 26 a novějším stahování po odchodu z Vespertine ještě chvíli pokračuje, a také přes noc, když se zařízení nabíjí a je online."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På iOS 26 og nyere fortsætter hentningen et stykke tid, efter du har forladt Vespertine, og om natten, mens enheden lader og er online."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter iOS 26 und neuer geht das Laden noch eine Weile weiter, nachdem du Vespertine verlassen hast, und nachts, während dieses Gerät lädt und online ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στο iOS 26 και νεότερο, η λήψη συνεχίζεται για λίγο αφού βγείτε από το Vespertine, καθώς και τη νύχτα όσο η συσκευή φορτίζει και είναι συνδεδεμένη."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En iOS 26 y posterior, la descarga continúa un rato después de salir de Vespertine, y por la noche mientras este dispositivo se carga y tiene conexión."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در iOS 26 و بالاتر، دریافت تا مدتی پس از خروج از Vespertine ادامه می‌یابد، و همچنین شب‌ها وقتی این دستگاه در حال شارژ و آنلاین است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26:ssa ja uudemmissa haku jatkuu vielä hetken Vespertinesta poistumisen jälkeen sekä yöllä, kun laite latautuu ja on verkossa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa iOS 26 at mas bago, tuloy ang pagkuha nang ilang sandali pagkaalis mo sa Vespertine, at magdamag habang nagcha-charge at online ang device na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous iOS 26 et versions ultérieures, la récupération continue un moment après que vous avez quitté Vespertine, ainsi que la nuit pendant que cet appareil est en charge et connecté."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 અને પછીના સંસ્કરણોમાં Vespertine છોડ્યા પછી થોડા સમય સુધી લાવવાનું ચાલુ રહે છે, અને આ ઉપકરણ ચાર્જ થતું હોય અને ઑનલાઇન હોય ત્યારે આખી રાત."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A iOS 26 zuwa sama, ɗauko waƙoƙi yana ci gaba na ɗan lokaci bayan ka bar Vespertine, kuma cikin dare yayin da wannan na'urar ke caji kuma tana kan layi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ב־iOS 26 ואילך ההורדה נמשכת זמן מה אחרי שיוצאים מ־Vespertine, וגם בלילה בזמן שהמכשיר בטעינה ומחובר לרשת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 और बाद के संस्करणों पर Vespertine छोड़ने के बाद कुछ देर तक लाना जारी रहता है, और रात भर भी जब यह डिवाइस चार्ज हो रहा हो और ऑनलाइन हो।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26-on és újabb rendszeren a letöltés még egy ideig folytatódik, miután elhagyta a Vespertine-t, valamint éjszaka, amíg az eszköz töltődik és online van."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di iOS 26 dan yang lebih baru, pengambilan berlanjut sebentar setelah Anda meninggalkan Vespertine, dan sepanjang malam saat perangkat ini sedang diisi daya dan online."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su iOS 26 e versioni successive, il download continua per un po’ dopo che esci da Vespertine, e durante la notte mentre questo dispositivo è in carica e online."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26以降では、Vespertineを離れたあともしばらく取得が続き、このデバイスが充電中でオンラインのときは夜間にも続きます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ಮತ್ತು ನಂತರದಲ್ಲಿ Vespertine ಬಿಟ್ಟ ನಂತರವೂ ಸ್ವಲ್ಪ ಸಮಯ ತರುವುದು ಮುಂದುವರಿಯುತ್ತದೆ, ಮತ್ತು ಈ ಸಾಧನ ಚಾರ್ಜ್ ಆಗುತ್ತಿರುವಾಗ ಹಾಗೂ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿರುವಾಗ ರಾತ್ರಿಯಿಡೀ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 이상에서는 Vespertine을 떠난 후에도 한동안 가져오기가 계속되며, 이 기기가 충전 중이고 온라인일 때는 밤사이에도 계속됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26-ലും പിന്നീടുള്ളവയിലും Vespertine വിട്ടതിനുശേഷവും കുറച്ചുനേരം കൊണ്ടുവരൽ തുടരും, ഈ ഉപകരണം ചാർജ് ചെയ്യുകയും ഓൺലൈനിലായിരിക്കുകയും ചെയ്യുമ്പോൾ രാത്രി മുഴുവനും."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 आणि नंतरच्या आवृत्त्यांवर Vespertine सोडल्यानंतरही काही वेळ आणणे सुरू राहते, आणि हे डिव्हाइस चार्ज होत असताना व ऑनलाइन असताना रात्रभर."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pada iOS 26 dan lebih baharu, pengambilan diteruskan untuk seketika selepas anda meninggalkan Vespertine, dan sepanjang malam semasa peranti ini dicas dan dalam talian."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På iOS 26 og nyere fortsetter hentingen en stund etter at du har forlatt Vespertine, og om natten mens enheten lader og er på nett."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op iOS 26 en later gaat het ophalen nog een tijdje door nadat je Vespertine hebt verlaten, en ’s nachts terwijl dit apparaat oplaadt en online is."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ਅਤੇ ਬਾਅਦ ਵਾਲੇ ਸੰਸਕਰਣਾਂ 'ਤੇ Vespertine ਛੱਡਣ ਤੋਂ ਬਾਅਦ ਵੀ ਕੁਝ ਸਮੇਂ ਲਈ ਲਿਆਉਣਾ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਰਾਤ ਭਰ ਜਦੋਂ ਇਹ ਡਿਵਾਈਸ ਚਾਰਜ ਹੋ ਰਿਹਾ ਹੋਵੇ ਅਤੇ ਔਨਲਾਈਨ ਹੋਵੇ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W systemie iOS 26 i nowszym pobieranie trwa jeszcze przez jakiś czas po wyjściu z Vespertine, a także w nocy, gdy to urządzenie się ładuje i jest online."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iOS 26 e posterior, a busca continua por um tempo depois que você sai do Vespertine, e durante a noite enquanto este dispositivo está carregando e conectado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No iOS 26 e posterior, a obtenção continua durante algum tempo depois de sair do Vespertine, e durante a noite enquanto este dispositivo está a carregar e ligado à rede."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe iOS 26 și versiunile ulterioare, aducerea continuă o vreme după ce ieșiți din Vespertine, și peste noapte cât timp acest dispozitiv se încarcă și este online."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På iOS 26 och senare fortsätter hämtningen en stund efter att du lämnat Vespertine, och under natten medan enheten laddas och är online."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kwenye iOS 26 na matoleo mapya zaidi, kuleta nyimbo kunaendelea kwa muda baada ya kuondoka kwenye Vespertine, na usiku kucha wakati kifaa hiki kinachajiwa na kiko mtandaoni."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 மற்றும் அதற்குப் பிந்தையவற்றில் Vespertine-ஐ விட்டு வெளியேறிய பிறகும் சிறிது நேரம் பெறுதல் தொடரும், மேலும் இந்தச் சாதனம் சார்ஜ் ஆகிக்கொண்டும் ஆன்லைனிலும் இருக்கும்போது இரவு முழுவதும் தொடரும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 మరియు తర్వాతి వాటిలో Vespertine నుండి వెళ్లిన తర్వాత కూడా కొంతసేపు తేవడం కొనసాగుతుంది, అలాగే ఈ పరికరం ఛార్జ్ అవుతూ ఆన్‌లైన్‌లో ఉన్నప్పుడు రాత్రంతా కొనసాగుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใน iOS 26 ขึ้นไป การดึงเพลงจะดำเนินต่อไปอีกระยะหนึ่งหลังจากคุณออกจาก Vespertine และตลอดคืนขณะที่อุปกรณ์นี้กำลังชาร์จและออนไลน์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 ve sonrasında, Vespertine’den çıktıktan sonra bir süre ve bu aygıt şarj olurken ve çevrimiçiyken gece boyunca alma işlemi sürer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На iOS 26 і новіших завантаження триває ще деякий час після виходу з Vespertine, а також уночі, поки цей пристрій заряджається й онлайн."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 26 اور بعد کے ورژنز پر Vespertine چھوڑنے کے بعد بھی کچھ دیر تک لانا جاری رہتا ہے، اور رات بھر بھی جب یہ ڈیوائس چارج ہو رہی ہو اور آن لائن ہو۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên iOS 26 trở lên, việc tải tiếp tục một lúc sau khi bạn rời Vespertine, và suốt đêm khi thiết bị này đang sạc và có mạng."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 26 或之後版本，離開 Vespertine 後仍會繼續取得一段時間；此裝置充電並連線時，亦會在夜間繼續。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 26 或更高版本上，离开 Vespertine 后仍会继续获取一段时间；此设备充电并联网时，也会在夜间继续。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iOS 26 或更新版本上，離開 Vespertine 後仍會繼續取得一段時間；此裝置充電並連線時，也會在夜間繼續。"
+          }
+        }
+      }
+    },
+    "Lossless and hi-res songs are large: an album can be several hundred megabytes. The count is since the app was opened.": {
+      "comment": "Settings on the iPhone and iPad, under the count of how much music was fetched from the Mac to play on this device.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ኪሳራ አልባና hi-res ዘፈኖች ትልልቅ ናቸው፦ አንድ አልበም በመቶዎች የሚቆጠር ሜጋባይት ሊሆን ይችላል። ቆጠራው መተግበሪያው ከተከፈተ ጀምሮ ያለው ነው።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأغاني بلا فقد وعالية الدقة كبيرة الحجم: فقد يبلغ حجم الألبوم عدة مئات من الميغابايت. يُحتسب هذا المقدار منذ فتح التطبيق."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লসলেস ও হাই-রেজ গান বড় হয়: একটি অ্যালবাম কয়েকশো মেগাবাইট হতে পারে। এই হিসাব অ্যাপ খোলার পর থেকে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezeztrátové a Hi-Res skladby jsou velké: jedno album může mít několik set megabajtů. Údaj se počítá od otevření aplikace."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabsfri sange og hi-res-sange er store: Et album kan fylde flere hundrede megabyte. Tallet gælder, siden appen blev åbnet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlustfreie und Hi-Res-Titel sind groß: Ein Album kann mehrere Hundert Megabyte umfassen. Gezählt wird seit dem Öffnen der App."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα τραγούδια χωρίς απώλειες και Hi-Res είναι μεγάλα: ένα άλμπουμ μπορεί να είναι αρκετές εκατοντάδες megabyte. Η μέτρηση ξεκινά από το άνοιγμα της εφαρμογής."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las canciones sin pérdida y Hi-Res ocupan mucho: un álbum puede tener varios cientos de megabytes. El recuento empieza al abrir la app."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آهنگ‌های بی‌اتلاف و وضوح بالا حجیم هستند: یک آلبوم می‌تواند چند صد مگابایت باشد. این مقدار از زمان باز شدن برنامه شمرده می‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häviöttömät ja hi-res-kappaleet ovat suuria: albumi voi olla useita satoja megatavuja. Määrä lasketaan apin avaamisesta."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malalaki ang mga lossless at hi-res na kanta: puwedeng umabot ng ilang daang megabyte ang isang album. Ang bilang ay mula nang buksan ang app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les morceaux sans perte et Hi-Res sont volumineux : un album peut peser plusieurs centaines de mégaoctets. Le décompte part de l’ouverture de l’app."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "લૉસલેસ અને હાઇ-રેઝ ગીતો મોટાં હોય છે: એક આલ્બમ કેટલાક સો મેગાબાઇટનું હોઈ શકે. આ ગણતરી ઍપ ખોલ્યા પછીની છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waƙoƙi marasa asara da na hi-res manya ne: kundi ɗaya na iya kai megabytes ɗari da yawa. Ƙidayar tun lokacin da aka buɗe manhajar ce."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שירים ללא איבוד נתונים ושירי Hi-Res הם גדולים: אלבום יכול לתפוס כמה מאות מגה־בייט. הספירה היא מאז פתיחת היישום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉसलेस और हाई-रेज़ गीत बड़े होते हैं: एक एल्बम कई सौ मेगाबाइट का हो सकता है। यह गिनती ऐप खोलने के बाद से है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A veszteségmentes és a Hi-Res dalok nagyok: egy album több száz megabájt is lehet. A számláló az app megnyitása óta mér."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu lossless dan hi-res berukuran besar: satu album bisa mencapai beberapa ratus megabyte. Jumlah ini dihitung sejak app dibuka."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I brani lossless e Hi-Res sono grandi: un album può occupare diverse centinaia di megabyte. Il conteggio parte dall’apertura dell’app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロスレスやハイレゾの曲はサイズが大きく、アルバム1枚で数百MBになることもあります。この数値は、アプリを開いてからの合計です。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲಾಸ್‌ಲೆಸ್ ಮತ್ತು ಹೈ-ರೆಸ್ ಹಾಡುಗಳು ದೊಡ್ಡದಾಗಿರುತ್ತವೆ: ಒಂದು ಆಲ್ಬಮ್ ಹಲವು ನೂರು ಮೆಗಾಬೈಟ್‌ಗಳಷ್ಟಿರಬಹುದು. ಈ ಎಣಿಕೆ ಆ್ಯಪ್ ತೆರೆದಾಗಿನಿಂದ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무손실 및 하이레즈 노래는 용량이 커서 앨범 하나가 수백 메가바이트에 이를 수 있습니다. 이 수치는 앱을 연 이후의 합계입니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലോസ്‌ലെസ്, ഹൈ-റെസ് പാട്ടുകൾ വലുതാണ്: ഒരു ആൽബം നൂറുകണക്കിന് മെഗാബൈറ്റ് വരാം. ഈ കണക്ക് ആപ്പ് തുറന്നതു മുതലുള്ളതാണ്."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉसलेस आणि हाय-रेझ गाणी मोठी असतात: एक अल्बम काहीशे मेगाबाइटचा असू शकतो. ही मोजणी ॲप उघडल्यापासूनची आहे."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu tanpa kehilangan dan hi-res bersaiz besar: sebuah album boleh mencecah beberapa ratus megabait. Kiraan ini bermula sejak app dibuka."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapsfrie sanger og hi-res-sanger er store: Et album kan være flere hundre megabyte. Tallet gjelder siden appen ble åpnet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lossless en hi-res nummers zijn groot: een album kan enkele honderden megabytes zijn. Er wordt geteld vanaf het openen van de app."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਲੌਸਲੈੱਸ ਅਤੇ ਹਾਈ-ਰੈਜ਼ ਗੀਤ ਵੱਡੇ ਹੁੰਦੇ ਹਨ: ਇੱਕ ਐਲਬਮ ਕਈ ਸੌ ਮੈਗਾਬਾਈਟ ਦੀ ਹੋ ਸਕਦੀ ਹੈ। ਇਹ ਗਿਣਤੀ ਐਪ ਖੋਲ੍ਹਣ ਤੋਂ ਬਾਅਦ ਦੀ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwory bezstratne i Hi-Res są duże: album może zajmować kilkaset megabajtów. Licznik obejmuje czas od otwarcia aplikacji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músicas sem perdas e Hi-Res são grandes: um álbum pode ter várias centenas de megabytes. A contagem é feita desde que o app foi aberto."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As músicas sem perdas e Hi-Res são grandes: um álbum pode ter várias centenas de megabytes. A contagem é feita desde que a app foi aberta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melodiile fără pierderi și Hi-Res sunt mari: un album poate avea câteva sute de megabyți. Contorul pornește de la deschiderea aplicației."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förlustfria låtar och Hi-Res-låtar är stora: ett album kan vara flera hundra megabyte. Siffran räknas från att appen öppnades."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyimbo za bila upotevu na za hi-res ni kubwa: albamu moja inaweza kuwa megabaiti mia kadhaa. Hesabu ni tangu programu ilipofunguliwa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இழப்பற்ற மற்றும் ஹை-ரெஸ் பாடல்கள் பெரியவை: ஓர் ஆல்பம் பல நூறு மெகாபைட்கள் இருக்கலாம். இந்தக் கணக்கு ஆப் திறக்கப்பட்டதிலிருந்து உள்ளது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లాస్‌లెస్, హై-రెస్ పాటలు పెద్దవి: ఒక ఆల్బమ్ కొన్ని వందల మెగాబైట్‌లు ఉండవచ్చు. ఈ లెక్క యాప్ తెరిచినప్పటి నుండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลงแบบไม่สูญเสียข้อมูลและไฮเรสมีขนาดใหญ่ โดยหนึ่งอัลบั้มอาจมีขนาดหลายร้อยเมกะไบต์ จำนวนนี้นับตั้งแต่เปิดแอป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıpsız ve Hi-Res şarkılar büyüktür: bir albüm birkaç yüz megabayt olabilir. Sayım, uygulamanın açıldığı andan itibarendir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пісні без втрат і Hi-Res великі: альбом може займати кількасот мегабайтів. Обсяг рахується від моменту відкриття програми."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لاس لیس اور ہائی ریز گانے بڑے ہوتے ہیں: ایک البم کئی سو میگا بائٹس کا ہو سکتا ہے۔ یہ گنتی ایپ کھلنے کے وقت سے ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài hát không tổn hao và Hi-Res có dung lượng lớn: một album có thể lên đến vài trăm megabyte. Số liệu được tính từ khi mở ứng dụng."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無損和 Hi-Res 歌曲的檔案較大：一張專輯可能達數百 MB。此數值由開啟 App 起計算。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无损和高解析度歌曲体积较大：一张专辑可能有几百 MB。此数值从打开 App 时算起。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無損和高解析度歌曲的檔案很大：一張專輯可能有數百 MB。此數值從打開 App 起計算。"
           }
         }
       }

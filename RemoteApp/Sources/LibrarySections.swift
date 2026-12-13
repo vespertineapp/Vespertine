@@ -128,8 +128,13 @@ struct SongsList: View {
     var body: some View {
         List {
             // A tap plays the songs listed so far from that one, as a double-click in the Mac's Songs page plays from there.
-            TrackRows(session: session, tracks: songs, play: { index in .playTracks(ids: songs.compactMap(\.id), startAt: index, shuffled: nil) },
-                      detail: SongSortMenu.detail(for: sort))
+            Section {
+                TrackRows(session: session, tracks: songs, play: { index in .playTracks(ids: songs.compactMap(\.id), startAt: index, shuffled: nil) },
+                          detail: SongSortMenu.detail(for: sort))
+            } header: {
+                // Every song the library has, not only the pages read so far.
+                CountLine(ListCount.line(.songs, total: total))
+            }
             if let total, songs.count < total {
                 HStack { Spacer(); ProgressView(); Spacer() }
                     .listRowBackground(Color.clear)
@@ -211,6 +216,7 @@ struct GenresGrid: View {
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
+                if titled { GridCountLine(text: ListCount.line(.genres, total: genres.count)) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top),
                                          count: RemoteLayout.albumColumns(width: min(geometry.size.width, 1200), accessibilityText: typeSize.isAccessibilitySize)), spacing: 20) {
                     ForEach(genres) { genre in
@@ -227,7 +233,8 @@ struct GenresGrid: View {
                         .hoverEffect(.lift)
                     }
                 }
-                .padding()
+                .padding([.horizontal, .bottom])
+                .padding(.top, titled && !genres.isEmpty ? 10 : 16)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
                 if loaded, genres.isEmpty {
