@@ -95,6 +95,23 @@ nonisolated enum KeptFacts {
         }
     }
 
+    /// How many songs it has, and while they are still arriving how many are here: "8 songs", "9 of 14 songs".
+    static func count(_ progress: KeptProgress) -> String {
+        progress.isComplete ? String(localized: "\(progress.total) songs") : String(localized: "\(progress.done) of \(progress.total) songs")
+    }
+
+    /// Its cover: an album's own; a playlist's is up to four of its songs' covers in a square, as on the playlist's page.
+    static func covers(_ list: KeptList) -> [String] {
+        switch list.kind {
+        case .album: return [list.artworkKey ?? list.tracks.first?.artworkKey].compactMap { $0 }
+        case .playlist:
+            if let key = list.artworkKey { return [key] }
+            var keys: [String] = []
+            for key in list.tracks.compactMap(\.artworkKey) where !keys.contains(key) && keys.count < 4 { keys.append(key) }
+            return keys
+        }
+    }
+
     /// How far the fetching has come is said while songs are still to come; a whole album says nothing more than its
     /// line of facts already does.
     static func showsProgress(_ progress: KeptProgress) -> Bool { !progress.isComplete }

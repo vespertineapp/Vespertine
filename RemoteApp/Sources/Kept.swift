@@ -50,8 +50,15 @@ final class KeptShelf {
 
     /// What is kept from one Mac. nil for the demo (nothing to fetch) and when the folder can't be made.
     func keeper(for session: RemoteSession) -> Keeper? {
-        guard !session.isDemo else { return nil }
         let serverID = session.pairing.serverID
+        guard !session.isDemo else {
+            #if DEBUG
+            // The demo's made-up kept music, when a launch asked for it (`-VTKeptSample YES`).
+            return sampleInstalled ? keepers[serverID] : nil
+            #else
+            return nil
+            #endif
+        }
         if let keeper = keepers[serverID] { return keeper }
         guard let store = try? KeptStore(directory: Self.folder(serverID)) else { return nil }
         // Music that can be fetched from the Mac again doesn't belong in a backup.
@@ -65,6 +72,19 @@ final class KeptShelf {
         keepers[serverID] = keeper
         return keeper
     }
+
+    /// Whether the library has a page of kept music: every library but the demo, which has nothing to fetch.
+    func offersKept(_ session: RemoteSession) -> Bool { !session.isDemo || keeper(for: session) != nil }
+
+    #if DEBUG
+    /// The demo was given made-up kept music; watched, so the Library shows its page once it is there.
+    private(set) var sampleInstalled = false
+
+    func installSample(_ store: KeptStore, serverID: String) {
+        keepers[serverID] = Keeper(store: store)
+        sampleInstalled = true
+    }
+    #endif
 
     /// Whether anything from this Mac is here to play without it.
     func hasKept(_ session: RemoteSession) -> Bool { !(keeper(for: session)?.store.lists.isEmpty ?? true) }
@@ -180,6 +200,11 @@ struct KeepButton: View {
 /// The albums and playlists kept from this Mac.
 struct KeptListsView: View {
     let session: RemoteSession
+    #if DEBUG
+    @Environment(RemoteAppModel.self) private var model
+    /// The kept album or playlist a launch asked to open.
+    @State private var sample: String?
+    #endif
 
     var body: some View {
         let keeper = KeptShelf.shared.keeper(for: session)
@@ -200,11 +225,11 @@ struct KeptListsView: View {
                 ForEach(keeper.store.lists) { list in
                     NavigationLink { KeptListPage(session: session, id: list.id) } label: {
                         HStack(spacing: 12) {
-                            ArtworkView(key: list.artworkKey ?? list.tracks.first?.artworkKey, size: 160, cornerRadius: 4).frame(width: 48)
+                            PlaylistCover(keys: KeptFacts.covers(list), cornerRadius: 4).frame(width: 48)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(list.title).font(.serif(.body, weight: .medium)).lineLimit(1)
                                 if !list.subtitle.isEmpty { Text(list.subtitle).font(.caption).foregroundStyle(Palette.text2).lineLimit(1) }
-                                Text(Self.count(keeper.progress(of: list.id))).font(.signal(.caption2)).foregroundStyle(Palette.text3)
+                                Text(KeptFacts.count(keeper.progress(of: list.id))).font(.signal(.caption2)).foregroundStyle(Palette.text3)
                             }
                         }
                     }
@@ -220,11 +245,21 @@ struct KeptListsView: View {
         .obsidianList()
         .navigationTitle("On This Device").screenTitleStyle()
         .accessibilityIdentifier("kept-lists")
+        #if DEBUG
+        // `-VTScreen keptAlbum` / `keptPlaylist` (pictures): the first kept album or playlist, opened.
+        .navigationDestination(isPresented: Binding(get: { sample != nil }, set: { if !$0 { sample = nil } })) {
+            if let sample { KeptListPage(session: session, id: sample) }
+        }
+        .task(id: KeptShelf.shared.keeper(for: session)?.store.lists.count) {
+            guard let screen = model.startScreen, screen == "keptAlbum" || screen == "keptPlaylist" else { return }
+            if let list = KeptShelf.shared.keeper(for: session)?.store.lists.first(where: { $0.kind == (screen == "keptAlbum" ? .album : .playlist) }) {
+                model.startScreen = nil
+                sample = list.id
+            }
+        }
+        #endif
     }
 
-    static func count(_ progress: KeptProgress) -> String {
-        progress.isComplete ? String(localized: "Songs: \(progress.total)") : String(localized: "Songs: \(progress.done) of \(progress.total)")
-    }
 }
 
 /// Why fetching isn't moving, when it isn't.
@@ -260,7 +295,7 @@ struct KeptListPage: View {
             if let keeper = KeptShelf.shared.keeper(for: session), let list = keeper.store.list(id) {
                 Section {
                     SongListHeader(facts: KeptFacts.overline(list), factsID: "kept-facts", title: list.title, coverWidth: list.kind == .album ? 250 : 220) {
-                        ArtworkView(key: list.artworkKey ?? list.tracks.first?.artworkKey, size: 800, cornerRadius: 10)
+                        PlaylistCover(keys: KeptFacts.covers(list))
                     } details: { besideCover in
                         details(of: list, keeper: keeper, leading: besideCover)
                     }
@@ -334,7 +369,7 @@ struct KeptListPage: View {
         }
         if KeptFacts.showsProgress(progress) || keeper.store.madeSmaller(id) {
             FlowLayout(spacing: 6, lineSpacing: 6, centered: !leading) {
-                if KeptFacts.showsProgress(progress) { Badge(text: KeptListsView.count(progress), kind: .highlighted) }
+                if KeptFacts.showsProgress(progress) { Badge(text: KeptFacts.count(progress), kind: .highlighted) }
                 if keeper.store.madeSmaller(id) { Badge(text: String(localized: "SMALLER COPIES", comment: "Chip on a kept album: its songs were kept in the smaller form.")) }
             }
         }

@@ -51,6 +51,26 @@ private let english = Locale(identifier: "en_US")
         #expect(KeptFacts.overline(list(.playlist, [300]), locale: english) == ["Playlist", "1 song", "5 min"])
     }
 
+    @Test("Something kept says how many songs it has, and while they are arriving how many are here")
+    func keptSaysHowManySongs() {
+        #expect(KeptFacts.count(KeptProgress(done: 8, total: 8)) == "8 songs")
+        #expect(KeptFacts.count(KeptProgress(done: 9, total: 14)) == "9 of 14 songs")
+        #expect(KeptFacts.count(KeptProgress(done: 1, total: 1)) == "1 song")
+    }
+
+    @Test("A kept playlist's cover is up to four of its songs' covers; a kept album's is its own")
+    func keptCovers() {
+        func song(_ id: Int64, cover: String?) -> TrackSummary {
+            TrackSummary(id: id, title: "\(id)", artist: "The Vesper Quartet", album: "Evening", albumKey: "evening", duration: 100,
+                         trackNumber: 1, discNumber: 1, format: "FLAC · 24/96", artworkKey: cover, favorite: false)
+        }
+        let songs = [song(1, cover: "a"), song(2, cover: "a"), song(3, cover: "b"), song(4, cover: nil), song(5, cover: "c"), song(6, cover: "d"), song(7, cover: "e")]
+        let playlist = KeptList(id: "p", kind: .playlist, reference: "1", title: "Late", subtitle: "", artworkKey: nil, tracks: songs, smaller: false)
+        #expect(KeptFacts.covers(playlist) == ["a", "b", "c", "d"])
+        let album = KeptList(id: "a", kind: .album, reference: "evening", title: "Evening", subtitle: "", artworkKey: "front", tracks: songs, smaller: false)
+        #expect(KeptFacts.covers(album) == ["front"])
+    }
+
     @Test("How far the fetching has come is said only while songs are still to come")
     func progressIsSaidOnlyWhileFetching() {
         #expect(KeptFacts.showsProgress(KeptProgress(done: 3, total: 12)))

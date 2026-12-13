@@ -1015,6 +1015,12 @@ final class RemoteAppModel {
         }
         guard LaunchOptions.demo else { return LaunchOptions.samplePairing }
         tryDemo()
+        if LaunchOptions.keptSample, let session {
+            Task {
+                for _ in 0..<40 where !session.isConnected { try? await Task.sleep(for: .milliseconds(50)) }
+                _ = await KeptSample.install(for: session)
+            }
+        }
         if LaunchOptions.play, let session {
             Task {
                 for _ in 0..<40 where !session.isConnected { try? await Task.sleep(for: .milliseconds(50)) }

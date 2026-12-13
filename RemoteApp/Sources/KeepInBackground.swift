@@ -73,7 +73,7 @@ final class KeepInBackground {
 
     private static var title: String { String(localized: "Fetching to Keep on This Device") }
 
-    private static func subtitle(done: Int, total: Int) -> String { String(localized: "Songs: \(done) of \(total)") }
+    private static func subtitle(done: Int, total: Int) -> String { String(localized: "\(done) of \(total) songs") }
 
     private func began(_ task: BGTask) {
         guard !running else {

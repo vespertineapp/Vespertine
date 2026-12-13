@@ -141,7 +141,7 @@ nonisolated enum RemoteDestination: Hashable, Sendable {
         case "recentlyAdded": .recentlyAdded
         case "playlists": .playlists
         case "favorites": .favorites
-        case "kept": .kept
+        case "kept", "keptAlbum", "keptPlaylist": .kept
         case "queue": .queue
         case "output": .output
         case "sources": .sources

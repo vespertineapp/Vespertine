@@ -63,6 +63,8 @@ struct LibraryView: View {
                 case "artists", "songs", "genres", "recentlyAdded", "playlists", "favorites", "kept":
                     if let screen = model.startScreen { path.wrappedValue = NavigationPath([screen]) }
                     model.startScreen = nil
+                // The kept page opens the album or playlist itself, once it is listed.
+                case "keptAlbum", "keptPlaylist": path.wrappedValue = NavigationPath(["kept"])
                 default: break
                 }
             }
@@ -87,7 +89,7 @@ struct LibraryView: View {
                 rootLink("favorites", .favorites, count: overview?.favorites)
                 if !session.isShare { rootLink("playlists", .playlists, count: overview?.playlists) }
             }
-            if !session.isDemo {
+            if KeptShelf.shared.offersKept(session) {
                 Section { rootLink("kept", .kept, count: KeptShelf.shared.keeper(for: session)?.store.lists.count) }
             }
             // The Mac's own folders, under its name: "Sources" is this app's Macs, shares and folders.

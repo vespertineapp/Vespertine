@@ -2,7 +2,7 @@
 // Vespertine Remote: launch arguments for taking screenshots and trying screens in the Simulator (debug builds only):
 //   -VTDemo YES                  open the demo Mac
 //   -VTScreen <name>             home | nowPlaying | lyrics | queue | playback | output | library | albums | coverFlow | album | artists | songs |
-//                                genres | recentlyAdded | playlists | favorites | kept | search | sources | settings | connection | addShare
+//                                genres | recentlyAdded | playlists | favorites | kept | keptAlbum | keptPlaylist | search | sources | settings | connection | addShare
 //                                (home when not given; on a phone nowPlaying, lyrics, queue and playback open the player over Home)
 //   -VTSpeed <0.5-2>             Playback speed for this launch (kept like a choice made on the Playback screen); with `-VTScreen playback`
 //                                Now Playing opens the Playback sheet
@@ -14,6 +14,8 @@
 //   -VTPlay YES                  start the demo playing
 //   -VTScreenshot YES            an App Store capture: the demo notice bar is hidden (the demo library itself stays)
 //   -VTTestPlaylists YES         the demo also has a long playlist (1,200 songs) and an empty one
+//   -VTKeptSample YES            the demo has kept music (an album whole, a playlist part fetched; placeholder files that
+//                                don't play), so `-VTScreen kept | keptAlbum | keptPlaylist` have something to show
 //   -VTOpenFile <path>           a music file handed to the app as "Open in Vespertine" does (the Simulator won't open file links)
 //   -VTBench YES|<folder>        the phone bench (docs/IOS-AUDIO-BENCH.md, "Measured without a listener"): plays the test songs in
 //                                Library/VTBench/music (or <folder>, from the app's home folder), measures the joins and
@@ -38,6 +40,7 @@ enum LaunchOptions {
     static var screenshot: Bool { defaults.bool(forKey: "VTScreenshot") }
     static var play: Bool { defaults.bool(forKey: "VTPlay") }
     static var testPlaylists: Bool { defaults.bool(forKey: "VTTestPlaylists") }
+    static var keptSample: Bool { defaults.bool(forKey: "VTKeptSample") }
     static var openFile: String? { defaults.string(forKey: "VTOpenFile") }
     static var bench: String? { defaults.string(forKey: "VTBench") }
     static var spatialProbe: String? { defaults.string(forKey: "VTSpatialProbe") }

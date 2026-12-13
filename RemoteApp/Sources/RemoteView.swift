@@ -101,7 +101,7 @@ struct RemoteView: View {
                     sidebarLink(.favorites, count: overview?.favorites)
                     // Playlists are the Mac's: a share has none, and is its own only source.
                     if !session.isShare { sidebarLink(.playlists, count: overview?.playlists) }
-                    if !session.isDemo { sidebarLink(.kept) }
+                    if KeptShelf.shared.offersKept(session) { sidebarLink(.kept) }
                 }
                 // The Mac's own folders, under its name: "Sources" is this app's Macs, shares and folders.
                 if !session.isShare, let sources = overview?.sources, !sources.isEmpty {

@@ -195,6 +195,34 @@ final class ScreenTourTests: XCTestCase {
         keep("favorites")
     }
 
+    func testKeptMusic() {
+        // The demo keeps nothing by itself: this launch gives it an album kept whole and a playlist part fetched.
+        app.launchArguments = ["-VTDemo", "YES", "-VTKeptSample", "YES", "-VTScreen", "kept", "-VTVinyl", "NO", "-playsOnThisDevice", "NO"]
+        app.launch()
+        XCTAssertTrue(element("kept-lists").waitForExistence(timeout: 15))
+        let album = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Low Tide Lanterns'")).firstMatch
+        XCTAssertTrue(album.waitForExistence(timeout: 10), "the kept album is listed")
+        XCTAssertFalse(element("kept-empty").exists)
+        XCTAssertTrue(app.staticTexts["In Use"].exists, "the page says how much room kept music takes")
+        keep("kept")
+        // The album's page has the header an album's page has, and Play and Shuffle.
+        album.tap()
+        XCTAssertTrue(element("kept-page").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("kept-facts").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["kept-play"].exists)
+        XCTAssertTrue(app.buttons["kept-shuffle"].exists)
+        keep("kept-album")
+        app.navigationBars.buttons.firstMatch.tap()
+        // The playlist is part of the way there, and says how far.
+        let playlist = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Late Night'")).firstMatch
+        XCTAssertTrue(playlist.waitForExistence(timeout: 10))
+        playlist.tap()
+        XCTAssertTrue(element("kept-page").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] '9 of 14 songs'")).firstMatch.waitForExistence(timeout: 5),
+                      "a playlist still being fetched says how many of its songs are here")
+        keep("kept-playlist")
+    }
+
     // MARK: Before a library is open, and trouble
 
     func testStartScreenSettingsAndConnection() {
