@@ -13,6 +13,8 @@ import VespertineShare
 struct RootView: View {
     @Environment(RemoteAppModel.self) private var model
 
+    init() { TitleFaces.installed }
+
     var body: some View {
         Group {
             if SetupAssistant.shared.isShowing {
@@ -61,7 +63,7 @@ struct MacsView: View {
                         .listRowInsets(EdgeInsets())
                 }
                 if !model.pairings.isEmpty {
-                    Section("Your Macs") {
+                    Section(label: "Your Macs") {
                         ForEach(model.pairings) { saved in
                             HStack(spacing: 4) {
                                 Button { model.tap(saved.serverID) } label: {
@@ -89,7 +91,7 @@ struct MacsView: View {
                     }
                 }
                 if !model.shares.isEmpty {
-                    Section("Your Shares") {
+                    Section(label: "Your Shares") {
                         ForEach(model.shares) { share in
                             HStack(spacing: 4) {
                                 Button { model.tap(share.id) } label: {
@@ -111,7 +113,7 @@ struct MacsView: View {
                     }
                 }
                 if !model.shownFolders.isEmpty {
-                    Section("Your Folders") {
+                    Section(label: "Your Folders") {
                         ForEach(model.shownFolders) { folder in
                             Button { model.tap(folder.id) } label: {
                                 HStack(spacing: 12) {
@@ -155,31 +157,32 @@ struct MacsView: View {
                     }
                     Button { scanning = true } label: { Label("Scan the Pairing Code", systemImage: "qrcode.viewfinder") }
                 } header: {
-                    Text("Pair with a Mac")
+                    SectionLabel("Pair with a Mac")
                 } footer: {
                     Text("On the Mac, open Vespertine › Settings › Remote, turn on “Let phones control Vespertine”, and choose Pair a Phone. Then scan its code, or choose the Mac here and type the 6 digits.")
                 }
                 if let error = model.pairingError {
                     Section { Text(error).foregroundStyle(.red) }
                 }
+                // Each way in says what it is in a line of its own, the lines setup uses for the same choices: three
+                // paragraphs under three buttons made the first screen a page to read.
                 Section {
-                    Button { choosingFolder = true } label: { Label("Add a Folder from Files", systemImage: "folder.badge.plus") }
-                        .accessibilityIdentifier("add-folder")
+                    Button { choosingFolder = true } label: {
+                        StartChoice(title: "Add a Folder from Files", detail: "Music on this device, in iCloud Drive or on a drive plugged in.", symbol: "folder.badge.plus")
+                    }
+                    .accessibilityIdentifier("add-folder")
+                    Button { addingShare = true } label: {
+                        StartChoice(title: "Add an SMB Share", detail: "An SMB share on your network, played by this device itself.", symbol: "externaldrive.badge.plus")
+                    }
+                    .accessibilityIdentifier("add-share")
                 } header: {
-                    Text("Play Without a Mac")
-                } footer: {
-                    Text("Music in a folder in the Files app plays on this device by itself: a folder on this device, in iCloud Drive or on a drive plugged in. The music stays where it is.")
+                    SectionLabel("Play Without a Mac")
                 }
                 Section {
-                    Button { addingShare = true } label: { Label("Add an SMB Share", systemImage: "externaldrive.badge.plus") }
-                        .accessibilityIdentifier("add-share")
-                } footer: {
-                    Text("Music in a shared folder on a NAS or another computer plays on this device by itself, with no Mac running. Away from home, the share is reached over Tailscale or another VPN.")
-                }
-                Section {
-                    Button { model.tryDemo() } label: { Label("Try the Demo", systemImage: "play.rectangle") }
-                } footer: {
-                    Text("No Mac nearby? Try Vespertine with a made-up library. Choose this device in Play On to hear it play.")
+                    Button { model.tryDemo() } label: {
+                        StartChoice(title: "Try the Demo", detail: "Try Vespertine with a made-up library.", symbol: "play.rectangle")
+                    }
+                    .accessibilityIdentifier("try-demo")
                 }
                 if let problem = model.discovery.problem, !problem.isEmpty {
                     Section {
@@ -201,6 +204,9 @@ struct MacsView: View {
             .navigationTitle("Sources")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // The page is headed by the crescent and the app's name: the bar's own title over them said "Sources"
+                // a second time, above a page that is not yet a list of sources. VoiceOver still has the bar's name.
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel(Text("Settings"))
@@ -257,6 +263,25 @@ struct MacsView: View {
             return address.kind == .tailscale ? String(localized: "By Tailscale: \(address.host)") : String(localized: "By address: \(address.host)")
         }
         return String(localized: "Not on this network")
+    }
+}
+
+/// A way to start, on the start screen: what it does, and under it one line saying what it is.
+struct StartChoice: View {
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let symbol: String
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(.caption).foregroundStyle(Palette.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: {
+            Image(systemName: symbol)
+        }
     }
 }
 

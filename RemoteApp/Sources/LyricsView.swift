@@ -616,7 +616,7 @@ private struct LyricsControls: View {
         let playing = player?.playback == .playing
         HStack(spacing: 6) {
             Group {
-                Button { feedback.run(session, .previous) } label: { Image(systemName: "backward.fill") }
+                Button { feedback.run(session, .previous) } label: { Image(systemName: "backward.end.fill") }
                     .accessibilityLabel(Text("Previous"))
                     .accessibilityIdentifier("lyrics-previous")
                 Button { feedback.run(session, .playPause) } label: {
@@ -624,7 +624,7 @@ private struct LyricsControls: View {
                 }
                 .accessibilityLabel(playing ? Text("Pause") : Text("Play"))
                 .accessibilityIdentifier("lyrics-play-pause")
-                Button { feedback.run(session, .next) } label: { Image(systemName: "forward.fill") }
+                Button { feedback.run(session, .next) } label: { Image(systemName: "forward.end.fill") }
                     .accessibilityLabel(Text("Next"))
                     .accessibilityIdentifier("lyrics-next")
             }

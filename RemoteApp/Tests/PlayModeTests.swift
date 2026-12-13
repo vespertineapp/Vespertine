@@ -66,7 +66,8 @@ import Testing
     }
 
     @Test func playOnHasNoTabOfItsOwnOnAPhone() {
-        #expect(RemoteDestination.output.compactTab == .nowPlaying)
+        #expect(RemoteDestination.output.compactTab == .home)
+        #expect(!RemoteDestination.output.opensPlayer)
         #expect(RemoteDestination.starting(at: "output") == .output)
         #expect(RemoteDestination.output.title == String(localized: "Play On"))
     }
@@ -148,6 +149,15 @@ import Testing
 
 @MainActor
 @Suite struct NowPlayingOnAShortScreen {
+    @Test("The queue takes the cover's place in the player on a phone held upright; beside the cover, on a short screen, at the largest text sizes and outside the player's sheet it does not")
+    func theQueueTakesTheCoversPlaceWhereThereIsRoom() {
+        #expect(RemoteLayout.queueTakesCoversPlace(sheet: true, columns: false, tight: false, accessibilityText: false))
+        #expect(!RemoteLayout.queueTakesCoversPlace(sheet: true, columns: true, tight: false, accessibilityText: false))
+        #expect(!RemoteLayout.queueTakesCoversPlace(sheet: true, columns: false, tight: true, accessibilityText: false))
+        #expect(!RemoteLayout.queueTakesCoversPlace(sheet: true, columns: false, tight: false, accessibilityText: true))
+        #expect(!RemoteLayout.queueTakesCoversPlace(sheet: false, columns: false, tight: false, accessibilityText: false))
+    }
+
     @Test func aShortUprightScreenIsTightAndATallOrWideOneIsNot() {
         #expect(RemoteLayout.playerIsTight(height: 520, columns: false))
         #expect(!RemoteLayout.playerIsTight(height: 700, columns: false))

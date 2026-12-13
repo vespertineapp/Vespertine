@@ -47,10 +47,27 @@ final class AdaptiveNavigationTests: XCTestCase {
             XCTAssertTrue(app.navigationBars["Sources"].waitForExistence(timeout: 5))
         } else {
             XCTAssertTrue(element("compact-layout").exists)
-            tab("Queue").tap()
-            XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 5))
-            tab("Library").tap()
-            XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: 5))
+            // The player is over the tabs, with the queue inside it; closed, the tabs and the mini player are there.
+            XCTAssertFalse(app.tabBars.buttons["Now Playing"].exists)
+            XCTAssertFalse(app.tabBars.buttons["Queue"].exists)
+            // The queue takes the cover's place, the transport staying put; the same button puts the cover back.
+            element("queue-button").tap()
+            XCTAssertTrue(element("queue-panel").waitForExistence(timeout: 5))
+            XCTAssertFalse(element("now-playing-art").exists)
+            XCTAssertTrue(app.buttons["Play"].exists || app.buttons["Pause"].exists, "the transport stays under the queue")
+            element("queue-button").tap()
+            XCTAssertTrue(element("now-playing-art").waitForExistence(timeout: 5))
+            XCTAssertFalse(element("queue-panel").exists)
+            element("player-close").tap()
+            XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 5))
+            XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5))
+            // The mini player raises the player again.
+            element("mini-player").coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+            XCTAssertTrue(element("player-close").waitForExistence(timeout: 5))
+            element("player-close").tap()
+            tab("Search").tap()
+            XCTAssertTrue(app.navigationBars["Search"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.searchFields.firstMatch.exists, "the search field is in sight without pulling anything down")
             // Macs, shares and folders are added and turned on or off in a tab of their own.
             tab("Sources").tap()
             XCTAssertTrue(app.navigationBars["Sources"].waitForExistence(timeout: 5))
@@ -82,8 +99,12 @@ final class AdaptiveNavigationTests: XCTestCase {
     /// A favorite the library has twice (a stereo file and a Dolby Atmos mix) is one row, with its copies a tap away.
     func testAFavoriteInTwoCopiesIsOneRowWithItsCopies() {
         launch(screen: "favorites")
+        XCTAssertTrue(app.buttons["list-play"].waitForExistence(timeout: 15))
+        // Favorites are listed by title, and the list builds its rows as they come into view: the song with two copies
+        // is a few rows down, behind the mini player on a small phone, until the list is scrolled.
         let copies = app.buttons["2 COPIES"]
-        XCTAssertTrue(copies.waitForExistence(timeout: 15))
+        for _ in 0..<6 where !copies.exists { app.swipeUp() }
+        XCTAssertTrue(copies.waitForExistence(timeout: 5))
         // One row of the list (the mini player names the song too).
         XCTAssertEqual(app.cells.containing(NSPredicate(format: "label CONTAINS 'Harbor Lights'")).count, 1)
         copies.tap()
@@ -114,7 +135,7 @@ final class AdaptiveNavigationTests: XCTestCase {
 
     /// At the largest text size the demo bar is one line and a button, not half the screen; a tap on the line opens it.
     func testDemoNoticeStaysSmallAtTheLargestTextSize() {
-        launch(screen: "queue", largeText: true)
+        launch(screen: "library", largeText: true)
         let notice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Demo: a made-up library")).firstMatch
         XCTAssertTrue(notice.waitForExistence(timeout: 15))
         let leave = app.buttons["Leave Demo"]
@@ -132,6 +153,33 @@ final class AdaptiveNavigationTests: XCTestCase {
             XCTAssertGreaterThan(notice.frame.height, closed * 1.5)
         }
         XCTAssertTrue(leave.exists)
+    }
+
+    /// The sidebar's groups are headed as every list in the app is: the small uppercase label, not the system's own.
+    func testTheSidebarHeadsItsGroupsAsTheAppDoes() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "The iPad's sidebar.")
+        launch()
+        XCTAssertTrue(sidebar("library").waitForExistence(timeout: 10))
+        let label = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'section-label' AND label == 'Library'")).firstMatch
+        XCTAssertTrue(label.waitForExistence(timeout: 5), "the sidebar's Library group has the system's header, not the app's label")
+        capture("ipad-sidebar")
+    }
+
+    /// On an iPad the lyrics open over Now Playing and close back to it, not to Home.
+    func testClosingTheLyricsOnAnIPadLeavesNowPlaying() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "The iPad's sidebar.")
+        launch()
+        sidebar("nowPlaying").tap()
+        let button = app.buttons["lyrics-button"]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "a song with lyrics has the Lyrics button")
+        button.tap()
+        XCTAssertTrue(app.buttons["lyrics-line-0"].waitForExistence(timeout: 10))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+        let close = app.buttons["lyrics-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 2))
+        close.tap()
+        XCTAssertTrue(element("now-playing-art").waitForExistence(timeout: 10), "closing the lyrics left Now Playing for another page")
+        XCTAssertTrue(app.navigationBars["Now Playing"].exists)
     }
 
     func testNarrowWindowUsesTabsNotSidebar() throws {
@@ -164,12 +212,15 @@ final class AdaptiveNavigationTests: XCTestCase {
 
     func testRotationRetainsQueueAndControlsRemainReachable() {
         launch(screen: "queue")
-        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 15))
+        // Upright the queue is in the cover's place; on its side, where the cover is beside the controls, it is a
+        // sheet over the player. Turning the device keeps it either way.
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 15))
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Clear"].isHittable)
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(app.navigationBars["Queue"].exists)
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 5))
     }
 
     func testLargeTypePlayerCanScrollToTransport() {

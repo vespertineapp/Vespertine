@@ -55,7 +55,7 @@ struct MacSoundSection: View {
             }
             if let balance = sound.balance { balanceRows(balance) }
         } header: {
-            if let output { Text(output) }
+            if let output { SectionLabel(verbatim: output) }
         }
         // The Mac's value takes over once it is the one the slider was left at (while a finger moves the slider, and
         // until the Mac has caught up, its older values would pull the knob back).
@@ -88,11 +88,10 @@ struct MacSoundSection: View {
             // Left is the left speaker in every language: this row never mirrors.
             HStack(spacing: 10) {
                 Text("Left").font(.caption).foregroundStyle(Color.secondary).accessibilityHidden(true)
-                Slider(value: Binding(get: { shown }, set: { move(to: $0) }), in: -1...1) { editing in
+                BrassSlider(value: Binding(get: { shown }, set: { move(to: $0) }), in: -1...1, tint: .clear) { editing in
+                    // Neither side of the knob is "filled": this is a position, not a level.
                     if !editing { letGo() }
                 }
-                // Neither side of the knob is "filled": this is a position, not a level.
-                .tint(Color(uiColor: .systemGray4))
                 .accessibilityLabel(Text("Balance"))
                 .accessibilityValue(Text(Self.caption(shown)))
                 .accessibilityIdentifier("mac-sound-balance")

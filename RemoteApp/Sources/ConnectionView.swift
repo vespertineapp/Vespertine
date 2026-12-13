@@ -66,7 +66,7 @@ struct MacConnectionView: View {
                             row("Last answered at", systemImage: "clock.arrow.circlepath", detail: last.text, good: true, active: session?.route == .lastKnown)
                         }
                     } header: {
-                        Text("Ways to reach “\(pairing.name)”")
+                        SectionLabel("Ways to reach “\(pairing.name)”")
                     } footer: {
                         Text("Vespertine tries these together and uses the first that answers, and switches by itself when the network changes. The Mac tells this device its addresses each time they connect, so there is nothing to type. The connection is encrypted with this device’s own key either way.")
                     }
@@ -98,7 +98,7 @@ struct MacConnectionView: View {
                             }
                         }
                     } header: {
-                        Text("Address for away from home")
+                        SectionLabel("Address for away from home")
                     } footer: {
                         Text("Usually not needed: with Tailscale on both the Mac and this device, Vespertine finds the Mac by itself once they have connected at home. Type an address only for a way the Mac can’t tell on its own, such as a forwarded port. The Mac must be awake with Vespertine open; Settings › Remote on the Mac can keep it awake.")
                     }

@@ -18,7 +18,7 @@ struct SettingsView: View {
                 Section {
                     Toggle("Show a Record in Now Playing", isOn: $settings.vinyl)
                 } header: {
-                    Text("Now Playing")
+                    SectionLabel("Now Playing")
                 } footer: {
                     Text("The cover becomes the label of a record that turns with the music. It’s a picture of the playback position, not of the sound.")
                 }
@@ -30,7 +30,7 @@ struct SettingsView: View {
                     Toggle("Tilt to Shift the Perspective", isOn: $settings.tiltParallax)
                         .disabled(reduceMotion || !model.tiltSensor.isAvailable)
                 } header: {
-                    Text("Library")
+                    SectionLabel("Library")
                 } footer: {
                     if reduceMotion {
                         Text("Reduce Motion is on in the system’s Accessibility settings, so Cover Flow stays flat and doesn’t follow the device, and the record doesn’t turn.")
@@ -46,15 +46,19 @@ struct SettingsView: View {
                     Toggle("Play over Cellular Data", isOn: Binding(get: { settings.cellularPlayback }, set: { settings.cellularPlayback = $0; model.cellularSettingChanged() }))
                     LabeledContent("Fetched from the Mac", value: ByteCountFormatter.string(fromByteCount: PlayTarget.shared.bytesReceived, countStyle: .file))
                 } header: {
-                    Text("Playing on This Device")
+                    SectionLabel("Playing on This Device")
                 } footer: {
-                    Text("When music plays on this device, its songs come from your Mac. Lossless and hi-res songs are large: an album can be several hundred megabytes. The count is since the app was opened.")
+                    Text("Lossless and hi-res songs are large: an album can be several hundred megabytes. The count is since the app was opened.")
                 }
                 }
                 Section {
                     Toggle("Combine Stereo and Surround Versions", isOn: Binding(get: { settings.combineVersions }, set: { settings.combineVersions = $0; model.versionsSettingChanged() }))
                 } footer: {
-                    Text("A song you have in stereo and in surround or Dolby Atmos plays on this device as the version that fits the output: the surround one on a surround output or with Surround on Headphones, the stereo one everywhere else. From a share or a folder, such a song is listed once, and a heart on one version is a heart on the song. To hear a particular version, open the song’s copies and play it there. Off, every file plays as itself.")
+                    // What the switch does, in setup's words; the rest is in the song's copies, where a version is chosen.
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("A song you have in stereo and in surround plays as the version that fits the output. Off, every file plays as itself.")
+                        Text("To hear a particular version, open the song’s copies and play it there.")
+                    }
                 }
                 Section {
                     Picker("Room for Kept Music", selection: $shelf.limitGigabytes) {
@@ -67,14 +71,17 @@ struct SettingsView: View {
                     // Smaller copies are made by the Mac: without one there is nothing to make them.
                     if Self.showsMacFetching(pairedMacs: model.pairings.count) { Toggle("Keep Smaller Copies", isOn: $shelf.smaller) }
                 } header: {
-                    Text("Kept on This Device")
+                    SectionLabel("Kept on This Device")
                 } footer: {
+                    // One footer of two paragraphs: given two views, the list showed the first alone.
+                    VStack(alignment: .leading, spacing: 6) {
                     if !Self.showsMacFetching(pairedMacs: model.pairings.count) {
                         Text("Albums you keep are copied whole to this device, and play when the share or folder they came from can’t be reached.")
                     } else {
                     Text("Albums and playlists you keep are fetched whole from your Mac and play without it. With smaller copies, lossless songs above 48 kHz are converted on the Mac to 44.1 or 48 kHz before they’re kept; everything else is kept as it is. This applies to what you keep from now on.")
                     }
-                    Text("Fetching goes on for a while after you leave Vespertine on iOS 26 and later, and overnight while this device is charging and online. A song that was cut off carries on from where it stopped.", comment: "Shown on the iPhone or iPad in Settings, under the section about music kept on the device for listening offline. Says when kept music is fetched while the app is not open: iOS 26 lets it continue for a while after leaving the app; any version may fetch overnight while charging with a network connection.")
+                    Text("Fetching goes on for a while after you leave Vespertine on iOS 26 and later, and overnight while this device is charging and online.", comment: "Shown on the iPhone or iPad in Settings, under the section about music kept on the device for listening offline. Says when kept music is fetched while the app is not open: iOS 26 lets it continue for a while after leaving the app; any version may fetch overnight while charging with a network connection.")
+                    }
                 }
                 Section {
                     // Where Macs, shares and folders are added, and where what the library is made of is chosen.
@@ -92,7 +99,7 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("setup-again")
                 }
-                Section("About") {
+                Section(label: "About") {
                     LabeledContent("Version", value: Self.version)
                     if let url = URL(string: "https://github.com/vespertineapp/Vespertine") {
                         Link("Source Code", destination: url)
@@ -141,7 +148,7 @@ struct LicensesView: View {
                     // A license is a legal text in English: shown as it is, never translated.
                     Text(verbatim: Self.text(file) ?? "").font(.caption.monospaced()).foregroundStyle(Palette.text2).textSelection(.enabled)
                 } header: {
-                    Text(verbatim: name)
+                    SectionLabel(verbatim: name)
                 }
             }
             Section {} footer: {

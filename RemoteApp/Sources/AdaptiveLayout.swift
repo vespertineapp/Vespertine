@@ -40,6 +40,10 @@ nonisolated enum FlowRows {
 
 nonisolated enum RemoteDestination: Hashable, Sendable {
     case nowPlaying, library, artists, songs, genres, recentlyAdded, favorites, playlists, queue, output
+    /// Search: a tab on a phone, a page of the sidebar on an iPad.
+    case search
+    /// Where the app opens: shelves of what was added and played last, the favorites and the playlists.
+    case home
     /// The Macs, shares and folders the library is made of.
     case sources
     /// What is kept on this device, playable without the Mac.
@@ -48,13 +52,15 @@ nonisolated enum RemoteDestination: Hashable, Sendable {
     case source(Int64)
 
     /// Every destination but the sources, which the Mac lists.
-    static let fixed: [RemoteDestination] = [.nowPlaying, .library, .artists, .songs, .genres, .recentlyAdded, .favorites, .playlists, .kept, .queue, .output, .sources]
+    static let fixed: [RemoteDestination] = [.home, .nowPlaying, .search, .library, .artists, .songs, .genres, .recentlyAdded, .favorites, .playlists, .kept, .queue, .output, .sources]
 
     /// A name for the destination (accessibility identifiers, launch options).
     var id: String {
         switch self {
         case .nowPlaying: "nowPlaying"
         case .library: "library"
+        case .search: "search"
+        case .home: "home"
         case .artists: "artists"
         case .songs: "songs"
         case .genres: "genres"
@@ -71,17 +77,28 @@ nonisolated enum RemoteDestination: Hashable, Sendable {
 
     var isLibrary: Bool {
         switch self {
-        case .nowPlaying, .queue, .output, .sources: false
+        case .nowPlaying, .queue, .output, .sources, .search, .home: false
         default: true
         }
     }
-    /// The tab a destination is on. Play On has no tab: on a phone it is a sheet over Now Playing.
-    var compactTab: RemoteDestination { isLibrary ? .library : self == .output ? .nowPlaying : self }
+    /// The tab a destination is on, on a phone. Now Playing, the queue and Play On have none: they are sheets over the
+    /// tabs, so the tab under them is Home.
+    var compactTab: RemoteDestination {
+        switch self {
+        case .search, .sources: self
+        case .nowPlaying, .queue, .output, .home: .home
+        default: .library
+        }
+    }
+    /// On a phone, whether the destination is the player (or the queue inside it), which rises over the tabs.
+    var opensPlayer: Bool { self == .nowPlaying || self == .queue }
     /// The Mac's sidebar symbols for the pages it has too.
     var symbol: String {
         switch self {
         case .nowPlaying: "play.circle"
         case .library: "square.stack"
+        case .search: "magnifyingglass"
+        case .home: "moon.stars"
         case .artists: "music.mic"
         case .songs: "music.note"
         case .genres: "guitars"
@@ -99,6 +116,8 @@ nonisolated enum RemoteDestination: Hashable, Sendable {
         switch self {
         case .nowPlaying: String(localized: "Now Playing")
         case .library: String(localized: "Albums")
+        case .search: String(localized: "Search")
+        case .home: String(localized: "Home")
         case .artists: String(localized: "Artists")
         case .songs: String(localized: "Songs")
         case .genres: String(localized: "Genres")
@@ -114,18 +133,20 @@ nonisolated enum RemoteDestination: Hashable, Sendable {
     }
     static func starting(at screen: String?) -> Self {
         switch screen {
-        case "library", "albums", "coverFlow", "album", "search": .library
+        case "library", "albums", "coverFlow", "album": .library
+        case "search": .search
         case "artists": .artists
         case "songs": .songs
         case "genres": .genres
         case "recentlyAdded": .recentlyAdded
         case "playlists": .playlists
         case "favorites": .favorites
-        case "kept": .kept
+        case "kept", "keptAlbum", "keptPlaylist": .kept
         case "queue": .queue
         case "output": .output
         case "sources": .sources
-        default: .nowPlaying
+        case "nowPlaying", "lyrics", "playback": .nowPlaying
+        default: .home
         }
     }
 }
@@ -136,6 +157,11 @@ nonisolated enum RemoteLayout {
     static func played(position: Double, duration: Double) -> Double {
         guard duration > 0, duration.isFinite, position.isFinite else { return 0 }
         return min(1, max(0, position / duration))
+    }
+
+    /// A flick up on the mini player raises the player: mostly upwards, and far enough to be meant.
+    static func flickOpensPlayer(_ translation: CGSize) -> Bool {
+        translation.height < -24 && abs(translation.height) > abs(translation.width) * 1.5
     }
 
     static func usesSidebar(regularWidth: Bool, width: CGFloat) -> Bool {
@@ -154,6 +180,13 @@ nonisolated enum RemoteLayout {
     /// A short screen (an iPhone SE upright): Now Playing's cover and gaps give up room, so the transport and the volume
     /// are on the screen without scrolling.
     static func playerIsTight(height: CGFloat, columns: Bool) -> Bool { !columns && height < 600 }
+    /// Whether the queue takes the cover's place in the player, the song and the transport staying where they are: in
+    /// the player that rises over the tabs, upright, with room for a few rows. Side by side with the cover (landscape,
+    /// an iPad), on a short screen, and at the accessibility text sizes (where a row is as tall as three) it is a
+    /// sheet over the player instead.
+    static func queueTakesCoversPlace(sheet: Bool, columns: Bool, tight: Bool, accessibilityText: Bool) -> Bool {
+        sheet && !columns && !tight && !accessibilityText
+    }
     /// The gaps between Now Playing's parts: the cover and the controls, and the controls themselves.
     static func playerSpacing(tight: Bool) -> (parts: CGFloat, controls: CGFloat) { tight ? (12, 10) : (22, 18) }
     /// The room the Mac / This iPhone switch takes above Now Playing's cover, with the gap under it.

@@ -30,6 +30,10 @@ final class RemoteAppModel {
     private(set) var sourcesAsked = 0
     /// Play On is showing: opened from Now Playing, the mini player, or a launch straight to it.
     var showingPlayOn = false
+    /// The player is showing over the tabs (a phone): it rises from the mini player and is swiped away again.
+    var showingPlayer = false
+    /// A page of the Library to open (a song's album or artist): counted, so every ask is seen.
+    private(set) var libraryAsked = 0
     /// The SMB shares this device plays from by itself, without a Mac.
     private(set) var shares: [SavedShare]
     /// The folders of music on this device that were added from Files.
@@ -45,6 +49,10 @@ final class RemoteAppModel {
     /// Where the Library is, kept here rather than on the screen: the screen is made anew each time the library changes
     /// (a Mac connects again, a share's scan ends), and the page open stays open, its list loaded again.
     var libraryPlace = LibraryPlace()
+    /// The album or artist last asked for with `showInLibrary`, until the Library has shown it. On an iPad the
+    /// Library's page may only be made by the asking (from Now Playing, a page of its own there), and a stack made
+    /// with a page already on it dropped the page: the Library pushes it once it is there.
+    var libraryRouteAsked: LibraryRoute?
     /// A pairing link opened from the Camera app or scanned, waiting for its Mac to show up on Bonjour.
     var pendingLink: PairingLink?
     /// What went wrong with the last pairing attempt, for the pairing screen.
@@ -206,6 +214,14 @@ final class RemoteAppModel {
 
     /// Shows Sources over the open library.
     func showSources() { sourcesAsked += 1 }
+
+    /// Opens a song's album or artist in the Library, from wherever the song was (the player, a song's menu).
+    func showInLibrary(_ route: LibraryRoute) {
+        libraryPlace = LibraryPlace(key: "library", path: NavigationPath([route]))
+        libraryRouteAsked = route
+        showingPlayer = false
+        libraryAsked += 1
+    }
 
     /// The open session with a Mac, whether it is open by itself or as one of several libraries; nil when it isn't open.
     func openMac(_ serverID: String) -> RemoteSession? { linkToMac(serverID) }
@@ -1004,6 +1020,12 @@ final class RemoteAppModel {
         }
         guard LaunchOptions.demo else { return LaunchOptions.samplePairing }
         tryDemo()
+        if LaunchOptions.keptSample, let session {
+            Task {
+                for _ in 0..<40 where !session.isConnected { try? await Task.sleep(for: .milliseconds(50)) }
+                _ = await KeptSample.install(for: session)
+            }
+        }
         if LaunchOptions.play, let session {
             Task {
                 for _ in 0..<40 where !session.isConnected { try? await Task.sleep(for: .milliseconds(50)) }

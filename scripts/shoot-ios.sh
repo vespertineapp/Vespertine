@@ -32,8 +32,8 @@ shoot() {
 
 shoot 01-macs            -VTSamplePairing YES
 shoot 02-connection      -VTSamplePairing YES -VTScreen connection
-shoot 03-now-playing     -VTDemo YES -VTPlay YES -VTVinyl NO
-shoot 04-now-playing-vinyl -VTDemo YES -VTPlay YES -VTVinyl YES
+shoot 03-now-playing     -VTDemo YES -VTPlay YES -VTVinyl NO -VTScreen nowPlaying
+shoot 04-now-playing-vinyl -VTDemo YES -VTPlay YES -VTVinyl YES -VTScreen nowPlaying
 shoot 05-cover-flow      -VTDemo YES -VTPlay YES -VTScreen coverFlow -VTTilt "0,0"
 shoot 06-cover-flow-tilted -VTDemo YES -VTPlay YES -VTScreen coverFlow -VTTilt "0.9,0.6"
 shoot 07-library         -VTDemo YES -VTPlay YES -VTScreen library
@@ -42,5 +42,7 @@ shoot 09-album           -VTDemo YES -VTPlay YES -VTScreen album
 shoot 10-queue           -VTDemo YES -VTPlay YES -VTScreen queue
 shoot 11-output          -VTDemo YES -VTPlay YES -VTScreen output
 shoot 12-settings        -VTSamplePairing YES -VTScreen settings
+shoot 13-home            -VTDemo YES -VTPlay YES -VTScreen home
+shoot 14-search          -VTDemo YES -VTPlay YES -VTScreen search
 xcrun simctl terminate "$udid" "$bundle" >/dev/null 2>&1 || true
 xcrun simctl status_bar "$udid" clear

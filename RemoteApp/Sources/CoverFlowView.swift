@@ -178,18 +178,10 @@ struct CoverFlowView: View {
                     Chip(text: String(localized: "\(album.trackCount) songs"))
                 }
                 .padding(.top, 2)
-                let buttons = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
-                buttons {
-                    Button { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: false)) } label: {
-                        Label("Play", systemImage: "play.fill").frame(minWidth: 96)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Palette.base)
-                    Button { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) } label: {
-                        Label("Shuffle", systemImage: "shuffle").frame(minWidth: 96)
-                    }
-                    .buttonStyle(.bordered)
-                }
+                PlayShuffleButtons(stacked: typeSize.isAccessibilitySize, playID: "cover-flow-play", shuffleID: "cover-flow-shuffle",
+                                   play: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: false)) },
+                                   shuffle: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) })
+                    .frame(maxWidth: 320)
                 .padding(.top, 10)
                 .disabled(!session.isConnected)
             }
@@ -206,9 +198,8 @@ struct CoverFlowView: View {
     @ViewBuilder private var scrubber: some View {
         if albums.count > 1 {
             HStack(spacing: 10) {
-                Slider(value: Binding(get: { min(max(position, 0), Double(albums.count - 1)) }, set: { position = $0.rounded() }),
-                       in: 0...Double(albums.count - 1), step: 1)
-                    .tint(Palette.brassLo)
+                BrassSlider(value: Binding(get: { min(max(position, 0), Double(albums.count - 1)) }, set: { position = $0.rounded() }),
+                       in: 0...Double(albums.count - 1), step: 1, tint: Palette.brassLo)
                     .accessibilityHidden(true)
                 Text(verbatim: "\(front + 1) / \(albums.count)")
                     .font(.signal(.caption2)).foregroundStyle(Palette.text3)

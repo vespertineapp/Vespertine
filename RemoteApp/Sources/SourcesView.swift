@@ -91,7 +91,7 @@ struct SourcesView: View {
                     Text("Everything turned on here is in your Library. Turn one off to take its music out of the Library without forgetting it.")
                 }
                 }
-                Section("Add") {
+                Section(label: "Add") {
                     // Not in the demo: its pictures are for showing the app, and a real Mac's name has no place in them.
                     ForEach(model.session?.isDemo == true ? [] : model.unpairedMacs) { mac in
                         Button { pairing = mac } label: { Label(mac.name, systemImage: SavedPairing.symbol(portable: mac.portable)) }
@@ -110,7 +110,7 @@ struct SourcesView: View {
             .readablePane(maxWidth: 760)
             .accessibilityIdentifier("sources")
             .onChange(of: model.unpairedMacs.count, initial: true) { model.searchChanged() }
-            .navigationTitle("Sources")
+            .navigationTitle("Sources").screenTitleStyle()
             .toolbar {
                 // On an iPad's wide window the gear is in the window's own bar.
                 if sizeClass != .regular {
@@ -226,7 +226,7 @@ struct ShareStatusSection: View {
             LabeledContent("SMB Share", value: share.address.display)
             LabeledContent("Connection") {
                 HStack(spacing: 6) {
-                    Circle().fill(status.reachable == false ? Palette.text3 : Palette.brass).frame(width: 7, height: 7)
+                    StatusDot(standing: .connection(answers: status.reachable != false))
                     Text(status.reachable == false ? String(localized: "Not connected") : ShareWording.network(share.address))
                 }
             }

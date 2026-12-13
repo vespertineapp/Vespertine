@@ -44,7 +44,9 @@ final class PlayOnTests: XCTestCase {
         // Its ⓘ is this device's sound.
         element("play-on-info-device").tap()
         XCTAssertTrue(element("device-sound").waitForExistence(timeout: 5))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        // Back (on an iPad the bar's first button is the sidebar's).
+        let back = app.navigationBars.buttons["BackButton"]
+        (back.exists ? back : app.navigationBars.buttons.element(boundBy: 0)).tap()
 
         // One of the Mac's outputs: the music moves back to the Mac.
         XCTAssertTrue(desk.waitForExistence(timeout: 5))
@@ -73,7 +75,7 @@ final class PlayOnTests: XCTestCase {
 
         // No Output tab; the mini player opens the same list.
         XCTAssertFalse(app.tabBars.buttons["Output"].exists)
-        app.tabBars.buttons["Library"].tap()
+        element("player-close").tap()
         let mini = element("play-on-mini")
         XCTAssertTrue(mini.waitForExistence(timeout: 10))
         mini.tap()

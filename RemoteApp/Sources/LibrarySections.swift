@@ -71,24 +71,43 @@ struct SourceLabel: View {
 
     private var label: some View {
         Label {
-            HStack {
-                Text(source.name).lineLimit(RemoteLayout.rowDetailLines(accessibilityText: typeSize.isAccessibilitySize)).truncationMode(.middle)
-                Spacer(minLength: 4)
-                if source.scanning {
-                    ProgressView().controlSize(.mini)
-                } else if !source.online {
-                    Text("OFFLINE")
-                        .font(.signal(.caption2).weight(.semibold))
-                        .foregroundStyle(selected ? Palette.onBrass.opacity(0.75) : Palette.text3)
-                        .padding(.horizontal, 4).padding(.vertical, 2)
-                        .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.hairlineStrong))
+            // The name whole beside its state where both fit; in a narrow sidebar the state goes under the name
+            // rather than the name losing its middle ("Archi…Drive").
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    name.fixedSize()
+                    Spacer(minLength: 4)
+                    state
                 }
+                VStack(alignment: .leading, spacing: 3) {
+                    name
+                    state
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         } icon: {
             if !RemoteLayout.rowStacks(accessibilityText: typeSize.isAccessibilitySize) { Image(systemName: Self.symbol(source.kind)) }
         }
         .opacity(source.online ? 1 : 0.55)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private extension SourceLabel {
+    var name: some View {
+        Text(source.name).lineLimit(RemoteLayout.rowDetailLines(accessibilityText: typeSize.isAccessibilitySize)).truncationMode(.middle)
+    }
+
+    @ViewBuilder var state: some View {
+        if source.scanning {
+            ProgressView().controlSize(.mini)
+        } else if !source.online {
+            Text("OFFLINE")
+                .font(.signal(.caption2).weight(.semibold))
+                .foregroundStyle(selected ? Palette.onBrass.opacity(0.75) : Palette.text3)
+                .padding(.horizontal, 4).padding(.vertical, 2)
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Palette.hairlineStrong))
+        }
     }
 }
 
@@ -122,18 +141,25 @@ struct SongsList: View {
     @State private var listedSort: SongSort?
     /// The order of the page on its way, if one is.
     @State private var loadingSort: SongSort?
+    @State private var load = ListLoad.loading
     private var sort: SongSort { SongSort(rawValue: sortName) ?? .title }
 
     var body: some View {
         List {
             // A tap plays the songs listed so far from that one, as a double-click in the Mac's Songs page plays from there.
-            TrackRows(session: session, tracks: songs, play: { index in .playTracks(ids: songs.compactMap(\.id), startAt: index, shuffled: nil) },
-                      detail: SongSortMenu.detail(for: sort))
+            Section {
+                TrackRows(session: session, tracks: songs, play: { index in .playTracks(ids: songs.compactMap(\.id), startAt: index, shuffled: nil) },
+                          detail: SongSortMenu.detail(for: sort))
+            } header: {
+                // Every song the library has, not only the pages read so far.
+                CountLine(ListCount.line(.songs, total: total))
+            }
             if let total, songs.count < total {
                 HStack { Spacer(); ProgressView(); Spacer() }
                     .listRowBackground(Color.clear)
                     .onAppear { Task { await loadMore() } }
             }
+            ListNotice(load: load, isEmpty: songs.isEmpty) { Task { await loadMore() } }
         }
         .obsidianList()
         .navigationTitle("Songs").screenTitleStyle()
@@ -149,11 +175,16 @@ struct SongsList: View {
         if let total, songs.count >= total { return }
         loadingSort = sort
         defer { if loadingSort == sort { loadingSort = nil } }
+        if songs.isEmpty { load = .loading }
         // Title is the order every Mac knows; it goes as no sort at all, so an older Mac answers it too.
-        if case .songs(let items, let all) = await session.send(.songs(offset: songs.count, limit: 200, sort: sort == .title ? nil : sort)),
-           listedSort == sort {
+        let reply = await session.send(.songs(offset: songs.count, limit: 200, sort: sort == .title ? nil : sort))
+        guard listedSort == sort else { return }
+        if case .songs(let items, let all) = reply {
             songs += items
             total = all
+            load = .loaded
+        } else {
+            load = ListLoad.after(reply, listed: false)
         }
     }
 }
@@ -195,6 +226,8 @@ struct SongSortMenu: View {
 struct GenresGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let session: RemoteSession
+    /// Names the page "Genres". Off where the tiles sit on another page (Search, before anything is typed).
+    var titled = true
     @State private var genres: [GenreSummary] = []
     @State private var loaded = false
     @State private var problem: String?
@@ -202,6 +235,7 @@ struct GenresGrid: View {
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
+                if titled { GridCountLine(text: ListCount.line(.genres, total: genres.count)) }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top),
                                          count: RemoteLayout.albumColumns(width: min(geometry.size.width, 1200), accessibilityText: typeSize.isAccessibilitySize)), spacing: 20) {
                     ForEach(genres) { genre in
@@ -210,7 +244,7 @@ struct GenresGrid: View {
                                 GenreMosaic(keys: genre.artworkKeys)
                                 Text(genre.name).font(.serif(.subheadline, weight: .medium)).foregroundStyle(Palette.text)
                                     .lineLimit(RemoteLayout.rowDetailLines(accessibilityText: typeSize.isAccessibilitySize))
-                                Text("Albums: \(genre.albumCount)").font(.signal(.caption2)).foregroundStyle(Palette.text3)
+                                Text("\(genre.albumCount) albums").font(.signal(.caption2)).foregroundStyle(Palette.text3)
                             }
                             .accessibilityElement(children: .combine)
                         }
@@ -218,7 +252,8 @@ struct GenresGrid: View {
                         .hoverEffect(.lift)
                     }
                 }
-                .padding()
+                .padding([.horizontal, .bottom])
+                .padding(.top, titled && !genres.isEmpty ? 10 : 16)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
                 if loaded, genres.isEmpty {
@@ -231,7 +266,7 @@ struct GenresGrid: View {
             .accessibilityIdentifier("genres-grid")
         }
         .obsidianBackground()
-        .navigationTitle("Genres").screenTitleStyle()
+        .modifier(GenresTitle(titled: titled))
         .task(id: session.isConnected) {
             switch await session.send(.genres) {
             case .genres(let items): genres = items; problem = nil; loaded = true
@@ -239,6 +274,14 @@ struct GenresGrid: View {
             default: break
             }
         }
+    }
+}
+
+private struct GenresTitle: ViewModifier {
+    let titled: Bool
+
+    func body(content: Content) -> some View {
+        if titled { content.navigationTitle("Genres").screenTitleStyle() } else { content }
     }
 }
 

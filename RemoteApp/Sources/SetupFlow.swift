@@ -498,7 +498,7 @@ struct SetupFlow: View {
                     .setupReveal(shown(.output))
             }
             SetupHeading(title: Text("Choose where it plays"),
-                         detail: Text("On the Mac’s DAC and speakers, on this device’s headphones, or both. With both turned on, the switch on Now Playing moves the music between them."),
+                         detail: Text("On the Mac’s DAC and speakers, on this device’s headphones, or both."),
                          shown: shown(.output))
             VStack(spacing: 10) {
                 SetupChoice(symbol: "desktopcomputer", title: mac,

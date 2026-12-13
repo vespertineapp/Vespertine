@@ -13,7 +13,7 @@ import VespertineRemoteProtocol
 /// What a playlist page says about the playlist, and what its buttons send.
 enum PlaylistFacts {
     /// The songs' total length, in whole minutes once over a minute ("1 hr, 12 min"), in the device's language.
-    static func length(_ tracks: [TrackSummary], locale: Locale = .current) -> String {
+    nonisolated static func length(_ tracks: [TrackSummary], locale: Locale = .current) -> String {
         let seconds = tracks.reduce(0) { $0 + max(0, $1.duration.isFinite ? $1.duration : 0) }
         let units: Set<Duration.UnitsFormatStyle.Unit> = seconds < 60 ? [.seconds] : [.hours, .minutes]
         return Duration.seconds(seconds.rounded()).formatted(.units(allowed: units, width: .abbreviated).locale(locale))
@@ -64,6 +64,7 @@ struct PlaylistView: View {
                 emptyNote(String(localized: "This playlist has no songs."))
             }
         }
+        .listSectionSpacing(.compact)
         .obsidianList()
         .accessibilityIdentifier("playlist-page")
         .navigationTitle(Text(playlist.name))
@@ -84,19 +85,11 @@ struct PlaylistView: View {
     }
 
     private var header: some View {
-        Group {
-            if sizeClass == .regular && !typeSize.isAccessibilitySize {
-                HStack(alignment: .bottom, spacing: 28) {
-                    PlaylistCover(keys: covers).frame(width: 240, height: 240)
-                    info(leading: true).frame(maxWidth: 420)
-                    Spacer(minLength: 0)
-                }
-            } else {
-                VStack(spacing: 16) {
-                    PlaylistCover(keys: covers).frame(maxWidth: 240)
-                    info(leading: false)
-                }
-            }
+        SongListHeader(facts: PlaylistFacts.overline(count: total ?? playlist.trackCount, tracks: tracks, complete: complete),
+                       factsID: "playlist-facts", title: playlist.name, coverWidth: 220) {
+            PlaylistCover(keys: covers)
+        } details: { besideCover in
+            buttons(leading: besideCover)
         }
     }
 
@@ -108,40 +101,14 @@ struct PlaylistView: View {
         return keys
     }
 
-    private func info(leading: Bool) -> some View {
-        VStack(alignment: leading ? .leading : .center, spacing: 8) {
-            Text(playlist.name).font(.serif(leading ? .title2 : .title3, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            if let count = total ?? playlist.trackCount {
-                Group {
-                    if complete {
-                        Text("\(count) songs") + Text(verbatim: " · ") + Text(verbatim: PlaylistFacts.length(tracks))
-                    } else {
-                        Text("\(count) songs")
-                    }
-                }
-                .font(.subheadline).foregroundStyle(Palette.text2)
-                .accessibilityIdentifier("playlist-facts")
-            }
-            let buttons = RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize)
-                ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout())
-            buttons {
-                Button { feedback.run(session, PlaylistFacts.play(playlist.id)) } label: {
-                    Label("Play", systemImage: "play.fill").lineLimit(1).frame(maxWidth: .infinity)
-                }
-                .accessibilityIdentifier("playlist-play")
-                Button { feedback.run(session, PlaylistFacts.shuffle(playlist.id)) } label: {
-                    Label("Shuffle", systemImage: "shuffle").lineLimit(1).frame(maxWidth: .infinity)
-                }
-                .accessibilityIdentifier("playlist-shuffle")
-            }
+    private func buttons(leading: Bool) -> some View {
+            PlayShuffleButtons(stacked: RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize),
+                               playID: "playlist-play", shuffleID: "playlist-shuffle",
+                               play: { feedback.run(session, PlaylistFacts.play(playlist.id)) },
+                               shuffle: { feedback.run(session, PlaylistFacts.shuffle(playlist.id)) })
             .frame(maxWidth: leading ? 240 : .infinity)
-            .buttonStyle(.bordered)
             .disabled(!session.isConnected || (total != nil && tracks.isEmpty))
             .padding(.top, 4)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private func emptyNote(_ text: String) -> some View {

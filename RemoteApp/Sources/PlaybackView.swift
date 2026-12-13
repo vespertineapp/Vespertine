@@ -56,7 +56,7 @@ struct SpeedSection: View {
                 .accessibilityHidden(true)
                 HStack(spacing: 8) {
                     stepButton("minus.circle", label: Text("Slower"), action: .slower, id: "speed-slower")
-                    Slider(value: Binding(get: { PhoneSpeed.position(of: effects.speed) },
+                    BrassSlider(value: Binding(get: { PhoneSpeed.position(of: effects.speed) },
                                           set: { target.effects.speed = PhoneSpeed.quantized(PhoneSpeed.speed(atPosition: $0)) }), in: 0...1)
                         .tint(Palette.brass)
                         .accessibilityLabel(Text("Speed"))
@@ -97,7 +97,7 @@ struct SpeedSection: View {
                     .accessibilityIdentifier("speed-reset")
             }
         } header: {
-            Text("Speed")
+            SectionLabel("Speed")
         } footer: {
             Text("Songs play faster or slower. The pitch follows the speed, as on a turntable; Keep Pitch changes only the tempo. At 1.00× nothing is changed. DSD sent to a DAC as DoP, and surround handed whole to iOS or to a multichannel output, always play at normal speed.")
         }
@@ -135,9 +135,8 @@ struct BalanceSection: View {
                 // Left is the left speaker in every language: this row never mirrors.
                 HStack(spacing: 10) {
                     Text("Left").font(.caption).foregroundStyle(Color.secondary).accessibilityHidden(true)
-                    Slider(value: Binding(get: { balance }, set: { target.effects.balance = PhoneBalance.settled(PhoneBalance.quantized($0)) }), in: -1...1)
+                    BrassSlider(value: Binding(get: { balance }, set: { target.effects.balance = PhoneBalance.settled(PhoneBalance.quantized($0)) }), in: -1...1, tint: .clear)
                         // Neither side of the knob is "filled": this is a position, not a level.
-                        .tint(Color(uiColor: .systemGray4))
                         .accessibilityLabel(Text("Balance"))
                         .accessibilityValue(Text(verbatim: MacSoundSection.caption(balance)))
                         .accessibilityAdjustableAction { direction in
@@ -162,7 +161,7 @@ struct BalanceSection: View {
                     .accessibilityIdentifier("balance-center")
             }
         } header: {
-            Text("Balance")
+            SectionLabel("Balance")
         } footer: {
             Text("Turns one side down and never the other one up; centered, nothing is changed. Each output, a speaker, headphones or a DAC, keeps its own balance. It applies to stereo songs, not to mono, surround or DoP.")
         }
@@ -200,7 +199,7 @@ struct EqualizerSection: View {
                     .accessibilityIdentifier("equalizer-remove")
             }
         } header: {
-            Text("Equalizer")
+            SectionLabel("Equalizer")
         } footer: {
             Text("Shapes the sound with up to 20 filters. Import an AutoEQ or Equalizer APO file, or use the ten graphic bands. Each output keeps its own choice. It is not applied to DoP, nor to surround handed whole to iOS.")
         }
@@ -238,7 +237,7 @@ struct GraphicEqualizerView: View {
                     HStack(spacing: 10) {
                         Text(verbatim: PlaybackWords.frequency(graphic.bands[index].frequency))
                             .font(.caption).monospacedDigit().frame(width: 58, alignment: .leading)
-                        Slider(value: Binding(get: { graphic.bands[index].gain }, set: { value in change { $0.bands[index].gain = value } }), in: -12...12, step: 0.5)
+                        BrassSlider(value: Binding(get: { graphic.bands[index].gain }, set: { value in change { $0.bands[index].gain = value } }), in: -12...12, step: 0.5)
                             .tint(Palette.brass)
                             .accessibilityLabel(Text(verbatim: PlaybackWords.frequency(graphic.bands[index].frequency)))
                             .accessibilityValue(Text(verbatim: PlaybackWords.gain(graphic.bands[index].gain)))
@@ -252,7 +251,7 @@ struct GraphicEqualizerView: View {
             Section {
                 HStack(spacing: 10) {
                     Text("Preamp").font(.caption).frame(width: 58, alignment: .leading)
-                    Slider(value: Binding(get: { graphic.preamp }, set: { value in change { $0.preamp = value } }), in: -12...6, step: 0.5)
+                    BrassSlider(value: Binding(get: { graphic.preamp }, set: { value in change { $0.preamp = value } }), in: -12...6, step: 0.5)
                         .tint(Palette.brass)
                         .accessibilityLabel(Text("Preamp"))
                         .accessibilityValue(Text(verbatim: PlaybackWords.gain(graphic.preamp)))
@@ -303,7 +302,7 @@ struct SleepSection: View {
                         .accessibilityIdentifier("sleep-countdown")
                 }
             } header: {
-                Text("Sleep Timer")
+                SectionLabel("Sleep Timer")
             } footer: {
                 Text("Pauses the music after a time, or when the song ends. The last ten seconds fade out. Off until you set it, and off again once it has paused the music.")
             }
@@ -337,7 +336,7 @@ struct CrossfadeSection: View {
                         Text(verbatim: Self.length(seconds)).monospacedDigit().foregroundStyle(Palette.copper)
                     }
                     .accessibilityHidden(true)
-                    Slider(value: Binding(get: { seconds }, set: { target.crossfade = PhoneCrossfade.clamped($0.rounded()); PlayTarget.lastCrossfade = target.crossfade }),
+                    BrassSlider(value: Binding(get: { seconds }, set: { target.crossfade = PhoneCrossfade.clamped($0.rounded()); PlayTarget.lastCrossfade = target.crossfade }),
                            in: PhoneCrossfade.range, step: 1)
                         .tint(Palette.brass)
                         .accessibilityLabel(Text("Length"))
@@ -346,7 +345,7 @@ struct CrossfadeSection: View {
                 }
             }
         } header: {
-            Text("Crossfade")
+            SectionLabel("Crossfade")
         } footer: {
             Text("Blends the end of a song into the start of the next with equal power. An album’s songs in their own order stay gapless, and so do songs at another sample rate, and DoP. While two songs overlap, their samples are mixed.")
         }

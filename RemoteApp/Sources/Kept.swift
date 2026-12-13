@@ -50,8 +50,15 @@ final class KeptShelf {
 
     /// What is kept from one Mac. nil for the demo (nothing to fetch) and when the folder can't be made.
     func keeper(for session: RemoteSession) -> Keeper? {
-        guard !session.isDemo else { return nil }
         let serverID = session.pairing.serverID
+        guard !session.isDemo else {
+            #if DEBUG
+            // The demo's made-up kept music, when a launch asked for it (`-VTKeptSample YES`).
+            return sampleInstalled ? keepers[serverID] : nil
+            #else
+            return nil
+            #endif
+        }
         if let keeper = keepers[serverID] { return keeper }
         guard let store = try? KeptStore(directory: Self.folder(serverID)) else { return nil }
         // Music that can be fetched from the Mac again doesn't belong in a backup.
@@ -65,6 +72,19 @@ final class KeptShelf {
         keepers[serverID] = keeper
         return keeper
     }
+
+    /// Whether the library has a page of kept music: every library but the demo, which has nothing to fetch.
+    func offersKept(_ session: RemoteSession) -> Bool { !session.isDemo || keeper(for: session) != nil }
+
+    #if DEBUG
+    /// The demo was given made-up kept music; watched, so the Library shows its page once it is there.
+    private(set) var sampleInstalled = false
+
+    func installSample(_ store: KeptStore, serverID: String) {
+        keepers[serverID] = Keeper(store: store)
+        sampleInstalled = true
+    }
+    #endif
 
     /// Whether anything from this Mac is here to play without it.
     func hasKept(_ session: RemoteSession) -> Bool { !(keeper(for: session)?.store.lists.isEmpty ?? true) }
@@ -180,6 +200,11 @@ struct KeepButton: View {
 /// The albums and playlists kept from this Mac.
 struct KeptListsView: View {
     let session: RemoteSession
+    #if DEBUG
+    @Environment(RemoteAppModel.self) private var model
+    /// The kept album or playlist a launch asked to open.
+    @State private var sample: String?
+    #endif
 
     var body: some View {
         let keeper = KeptShelf.shared.keeper(for: session)
@@ -200,11 +225,11 @@ struct KeptListsView: View {
                 ForEach(keeper.store.lists) { list in
                     NavigationLink { KeptListPage(session: session, id: list.id) } label: {
                         HStack(spacing: 12) {
-                            ArtworkView(key: list.artworkKey ?? list.tracks.first?.artworkKey, size: 160, cornerRadius: 4).frame(width: 48)
+                            PlaylistCover(keys: KeptFacts.covers(list), cornerRadius: 4).frame(width: 48)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(list.title).font(.serif(.body, weight: .medium)).lineLimit(1)
                                 if !list.subtitle.isEmpty { Text(list.subtitle).font(.caption).foregroundStyle(Palette.text2).lineLimit(1) }
-                                Text(Self.count(keeper.progress(of: list.id))).font(.signal(.caption2)).foregroundStyle(Palette.text3)
+                                Text(KeptFacts.count(keeper.progress(of: list.id))).font(.signal(.caption2)).foregroundStyle(Palette.text3)
                             }
                         }
                     }
@@ -220,11 +245,21 @@ struct KeptListsView: View {
         .obsidianList()
         .navigationTitle("On This Device").screenTitleStyle()
         .accessibilityIdentifier("kept-lists")
+        #if DEBUG
+        // `-VTScreen keptAlbum` / `keptPlaylist` (pictures): the first kept album or playlist, opened.
+        .navigationDestination(isPresented: Binding(get: { sample != nil }, set: { if !$0 { sample = nil } })) {
+            if let sample { KeptListPage(session: session, id: sample) }
+        }
+        .task(id: KeptShelf.shared.keeper(for: session)?.store.lists.count) {
+            guard let screen = model.startScreen, screen == "keptAlbum" || screen == "keptPlaylist" else { return }
+            if let list = KeptShelf.shared.keeper(for: session)?.store.lists.first(where: { $0.kind == (screen == "keptAlbum" ? .album : .playlist) }) {
+                model.startScreen = nil
+                sample = list.id
+            }
+        }
+        #endif
     }
 
-    static func count(_ progress: KeptProgress) -> String {
-        progress.isComplete ? String(localized: "Songs: \(progress.total)") : String(localized: "Songs: \(progress.done) of \(progress.total)")
-    }
 }
 
 /// Why fetching isn't moving, when it isn't.
@@ -250,6 +285,8 @@ private struct KeptStatus: View {
 /// One kept album or playlist: its songs, playable here.
 struct KeptListPage: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(RemoteAppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let session: RemoteSession
     let id: String
 
@@ -257,35 +294,38 @@ struct KeptListPage: View {
         List {
             if let keeper = KeptShelf.shared.keeper(for: session), let list = keeper.store.list(id) {
                 Section {
-                    VStack(spacing: 14) {
-                        ArtworkView(key: list.artworkKey ?? list.tracks.first?.artworkKey, size: 600, cornerRadius: 10).frame(maxWidth: 240)
-                        Text(list.title).font(.serif(.title3, weight: .semibold)).multilineTextAlignment(.center)
-                        if !list.subtitle.isEmpty { Text(list.subtitle).foregroundStyle(Palette.text2) }
-                        FlowLayout(spacing: 6, lineSpacing: 6, centered: true) {
-                            Chip(text: KeptListsView.count(keeper.progress(of: id)))
-                            if keeper.store.madeSmaller(id) { Chip(text: String(localized: "SMALLER COPIES", comment: "Chip on a kept album: its songs were kept in the smaller form.")) }
-                        }
-                        HStack {
-                            Button { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: false, session: session) } label: {
-                                Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity)
-                            }
-                            Button { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: true, session: session) } label: {
-                                Label("Shuffle", systemImage: "shuffle").frame(maxWidth: .infinity)
-                            }
-                        }
-                        .buttonStyle(.bordered)
-                        .disabled(keeper.progress(of: id).done == 0 && !session.isConnected)
+                    SongListHeader(facts: KeptFacts.overline(list), factsID: "kept-facts", title: list.title, coverWidth: list.kind == .album ? 250 : 220) {
+                        PlaylistCover(keys: KeptFacts.covers(list))
+                    } details: { besideCover in
+                        details(of: list, keeper: keeper, leading: besideCover)
                     }
-                    .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
                 Section {
                     ForEach(Array(list.tracks.enumerated()), id: \.offset) { index, track in
                         let here = track.id.map { keeper.store.kept($0) != nil } ?? false
+                        // The song in the player is the brass row with its bars, as on an album's and a playlist's pages.
+                        let current = NowPlayingMark.isCurrent(track, current: session.shownPlayer?.nowPlaying?.track)
+                        let playing = current && session.shownPlayer?.playback == .playing
                         Button { PlayTarget.shared.playKept(list.tracks, startAt: index, shuffled: nil, session: session) } label: {
-                            MediaRow(title: track.title, subtitle: list.kind == .album ? track.format : "\(track.artist) — \(track.album)") {
-                                // A playlist's songs are from many albums: each shows its own cover, as on the playlist's page.
-                                if list.kind == .playlist { ArtworkView(key: track.artworkKey, size: 120, cornerRadius: 4).frame(width: 44) }
+                            MediaRow(title: track.title, subtitle: list.kind == .album ? track.format : "\(track.artist) — \(track.album)",
+                                     titleStyle: current ? Palette.brassHi : nil) {
+                                if list.kind == .playlist {
+                                    // A playlist's songs are from many albums: each shows its own cover, as on the playlist's page.
+                                    ArtworkView(key: track.artworkKey, size: 120, cornerRadius: 4).frame(width: 44)
+                                        .overlay {
+                                            if current {
+                                                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(.black.opacity(0.55))
+                                                PlayingBars(moving: playing)
+                                            }
+                                        }
+                                } else if current {
+                                    PlayingBars(moving: playing).rowIconColumn(alignment: .trailing)
+                                } else {
+                                    Text(verbatim: AlbumFacts.number(track, among: list.tracks)).font(.signal(.footnote)).foregroundStyle(Palette.text3)
+                                        .lineLimit(1).fixedSize().rowIconColumn(alignment: .trailing)
+                                }
                             } trailing: {
                                 state(of: track, here: here, keeper: keeper)
                                 Text(formatTime(track.duration)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -293,6 +333,7 @@ struct KeptListPage: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(current ? .isSelected : [])
                         .disabled(!here && !session.isConnected)
                         .opacity(here || session.isConnected ? 1 : 0.5)
                     }
@@ -301,12 +342,44 @@ struct KeptListPage: View {
                 }
             }
         }
+        .listSectionSpacing(.compact)
         .obsidianList()
+        .accessibilityIdentifier("kept-page")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { KeepButton(session: session, id: id) { nil } }
         }
         .onChange(of: KeptShelf.shared.keeper(for: session)?.isKept(id)) { _, kept in if kept == false { dismiss() } }
+    }
+
+    /// Under the name: the artist (in brass, and a way to the artist's albums while the Mac answers), how far the
+    /// fetching has come, and Play and Shuffle.
+    @ViewBuilder private func details(of list: KeptList, keeper: Keeper, leading: Bool) -> some View {
+        let progress = keeper.progress(of: id)
+        if !list.subtitle.isEmpty {
+            if list.kind == .album, session.isConnected {
+                Button { model.showInLibrary(.artist(list.subtitle)) } label: {
+                    Text(list.subtitle).font(.body.weight(.medium)).foregroundStyle(Palette.brass).multilineTextAlignment(leading ? .leading : .center)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Go to Artist"))
+            } else {
+                Text(list.subtitle).font(.body.weight(.medium)).foregroundStyle(Palette.text2).multilineTextAlignment(leading ? .leading : .center)
+            }
+        }
+        if KeptFacts.showsProgress(progress) || keeper.store.madeSmaller(id) {
+            FlowLayout(spacing: 6, lineSpacing: 6, centered: !leading) {
+                if KeptFacts.showsProgress(progress) { Badge(text: KeptFacts.count(progress), kind: .highlighted) }
+                if keeper.store.madeSmaller(id) { Badge(text: String(localized: "SMALLER COPIES", comment: "Chip on a kept album: its songs were kept in the smaller form.")) }
+            }
+        }
+        PlayShuffleButtons(stacked: RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize),
+                           playID: "kept-play", shuffleID: "kept-shuffle",
+                           play: { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: false, session: session) },
+                           shuffle: { PlayTarget.shared.playKept(list.tracks, startAt: 0, shuffled: true, session: session) })
+        .frame(maxWidth: leading ? 240 : .infinity)
+        .disabled(progress.done == 0 && !session.isConnected)
+        .padding(.top, 6)
     }
 
     @ViewBuilder private func state(of track: TrackSummary, here: Bool, keeper: Keeper) -> some View {

@@ -95,9 +95,13 @@ final class AdaptiveLayoutTests: XCTestCase {
     }
     func testLibraryDestinationsMapToOneCompactTab() {
         for place in RemoteDestination.fixed + [.source(3)] {
-            // Play On has no tab: on a phone it opens over Now Playing.
-            XCTAssertEqual(place.compactTab, place.isLibrary ? .library : place == .output ? .nowPlaying : place)
+            // Home, Search and Sources are tabs. Now Playing, the queue and Play On have none: on a phone they are
+            // sheets over the tabs, with Home under them.
+            let sheets: [RemoteDestination] = [.nowPlaying, .queue, .output]
+            XCTAssertEqual(place.compactTab, place.isLibrary ? .library : sheets.contains(place) ? .home : place)
         }
+        // The player rises over the tabs for Now Playing and for the queue inside it, and for nothing else.
+        XCTAssertEqual(RemoteDestination.fixed.filter(\.opensPlayer), [.nowPlaying, .queue])
         // Every page of the library, a source's among them, is under the Library tab in a narrow window.
         for place: RemoteDestination in [.songs, .genres, .recentlyAdded, .source(3)] { XCTAssertEqual(place.compactTab, .library) }
         XCTAssertEqual(RemoteDestination.starting(at: "genres"), .genres)
@@ -105,7 +109,13 @@ final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertEqual(RemoteDestination.starting(at: "album"), .library)
         XCTAssertEqual(RemoteDestination.starting(at: "coverFlow"), .library)
         XCTAssertEqual(RemoteDestination.starting(at: "artists"), .artists)
-        XCTAssertEqual(RemoteDestination.starting(at: nil), .nowPlaying)
+        // The app opens on Home; the player is asked for by name.
+        XCTAssertEqual(RemoteDestination.starting(at: nil), .home)
+        XCTAssertEqual(RemoteDestination.starting(at: "nowPlaying"), .nowPlaying)
+        XCTAssertEqual(RemoteDestination.starting(at: "lyrics"), .nowPlaying)
+        XCTAssertEqual(RemoteDestination.starting(at: "queue"), .queue)
+        XCTAssertEqual(RemoteDestination.starting(at: "search"), .search)
+        XCTAssertEqual(RemoteDestination.search.compactTab, .search)
         // Sources is a tab of its own, not a page of the library.
         XCTAssertEqual(RemoteDestination.starting(at: "sources"), .sources)
         XCTAssertEqual(RemoteDestination.sources.compactTab, .sources)

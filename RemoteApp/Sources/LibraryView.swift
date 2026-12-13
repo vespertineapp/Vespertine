@@ -13,7 +13,6 @@ struct LibraryView: View {
     @Environment(RemoteAppModel.self) private var model
     let session: RemoteSession
     var section: RemoteDestination? = nil
-    @State private var search = ""
     /// What the pages pushed are kept under: the Library's tab, or the sidebar's section on an iPad.
     private var placeKey: String { section?.id ?? "library" }
     /// The pages pushed: places by name (`"albums"`, `"songs"`…) and sources (`SourceSummary`).
@@ -29,15 +28,12 @@ struct LibraryView: View {
             Group {
                 if let section {
                     sectionContent(section)
-                } else if search.trimmingCharacters(in: .whitespaces).isEmpty {
-                    root
                 } else {
-                    SearchPage(session: session, text: search)
+                    root
                 }
             }
             .obsidianList()
             .navigationTitle(section?.title ?? String(localized: "Library"))
-            .searchable(text: $search, prompt: Text("Songs, artists, albums"))
             .navigationDestination(for: String.self) { place in
                 switch place {
                 case "artists": ArtistsList(session: session)
@@ -51,19 +47,31 @@ struct LibraryView: View {
                 }
             }
             .navigationDestination(for: SourceSummary.self) { SourcePage(session: session, source: $0) }
+            .navigationDestination(for: LibraryRoute.self) { route in
+                switch route {
+                case .album: AlbumView(session: session, album: route.album ?? AlbumSummary(key: "", title: "", artist: "", year: nil, trackCount: 0, duration: 0, format: "", artworkKey: nil, hiRes: false, dsd: false, multichannel: false))
+                case .artist(let name): AlbumsGrid(session: session, listing: .artist(name))
+                }
+            }
             .task(id: session.isConnected) {
                 if case .library(let loaded) = await session.send(.library) { overview = loaded }
             }
+            // A song's album or artist, asked for from elsewhere: shown once this page is there to push it.
+            .task(id: model.libraryAsked) {
+                guard placeKey == "library", let route = model.libraryRouteAsked else { return }
+                model.libraryRouteAsked = nil
+                await Task.yield()
+                if model.libraryPlace.key != placeKey || model.libraryPlace.path.isEmpty { path.wrappedValue = NavigationPath([route]) }
+            }
             .onAppear {
-                #if DEBUG
-                if model.startScreen == "search" { search = "Harbor"; model.startScreen = nil }
-                #endif
                 guard section == nil else { return }
                 switch model.startScreen {
                 case "albums", "coverFlow", "album": path.wrappedValue = NavigationPath(["albums"]); if model.startScreen != "album" { model.startScreen = nil }
                 case "artists", "songs", "genres", "recentlyAdded", "playlists", "favorites", "kept":
                     if let screen = model.startScreen { path.wrappedValue = NavigationPath([screen]) }
                     model.startScreen = nil
+                // The kept page opens the album or playlist itself, once it is listed.
+                case "keptAlbum", "keptPlaylist": path.wrappedValue = NavigationPath(["kept"])
                 default: break
                 }
             }
@@ -88,12 +96,12 @@ struct LibraryView: View {
                 rootLink("favorites", .favorites, count: overview?.favorites)
                 if !session.isShare { rootLink("playlists", .playlists, count: overview?.playlists) }
             }
-            if !session.isDemo {
+            if KeptShelf.shared.offersKept(session) {
                 Section { rootLink("kept", .kept, count: KeptShelf.shared.keeper(for: session)?.store.lists.count) }
             }
             // The Mac's own folders, under its name: "Sources" is this app's Macs, shares and folders.
             if !session.isShare, let sources = overview?.sources, !sources.isEmpty {
-                Section(header: Text(verbatim: model.macInUse?.name ?? session.pairing.name)) {
+                Section(header: SectionLabel(verbatim: model.macInUse?.name ?? session.pairing.name)) {
                     ForEach(sources) { source in
                         NavigationLink(value: source) { SourceLabel(source: source) }
                     }
@@ -109,9 +117,7 @@ struct LibraryView: View {
     }
 
     @ViewBuilder private func sectionContent(_ place: RemoteDestination) -> some View {
-        if !search.trimmingCharacters(in: .whitespaces).isEmpty {
-            SearchPage(session: session, text: search)
-        } else {
+        do {
             switch place {
             case .artists: ArtistsList(session: session).readablePane()
             case .songs: SongsList(session: session).readablePane()
@@ -133,7 +139,7 @@ struct LibraryView: View {
 }
 
 /// What the Mac found, in the groups its own search shows: artists, albums, playlists, then songs.
-private struct SearchPage: View {
+struct SearchPage: View {
     let session: RemoteSession
     let text: String
     @State private var found = SearchResults(tracks: [], albums: [], artists: [], playlists: [])
@@ -142,7 +148,7 @@ private struct SearchPage: View {
     var body: some View {
         List {
             if !found.artists.isEmpty {
-                Section("Artists") {
+                Section(label: "Artists") {
                     ForEach(found.artists) { artist in
                         NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
                             MediaRow(title: artist.name, spread: false) {
@@ -153,7 +159,7 @@ private struct SearchPage: View {
                 }
             }
             if !found.albums.isEmpty {
-                Section("Albums") {
+                Section(label: "Albums") {
                     ForEach(found.albums) { album in
                         NavigationLink { AlbumView(session: session, album: album) } label: {
                             MediaRow(title: album.title, subtitle: album.artist, spread: false) {
@@ -164,14 +170,14 @@ private struct SearchPage: View {
                 }
             }
             if !found.playlists.isEmpty {
-                Section("Playlists") {
+                Section(label: "Playlists") {
                     ForEach(found.playlists) { playlist in
                         NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
                     }
                 }
             }
             if !found.tracks.isEmpty {
-                Section("Songs") {
+                Section(label: "Songs") {
                     TrackRows(session: session, tracks: found.tracks, play: SongTap.songs(found.tracks))
                 }
             }
@@ -328,9 +334,13 @@ struct AlbumsGrid: View {
         }
     }
 
+    /// How many albums the page has, once the library has said (all of them, not only the ones fetched so far).
+    private var countLine: String? { ListCount.line(.albums, total: total ?? (loading ? nil : albums.count)) }
+
     private var grid: some View {
         GeometryReader { geometry in
             ScrollView {
+                GridCountLine(text: countLine)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: RemoteLayout.albumColumns(width: min(geometry.size.width, 1200), accessibilityText: typeSize.isAccessibilitySize)), spacing: 20) {
                     ForEach(albums) { album in
                         NavigationLink { AlbumView(session: session, album: album) } label: {
@@ -352,7 +362,8 @@ struct AlbumsGrid: View {
                         .onAppear { if album.key == albums.last?.key { Task { await loadMore() } } }
                     }
                 }
-                .padding()
+                .padding([.horizontal, .bottom])
+                .padding(.top, countLine == nil ? 16 : 10)
                 .frame(maxWidth: 1200)
                 .frame(maxWidth: .infinity)
                 if loading { ProgressView().padding() }
@@ -401,9 +412,11 @@ struct AlbumsGrid: View {
 }
 
 struct AlbumView: View {
+    @Environment(RemoteAppModel.self) private var model
     let session: RemoteSession
     let album: AlbumSummary
     @State private var tracks: [TrackSummary] = []
+    @State private var load = ListLoad.loading
     @State private var feedback = CommandFeedback()
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -411,28 +424,22 @@ struct AlbumView: View {
     var body: some View {
         List {
             Section {
-                // One layout, chosen outright: a row that measures two candidates inside a self-sizing list row is more
-                // than this header needs.
-                Group {
-                    if sizeClass == .regular && !typeSize.isAccessibilitySize {
-                        HStack(alignment: .bottom, spacing: 28) {
-                            ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10).frame(width: 240, height: 240)
-                            albumInfo(leading: true).frame(maxWidth: 420)
-                            Spacer(minLength: 0)
-                        }
-                    } else {
-                        VStack(spacing: 16) {
-                            ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10).frame(maxWidth: 280)
-                            albumInfo(leading: false)
-                        }
-                    }
+                SongListHeader(facts: AlbumFacts.overline(album, tracks: tracks), factsID: "album-facts", title: album.title) {
+                    ArtworkView(key: album.artworkKey, size: 800, cornerRadius: 10)
+                } details: { besideCover in
+                    albumDetails(leading: besideCover)
                 }
-                .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
-            TrackRows(session: session, tracks: tracks, play: SongTap.album(key: album.key), numbered: true)
+            Section {
+                TrackRows(session: session, tracks: tracks, play: SongTap.album(key: album.key), numbered: true)
+                ListNotice(load: load, isEmpty: tracks.isEmpty) { Task { await loadTracks() } }
+            }
         }
+        .listSectionSpacing(.compact)
         .obsidianList()
+        .accessibilityIdentifier("album-page")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -443,76 +450,108 @@ struct AlbumView: View {
             }
         }
         .feedback(feedback)
-        .task(id: session.isConnected) { if tracks.isEmpty, case .tracks(let items) = await session.send(.albumTracks(key: album.key)) { tracks = items } }
+        .task(id: session.isConnected) { if tracks.isEmpty { await loadTracks() } }
     }
 
-    private func albumInfo(leading: Bool) -> some View {
-        VStack(alignment: leading ? .leading : .center, spacing: 10) {
-            Text(album.title).font(.serif(leading ? .title2 : .title3, weight: .semibold)).multilineTextAlignment(leading ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(album.artist).foregroundStyle(Palette.text2)
-            FlowLayout(spacing: 6, lineSpacing: 6) {
-                Chip(text: album.format, highlighted: album.hiRes || album.dsd)
-                if let year = album.year { Chip(text: String(year)) }
+    private func loadTracks() async {
+        load = .loading
+        let reply = await session.send(.albumTracks(key: album.key))
+        if case .tracks(let items) = reply { tracks = items }
+        load = ListLoad.after(reply, listed: { if case .tracks = reply { true } else { false } }())
+    }
+
+    @ViewBuilder private func albumDetails(leading: Bool) -> some View {
+            // The artist in brass, as on the Mac; a tap lists the artist's albums.
+            Button { model.showInLibrary(.artist(album.artist)) } label: {
+                Text(album.artist).font(.body.weight(.medium)).foregroundStyle(Palette.brass)
+                    .multilineTextAlignment(leading ? .leading : .center)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Go to Artist"))
+            .accessibilityIdentifier("album-artist")
+            if let format = AlbumFacts.format(album, tracks: tracks) {
+                Badge(text: format, kind: album.hiRes || album.dsd ? .highlighted : .neutral)
             }
             // Side by side under the cover; one over the other beside it (an iPad with its sidebar open leaves the two
             // words no room on one line) and at the largest text sizes. Chosen outright, never measured: a one-line
             // label "fits" anywhere by losing its word to an ellipsis.
-            let buttons = RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize)
-                ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout())
-            buttons { playButtons }
+            PlayShuffleButtons(stacked: RemoteLayout.albumButtonsStack(besideCover: leading, accessibilityText: typeSize.isAccessibilitySize),
+                               playID: "album-play", shuffleID: "album-shuffle",
+                               play: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: false)) },
+                               shuffle: { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) })
                 .frame(maxWidth: leading ? 240 : .infinity)
-            .buttonStyle(.bordered)
-            .disabled(!session.isConnected)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder private var playButtons: some View {
-        Button { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: false)) } label: {
-            Label("Play", systemImage: "play.fill").lineLimit(1).frame(maxWidth: .infinity)
-        }
-        Button { feedback.run(session, .playAlbum(key: album.key, startAt: 0, shuffled: true)) } label: {
-            Label("Shuffle", systemImage: "shuffle").lineLimit(1).frame(maxWidth: .infinity)
-        }
+                .disabled(!session.isConnected)
+                .padding(.top, 6)
     }
 }
 
 struct ArtistsList: View {
     let session: RemoteSession
     @State private var artists: [ArtistSummary] = []
+    @State private var load = ListLoad.loading
     @State private var filter = ""
 
     var body: some View {
-        List(artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }) { artist in
-            NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
-                MediaRow(title: artist.name, subtitle: String(localized: "Albums: \(artist.albumCount)"), spread: false) {
-                    ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
-                } trailing: {}
+        let shown = artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }
+        List {
+            Section {
+                ForEach(shown) { artist in
+                    NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
+                        MediaRow(title: artist.name, subtitle: String(localized: "\(artist.albumCount) albums"), titleFont: .serif(.body, weight: .medium), spread: false) {
+                            ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
+                        } trailing: {}
+                    }
+                }
+            } header: {
+                CountLine(ListCount.line(.artists, total: artists.count, shown: shown.count))
             }
+            ListNotice(load: load, isEmpty: artists.isEmpty) { Task { await ask() } }
         }
         .obsidianList()
         .searchable(text: $filter)
         .navigationTitle("Artists").screenTitleStyle()
-        .task(id: session.isConnected) { if case .artists(let items) = await session.send(.artists) { artists = items } }
+        .accessibilityIdentifier("artists-list")
+        .task(id: session.isConnected) { await ask() }
+    }
+
+    private func ask() async {
+        if artists.isEmpty { load = .loading }
+        let reply = await session.send(.artists)
+        if case .artists(let items) = reply { artists = items }
+        load = ListLoad.after(reply, listed: { if case .artists = reply { true } else { false } }())
     }
 }
 
 struct PlaylistsList: View {
     let session: RemoteSession
     @State private var playlists: [PlaylistSummary] = []
+    @State private var load = ListLoad.loading
 
     var body: some View {
-        List(playlists) { playlist in
-            NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
-                .accessibilityIdentifier("playlist-\(playlist.id)")
+        List {
+            Section {
+                ForEach(playlists) { playlist in
+                    NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
+                        .accessibilityIdentifier("playlist-\(playlist.id)")
+                }
+            } header: {
+                CountLine(ListCount.line(.playlists, total: playlists.count))
+            }
+            ListNotice(load: load, isEmpty: playlists.isEmpty) { Task { await ask() } }
         }
         .obsidianList()
         .navigationTitle("Playlists").screenTitleStyle()
         .accessibilityIdentifier("playlists-list")
         // Again each time the list shows: a song added to a playlist since then shows in its count.
-        .task(id: session.isConnected) { if case .playlists(let items) = await session.send(.playlists) { playlists = items } }
-        .refreshable { if case .playlists(let items) = await session.send(.playlists) { playlists = items } }
+        .task(id: session.isConnected) { await ask() }
+        .refreshable { await ask() }
+    }
+
+    private func ask() async {
+        if playlists.isEmpty { load = .loading }
+        let reply = await session.send(.playlists)
+        if case .playlists(let items) = reply { playlists = items }
+        load = ListLoad.after(reply, listed: { if case .playlists = reply { true } else { false } }())
     }
 }
 
@@ -568,6 +607,7 @@ struct TrackListView: View {
     var sorts = false
     @AppStorage("favoriteSort") private var sortName = SongSort.title.rawValue
     @State private var loaded: [TrackSummary] = []
+    @State private var state = ListLoad.loading
     @State private var feedback = CommandFeedback()
     private var sort: SongSort? { sorts ? SongSort(rawValue: sortName) ?? .title : nil }
     /// The songs as listed: as the Mac sent them, or in the order chosen.
@@ -577,28 +617,34 @@ struct TrackListView: View {
         let tracks = tracks
         List {
             // Play and Shuffle, as a playlist's page has them (Favorites is a list of songs like one).
+            // Over them how many songs there are, as under the name of a page on the Mac.
             if !tracks.isEmpty {
-                HStack {
-                    Button { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: false)) } label: {
-                        Label("Play", systemImage: "play.fill").lineLimit(1).frame(maxWidth: .infinity)
-                    }
-                    .accessibilityIdentifier("list-play")
-                    Button { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: true)) } label: {
-                        Label("Shuffle", systemImage: "shuffle").lineLimit(1).frame(maxWidth: .infinity)
-                    }
-                    .accessibilityIdentifier("list-shuffle")
+                Section {
+                    PlayShuffleButtons(play: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: false)) },
+                                       shuffle: { feedback.run(session, .playTracks(ids: tracks.compactMap(\.id), startAt: 0, shuffled: true)) })
+                    .disabled(!session.isConnected)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } header: {
+                    CountLine(ListCount.line(.songs, total: tracks.count))
                 }
-                .buttonStyle(.bordered)
-                .disabled(!session.isConnected)
-                .listRowBackground(Color.clear)
+                .listSectionSpacing(.compact)
             }
-            TrackRows(session: session, tracks: tracks, play: play ?? SongTap.songs(tracks), detail: sort.flatMap(SongSortMenu.detail(for:)))
+            Section { TrackRows(session: session, tracks: tracks, play: play ?? SongTap.songs(tracks), detail: sort.flatMap(SongSortMenu.detail(for:))) }
+            ListNotice(load: state, isEmpty: tracks.isEmpty) { Task { await ask() } }
         }
         .feedback(feedback)
         .obsidianList()
         .navigationTitle(title).screenTitleStyle()
         .toolbar { if sorts { ToolbarItem(placement: .topBarTrailing) { SongSortMenu(sortName: $sortName) } } }
-        .task(id: session.isConnected) { if case .tracks(let items) = await session.send(load) { loaded = items } }
+        .task(id: session.isConnected) { await ask() }
+    }
+
+    private func ask() async {
+        if loaded.isEmpty { state = .loading }
+        let reply = await session.send(load)
+        if case .tracks(let items) = reply { loaded = items }
+        state = ListLoad.after(reply, listed: { if case .tracks = reply { true } else { false } }())
     }
 }
 
@@ -612,6 +658,8 @@ struct TrackRows: View {
     var numbered = false
     /// A word beside each song (its plays or a date, when the list is sorted by one); nil: none.
     var detail: ((TrackSummary) -> String?)? = nil
+    /// Outside a list (a shelf on Home): the rows draw their own hairlines and keep their own room.
+    var divided = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var feedback = CommandFeedback()
@@ -623,6 +671,9 @@ struct TrackRows: View {
             // At the accessibility sizes the copies button goes under the song, which keeps the row's whole width.
             let row = RemoteLayout.rowStacks(accessibilityText: typeSize.isAccessibilitySize)
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+            // The song in the player is the brass row, as on the Mac, with bars that move while it plays.
+            let current = NowPlayingMark.isCurrent(track, current: session.shownPlayer?.nowPlaying?.track)
+            let playing = current && session.shownPlayer?.playback == .playing
             row {
                 Button {
                     // A song the Mac streams (a music server's, TIDAL's) has no file to send: on this device it is refused
@@ -633,11 +684,23 @@ struct TrackRows: View {
                         feedback.run(session, play(index))
                     }
                 } label: {
-                    MediaRow(title: track.title, subtitle: numbered ? track.format : "\(track.artist) — \(track.album)") {
+                    MediaRow(title: track.title, subtitle: numbered ? track.format : "\(track.artist) — \(track.album)",
+                             titleStyle: current ? Palette.brassHi : nil) {
                         if numbered {
-                            Text(track.trackNumber.map(String.init) ?? "").font(.callout.monospacedDigit()).foregroundStyle(.secondary).rowIconColumn(alignment: .trailing)
+                            if current {
+                                PlayingBars(moving: playing).rowIconColumn(alignment: .trailing)
+                            } else {
+                                Text(verbatim: AlbumFacts.number(track, among: tracks)).font(.signal(.footnote)).foregroundStyle(Palette.text3)
+                                    .lineLimit(1).fixedSize().rowIconColumn(alignment: .trailing)
+                            }
                         } else {
                             ArtworkView(key: track.artworkKey, size: 120, cornerRadius: 4).frame(width: 44)
+                                .overlay {
+                                    if current {
+                                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(.black.opacity(0.55))
+                                        PlayingBars(moving: playing)
+                                    }
+                                }
                         }
                     } trailing: {
                         if model.onlyHere(id: track.id) { OnlyHereMark() }
@@ -646,7 +709,7 @@ struct TrackRows: View {
                             Text(words).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                         }
                         if track.favorite {
-                            Image(systemName: "heart.fill").font(.caption).foregroundStyle(.secondary)
+                            Image(systemName: "heart.fill").font(.caption).foregroundStyle(Palette.brass)
                                 .accessibilityLabel(Text("Favorites"))
                         }
                         if RemoteLayout.rowShowsLength(copies: track.copies?.count ?? 0, regularWidth: sizeClass == .regular) {
@@ -657,9 +720,14 @@ struct TrackRows: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("song-row")
+                .accessibilityAddTraits(current ? .isSelected : [])
                 if let copies = track.copies, copies.count > 1 {
                     SongCopiesButton(session: session, track: track, list: tracks, index: index)
                 }
+            }
+            .padding(.vertical, divided ? 8 : 0)
+            .overlay(alignment: .bottom) {
+                if divided, index < tracks.count - 1 { Rectangle().fill(Palette.hairline).frame(height: 1) }
             }
             .contextMenu {
                 if let id = track.id {
@@ -673,6 +741,16 @@ struct TrackRows: View {
                     }
                     if !session.isShare {
                         Button { adding = PlaylistAddition(id: id, title: track.title) } label: { Label("Add to a Playlist…", systemImage: "text.badge.plus") }
+                    }
+                }
+                // From a song to where it is from. Not in the album's own list, which is already there.
+                if !numbered {
+                    Divider()
+                    if !track.albumKey.isEmpty {
+                        Button { model.showInLibrary(.album(track)) } label: { Label("Go to Album", systemImage: "square.stack") }
+                    }
+                    if !track.artist.isEmpty {
+                        Button { model.showInLibrary(.artist(track.artist)) } label: { Label("Go to Artist", systemImage: "music.mic") }
                     }
                 }
             }
@@ -710,7 +788,7 @@ struct AddToPlaylistSheet: View {
                 // A smart playlist chooses its own songs.
                 let own = playlists.filter { !$0.smart }
                 if !own.isEmpty {
-                    Section("Playlists") {
+                    Section(label: "Playlists") {
                         ForEach(own) { playlist in
                             Button { answer(.addToPlaylist(id: playlist.id, ids: [addition.id])) } label: {
                                 Label(playlist.name, systemImage: "music.note.list").foregroundStyle(Palette.text)
@@ -736,6 +814,24 @@ struct AddToPlaylistSheet: View {
             default: dismiss()
             }
         }
+    }
+}
+
+/// A page of the Library reached from a song rather than from a list: its album, or its artist.
+nonisolated enum LibraryRoute: Hashable, Sendable {
+    case album(key: String, title: String, artist: String, artworkKey: String?)
+    case artist(String)
+
+    /// The album a song is on.
+    static func album(_ track: TrackSummary) -> LibraryRoute {
+        .album(key: track.albumKey, title: track.album, artist: track.artist, artworkKey: track.artworkKey)
+    }
+
+    /// The album as far as a song knows it: its page fills in the rest (how many songs, how long) from its songs.
+    var album: AlbumSummary? {
+        guard case .album(let key, let title, let artist, let artworkKey) = self else { return nil }
+        return AlbumSummary(key: key, title: title, artist: artist, year: nil, trackCount: 0, duration: 0, format: "", artworkKey: artworkKey,
+                            hiRes: false, dsd: false, multichannel: false)
     }
 }
 
