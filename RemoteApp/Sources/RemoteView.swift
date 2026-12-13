@@ -222,24 +222,56 @@ struct RemoteView: View {
     }
 }
 
-/// What's playing, in one line above the tab bar; a tap opens Now Playing.
+/// What the mini player says about the signal, as the Mac's mini player does beside its transport: what the output
+/// receives ("24/96"), with the mark that says whether it arrived untouched.
+nonisolated enum MiniPlayerFacts {
+    struct Signal: Equatable {
+        let format: String
+        let bitPerfect: Bool
+    }
+
+    /// nil when the player hasn't said what the output receives: no mark stands by itself, claiming nothing.
+    static func signal(_ signal: SignalSummary?) -> Signal? {
+        guard let signal else { return nil }
+        let format = signal.deviceFormat.trimmingCharacters(in: .whitespaces)
+        return format.isEmpty ? nil : Signal(format: format, bitPerfect: signal.bitPerfect)
+    }
+}
+
+/// What's playing, in one line above the tab bar, in the shape of the Mac's mini player: the cover flush with its
+/// leading edge, the name in the serif face, the signal in brass, and the position as a brass line along the bottom.
+/// A tap opens Now Playing.
 struct MiniPlayer: View {
     let session: RemoteSession
     let open: () -> Void
     @State private var feedback = CommandFeedback()
+    @ScaledMetric(relativeTo: .subheadline) private var height: CGFloat = 56
 
     var body: some View {
         if let track = session.shownPlayer?.nowPlaying?.track {
-            HStack(spacing: 12) {
+            HStack(spacing: 4) {
                 Button(action: open) {
                     HStack(spacing: 12) {
-                        ArtworkView(key: track.artworkKey, size: 160, cornerRadius: 5).frame(width: 40, height: 40)
-                        VStack(alignment: .leading, spacing: 1) {
+                        // Flush with the edge and as tall as the player, as on the Mac: the player's own corners cut it.
+                        ArtworkView(key: track.artworkKey, size: 200, cornerRadius: 0).frame(width: height, height: height)
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(track.title).font(.serif(.subheadline, weight: .medium)).foregroundStyle(Palette.text).lineLimit(1)
                             if let converting = session.phone?.playback.preparing {
                                 Text(PlayTarget.preparing(converting.kind, progress: converting.progress, share: session.isShare)).font(.caption).foregroundStyle(Palette.brass).lineLimit(1)
                             } else {
-                                Text(track.artist).font(.caption).foregroundStyle(Palette.text2).lineLimit(1)
+                                HStack(spacing: 6) {
+                                    if let signal = MiniPlayerFacts.signal(session.shownPlayer?.signal) {
+                                        // A filled dot or a ring beside the format, so untouched or converted isn't colour alone.
+                                        HStack(spacing: 4) {
+                                            StatusDot(standing: signal.bitPerfect ? .inUse : .trouble)
+                                            Text(verbatim: signal.format).font(.signal(.caption2).weight(.medium))
+                                                .foregroundStyle(signal.bitPerfect ? Palette.brassHi : Palette.copper)
+                                                .lineLimit(1).fixedSize()
+                                        }
+                                        .accessibilityHidden(true)
+                                    }
+                                    Text(track.artist).font(.caption).foregroundStyle(Palette.text2).lineLimit(1)
+                                }
                             }
                         }
                         Spacer(minLength: 0)
@@ -249,7 +281,7 @@ struct MiniPlayer: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Now Playing: \(track.title), \(track.artist)"))
                 .accessibilityHint(Text("Opens Now Playing"))
-                HStack(spacing: 12) {
+                HStack(spacing: 4) {
                     // Where it plays, a tap from changing it.
                     PlayOnButton(session: session, symbolOnly: true).foregroundStyle(Palette.text2)
                     Button { feedback.run(session, .playPause) } label: {
@@ -257,20 +289,25 @@ struct MiniPlayer: View {
                             .font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
                     }
                     .accessibilityLabel(session.shownPlayer?.playback == .playing ? Text("Pause") : Text("Play"))
+                    // The Mac's skip: to the next song, a bar at its end (two triangles say "seek").
                     Button { feedback.run(session, .next) } label: {
-                        Image(systemName: "forward.fill").font(.body).frame(width: 44, height: 44).contentShape(Rectangle())
+                        Image(systemName: "forward.end.fill").font(.body).frame(width: 44, height: 44).contentShape(Rectangle())
                     }
                     .accessibilityLabel(Text("Next"))
                 }
                 .playbackDirection()
+                .padding(.trailing, 4)
             }
             .buttonStyle(.plain)
             .foregroundStyle(Palette.text)
             .disabled(!session.canControl)
-            .padding(.leading, 10).padding(.trailing, 6).padding(.vertical, 7)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(alignment: .bottom) { MiniProgress(session: session).padding(.horizontal, 14).playbackDirection() }
+            .frame(minHeight: height)
+            // The Mac's panel, not glass: the rows that scroll behind fade into the ground before they reach it.
+            .background(Palette.raised)
+            .overlay(alignment: .bottom) { MiniProgress(session: session).playbackDirection() }
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Palette.hairlineStrong, lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
             .frame(maxWidth: 760)
             .padding(.horizontal, 10).padding(.bottom, 6)
             .frame(maxWidth: .infinity)
@@ -284,6 +321,7 @@ struct MiniPlayer: View {
     }
 }
 
+/// How far the song has come: a brass line on a faint one, along the whole bottom edge, as on the Mac's mini player.
 private struct MiniProgress: View {
     let session: RemoteSession
 
@@ -292,10 +330,10 @@ private struct MiniProgress: View {
             let played = RemoteLayout.played(position: session.shownPlayer?.expectedPosition(at: context.date) ?? 0,
                                              duration: session.shownPlayer?.duration ?? 0)
             GeometryReader { geometry in
-                Capsule().fill(Palette.brass)
-                    .frame(width: max(0, geometry.size.width) * played, height: 1.5)
+                Rectangle().fill(Palette.text.opacity(0.08))
+                    .overlay(alignment: .leading) { Rectangle().fill(Palette.brass).frame(width: max(0, geometry.size.width) * played) }
             }
-            .frame(height: 1.5)
+            .frame(height: 2)
         }
         .accessibilityHidden(true)
     }

@@ -55,7 +55,7 @@ struct MacSoundSection: View {
             }
             if let balance = sound.balance { balanceRows(balance) }
         } header: {
-            if let output { Text(output) }
+            if let output { SectionLabel(verbatim: output) }
         }
         // The Mac's value takes over once it is the one the slider was left at (while a finger moves the slider, and
         // until the Mac has caught up, its older values would pull the knob back).

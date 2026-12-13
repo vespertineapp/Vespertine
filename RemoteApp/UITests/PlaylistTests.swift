@@ -54,7 +54,7 @@ final class PlaylistTests: XCTestCase {
         openQueue()
         XCTAssertTrue(waitFor { self.queueTitles().first == tapped }, "playing: \(queueTitles().first ?? "nothing")")
         capture("queue-after-tap")
-        XCTAssertEqual(collect(in: element("queue-list"), queueRows), Array(titles[start...]), "the rest follows in the playlist's order")
+        XCTAssertEqual(collectQueue(), Array(titles[start...]), "the rest follows in the playlist's order")
     }
 
     func testPlayStartsAtTheFirstSongInOrder() {
@@ -64,7 +64,7 @@ final class PlaylistTests: XCTestCase {
         element("playlist-play").tap()
         openQueue()
         XCTAssertTrue(waitFor { self.queueTitles().first == titles[0] })
-        XCTAssertEqual(collect(in: element("queue-list"), queueRows), titles)
+        XCTAssertEqual(collectQueue(), titles)
     }
 
     func testShufflePlaysEverySongFromARandomOne() {
@@ -78,7 +78,7 @@ final class PlaylistTests: XCTestCase {
             XCTAssertTrue(waitFor { !self.queueTitles().isEmpty })
             firsts.insert(queueTitles()[0])
             if firsts.count == 1 && round == 0 {
-                let queued = collect(in: element("queue-list"), queueRows)
+                let queued = collectQueue()
                 XCTAssertEqual(queued.count, 14, "every song is queued")
                 XCTAssertEqual(Set(queued), Set(titles))
             }
@@ -205,8 +205,21 @@ final class PlaylistTests: XCTestCase {
         app.buttons.matching(identifier: "queue-row")
     }
 
+    /// The song that plays, then what follows it. With the queue in the cover's place the song that plays is the
+    /// player's own title under it, not a row of the queue.
     private func queueTitles() -> [String] {
-        queueRows().allElementsBoundByIndex.map { Self.title(of: $0.label) }
+        playingAbove() + queueRows().allElementsBoundByIndex.map { Self.title(of: $0.label) }
+    }
+
+    private func playingAbove() -> [String] {
+        guard element("queue-panel").exists, element("player-title").exists else { return [] }
+        return [element("player-title").label]
+    }
+
+    /// Every song of the queue in order, the one that plays first.
+    private func collectQueue() -> [String] {
+        let playing = playingAbove()
+        return playing + collect(in: element("queue-list"), queueRows).filter { !playing.contains($0) }
     }
 
     /// Every title of a lazy list (only the rows on screen exist), read while scrolling to its end, in order; then back to the top.
@@ -220,7 +233,14 @@ final class PlaylistTests: XCTestCase {
                 if !titles.contains(title) { titles.append(title) }
             }
             still = titles.count == before ? still + 1 : 0
-            list.swipeUp()
+            if list.identifier == "queue-list" {
+                // The queue in the cover's place is a few rows tall: a flick would carry rows past unread. A slow drag
+                // of less than its height, held at the end so nothing coasts.
+                list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+                    .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)), withVelocity: .slow, thenHoldForDuration: 0.2)
+            } else {
+                list.swipeUp()
+            }
         }
         // Back to the top. Not for the queue: it is a sheet, and a swipe down at its top closes it.
         if list.identifier != "queue-list" { for _ in 0..<6 { list.swipeDown(velocity: .fast) } }

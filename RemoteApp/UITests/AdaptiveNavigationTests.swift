@@ -50,9 +50,14 @@ final class AdaptiveNavigationTests: XCTestCase {
             // The player is over the tabs, with the queue inside it; closed, the tabs and the mini player are there.
             XCTAssertFalse(app.tabBars.buttons["Now Playing"].exists)
             XCTAssertFalse(app.tabBars.buttons["Queue"].exists)
+            // The queue takes the cover's place, the transport staying put; the same button puts the cover back.
             element("queue-button").tap()
-            XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 5))
-            element("queue-done").tap()
+            XCTAssertTrue(element("queue-panel").waitForExistence(timeout: 5))
+            XCTAssertFalse(element("now-playing-art").exists)
+            XCTAssertTrue(app.buttons["Play"].exists || app.buttons["Pause"].exists, "the transport stays under the queue")
+            element("queue-button").tap()
+            XCTAssertTrue(element("now-playing-art").waitForExistence(timeout: 5))
+            XCTAssertFalse(element("queue-panel").exists)
             element("player-close").tap()
             XCTAssertTrue(app.navigationBars["Home"].waitForExistence(timeout: 5))
             XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5))
@@ -180,12 +185,15 @@ final class AdaptiveNavigationTests: XCTestCase {
 
     func testRotationRetainsQueueAndControlsRemainReachable() {
         launch(screen: "queue")
-        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 15))
+        // Upright the queue is in the cover's place; on its side, where the cover is beside the controls, it is a
+        // sheet over the player. Turning the device keeps it either way.
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 15))
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Clear"].isHittable)
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(app.navigationBars["Queue"].exists)
+        XCTAssertTrue(element("queue-list").waitForExistence(timeout: 5))
     }
 
     func testLargeTypePlayerCanScrollToTransport() {

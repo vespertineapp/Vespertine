@@ -97,7 +97,7 @@ struct SpeedSection: View {
                     .accessibilityIdentifier("speed-reset")
             }
         } header: {
-            Text("Speed")
+            SectionLabel("Speed")
         } footer: {
             Text("Songs play faster or slower. The pitch follows the speed, as on a turntable; Keep Pitch changes only the tempo. At 1.00× nothing is changed. DSD sent to a DAC as DoP, and surround handed whole to iOS or to a multichannel output, always play at normal speed.")
         }
@@ -161,7 +161,7 @@ struct BalanceSection: View {
                     .accessibilityIdentifier("balance-center")
             }
         } header: {
-            Text("Balance")
+            SectionLabel("Balance")
         } footer: {
             Text("Turns one side down and never the other one up; centered, nothing is changed. Each output, a speaker, headphones or a DAC, keeps its own balance. It applies to stereo songs, not to mono, surround or DoP.")
         }
@@ -199,7 +199,7 @@ struct EqualizerSection: View {
                     .accessibilityIdentifier("equalizer-remove")
             }
         } header: {
-            Text("Equalizer")
+            SectionLabel("Equalizer")
         } footer: {
             Text("Shapes the sound with up to 20 filters. Import an AutoEQ or Equalizer APO file, or use the ten graphic bands. Each output keeps its own choice. It is not applied to DoP, nor to surround handed whole to iOS.")
         }
@@ -302,7 +302,7 @@ struct SleepSection: View {
                         .accessibilityIdentifier("sleep-countdown")
                 }
             } header: {
-                Text("Sleep Timer")
+                SectionLabel("Sleep Timer")
             } footer: {
                 Text("Pauses the music after a time, or when the song ends. The last ten seconds fade out. Off until you set it, and off again once it has paused the music.")
             }
@@ -345,7 +345,7 @@ struct CrossfadeSection: View {
                 }
             }
         } header: {
-            Text("Crossfade")
+            SectionLabel("Crossfade")
         } footer: {
             Text("Blends the end of a song into the start of the next with equal power. An album’s songs in their own order stay gapless, and so do songs at another sample rate, and DoP. While two songs overlap, their samples are mixed.")
         }

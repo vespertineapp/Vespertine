@@ -70,7 +70,7 @@ struct ShareEditView: View {
                         .accessibilityLabel(Text("SMB Share"))
                         .accessibilityIdentifier("share-address")
                 } header: {
-                    Text("SMB Share")
+                    SectionLabel("SMB Share")
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("The server’s name or address, the share, and the folder the music is in if that isn’t the whole share. For example: smb://nas.local/music/Albums. To play away from home, use the server’s Tailscale name or address.")
@@ -96,7 +96,7 @@ struct ShareEditView: View {
                             .accessibilityIdentifier("share-offered-\(share.name)")
                         }
                     } header: {
-                        Text("Choose a Share", comment: "Shown on the iPhone or iPad above the list of shared folders a network (SMB) server offers, after only the server’s name was typed in the form that adds a share. Tapping one adds it.")
+                        SectionLabel(verbatim: String(localized: "Choose a Share", comment: "Shown on the iPhone or iPad above the list of shared folders a network (SMB) server offers, after only the server’s name was typed in the form that adds a share. Tapping one adds it."))
                     }
                     .id("share-offered")
                 }

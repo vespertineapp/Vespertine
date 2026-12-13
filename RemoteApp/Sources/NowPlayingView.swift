@@ -40,6 +40,8 @@ struct NowPlayingView: View {
     @State private var showingLyrics = false
     @State private var showingPlayback = false
     @State private var showingQueue = false
+    /// The queue is up as a sheet (where it can't take the cover's place).
+    @State private var queueSheet = false
 
     private var player: PlayerState? { session.shownPlayer }
 
@@ -51,6 +53,8 @@ struct NowPlayingView: View {
             // Stacked, the bar above the cover (close, Play On, more) takes its height from what the cover may have.
             let barHeight: CGFloat = wide ? 0 : RemoteLayout.playModeSwitchHeight(tight: tight)
             let side = RemoteLayout.coverSide(width: geometry.size.width, height: geometry.size.height - barHeight, columns: wide, tight: tight)
+            // The queue comes where the cover is when there is room for it there; otherwise over the player.
+            let queueInPlace = RemoteLayout.queueTakesCoversPlace(sheet: sheet, columns: wide, tight: tight, accessibilityText: typeSize.isAccessibilitySize)
             ScrollView {
                 Group {
                     if wide {
@@ -66,7 +70,16 @@ struct NowPlayingView: View {
                             // Where the music plays, the Mac or this device and through what: in sight before anything else,
                             // and one tap from changing it.
                             topBar.frame(maxWidth: RemoteLayout.controlsWidth(width: geometry.size.width))
-                            cover.frame(width: side, height: side)
+                            ZStack {
+                                if showingQueue && queueInPlace {
+                                    QueuePanel(session: session)
+                                        .frame(width: RemoteLayout.controlsWidth(width: geometry.size.width), height: side)
+                                        .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
+                                } else {
+                                    cover.frame(width: side, height: side)
+                                        .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
+                                }
+                            }
                             controls(spacing: spacing.controls)
                         }
                     }
@@ -76,6 +89,16 @@ struct NowPlayingView: View {
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // What plays next, over the player where it can't take the cover's place. The sheet follows the queue and
+            // the room there is: turned upright again it goes because the queue has its place back, and only a sheet
+            // closed while it is the queue's place closes the queue.
+            .sheet(isPresented: $queueSheet) {
+                QueueView(session: session, sheet: true).withoutMiniPlayer()
+            }
+            .onChange(of: showingQueue && !queueInPlace, initial: true) { _, over in queueSheet = over }
+            .onChange(of: queueSheet) { _, up in
+                if !up, !queueInPlace { showingQueue = false }
+            }
         }
         .background(backdrop)
         .accessibilityIdentifier("now-playing")
@@ -97,10 +120,6 @@ struct NowPlayingView: View {
                     .solidTopEdge()
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingPlayback = false } } }
             }
-        }
-        // What plays next, a swipe away from what plays now.
-        .sheet(isPresented: $showingQueue) {
-            QueueView(session: session, sheet: true).withoutMiniPlayer()
         }
         .sensoryFeedback(.impact(weight: .light), trigger: player?.playback)
         .sensoryFeedback(.selection, trigger: player?.nowPlaying?.entry)
@@ -245,6 +264,8 @@ struct NowPlayingView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(track.title).font(.serif(.title2, weight: .semibold)).foregroundStyle(Palette.text).lineLimit(2)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("player-title")
                         // The artist in brass, as the Mac has it; a tap goes to the artist, and the album's name to the album.
                         Button { model.showInLibrary(.artist(track.artist)) } label: {
                             Text(track.artist).font(.subheadline.weight(.medium)).foregroundStyle(Palette.brass)
@@ -322,9 +343,10 @@ struct NowPlayingView: View {
                     Text(deadline, style: .timer).monospacedDigit()
                 }
                 .font(.signal(.caption2).weight(.medium)).foregroundStyle(Palette.brassHi)
-                .padding(.horizontal, 7).padding(.vertical, 3)
-                .background(Capsule().fill(Palette.brass.opacity(0.14)))
-                .overlay(Capsule().strokeBorder(Palette.brass.opacity(0.45), lineWidth: 0.5))
+                // The badge's shape, as the facts beside it have.
+                .padding(.horizontal, 7).padding(.vertical, 4)
+                .background(Palette.brass.opacity(0.10), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Palette.brass.opacity(0.40), lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Sleep Timer"))
@@ -332,9 +354,9 @@ struct NowPlayingView: View {
         } else if output, session.phone?.playback.sleepMode == .endOfSong {
             Button { showingPlayback = true } label: {
                 Image(systemName: "moon.zzz").font(.caption2).foregroundStyle(Palette.brassHi)
-                    .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(Palette.brass.opacity(0.14)))
-                    .overlay(Capsule().strokeBorder(Palette.brass.opacity(0.45), lineWidth: 0.5))
+                    .padding(.horizontal, 7).padding(.vertical, 4)
+                    .background(Palette.brass.opacity(0.10), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(Palette.brass.opacity(0.40), lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Sleep Timer"))
@@ -437,7 +459,10 @@ struct NowPlayingView: View {
             if let track = player?.nowPlaying?.track, model.lyrics.hasLyrics(track) {
                 shortcut("quote.bubble", label: Text("Lyrics"), id: "lyrics-button") { showingLyrics = true }
             }
-            shortcut("list.bullet", label: Text("Queue"), id: "queue-button") { showingQueue = true }
+            // A second tap puts the cover back (the queue as a sheet has its own Done).
+            shortcut("list.bullet", label: Text("Queue"), id: "queue-button", on: showingQueue) {
+                withAnimation(reduceMotion ? nil : .spring(duration: 0.4)) { showingQueue.toggle() }
+            }
             // Speed, the equalizer, the sleep timer and crossfade are this device's: there while it plays.
             if session.phone != nil {
                 shortcut("slider.horizontal.3", label: Text("Playback"), id: "playback-button") { showingPlayback = true }
@@ -446,12 +471,19 @@ struct NowPlayingView: View {
         .buttonStyle(.plain)
     }
 
-    private func shortcut(_ symbol: String, label: Text, id: String, action: @escaping () -> Void) -> some View {
+    /// `on`: what the button brings is showing (brass, with the dot the shuffle and repeat buttons have); nil for a
+    /// button that only opens something.
+    private func shortcut(_ symbol: String, label: Text, id: String, on: Bool? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(Palette.text2)
-                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+            VStack(spacing: 3) {
+                Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(on == true ? Palette.brassHi : Palette.text2)
+                // On is also a dot under the symbol, not only a colour.
+                Circle().fill(on == true ? Palette.brassHi : .clear).frame(width: 3, height: 3)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
         }
         .accessibilityLabel(label)
+        .accessibilityAddTraits(on == true ? .isSelected : [])
         .accessibilityIdentifier(id)
     }
 

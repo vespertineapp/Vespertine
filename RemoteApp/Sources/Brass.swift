@@ -92,20 +92,64 @@ struct Badge: View {
     }
 }
 
+// MARK: - Status dot
+
+/// How something stands, as the small dot beside the Mac's output line says it: in use (brass, lit), ready and idle
+/// (a quiet dot), or in trouble (a copper ring). Never colour alone: in use is larger and lit, trouble is a ring.
+nonisolated enum Standing: Equatable, Sendable {
+    case inUse, ready, trouble
+
+    /// An output in the Play On list: the one the music plays on, one that could take it, or one that can't now.
+    static func output(ready: Bool, checked: Bool) -> Standing { !ready ? .trouble : checked ? .inUse : .ready }
+    /// Something that is reached over the network (a Mac, a share): answering or not.
+    static func connection(answers: Bool) -> Standing { answers ? .inUse : .trouble }
+}
+
+struct StatusDot: View {
+    let standing: Standing
+
+    var body: some View {
+        Group {
+            switch standing {
+            case .inUse: Circle().fill(Palette.brassHi).shadow(color: Palette.brass.opacity(0.8), radius: 3)
+            case .ready: Circle().fill(Palette.text3).padding(1)
+            case .trouble: Circle().strokeBorder(Palette.copper, lineWidth: 1.5)
+            }
+        }
+        .frame(width: 7, height: 7)
+        // The words beside it say the same.
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - Labels
 
 /// A small uppercase label over a group of things ("RECENTLY ADDED", "SIGNAL PATH"), as on the Mac.
 struct SectionLabel: View {
     let text: String
 
-    init(_ text: String) { self.text = text }
+    /// Words of the app's own, in the interface language.
+    init(_ words: LocalizedStringResource) { text = String(localized: words) }
+    /// A name that is no word of the app's (a device's, a Mac's).
+    init(verbatim text: String) { self.text = text }
 
     var body: some View {
-        Text(text.localizedUppercase)
+        Text(verbatim: text.localizedUppercase)
             .font(.caption.weight(.semibold))
             .letterSpacing(0.9)
             .foregroundStyle(Palette.text3)
+            // A list would set its headers in its own case and size; the label is already as it should be. Read as it
+            // is written, not letter by letter as capitals can be.
+            .textCase(nil)
+            .accessibilityLabel(Text(verbatim: text))
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension Section where Parent == SectionLabel, Content: View, Footer == EmptyView {
+    /// A group of rows under the small uppercase label, as the Mac heads its groups.
+    init(label: LocalizedStringResource, @ViewBuilder content: () -> Content) {
+        self.init(content: content, header: { SectionLabel(label) })
     }
 }
 

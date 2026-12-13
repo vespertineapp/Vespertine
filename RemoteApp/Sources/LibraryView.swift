@@ -92,7 +92,7 @@ struct LibraryView: View {
             }
             // The Mac's own folders, under its name: "Sources" is this app's Macs, shares and folders.
             if !session.isShare, let sources = overview?.sources, !sources.isEmpty {
-                Section(header: Text(verbatim: model.macInUse?.name ?? session.pairing.name)) {
+                Section(header: SectionLabel(verbatim: model.macInUse?.name ?? session.pairing.name)) {
                     ForEach(sources) { source in
                         NavigationLink(value: source) { SourceLabel(source: source) }
                     }
@@ -139,7 +139,7 @@ struct SearchPage: View {
     var body: some View {
         List {
             if !found.artists.isEmpty {
-                Section("Artists") {
+                Section(label: "Artists") {
                     ForEach(found.artists) { artist in
                         NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
                             MediaRow(title: artist.name, spread: false) {
@@ -150,7 +150,7 @@ struct SearchPage: View {
                 }
             }
             if !found.albums.isEmpty {
-                Section("Albums") {
+                Section(label: "Albums") {
                     ForEach(found.albums) { album in
                         NavigationLink { AlbumView(session: session, album: album) } label: {
                             MediaRow(title: album.title, subtitle: album.artist, spread: false) {
@@ -161,14 +161,14 @@ struct SearchPage: View {
                 }
             }
             if !found.playlists.isEmpty {
-                Section("Playlists") {
+                Section(label: "Playlists") {
                     ForEach(found.playlists) { playlist in
                         NavigationLink { PlaylistView(session: session, playlist: playlist) } label: { PlaylistRow(playlist: playlist) }
                     }
                 }
             }
             if !found.tracks.isEmpty {
-                Section("Songs") {
+                Section(label: "Songs") {
                     TrackRows(session: session, tracks: found.tracks, play: SongTap.songs(found.tracks))
                 }
             }
@@ -758,7 +758,7 @@ struct AddToPlaylistSheet: View {
                 // A smart playlist chooses its own songs.
                 let own = playlists.filter { !$0.smart }
                 if !own.isEmpty {
-                    Section("Playlists") {
+                    Section(label: "Playlists") {
                         ForEach(own) { playlist in
                             Button { answer(.addToPlaylist(id: playlist.id, ids: [addition.id])) } label: {
                                 Label(playlist.name, systemImage: "music.note.list").foregroundStyle(Palette.text)

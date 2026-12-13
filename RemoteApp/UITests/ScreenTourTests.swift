@@ -86,9 +86,12 @@ final class ScreenTourTests: XCTestCase {
 
     func testQueue() {
         demo("queue")
-        XCTAssertTrue(app.navigationBars["Queue"].waitForExistence(timeout: 15))
+        // In the cover's place, with the song and the transport still under it.
+        XCTAssertTrue(element("queue-panel").waitForExistence(timeout: 15))
         XCTAssertTrue(element("queue-row").waitForExistence(timeout: 5))
-        XCTAssertTrue(element("queue-done").exists)
+        XCTAssertTrue(element("queue-clear").exists)
+        XCTAssertTrue(element("player-artist").exists)
+        XCTAssertFalse(element("now-playing-art").exists)
         keep("queue")
     }
 

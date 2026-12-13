@@ -79,6 +79,11 @@ nonisolated enum QueueNotice: Equatable, Sendable {
     static func shown(hasQueue: Bool, connected: Bool) -> QueueNotice? {
         hasQueue ? nil : connected ? .asking : .notConnected
     }
+
+    /// Whether the queue lists the song that plays. As a page or a sheet of its own it does. In the cover's place
+    /// in the player the song is named right under it, so the room goes to what follows; with nothing following, the
+    /// song is listed after all rather than an empty panel.
+    static func listsCurrent(inPlace: Bool, upcoming: Int) -> Bool { !inPlace || upcoming == 0 }
 }
 
 /// What an album's page says about the album.

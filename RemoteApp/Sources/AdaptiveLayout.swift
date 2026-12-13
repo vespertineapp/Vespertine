@@ -180,6 +180,13 @@ nonisolated enum RemoteLayout {
     /// A short screen (an iPhone SE upright): Now Playing's cover and gaps give up room, so the transport and the volume
     /// are on the screen without scrolling.
     static func playerIsTight(height: CGFloat, columns: Bool) -> Bool { !columns && height < 600 }
+    /// Whether the queue takes the cover's place in the player, the song and the transport staying where they are: in
+    /// the player that rises over the tabs, upright, with room for a few rows. Side by side with the cover (landscape,
+    /// an iPad), on a short screen, and at the accessibility text sizes (where a row is as tall as three) it is a
+    /// sheet over the player instead.
+    static func queueTakesCoversPlace(sheet: Bool, columns: Bool, tight: Bool, accessibilityText: Bool) -> Bool {
+        sheet && !columns && !tight && !accessibilityText
+    }
     /// The gaps between Now Playing's parts: the cover and the controls, and the controls themselves.
     static func playerSpacing(tight: Bool) -> (parts: CGFloat, controls: CGFloat) { tight ? (12, 10) : (22, 18) }
     /// The room the Mac / This iPhone switch takes above Now Playing's cover, with the gap under it.

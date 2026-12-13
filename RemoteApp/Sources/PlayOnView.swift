@@ -94,7 +94,7 @@ struct PlayOnView: View {
                 Section {
                     deviceRow
                 } header: {
-                    Text(verbatim: PlayTarget.deviceName)
+                    SectionLabel(verbatim: PlayTarget.deviceName)
                 } footer: {
                     if mac.isConnected, !canChooseDevice { Text("Update Vespertine on the Mac to play here.") }
                 }
@@ -104,7 +104,7 @@ struct PlayOnView: View {
                             macRow(output)
                         }
                     } header: {
-                        Text(verbatim: macName)
+                        SectionLabel(verbatim: macName)
                     } footer: {
                         Text("Choose one of these and Vespertine on the Mac plays there.")
                     }
@@ -148,7 +148,13 @@ struct PlayOnView: View {
                         .rowIconColumn()
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: session.phone?.route?.name ?? PlayTarget.deviceName)
-                        if let rate = hereRate { Text(rate).font(.caption.monospaced()).foregroundStyle(Color.secondary) }
+                        if let rate = hereRate {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                StatusDot(standing: .output(ready: true, checked: playsHere))
+                                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                                Text(rate).font(.caption.monospaced()).foregroundStyle(Color.secondary)
+                            }
+                        }
                     }
                     Spacer()
                     if PlayOnRules.deviceChecked(playsHere: playsHere) {
@@ -179,8 +185,13 @@ struct PlayOnView: View {
                         .rowIconColumn()
                     VStack(alignment: .leading, spacing: 2) {
                         Text(output.name)
-                        Text(verbatim: SignalWording.wrapsAfterDots(output.detail)).font(.caption.monospaced()).foregroundStyle(output.ready ? Color.secondary : Palette.copper)
-                            .accessibilityLabel(Text(verbatim: output.detail))
+                        // The Mac's output line: a dot that says how the output stands, then its facts.
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            StatusDot(standing: .output(ready: output.ready, checked: checked))
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                            Text(verbatim: SignalWording.wrapsAfterDots(output.detail)).font(.caption.monospaced()).foregroundStyle(output.ready ? Color.secondary : Palette.copper)
+                                .accessibilityLabel(Text(verbatim: output.detail))
+                        }
                     }
                     Spacer()
                     if checked { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
@@ -237,7 +248,13 @@ struct DeviceSoundView: View {
                         .rowIconColumn()
                     VStack(alignment: .leading, spacing: 2) {
                         Text(hereName)
-                        if let rate = hereRate { Text(rate).font(.caption.monospaced()).foregroundStyle(Color.secondary) }
+                        if let rate = hereRate {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                StatusDot(standing: .output(ready: true, checked: playsHere))
+                                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                                Text(rate).font(.caption.monospaced()).foregroundStyle(Color.secondary)
+                            }
+                        }
                     }
                     Spacer()
                 }
@@ -308,7 +325,7 @@ struct DeviceSoundView: View {
                         LabeledContent(row.label, value: row.value)
                     }
                 } header: {
-                    Text("What Reaches the Output")
+                    SectionLabel("What Reaches the Output")
                 } footer: {
                     Text("Read back from iOS while the song plays, not assumed. Vespertine asks a DAC for each song’s own rate and, for surround, an interface for a channel per output (in the order L, R, C, LFE, back pair, side pair). iOS doesn’t tell apps an output’s bit depth. With the volume below 100%, a DAC doesn’t receive the song’s samples unchanged. On AirPods, iOS makes the two channels your ears get from the channels it was sent, so the output itself always has two.")
                 }
@@ -355,7 +372,7 @@ struct MacSoundView: View {
                     Button { editingConnection = true } label: {
                         LabeledContent("Connection") {
                             HStack(spacing: 6) {
-                                Circle().fill(mac.isConnected ? Palette.brass : Palette.text3).frame(width: 7, height: 7)
+                                StatusDot(standing: .connection(answers: mac.isConnected))
                                 Text(reach)
                             }
                         }
@@ -432,7 +449,7 @@ private struct DoPSection: View {
                 Text(verbatim: PlayTarget.dopRate(carrier: probe.carrier))
             }
         } header: {
-            Text("Play DSD natively?")
+            SectionLabel("Play DSD natively?")
         } footer: {
             if fromShare {
                 Text("DSD is converted to PCM on this device unless this DAC takes DSD over PCM (DoP). A short, quiet test can tell: it plays a soft chord as DSD and asks what you heard. Music stops for the test. If you hear no chord while the volume is below 100%, set it to 100%, then test again.")

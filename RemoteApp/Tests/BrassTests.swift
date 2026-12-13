@@ -6,6 +6,7 @@
 
 import SwiftUI
 import Testing
+import VespertineRemoteProtocol
 @testable import VespertineRemote
 
 @Suite struct BrassSliderTravel {
@@ -58,5 +59,38 @@ import Testing
     func joinedScriptsGetNoLetterSpacing() {
         for language in ["ar", "fa", "ur", "hi", "bn", "ta", "th"] { #expect(!Locale.spacesLetters(language: language)) }
         for language in ["en", "de", "ja", "zh-Hans", "pt-BR", "ru"] { #expect(Locale.spacesLetters(language: language)) }
+    }
+}
+
+@Suite struct StatusDots {
+    @Test("In the Play On list the output the music plays on is lit, one that could take it is quiet, and one that can't is in trouble")
+    func anOutputsDotSaysHowItStands() {
+        #expect(Standing.output(ready: true, checked: true) == .inUse)
+        #expect(Standing.output(ready: true, checked: false) == .ready)
+        #expect(Standing.output(ready: false, checked: false) == .trouble)
+        // An output that is chosen but can't play is in trouble, not lit.
+        #expect(Standing.output(ready: false, checked: true) == .trouble)
+    }
+
+    @Test("A Mac or a share that doesn't answer is in trouble; one that answers is lit")
+    func aConnectionsDotSaysWhetherItAnswers() {
+        #expect(Standing.connection(answers: true) == .inUse)
+        #expect(Standing.connection(answers: false) == .trouble)
+    }
+}
+
+@Suite struct MiniPlayerSignal {
+    @Test("The mini player says what the output receives, with whether it arrived untouched, as the Mac's does")
+    func theMiniPlayerSaysWhatTheOutputReceives() {
+        let untouched = SignalSummary(bitPerfect: true, badge: "BIT-PERFECT", deviceFormat: "24/96", exclusive: true)
+        #expect(MiniPlayerFacts.signal(untouched) == .init(format: "24/96", bitPerfect: true))
+        let converted = SignalSummary(bitPerfect: false, badge: "RESAMPLED", deviceFormat: "24/48", exclusive: false)
+        #expect(MiniPlayerFacts.signal(converted) == .init(format: "24/48", bitPerfect: false))
+    }
+
+    @Test("With nothing known about the output the mini player says nothing about the signal: no mark by itself")
+    func nothingKnownSaysNothing() {
+        #expect(MiniPlayerFacts.signal(nil) == nil)
+        #expect(MiniPlayerFacts.signal(SignalSummary(bitPerfect: true, badge: "BIT-PERFECT", deviceFormat: " ", exclusive: true)) == nil)
     }
 }

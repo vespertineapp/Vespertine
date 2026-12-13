@@ -91,4 +91,11 @@ private func album(year: Int? = 2021, format: String = "FLAC · 24/96") -> Album
         #expect(QueueNotice.shown(hasQueue: false, connected: true) == .asking)
         #expect(QueueNotice.shown(hasQueue: true, connected: false) == nil)
     }
+
+    @Test("In the cover's place the queue lists what follows the song, which is named under it; alone, or with nothing following, it lists the song too")
+    func theQueueInTheCoversPlaceListsWhatFollows() {
+        #expect(!QueueNotice.listsCurrent(inPlace: true, upcoming: 7))
+        #expect(QueueNotice.listsCurrent(inPlace: true, upcoming: 0))
+        #expect(QueueNotice.listsCurrent(inPlace: false, upcoming: 7))
+    }
 }
