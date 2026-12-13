@@ -219,7 +219,7 @@ struct GenresGrid: View {
                                 GenreMosaic(keys: genre.artworkKeys)
                                 Text(genre.name).font(.serif(.subheadline, weight: .medium)).foregroundStyle(Palette.text)
                                     .lineLimit(RemoteLayout.rowDetailLines(accessibilityText: typeSize.isAccessibilitySize))
-                                Text("Albums: \(genre.albumCount)").font(.signal(.caption2)).foregroundStyle(Palette.text3)
+                                Text("\(genre.albumCount) albums").font(.signal(.caption2)).foregroundStyle(Palette.text3)
                             }
                             .accessibilityElement(children: .combine)
                         }

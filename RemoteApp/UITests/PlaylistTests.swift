@@ -100,14 +100,14 @@ final class PlaylistTests: XCTestCase {
         element("playlist-page").swipeUp()
         // By name: once the list has moved, a row's place among the rows that exist isn't its place in the playlist.
         func row(_ title: String) -> XCUIElement { rows().matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch }
-        row(titles[2]).press(forDuration: 1.2)
+        inTheClear(row(titles[2])).press(forDuration: 1.2)
         XCTAssertTrue(app.buttons["Play Next"].waitForExistence(timeout: 5))
         let later = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Play Later'")).firstMatch
         XCTAssertTrue(later.exists)
         XCTAssertTrue(app.buttons["Add to Favorites"].exists || app.buttons["Remove from Favorites"].exists)
         capture("song-menu")
         app.buttons["Play Next"].tap()
-        row(titles[3]).press(forDuration: 1.2)
+        inTheClear(row(titles[3])).press(forDuration: 1.2)
         XCTAssertTrue(later.waitForExistence(timeout: 5))
         later.tap()
         openQueue()
@@ -191,6 +191,22 @@ final class PlaylistTests: XCTestCase {
         if element("queue-done").waitForExistence(timeout: 2) { element("queue-done").tap() }
         if element("player-close").waitForExistence(timeout: 3) { element("player-close").tap() }
         XCTAssertTrue(element("mini-player").waitForExistence(timeout: 5))
+    }
+
+    /// The row, moved clear of the bar above and the mini player below: a press on a row that is half under the mini
+    /// player lands on the mini player. How far a swipe carries the list is not the same on every run.
+    private func inTheClear(_ row: XCUIElement) -> XCUIElement {
+        let list = element("playlist-page")
+        for _ in 0..<5 {
+            guard row.exists else { break }
+            let bottom = element("mini-player").exists ? element("mini-player").frame.minY : app.frame.maxY
+            let top = list.frame.minY + 110
+            let from: CGFloat, to: CGFloat
+            if row.frame.maxY > bottom - 8 { (from, to) = (0.6, 0.4) } else if row.frame.minY < top { (from, to) = (0.4, 0.6) } else { break }
+            list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
+                .press(forDuration: 0.05, thenDragTo: list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        return row
     }
 
     private func rows() -> XCUIElementQuery {

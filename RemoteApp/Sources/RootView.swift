@@ -204,6 +204,9 @@ struct MacsView: View {
             .navigationTitle("Sources")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // The page is headed by the crescent and the app's name: the bar's own title over them said "Sources"
+                // a second time, above a page that is not yet a list of sources. VoiceOver still has the bar's name.
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel(Text("Settings"))

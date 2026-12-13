@@ -481,7 +481,7 @@ struct ArtistsList: View {
         List {
             ForEach(artists.filter { filter.isEmpty || $0.name.localizedCaseInsensitiveContains(filter) }) { artist in
                 NavigationLink { AlbumsGrid(session: session, listing: .artist(artist.name)) } label: {
-                    MediaRow(title: artist.name, subtitle: String(localized: "Albums: \(artist.albumCount)"), titleFont: .serif(.body, weight: .medium), spread: false) {
+                    MediaRow(title: artist.name, subtitle: String(localized: "\(artist.albumCount) albums"), titleFont: .serif(.body, weight: .medium), spread: false) {
                         ArtworkView(key: artist.artworkKey, size: 120, cornerRadius: 22).frame(width: 44)
                     } trailing: {}
                 }
