@@ -23,6 +23,19 @@ final class FakeSubsonic: @unchecked Sendable {
         var converted: (data: Data, type: String)?
         var bitDepth: Int? = 24
         var samplingRate: Int? = 96_000
+        var delivery = Delivery.ranged
+    }
+
+    /// How `stream` sends a song's file.
+    enum Delivery: Equatable {
+        /// By byte range (206), with `Accept-Ranges: bytes`.
+        case ranged
+        /// Chunked: 200 with no Content-Length, and no ranges.
+        case chunked
+        /// 200 with a Content-Length and the whole file whatever is asked for; `Accept-Ranges` is `header` when it is not nil.
+        case whole(acceptRanges: String?)
+        /// Says `Accept-Ranges: bytes` but answers a request for the file's start (`bytes=0-…`) with the whole file (200); any other range gets its 206.
+        case ignoresFirstRange
     }
 
     struct Request: Equatable {
@@ -233,6 +246,25 @@ final class FakeSubsonic: @unchecked Sendable {
             guard let song = state.songs.first(where: { $0.id == query["id"] }) else { return Self.failure(70, "The requested data was not found.") }
             let (data, type) = song.converted ?? (song.data, "audio/flac")
             let size = Int64(data.count)
+            switch song.delivery {
+            case .ranged:
+                break
+            case .chunked:
+                lock.withLock { self.state.bytesServed += data.count }
+                guard let file = try? GrowingFile(url: FileManager.default.temporaryDirectory.appendingPathComponent("fake-subsonic-\(UUID().uuidString)")) else { return .status(500) }
+                try? data.write(to: file.url)
+                file.finish()
+                return HTTPResponse(status: 200, headers: [("Content-Type", type)], body: .growing(file))
+            case .whole(let acceptRanges):
+                lock.withLock { self.state.bytesServed += data.count }
+                return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Content-Length", "\(size)")] + (acceptRanges.map { [("Accept-Ranges", $0)] } ?? []),
+                                    body: .data(data))
+            case .ignoresFirstRange:
+                if request.headers["range"]?.hasPrefix("bytes=0-") == true {
+                    lock.withLock { self.state.bytesServed += data.count }
+                    return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Content-Length", "\(size)"), ("Accept-Ranges", "bytes")], body: .data(data))
+                }
+            }
             guard case .range(let range) = ByteRange.parse(request.headers["range"], size: size) else {
                 lock.withLock { self.state.bytesServed += data.count }
                 return HTTPResponse(status: 200, headers: [("Content-Type", type), ("Content-Length", "\(size)"), ("Accept-Ranges", "bytes")], body: .data(data))
