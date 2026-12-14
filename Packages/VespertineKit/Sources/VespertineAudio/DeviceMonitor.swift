@@ -37,7 +37,7 @@ final class HALDeviceProvider: DeviceProvider {
         .global(kAudioHardwarePropertyDevices),
         .global(kAudioHardwarePropertyDefaultOutputDevice),
     ]
-    private static let streamAddresses: [AudioObjectPropertyAddress] = [
+    static let streamAddresses: [AudioObjectPropertyAddress] = [
         .output(kAudioDevicePropertyStreams),
         .output(kAudioDevicePropertyStreamConfiguration),
     ]

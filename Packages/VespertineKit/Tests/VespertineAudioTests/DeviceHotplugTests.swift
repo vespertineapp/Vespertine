@@ -88,6 +88,16 @@ private final class FakeDeviceProvider: DeviceProvider, @unchecked Sendable {
         if sendNotice { notify(device) }
     }
 
+    /// The device takes its output streams down (a route change: AirPods Max moving from Bluetooth to the USB-C cable keep
+    /// their device but rebuild their streams), with or without a stream notice.
+    func withdrawStreams(of device: AudioObjectID, notify sendNotice: Bool) {
+        state.withLock { $0.outputs[device] = false }
+        if sendNotice { notify(device) }
+    }
+
+    /// macOS moves its default output: a system notice, the device list itself unchanged.
+    func moveDefaultOutput() { notify(nil) }
+
     private func notify(_ device: AudioObjectID?) {
         let targets = state.withLock { $0.observers.values.filter { $0.device == device && $0.selectors == nil } }
         for o in targets { o.queue.async(execute: o.action) }
@@ -177,18 +187,59 @@ struct DeviceHotplugTests {
         withExtendedLifetime(m) {}
     }
 
-    @Test("Devices with output are not watched, and a listed device stops being watched once it has output")
-    func noWatchOnceListed() async {
+    @Test("Every device in the list has one stream listener, which goes when the device does")
+    func oneListenerPerDevice() async {
         let hal = FakeDeviceProvider([zd3: true])
         let changes = Locked(0)
         let m = monitor(hal, changes: changes)
+        #expect(await waitUntil { hal.streamObservers(of: zd3) == 1 })
         hal.add(airPodsMax, hasOutput: false)
         #expect(await waitUntil { changes.withLock { $0 } == 1 })
         hal.publishStreams(of: airPodsMax, notify: true)
         #expect(await waitUntil { changes.withLock { $0 } == 2 })
+        #expect(hal.streamObservers(of: airPodsMax) == 1 && hal.streamObservers(of: zd3) == 1)
+        hal.remove(airPodsMax)
         #expect(await waitUntil { hal.streamObservers(of: airPodsMax) == 0 })
-        #expect(hal.streamObservers(of: zd3) == 0)
+        #expect(hal.streamObservers(of: zd3) == 1)
         withExtendedLifetime(m) {}
+    }
+
+    /// The 1.4.2 bug: AirPods Max already in the list are plugged into the USB-C cable. macOS keeps their device, takes the
+    /// output streams down and makes them the default output (the app reads the list then, without them), and the streams come
+    /// back with no notice. Nothing looked again, so they stayed out of the output list until a relaunch.
+    @Test("A listed output whose streams go and come back silently around a default-output change is reported again")
+    func streamsRebuiltSilently() async {
+        let hal = FakeDeviceProvider([zd3: true, airPodsMax: true])
+        let changes = Locked(0)
+        let m = monitor(hal, changes: changes)
+        hal.withdrawStreams(of: airPodsMax, notify: false)
+        hal.moveDefaultOutput()
+        #expect(await waitUntil { changes.withLock { $0 } >= 1 })
+        let before = changes.withLock { $0 }
+        try? await Task.sleep(for: .milliseconds(300))
+        hal.publishStreams(of: airPodsMax, notify: false)
+        #expect(await waitUntil { changes.withLock { $0 } > before }, "the output's return was never reported")
+        withExtendedLifetime(m) {}
+    }
+
+    /// The same route change with no device-list notice at all: only the device's own streams change.
+    @Test("A listed output that loses its streams and gets them back is reported both times, with no device-list notice")
+    func streamsRebuiltWithNotices() async {
+        let hal = FakeDeviceProvider([zd3: true, airPodsMax: true])
+        let changes = Locked(0)
+        let m = monitor(hal, changes: changes)
+        hal.withdrawStreams(of: airPodsMax, notify: true)
+        #expect(await waitUntil { changes.withLock { $0 } == 1 }, "losing its output was never reported")
+        hal.publishStreams(of: airPodsMax, notify: true)
+        #expect(await waitUntil { changes.withLock { $0 } == 2 }, "getting its output back was never reported")
+        withExtendedLifetime(m) {}
+    }
+
+    /// A driver may post its stream changes for the global scope (or any): a listener for the output scope alone hears none.
+    @Test("Stream listeners on Core Audio hear the change whatever scope it is posted for")
+    func streamListenersAnyScope() {
+        #expect(HALDeviceProvider.streamAddresses.allSatisfy { $0.mScope == kAudioObjectPropertyScopeWildcard })
+        #expect(Set(HALDeviceProvider.streamAddresses.map(\.mSelector)) == [kAudioDevicePropertyStreams, kAudioDevicePropertyStreamConfiguration])
     }
 
     /// The same on Core Audio: a private aggregate device joins the list with no output streams and gets them when
