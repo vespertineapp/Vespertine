@@ -37,10 +37,10 @@ final class HALDeviceProvider: DeviceProvider {
         .global(kAudioHardwarePropertyDevices),
         .global(kAudioHardwarePropertyDefaultOutputDevice),
     ]
-    static let streamAddresses: [AudioObjectPropertyAddress] = [
-        .output(kAudioDevicePropertyStreams),
-        .output(kAudioDevicePropertyStreamConfiguration),
-    ]
+    /// Any scope: a driver may post its stream changes for the global scope, which an output-scope listener never hears.
+    static let streamAddresses: [AudioObjectPropertyAddress] = [kAudioDevicePropertyStreams, kAudioDevicePropertyStreamConfiguration].map {
+        AudioObjectPropertyAddress(mSelector: $0, mScope: kAudioObjectPropertyScopeWildcard, mElement: kAudioObjectPropertyElementWildcard)
+    }
 
     func deviceIDs() -> [AudioObjectID] { DeviceQuery.allDeviceIDs() }
     func hasOutput(_ device: AudioObjectID) -> Bool { DeviceQuery.outputChannelCount(device) > 0 }
@@ -82,8 +82,13 @@ final class HALDeviceProvider: DeviceProvider {
 /// Core Audio announces a new device (`kAudioHardwarePropertyDevices`) before every device has published its output
 /// streams: AirPods Max on USB-C join the list with none, and a read of the list at that moment leaves them out
 /// (`DeviceQuery.snapshot` lists devices with output channels only). Nothing else changes after that, so the device
-/// stayed missing until the default output moved. Every device without output is therefore watched for streams
-/// arriving, and one that just joined is also re-checked a few times a second for a while, in case no notice comes.
+/// stayed missing until the default output moved. The same happens to a device already in the list: AirPods Max that
+/// go onto the USB-C cable keep their device while macOS takes their output streams down and builds them again, and
+/// makes them the default output in between, so the list read then leaves them out.
+///
+/// So every device in the list is watched for its streams (any scope), a change in which devices have output is
+/// reported, and after any device-list or stream notice every device is re-checked a few times a second for a while,
+/// in case the streams change again with no notice.
 public final class DeviceMonitor: @unchecked Sendable {
     /// `format`: the watched output's rate or channels changed (AirPods going into or out of call mode): the device list is
     /// out of date, though no device came or went.
@@ -99,9 +104,13 @@ public final class DeviceMonitor: @unchecked Sendable {
     private var stopFormat: (@Sendable () -> Void)?
 
     // On `queue` only.
-    private var known: Set<AudioObjectID> = []
-    /// Devices without output yet, with the listener on their streams and when re-checking them ends.
-    private var waiting: [AudioObjectID: (stop: @Sendable () -> Void, recheckUntil: Date?)] = [:]
+    /// The devices that had output at the last look.
+    private var withOutput: Set<AudioObjectID> = []
+    /// The listener on each listed device's streams.
+    private var watched: [AudioObjectID: @Sendable () -> Void] = [:]
+    /// When re-checking ends (nil: not re-checking), and whether a re-check is scheduled.
+    private var recheckUntil: Date?
+    private var recheckScheduled = false
 
     public convenience init(onChange: @escaping @Sendable (Change) -> Void) {
         self.init(provider: HALDeviceProvider(), queue: DispatchQueue(label: "org.szeremeta.vespertine.devices"),
@@ -117,51 +126,58 @@ public final class DeviceMonitor: @unchecked Sendable {
         self.onChange = onChange
         stopSystem = provider.observeSystem(on: queue) { [weak self] in
             onChange(.devices)
-            self?.scan(arrivals: true)
+            // Already reported: the look only records which devices have output now.
+            self?.look(report: false)
+            self?.recheck()
         }
-        // At once, so a device that joins right after this counts as new. One cheap read, like the list at launch.
-        queue.sync { scan(arrivals: false) }
+        // At once, so a device that joins right after this is seen as a change. One cheap read, like the list at launch.
+        queue.sync { look(report: false) }
     }
 
     deinit {
         stopSystem?()
-        for entry in waiting.values { entry.stop() }
+        for stop in watched.values { stop() }
         unwatchVolume()
     }
 
-    /// Starts watching devices without output and stops watching those that are gone. `arrivals`: devices new since
-    /// the last scan are re-checked too (at launch nothing is new, but a device mid-arrival still gets its listener).
-    private func scan(arrivals: Bool) {
+    /// Listens to the streams of devices that joined, stops listening to those that left, and reports a change when the set
+    /// of devices with output is not what it was at the last look.
+    private func look(report: Bool = true) {
         let ids = provider.deviceIDs()
         let present = Set(ids)
-        for (id, entry) in waiting where !present.contains(id) {
-            entry.stop()
-            waiting[id] = nil
+        for (id, stop) in watched where !present.contains(id) {
+            stop()
+            watched[id] = nil
         }
-        for id in ids where waiting[id] == nil && !provider.hasOutput(id) {
-            let isNew = arrivals && !known.contains(id)
-            let stop = provider.observeStreams(of: id, on: queue) { [weak self] in self?.check(id) }
-            waiting[id] = (stop, isNew ? Date().addingTimeInterval(recheckWindow) : nil)
-            if isNew { scheduleRecheck(id) }
+        for id in ids where watched[id] == nil {
+            watched[id] = provider.observeStreams(of: id, on: queue) { [weak self] in
+                self?.look()
+                self?.recheck()
+            }
         }
-        known = present
+        let now = Set(ids.filter(provider.hasOutput))
+        guard now != withOutput else { return }
+        withOutput = now
+        if report { onChange(.devices) }
     }
 
-    private func scheduleRecheck(_ id: AudioObjectID) {
+    /// Looks again a few times a second until `recheckWindow` after the last notice: streams can arrive, or come back after
+    /// a route change, with no notice of their own.
+    private func recheck() {
+        recheckUntil = Date().addingTimeInterval(recheckWindow)
+        scheduleRecheck()
+    }
+
+    private func scheduleRecheck() {
+        guard !recheckScheduled else { return }
+        recheckScheduled = true
         queue.asyncAfter(deadline: .now() + recheckInterval) { [weak self] in
-            guard let self, let until = self.waiting[id]?.recheckUntil else { return }
-            if !self.check(id), Date() < until { self.scheduleRecheck(id) }
+            guard let self else { return }
+            self.recheckScheduled = false
+            guard let until = self.recheckUntil else { return }
+            self.look()
+            if Date() < until { self.scheduleRecheck() } else { self.recheckUntil = nil }
         }
-    }
-
-    /// Reports a device change once a watched device has output.
-    @discardableResult
-    private func check(_ id: AudioObjectID) -> Bool {
-        guard let entry = waiting[id], provider.hasOutput(id) else { return false }
-        entry.stop()
-        waiting[id] = nil
-        onChange(.devices)
-        return true
     }
 
     /// Follows hardware volume (and mute) changes of one device, e.g. from the keyboard or the DAC, and its rate and output
