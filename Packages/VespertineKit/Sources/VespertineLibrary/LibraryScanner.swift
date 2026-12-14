@@ -632,20 +632,22 @@ public actor LibraryScanner {
         return (audio.sorted { $0.path < $1.path }, cue)
     }
 
-    /// Maps an audio file path to the CUE file (and its tracks) that splits it.
+    /// Maps an audio file path to the CUE file (and its tracks) that splits it. A sheet may name several files (an album
+    /// kept as one file per side, #576): each file with more than one track is split by its own tracks. A file with a
+    /// single track (a sheet written for one file per song) is left to its own tags.
     static func cueSheets(_ cueFiles: [URL]) -> [String: (sheet: CueSheet, tracks: [CueSheet.Entry], signature: String)] {
         var map: [String: (CueSheet, [CueSheet.Entry], String)] = [:]
         for cueURL in cueFiles.sorted(by: { $0.path < $1.path }) {
-            guard let sheet = CueSheet.load(cueURL) else { continue }
-            // Only single-file sheets with more than one track are split.
-            guard sheet.files.count == 1, let file = sheet.files.first, file.tracks.count > 1 else { continue }
-            guard let audio = CueSheet.audioFile(named: file.name, besideSheet: cueURL) else { continue }
-            let starts = file.tracks.map(\.startCDFrames)
-            guard Set(file.tracks.map(\.number)).count == file.tracks.count,
-                  file.tracks.allSatisfy({ $0.number > 0 }),
-                  zip(starts, starts.dropFirst()).allSatisfy({ $0 < $1 }),
-                  let data = try? Data(contentsOf: cueURL) else { continue }
-            map[audio.resolvingSymlinksInPath().path] = (sheet, file.tracks, SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
+            guard let sheet = CueSheet.load(cueURL), let data = try? Data(contentsOf: cueURL) else { continue }
+            let signature = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            for file in sheet.files where file.tracks.count > 1 {
+                guard let audio = CueSheet.audioFile(named: file.name, besideSheet: cueURL) else { continue }
+                let starts = file.tracks.map(\.startCDFrames)
+                guard Set(file.tracks.map(\.number)).count == file.tracks.count,
+                      file.tracks.allSatisfy({ $0.number > 0 }),
+                      zip(starts, starts.dropFirst()).allSatisfy({ $0 < $1 }) else { continue }
+                map[audio.resolvingSymlinksInPath().path] = (sheet, file.tracks, signature)
+            }
         }
         return map
     }
@@ -702,7 +704,7 @@ public actor LibraryScanner {
             t.releaseDate = cue.sheet.date ?? base.releaseDate
             t.year = (cue.sheet.date).flatMap(MetadataReader.year(from:)) ?? base.year
             t.trackNumber = entry.number
-            t.trackTotal = cue.tracks.count
+            t.trackTotal = max(cue.tracks.count, cue.sheet.files.reduce(0) { $0 + $1.tracks.count })
             t.isrc = entry.isrc
             t.bitrate = base.bitrate
             return t
