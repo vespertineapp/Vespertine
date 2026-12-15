@@ -26,6 +26,9 @@ let package = Package(
         // The phone bench: plays test songs through the phone's player, keeps what it puts out and measures the joins
         // between songs and what ReplayGain does. Run by debug builds of the app only.
         .library(name: "VespertinePhoneBench", targets: ["VespertinePhoneBench"]),
+        // Last.fm scrobbling: the request signing, the API calls, the scrobble rules and the offline queue. Plain Foundation,
+        // shared by the Mac app and the phone's player.
+        .library(name: "VespertineLastFM", targets: ["VespertineLastFM"]),
         // A command-line remote for testing a Mac's remote server (pair, send commands, watch what it pushes).
         .executable(name: "vespertine-remote", targets: ["vespertine-remote"]),
     ],
@@ -37,9 +40,11 @@ let package = Package(
         .target(name: "VespertinePhonePlayer", dependencies: ["VespertineRemoteProtocol", "VespertineRemoteClient", "VespertineChannels"]),
         .target(name: "VespertineShare", dependencies: ["VespertineRemoteProtocol", "VespertineRemoteClient"]),
         .target(name: "VespertinePhoneBench", dependencies: ["VespertineRemoteProtocol", "VespertineRemoteClient", "VespertinePhonePlayer", "VespertineShare"]),
+        .target(name: "VespertineLastFM"),
         .executableTarget(name: "vespertine-remote", dependencies: ["VespertineRemoteProtocol"]),
         .testTarget(name: "VespertineRemoteProtocolTests", dependencies: ["VespertineRemoteProtocol", "VespertineRemoteClient"]),
         .testTarget(name: "VespertineStreamServerTests", dependencies: ["VespertineStreamServer", "VespertineRemoteProtocol", "VespertineRemoteClient", "VespertinePhonePlayer"]),
+        .testTarget(name: "VespertineLastFMTests", dependencies: ["VespertineLastFM"]),
         .testTarget(name: "VespertineChannelsTests", dependencies: ["VespertineChannels"]),
         .testTarget(name: "VespertineShareTests", dependencies: ["VespertineShare", "VespertineRemoteProtocol", "VespertineRemoteClient", "VespertinePhonePlayer"]),
         .testTarget(name: "VespertinePhoneBenchTests", dependencies: ["VespertinePhoneBench", "VespertinePhonePlayer", "VespertineRemoteProtocol"]),
