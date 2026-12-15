@@ -538,7 +538,8 @@ enum DeveloperHooks {
 
     /// A view of the app in a window of its own, for a snapshot. The window is kept for as long as the app runs.
     private static func showForQA(titled title: String, width: Double, height: Double, model: AppModel, @ViewBuilder content: () -> some View) {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: content().environment(model).preferredColorScheme(.dark)))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: content().environment(model)
+            .preferredColorScheme(UserDefaults.standard.bool(forKey: "VespertineQALight") ? .light : .dark)))
         window.title = title
         window.styleMask = [.titled, .closable, .resizable]
         window.isReleasedWhenClosed = false

@@ -79,6 +79,7 @@ final class LastFMModel {
     @ObservationIgnored private var tracker = ScrobbleTracker()
     @ObservationIgnored private var signIn: Task<Void, Never>?
     @ObservationIgnored private var starting: Task<Void, Never>?
+    @ObservationIgnored private var previewing = false
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -96,7 +97,7 @@ final class LastFMModel {
             }.value
             guard let self else { return }
             self.service = service
-            await service.observe { [weak self] status in Task { @MainActor in self?.status = status } }
+            await service.observe { [weak self] status in Task { @MainActor in if self?.previewing == false { self?.status = status } } }
             self.ready = true
             await service.resume()
         }
@@ -144,6 +145,7 @@ final class LastFMModel {
     /// QA ONLY (`-VespertineLastFMPreview`): a made-up state for the Settings section, held in memory. It never reaches Last.fm.
     func previewForQA(_ state: String) {
         var shown = LastFMStatus()
+        previewing = true
         ready = true
         signInFailed = state == "failed"
         switch state {
