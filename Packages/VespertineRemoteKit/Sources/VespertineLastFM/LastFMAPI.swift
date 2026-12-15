@@ -22,7 +22,9 @@ public struct LastFMURLSessionTransport: LastFMTransport {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 20
         configuration.timeoutIntervalForResource = 60
+        #if !canImport(FoundationNetworking)
         configuration.waitsForConnectivity = false
+        #endif
         session = URLSession(configuration: configuration)
     }
 
