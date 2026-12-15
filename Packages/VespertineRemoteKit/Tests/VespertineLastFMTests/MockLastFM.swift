@@ -4,6 +4,9 @@
 //
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 @testable import VespertineLastFM
 
 /// One request as Last.fm would see it, form decoded.
