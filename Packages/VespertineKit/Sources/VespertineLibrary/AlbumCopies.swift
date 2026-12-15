@@ -159,6 +159,16 @@ public struct AlbumCopies: Sendable {
 }
 
 public enum LibraryCopies {
+    /// The albums of `tracks` that are in more than one copy, with how many (by album key). The present tracks of the whole library.
+    public static func copyCounts(of tracks: [Track]) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for (key, album) in Dictionary(grouping: tracks.filter { !$0.isMissing }, by: \.albumKey) {
+            let n = partition(album).count
+            if n > 1 { counts[key] = n }
+        }
+        return counts
+    }
+
     /// The copies of one album (`tracks`: all of one album key) and its songs across them.
     public static func analyze(_ tracks: [Track]) -> AlbumCopies {
         guard !tracks.isEmpty else { return .empty }
