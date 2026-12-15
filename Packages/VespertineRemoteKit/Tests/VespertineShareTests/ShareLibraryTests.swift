@@ -99,6 +99,34 @@ final class FakeShare: ShareFiles, @unchecked Sendable {
 }
 
 @Suite struct ShareScannerTests {
+    @Test func anAlbumWithNoCoverOfItsOwnTakesTheOneInAFolderInsideIt() throws {
+        let share = FakeShare()
+        let song = SongFixtures.flac2496
+        // The usual case: the front in Covers, the back and the disc beside it.
+        share.put("Ilse Brandt/Nocturnes/01 Nocturne.flac", song)
+        share.put("Ilse Brandt/Nocturnes/Covers/back.jpg", SongFixtures.cover)
+        share.put("Ilse Brandt/Nocturnes/Covers/Front.JPG", SongFixtures.cover)
+        share.put("Ilse Brandt/Nocturnes/Covers/cd.png", SongFixtures.cover)
+        // A cover folder beats another folder, and any picture in it will do; a back is better than nothing.
+        share.put("Kestrel Park/Northern Signal/01 Aurora Line.flac", song)
+        share.put("Kestrel Park/Northern Signal/Bonus/cover.png", SongFixtures.cover)
+        share.put("Kestrel Park/Northern Signal/scans/folder.jpg", SongFixtures.cover)
+        share.put("Loose/Demos/01 Night Ferry.flac", song)
+        share.put("Loose/Demos/Artwork/back.jpg", SongFixtures.cover)
+        // A stray picture in an ordinary folder is not a cover; the album's own cover comes before any in a folder.
+        share.put("Loose/Stray/01 Song.flac", song)
+        share.put("Loose/Stray/Extras/holiday.jpg", SongFixtures.cover)
+        share.put("Loose/Own/01 Song.flac", song)
+        share.put("Loose/Own/cover.jpg", SongFixtures.cover)
+        share.put("Loose/Own/Covers/front.jpg", SongFixtures.cover)
+        // Only one level down.
+        share.put("Loose/Deep/01 Song.flac", song)
+        share.put("Loose/Deep/Covers/More/front.jpg", SongFixtures.cover)
+        let library = try ShareScanner.scan(share, now: FakeShare.day)
+        let albums = ["Ilse Brandt/Nocturnes", "Kestrel Park/Northern Signal", "Loose/Demos", "Loose/Stray", "Loose/Own", "Loose/Deep", "Loose"]
+        #expect(albums.map { library.covers[$0] } == ["Covers/Front.JPG", "scans/folder.jpg", "Artwork/back.jpg", nil, "cover.jpg", nil, nil])
+    }
+
     @Test func aScanFindsTheSongsThePhoneCanPlayAndCountsTheRest() throws {
         let share = FakeShare.sample()
         let library = try ShareScanner.scan(share, now: FakeShare.day)

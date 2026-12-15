@@ -133,6 +133,43 @@ struct ArtworkReliabilityTests {
         #expect(ArtworkStore.folderArtKey(near: album.appendingPathComponent("01.flac"), store: store) == ArtworkStore.key(for: cover))
     }
 
+    @Test("An album folder with no image of its own takes its cover from a Covers, Scans or Artwork folder inside it")
+    func coverInASubfolder() throws {
+        let (dir, store) = try fixture(); defer { try? FileManager.default.removeItem(at: dir) }
+        let fm = FileManager.default
+        func put(_ path: String, _ data: Data) throws {
+            let url = dir.appendingPathComponent(path)
+            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url)
+        }
+        let front = Pictures.jpeg(400), back = Pictures.png(300), other = Pictures.png(200, red: 10)
+        // The usual case: Album/Covers/front.jpg, with the back and the disc beside it.
+        try put("A/Covers/back.jpg", back); try put("A/Covers/Front.JPG", front); try put("A/Covers/cd.png", other)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("A/01.flac")) == front)
+        #expect(ArtworkStore.folderArtKey(near: dir.appendingPathComponent("A/01.flac"), store: store) == ArtworkStore.key(for: front))
+        // Other names for the folder, in any case; a folder named like a cover folder wins over any other.
+        try put("B/scans/folder.jpg", front); try put("B/Bonus/cover.png", other)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("B/01.flac")) == front)
+        try put("C/ARTWORK/01.jpg", front)                                    // nothing named like a front: a cover folder's first image
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("C/01.flac")) == front)
+        // Only a back or a disc to be had: that, rather than nothing.
+        try put("D/Images/back.jpg", back)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("D/01.flac")) == back)
+        // Any folder will do when it holds a cover by name, but a stray picture in one is not a cover.
+        try put("E/Extras/cover.jpg", front)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("E/01.flac")) == front)
+        try put("F/Extras/holiday.jpg", other)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("F/01.flac")) == nil)
+        // A disc folder's songs find the cover in the album folder's Covers folder.
+        try put("G/Covers/front.jpg", front); try put("G/CD 1/01.flac", Data())
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("G/CD 1/01.flac")) == front)
+        // An image in the album folder itself still comes first, and only one level down is looked at.
+        try put("H/cover.jpg", front); try put("H/Covers/front.jpg", other)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("H/01.flac")) == front)
+        try put("I/Covers/Deeper/front.jpg", front)
+        #expect(ArtworkStore.folderImage(near: dir.appendingPathComponent("I/01.flac")) == nil)
+    }
+
     @Test("Covers named the way taggers and rippers name them are found, a back cover is not taken for the front")
     func coverNames() throws {
         func pick(_ names: [String]) -> String? {

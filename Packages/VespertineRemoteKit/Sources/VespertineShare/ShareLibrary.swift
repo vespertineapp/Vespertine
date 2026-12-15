@@ -133,6 +133,34 @@ public enum ShareScanner {
     static let skippedFolders: Set<String> = ["@eadir", "#recycle", "$recycle.bin", "system volume information", "lost+found", "#snapshot", "@recycle"]
     private static let coverNames = ["cover", "folder", "front", "album", "albumart"]
     private static let coverTypes: Set<String> = ["jpg", "jpeg", "png"]
+    /// Folders inside an album's folder that hold its pictures, in order of preference (lower case).
+    static let coverFolders = ["covers", "cover", "artwork", "artworks", "art", "scans", "scan", "images", "image", "pictures",
+                               "pics", "album art", "albumart", "front", "booklet", "booklets"]
+    /// A picture named like this is a front in any folder: "Front.jpg", "Cover Art.png", "front-1.jpg", "AlbumArt_{…}_Large.jpg".
+    private static let frontWords = ["cover", "front", "folder", "albumart", "artwork", "album art"]
+    /// Pictures of the same release that are not its front.
+    private static let notFront = ["back", "rear", "inlay", "booklet", "disc", "cd", "tray", "inside", "spine", "small", "thumb", "scan"]
+
+    /// How well a picture in a folder inside an album's folder stands for the album's cover, lower is better; nil: not at all.
+    /// A front by name beats whatever else a cover folder holds, backs and discs last; a stray picture in an ordinary folder
+    /// is not a cover.
+    static func subfolderCoverRank(folder: String, picture: String) -> Int? {
+        let type = SongTagReader.fileExtension(picture)
+        guard coverTypes.contains(type) else { return nil }
+        let stem = picture.dropLast(type.count + 1).lowercased()
+        func matches(_ word: String) -> Bool { stem.range(of: "\\b\(word)\\b", options: .regularExpression) != nil }
+        let plain = coverNames.firstIndex(of: stem)
+        let fuzzy = frontWords.contains { stem.contains($0) } && !notFront.contains(where: matches)
+        let isFront = plain != nil || fuzzy
+        let tier = coverFolders.firstIndex(of: folder.lowercased())
+        let inner = plain ?? (fuzzy ? coverNames.count : coverNames.count + 1)
+        if let tier {
+            // Fronts of any cover folder before the other folders', and loose pictures last: not a back or a disc, then those.
+            let loose = notFront.contains(where: matches) ? 2 : 1
+            return isFront ? tier * 100 + inner : loose * 10_000 + tier * 100 + inner
+        }
+        return isFront ? 5_000 + inner : nil
+    }
 
     /// An ID from a path (FNV-1a), kept below 2^53 so it is the same number wherever it is written.
     static func id(for path: String) -> Int64 {
@@ -174,6 +202,9 @@ public enum ShareScanner {
         var used = Set<Int64>()
         var waiting = [""]
         var folders = 0
+        // Folders with a picture of their own, and the rank of the picture each other took from a folder inside it.
+        var ownCovers = Set<String>(), musicFolders = Set<String>()
+        var borrowed: [String: Int] = [:]
         let firstTime = previous?.scanned == nil
         let lanes = readers.isEmpty ? [files] : readers
         // Enough songs waiting that every connection has several to read while the slowest finishes its last.
@@ -225,6 +256,14 @@ public enum ShareScanner {
                 let sorted = entries.filter { !$0.hidden && !$0.name.hasPrefix(".") }
                     .sorted { $0.name.compare($1.name, options: [.numeric, .caseInsensitive]) == .orderedAscending }
                 var cover: (rank: Int, name: String)?
+                // The best picture in this folder for the album above it (when this folder is inside an album's folder).
+                var inner: (rank: Int, name: String)?
+                let parent = folder.split(separator: "/").dropLast().joined(separator: "/")
+                if sorted.contains(where: { !$0.isFolder && (SongTagReader.playable.contains(SongTagReader.fileExtension($0.name))
+                                                              || SongTagReader.needsTheMac.contains(SongTagReader.fileExtension($0.name))
+                                                              || (decoders?.extensions.contains(SongTagReader.fileExtension($0.name)) ?? false)) }) {
+                    musicFolders.insert(folder)
+                }
                 for entry in sorted {
                     let path = folder.isEmpty ? entry.name : folder + "/" + entry.name
                     if entry.isFolder {
@@ -235,6 +274,8 @@ public enum ShareScanner {
                     if coverTypes.contains(type) {
                         let stem = entry.name.dropLast(type.count + 1).lowercased()
                         if let rank = coverNames.firstIndex(of: String(stem)), cover.map({ rank < $0.rank }) ?? true { cover = (rank, entry.name) }
+                        if !folder.isEmpty, let rank = subfolderCoverRank(folder: folder.split(separator: "/").last.map(String.init) ?? folder, picture: entry.name),
+                           inner.map({ rank < $0.rank }) ?? true { inner = (rank, entry.name) }
                         continue
                     }
                     // A kind the app has a decoder for is opened here, whatever the list of the Mac's kinds says.
@@ -252,7 +293,14 @@ public enum ShareScanner {
                         try flush()
                     }
                 }
-                if let cover { library.covers[folder] = cover.name }
+                if let cover { library.covers[folder] = cover.name; ownCovers.insert(folder) }
+                // An album folder with no picture of its own takes the best one from the folders inside it (one level).
+                if let inner, !folder.isEmpty, musicFolders.contains(parent), !ownCovers.contains(parent) {
+                    if borrowed[parent].map({ inner.rank < $0 }) ?? true {
+                        borrowed[parent] = inner.rank
+                        library.covers[parent] = String(folder.split(separator: "/").last ?? "") + "/" + inner.name
+                    }
+                }
                 progress(Progress(folders: folders, songs: library.songs.count))
             }
             if cancelled() { throw CancellationError() }
