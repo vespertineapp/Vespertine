@@ -152,6 +152,8 @@ final class LastFMModel {
 
     /// Applies the key now in force: retires the service made for the last key and opens one for this one.
     private func openService(clearingSession: Bool) async {
+        // A QA preview shows a made-up state: the real account and key stay out of it.
+        guard !previewing else { return }
         let choice = LastFMConfig.choose(own: ownKey, build: buildConfig)
         activeKey = choice.config
         keySource = choice.source

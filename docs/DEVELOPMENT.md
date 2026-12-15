@@ -19,7 +19,7 @@ scripts/generate-project.sh && xcodebuild -project Vespertine.xcodeproj -scheme 
   -derivedDataPath build/DD -onlyUsePackageVersionsFromResolvedFile build
 ```
 
-To build with Last.fm scrobbling (Settings › Online › Last.fm), put the application's key in `App/Config/LastFMKeys.xcconfig` first: [LASTFM.md](LASTFM.md). Without it the app builds and runs, with no Last.fm.
+Last.fm scrobbling (Settings › Online › Last.fm) works in any build: the listener enters their own free Last.fm API key and shared secret in Settings. A build can also carry a key of its own in `App/Config/LastFMKeys.xcconfig`, which the listener's key overrides: [LASTFM.md](LASTFM.md).
 
 Either way the app is signed ad-hoc ("Sign to Run Locally") with the hardened runtime on. Ad-hoc code has no Team ID, so these builds are signed with `App/VespertineLocal.entitlements` (and the helper with `Helper/VespertineSoundHelperLocal.entitlements`), which switch library validation off; otherwise the app stops at launch with "Library not loaded: @rpath/wavpack.framework … different Team IDs". A release never carries that: `scripts/release.sh` signs every framework, the driver, the helper and the app again with the Developer ID and the entitlements files without it, and checks each one.
 

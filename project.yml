@@ -121,8 +121,8 @@ targets:
         # The whole appcast is EdDSA-signed too (generate_appcast signs it once a build carries this key, and keeps
         # signing it after), so a tampered feed is refused. Never edit the uploaded appcast.xml by hand.
         SURequireSignedFeed: true
-        # Last.fm: the application key and shared secret come from the build, never from the source (App/Config/LastFM.xcconfig,
-        # docs/LASTFM.md). Empty or the placeholder: the app has no Last.fm.
+        # Last.fm: an optional application key and shared secret from the build, never from the source (App/Config/LastFM.xcconfig,
+        # docs/LASTFM.md). Empty or the placeholder: Settings asks the listener for a key of their own.
         VespertineLastFMAPIKey: $(LASTFM_API_KEY)
         VespertineLastFMSharedSecret: $(LASTFM_API_SECRET)
         CFBundleDocumentTypes:

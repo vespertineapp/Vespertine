@@ -97,9 +97,13 @@ struct LastFMSettingsSection: View {
         Text("Last.fm needs an API key of your own. It’s free: create one on Last.fm (any name will do, and the callback can stay empty), then paste the API key and the shared secret below.")
             .font(.caption).foregroundStyle(.secondary)
         Link("Create a Last.fm API key…", destination: LastFMKeyPage.create)
-        TextField("API key", text: $apiKey)
+        TextField("API key", text: $apiKey, prompt: Text("API key"))
+            .labelsHidden()
+            .textFieldStyle(.roundedBorder)
             .autocorrectionDisabled()
-        SecureField("Shared secret", text: $secret)
+        SecureField("Shared secret", text: $secret, prompt: Text("Shared secret"))
+            .labelsHidden()
+            .textFieldStyle(.roundedBorder)
         HStack {
             Button("Save & Verify") {
                 Task {
