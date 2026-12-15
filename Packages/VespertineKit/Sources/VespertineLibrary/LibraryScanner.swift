@@ -236,11 +236,14 @@ public actor LibraryScanner {
         var listed: [String: ListedFile] = [:]
         var seen = Set<String>()
         // A track without a cover is read again once an image turns up in its folder (or above its disc folder).
+        // A cover folder inside the album's folder counts too.
+        let imageParents = Set(listing.imageDirs.map { URL(fileURLWithPath: $0).deletingLastPathComponent().path })
         func coverAppeared(_ k: Known, _ url: URL) -> Bool {
             guard !k.hasArt, !listing.imageDirs.isEmpty else { return false }
             let dir = url.deletingLastPathComponent()
-            return listing.imageDirs.contains(dir.path)
-                || (ArtworkStore.isDiscFolder(dir.lastPathComponent) && listing.imageDirs.contains(dir.deletingLastPathComponent().path))
+            let album = dir.deletingLastPathComponent()
+            return listing.imageDirs.contains(dir.path) || imageParents.contains(dir.path)
+                || (ArtworkStore.isDiscFolder(dir.lastPathComponent) && (listing.imageDirs.contains(album.path) || imageParents.contains(album.path)))
         }
         for file in listing.audio {
             let url = file.url, size = file.size, modified = file.modified
@@ -552,7 +555,7 @@ public actor LibraryScanner {
                                 files.append(ListedFile(url: url, size: Int64(v.fileSize ?? -1), modified: v.contentModificationDate ?? .distantPast))
                             }
                         }
-                        return (files, cues, dirs, ArtworkStore.pickCover(images) != nil ? dir : nil)
+                        return (files, cues, dirs, ArtworkStore.pickCover(images) != nil || ArtworkStore.canCoverAlbumAbove(images: images, folder: dir.lastPathComponent) ? dir : nil)
                     })
                 } ?? (dir: dir, result: .failure(ScanError.notResponding(path: dir.path))) }
             }

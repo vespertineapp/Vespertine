@@ -121,10 +121,16 @@ public final class ArtworkStore: Sendable {
 
     /// The images that can stand for the album of `file`, best first: those in its folder, then (for a disc folder, "CD 01")
     /// those next to the disc folders ("Album (1973)/CD 01/…"). A caller whose first pick won't decode goes on to the next.
+    ///
+    /// An album folder with no image of its own (the front often sits in "Covers", "Scans" or "Artwork" inside it) takes
+    /// one from the folders directly inside it, and failing that, for a disc folder, inside its album folder.
     public static func folderImages(near file: URL) -> [URL] {
         let dir = file.deletingLastPathComponent()
+        let disc = isDiscFolder(dir.lastPathComponent)
         var found = rankedImages(in: dir)
-        if isDiscFolder(dir.lastPathComponent) { found += rankedImages(in: dir.deletingLastPathComponent()) }
+        if disc { found += rankedImages(in: dir.deletingLastPathComponent()) }
+        if found.isEmpty { found = subfolderImages(in: dir) }
+        if found.isEmpty, disc { found = subfolderImages(in: dir.deletingLastPathComponent()) }
         return found
     }
 
@@ -193,6 +199,58 @@ public final class ArtworkStore: Sendable {
         return rankCovers(items.filter { imageExtensions.contains($0.pathExtension.lowercased()) })
     }
 
+    /// Folders that hold an album's pictures, in order of preference (compared in lower case).
+    static let coverFolderNames = ["covers", "cover", "artwork", "artworks", "art", "scans", "scan", "images", "image", "pictures",
+                                   "pics", "album art", "albumart", "front", "booklet", "booklets"]
+    /// Folders looked into after the ones named above, so a big folder of folders costs a few listings, not thousands.
+    private static let otherSubfoldersLooked = 12
+
+    /// The images that can stand for the album in `dir` out of the folders directly inside it (one level, no deeper), best
+    /// first: a front by name in a folder named like a cover folder, then one in any other folder, then whatever else a
+    /// cover folder holds (backs and discs last). A stray picture in an ordinary folder is not a cover.
+    private static func subfolderImages(in dir: URL) -> [URL] {
+        let fm = FileManager.default
+        guard let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey]) else { return [] }
+        var known: [(tier: Int, url: URL)] = [], others: [URL] = []
+        for item in items where !item.lastPathComponent.hasPrefix(".") && !isDiscFolder(item.lastPathComponent) {
+            var url = item
+            guard let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]) else { continue }
+            if v.isSymbolicLink == true { url = url.resolvingSymlinksInPath() }
+            guard v.isSymbolicLink == true ? (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true : v.isDirectory == true else { continue }
+            if let tier = coverFolderNames.firstIndex(of: item.lastPathComponent.lowercased()) { known.append((tier, url)) } else { others.append(url) }
+        }
+        func byName(_ a: URL, _ b: URL) -> Bool { a.lastPathComponent.localizedStandardCompare(b.lastPathComponent) == .orderedAscending }
+        known.sort { $0.tier != $1.tier ? $0.tier < $1.tier : byName($0.url, $1.url) }
+        var fronts: [URL] = [], leftovers: [URL] = []
+        for (_, folder) in known {
+            let images = imageFiles(in: folder)
+            let ranked = rankCovers(images)
+            fronts += ranked
+            let rest = images.filter { !ranked.contains($0) }.sorted(by: byName)
+            leftovers += rest.filter { !isNotFront($0) } + rest.filter { isNotFront($0) }
+        }
+        for folder in others.sorted(by: byName).prefix(otherSubfoldersLooked) { fronts += rankCovers(imageFiles(in: folder), onlyImageCounts: false) }
+        return fronts + leftovers
+    }
+
+    /// True when a listing of a folder's images could give an album above it its cover: it is named like a cover folder and
+    /// holds an image, or holds one that is a cover by name. Lets a scan know that a folder with no cover gained one.
+    static func canCoverAlbumAbove(images: [URL], folder: String) -> Bool {
+        let visible = images.filter { !$0.lastPathComponent.hasPrefix(".") }
+        if visible.isEmpty || isDiscFolder(folder) { return false }
+        return coverFolderNames.contains(folder.lowercased()) || !rankCovers(visible, onlyImageCounts: false).isEmpty
+    }
+
+    private static func imageFiles(in dir: URL) -> [URL] {
+        guard let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [] }
+        return items.filter { imageExtensions.contains($0.pathExtension.lowercased()) && !$0.lastPathComponent.hasPrefix(".") }
+    }
+
+    private static func isNotFront(_ url: URL) -> Bool {
+        let n = url.deletingPathExtension().lastPathComponent.lowercased()
+        return notFront.contains { n.range(of: "\\b\($0)\\b", options: .regularExpression) != nil }
+    }
+
     /// The folder's cover among its images: cover/folder/front/album/artwork, or the only image there is.
     static func pickCover(_ images: [URL]) -> URL? { rankCovers(images).first }
 
@@ -207,7 +265,8 @@ public final class ArtworkStore: Sendable {
     /// The images that can be the album's cover, best first. Hidden files are left out (the `._cover.jpg` that macOS writes
     /// beside a file on a network share is a resource fork, not an image), and so are empty ones. A folder with no image
     /// named like a cover but exactly one image has that one as its cover.
-    static func rankCovers(_ images: [URL]) -> [URL] {
+    /// `onlyImageCounts: false`: a lone picture with no cover name is not taken (for a folder inside the album's).
+    static func rankCovers(_ images: [URL], onlyImageCounts: Bool = true) -> [URL] {
         let visible = images.filter { !$0.lastPathComponent.hasPrefix(".") }
         func name(_ url: URL) -> String { url.deletingPathExtension().lastPathComponent.lowercased() }
         func byName(_ a: URL, _ b: URL) -> Bool { a.lastPathComponent.localizedStandardCompare(b.lastPathComponent) == .orderedAscending }
@@ -220,7 +279,7 @@ public final class ArtworkStore: Sendable {
             return !ranked.contains(url) && coverWords.contains { n.contains($0) } && !notFront.contains { n.range(of: "\\b\($0)\\b", options: .regularExpression) != nil }
         }
         ranked += fuzzy.sorted(by: byName)
-        if ranked.isEmpty, visible.count == 1 { ranked = visible }
+        if onlyImageCounts, ranked.isEmpty, visible.count == 1 { ranked = visible }
         return ranked
     }
 }
