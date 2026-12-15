@@ -60,7 +60,7 @@ public enum CopyLinks {
         var byISRC: [String: [Int]] = [:], byTags: [String: [Int]] = [:]
         for (i, f) in files.enumerated() {
             if let isrc = isrc(f.isrc) { byISRC[isrc, default: []].append(i) }
-            byTags[tagKey(f), default: []].append(i)
+            if f.album != nil { byTags[tagKey(f), default: []].append(i) }   // untagged files are not matched by their (missing) tags
         }
         // Every possible link: ISRC ones before tag ones, then the closest lengths, then the order given.
         var candidates: [(how: CopyLink.How, delta: Double, file: Int, streamed: Int)] = []
@@ -72,7 +72,7 @@ public enum CopyLinks {
                     if delta <= lengthTolerance { candidates.append((.isrc, delta, fi, si)) }
                 }
             }
-            for fi in byTags[tagKey(s)] ?? [] where !seen.contains(fi) {
+            for fi in (s.album == nil ? [] : byTags[tagKey(s)] ?? []) where !seen.contains(fi) {
                 let delta = abs(files[fi].duration - s.duration)
                 if delta <= lengthTolerance { candidates.append((.tags, delta, fi, si)) }
             }

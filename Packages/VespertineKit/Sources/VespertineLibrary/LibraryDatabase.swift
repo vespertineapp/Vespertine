@@ -488,8 +488,52 @@ public final class LibraryDatabase: Sendable {
             }
             try db.create(index: "copyLink_other", on: "copyLink", columns: ["otherTrackId"])
         }
+        m.registerMigration("v27-untagged-per-folder") { db in
+            // Files with no album tag were one "Unknown Album" for the whole library (#580). Their album is now the folder
+            // they are in: `untaggedFolder` names it, and `albumKey` (and the sort key) take it in. A generated column can't
+            // be changed, so the three are dropped and added again (virtual: nothing to store, and nothing to rescan).
+            try db.execute(sql: "DROP INDEX IF EXISTS track_albumKey")
+            try db.execute(sql: "ALTER TABLE track DROP COLUMN albumKey")
+            try db.execute(sql: "ALTER TABLE track DROP COLUMN albumSortKey")
+            try db.execute(sql: "ALTER TABLE track ADD COLUMN untaggedFolder TEXT GENERATED ALWAYS AS (\(Self.untaggedFolderSQL)) VIRTUAL")
+            try db.execute(sql: "ALTER TABLE track ADD COLUMN albumSortKey TEXT GENERATED ALWAYS AS (\(Self.albumSortKeySQL)) VIRTUAL")
+            try db.execute(sql: "ALTER TABLE track ADD COLUMN albumKey TEXT GENERATED ALWAYS AS (\(Self.albumKeySQL)) VIRTUAL")
+            try db.create(index: "track_albumKey", on: "track", columns: ["albumKey"])
+        }
         return m
     }
+}
+
+// MARK: - Albums of untagged files
+
+extension LibraryDatabase {
+    /// SQL for `Track.untaggedFolder`: the folder of `filePath` (one level up from a numbered disc folder), for a track with no album
+    /// tag; NULL for any other. Built from SQLite's own functions only (a column's expression can't use ours, and an app from
+    /// before this one must still open the library). `Track.albumFolder(ofPath:)` computes the same bytes.
+    static let untaggedFolderSQL: String = {
+        let ends = "rtrim(filePath, replace(filePath, '/', ''))"
+        let dir = "substr(\(ends), 1, length(\(ends)) - 1)"
+        let dirEnds = "rtrim(\(dir), replace(\(dir), '/', ''))"
+        let name = "lower(substr(\(dir), length(\(dirEnds)) + 1))"
+        let stem = "rtrim(\(name), '0123456789')"
+        let names = Track.discNames.sorted().map { "'\($0)'" }.joined(separator: ", ")
+        let isDisc = "(length(\(name)) - length(\(stem)) BETWEEN 1 AND 3 AND rtrim(\(stem), ' ') IN (\(names)))"
+        return "CASE WHEN album IS NULL THEN nullif(CASE WHEN \(isDisc) THEN substr(\(dirEnds), 1, length(\(dirEnds)) - 1) ELSE \(dir) END, '') END"
+    }()
+
+    /// SQL for the last part of a folder's path in `column` ("/Music/Mix One" → "Mix One"); NULL for none.
+    static func folderNameSQL(_ column: String) -> String {
+        "nullif(substr(\(column), length(rtrim(\(column), replace(\(column), '/', ''))) + 1), '')"
+    }
+
+    /// SQL for the sort key of an album's title: the sort tag, else the album tag, else its folder's name.
+    static let albumSortKeySQL = "lower(coalesce(albumSort, album, \(folderNameSQL("untaggedFolder")), 'Unknown Album'))"
+
+    /// SQL for `Track.albumKey` (keep the two in step): the album artist, then the album, or for no album tag "Unknown Album" and the folder.
+    static let albumKeySQL = """
+        lower(coalesce(albumArtist, artist, 'Unknown Artist')) || char(31) \
+        || lower(coalesce(album, 'Unknown Album' || coalesce(char(31) || untaggedFolder, '')))
+        """
 }
 
 // MARK: - Queries
@@ -508,7 +552,7 @@ public extension LibraryDatabase {
         }
         return """
         SELECT albumKey AS key,
-               coalesce(album, 'Unknown Album') AS title,
+               coalesce(album, \(folderNameSQL("untaggedFolder")), 'Unknown Album') AS title,
                coalesce(albumArtist, artist, 'Unknown Artist') AS artist,
                max(year) AS year, group_concat(DISTINCT genre) AS genre,
                count(*) AS trackCount, sum(duration) AS duration,

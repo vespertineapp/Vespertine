@@ -149,12 +149,42 @@ public struct Track: Codable, Sendable, Hashable, Identifiable, FetchableRecord,
     public var displayAlbumArtist: String { albumArtist ?? artist ?? "Unknown Artist" }
     /// The library's album artist for compilations whose files name none.
     public static let variousArtists = "Various Artists"
-    public var displayAlbum: String { album ?? "Unknown Album" }
+    /// The album to show: its tag, else (a file nobody tagged) the name of the folder it is in, else "Unknown Album".
+    public var displayAlbum: String { album ?? untaggedFolder.map { ($0 as NSString).lastPathComponent }.flatMap { $0.isEmpty ? nil : $0 } ?? "Unknown Album" }
+
+    /// For a track with no album tag: the folder its album is (a numbered disc folder counts as the album's folder), so files
+    /// nobody tagged are one album per folder and not one "Unknown Album" for the whole library. nil when the track has an
+    /// album tag, or no folder (a streamed song). The `untaggedFolder` column computes the same thing.
+    public var untaggedFolder: String? { album == nil ? Self.albumFolder(ofPath: filePath) : nil }
+
+    /// The folder of `path`, one level up when that is a disc folder ("CD 2"), or nil without one. Byte for byte what the
+    /// `untaggedFolder` column's SQL computes (`LibraryDatabase.untaggedFolderSQL`): ASCII case only, and the disc folders SQL can tell
+    /// apart without a custom function: "CD 1", "Disc 02", "Disk 3", "Digital Media 01", "Vinyl 1", "SACD 1", "DVD 1", "Blu-ray 1".
+    static func albumFolder(ofPath path: String) -> String? {
+        guard let slash = path.lastIndex(of: "/") else { return nil }
+        var folder = String(path[..<slash])
+        let up = folder.lastIndex(of: "/")
+        if isNumberedDisc(up.map { String(folder[folder.index(after: $0)...]) } ?? folder) { folder = up.map { String(folder[..<$0]) } ?? "" }
+        return folder.isEmpty ? nil : folder
+    }
+
+    static let discNames: Set<String> = ["cd", "disc", "disk", "digital media", "vinyl", "sacd", "dvd", "dvd-audio", "blu-ray"]
+
+    static func isNumberedDisc(_ name: String) -> Bool {
+        var stem = Substring(String(decoding: name.utf8.map { (b: UInt8) -> UInt8 in b >= 0x41 && b <= 0x5A ? b + 0x20 : b }, as: UTF8.self))
+        var digits = 0
+        while let last = stem.last, last.isASCII, last.isNumber { stem.removeLast(); digits += 1 }
+        guard (1...3).contains(digits) else { return false }
+        while stem.last == " " { stem.removeLast() }
+        return discNames.contains(String(stem))
+    }
 
     /// Key used to group tracks into albums: byte for byte the `albumKey` column. SQLite's `lower()` folds ASCII
     /// letters only ("Édith Piaf" → "Édith piaf"), so this does the same rather than Swift's `lowercased()`.
+    /// A track with no album tag is in the album of its folder, whatever else it shares with the tracks of other folders.
     public var albumKey: String {
-        let bytes = "\(displayAlbumArtist)\u{1F}\(displayAlbum)".utf8.map { (b: UInt8) -> UInt8 in b >= 0x41 && b <= 0x5A ? b + 0x20 : b }
+        let album = album ?? ("Unknown Album" + (untaggedFolder.map { "\u{1F}" + $0 } ?? ""))
+        let bytes = "\(displayAlbumArtist)\u{1F}\(album)".utf8.map { (b: UInt8) -> UInt8 in b >= 0x41 && b <= 0x5A ? b + 0x20 : b }
         return String(decoding: bytes, as: UTF8.self)
     }
 

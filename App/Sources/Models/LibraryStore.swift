@@ -237,13 +237,7 @@ final class LibraryStore {
             if !first { try? await Task.sleep(for: .seconds(1)) }
             guard !Task.isCancelled else { return }
             let counts = await Task.detached(priority: .utility) { () -> [String: Int] in
-                let tracks = (try? database.allTracks()) ?? []
-                var counts: [String: Int] = [:]
-                for (key, album) in Dictionary(grouping: tracks.filter { !$0.isMissing }, by: \.albumKey) {
-                    let n = LibraryCopies.partition(album).count
-                    if n > 1 { counts[key] = n }
-                }
-                return counts
+                LibraryCopies.copyCounts(of: (try? database.allTracks()) ?? [])
             }.value
             guard !Task.isCancelled, let self else { return }
             self.copyCountsReady = true

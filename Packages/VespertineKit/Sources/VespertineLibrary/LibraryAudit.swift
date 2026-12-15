@@ -71,7 +71,7 @@ public enum LibraryAudit {
             for song in songs { if let n = song[0].trackNumber { byNumber["\(song[0].discNumber ?? 1)-\(n)", default: []].append(song) } }
             let clashes = byNumber.values.filter { $0.count > 1 }
             let folders = Set(ts.map { albumFolder($0.filePath) })
-            if !clashes.isEmpty && folders.count > 1 {
+            if !clashes.isEmpty && folders.count > 1 && first.album != nil {
                 findings.append(Finding(kind: .mergedEditions, albums: [name(first)],
                                         detail: String(localized: "\(folders.count) folders; \(clashes.count) track numbers used by different songs"),
                                         paths: folders.sorted()))
