@@ -54,6 +54,28 @@ public struct LastFMAPI: Sendable {
         return token
     }
 
+    /// Whether Last.fm accepts this key and secret: asks for a token, which needs both (the call is signed). Nothing is
+    /// kept and nothing is changed on the account.
+    public func checkKey() async -> LastFMKeyCheck {
+        do {
+            _ = try await requestToken()
+            return .valid
+        } catch let error as LastFMError {
+            switch error {
+            case .network: return .unreachable
+            case .api(let code, _):
+                switch code {
+                case 10: return .invalidKey
+                case 13: return .invalidSecret
+                case 26: return .suspended
+                case 29: return .busy
+                case 8, 11, 16: return .unreachable
+                default: return .refused(error.message)
+                }
+            }
+        } catch { return .unreachable }
+    }
+
     /// The page where the listener approves the token.
     public func authorizationURL(token: String) -> URL {
         var components = URLComponents(string: "https://www.last.fm/api/auth/")!

@@ -85,6 +85,7 @@ public actor LastFMService {
     private var token: String?
     private var failures = 0
     private var flushing = false
+    private var stopped = false
     private var retryTask: Task<Void, Never>?
     private(set) public var status = LastFMStatus()
 
@@ -123,6 +124,15 @@ public actor LastFMService {
         }
         publish()
         await flush()
+    }
+
+    /// Retires this service, as when the listener changes the API key: nothing more is sent or retried, and the queue stays
+    /// on disk for the service that replaces it.
+    public func stop() {
+        stopped = true
+        retryTask?.cancel()
+        token = nil
+        onChange = nil
     }
 
     // MARK: Account
@@ -226,7 +236,7 @@ public actor LastFMService {
 
     /// Tells Last.fm what is playing now. Nothing is kept if it fails: a late "now playing" is wrong.
     public func nowPlaying(_ track: LastFMTrack) async {
-        guard let key = session?.key else { return }
+        guard !stopped, let key = session?.key else { return }
         do {
             try await api.updateNowPlaying(track, sessionKey: key)
         } catch let error as LastFMError {
@@ -251,7 +261,7 @@ public actor LastFMService {
 
     /// Love or unlove. Returns whether Last.fm took it.
     public func love(_ track: LastFMTrack, loved: Bool) async -> Bool {
-        guard let key = session?.key else { return false }
+        guard !stopped, let key = session?.key else { return false }
         do {
             try await api.love(track, loved: loved, sessionKey: key)
             return true
@@ -264,13 +274,13 @@ public actor LastFMService {
     /// Sends what is queued, 50 plays a call, oldest first. Stops at the first failure and waits it out. Does nothing
     /// while a flush is under way or a failure's wait hasn't passed.
     public func flush() async {
-        guard !flushing, let session, !queue.plays.isEmpty else { publish(); return }
+        guard !stopped, !flushing, let session, !queue.plays.isEmpty else { publish(); return }
         if let retryAt = status.retryAt, now() < retryAt { return }
         flushing = true
         defer { flushing = false }
         dropOldPlays()
         while !queue.plays.isEmpty {
-            guard self.session?.key == session.key else { return }
+            guard !stopped, self.session?.key == session.key else { return }
             let batch = Array(queue.plays.sorted { $0.timestamp < $1.timestamp }.prefix(LastFMAPI.batchLimit))
             do {
                 try await send(batch, sessionKey: session.key)

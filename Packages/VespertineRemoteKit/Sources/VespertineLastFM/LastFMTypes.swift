@@ -5,8 +5,9 @@
 
 import Foundation
 
-/// The API key and shared secret of Vespertine's Last.fm application. They come from the build (never from the source:
-/// docs/LASTFM.md), and a build without them has no Last.fm.
+/// The API key and shared secret Vespertine signs its Last.fm calls with. They are the listener's own (typed into Settings,
+/// kept in the Keychain) or, optionally, the ones a build carries (never from the source: docs/LASTFM.md). With neither,
+/// Settings asks for a key and nothing is sent.
 public struct LastFMConfig: Equatable, Sendable {
     public var apiKey: String
     public var secret: String
@@ -27,6 +28,71 @@ public struct LastFMConfig: Equatable, Sendable {
         guard let key = clean(apiKey), let secret = clean(secret) else { return nil }
         return LastFMConfig(apiKey: key, secret: secret)
     }
+
+    /// What a listener typed or pasted: trimmed, and nil when either part is empty or has a space inside (a key is one
+    /// unbroken string, so a space means it was not copied whole).
+    public static func entered(apiKey: String, secret: String) -> LastFMConfig? {
+        let key = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let secret = secret.trimmingCharacters(in: .whitespacesAndNewlines)
+        func whole(_ text: String) -> Bool { !text.isEmpty && text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil }
+        guard whole(key), whole(secret) else { return nil }
+        return LastFMConfig(apiKey: key, secret: secret)
+    }
+
+    /// Where the key in use came from.
+    public enum Source: Equatable, Sendable {
+        /// The listener's own, from Settings.
+        case own
+        /// The one the build carries.
+        case build
+        case none
+    }
+
+    public struct Choice: Equatable, Sendable {
+        public var config: LastFMConfig?
+        public var source: Source
+
+        public init(config: LastFMConfig?, source: Source) {
+            self.config = config
+            self.source = source
+        }
+    }
+
+    /// The listener's own key wins over the build's.
+    public static func choose(own: LastFMConfig?, build: LastFMConfig?) -> Choice {
+        if let own { return Choice(config: own, source: .own) }
+        if let build { return Choice(config: build, source: .build) }
+        return Choice(config: nil, source: .none)
+    }
+
+    /// The key for showing: the first and last four characters, which tell two keys apart without giving it away.
+    public var maskedKey: String {
+        apiKey.count >= 16 ? "\(apiKey.prefix(4))…\(apiKey.suffix(4))" : "••••"
+    }
+}
+
+/// Where the listener's own key and secret are kept (the Keychain, in the app).
+public protocol LastFMKeyStore: Sendable {
+    func load() -> LastFMConfig?
+    /// Saves the key, or removes it when nil. Returns whether it worked.
+    @discardableResult func save(_ config: LastFMConfig?) -> Bool
+}
+
+/// What Last.fm said to a key and secret that were tried (auth.getToken).
+public enum LastFMKeyCheck: Equatable, Sendable {
+    case valid
+    /// Error 10: Last.fm doesn't know the API key.
+    case invalidKey
+    /// Error 13: the signature didn't match, which with a known key means the shared secret is wrong.
+    case invalidSecret
+    /// Error 26: Last.fm has suspended the key.
+    case suspended
+    /// Error 29: too many calls just now.
+    case busy
+    /// No answer, or one that wasn't Last.fm's: nothing is known about the key.
+    case unreachable
+    /// Anything else Last.fm said, in its words.
+    case refused(String)
 }
 
 /// A song as Last.fm wants it described.
