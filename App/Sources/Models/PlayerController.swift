@@ -143,6 +143,8 @@ final class PlayerController {
     @ObservationIgnored private var waitingSince: Date?
     /// The Discord status, while Settings › Online turns it on.
     let discord = DiscordPresence()
+    /// Last.fm: counts what is heard and sends it, once connected in Settings › Online.
+    let lastFM: LastFMModel
 
     var current: QueueEntry? { currentIndex.flatMap { queue.indices.contains($0) ? queue[$0] : nil } }
     /// The song playing when it is one of the library's (not one a control app sent).
@@ -167,6 +169,7 @@ final class PlayerController {
         self.library = library
         self.settings = settings
         self.shares = shares
+        lastFM = LastFMModel(settings: settings)
         let mirror = self.mirror
         let cache = shares.cache
         engine.nextItemProvider = { finished in mirror.item(after: finished.id) }
@@ -1051,7 +1054,10 @@ final class PlayerController {
                 let track = entry.track
                 Task { try? await ListenBrainzClient.shared.submit(track, kind: .playingNow) }
             }
+            // Every song that starts is its own play for Last.fm: the next of a gapless run, a CUE sheet's track, a repeat.
+            if let entry = current, !entry.received { lastFM.songStarted(entry.track, at: trackStartedAt) } else { lastFM.playbackEnded() }
         case .queueEnded:
+            lastFM.playbackEnded()
             playedToEnd = !failedSinceStart
             seekRestart = nil
             updateNowPlayingInfo()
@@ -1373,6 +1379,7 @@ final class PlayerController {
         let listening = state == .playing && !buffering
         if listening, let last = lastListenTick { listened += min(now.timeIntervalSince(last), 1) }
         lastListenTick = listening ? now : nil
+        lastFM.tick(now: now, listening: listening)
         // The play history lists a song once it's been heard for a few seconds (or half of it, if it's that short), so
         // skipping through the queue doesn't fill it.
         if state == .playing, let entry = current, listenedEntry == entry.id, historyEntry != entry.id, listened >= min(Self.historyListen, max(1, duration / 2)) {

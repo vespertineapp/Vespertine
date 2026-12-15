@@ -183,6 +183,16 @@ enum DeveloperHooks {
             }
             print("[qa] tidal preview: \(state)")
         }
+        // `-VespertineLastFMPreview signedOut|waiting|connected|queued|unreachable|slow|rejected|expired|failed`: on a test library
+        // only, shows Settings › Online's Last.fm section in that state, in a window of its own. Nothing is sent to Last.fm
+        // and nothing is saved: the state is held in memory.
+        if d.string(forKey: "VespertineDataDirectory") != nil, let state = d.string(forKey: "VespertineLastFMPreview") {
+            model.player.lastFM.previewForQA(state)
+            showForQA(titled: "Last.fm Settings \(state)", width: 640, height: state == "connected" || state == "queued" ? 330 : 250, model: model) {
+                Form { LastFMSettingsSection() }.formStyle(.grouped)
+            }
+            print("[qa] last.fm preview: \(state)")
+        }
         // `-VespertineTidalDemo <media dir>`: on a test library only, starts a fake TIDAL on 127.0.0.1 with a fictional catalogue and
         // the media `scripts/make-tidal-demo-media.sh` makes, signs in to it in memory and lists its collection, so TIDAL's pages
         // and a TIDAL song playing (its signal path) can be looked at. `-VespertineTidalAlbum <id>` / `-VespertineTidalArtist <id>`

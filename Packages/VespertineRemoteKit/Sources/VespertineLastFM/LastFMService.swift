@@ -43,6 +43,15 @@ public struct LastFMStatus: Equatable, Sendable {
     /// When the queue next tries, while it is waiting out a failure.
     public var retryAt: Date?
 
+    public init(account: Account = .signedOut, queued: Int = 0, sent: Int = 0, ignored: Int = 0, problem: Problem? = nil, retryAt: Date? = nil) {
+        self.account = account
+        self.queued = queued
+        self.sent = sent
+        self.ignored = ignored
+        self.problem = problem
+        self.retryAt = retryAt
+    }
+
     public var user: String? {
         if case .connected(let user) = account { return user }
         return nil

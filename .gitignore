@@ -36,6 +36,8 @@ vespertine-sparkle-key.txt
 /*.md
 /.*
 !/.github/
+# The Last.fm application key and secret (docs/LASTFM.md); App/Config/LastFMKeys.xcconfig.example stays tracked.
+App/Config/LastFMKeys.xcconfig
 nocturne-sparkle-key.txt
 *sparkle-private-key*
 # TIDAL client credentials: a release build's (App/Resources/TidalClient.json) and a listener's own file. Never committed

@@ -70,5 +70,9 @@
 	<integer>86400</integer>
 	<key>SUVerifyUpdateBeforeExtraction</key>
 	<true/>
+	<key>VespertineLastFMAPIKey</key>
+	<string>$(LASTFM_API_KEY)</string>
+	<key>VespertineLastFMSharedSecret</key>
+	<string>$(LASTFM_API_SECRET)</string>
 </dict>
 </plist>

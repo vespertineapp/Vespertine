@@ -572689,6 +572689,276 @@
         }
       }
     },
+    "Scrobble what I play": {
+      "comment": "Settings › Online › Last.fm, a toggle: send each song that counts as a listen to Last.fm. To scrobble is Last.fm's word for that.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የምጫወተውን ስክሮብል አድርግ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال ما أشغّله (Scrobble)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমি যা চালাই তা স্ক্রবল করুন"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobblovat, co přehrávám"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble det, jeg afspiller"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehörtes scrobbeln"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble όσων παίζω"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hacer scrobble de lo que reproduzco"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسکراب‌ل آنچه پخش می‌کنم"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobblaa soittamani"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-scrobble ang pine-play ko"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbler ce que j’écoute"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "હું જે વગાડું તે સ્ક્રોબલ કરો"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yi scrobble ɗin abin da nake kunnawa"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סקרבול של מה שאני מנגן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो मैं बजाता हूँ उसे स्क्रॉबल करें"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amit lejátszom, scrobble-ölése"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble yang saya putar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai scrobbling di ciò che ascolto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生した曲をScrobbleする"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಾನು ಪ್ಲೇ ಮಾಡುವುದನ್ನು ಸ್ಕ್ರೋಬಲ್ ಮಾಡಿ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생한 곡 스크로블"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഞാൻ പ്ലേ ചെയ്യുന്നത് സ്ക്രോബിൾ ചെയ്യുക"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मी जे वाजवतो ते स्क्रोबल करा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble apa yang saya mainkan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble det jeg spiller"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbel wat ik afspeel"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜੋ ਮੈਂ ਚਲਾਉਂਦਾ ਹਾਂ ਉਸਨੂੰ ਸਕ੍ਰੋਬਲ ਕਰੋ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbluj to, co odtwarzam"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer scrobble do que eu toco"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer scrobble do que reproduzo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble pentru ce redau"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobbla det jag spelar"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble ninachocheza"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நான் இயக்குவதை ஸ்க்ரோபிள் செய்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నేను ప్లే చేసేదాన్ని స్క్రోబుల్ చేయండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble สิ่งที่ฉันเล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çaldıklarımı scrobble et"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скробблити те, що я відтворюю"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جو میں چلاتا ہوں اسے اسکروبل کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble những gì tôi phát"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble 我播放的歌曲"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble 我播放的歌曲"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrobble 我播放的歌曲"
+          }
+        }
+      }
+    },
     "Watches your folders, looks again at launch and rechecks network shares now and then. When it’s off, use Rescan Library.": {
       "localizations": {
         "am": {
@@ -652222,6 +652492,276 @@
         }
       }
     },
+    "A song counts once you’ve heard half of it or four minutes of it, and only if it’s longer than 30 seconds. Vespertine never sees your Last.fm password: you approve it on last.fm.": {
+      "comment": "Settings › Online › Last.fm, under the section: when a listen counts, and how signing in works.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ዘፈን የሚቆጠረው ግማሹን ወይም አራት ደቂቃውን ሲሰሙ ነው፣ እና ከ30 ሰከንድ በላይ ከሆነ ብቻ። Vespertine የLast.fm የይለፍ ቃልዎን በጭራሽ አያይም፦ በlast.fm ላይ ያጸድቃሉ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحتسب الأغنية بعد أن تستمع إلى نصفها أو أربع دقائق منها، وفقط إذا كانت أطول من 30 ثانية. لا يرى Vespertine كلمة مرور Last.fm أبدًا: أنت توافق عليه في last.fm."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি গান তখনই গণনা হয় যখন আপনি তার অর্ধেক বা চার মিনিট শুনেছেন, এবং শুধু তখনই যদি তা ৩০ সেকেন্ডের বেশি লম্বা হয়। Vespertine কখনও আপনার Last.fm পাসওয়ার্ড দেখে না: আপনি last.fm-এ অনুমোদন দেন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skladba se započítá, jakmile uslyšíte její polovinu nebo čtyři minuty, a jen pokud je delší než 30 sekund. Vespertine nikdy nevidí vaše heslo k Last.fm: schvalujete ho na last.fm."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sang tæller, når du har hørt halvdelen af den eller fire minutter af den, og kun hvis den er længere end 30 sekunder. Vespertine ser aldrig din Last.fm-adgangskode: du godkender den på last.fm."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Titel zählt, sobald du die Hälfte oder vier Minuten davon gehört hast, und nur wenn er länger als 30 Sekunden ist. Vespertine sieht dein Last.fm-Passwort nie: Du gibst die Freigabe auf last.fm."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ένα τραγούδι μετράει όταν ακούσετε το μισό του ή τέσσερα λεπτά του, και μόνο αν διαρκεί περισσότερο από 30 δευτερόλεπτα. Το Vespertine δεν βλέπει ποτέ τον κωδικό σας στο Last.fm: την έγκριση τη δίνετε στο last.fm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una canción cuenta cuando has escuchado la mitad o cuatro minutos, y solo si dura más de 30 segundos. Vespertine nunca ve tu contraseña de Last.fm: la apruebas en last.fm."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یک آهنگ وقتی حساب می‌شود که نیمی از آن یا چهار دقیقه از آن را شنیده باشید، و فقط اگر بیش از ۳۰ ثانیه باشد. Vespertine هرگز گذرواژهٔ Last.fm شما را نمی‌بیند: شما آن را در last.fm تأیید می‌کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kappale lasketaan, kun olet kuullut puolet siitä tai neljä minuuttia, ja vain jos se on yli 30 sekuntia pitkä. Vespertine ei koskaan näe Last.fm-salasanaasi: hyväksyt sen last.fm:ssä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mabibilang ang isang kanta kapag narinig mo ang kalahati nito o apat na minuto nito, at kung higit lang sa 30 segundo ang haba nito. Hindi kailanman nakikita ng Vespertine ang password mo sa Last.fm: ikaw ang nag-aapruba sa last.fm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un morceau compte une fois que vous en avez écouté la moitié ou quatre minutes, et seulement s’il dure plus de 30 secondes. Vespertine ne voit jamais votre mot de passe Last.fm : vous l’autorisez sur last.fm."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ગીતનો અડધો ભાગ અથવા ચાર મિનિટ સાંભળો ત્યારે તે ગણાય છે, અને ફક્ત ત્યારે જ જો તે 30 સેકન્ડથી લાંબું હોય. Vespertine તમારો Last.fm પાસવર્ડ ક્યારેય જોતું નથી: તમે last.fm પર મંજૂરી આપો છો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waƙa tana ƙirguwa idan ka ji rabinta ko mintuna huɗu, kuma idan ta fi daƙiƙa 30 tsawo kawai. Vespertine ba ta taɓa ganin kalmar sirrinka ta Last.fm: kai ne ke amincewa a last.fm."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיר נספר לאחר שהאזנתם למחציתו או לארבע דקות ממנו, ורק אם הוא ארוך מ-30 שניות. Vespertine לעולם לא רואה את הסיסמה שלכם ב-Last.fm: אתם מאשרים אותה ב-last.fm."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई गाना तब गिना जाता है जब आप उसका आधा या चार मिनट सुन लेते हैं, और केवल तभी जब वह 30 सेकंड से लंबा हो। Vespertine आपका Last.fm पासवर्ड कभी नहीं देखता: आप last.fm पर अनुमति देते हैं।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy dal akkor számít, ha a felét vagy négy percét meghallgattad, és csak akkor, ha hosszabb 30 másodpercnél. A Vespertine soha nem látja a Last.fm-jelszavadat: a last.fm-en hagyod jóvá."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebuah lagu dihitung setelah Anda mendengar separuhnya atau empat menit darinya, dan hanya jika durasinya lebih dari 30 detik. Vespertine tidak pernah melihat kata sandi Last.fm Anda: Anda menyetujuinya di last.fm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un brano conta quando ne hai ascoltato la metà o quattro minuti, e solo se dura più di 30 secondi. Vespertine non vede mai la tua password di Last.fm: la approvi su last.fm."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲の半分、または4分を聴くと再生として数えられます。ただし、30秒より長い曲に限ります。VespertineがLast.fmのパスワードを見ることはありません。承認はlast.fmで行います。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೀವು ಹಾಡಿನ ಅರ್ಧ ಅಥವಾ ನಾಲ್ಕು ನಿಮಿಷ ಕೇಳಿದಾಗ ಅದು ಎಣಿಕೆಯಾಗುತ್ತದೆ, ಮತ್ತು ಅದು 30 ಸೆಕೆಂಡ್‌ಗಿಂತ ಉದ್ದವಾಗಿದ್ದರೆ ಮಾತ್ರ. Vespertine ನಿಮ್ಮ Last.fm ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಎಂದಿಗೂ ನೋಡುವುದಿಲ್ಲ: ನೀವು last.fm ನಲ್ಲಿ ಅನುಮೋದಿಸುತ್ತೀರಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡의 절반 또는 4분을 들으면 집계되며, 30초보다 긴 곡만 해당됩니다. Vespertine은 Last.fm 비밀번호를 절대 보지 않습니다. last.fm에서 직접 승인합니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഒരു പാട്ടിന്റെ പകുതിയോ നാല് മിനിറ്റോ കേട്ടാൽ അത് കണക്കാക്കപ്പെടും, അത് 30 സെക്കൻഡിനേക്കാൾ നീളമുള്ളതാണെങ്കിൽ മാത്രം. Vespertine നിങ്ങളുടെ Last.fm പാസ്‌വേഡ് ഒരിക്കലും കാണുന്നില്ല: നിങ്ങൾ last.fm-ൽ അംഗീകരിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही गाण्याचा अर्धा भाग किंवा चार मिनिटे ऐकली की ते मोजले जाते, आणि ते फक्त 30 सेकंदांपेक्षा मोठे असेल तरच. Vespertine तुमचा Last.fm पासवर्ड कधीही पाहत नाही: तुम्ही last.fm वर मंजुरी देता."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesebuah lagu dikira setelah anda mendengar separuh daripadanya atau empat minit, dan hanya jika lebih panjang daripada 30 saat. Vespertine tidak pernah melihat kata laluan Last.fm anda: anda meluluskannya di last.fm."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En sang teller når du har hørt halvparten av den eller fire minutter av den, og bare hvis den er lengre enn 30 sekunder. Vespertine ser aldri Last.fm-passordet ditt: du godkjenner det på last.fm."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een nummer telt mee zodra je de helft of vier minuten ervan hebt gehoord, en alleen als het langer is dan 30 seconden. Vespertine ziet je Last.fm-wachtwoord nooit: je keurt het goed op last.fm."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਗਾਣਾ ਉਦੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਉਸਦਾ ਅੱਧਾ ਜਾਂ ਚਾਰ ਮਿੰਟ ਸੁਣ ਲੈਂਦੇ ਹੋ, ਅਤੇ ਸਿਰਫ਼ ਤਾਂ ਹੀ ਜੇ ਉਹ 30 ਸਕਿੰਟ ਤੋਂ ਲੰਮਾ ਹੋਵੇ। Vespertine ਤੁਹਾਡਾ Last.fm ਪਾਸਵਰਡ ਕਦੇ ਨਹੀਂ ਵੇਖਦਾ: ਤੁਸੀਂ last.fm ਉੱਤੇ ਮਨਜ਼ੂਰੀ ਦਿੰਦੇ ਹੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwór się liczy, gdy wysłuchasz jego połowy lub czterech minut, i tylko jeśli trwa dłużej niż 30 sekund. Vespertine nigdy nie widzi twojego hasła do Last.fm: zatwierdzasz je na last.fm."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma música conta quando você ouve metade dela ou quatro minutos, e só se tiver mais de 30 segundos. O Vespertine nunca vê sua senha do Last.fm: você a aprova em last.fm."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma música conta quando ouve metade dela ou quatro minutos, e só se tiver mais de 30 segundos. O Vespertine nunca vê a sua palavra-passe do Last.fm: aprova-a em last.fm."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O melodie se numără după ce ați ascultat jumătate din ea sau patru minute, și numai dacă durează peste 30 de secunde. Vespertine nu vă vede niciodată parola Last.fm: o aprobați pe last.fm."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En låt räknas när du har hört hälften av den eller fyra minuter av den, och bara om den är längre än 30 sekunder. Vespertine ser aldrig ditt Last.fm-lösenord: du godkänner det på last.fm."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wimbo huhesabiwa unaposikiliza nusu yake au dakika nne, na ikiwa tu ni mrefu kuliko sekunde 30. Vespertine haioni nenosiri lako la Last.fm kamwe: wewe huidhinisha kwenye last.fm."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஒரு பாடலின் பாதி அல்லது நான்கு நிமிடங்களை நீங்கள் கேட்டதும் அது கணக்கிடப்படும், மேலும் அது 30 வினாடிகளுக்கு மேல் நீளமாக இருந்தால் மட்டுமே. உங்கள் Last.fm கடவுச்சொல்லை Vespertine ஒருபோதும் பார்ப்பதில்லை: நீங்கள் last.fm இல் அங்கீகரிக்கிறீர்கள்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు పాటలో సగం లేదా నాలుగు నిమిషాలు విన్నప్పుడు అది లెక్కలోకి వస్తుంది, అది 30 సెకన్ల కంటే ఎక్కువ నిడివి ఉంటేనే. Vespertine మీ Last.fm పాస్‌వర్డ్‌ను ఎప్పుడూ చూడదు: మీరు last.fm లో ఆమోదిస్తారు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลงจะถูกนับเมื่อคุณฟังไปครึ่งหนึ่งหรือสี่นาที และเฉพาะเพลงที่ยาวกว่า 30 วินาทีเท่านั้น Vespertine ไม่เคยเห็นรหัสผ่าน Last.fm ของคุณ: คุณอนุมัติที่ last.fm"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şarkı, yarısını veya dört dakikasını dinlediğinizde sayılır ve yalnızca 30 saniyeden uzunsa. Vespertine Last.fm parolanızı asla görmez: onayı last.fm üzerinde verirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пісня зараховується, коли ви прослухали її половину або чотири хвилини, і лише якщо вона довша за 30 секунд. Vespertine ніколи не бачить ваш пароль Last.fm: ви схвалюєте вхід на last.fm."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گانا اس وقت شمار ہوتا ہے جب آپ اس کا آدھا یا چار منٹ سن لیں، اور صرف تب جب وہ 30 سیکنڈ سے لمبا ہو۔ Vespertine آپ کا Last.fm پاس ورڈ کبھی نہیں دیکھتا: آپ last.fm پر منظوری دیتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một bài hát được tính khi bạn đã nghe một nửa hoặc bốn phút của bài, và chỉ khi bài dài hơn 30 giây. Vespertine không bao giờ thấy mật khẩu Last.fm của bạn: bạn phê duyệt trên last.fm."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲聽完一半或四分鐘後才會計入，而且歌曲長度必須超過 30 秒。Vespertine 不會看到你的 Last.fm 密碼：你在 last.fm 上進行批准。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲听完一半或四分钟后才会计入，并且歌曲长度必须超过 30 秒。Vespertine 不会看到你的 Last.fm 密码：你在 last.fm 上进行批准。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲聽完一半或四分鐘後才會計入，且歌曲長度必須超過 30 秒。Vespertine 不會看到你的 Last.fm 密碼：你在 last.fm 上進行核准。"
+          }
+        }
+      }
+    },
     "Vespertine Remote": {
       "comment": "Web remote: page title.",
       "localizations": {
@@ -667011,6 +667551,1356 @@
           "stringUnit": {
             "state": "translated",
             "value": "最大增益"
+          }
+        }
+      }
+    },
+    "Last.fm": {
+      "comment": "Settings › Online: the section for Last.fm scrobbling. A service name, not translated.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm"
+          }
+        }
+      }
+    },
+    "Last.fm asked Vespertine to slow down. It tries again by itself.": {
+      "comment": "Settings › Online › Last.fm: Last.fm said too many calls were made.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm Vespertineን እንዲቀዘቅዝ ጠይቋል። በራሱ እንደገና ይሞክራል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلب Last.fm من Vespertine التمهّل. سيحاول مرة أخرى تلقائيًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm Vespertine-কে ধীর হতে বলেছে। এটি নিজে থেকেই আবার চেষ্টা করবে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm požádalo Vespertine o zpomalení. Zkusí to znovu samo."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm bad Vespertine om at sætte tempoet ned. Den prøver igen af sig selv."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hat Vespertine gebeten, langsamer zu senden. Es versucht es von selbst erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm ζήτησε από το Vespertine να επιβραδύνει. Θα ξαναδοκιμάσει από μόνο του."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha pedido a Vespertine que vaya más despacio. Lo intentará de nuevo por sí solo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm از Vespertine خواست آهسته‌تر عمل کند. خودش دوباره تلاش می‌کند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm pyysi Vespertinea hidastamaan. Se yrittää itse uudelleen."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiniling ng Last.fm sa Vespertine na magdahan-dahan. Kusa itong susubok ulit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a demandé à Vespertine de ralentir. L’app réessaiera d’elle-même."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmએ Vespertineને ધીમું પડવા કહ્યું છે. તે જાતે ફરી પ્રયાસ કરશે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ya nemi Vespertine ya rage gudu. Zai sake gwadawa da kansa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ביקש מ-Vespertine להאט. הוא ינסה שוב מעצמו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने Vespertine से धीमा चलने को कहा है। यह अपने आप फिर कोशिश करेगा।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm lassításra kérte a Vespertine-t. Magától újra próbálkozik."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm meminta Vespertine memperlambat. Vespertine akan mencoba lagi sendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha chiesto a Vespertine di rallentare. Riproverà da solo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmからVespertineに速度を落とすよう求められました。自動的に再試行します。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm Vespertine ಅನ್ನು ನಿಧಾನಗೊಳಿಸಲು ಕೇಳಿದೆ. ಅದು ತಾನಾಗಿಯೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm이 Vespertine에 속도를 늦춰 달라고 요청했습니다. 알아서 다시 시도합니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വേഗത കുറയ്ക്കാൻ Last.fm Vespertine-നോട് ആവശ്യപ്പെട്ടു. അത് സ്വയം വീണ്ടും ശ്രമിക്കും."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने Vespertine ला हळू होण्यास सांगितले. ते आपोआप पुन्हा प्रयत्न करेल."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm meminta Vespertine memperlahankan. Ia akan cuba lagi dengan sendirinya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ba Vespertine om å senke tempoet. Den prøver på nytt av seg selv."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm vroeg Vespertine om te vertragen. Het probeert het vanzelf opnieuw."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨੇ Vespertine ਨੂੰ ਹੌਲੀ ਹੋਣ ਲਈ ਕਿਹਾ ਹੈ। ਇਹ ਆਪਣੇ-ਆਪ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੇਗਾ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm poprosiło Vespertine o zwolnienie tempa. Spróbuje ponownie samo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm pediu ao Vespertine que diminua o ritmo. Ele tenta de novo sozinho."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm pediu ao Vespertine que abrande. Tenta novamente por si."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a cerut ca Vespertine să încetinească. Va încerca din nou singur."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm bad Vespertine att sakta ner. Den försöker igen av sig själv."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm iliomba Vespertine ipunguze kasi. Itajaribu tena yenyewe."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மெதுவாகச் செயல்படுமாறு Last.fm, Vespertine ஐக் கேட்டது. அது தானாகவே மீண்டும் முயலும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నెమ్మదించమని Last.fm, Vespertine ను కోరింది. అది తనంతట తానే మళ్లీ ప్రయత్నిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ขอให้ Vespertine ช้าลง จะลองใหม่เอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm, Vespertine’den yavaşlamasını istedi. Kendiliğinden tekrar deneyecek."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm попросив Vespertine уповільнитися. Програма спробує ще раз самостійно."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm نے Vespertine سے رفتار کم کرنے کو کہا ہے۔ یہ خود دوبارہ کوشش کرے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm yêu cầu Vespertine chậm lại. Ứng dụng sẽ tự thử lại."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 要求 Vespertine 放慢速度。它會自行重試。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 要求 Vespertine 放慢速度。它会自行重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 要求 Vespertine 放慢速度。它會自行重試。"
+          }
+        }
+      }
+    },
+    "Last.fm isn’t answering. Vespertine tries again by itself.": {
+      "comment": "Settings › Online › Last.fm: Last.fm or the network doesn't answer; the waiting listens are sent later.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm እየመለሰ አይደለም። Vespertine በራሱ እንደገና ይሞክራል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يردّ Last.fm. سيحاول Vespertine مرة أخرى تلقائيًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm সাড়া দিচ্ছে না। Vespertine নিজে থেকেই আবার চেষ্টা করবে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm neodpovídá. Vespertine to zkusí znovu sám."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm svarer ikke. Vespertine prøver igen af sig selv."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm antwortet nicht. Vespertine versucht es von selbst erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm δεν απαντά. Το Vespertine θα ξαναδοκιμάσει από μόνο του."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm no responde. Vespertine lo intentará de nuevo por sí solo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm پاسخ نمی‌دهد. Vespertine خودش دوباره تلاش می‌کند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ei vastaa. Vespertine yrittää itse uudelleen."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi sumasagot ang Last.fm. Kusang susubukan ulit ng Vespertine."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ne répond pas. Vespertine réessaiera de lui-même."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm જવાબ આપતું નથી. Vespertine જાતે ફરી પ્રયાસ કરશે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ba ya amsawa. Vespertine zai sake gwadawa da kansa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm לא עונה. Vespertine ינסה שוב מעצמו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm जवाब नहीं दे रहा। Vespertine अपने आप फिर कोशिश करेगा।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm nem válaszol. A Vespertine magától újra próbálkozik."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak menjawab. Vespertine akan mencoba lagi sendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm non risponde. Vespertine riproverà da solo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmが応答していません。Vespertineが自動的に再試行します。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಉತ್ತರಿಸುತ್ತಿಲ್ಲ. Vespertine ತಾನಾಗಿಯೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm이 응답하지 않습니다. Vespertine이 알아서 다시 시도합니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm പ്രതികരിക്കുന്നില്ല. Vespertine സ്വയം വീണ്ടും ശ്രമിക്കും."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm उत्तर देत नाही. Vespertine आपोआप पुन्हा प्रयत्न करेल."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak menjawab. Vespertine akan cuba lagi dengan sendirinya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm svarer ikke. Vespertine prøver på nytt av seg selv."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm antwoordt niet. Vespertine probeert het vanzelf opnieuw."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਿਹਾ। Vespertine ਆਪਣੇ-ਆਪ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੇਗਾ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nie odpowiada. Vespertine sam spróbuje ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não está respondendo. O Vespertine tenta de novo sozinho."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não responde. O Vespertine tenta novamente por si."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nu răspunde. Vespertine va încerca din nou singur."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm svarar inte. Vespertine försöker igen av sig själv."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm haijibu. Vespertine itajaribu tena yenyewe."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm பதிலளிக்கவில்லை. Vespertine தானாகவே மீண்டும் முயலும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm స్పందించడం లేదు. Vespertine తనంతట తానే మళ్లీ ప్రయత్నిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ไม่ตอบสนอง Vespertine จะลองใหม่เอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm yanıt vermiyor. Vespertine kendiliğinden tekrar deneyecek."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm не відповідає. Vespertine спробує ще раз самостійно."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm جواب نہیں دے رہا۔ Vespertine خود دوبارہ کوشش کرے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm không phản hồi. Vespertine sẽ tự thử lại."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 沒有回應。Vespertine 會自行重試。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 没有响应。Vespertine 会自行重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 沒有回應。Vespertine 會自行重試。"
+          }
+        }
+      }
+    },
+    "Last.fm no longer accepts the saved sign-in. Connect again to keep scrobbling. The songs still waiting are kept.": {
+      "comment": "Settings › Online › Last.fm: Last.fm refused the saved session, so Vespertine signed out.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm የተቀመጠውን መግቢያ ከእንግዲህ አይቀበልም። ስክሮብል ማድረግ ለመቀጠል እንደገና ይገናኙ። የሚጠብቁት ዘፈኖች ተጠብቀዋል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد Last.fm يقبل تسجيل الدخول المحفوظ. اتصل مرة أخرى لمواصلة الـ scrobble. الأغاني التي لا تزال في الانتظار محفوظة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm আর সংরক্ষিত সাইন-ইন গ্রহণ করছে না। স্ক্রবল চালিয়ে যেতে আবার সংযুক্ত হন। যে গানগুলো অপেক্ষায় আছে সেগুলো রাখা আছে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm už uložené přihlášení nepřijímá. Připojte se znovu, aby scrobblování pokračovalo. Skladby, které čekají, zůstávají uložené."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm accepterer ikke længere den gemte login. Forbind igen for at fortsætte med at scrobble. De sange, der stadig venter, er gemt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm akzeptiert die gespeicherte Anmeldung nicht mehr. Verbinde dich erneut, um weiter zu scrobbeln. Die noch wartenden Titel bleiben erhalten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm δεν δέχεται πλέον την αποθηκευμένη σύνδεση. Συνδεθείτε ξανά για να συνεχίσει το scrobbling. Τα τραγούδια που περιμένουν έχουν διατηρηθεί."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ya no acepta el inicio de sesión guardado. Vuelve a conectarte para seguir haciendo scrobbling. Las canciones que siguen esperando se conservan."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm دیگر ورود ذخیره‌شده را نمی‌پذیرد. برای ادامهٔ اسکراب‌ل دوباره وصل شوید. آهنگ‌هایی که هنوز در انتظارند نگه داشته شده‌اند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ei enää hyväksy tallennettua kirjautumista. Yhdistä uudelleen, jotta scrobblaus jatkuu. Vielä odottavat kappaleet säilyvät."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi na tinatanggap ng Last.fm ang naka-save na sign-in. Kumonekta ulit para magpatuloy sa pag-scrobble. Nananatiling naka-save ang mga kantang naghihintay pa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm n’accepte plus la connexion enregistrée. Reconnectez-vous pour continuer à scrobbler. Les morceaux encore en attente sont conservés."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm હવે સાચવેલ સાઇન-ઇન સ્વીકારતું નથી. સ્ક્રોબલ ચાલુ રાખવા ફરી જોડાઓ. હજી રાહ જોતાં ગીતો સાચવેલાં છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ba ya karɓar shigar da aka adana kuma. Sake haɗawa don ci gaba da scrobbling. Waƙoƙin da ke jira ana adana su."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm כבר לא מקבל את ההתחברות השמורה. התחברו שוב כדי להמשיך לסקרבל. השירים שעדיין ממתינים נשמרו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm अब सहेजा हुआ साइन-इन स्वीकार नहीं करता। स्क्रॉबल जारी रखने के लिए फिर से जुड़ें। जो गाने अभी प्रतीक्षा में हैं, वे सुरक्षित हैं।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm már nem fogadja el a mentett bejelentkezést. Csatlakozz újra a scrobble-olás folytatásához. A még várakozó dalok megmaradnak."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak lagi menerima login yang tersimpan. Sambungkan lagi agar scrobbling berlanjut. Lagu yang masih menunggu tetap disimpan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm non accetta più l’accesso salvato. Riconnettiti per continuare a fare scrobbling. I brani ancora in attesa sono conservati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmが保存されたサインインを受け付けなくなりました。Scrobbleを続けるには、もう一度接続してください。送信待ちの曲は保持されています。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಇನ್ನು ಉಳಿಸಿದ ಸೈನ್-ಇನ್ ಅನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ. ಸ್ಕ್ರೋಬಲ್ ಮುಂದುವರಿಸಲು ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ. ಇನ್ನೂ ಕಾಯುತ್ತಿರುವ ಹಾಡುಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm이 저장된 로그인을 더 이상 받지 않습니다. 스크로블을 계속하려면 다시 연결하세요. 아직 대기 중인 곡은 보관되어 있습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സേവ് ചെയ്ത സൈൻ-ഇൻ Last.fm ഇനി സ്വീകരിക്കുന്നില്ല. സ്ക്രോബിൾ തുടരാൻ വീണ്ടും ബന്ധിപ്പിക്കുക. ഇപ്പോഴും കാത്തിരിക്കുന്ന പാട്ടുകൾ സൂക്ഷിച്ചിട്ടുണ്ട്."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm आता सेव्ह केलेले साइन-इन स्वीकारत नाही. स्क्रोबल चालू ठेवण्यासाठी पुन्हा कनेक्ट करा. अजून प्रतीक्षेत असलेली गाणी जपून ठेवली आहेत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak lagi menerima log masuk yang disimpan. Sambung semula untuk terus melakukan scrobbling. Lagu yang masih menunggu disimpan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm godtar ikke lenger den lagrede påloggingen. Koble til igjen for å fortsette å scrobble. Sangene som fortsatt venter, er lagret."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm accepteert de bewaarde aanmelding niet meer. Verbind opnieuw om te blijven scrobbelen. De nummers die nog wachten, blijven bewaard."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਹੁਣ ਸੰਭਾਲਿਆ ਸਾਈਨ-ਇਨ ਨਹੀਂ ਮੰਨਦਾ। ਸਕ੍ਰੋਬਲ ਜਾਰੀ ਰੱਖਣ ਲਈ ਮੁੜ ਜੁੜੋ। ਜੋ ਗਾਣੇ ਅਜੇ ਉਡੀਕ ਵਿੱਚ ਹਨ, ਉਹ ਸੰਭਾਲੇ ਹੋਏ ਹਨ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nie przyjmuje już zapisanego logowania. Połącz się ponownie, aby scrobblowanie trwało dalej. Utwory, które nadal czekają, zostały zachowane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não aceita mais o login salvo. Conecte de novo para continuar o scrobbling. As músicas que ainda aguardam foram mantidas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm já não aceita o início de sessão guardado. Ligue-se novamente para continuar o scrobbling. As músicas que ainda aguardam foram mantidas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nu mai acceptă autentificarea salvată. Conectați-vă din nou pentru a continua scrobbling-ul. Melodiile care încă așteaptă sunt păstrate."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm godtar inte längre den sparade inloggningen. Anslut igen för att fortsätta scrobbla. Låtarna som fortfarande väntar finns kvar."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm haikubali tena kuingia kulikohifadhiwa. Unganisha tena ili kuendelea na scrobbling. Nyimbo zinazosubiri bado zimehifadhiwa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சேமித்த உள்நுழைவை Last.fm இனி ஏற்கவில்லை. ஸ்க்ரோபிளிங்கைத் தொடர மீண்டும் இணைக்கவும். இன்னும் காத்திருக்கும் பாடல்கள் பாதுகாக்கப்பட்டுள்ளன."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సేవ్ చేసిన సైన్-ఇన్‌ను Last.fm ఇకపై అంగీకరించదు. స్క్రోబుల్ కొనసాగించడానికి మళ్లీ కనెక్ట్ అవ్వండి. ఇంకా వేచి ఉన్న పాటలు భద్రంగా ఉన్నాయి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ไม่รับการลงชื่อเข้าใช้ที่บันทึกไว้อีกต่อไป เชื่อมต่อใหม่เพื่อ scrobble ต่อ เพลงที่ยังรออยู่ถูกเก็บไว้แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kayıtlı oturum açmayı artık kabul etmiyor. Scrobble’a devam etmek için yeniden bağlanın. Hâlâ bekleyen şarkılar saklandı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm більше не приймає збережений вхід. Підключіться знову, щоб скроблінг тривав. Пісні, які ще очікують, збережено."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm اب محفوظ شدہ سائن اِن قبول نہیں کرتا۔ اسکروبل جاری رکھنے کے لیے دوبارہ جڑیں۔ جو گانے ابھی انتظار میں ہیں وہ محفوظ ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm không còn chấp nhận phiên đăng nhập đã lưu. Hãy kết nối lại để tiếp tục scrobble. Các bài hát vẫn đang chờ được giữ lại."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不再接受已儲存的登入。請重新連線以繼續 Scrobble。仍在等候傳送的歌曲已保留。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不再接受已保存的登录。请重新连接以继续 Scrobble。仍在等待发送的歌曲已保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不再接受已儲存的登入。請重新連線以繼續 Scrobble。仍在等待傳送的歌曲已保留。"
+          }
+        }
+      }
+    },
+    "Last.fm turned this version of Vespertine away, so nothing is sent for now.": {
+      "comment": "Settings › Online › Last.fm: Last.fm refused the application's key.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ይህን የVespertine ስሪት ውድቅ አድርጓል፣ ስለዚህ ለጊዜው ምንም አይላክም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض Last.fm هذا الإصدار من Vespertine، لذا لن يُرسَل شيء حاليًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm Vespertine-এর এই সংস্করণটি ফিরিয়ে দিয়েছে, তাই আপাতত কিছু পাঠানো হচ্ছে না।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tuto verzi Vespertine odmítlo, proto se zatím nic neodesílá."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm afviste denne version af Vespertine, så der sendes ikke noget lige nu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hat diese Version von Vespertine abgewiesen, deshalb wird vorerst nichts gesendet."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm απέρριψε αυτή την έκδοση του Vespertine, οπότε προς το παρόν δεν στέλνεται τίποτα."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha rechazado esta versión de Vespertine, así que por ahora no se envía nada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm این نسخه از Vespertine را رد کرد، بنابراین فعلاً چیزی ارسال نمی‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hylkäsi tämän Vespertine-version, joten mitään ei lähetetä toistaiseksi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinanggihan ng Last.fm ang bersyong ito ng Vespertine, kaya wala munang ipapadala."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a refusé cette version de Vespertine, donc rien n’est envoyé pour le moment."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmએ Vespertineનું આ સંસ્કરણ નકાર્યું છે, તેથી હાલ કશું મોકલાતું નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ya ƙi wannan sigar Vespertine, don haka ba a aika komai a yanzu."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm דחה את הגרסה הזו של Vespertine, ולכן לא נשלח דבר כרגע."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने Vespertine का यह संस्करण अस्वीकार कर दिया है, इसलिए फ़िलहाल कुछ नहीं भेजा जा रहा।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm elutasította a Vespertine ezen verzióját, ezért egyelőre semmi sem megy el."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm menolak versi Vespertine ini, jadi untuk sementara tidak ada yang dikirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha rifiutato questa versione di Vespertine, quindi per ora non viene inviato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmがこのバージョンのVespertineを拒否したため、今のところ何も送信されません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಈ Vespertine ಆವೃತ್ತಿಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ, ಆದ್ದರಿಂದ ಸದ್ಯಕ್ಕೆ ಏನನ್ನೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm이 이 버전의 Vespertine을 거부하여 당분간 아무것도 전송되지 않습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ഈ Vespertine പതിപ്പിനെ നിരസിച്ചു, അതിനാൽ തൽക്കാലം ഒന്നും അയയ്ക്കുന്നില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने Vespertine ची ही आवृत्ती नाकारली, त्यामुळे सध्या काहीही पाठवले जात नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm menolak versi Vespertine ini, jadi tiada apa yang dihantar buat masa ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm avviste denne versjonen av Vespertine, så ingenting sendes foreløpig."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm heeft deze versie van Vespertine geweigerd, dus er wordt voorlopig niets verstuurd."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨੇ Vespertine ਦਾ ਇਹ ਸੰਸਕਰਣ ਠੁਕਰਾ ਦਿੱਤਾ ਹੈ, ਇਸ ਲਈ ਫ਼ਿਲਹਾਲ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਰਿਹਾ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm odrzuciło tę wersję Vespertine, więc na razie nic nie jest wysyłane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm recusou esta versão do Vespertine, então nada é enviado por enquanto."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm recusou esta versão do Vespertine, pelo que não é enviado nada por agora."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a respins această versiune de Vespertine, așa că deocamdată nu se trimite nimic."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm avvisade den här versionen av Vespertine, så inget skickas just nu."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm imekataa toleo hili la Vespertine, kwa hivyo hakuna kinachotumwa kwa sasa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm, Vespertine இன் இந்தப் பதிப்பை நிராகரித்தது, எனவே தற்போதைக்கு எதுவும் அனுப்பப்படாது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ఈ Vespertine వెర్షన్‌ను తిరస్కరించింది, కాబట్టి ప్రస్తుతానికి ఏదీ పంపబడదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ปฏิเสธ Vespertine เวอร์ชันนี้ จึงยังไม่ส่งอะไรในตอนนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm, Vespertine’in bu sürümünü reddetti, bu yüzden şimdilik hiçbir şey gönderilmiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm відхилив цю версію Vespertine, тож наразі нічого не надсилається."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm نے Vespertine کا یہ ورژن مسترد کر دیا ہے، اس لیے فی الحال کچھ نہیں بھیجا جا رہا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm đã từ chối phiên bản Vespertine này, nên tạm thời chưa gửi gì."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 拒絕了此版本的 Vespertine，因此暫時不會傳送任何內容。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 拒绝了此版本的 Vespertine，因此暂时不会发送任何内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 拒絕了此版本的 Vespertine，因此暫時不會傳送任何內容。"
           }
         }
       }
@@ -695231,6 +697121,276 @@
         }
       }
     },
+    "Connect to Last.fm…": {
+      "comment": "Settings › Online › Last.fm, a button: opens the browser page where the listener approves Vespertine.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ወደ Last.fm ተገናኝ…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاتصال بـ Last.fm…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-এ সংযুক্ত হন…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Připojit k Last.fm…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forbind til Last.fm…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Last.fm verbinden…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σύνδεση με το Last.fm…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar con Last.fm…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال به Last.fm…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yhdistä Last.fm:ään…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kumonekta sa Last.fm…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter à Last.fm…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm સાથે જોડાઓ…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haɗa da Last.fm…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התחברות ל-Last.fm…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm से जुड़ें…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csatlakozás a Last.fm-hez…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sambungkan ke Last.fm…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connetti a Last.fm…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmに接続…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಗೆ ಸಂಪರ್ಕಿಸಿ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에 연결…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-ലേക്ക് ബന്ധിപ്പിക്കുക…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm शी कनेक्ट करा…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sambung ke Last.fm…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koble til Last.fm…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden met Last.fm…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨਾਲ ਜੁੜੋ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połącz z Last.fm…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar ao Last.fm…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligar ao Last.fm…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectează-te la Last.fm…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut till Last.fm…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unganisha na Last.fm…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm உடன் இணை…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm కు కనెక్ట్ అవ్వండి…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เชื่อมต่อกับ Last.fm…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm’e bağlan…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключитися до Last.fm…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm سے جڑیں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối với Last.fm…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線到 Last.fm…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接到 Last.fm…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線到 Last.fm…"
+          }
+        }
+      }
+    },
     "Copy Code": {
       "localizations": {
         "am": {
@@ -695495,6 +697655,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "拷貝代碼"
+          }
+        }
+      }
+    },
+    "Couldn’t connect to Last.fm. Try again.": {
+      "comment": "Settings › Online › Last.fm: the sign-in ended without a connection.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከLast.fm ጋር መገናኘት አልተቻለም። እንደገና ይሞክሩ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الاتصال بـ Last.fm. حاول مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-এ সংযুক্ত হওয়া যায়নি। আবার চেষ্টা করুন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K Last.fm se nepodařilo připojit. Zkuste to znovu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke oprette forbindelse til Last.fm. Prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung mit Last.fm nicht möglich. Versuche es erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η σύνδεση με το Last.fm. Δοκιμάστε ξανά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con Last.fm. Inténtalo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصال به Last.fm ممکن نشد. دوباره تلاش کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm:ään ei saatu yhteyttä. Yritä uudelleen."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi makakonekta sa Last.fm. Subukan ulit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de se connecter à Last.fm. Réessayez."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm સાથે જોડાઈ શકાયું નથી. ફરી પ્રયાસ કરો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a iya haɗawa da Last.fm ba. Sake gwadawa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן להתחבר ל-Last.fm. נסו שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm से नहीं जुड़ सका। फिर से कोशिश करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült csatlakozni a Last.fm-hez. Próbáld újra."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat tersambung ke Last.fm. Coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile connettersi a Last.fm. Riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmに接続できませんでした。もう一度お試しください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಗೆ ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에 연결할 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-ലേക്ക് ബന്ധിപ്പിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm शी कनेक्ट होता आले नाही. पुन्हा प्रयत्न करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat bersambung ke Last.fm. Cuba lagi."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke koble til Last.fm. Prøv igjen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan geen verbinding maken met Last.fm. Probeer het opnieuw."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨਾਲ ਜੁੜ ਨਹੀਂ ਸਕੇ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się połączyć z Last.fm. Spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível conectar ao Last.fm. Tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ligar ao Last.fm. Tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu s-a putut face conectarea la Last.fm. Încercați din nou."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att ansluta till Last.fm. Försök igen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imeshindwa kuunganishwa na Last.fm. Jaribu tena."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm உடன் இணைக்க முடியவில்லை. மீண்டும் முயலவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm కు కనెక్ట్ కాలేకపోయింది. మళ్లీ ప్రయత్నించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เชื่อมต่อกับ Last.fm ไม่ได้ ลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm’e bağlanılamadı. Tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося підключитися до Last.fm. Спробуйте ще раз."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm سے جڑا نہیں جا سکا۔ دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể kết nối với Last.fm. Hãy thử lại."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線到 Last.fm。請再試一次。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到 Last.fm。请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線到 Last.fm。請再試一次。"
           }
         }
       }
@@ -701927,6 +704357,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜尋範圍"
+          }
+        }
+      }
+    },
+    "Show what’s playing now": {
+      "comment": "Settings › Online › Last.fm, a toggle: tell Last.fm which song is playing as it starts (its Now Playing).",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "አሁን የሚጫወተውን አሳይ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض ما يُشغَّل الآن"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন যা চলছে তা দেখান"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazovat, co právě hraje"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vis, hvad der afspilles nu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen, was gerade läuft"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εμφάνιση αυτού που παίζει τώρα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar lo que suena ahora"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمایش آنچه اکنون پخش می‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näytä, mitä soi nyt"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipakita ang kasalukuyang tumutugtog"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le morceau en cours"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "હમણાં શું વાગે છે તે બતાવો"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuna abin da ake kunnawa yanzu"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגת מה שמתנגן כעת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी जो बज रहा है उसे दिखाएँ"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az éppen szóló dal mutatása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan yang sedang diputar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra cosa è in riproduzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の曲を表示"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿರುವುದನ್ನು ತೋರಿಸಿ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 재생 중인 곡 표시"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇപ്പോൾ പ്ലേ ചെയ്യുന്നത് കാണിക്കുക"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आता काय वाजत आहे ते दाखवा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunjukkan apa yang sedang dimainkan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vis det som spilles nå"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon wat er nu speelt"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਹੁਣ ਜੋ ਚੱਲ ਰਿਹਾ ਹੈ ਉਹ ਦਿਖਾਓ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokazuj, co gra teraz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar o que está tocando agora"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar o que está a tocar agora"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișează ce se redă acum"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa det som spelas nu"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onyesha kinachocheza sasa"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இப்போது இயங்குவதைக் காட்டு"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇప్పుడు ప్లే అవుతున్నదాన్ని చూపండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงเพลงที่กำลังเล่นอยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu an çalanı göster"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показувати, що грає зараз"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جو ابھی چل رہا ہے وہ دکھائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện bài đang phát"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示正在播放的歌曲"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示正在播放的歌曲"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示正在播放的歌曲"
           }
         }
       }
@@ -709971,6 +712671,276 @@
         }
       }
     },
+    "View profile on Last.fm": {
+      "comment": "Settings › Online › Last.fm, a link that opens the listener's profile page on last.fm.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "በLast.fm ላይ መገለጫ ይመልከቱ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الملف الشخصي على Last.fm"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-এ প্রোফাইল দেখুন"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazit profil na Last.fm"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se profil på Last.fm"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil auf Last.fm ansehen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προβολή προφίλ στο Last.fm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver perfil en Last.fm"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاهدهٔ نمایه در Last.fm"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näytä profiili Last.fm:ssä"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tingnan ang profile sa Last.fm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le profil sur Last.fm"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm પર પ્રોફાઇલ જુઓ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duba bayanin martaba a Last.fm"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגת הפרופיל ב-Last.fm"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm पर प्रोफ़ाइल देखें"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil megtekintése a Last.fm-en"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat profil di Last.fm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi il profilo su Last.fm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmでプロフィールを見る"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ನಲ್ಲಿ ಪ್ರೊಫೈಲ್ ನೋಡಿ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에서 프로필 보기"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-ൽ പ്രൊഫൈൽ കാണുക"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm वर प्रोफाइल पहा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lihat profil di Last.fm"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se profil på Last.fm"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiel bekijken op Last.fm"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਉੱਤੇ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobacz profil w Last.fm"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver perfil no Last.fm"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver perfil no Last.fm"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vezi profilul pe Last.fm"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa profil på Last.fm"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tazama wasifu kwenye Last.fm"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm இல் சுயவிவரத்தைக் காண்க"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm లో ప్రొఫైల్ చూడండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูโปรไฟล์บน Last.fm"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm’de profili görüntüle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переглянути профіль на Last.fm"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm پر پروفائل دیکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem hồ sơ trên Last.fm"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Last.fm 上查看個人檔案"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Last.fm 上查看个人资料"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Last.fm 上檢視個人檔案"
+          }
+        }
+      }
+    },
     "Waiting for TIDAL. The code works for %@.": {
       "localizations": {
         "am": {
@@ -710235,6 +713205,546 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在等待 TIDAL。代碼還有 %@ 有效。"
+          }
+        }
+      }
+    },
+    "Waiting for you to approve Vespertine in your browser…": {
+      "comment": "Settings › Online › Last.fm: shown while the Last.fm page is open in the browser and the listener has not approved yet.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "በአሳሽዎ ውስጥ Vespertineን እስኪያጸድቁ በመጠበቅ ላይ…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار موافقتك على Vespertine في المتصفح…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি ব্রাউজারে Vespertine অনুমোদন করার জন্য অপেক্ষা করা হচ্ছে…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čekání, až v prohlížeči schválíte Vespertine…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venter på, at du godkender Vespertine i din browser…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte darauf, dass du Vespertine in deinem Browser freigibst…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναμονή για να εγκρίνετε το Vespertine στο πρόγραμμα περιήγησης…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando a que apruebes Vespertine en el navegador…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار تأیید Vespertine توسط شما در مرورگر…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odotetaan, että hyväksyt Vespertinen selaimessa…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinihintay na aprubahan mo ang Vespertine sa browser mo…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de votre autorisation de Vespertine dans le navigateur…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમે બ્રાઉઝરમાં Vespertineને મંજૂરી આપો તેની રાહ જોઈ રહ્યા છીએ…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana jiran ka amince da Vespertine a burauzarka…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממתין לאישור Vespertine שלך בדפדפן…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके ब्राउज़र में Vespertine को अनुमति देने की प्रतीक्षा हो रही है…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Várakozás arra, hogy jóváhagyd a Vespertine-t a böngészőben…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu Anda menyetujui Vespertine di browser…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa che tu approvi Vespertine nel browser…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザでVespertineを承認するのを待っています…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನೀವು ಬ್ರೌಸರ್‌ನಲ್ಲಿ Vespertine ಅನ್ನು ಅನುಮೋದಿಸುವವರೆಗೆ ಕಾಯಲಾಗುತ್ತಿದೆ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 Vespertine을 승인하기를 기다리는 중…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങൾ ബ്രൗസറിൽ Vespertine അംഗീകരിക്കുന്നതിനായി കാത്തിരിക്കുന്നു…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही ब्राउझरमध्ये Vespertine ला मंजुरी देण्याची प्रतीक्षा करत आहे…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu anda meluluskan Vespertine dalam pelayar…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venter på at du godkjenner Vespertine i nettleseren…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachten tot je Vespertine goedkeurt in je browser…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ Vespertine ਨੂੰ ਮਨਜ਼ੂਰੀ ਦੇਣ ਦੀ ਉਡੀਕ ਹੈ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czekam, aż zatwierdzisz Vespertine w przeglądarce…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando você aprovar o Vespertine no navegador…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A aguardar que aprove o Vespertine no navegador…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se așteaptă să aprobați Vespertine în browser…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på att du godkänner Vespertine i webbläsaren…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inasubiri uidhinishe Vespertine kwenye kivinjari chako…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் உலாவியில் Vespertine ஐ அங்கீகரிக்க காத்திருக்கிறது…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు బ్రౌజర్‌లో Vespertine ను ఆమోదించడం కోసం వేచి ఉంది…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังรอให้คุณอนุมัติ Vespertine ในเบราว์เซอร์…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine’i tarayıcınızda onaylamanız bekleniyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекаємо, поки ви схвалите Vespertine у браузері…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے براؤزر میں Vespertine کو منظور کرنے کا انتظار ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ bạn phê duyệt Vespertine trong trình duyệt…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等候你在瀏覽器中批准 Vespertine…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待你在浏览器中批准 Vespertine…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待你在瀏覽器中核准 Vespertine…"
+          }
+        }
+      }
+    },
+    "Waiting to send": {
+      "comment": "Settings › Online › Last.fm: a row; its value is how many listens are kept to be sent to Last.fm.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ለመላክ በመጠበቅ ላይ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار الإرسال"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাঠানোর অপেক্ষায়"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká na odeslání"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venter på at blive sendt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf Versand"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σε αναμονή για αποστολή"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendientes de enviar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در انتظار ارسال"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odottaa lähetystä"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naghihintay na maipadala"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente d’envoi"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "મોકલવાની રાહમાં"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana jiran aikawa"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ממתין לשליחה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भेजने की प्रतीक्षा में"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küldésre vár"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu dikirim"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa di invio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信待ち"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕಳುಹಿಸಲು ಕಾಯುತ್ತಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송 대기 중"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "അയയ്ക്കാൻ കാത്തിരിക്കുന്നു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पाठवण्याच्या प्रतीक्षेत"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu untuk dihantar"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venter på å bli sendt"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht op verzending"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਭੇਜਣ ਦੀ ਉਡੀਕ ਵਿੱਚ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka na wysłanie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando envio"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A aguardar envio"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În așteptarea trimiterii"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väntar på att skickas"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inasubiri kutumwa"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அனுப்பக் காத்திருக்கிறது"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పంపడానికి వేచి ఉంది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รอส่ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderilmeyi bekliyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очікує надсилання"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بھیجنے کے انتظار میں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ gửi"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等候傳送"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待发送"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待傳送"
           }
         }
       }

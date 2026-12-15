@@ -1,0 +1,5 @@
+// Copy this file to LastFMKeys.xcconfig (same folder) and replace the placeholders. LastFMKeys.xcconfig is ignored by
+// git: never commit a real key or secret. docs/LASTFM.md has the steps.
+
+LASTFM_API_KEY = YOUR_API_KEY
+LASTFM_API_SECRET = YOUR_SHARED_SECRET

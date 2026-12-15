@@ -1,0 +1,12 @@
+// Vespertine: the Last.fm application credentials the build puts into the app (Info.plist: VespertineLastFMAPIKey and
+// VespertineLastFMSharedSecret). Committed with nothing in it: a build without a key has no Last.fm section in Settings.
+//
+// To build with Last.fm, copy LastFMKeys.xcconfig.example to LastFMKeys.xcconfig (git ignores that file) and put your
+// key and shared secret in it (create them at https://www.last.fm/api/account/create), or pass them on the command
+// line: xcodebuild … LASTFM_API_KEY=… LASTFM_API_SECRET=…
+// See docs/LASTFM.md.
+
+LASTFM_API_KEY =
+LASTFM_API_SECRET =
+
+#include? "LastFMKeys.xcconfig"

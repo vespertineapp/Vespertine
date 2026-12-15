@@ -71,6 +71,9 @@ targets:
         product: VespertineRemoteProtocol
       - package: VespertineRemoteKit
         product: VespertineStreamServer
+      # Last.fm scrobbling (the signing, the calls, the rules and the offline queue), shared with the iPhone's player.
+      - package: VespertineRemoteKit
+        product: VespertineLastFM
       - package: Sparkle
       # Mac Sound Output (beta): the audio driver travels inside the app (Contents/Library/Audio) and is copied to
       # /Library/Audio/Plug-Ins/HAL only when the user turns the feature on.
@@ -118,11 +121,18 @@ targets:
         # The whole appcast is EdDSA-signed too (generate_appcast signs it once a build carries this key, and keeps
         # signing it after), so a tampered feed is refused. Never edit the uploaded appcast.xml by hand.
         SURequireSignedFeed: true
+        # Last.fm: the application key and shared secret come from the build, never from the source (App/Config/LastFM.xcconfig,
+        # docs/LASTFM.md). Empty or the placeholder: the app has no Last.fm.
+        VespertineLastFMAPIKey: $(LASTFM_API_KEY)
+        VespertineLastFMSharedSecret: $(LASTFM_API_SECRET)
         CFBundleDocumentTypes:
           - CFBundleTypeName: Audio File
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.audio, org.xiph.flac, com.microsoft.waveform-audio, public.aiff-audio, public.mp3, com.apple.m4a-audio]
+    configFiles:
+      Debug: App/Config/LastFM.xcconfig
+      Release: App/Config/LastFM.xcconfig
     # What Xcode signs a build with. Xcode signs ad-hoc ("-"), with the hardened runtime on, and ad-hoc code has no Team
     # ID: library validation would then refuse every embedded framework and the app would die at launch, naming
     # wavpack.framework (the first one it links). So these builds, and only these, switch library validation off.

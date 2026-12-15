@@ -142,6 +142,10 @@ final class AppSettings {
     var localLibrary: Bool { didSet { defaults.set(localLibrary, forKey: LocalLibrarySwitch.key) } }
     var fetchArtworkOnline: Bool { didSet { defaults.set(fetchArtworkOnline, forKey: "fetchArtworkOnline") } }
     var scrobble: Bool { didSet { defaults.set(scrobble, forKey: "scrobble") } }
+    /// Send what counts as a listen to Last.fm (Settings › Online › Last.fm), once connected.
+    var lastFMScrobble: Bool { didSet { defaults.set(lastFMScrobble, forKey: "lastFMScrobble") } }
+    /// Tell Last.fm which song is playing now, as it starts.
+    var lastFMNowPlaying: Bool { didSet { defaults.set(lastFMNowPlaying, forKey: "lastFMNowPlaying") } }
     /// Show the song that's playing as the Discord status (through the Discord app on this Mac).
     var discordPresence: Bool { didSet { defaults.set(discordPresence, forKey: "discordPresence") } }
     /// Once a day, fetch the signed list of DoP DACs from the latest GitHub release (`DoPDACListStore`). On by default.
@@ -282,7 +286,7 @@ final class AppSettings {
         defaults.register(defaults: [
             "exclusiveMode": false, "keepDisplayAwake": true, "atmosBySystem": true, "integerMode": true, "matchSixteenBit": false, "releaseAfterPause": 30.0, "replayGain": "off", "replayGainPreamp": 0.0,
             "allowDigitalVolume": false, "digitalVolume": 1.0, "importMode": ImportMode.reference.rawValue,
-            "watchFolders": false, LocalLibrarySwitch.key: true, "fetchArtworkOnline": true, "scrobble": false, "discordPresence": false, "dopListUpdates": true, "discordArtwork": true, "miniPlayerFloats": true, "skipNonMusic": true,
+            "watchFolders": false, LocalLibrarySwitch.key: true, "fetchArtworkOnline": true, "scrobble": false, "lastFMScrobble": true, "lastFMNowPlaying": true, "discordPresence": false, "dopListUpdates": true, "discordArtwork": true, "miniPlayerFloats": true, "skipNonMusic": true,
             "networkCache": true, "networkCacheLimitGB": 20.0, "networkPrefetch": 3,
             "autoAnalyze": false, "analyzeNetworkShares": false, "systemOutputFollowsPlayback": true, "relayVolumeKeys": false,
             "deviceOnQuit": "restore", "visualizerEnabled": false, "showLyrics": false, "songListCovers": true, "fetchLyricsOnline": false, "transitionsFeature": false, "speakerGroupsFeature": false, "upnpRenderersFeature": false, "airPlayPlayersFeature": false,
@@ -328,6 +332,8 @@ final class AppSettings {
         localLibrary = defaults.bool(forKey: LocalLibrarySwitch.key)
         fetchArtworkOnline = defaults.bool(forKey: "fetchArtworkOnline")
         scrobble = defaults.bool(forKey: "scrobble")
+        lastFMScrobble = defaults.bool(forKey: "lastFMScrobble")
+        lastFMNowPlaying = defaults.bool(forKey: "lastFMNowPlaying")
         discordPresence = defaults.bool(forKey: "discordPresence")
         dopListUpdates = defaults.bool(forKey: "dopListUpdates")
         discordArtwork = defaults.bool(forKey: "discordArtwork")
