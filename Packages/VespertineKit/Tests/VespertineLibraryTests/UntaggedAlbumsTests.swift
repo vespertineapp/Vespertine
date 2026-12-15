@@ -62,6 +62,32 @@ struct UntaggedAlbumsTests {
         #expect(tagged.albumKey == "piaf\u{1F}Édith")
     }
 
+    @Test("The database and Track name the same folder for odd paths: disc folders, the root, accents, digits")
+    func oddPaths() throws {
+        let paths = ["/x.flac", "/CD 1/x.flac", "/m/CD 1/x.flac", "/m/cd1/x.flac", "/m/Disc 12/x.flac", "/m/CD 1000/x.flac", "/m/CD/x.flac",
+                     "/m/CD  3/x.flac", "/m/Digital Media 01/x.flac", "/m/Blu-ray 2/x.flac", "/m/DVD-Audio 1/x.flac", "/m/CD 1/CD 2/x.flac",
+                     "/m/Album CD 1/x.flac", "/m/Édith Piaf/CD 2/x.flac", "/m/日本語/01.flac", "/m/Mix 5/x.flac", "/m/a b/c.d.flac", "/m/Side A/x.flac"]
+        let db = try library(paths.map { untagged($0) })
+        let tracks = try db.allTracks()
+        #expect(tracks.count == paths.count)
+        for t in tracks {
+            let (key, folder): (String, String?) = try db.writer.read { db in
+                let row = try #require(try Row.fetchOne(db, sql: "SELECT albumKey, untaggedFolder FROM track WHERE id = ?", arguments: [t.id]))
+                return (row["albumKey"], row["untaggedFolder"])
+            }
+            #expect(key == t.albumKey, "\(t.filePath)")
+            #expect(folder == t.untaggedFolder, "\(t.filePath)")
+        }
+        let byPath = Dictionary(uniqueKeysWithValues: tracks.map { ($0.filePath, $0.untaggedFolder) })
+        #expect(byPath["/m/CD 1/x.flac"] == "/m")
+        #expect(byPath["/m/Disc 12/x.flac"] == "/m")
+        #expect(byPath["/m/CD 1000/x.flac"] == "/m/CD 1000")
+        #expect(byPath["/m/Album CD 1/x.flac"] == "/m/Album CD 1")
+        #expect(byPath["/m/Mix 5/x.flac"] == "/m/Mix 5")
+        #expect(byPath["/x.flac"] == .some(nil))
+        #expect(byPath["/m/Édith Piaf/CD 2/x.flac"] == "/m/Édith Piaf")
+    }
+
     @Test("A tagged album keeps its key whatever folder it is in")
     func taggedAlbumsAreUnchanged() {
         var a = untagged("/m/x/1.flac"), b = untagged("/m/y/2.flac")
