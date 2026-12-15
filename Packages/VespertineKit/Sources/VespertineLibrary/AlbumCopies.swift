@@ -159,6 +159,18 @@ public struct AlbumCopies: Sendable {
 }
 
 public enum LibraryCopies {
+    /// The albums of `tracks` that are in more than one copy, with how many (by album key). The present tracks of the whole library.
+    public static func copyCounts(of tracks: [Track]) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for (key, album) in Dictionary(grouping: tracks.filter { !$0.isMissing }, by: \.albumKey) {
+            // No album tag, no album to have copies of: files nobody tagged are an album per folder, never copies of one.
+            if album.allSatisfy({ $0.album == nil }) { continue }
+            let n = partition(album).count
+            if n > 1 { counts[key] = n }
+        }
+        return counts
+    }
+
     /// The copies of one album (`tracks`: all of one album key) and its songs across them.
     public static func analyze(_ tracks: [Track]) -> AlbumCopies {
         guard !tracks.isEmpty else { return .empty }
@@ -239,8 +251,10 @@ public enum LibraryCopies {
     public static func partition(_ tracks: [Track]) -> [RawCopy] {
         var order: [String] = []
         var groups: [String: [Track]] = [:]
+        // Files with no album tag are not copies of one another for being in different folders.
+        let untagged = tracks.allSatisfy { $0.album == nil }
         for t in tracks {
-            let key = "\(albumFolder(t))\u{1F}\(CopyLayout(t).key)"
+            let key = "\(untagged ? "" : albumFolder(t))\u{1F}\(CopyLayout(t).key)"
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(t)
         }
@@ -251,7 +265,7 @@ public enum LibraryCopies {
             var parts: [(suffix: String, tracks: [Track])] = [("", group)]
             // The same songs at the folder's top and in its disc folders ("Album/01 …" and "Album/Digital Media 01/01 …"):
             // two copies, the loose files and the disc set.
-            if hasRepeats(group) {
+            if !untagged, hasRepeats(group) {
                 let top = group.filter { ($0.filePath as NSString).deletingLastPathComponent == folder }
                 let inDiscs = group.filter { ($0.filePath as NSString).deletingLastPathComponent != folder }
                 if !top.isEmpty, !inDiscs.isEmpty, t(top, overlaps: inDiscs) {
@@ -259,7 +273,7 @@ public enum LibraryCopies {
                 }
             }
             parts = parts.flatMap { part -> [(suffix: String, tracks: [Track])] in
-                guard hasRepeats(part.tracks) else { return [part] }
+                guard !untagged, hasRepeats(part.tracks) else { return [part] }
                 var formatOrder: [String] = []
                 var byFormat: [String: [Track]] = [:]
                 for t in part.tracks {
@@ -271,7 +285,7 @@ public enum LibraryCopies {
             }
             // Still twice in one format: the second of each goes to a copy of its own ("…#2"), and so on.
             parts = parts.flatMap { part -> [(suffix: String, tracks: [Track])] in
-                guard hasRepeats(part.tracks) else { return [part] }
+                guard !untagged, hasRepeats(part.tracks) else { return [part] }
                 var layers: [[Track]] = []
                 var seen: [String: Int] = [:]
                 for t in part.tracks {
