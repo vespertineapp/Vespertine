@@ -115592,7 +115592,8 @@
       }
     },
     "API key": {
-      "comment": "A way of signing in to a music server, and the field it is typed in.",
+      "comment": "Settings › Online › Last.fm, a field label: the Last.fm API key.",
+      "extractionState": "manual",
       "localizations": {
         "am": {
           "stringUnit": {
@@ -115843,7 +115844,7 @@
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "API 密鑰"
+            "value": "API 金鑰"
           }
         },
         "zh-Hans": {
@@ -714817,6 +714818,4866 @@
           "stringUnit": {
             "state": "translated",
             "value": "已登入 · %@"
+          }
+        }
+      }
+    },
+    "Last.fm needs an API key of your own. It’s free: create one on Last.fm (any name will do, and the callback can stay empty), then paste the API key and the shared secret below.": {
+      "comment": "Settings › Online › Last.fm: how to get the key and secret Vespertine needs. The callback is Last.fm's “callback URL” field.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm የራስዎ የAPI ቁልፍ ይፈልጋል። ነፃ ነው፦ በLast.fm ላይ አንድ ይፍጠሩ (ማንኛውም ስም ይሰራል፣ የcallback URL ባዶ ሊተው ይችላል)፣ ከዚያ የAPI ቁልፉንና የጋራ ሚስጥሩን ከታች ይለጥፉ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج Last.fm إلى مفتاح API خاص بك. وهو مجاني: أنشئ مفتاحًا على Last.fm (يصلح أي اسم، ويمكن ترك عنوان رد الاتصال فارغًا) ثم الصق مفتاح API والسر المشترك أدناه."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-এর জন্য আপনার নিজের API কী দরকার। এটি বিনামূল্যে: Last.fm-এ একটি তৈরি করুন (যেকোনো নাম চলবে এবং কলব্যাক URL ফাঁকা রাখা যায়), তারপর নিচে API কী ও শেয়ার্ড সিক্রেট পেস্ট করুন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm potřebuje váš vlastní klíč API. Je zdarma: vytvořte si ho na Last.fm (stačí libovolný název a callback URL může zůstat prázdná) a pak sem vložte klíč API a sdílené tajemství."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kræver din egen API-nøgle. Den er gratis: Opret en på Last.fm (et hvilket som helst navn dur, og callback-URL’en kan stå tom), og indsæt derefter API-nøglen og den delte hemmelighed nedenfor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm braucht einen eigenen API-Schlüssel. Er ist kostenlos: Erstelle auf Last.fm einen (ein beliebiger Name genügt, die Callback-URL kann leer bleiben) und füge dann unten den API-Schlüssel und das Shared Secret ein."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm χρειάζεται δικό σας κλειδί API. Είναι δωρεάν: δημιουργήστε ένα στο Last.fm (κάθε όνομα κάνει και η διεύθυνση επανάκλησης μπορεί να μείνει κενή) και επικολλήστε παρακάτω το κλειδί API και το κοινό μυστικό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm necesita una clave de API propia. Es gratis: crea una en Last.fm (sirve cualquier nombre y la URL de retorno puede quedar vacía) y pega abajo la clave de API y el secreto compartido."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm به کلید API شخصی شما نیاز دارد. رایگان است: در Last.fm یکی بسازید (هر نامی کافی است و نشانی بازگشت می‌تواند خالی بماند)، سپس کلید API و راز مشترک را در پایین جای‌گذاری کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tarvitsee oman API-avaimesi. Se on ilmainen: luo sellainen Last.fm:ssä (mikä tahansa nimi käy, ja callback-URL voi jäädä tyhjäksi) ja liitä API-avain ja jaettu salaisuus alle."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kailangan ng Last.fm ng sarili mong API key. Libre ito: gumawa ng isa sa Last.fm (puwede ang kahit anong pangalan at puwedeng iwanang blangko ang callback URL), pagkatapos i-paste sa ibaba ang API key at ang shared secret."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm exige votre propre clé d’API. C’est gratuit : créez-en une sur Last.fm (n’importe quel nom convient, l’URL de rappel peut rester vide), puis collez ci-dessous la clé d’API et le secret partagé."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ને તમારી પોતાની API કી જોઈએ. તે મફત છે: Last.fm પર એક બનાવો (કોઈપણ નામ ચાલશે અને કૉલબૅક URL ખાલી રાખી શકાય), પછી નીચે API કી અને શેર્ડ સિક્રેટ પેસ્ટ કરો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm yana buƙatar maɓallin API naka na kanka. Kyauta ne: ƙirƙiri ɗaya a Last.fm (kowane suna ya isa kuma callback URL na iya zama babu komai), sannan ka liƙa maɓallin API da sirrin haɗin gwiwa a ƙasa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏Last.fm צריך מפתח API משלך. זה בחינם: צרו מפתח ב-Last.fm (כל שם מתאים, ואפשר להשאיר את כתובת ה-callback ריקה) והדביקו למטה את מפתח ה-API ואת הסוד המשותף."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm को आपकी अपनी API कुंजी चाहिए। यह मुफ़्त है: Last.fm पर एक बनाएँ (कोई भी नाम चलेगा और कॉलबैक URL खाली रह सकता है), फिर नीचे API कुंजी और साझा सीक्रेट चिपकाएँ।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm saját API-kulcsot kér. Ingyenes: hozz létre egyet a Last.fm-en (bármilyen név megfelel, a visszahívási URL üresen maradhat), majd illeszd be lent az API-kulcsot és a megosztott titkot."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm memerlukan kunci API milik Anda sendiri. Gratis: buat di Last.fm (nama apa pun boleh dan URL callback boleh dikosongkan), lalu tempel kunci API dan rahasia bersama di bawah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm richiede una chiave API personale. È gratuita: creane una su Last.fm (va bene qualsiasi nome e l’URL di callback può restare vuoto), poi incolla qui sotto la chiave API e il segreto condiviso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmにはご自身のAPIキーが必要です。無料で作成できます。Last.fmで作成し（名前は何でもよく、コールバックURLは空のままで構いません）、下にAPIキーと共有シークレットを貼り付けてください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಗೆ ನಿಮ್ಮದೇ ಆದ API ಕೀ ಬೇಕು. ಇದು ಉಚಿತ: Last.fm ನಲ್ಲಿ ಒಂದನ್ನು ರಚಿಸಿ (ಯಾವುದೇ ಹೆಸರು ಸಾಕು, ಕಾಲ್‌ಬ್ಯಾಕ್ URL ಖಾಲಿ ಬಿಡಬಹುದು), ನಂತರ API ಕೀ ಮತ್ತು ಹಂಚಿದ ಗುಟ್ಟನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에는 본인의 API 키가 필요합니다. 무료입니다. Last.fm에서 키를 만들고(이름은 아무거나 괜찮고 콜백 URL은 비워 두어도 됩니다) 아래에 API 키와 공유 시크릿을 붙여 넣으세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-ന് നിങ്ങളുടെ സ്വന്തം API കീ വേണം. ഇത് സൗജന്യമാണ്: Last.fm-ൽ ഒന്ന് സൃഷ്ടിക്കുക (ഏത് പേരും മതി, കോൾബാക്ക് URL ശൂന്യമായി വിടാം), തുടർന്ന് API കീയും പങ്കിട്ട രഹസ്യവും താഴെ ഒട്ടിക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ला तुमची स्वतःची API की हवी आहे. ती मोफत आहे: Last.fm वर एक तयार करा (कोणतेही नाव चालेल आणि कॉलबॅक URL रिकामा ठेवता येतो), मग खाली API की आणि शेअर्ड सीक्रेट पेस्ट करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm memerlukan kunci API anda sendiri. Ia percuma: cipta satu di Last.fm (sebarang nama boleh dan URL panggil balik boleh dibiarkan kosong), kemudian tampal kunci API dan rahsia kongsi di bawah."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm trenger en egen API-nøkkel. Den er gratis: Opprett en på Last.fm (et hvilket som helst navn duger, og callback-URL-en kan stå tom), og lim deretter inn API-nøkkelen og den delte hemmeligheten nedenfor."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm heeft een eigen API-sleutel van jou nodig. Die is gratis: maak er een aan op Last.fm (elke naam is goed en de callback-URL mag leeg blijven) en plak hieronder de API-sleutel en het gedeelde geheim."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨੂੰ ਤੁਹਾਡੀ ਆਪਣੀ API ਕੁੰਜੀ ਚਾਹੀਦੀ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ: Last.fm ’ਤੇ ਇੱਕ ਬਣਾਓ (ਕੋਈ ਵੀ ਨਾਂ ਚੱਲੇਗਾ ਅਤੇ ਕਾਲਬੈਕ URL ਖਾਲੀ ਛੱਡਿਆ ਜਾ ਸਕਦਾ ਹੈ), ਫਿਰ ਹੇਠਾਂ API ਕੁੰਜੀ ਅਤੇ ਸਾਂਝਾ ਸੀਕ੍ਰੇਟ ਪੇਸਟ ਕਰੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm wymaga własnego klucza API. Jest bezpłatny: utwórz go w Last.fm (wystarczy dowolna nazwa, a adres zwrotny może zostać pusty), a następnie wklej poniżej klucz API i wspólny sekret."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm precisa de uma chave de API sua. É grátis: crie uma no Last.fm (qualquer nome serve e o URL de retorno pode ficar vazio) e cole abaixo a chave de API e o segredo compartilhado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm precisa de uma chave de API sua. É gratuita: crie uma no Last.fm (qualquer nome serve e o URL de retorno pode ficar vazio) e cole abaixo a chave de API e o segredo partilhado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm are nevoie de propria dumneavoastră cheie API. Este gratuită: creați una pe Last.fm (merge orice nume, iar adresa de callback poate rămâne goală), apoi lipiți mai jos cheia API și secretul partajat."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kräver en egen API-nyckel. Den är gratis: skapa en på Last.fm (valfritt namn duger och återanrops-URL:en kan lämnas tom) och klistra sedan in API-nyckeln och den delade hemligheten nedan."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm inahitaji ufunguo wako mwenyewe wa API. Ni bure: tengeneza mmoja kwenye Last.fm (jina lolote linafaa na URL ya callback inaweza kubaki tupu), kisha bandika ufunguo wa API na siri ya pamoja hapa chini."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-க்கு உங்களுக்கே உரிய API விசை தேவை. இது இலவசம்: Last.fm-இல் ஒன்றை உருவாக்குங்கள் (எந்தப் பெயரும் போதும், கால்பேக் URL-ஐ காலியாக விடலாம்), பிறகு API விசையையும் பகிர்ந்த ரகசியத்தையும் கீழே ஒட்டுங்கள்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm కు మీ సొంత API కీ అవసరం. ఇది ఉచితం: Last.fm లో ఒకటి సృష్టించండి (ఏ పేరైనా సరే, కాల్‌బ్యాక్ URL ఖాళీగా ఉంచవచ్చు), ఆపై API కీ మరియు షేర్డ్ సీక్రెట్‌ను క్రింద అతికించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ต้องใช้คีย์ API ของคุณเอง ซึ่งไม่มีค่าใช้จ่าย: สร้างคีย์บน Last.fm (ตั้งชื่ออะไรก็ได้ และเว้น URL เรียกกลับว่างไว้ได้) แล้ววางคีย์ API และความลับร่วมด้านล่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm’in kendi API anahtarınıza ihtiyacı var. Ücretsizdir: Last.fm’de bir tane oluşturun (herhangi bir ad olur, geri çağırma URL’si boş kalabilir), ardından API anahtarını ve paylaşılan sırrı aşağıya yapıştırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm потрібен ваш власний ключ API. Він безкоштовний: створіть його на Last.fm (підійде будь-яка назва, а зворотну URL-адресу можна залишити порожньою), а потім вставте нижче ключ API і спільний секрет."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm کو آپ کی اپنی API کلید درکار ہے۔ یہ مفت ہے: Last.fm پر ایک بنائیں (کوئی بھی نام چلے گا اور کال بیک URL خالی رہ سکتا ہے)، پھر نیچے API کلید اور مشترکہ راز پیسٹ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm cần khóa API của riêng bạn. Khóa này miễn phí: hãy tạo một khóa trên Last.fm (đặt tên gì cũng được, URL callback có thể để trống), rồi dán khóa API và bí mật dùng chung vào bên dưới."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 需要你自己的 API 金鑰。它是免費的：在 Last.fm 上建立一組（名稱隨意，回呼 URL 可以留空），然後在下方貼上 API 金鑰和共享密語。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 需要你自己的 API 密钥。它是免费的：在 Last.fm 上创建一个（名称随意，回调 URL 可以留空），然后在下方粘贴 API 密钥和共享密文。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 需要你自己的 API 金鑰。它是免費的：在 Last.fm 上建立一組（名稱隨意，回呼 URL 可以留空），然後在下方貼上 API 金鑰和共享密語。"
+          }
+        }
+      }
+    },
+    "Create a Last.fm API key…": {
+      "comment": "Settings › Online › Last.fm, a link to last.fm/api/account/create.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የLast.fm API ቁልፍ ይፍጠሩ…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء مفتاح API لـ Last.fm…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API কী তৈরি করুন…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vytvořit klíč API Last.fm…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opret en Last.fm-API-nøgle…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-API-Schlüssel erstellen …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργία κλειδιού API του Last.fm…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear una clave de API de Last.fm…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساخت کلید API برای Last.fm…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luo Last.fm-API-avain…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumawa ng Last.fm API key…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer une clé d’API Last.fm…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API કી બનાવો…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ƙirƙiri maɓallin API na Last.fm…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יצירת מפתח API של Last.fm…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API कुंजी बनाएँ…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API-kulcs létrehozása…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat kunci API Last.fm…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una chiave API di Last.fm…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmのAPIキーを作成…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API ಕೀ ರಚಿಸಿ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API 키 만들기…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API കീ സൃഷ്ടിക്കുക…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API की तयार करा…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cipta kunci API Last.fm…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opprett en Last.fm-API-nøkkel…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een Last.fm-API-sleutel aanmaken…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API ਕੁੰਜੀ ਬਣਾਓ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwórz klucz API Last.fm…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar uma chave de API do Last.fm…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar uma chave de API do Last.fm…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creați o cheie API Last.fm…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skapa en Last.fm-API-nyckel…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengeneza ufunguo wa API wa Last.fm…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API விசையை உருவாக்கு…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API కీని సృష్టించండి…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สร้างคีย์ API ของ Last.fm…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API anahtarı oluştur…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити ключ API Last.fm…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API کلید بنائیں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo khóa API Last.fm…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立 Last.fm API 金鑰…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建 Last.fm API 密钥…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立 Last.fm API 金鑰…"
+          }
+        }
+      }
+    },
+    "Shared secret": {
+      "comment": "Settings › Online › Last.fm, a field label: Last.fm calls it the “shared secret”.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የጋራ ሚስጥር"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السر المشترك"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শেয়ার্ড সিক্রেট"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sdílené tajemství"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delt hemmelighed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared Secret"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κοινό μυστικό"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secreto compartido"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راز مشترک"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaettu salaisuus"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared secret"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret partagé"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "શેર્ડ સિક્રેટ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sirrin haɗin gwiwa"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סוד משותף"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साझा सीक्रेट"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megosztott titok"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rahasia bersama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segreto condiviso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有シークレット"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಂಚಿದ ಗುಟ್ಟು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 시크릿"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പങ്കിട്ട രഹസ്യം"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेअर्ड सीक्रेट"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rahsia kongsi"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delt hemmelighet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedeeld geheim"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਾਂਝਾ ਸੀਕ੍ਰੇਟ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wspólny sekret"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segredo compartilhado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segredo partilhado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secret partajat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delad hemlighet"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri ya pamoja"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பகிர்ந்த ரகசியம்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "షేర్డ్ సీక్రెట్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ความลับร่วม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşılan sır"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спільний секрет"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشترکہ راز"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bí mật dùng chung"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享密語"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享密文"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享密語"
+          }
+        }
+      }
+    },
+    "Checking with Last.fm…": {
+      "comment": "Settings › Online › Last.fm: asking Last.fm whether the key works.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከLast.fm ጋር በመፈተሽ ላይ…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ التحقق مع Last.fm…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-এর সাথে যাচাই হচ্ছে…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřování u Last.fm…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tjekker hos Last.fm…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm wird gefragt …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έλεγχος με το Last.fm…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando con Last.fm…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال بررسی با Last.fm…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarkistetaan Last.fm:ssä…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinusuri sa Last.fm…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification auprès de Last.fm…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm સાથે ચકાસણી થઈ રહી છે…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana dubawa da Last.fm…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בודק מול Last.fm…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm से जाँच हो रही है…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ellenőrzés a Last.fm-nél…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memeriksa dengan Last.fm…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica con Last.fm in corso…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmで確認中…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ನೊಂದಿಗೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에서 확인하는 중…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-ൽ പരിശോധിക്കുന്നു…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm सह तपासत आहे…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyemak dengan Last.fm…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sjekker med Last.fm…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleren bij Last.fm…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨਾਲ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie w Last.fm…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando com o Last.fm…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A verificar com o Last.fm…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se verifică la Last.fm…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollerar med Last.fm…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inakagua na Last.fm…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-இல் சரிபார்க்கிறது…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm తో తనిఖీ చేస్తోంది…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังตรวจสอบกับ Last.fm…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ile denetleniyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірка в Last.fm…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm سے جانچ ہو رہی ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra với Last.fm…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在向 Last.fm 驗證…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在向 Last.fm 验证…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在向 Last.fm 驗證…"
+          }
+        }
+      }
+    },
+    "Remove Key": {
+      "comment": "Settings › Online › Last.fm, a button: forget the key typed in earlier.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ቁልፉን አስወግድ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة المفتاح"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কী সরান"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odebrat klíč"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjern nøgle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel entfernen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αφαίρεση κλειδιού"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar clave"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف کلید"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poista avain"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alisin ang Key"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la clé"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કી દૂર કરો"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cire Maɓalli"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרת המפתח"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी हटाएँ"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulcs eltávolítása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus Kunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi chiave"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを削除"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕೀ ತೆಗೆದುಹಾಕಿ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 제거"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കീ നീക്കം ചെയ്യുക"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "की काढा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alih Keluar Kunci"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjern nøkkel"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleutel verwijderen"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੁੰਜੀ ਹਟਾਓ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń klucz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover chave"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover chave"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminați cheia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort nyckeln"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondoa Ufunguo"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விசையை அகற்று"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కీని తీసివేయండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบคีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı kaldır"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вилучити ключ"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید ہٹائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ khóa"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除金鑰"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除金鑰"
+          }
+        }
+      }
+    },
+    "Change Key…": {
+      "comment": "Settings › Online › Last.fm, a button: enter a different key.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ቁልፍ ቀይር…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير المفتاح…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কী পরিবর্তন করুন…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Změnit klíč…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skift nøgle…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel ändern …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αλλαγή κλειδιού…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar clave…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغییر کلید…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaihda avain…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palitan ang Key…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la clé…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કી બદલો…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canja Maɓalli…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החלפת מפתח…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी बदलें…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulcs módosítása…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ubah Kunci…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia chiave…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを変更…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕೀ ಬದಲಿಸಿ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 변경…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കീ മാറ്റുക…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "की बदला…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tukar Kunci…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bytt nøkkel…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleutel wijzigen…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੁੰਜੀ ਬਦਲੋ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień klucz…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterar chave…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterar chave…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schimbați cheia…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra nyckel…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badilisha Ufunguo…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விசையை மாற்று…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కీని మార్చండి…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปลี่ยนคีย์…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı değiştir…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити ключ…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید تبدیل کریں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi khóa…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改金鑰…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改密钥…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改金鑰…"
+          }
+        }
+      }
+    },
+    "Use My Own Key…": {
+      "comment": "Settings › Online › Last.fm, a button: use a key of the listener's own instead of the one the app was built with.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የራሴን ቁልፍ ተጠቀም…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام مفتاحي الخاص…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমার নিজের কী ব্যবহার করুন…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použít můj vlastní klíč…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brug min egen nøgle…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenen Schlüssel verwenden …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρήση του δικού μου κλειδιού…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar mi propia clave…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استفاده از کلید خودم…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytä omaa avainta…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamitin ang Sarili Kong Key…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser ma propre clé…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "મારી પોતાની કી વાપરો…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yi Amfani da Maɓalli Na Kaina…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שימוש במפתח שלי…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरी अपनी कुंजी इस्तेमाल करें…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saját kulcs használata…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan Kunci Saya Sendiri…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la mia chiave…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のキーを使用…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನನ್ನದೇ ಕೀ ಬಳಸಿ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 키 사용…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "എന്റെ സ്വന്തം കീ ഉപയോഗിക്കുക…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "माझी स्वतःची की वापरा…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guna Kunci Saya Sendiri…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bruk min egen nøkkel…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn eigen sleutel gebruiken…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਮੇਰੀ ਆਪਣੀ ਕੁੰਜੀ ਵਰਤੋ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj własnego klucza…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar minha própria chave…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar a minha própria chave…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folosiți cheia mea…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd min egen nyckel…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tumia Ufunguo Wangu Mwenyewe…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "என் சொந்த விசையைப் பயன்படுத்து…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నా సొంత కీని ఉపయోగించండి…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้คีย์ของฉันเอง…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi anahtarımı kullan…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використати власний ключ…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میری اپنی کلید استعمال کریں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng khóa của tôi…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用我自己的金鑰…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用我自己的密钥…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用我自己的金鑰…"
+          }
+        }
+      }
+    },
+    "Using your API key %@": {
+      "comment": "Settings › Online › Last.fm: %@ is the start and end of the key, e.g. 0f3a…4a68.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የእርስዎ የAPI ቁልፍ %@ በጥቅም ላይ ነው"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم مفتاح API الخاص بك %@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার API কী %@ ব্যবহার হচ্ছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používá se váš klíč API %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din API-nøgle %@ bruges"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein API-Schlüssel %@ wird verwendet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποιείται το κλειδί API σας %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa tu clave de API %@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید API شما %@ استفاده می‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytössä on oma API-avaimesi %@"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamit ang API key mo na %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre clé d’API %@ est utilisée"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારી API કી %@ વપરાઈ રહી છે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana amfani da maɓallin API naka %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משתמש במפתח ה-API שלך %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी API कुंजी %@ इस्तेमाल हो रही है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A saját API-kulcsod használatban: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memakai kunci API Anda %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene usata la tua chiave API %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お客様のAPIキー%@を使用中"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ API ಕೀ %@ ಬಳಸಲಾಗುತ್ತಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 API 키 %@ 사용 중"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ API കീ %@ ഉപയോഗിക്കുന്നു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमची API की %@ वापरली जात आहे"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menggunakan kunci API anda %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-nøkkelen din %@ brukes"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je API-sleutel %@ wordt gebruikt"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਤੁਹਾਡੀ API ਕੁੰਜੀ %@ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Używany jest Twój klucz API %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usando sua chave de API %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A usar a sua chave de API %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se folosește cheia dumneavoastră API %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din API-nyckel %@ används"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inatumia ufunguo wako wa API %@"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் API விசை %@ பயன்படுத்தப்படுகிறது"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ API కీ %@ ఉపయోగిస్తున్నారు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังใช้คีย์ API ของคุณ %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API anahtarınız kullanılıyor: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовується ваш ключ API %@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کی API کلید %@ استعمال ہو رہی ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang dùng khóa API của bạn %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用你的 API 金鑰 %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用你的 API 密钥 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用你的 API 金鑰 %@"
+          }
+        }
+      }
+    },
+    "Using the API key built into this version of Vespertine": {
+      "comment": "Settings › Online › Last.fm: the key in use is the one the app was built with.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "በዚህ የVespertine ስሪት ውስጥ የተካተተው የAPI ቁልፍ በጥቅም ላይ ነው"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم مفتاح API المضمَّن في هذا الإصدار من Vespertine"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine-এর এই সংস্করণে অন্তর্ভুক্ত API কী ব্যবহার হচ্ছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používá se klíč API zabudovaný do této verze Vespertine"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-nøglen, der er indbygget i denne version af Vespertine, bruges"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der in diese Version von Vespertine eingebaute API-Schlüssel wird verwendet"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χρησιμοποιείται το κλειδί API που περιλαμβάνεται σε αυτήν την έκδοση του Vespertine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa la clave de API incluida en esta versión de Vespertine"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید API داخلی این نسخهٔ Vespertine استفاده می‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käytössä on tähän Vespertine-versioon sisältyvä API-avain"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamit ang API key na kasama sa bersyong ito ng Vespertine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé d’API intégrée à cette version de Vespertine est utilisée"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine ના આ સંસ્કરણમાં સમાવિષ્ટ API કી વપરાઈ રહી છે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana amfani da maɓallin API da ke cikin wannan sigar Vespertine"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משתמש במפתח ה-API המובנה בגרסה זו של Vespertine"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine के इस संस्करण में शामिल API कुंजी इस्तेमाल हो रही है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Vespertine ezen verziójába épített API-kulcs van használatban"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memakai kunci API yang tertanam di versi Vespertine ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene usata la chiave API incorporata in questa versione di Vespertine"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンのVespertineに組み込まれているAPIキーを使用中"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine ನ ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಅಳವಡಿಸಿರುವ API ಕೀ ಬಳಸಲಾಗುತ್ತಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전의 Vespertine에 내장된 API 키 사용 중"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine-ന്റെ ഈ പതിപ്പിൽ ഉൾച്ചേർത്ത API കീ ഉപയോഗിക്കുന്നു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine च्या या आवृत्तीत समाविष्ट असलेली API की वापरली जात आहे"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menggunakan kunci API yang terbina dalam versi Vespertine ini"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-nøkkelen som er innebygd i denne versjonen av Vespertine, brukes"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De API-sleutel die in deze versie van Vespertine zit, wordt gebruikt"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ ਸ਼ਾਮਲ API ਕੁੰਜੀ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Używany jest klucz API wbudowany w tę wersję Vespertine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usando a chave de API incluída nesta versão do Vespertine"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A usar a chave de API incluída nesta versão do Vespertine"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se folosește cheia API inclusă în această versiune Vespertine"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-nyckeln som följer med den här versionen av Vespertine används"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inatumia ufunguo wa API uliojengwa ndani ya toleo hili la Vespertine"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine-இன் இந்தப் பதிப்பில் உள்ளமைந்த API விசை பயன்படுத்தப்படுகிறது"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine యొక్క ఈ వెర్షన్‌లో అంతర్నిర్మితమైన API కీని ఉపయోగిస్తున్నారు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังใช้คีย์ API ที่ฝังมากับ Vespertine เวอร์ชันนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine’in bu sürümüne yerleşik API anahtarı kullanılıyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовується ключ API, вбудований у цю версію Vespertine"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vespertine کے اس ورژن میں شامل API کلید استعمال ہو رہی ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang dùng khóa API tích hợp trong phiên bản Vespertine này"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用此版本 Vespertine 內建的 API 金鑰"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用此版本 Vespertine 内置的 API 密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用此版本 Vespertine 內建的 API 金鑰"
+          }
+        }
+      }
+    },
+    "Your key and secret are kept in the macOS Keychain and sent only to Last.fm.": {
+      "comment": "Settings › Online › Last.fm, under the key fields.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ቁልፍዎና ሚስጥርዎ በmacOS Keychain ውስጥ ይቀመጣሉ፣ ወደ Last.fm ብቻ ይላካሉ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحفظ مفتاحك وسرّك في سلسلة مفاتيح macOS ولا يُرسلان إلا إلى Last.fm."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার কী ও সিক্রেট macOS কীচেইনে রাখা হয় এবং শুধু Last.fm-কে পাঠানো হয়।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klíč a tajemství se ukládají do Klíčenky macOS a odesílají se jen službě Last.fm."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din nøgle og hemmelighed opbevares i macOS-nøgleringen og sendes kun til Last.fm."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel und Secret werden im macOS-Schlüsselbund gesichert und nur an Last.fm gesendet."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κλειδί και το μυστικό φυλάσσονται στην Κλειδοθήκη του macOS και αποστέλλονται μόνο στο Last.fm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu clave y tu secreto se guardan en el llavero de macOS y solo se envían a Last.fm."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید و راز شما در Keychain سیستم macOS نگهداری می‌شود و فقط به Last.fm ارسال می‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avain ja salaisuus säilytetään macOS:n avainnipussa, ja ne lähetetään vain Last.fm:lle."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakatabi ang key at secret mo sa macOS Keychain at sa Last.fm lang ipinapadala."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre clé et votre secret sont conservés dans le trousseau macOS et envoyés uniquement à Last.fm."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારી કી અને સિક્રેટ macOS Keychain માં રહે છે અને ફક્ત Last.fm ને મોકલાય છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana ajiye maɓallinka da sirrinka a Keychain na macOS kuma ana aika su zuwa Last.fm kawai."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המפתח והסוד נשמרים במחזיק המפתחות של macOS ונשלחים רק אל Last.fm."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी कुंजी और सीक्रेट macOS कीचेन में रखे जाते हैं और केवल Last.fm को भेजे जाते हैं।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kulcs és a titok a macOS kulcskarikájában van tárolva, és csak a Last.fm-nek kerül elküldésre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci dan rahasia Anda disimpan di Rantai Kunci macOS dan hanya dikirim ke Last.fm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiave e il segreto sono conservati nel portachiavi di macOS e inviati solo a Last.fm."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーとシークレットはmacOSのキーチェーンに保存され、Last.fmにのみ送信されます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ ಕೀ ಮತ್ತು ಗುಟ್ಟು macOS ಕೀಚೈನ್‌ನಲ್ಲಿ ಇರುತ್ತವೆ ಮತ್ತು Last.fm ಗೆ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತವೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키와 시크릿은 macOS 키체인에 저장되며 Last.fm으로만 전송됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ കീയും രഹസ്യവും macOS കീചെയിനിൽ സൂക്ഷിക്കുകയും Last.fm-ന് മാത്രം അയയ്ക്കുകയും ചെയ്യുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमची की आणि सीक्रेट macOS Keychain मध्ये ठेवली जातात आणि फक्त Last.fm ला पाठवली जातात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci dan rahsia anda disimpan dalam Rantai Kunci macOS dan hanya dihantar kepada Last.fm."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nøkkelen og hemmeligheten din oppbevares i macOS-nøkkelringen og sendes bare til Last.fm."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je sleutel en geheim worden bewaard in de macOS-sleutelhanger en alleen naar Last.fm gestuurd."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਤੁਹਾਡੀ ਕੁੰਜੀ ਅਤੇ ਸੀਕ੍ਰੇਟ macOS Keychain ਵਿੱਚ ਰੱਖੇ ਜਾਂਦੇ ਹਨ ਅਤੇ ਸਿਰਫ਼ Last.fm ਨੂੰ ਭੇਜੇ ਜਾਂਦੇ ਹਨ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz i sekret są przechowywane w pęku kluczy macOS i wysyłane tylko do Last.fm."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua chave e seu segredo ficam nas Chaves do macOS e são enviados somente ao Last.fm."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave e o segredo são guardados no Porta-chaves do macOS e enviados apenas ao Last.fm."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheia și secretul sunt păstrate în portcheiul macOS și trimise doar către Last.fm."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din nyckel och hemlighet sparas i macOS-nyckelringen och skickas bara till Last.fm."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ufunguo na siri yako huhifadhiwa kwenye Keychain ya macOS na hutumwa kwa Last.fm pekee."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் விசையும் ரகசியமும் macOS Keychain-இல் சேமிக்கப்பட்டு Last.fm-க்கு மட்டுமே அனுப்பப்படும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ కీ మరియు సీక్రెట్ macOS కీచైన్‌లో ఉంచబడతాయి మరియు Last.fm కు మాత్రమే పంపబడతాయి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์และความลับของคุณเก็บไว้ในพวงกุญแจของ macOS และส่งให้ Last.fm เท่านั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarınız ve sırrınız macOS Anahtar Zinciri’nde saklanır ve yalnızca Last.fm’e gönderilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ і секрет зберігаються у Зв’язці ключів macOS і надсилаються лише до Last.fm."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کی کلید اور راز macOS Keychain میں رکھے جاتے ہیں اور صرف Last.fm کو بھیجے جاتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa và bí mật của bạn được lưu trong Chuỗi khóa macOS và chỉ được gửi đến Last.fm."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的金鑰和密語儲存在 macOS 鑰匙圈中，而且只會傳送給 Last.fm。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的密钥和密文保存在 macOS 钥匙串中，并且只会发送给 Last.fm。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的金鑰和密語儲存在 macOS 鑰匙圈中，而且只會傳送給 Last.fm。"
+          }
+        }
+      }
+    },
+    "Last.fm doesn’t know this API key. Check that you copied all of it.": {
+      "comment": "Settings › Online › Last.fm: Last.fm error 10.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ይህን የAPI ቁልፍ አያውቀውም። ሙሉውን እንደገለበጡት ያረጋግጡ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يتعرف Last.fm على مفتاح API هذا. تأكد من أنك نسخته كاملًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm এই API কী চেনে না। পুরোটা কপি করেছেন কি না দেখে নিন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tento klíč API nezná. Zkontrolujte, zda jste ho zkopírovali celý."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kender ikke denne API-nøgle. Tjek, at du har kopieret hele nøglen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kennt diesen API-Schlüssel nicht. Prüfe, ob du ihn vollständig kopiert hast."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm δεν αναγνωρίζει αυτό το κλειδί API. Ελέγξτε ότι το αντιγράψατε ολόκληρο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm no reconoce esta clave de API. Comprueba que la has copiado entera."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm این کلید API را نمی‌شناسد. بررسی کنید که آن را کامل کپی کرده باشید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ei tunnista tätä API-avainta. Tarkista, että kopioit sen kokonaan."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi kilala ng Last.fm ang API key na ito. Tiyaking nakopya mo ito nang buo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ne connaît pas cette clé d’API. Vérifiez que vous l’avez copiée en entier."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm આ API કીને ઓળખતું નથી. તપાસો કે તમે આખી કૉપિ કરી છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ba ya gane wannan maɓallin API. Tabbatar ka kwafe shi gaba ɗaya."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm לא מכיר את מפתח ה-API הזה. בדקו שהעתקתם אותו במלואו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm इस API कुंजी को नहीं पहचानता। जाँचें कि आपने उसे पूरा कॉपी किया है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm nem ismeri ezt az API-kulcsot. Ellenőrizd, hogy teljesen kimásoltad-e."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak mengenali kunci API ini. Pastikan Anda menyalinnya seluruhnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm non riconosce questa chiave API. Controlla di averla copiata per intero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmはこのAPIキーを認識しません。キー全体をコピーしたか確認してください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಗೆ ಈ API ಕೀ ತಿಳಿದಿಲ್ಲ. ಪೂರ್ತಿ ನಕಲಿಸಿದ್ದೀರಾ ಎಂದು ಪರಿಶೀಲಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에서 이 API 키를 알 수 없습니다. 키 전체를 복사했는지 확인하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-ന് ഈ API കീ അറിയില്ല. മുഴുവൻ പകർത്തിയോ എന്ന് പരിശോധിക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ही API की ओळखत नाही. तुम्ही ती पूर्ण कॉपी केली आहे का ते तपासा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak mengenali kunci API ini. Pastikan anda menyalinnya sepenuhnya."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kjenner ikke denne API-nøkkelen. Sjekk at du har kopiert hele."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm kent deze API-sleutel niet. Controleer of je hem helemaal hebt gekopieerd."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਇਸ API ਕੁੰਜੀ ਨੂੰ ਨਹੀਂ ਪਛਾਣਦਾ। ਜਾਂਚ ਕਰੋ ਕਿ ਤੁਸੀਂ ਪੂਰੀ ਕਾਪੀ ਕੀਤੀ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nie zna tego klucza API. Sprawdź, czy skopiowano go w całości."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não reconhece esta chave de API. Confira se você copiou a chave inteira."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não reconhece esta chave de API. Verifique se a copiou inteira."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nu recunoaște această cheie API. Verificați dacă ați copiat-o în întregime."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm känner inte igen den här API-nyckeln. Kontrollera att du har kopierat hela."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm haitambui ufunguo huu wa API. Hakikisha umeunakili wote."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm-க்கு இந்த API விசை தெரியவில்லை. முழுவதையும் நகலெடுத்தீர்களா என்று சரிபாருங்கள்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm కు ఈ API కీ తెలియదు. మొత్తం కాపీ చేశారో లేదో చూడండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ไม่รู้จักคีย์ API นี้ ตรวจสอบว่าคัดลอกมาครบทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm bu API anahtarını tanımıyor. Tamamını kopyaladığınızdan emin olun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm не знає цього ключа API. Переконайтеся, що ви скопіювали його повністю."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm اس API کلید کو نہیں پہچانتا۔ دیکھ لیں کہ آپ نے پوری کلید کاپی کی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm không nhận ra khóa API này. Hãy kiểm tra xem bạn đã sao chép đủ chưa."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不認識此 API 金鑰。請檢查是否完整複製。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不认识此 API 密钥。请检查是否完整复制。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不認識此 API 金鑰。請檢查是否完整複製。"
+          }
+        }
+      }
+    },
+    "Last.fm didn’t accept the shared secret. Check that it belongs to this API key.": {
+      "comment": "Settings › Online › Last.fm: Last.fm error 13.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm የጋራ ሚስጥሩን አልተቀበለም። የዚህ የAPI ቁልፍ መሆኑን ያረጋግጡ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يقبل Last.fm السر المشترك. تأكد من أنه يخص مفتاح API هذا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm শেয়ার্ড সিক্রেট গ্রহণ করেনি। এটি এই API কী-এর কি না দেখে নিন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nepřijalo sdílené tajemství. Zkontrolujte, zda patří k tomuto klíči API."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm accepterede ikke den delte hemmelighed. Tjek, at den hører til denne API-nøgle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hat das Shared Secret nicht akzeptiert. Prüfe, ob es zu diesem API-Schlüssel gehört."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm δεν δέχτηκε το κοινό μυστικό. Ελέγξτε ότι ανήκει σε αυτό το κλειδί API."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm no ha aceptado el secreto compartido. Comprueba que corresponde a esta clave de API."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm راز مشترک را نپذیرفت. بررسی کنید که متعلق به این کلید API باشد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ei hyväksynyt jaettua salaisuutta. Tarkista, että se kuuluu tälle API-avaimelle."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi tinanggap ng Last.fm ang shared secret. Tiyaking kabilang ito sa API key na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm n’a pas accepté le secret partagé. Vérifiez qu’il correspond à cette clé d’API."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm એ શેર્ડ સિક્રેટ સ્વીકાર્યું નથી. તપાસો કે તે આ API કીનું છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm bai karɓi sirrin haɗin gwiwa ba. Tabbatar na wannan maɓallin API ne."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm לא קיבל את הסוד המשותף. בדקו שהוא שייך למפתח ה-API הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने साझा सीक्रेट स्वीकार नहीं किया। जाँचें कि वह इसी API कुंजी का है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm nem fogadta el a megosztott titkot. Ellenőrizd, hogy ehhez az API-kulcshoz tartozik-e."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak menerima rahasia bersama. Pastikan rahasia itu milik kunci API ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm non ha accettato il segreto condiviso. Controlla che appartenga a questa chiave API."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmは共有シークレットを受け付けませんでした。このAPIキーのものか確認してください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಹಂಚಿದ ಗುಟ್ಟನ್ನು ಒಪ್ಪಲಿಲ್ಲ. ಇದು ಈ API ಕೀಗೆ ಸೇರಿದ್ದೇ ಎಂದು ಪರಿಶೀಲಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에서 공유 시크릿을 받아들이지 않았습니다. 이 API 키의 시크릿인지 확인하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm പങ്കിട്ട രഹസ്യം സ്വീകരിച്ചില്ല. ഇത് ഈ API കീയുടേതാണോ എന്ന് പരിശോധിക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने शेअर्ड सीक्रेट स्वीकारले नाही. ते याच API कीचे आहे का ते तपासा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tidak menerima rahsia kongsi. Pastikan ia milik kunci API ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm godtok ikke den delte hemmeligheten. Sjekk at den hører til denne API-nøkkelen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm heeft het gedeelde geheim niet geaccepteerd. Controleer of het bij deze API-sleutel hoort."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨੇ ਸਾਂਝਾ ਸੀਕ੍ਰੇਟ ਸਵੀਕਾਰ ਨਹੀਂ ਕੀਤਾ। ਜਾਂਚ ਕਰੋ ਕਿ ਇਹ ਇਸੇ API ਕੁੰਜੀ ਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nie przyjął wspólnego sekretu. Sprawdź, czy należy do tego klucza API."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não aceitou o segredo compartilhado. Confira se ele pertence a esta chave de API."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não aceitou o segredo partilhado. Verifique se pertence a esta chave de API."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm nu a acceptat secretul partajat. Verificați dacă aparține acestei chei API."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm godtog inte den delade hemligheten. Kontrollera att den hör till den här API-nyckeln."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm haikukubali siri ya pamoja. Hakikisha ni ya ufunguo huu wa API."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm பகிர்ந்த ரகசியத்தை ஏற்கவில்லை. இது இந்த API விசைக்குரியதா என்று சரிபாருங்கள்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm షేర్డ్ సీక్రెట్‌ను అంగీకరించలేదు. ఇది ఈ API కీకి చెందినదో కాదో చూడండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ไม่ยอมรับความลับร่วม ตรวจสอบว่าเป็นของคีย์ API นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm paylaşılan sırrı kabul etmedi. Bu API anahtarına ait olduğundan emin olun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm не прийняв спільний секрет. Переконайтеся, що він належить цьому ключу API."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm نے مشترکہ راز قبول نہیں کیا۔ دیکھ لیں کہ یہ اسی API کلید کا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm không chấp nhận bí mật dùng chung. Hãy kiểm tra xem nó có thuộc khóa API này không."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不接受此共享密語。請檢查它是否屬於此 API 金鑰。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不接受此共享密文。请检查它是否属于此 API 密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 不接受此共享密語。請檢查它是否屬於此 API 金鑰。"
+          }
+        }
+      }
+    },
+    "Last.fm has suspended this API key.": {
+      "comment": "Settings › Online › Last.fm: Last.fm error 26.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ይህን የAPI ቁልፍ አግዷል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علّق Last.fm مفتاح API هذا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm এই API কী স্থগিত করেছে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm tento klíč API pozastavilo."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm har suspenderet denne API-nøgle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hat diesen API-Schlüssel gesperrt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm έχει αναστείλει αυτό το κλειδί API."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha suspendido esta clave de API."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm این کلید API را معلق کرده است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm on estänyt tämän API-avaimen."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinuspinde ng Last.fm ang API key na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a suspendu cette clé d’API."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm એ આ API કી સસ્પેન્ડ કરી છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ya dakatar da wannan maɓallin API."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm השעה את מפתח ה-API הזה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने इस API कुंजी को निलंबित कर दिया है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm felfüggesztette ezt az API-kulcsot."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm telah menangguhkan kunci API ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha sospeso questa chiave API."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmはこのAPIキーを停止しています。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಈ API ಕೀಯನ್ನು ಅಮಾನತುಗೊಳಿಸಿದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에서 이 API 키를 정지했습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ഈ API കീ താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने ही API की निलंबित केली आहे."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm telah menggantung kunci API ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm har suspendert denne API-nøkkelen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm heeft deze API-sleutel opgeschort."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨੇ ਇਸ API ਕੁੰਜੀ ਨੂੰ ਮੁਅੱਤਲ ਕਰ ਦਿੱਤਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm zawiesił ten klucz API."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm suspendeu esta chave de API."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm suspendeu esta chave de API."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a suspendat această cheie API."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm har stängt av den här API-nyckeln."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm imesimamisha ufunguo huu wa API."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm இந்த API விசையை இடைநிறுத்தியுள்ளது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ఈ API కీని నిలిపివేసింది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ระงับคีย์ API นี้แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm bu API anahtarını askıya aldı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm призупинив цей ключ API."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm نے اس API کلید کو معطل کر دیا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm đã tạm ngưng khóa API này."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 已暫停此 API 金鑰。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 已暂停此 API 密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 已暫停此 API 金鑰。"
+          }
+        }
+      }
+    },
+    "Last.fm is busy right now. Try again in a minute.": {
+      "comment": "Settings › Online › Last.fm: Last.fm error 29.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm አሁን ተጠምዷል። ከአንድ ደቂቃ በኋላ እንደገና ይሞክሩ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm مشغول الآن. حاول مرة أخرى بعد دقيقة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm এখন ব্যস্ত। এক মিনিট পরে আবার চেষ্টা করুন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm je teď vytížené. Zkuste to znovu za minutu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm har travlt lige nu. Prøv igen om et øjeblik."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ist gerade ausgelastet. Versuche es in einer Minute erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm είναι πολυάσχολο αυτή τη στιγμή. Δοκιμάστε ξανά σε ένα λεπτό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm está saturado ahora mismo. Inténtalo de nuevo dentro de un minuto."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm الان شلوغ است. یک دقیقه دیگر دوباره تلاش کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm on juuri nyt ruuhkautunut. Yritä uudelleen minuutin kuluttua."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abala ang Last.fm ngayon. Subukan ulit sa isang minuto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm est très sollicité en ce moment. Réessayez dans une minute."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm હમણાં વ્યસ્ત છે. એક મિનિટ પછી ફરી પ્રયાસ કરો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm yana da aiki yanzu. Sake gwadawa nan da minti ɗaya."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm עמוס כרגע. נסו שוב בעוד דקה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm अभी व्यस्त है। एक मिनट बाद फिर कोशिश करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm most túlterhelt. Próbáld újra egy perc múlva."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm sedang sibuk. Coba lagi satu menit lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm è molto occupato in questo momento. Riprova tra un minuto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmは現在混み合っています。1分後にもう一度お試しください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಈಗ ಬ್ಯುಸಿಯಾಗಿದೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm이 지금 혼잡합니다. 1분 후에 다시 시도하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ഇപ്പോൾ തിരക്കിലാണ്. ഒരു മിനിറ്റിനുശേഷം വീണ്ടും ശ്രമിക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm सध्या व्यस्त आहे. एका मिनिटाने पुन्हा प्रयत्न करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm sedang sibuk. Cuba lagi dalam seminit."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm har mye å gjøre akkurat nå. Prøv igjen om et minutt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm is op dit moment druk. Probeer het over een minuut opnieuw."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਹੁਣ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm jest teraz zajęty. Spróbuj ponownie za minutę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm está ocupado no momento. Tente novamente em um minuto."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm está ocupado neste momento. Tente novamente dentro de um minuto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm este foarte solicitat acum. Încercați din nou peste un minut."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm är upptaget just nu. Försök igen om en minut."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ina shughuli nyingi sasa hivi. Jaribu tena baada ya dakika moja."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm இப்போது பிஸியாக உள்ளது. ஒரு நிமிடம் கழித்து மீண்டும் முயலவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ప్రస్తుతం బిజీగా ఉంది. ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขณะนี้ Last.fm ไม่ว่าง ลองอีกครั้งในอีกหนึ่งนาที"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm şu anda yoğun. Bir dakika sonra tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm зараз перевантажений. Спробуйте ще раз за хвилину."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ابھی مصروف ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm đang bận. Hãy thử lại sau một phút."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 目前較繁忙。請一分鐘後再試。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 目前较忙。请一分钟后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 目前較忙。請一分鐘後再試。"
+          }
+        }
+      }
+    },
+    "Couldn’t reach Last.fm to check the key. Check your connection and try again.": {
+      "comment": "Settings › Online › Last.fm: no answer from Last.fm.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ቁልፉን ለመፈተሽ Last.fm ላይ መድረስ አልተቻለም። ግንኙነትዎን ይመልከቱና እንደገና ይሞክሩ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى Last.fm للتحقق من المفتاح. تحقق من اتصالك وحاول مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কী যাচাই করতে Last.fm-এ পৌঁছানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "K Last.fm se nepodařilo připojit, aby se klíč ověřil. Zkontrolujte připojení a zkuste to znovu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke nå Last.fm for at tjekke nøglen. Tjek din forbindelse, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm war nicht erreichbar, um den Schlüssel zu prüfen. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η επικοινωνία με το Last.fm για τον έλεγχο του κλειδιού. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con Last.fm para comprobar la clave. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای بررسی کلید، اتصال به Last.fm ممکن نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm:ään ei saatu yhteyttä avaimen tarkistamiseksi. Tarkista yhteytesi ja yritä uudelleen."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi maabot ang Last.fm para suriin ang key. Tingnan ang koneksyon mo at subukan ulit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre Last.fm pour vérifier la clé. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કી ચકાસવા માટે Last.fm સુધી પહોંચી શકાયું નથી. તમારું કનેક્શન તપાસીને ફરી પ્રયાસ કરો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a iya isa ga Last.fm don duba maɓallin ba. Duba haɗinka ka sake gwadawa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להגיע אל Last.fm כדי לבדוק את המפתח. בדקו את החיבור ונסו שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी जाँचने के लिए Last.fm तक पहुँचा नहीं जा सका। अपना कनेक्शन जाँचकर फिर कोशिश करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült elérni a Last.fm-et a kulcs ellenőrzéséhez. Ellenőrizd a kapcsolatot, és próbáld újra."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menjangkau Last.fm untuk memeriksa kunci. Periksa koneksi Anda lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere Last.fm per verificare la chiave. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを確認するためにLast.fmに接続できませんでした。接続を確認してもう一度お試しください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕೀ ಪರಿಶೀಲಿಸಲು Last.fm ಅನ್ನು ತಲುಪಲು ಆಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 확인하려고 Last.fm에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കീ പരിശോധിക്കാൻ Last.fm-ൽ എത്താനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "की तपासण्यासाठी Last.fm शी संपर्क होऊ शकला नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menghubungi Last.fm untuk menyemak kunci. Semak sambungan anda dan cuba lagi."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke nå Last.fm for å sjekke nøkkelen. Sjekk tilkoblingen og prøv igjen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan Last.fm niet bereiken om de sleutel te controleren. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੁੰਜੀ ਦੀ ਜਾਂਚ ਲਈ Last.fm ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się połączyć z Last.fm, aby sprawdzić klucz. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível acessar o Last.fm para verificar a chave. Verifique sua conexão e tente novamente."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível contactar o Last.fm para verificar a chave. Verifique a ligação e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu s-a putut contacta Last.fm pentru a verifica cheia. Verificați conexiunea și încercați din nou."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att nå Last.fm för att kontrollera nyckeln. Kontrollera anslutningen och försök igen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haikuweza kufikia Last.fm kukagua ufunguo. Angalia muunganisho wako kisha ujaribu tena."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விசையைச் சரிபார்க்க Last.fm-ஐ அடைய முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కీని తనిఖీ చేయడానికి Last.fm ను చేరుకోలేకపోయింది. మీ కనెక్షన్‌ను చూసి మళ్లీ ప్రయత్నించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เชื่อมต่อ Last.fm เพื่อตรวจสอบคีย์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı denetlemek için Last.fm’e ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зв’язатися з Last.fm, щоб перевірити ключ. Перевірте підключення й спробуйте ще раз."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید جانچنے کے لیے Last.fm تک رسائی نہیں ہو سکی۔ اپنا کنکشن دیکھیں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể kết nối với Last.fm để kiểm tra khóa. Hãy kiểm tra kết nối rồi thử lại."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線到 Last.fm 以驗證金鑰。請檢查網絡連線後再試。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到 Last.fm 以验证密钥。请检查网络连接后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線到 Last.fm 以驗證金鑰。請檢查網路連線後再試。"
+          }
+        }
+      }
+    },
+    "Last.fm refused the key: %@": {
+      "comment": "Settings › Online › Last.fm: %@ is what Last.fm said, in English.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ቁልፉን ውድቅ አደረገ፦ %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض Last.fm المفتاح: %@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm কী প্রত্যাখ্যান করেছে: %@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm klíč odmítlo: %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm afviste nøglen: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hat den Schlüssel abgelehnt: %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Last.fm απέρριψε το κλειδί: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha rechazado la clave: %@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm کلید را رد کرد: %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm hylkäsi avaimen: %@"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinanggihan ng Last.fm ang key: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a refusé la clé : %@"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm એ કી નકારી: %@"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ya ƙi maɓallin: %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm דחה את המפתח: %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने कुंजी अस्वीकार कर दी: %@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Last.fm elutasította a kulcsot: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm menolak kunci: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ha rifiutato la chiave: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmがキーを拒否しました: %@"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ಕೀಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm에서 키를 거부했습니다: %@"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm കീ നിരസിച്ചു: %@"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ने की नाकारली: %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm menolak kunci: %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm avviste nøkkelen: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm heeft de sleutel geweigerd: %@"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ਨੇ ਕੁੰਜੀ ਰੱਦ ਕਰ ਦਿੱਤੀ: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm odrzucił klucz: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm recusou a chave: %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm recusou a chave: %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm a refuzat cheia: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm avvisade nyckeln: %@"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm imekataa ufunguo: %@"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm விசையை நிராகரித்தது: %@"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm కీని తిరస్కరించింది: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm ปฏิเสธคีย์: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm anahtarı reddetti: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm відхилив ключ: %@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm نے کلید مسترد کر دی: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm đã từ chối khóa: %@"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 拒絕了此金鑰：%@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 拒绝了此密钥：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm 拒絕了此金鑰：%@"
+          }
+        }
+      }
+    },
+    "Enter both the API key and the shared secret, each as one piece without spaces.": {
+      "comment": "Settings › Online › Last.fm: a field is empty or has a space in it.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ሁለቱንም የAPI ቁልፉንና የጋራ ሚስጥሩን ያስገቡ፣ እያንዳንዳቸው ያለ ክፍተት በአንድ ቁራጭ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل مفتاح API والسر المشترك معًا، كلٌّ منهما قطعة واحدة بلا مسافات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API কী ও শেয়ার্ড সিক্রেট দুটোই দিন, প্রতিটি ফাঁকা ছাড়া একটি অংশে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte klíč API i sdílené tajemství, každé vcelku a bez mezer."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angiv både API-nøglen og den delte hemmelighed, hver i ét stykke og uden mellemrum."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib sowohl den API-Schlüssel als auch das Shared Secret ein, jeweils als ein Stück ohne Leerzeichen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εισαγάγετε και το κλειδί API και το κοινό μυστικό, το καθένα ως ενιαίο κείμενο χωρίς κενά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la clave de API y el secreto compartido, cada uno de una sola pieza y sin espacios."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هم کلید API و هم راز مشترک را وارد کنید، هر کدام یکپارچه و بدون فاصله."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anna sekä API-avain että jaettu salaisuus, kumpikin yhtenä kokonaisuutena ilman välilyöntejä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ilagay ang parehong API key at shared secret, bawat isa bilang iisang piraso na walang espasyo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez la clé d’API et le secret partagé, chacun d’un seul tenant et sans espaces."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API કી અને શેર્ડ સિક્રેટ બંને દાખલ કરો, દરેક ખાલી જગ્યા વગર એક જ ટુકડામાં."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shigar da maɓallin API da sirrin haɗin gwiwa duka, kowanne a yanki ɗaya ba tare da sarari ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הזינו גם את מפתח ה-API וגם את הסוד המשותף, כל אחד כרצף אחד ללא רווחים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API कुंजी और साझा सीक्रेट दोनों दर्ज करें, हर एक बिना खाली जगह के एक ही टुकड़े में।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add meg az API-kulcsot és a megosztott titkot is, mindkettőt egy darabban, szóközök nélkül."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masukkan kunci API dan rahasia bersama, masing-masing dalam satu bagian tanpa spasi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci sia la chiave API sia il segreto condiviso, ciascuno in un unico blocco e senza spazi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APIキーと共有シークレットの両方を、それぞれスペースなしの1つの文字列で入力してください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API ಕೀ ಮತ್ತು ಹಂಚಿದ ಗುಟ್ಟು ಎರಡನ್ನೂ ನಮೂದಿಸಿ, ಪ್ರತಿಯೊಂದೂ ಖಾಲಿ ಜಾಗವಿಲ್ಲದೆ ಒಂದೇ ತುಣುಕಾಗಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API 키와 공유 시크릿을 모두 공백 없이 한 덩어리로 입력하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API കീയും പങ്കിട്ട രഹസ്യവും നൽകുക, ഓരോന്നും ഇടമില്ലാതെ ഒറ്റ ഭാഗമായി."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API की आणि शेअर्ड सीक्रेट दोन्ही टाका, प्रत्येक रिकाम्या जागेशिवाय एकाच तुकड्यात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masukkan kunci API dan rahsia kongsi, masing-masing dalam satu bahagian tanpa ruang."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skriv inn både API-nøkkelen og den delte hemmeligheten, hver i ett stykke og uten mellomrom."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer zowel de API-sleutel als het gedeelde geheim in, elk in één stuk en zonder spaties."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API ਕੁੰਜੀ ਅਤੇ ਸਾਂਝਾ ਸੀਕ੍ਰੇਟ ਦੋਵੇਂ ਦਰਜ ਕਰੋ, ਹਰ ਇੱਕ ਬਿਨਾਂ ਖਾਲੀ ਥਾਂ ਦੇ ਇੱਕੋ ਟੁਕੜੇ ਵਿੱਚ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz klucz API i wspólny sekret, każdy w jednym kawałku, bez spacji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe a chave de API e o segredo compartilhado, cada um em uma só peça e sem espaços."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduza a chave de API e o segredo partilhado, cada um numa só peça e sem espaços."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduceți cheia API și secretul partajat, fiecare dintr-o bucată și fără spații."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ange både API-nyckeln och den delade hemligheten, var och en i ett stycke utan mellanslag."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weka ufunguo wa API na siri ya pamoja, kila kimoja kikiwa kipande kimoja bila nafasi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API விசை, பகிர்ந்த ரகசியம் இரண்டையும் உள்ளிடுங்கள்; ஒவ்வொன்றும் இடைவெளி இல்லாமல் ஒரே துண்டாக இருக்க வேண்டும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API కీ మరియు షేర్డ్ సీక్రెట్ రెండింటినీ నమోదు చేయండి, ప్రతి ఒక్కటి ఖాళీలు లేకుండా ఒకే ముక్కగా."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใส่ทั้งคีย์ API และความลับร่วม โดยแต่ละอย่างเป็นข้อความต่อเนื่องและไม่มีช่องว่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API anahtarını ve paylaşılan sırrı, her biri tek parça ve boşluksuz olacak şekilde girin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введіть і ключ API, і спільний секрет, кожен суцільно, без пробілів."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API کلید اور مشترکہ راز دونوں درج کریں، ہر ایک بغیر خالی جگہ کے ایک ہی ٹکڑے میں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy nhập cả khóa API lẫn bí mật dùng chung, mỗi mục liền một khối và không có dấu cách."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入 API 金鑰和共享密語，兩者都應是不含空格的完整一段。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入 API 密钥和共享密文，两者都应是不含空格的完整一段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入 API 金鑰和共享密語，兩者都應是不含空格的完整一段。"
+          }
+        }
+      }
+    },
+    "Couldn’t save the key to the keychain": {
+      "comment": "Settings › Online › Last.fm: the macOS Keychain refused the key.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ቁልፉን በKeychain ውስጥ ማስቀመጥ አልተቻለም"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر حفظ المفتاح في سلسلة المفاتيح"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কী কীচেইনে সংরক্ষণ করা যায়নি"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klíč se nepodařilo uložit do Klíčenky"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nøglen kunne ikke gemmes i nøgleringen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schlüssel konnte nicht im Schlüsselbund gesichert werden"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η αποθήκευση του κλειδιού στην κλειδοθήκη"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido guardar la clave en el llavero"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیرهٔ کلید در Keychain ممکن نشد"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avainta ei voitu tallentaa avainnippuun"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi ma-save ang key sa keychain"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer la clé dans le trousseau"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "કી Keychain માં સેવ કરી શકાઈ નહીં"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a iya ajiye maɓallin a keychain ba"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לשמור את המפתח במחזיק המפתחות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी कीचेन में सहेजी नहीं जा सकी"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült menteni a kulcsot a kulcskarikába"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menyimpan kunci ke rantai kunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare la chiave nel portachiavi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーをキーチェーンに保存できませんでした"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕೀಯನ್ನು ಕೀಚೈನ್‌ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 키체인에 저장할 수 없습니다"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "കീ കീചെയിനിൽ സംരക്ഷിക്കാനായില്ല"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "की Keychain मध्ये सेव्ह करता आली नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menyimpan kunci ke rantai kunci"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke arkivere nøkkelen i nøkkelringen"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan de sleutel niet in de sleutelhanger bewaren"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੁੰਜੀ Keychain ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można zachować klucza w pęku kluczy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar a chave nas Chaves"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar a chave no porta-chaves"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheia nu a putut fi salvată în portchei"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunde inte spara nyckeln i nyckelringen"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haikuweza kuhifadhi ufunguo kwenye keychain"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "விசையை Keychain-இல் சேமிக்க முடியவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కీని కీచైన్‌లో సేవ్ చేయడం సాధ్యం కాలేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถบันทึกคีย์ลงในพวงกุญแจ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtar anahtar zincirine kaydedilemedi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зберегти ключ у Зв’язці ключів"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید Keychain میں محفوظ نہیں ہو سکی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu khóa vào chuỗi khóa"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將金鑰儲存至鑰匙圈"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法将密钥存储到钥匙串"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將金鑰儲存到鑰匙圈"
           }
         }
       }
