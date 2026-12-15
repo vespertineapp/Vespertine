@@ -183,12 +183,12 @@ enum DeveloperHooks {
             }
             print("[qa] tidal preview: \(state)")
         }
-        // `-VespertineLastFMPreview signedOut|waiting|connected|queued|unreachable|slow|rejected|expired|failed`: on a test library
+        // `-VespertineLastFMPreview noKey|keyChecking|keyInvalid|keySecret|keyOffline|keyIncomplete|buildKey|signedOut|waiting|connected|queued|unreachable|slow|rejected|expired|failed|badKey`: on a test library
         // only, shows Settings › Online's Last.fm section in that state, in a window of its own. Nothing is sent to Last.fm
         // and nothing is saved: the state is held in memory.
         if d.string(forKey: "VespertineDataDirectory") != nil, let state = d.string(forKey: "VespertineLastFMPreview") {
             model.player.lastFM.previewForQA(state)
-            showForQA(titled: "Last.fm Settings \(state)", width: 640, height: state == "connected" || state == "queued" ? 330 : 250, model: model) {
+            showForQA(titled: "Last.fm Settings \(state)", width: 640, height: state == "connected" || state == "queued" ? 330 : state.hasPrefix("key") || state == "noKey" ? 400 : 270, model: model) {
                 Form { LastFMSettingsSection() }.formStyle(.grouped)
             }
             print("[qa] last.fm preview: \(state)")

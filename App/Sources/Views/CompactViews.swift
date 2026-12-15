@@ -477,7 +477,7 @@ struct OnlineSettings: View {
                 Text("Lookups only happen when you ask for them. Nothing is sent in the background.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            if model.player.lastFM.isAvailable { LastFMSettingsSection() }
+            LastFMSettingsSection()
             Section("ListenBrainz scrobbling") {
                 Toggle("Submit listens", isOn: $s.scrobble)
                 SecureField("User token", text: $token)

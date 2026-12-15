@@ -61,18 +61,7 @@ public struct LastFMAPI: Sendable {
             _ = try await requestToken()
             return .valid
         } catch let error as LastFMError {
-            switch error {
-            case .network: return .unreachable
-            case .api(let code, _):
-                switch code {
-                case 10: return .invalidKey
-                case 13: return .invalidSecret
-                case 26: return .suspended
-                case 29: return .busy
-                case 8, 11, 16: return .unreachable
-                default: return .refused(error.message)
-                }
-            }
+            return LastFMKeyCheck(error)
         } catch { return .unreachable }
     }
 

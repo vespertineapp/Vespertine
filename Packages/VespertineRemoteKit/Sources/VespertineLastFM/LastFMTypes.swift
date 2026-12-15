@@ -93,6 +93,25 @@ public enum LastFMKeyCheck: Equatable, Sendable {
     case unreachable
     /// Anything else Last.fm said, in its words.
     case refused(String)
+
+    /// What a failed call says about the key.
+    public init(_ error: LastFMError) {
+        switch error {
+        case .network: self = .unreachable
+        case .api(let code, _):
+            switch code {
+            case 10: self = .invalidKey
+            case 13: self = .invalidSecret
+            case 26: self = .suspended
+            case 29: self = .busy
+            case 8, 11, 16: self = .unreachable
+            default: self = .refused(error.message)
+            }
+        }
+    }
+
+    /// The key or the secret is what Last.fm refused.
+    public var isKeyProblem: Bool { self == .invalidKey || self == .invalidSecret || self == .suspended }
 }
 
 /// A song as Last.fm wants it described.
