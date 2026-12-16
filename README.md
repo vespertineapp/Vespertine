@@ -165,7 +165,7 @@ Receive from Other Apps and Music Servers have been tested with Vespertine's own
 - **Transitions:** Crossfade, Smart Mix or Live Set blend one song into the next. Albums, CUE sheets and SACDs always play gapless, and with the switch off every song plays as before, bit for bit. [Details](docs/TRANSITIONS.md).
 - **Playback speed:** An optional control plays music from half to double speed with the pitch following, like a turntable at another speed. Off by default, and bit-perfect at 1.00×.
 - **Sound:** A left/right balance for each output that changes nothing while centered, ReplayGain, and Spatialize stereo, which upmixes stereo to 5.1 for Spatial Audio or a multichannel output.
-- **Everyday:** Mini player, menu-bar extra, media keys, an optional Discord status with cover and format, ListenBrainz scrobbling, a Mac that stays awake while music plays, a short setup assistant and automatic updates.
+- **Everyday:** Mini player, menu-bar extra, media keys, an optional Discord status with cover and format, ListenBrainz and Last.fm scrobbling, a Mac that stays awake while music plays, a short setup assistant and automatic updates.
 - **Speaks your language.** English and 44 more, from Ukrainian and Japanese to Amharic and Tamil, with right-to-left layouts for Arabic, Hebrew, Persian and Urdu and separate Simplified, Traditional and Hong Kong Chinese. A check on every change confirms each string exists in every language with matching placeholders and plural forms. Corrections from native speakers are welcome.
 
 <p align="center">

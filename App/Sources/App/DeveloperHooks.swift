@@ -183,6 +183,16 @@ enum DeveloperHooks {
             }
             print("[qa] tidal preview: \(state)")
         }
+        // `-VespertineLastFMPreview noKey|keyChecking|keyInvalid|keySecret|keyOffline|keyIncomplete|buildKey|signedOut|waiting|connected|queued|unreachable|slow|rejected|expired|failed|badKey`: on a test library
+        // only, shows Settings › Online's Last.fm section in that state, in a window of its own. Nothing is sent to Last.fm
+        // and nothing is saved: the state is held in memory.
+        if d.string(forKey: "VespertineDataDirectory") != nil, let state = d.string(forKey: "VespertineLastFMPreview") {
+            model.player.lastFM.previewForQA(state)
+            showForQA(titled: "Last.fm Settings \(state)", width: 640, height: state == "connected" || state == "queued" ? 330 : state.hasPrefix("key") || state == "noKey" ? 400 : 270, model: model) {
+                Form { LastFMSettingsSection() }.formStyle(.grouped)
+            }
+            print("[qa] last.fm preview: \(state)")
+        }
         // `-VespertineTidalDemo <media dir>`: on a test library only, starts a fake TIDAL on 127.0.0.1 with a fictional catalogue and
         // the media `scripts/make-tidal-demo-media.sh` makes, signs in to it in memory and lists its collection, so TIDAL's pages
         // and a TIDAL song playing (its signal path) can be looked at. `-VespertineTidalAlbum <id>` / `-VespertineTidalArtist <id>`
@@ -528,7 +538,8 @@ enum DeveloperHooks {
 
     /// A view of the app in a window of its own, for a snapshot. The window is kept for as long as the app runs.
     private static func showForQA(titled title: String, width: Double, height: Double, model: AppModel, @ViewBuilder content: () -> some View) {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: content().environment(model).preferredColorScheme(.dark)))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: content().environment(model)
+            .preferredColorScheme(UserDefaults.standard.bool(forKey: "VespertineQALight") ? .light : .dark)))
         window.title = title
         window.styleMask = [.titled, .closable, .resizable]
         window.isReleasedWhenClosed = false

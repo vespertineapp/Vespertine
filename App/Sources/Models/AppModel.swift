@@ -340,6 +340,7 @@ final class AppModel {
         // the relay can take them as they are.
         DeviceRestore.afterCrash()
         player = PlayerController(library: library, settings: settings, shares: shares)
+        player.lastFM.start()
         // A QA run that signs in to a test server by itself (`-VespertineStreamingDemo`) keeps its made-up sign-in in memory:
         // the listener's Keychain is not touched.
         let demoServer = arguments.string(forKey: "VespertineStreamingDemo") != nil || arguments.string(forKey: "VespertineTidalPreview") != nil
