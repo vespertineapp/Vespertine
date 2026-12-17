@@ -7,14 +7,9 @@ Nouveau lecteur, onglets Accueil et Recherche, paroles et Cover Flow, pour la bi
 ### keywords
 lossless,flac,dsd,dac,usb,alac,hors ligne,égaliseur,autoeq,paroles,smb,nas,audiophile,cover flow
 ### whatsNew
-• Un nouveau lecteur. Touchez le mini-lecteur ou balayez-le vers le haut : il s’ouvre par-dessus ce que vous faites ; balayez vers le bas pour le ranger. La file d’attente prend la place de la pochette et la rend à la demande.
-• L’app s’ouvre désormais sur Accueil : des étagères avec ce que vous avez ajouté et écouté en dernier, vos favoris et vos playlists, les albums hi-res et surround, et les morceaux que vous écoutez le plus.
-• La recherche a son propre onglet, avec le champ toujours visible.
-• Le style du Mac sur le téléphone : curseurs et boutons en laiton, titres à empattements, et le badge de signal qui indique ce que reçoit la sortie.
-• Les pages d’album, de playlist et de musique conservée partagent un même en-tête : année, nombre de morceaux, durée, numéros de disque et de piste.
-• Des totaux sous chaque titre de liste, des avis sur une ligne, et des états vides et d’erreur plus clairs.
-• iPad : la barre latérale accueille Accueil et Recherche, et le mini-lecteur et la bannière de connexion restent sur chaque page.
-• Corrections : les artistes affichent « 1 album » et non « Albums : 1 » ; les textes de Lecture et de Configuration suivent le nouveau lecteur.
+Désormais disponible dans davantage de langues de l’Union européenne.
+
+• Pochettes d’album : quand le dossier d’un album sur un partage n’a pas d’image à lui, la pochette provient désormais d’un dossier Covers, Scans ou Artwork qu’il contient.
 ### description
 Vespertine lit votre propre musique sur iPhone et iPad : des fichiers hi-res dans leurs formats d’origine, depuis votre Mac, un partage réseau ou l’app Fichiers. Sans compte et sans abonnement.
 

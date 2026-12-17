@@ -7,14 +7,9 @@ Nov predvajalnik, zavihka Domov in Iskanje, besedila pesmi in Cover Flow za knji
 ### keywords
 lossless,flac,dsd,dac,alac,brez povezave,izenačevalnik,autoeq,besedila,smb,nas,avdiofil,cover flow
 ### whatsNew
-• Nov predvajalnik. Tapnite minipredvajalnik ali povlecite navzgor in dvignil se bo nad tem, kar počnete; povlecite navzdol, da ga odložite. Čakalna vrsta prevzame mesto ovitka in ga na željo vrne.
-• Aplikacija se odpre na Domov: police s tem, kar ste nazadnje dodali in predvajali, priljubljeno in seznami predvajanja, hi-res in prostorski albumi ter pesmi, ki jih predvajate najpogosteje.
-• Iskanje ima svoj zavihek, polje pa je vedno na očeh.
-• Videz Maca na telefonu: medeninasti drsniki in gumbi, naslovi s serifi in značka signala, ki pokaže, kaj izhod prejema.
-• Strani albumov, seznamov predvajanja in shranjene glasbe imajo skupno glavo: leto, število pesmi, trajanje ter številke plošč in skladb.
-• Števila pod naslovom vsakega seznama, enovrstična obvestila ter jasnejša prazna stanja in stanja napake.
-• iPad: stranska vrstica dobi Domov in Iskanje, minipredvajalnik in pasica povezave pa ostaneta na vsaki strani.
-• Popravki: pri izvajalcih piše »1 album«, ne »Albumi: 1«; besedila v Predvajanju in Nastavitvi ustrezajo novemu predvajalniku.
+Zdaj na voljo v več jezikih Evropske unije.
+
+• Naslovnice albumov: kadar mapa albuma v skupni rabi nima lastne slike, se naslovnica zdaj vzame iz mape Covers, Scans ali Artwork v njej.
 ### description
 Vespertine predvaja vašo lastno glasbo na iPhonu in iPadu: hi-res datoteke v njihovih izvirnih formatih, z vašega Maca, omrežne skupne rabe ali aplikacije Datoteke. Brez računa in brez naročnine.
 

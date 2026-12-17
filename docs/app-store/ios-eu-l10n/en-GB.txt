@@ -7,14 +7,9 @@ A new player, Home and Search tabs, lyrics and Cover Flow, for the library on yo
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,equaliser,autoeq,lyrics,smb,nas,audiophile,cover flow,player
 ### whatsNew
-• A new player. A tap or a flick up on the mini player raises it over whatever you are doing; swipe down to put it away. The queue takes the cover's place and comes back when you ask.
-• Home is where the app opens: shelves of what you added and played last, your favourites and playlists, hi-res and surround albums, and the songs you play most.
-• Search has its own tab, with the field always in sight.
-• The Mac's look on the phone: brass sliders and buttons, serif titles, and the signal badge that says what the output receives.
-• Album, playlist and kept-music pages share one header: year, number of songs, length, disc and track numbers.
-• Counts under every list title, one-line notices, and clearer empty and error states.
-• iPad: the sidebar gains Home and Search, and the mini player and connection banner stay on every page.
-• Fixes: artists say "1 album", not "Albums: 1"; the Playback and Setup wording matches the new player.
+Now available in more languages across the European Union.
+
+• Album covers: when an album folder on a share has no picture of its own, the cover now comes from a Covers, Scans or Artwork folder inside it.
 ### description
 Vespertine plays your own music on iPhone and iPad: hi-res files in their own formats, from your Mac, a network share or the Files app. No account and no subscription.
 

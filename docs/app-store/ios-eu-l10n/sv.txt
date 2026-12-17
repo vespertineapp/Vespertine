@@ -7,14 +7,9 @@ En ny spelare, flikarna Hem och Sök, sångtexter och Cover Flow, för bibliotek
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,sångtext,smb,nas,audiofil,cover flow,spelare
 ### whatsNew
-• En ny spelare. Tryck på minispelaren eller svep uppåt, så reser den sig över det du gör; svep nedåt för att lägga undan den. Kön tar omslagets plats och lämnar tillbaka den när du ber om det.
-• Appen öppnas på Hem: hyllor med det du senast lade till och spelade, dina favoriter och spellistor, hi-res- och surroundalbum och de låtar du spelar mest.
-• Sök har en egen flik, med fältet alltid i sikte.
-• Macens utseende på telefonen: reglage och knappar i mässing, rubriker med seriffer och signalmärket som visar vad utgången tar emot.
-• Sidor för album, spellistor och sparad musik delar samma sidhuvud: år, antal låtar, längd samt skiv- och spårnummer.
-• Antal under varje listrubrik, aviseringar på en rad och tydligare tomma lägen och felmeddelanden.
-• iPad: sidofältet får Hem och Sök, och minispelaren och anslutningsbannern ligger kvar på varje sida.
-• Rättelser: artister visar ”1 album”, inte ”Album: 1”; texterna i Uppspelning och Konfiguration stämmer med den nya spelaren.
+Nu tillgänglig på fler språk i Europeiska unionen.
+
+• Albumomslag: när en albummapp på en delning saknar egen bild hämtas omslaget nu från en mapp som heter Covers, Scans eller Artwork i den.
 ### description
 Vespertine spelar din egen musik på iPhone och iPad: hi-res-filer i sina egna format, från din Mac, en nätverksdelning eller appen Filer. Inget konto och ingen prenumeration.
 

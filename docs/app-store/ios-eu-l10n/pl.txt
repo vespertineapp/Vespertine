@@ -7,14 +7,9 @@ Nowy odtwarzacz, karty Główna i Szukaj, teksty piosenek i Cover Flow – dla b
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,korektor,autoeq,teksty,smb,nas,audiofil,cover flow,odtwarzacz
 ### whatsNew
-• Nowy odtwarzacz. Stuknij minipasek lub przesuń go w górę, a odtwarzacz wysunie się nad to, co robisz; przesuń w dół, aby go schować. Kolejka zajmuje miejsce okładki i oddaje je, gdy o to poprosisz.
-• Aplikacja otwiera się na ekranie Główna: półki z ostatnio dodaną i odtwarzaną muzyką, ulubione i playlisty, albumy hi-res i surround oraz najczęściej odtwarzane utwory.
-• Szukaj ma własną kartę, a pole wyszukiwania jest zawsze na widoku.
-• Wygląd Maca na telefonie: mosiężne suwaki i przyciski, tytuły z szeryfami oraz plakietka sygnału, która pokazuje, co otrzymuje wyjście.
-• Strony albumów, playlist i zachowanej muzyki mają wspólny nagłówek: rok, liczbę utworów, czas trwania, numery płyt i ścieżek.
-• Liczby pod tytułem każdej listy, jednowierszowe komunikaty oraz czytelniejsze stany pustych list i błędów.
-• iPad: pasek boczny zyskał Główną i Szukaj, a minipasek i baner połączenia pozostają na każdej stronie.
-• Poprawki: przy wykonawcach widnieje „1 album”, a nie „Albumy: 1”; teksty w Odtwarzaniu i Konfiguracji pasują do nowego odtwarzacza.
+Teraz w większej liczbie języków Unii Europejskiej.
+
+• Okładki albumów: gdy folder albumu w udziale sieciowym nie ma własnego obrazu, okładka jest teraz brana z folderu Covers, Scans lub Artwork wewnątrz niego.
 ### description
 Vespertine odtwarza Twoją własną muzykę na iPhonie i iPadzie: pliki hi-res w ich własnych formatach, z Twojego Maca, udziału sieciowego lub aplikacji Pliki. Bez konta i bez subskrypcji.
 

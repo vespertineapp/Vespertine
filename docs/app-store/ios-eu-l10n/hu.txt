@@ -7,14 +7,9 @@ Hi-res zenei könyvtárad
 ### keywords
 lossless,flac,dsd,dac,alac,offline,hangszínszabályzó,autoeq,dalszöveg,smb,nas,audiofil,cover flow
 ### whatsNew
-• Új lejátszó. Koppints a minilejátszóra, vagy húzd felfelé, és az felemelkedik az éppen használt tartalom fölé; húzd lefelé, hogy elrakd. A lejátszási sor átveszi a borító helyét, és kérésre visszaadja.
-• Az alkalmazás a Kezdőlapon nyílik meg: polcok a legutóbb hozzáadott és lejátszott zenékkel, a kedvencekkel és lejátszási listákkal, hi-res és térhatású albumokkal, valamint a legtöbbet játszott dalokkal.
-• A Keresésnek saját lapja van, a mező mindig szem előtt van.
-• A Mac megjelenése a telefonon: sárgaréz csúszkák és gombok, talpas címek és a jelzés-jelvény, amely megmutatja, mit kap a kimenet.
-• Az album-, lejátszásilista- és megőrzöttzene-oldalak közös fejlécet kapnak: év, dalok száma, hossz, lemez- és sávszámok.
-• Darabszámok minden listacím alatt, egysoros értesítések, valamint érthetőbb üres és hibaállapotok.
-• iPad: az oldalsáv megkapja a Kezdőlapot és a Keresést, a minilejátszó és a kapcsolatsáv pedig minden oldalon megmarad.
-• Javítások: az előadóknál „1 album” áll az „Albumok: 1” helyett; a Lejátszás és a Beállítás szövegei illeszkednek az új lejátszóhoz.
+Mostantól az Európai Unió még több nyelvén is elérhető.
+
+• Albumborítók: ha egy megosztáson lévő albummappában nincs saját kép, a borító mostantól a benne lévő Covers, Scans vagy Artwork mappából érkezik.
 ### description
 A Vespertine a saját zenédet játssza le iPhone-on és iPaden: hi-res fájlokat a saját formátumukban, a Macedről, egy hálózati megosztásról vagy a Fájlok alkalmazásból. Nincs fiók, nincs előfizetés.
 

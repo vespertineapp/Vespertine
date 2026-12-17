@@ -7,14 +7,9 @@ Een nieuwe speler, tabbladen Home en Zoek, songteksten en Cover Flow, voor de bi
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,songtekst,smb,nas,audiofiel,cover flow
 ### whatsNew
-• Een nieuwe speler. Tik op de minispeler of veeg omhoog, en hij komt boven alles uit waar je mee bezig bent; veeg omlaag om hem weg te leggen. De wachtrij neemt de plaats van de hoes in en geeft die terug wanneer je erom vraagt.
-• De app opent op Home: planken met wat je het laatst hebt toegevoegd en afgespeeld, je favorieten en playlists, hi-res- en surroundalbums en de nummers die je het vaakst speelt.
-• Zoeken heeft een eigen tabblad, met het zoekveld altijd in beeld.
-• De look van de Mac op je telefoon: koperen schuifregelaars en knoppen, titels met schreef en de signaalbadge die laat zien wat de uitvoer ontvangt.
-• Pagina’s van albums, playlists en bewaarde muziek delen één kop: jaar, aantal nummers, duur, schijf- en tracknummers.
-• Aantallen onder elke lijsttitel, meldingen van één regel en duidelijkere lege en foutstaten.
-• iPad: de zijbalk krijgt Home en Zoek, en de minispeler en de verbindingsbanner blijven op elke pagina.
-• Verbeteringen: bij artiesten staat “1 album” in plaats van “Albums: 1”; de teksten bij Afspelen en Configuratie sluiten aan op de nieuwe speler.
+Nu beschikbaar in meer talen van de Europese Unie.
+
+• Albumhoezen: heeft een albummap op een share geen eigen afbeelding, dan komt de hoes nu uit een map Covers, Scans of Artwork daarin.
 ### description
 Vespertine speelt je eigen muziek af op iPhone en iPad: hi-res-bestanden in hun eigen formaten, vanaf je Mac, een netwerkshare of de app Bestanden. Geen account en geen abonnement.
 

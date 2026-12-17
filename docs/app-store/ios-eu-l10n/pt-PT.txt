@@ -7,14 +7,9 @@ Um novo leitor, separadores Início e Pesquisa, letras e Cover Flow, para a bibl
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,equalizador,autoeq,letras,smb,nas,audiófilo,cover flow,leitor
 ### whatsNew
-• Um novo leitor. Toque no minileitor ou deslize para cima e ele abre-se sobre o que estiver a fazer; deslize para baixo para o guardar. A fila ocupa o lugar da capa e devolve-o quando pedir.
-• A app abre em Início: prateleiras com o que adicionou e ouviu há pouco, os seus favoritos e playlists, álbuns hi-res e surround, e as músicas que mais ouve.
-• A pesquisa tem o seu próprio separador, com o campo sempre à vista.
-• O aspeto do Mac no telemóvel: reguladores e botões em latão, títulos com serifa e o selo de sinal que indica o que a saída recebe.
-• As páginas de álbuns, playlists e música guardada partilham o mesmo cabeçalho: ano, número de músicas, duração, números de disco e de faixa.
-• Totais sob cada título de lista, avisos de uma linha e estados vazios e de erro mais claros.
-• iPad: a barra lateral ganha Início e Pesquisa, e o minileitor e o banner de ligação ficam em todas as páginas.
-• Correções: os artistas mostram «1 álbum» e não «Álbuns: 1»; os textos de Reprodução e Configuração acompanham o novo leitor.
+Agora disponível em mais línguas da União Europeia.
+
+• Capas de álbuns: quando a pasta de um álbum numa partilha não tem imagem própria, a capa passa a vir de uma pasta Covers, Scans ou Artwork dentro dela.
 ### description
 O Vespertine reproduz a sua própria música no iPhone e no iPad: ficheiros hi-res nos seus formatos originais, a partir do seu Mac, de uma partilha de rede ou da app Ficheiros. Sem conta e sem subscrição.
 

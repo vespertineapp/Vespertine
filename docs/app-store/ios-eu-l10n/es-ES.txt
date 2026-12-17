@@ -7,14 +7,9 @@ Un reproductor nuevo, pestañas de Inicio y Buscar, letras y Cover Flow, para la
 ### keywords
 lossless,flac,dsd,dac,usb,alac,sin conexión,ecualizador,autoeq,letras,smb,nas,audiófilo,cover flow
 ### whatsNew
-• Un reproductor nuevo. Toca el minirreproductor o desliza hacia arriba y se abre sobre lo que estés haciendo; desliza hacia abajo para guardarlo. La cola ocupa el lugar de la carátula y se lo devuelve cuando quieras.
-• La app se abre en Inicio: estantes con lo último que añadiste y reprodujiste, tus favoritos y listas, álbumes hi-res y surround, y las canciones que más escuchas.
-• Buscar tiene su propia pestaña, con el campo siempre a la vista.
-• El aspecto del Mac en el móvil: controles deslizantes y botones de latón, títulos con serifa y la insignia de señal que indica lo que recibe la salida.
-• Las páginas de álbum, lista y música guardada comparten una misma cabecera: año, número de canciones, duración, números de disco y de pista.
-• Recuentos bajo cada título de lista, avisos de una línea y estados vacíos y de error más claros.
-• iPad: la barra lateral incorpora Inicio y Buscar, y el minirreproductor y el banner de conexión permanecen en todas las páginas.
-• Correcciones: los artistas muestran «1 álbum» y no «Álbumes: 1»; los textos de Reproducción y Configuración coinciden con el nuevo reproductor.
+Ahora disponible en más idiomas de la Unión Europea.
+
+• Portadas de álbum: si la carpeta de un álbum en un recurso compartido no tiene imagen propia, la portada se toma ahora de una carpeta Covers, Scans o Artwork que haya dentro.
 ### description
 Vespertine reproduce tu propia música en el iPhone y el iPad: archivos hi-res en sus formatos originales, desde tu Mac, un recurso de red o la app Archivos. Sin cuenta y sin suscripción.
 

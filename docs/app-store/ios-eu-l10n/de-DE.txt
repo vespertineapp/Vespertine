@@ -7,14 +7,9 @@ Neuer Player, Tabs für Start und Suche, Liedtexte und Cover Flow – für die M
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,liedtext,smb,nas,audiophil,cover flow,player
 ### whatsNew
-• Ein neuer Player. Tippe auf den Mini-Player oder wische nach oben, und er legt sich über alles, was du gerade tust; wische nach unten, um ihn wieder wegzulegen. Die Warteschlange nimmt den Platz des Covers ein und gibt ihn auf Wunsch zurück.
-• Die App startet jetzt auf „Start“: Regale mit dem, was du zuletzt hinzugefügt und gehört hast, mit deinen Favoriten und Playlists, Hi-Res- und Surround-Alben und den Titeln, die du am häufigsten spielst.
-• Die Suche hat einen eigenen Tab, das Suchfeld ist immer im Blick.
-• Das Aussehen des Mac auf dem iPhone: Regler und Tasten in Messing, Titel in Serifenschrift und das Signal-Abzeichen, das anzeigt, was am Ausgang ankommt.
-• Seiten für Alben, Playlists und behaltene Musik teilen sich einen Kopfbereich: Jahr, Anzahl der Titel, Länge, Disc- und Titelnummern.
-• Anzahlen unter jedem Listentitel, einzeilige Hinweise und klarere Leer- und Fehlerzustände.
-• iPad: Die Seitenleiste bekommt „Start“ und „Suchen“, und der Mini-Player und das Verbindungsbanner bleiben auf jeder Seite.
-• Fehlerbehebungen: Bei Künstlern steht „1 Album“ statt „Alben: 1“; die Texte bei „Wiedergabe“ und in der Einrichtung passen zum neuen Player.
+Jetzt in mehr Sprachen der Europäischen Union verfügbar.
+
+• Albumcover: Hat ein Albumordner auf einer Freigabe kein eigenes Bild, kommt das Cover jetzt aus einem Ordner „Covers“, „Scans“ oder „Artwork“ darin.
 ### description
 Vespertine spielt deine eigene Musik auf iPhone und iPad ab: Hi-Res-Dateien in ihren eigenen Formaten, von deinem Mac, einer Netzwerkfreigabe oder aus der App „Dateien“. Kein Konto und kein Abo.
 

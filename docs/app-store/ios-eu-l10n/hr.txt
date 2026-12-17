@@ -7,14 +7,9 @@ Novi player, kartice Početna i Traži, tekstovi pjesama i Cover Flow za knjižn
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,ekvalizator,autoeq,tekstovi,smb,nas,audiofil,cover flow
 ### whatsNew
-• Novi player. Dodirnite mini player ili ga povucite prema gore i podići će se iznad onoga što radite; povucite prema dolje da ga sklonite. Red čekanja preuzima mjesto omota i vraća ga kad to zatražite.
-• Aplikacija se otvara na Početnoj: police s onim što ste zadnje dodali i reproducirali, omiljeno i popisi, hi-res i surround albumi te pjesme koje najčešće slušate.
-• Traži ima vlastitu karticu, a polje je uvijek na vidiku.
-• Izgled Maca na telefonu: mjedeni klizači i gumbi, naslovi sa serifima i značka signala koja pokazuje što izlaz prima.
-• Stranice albuma, popisa i sačuvane glazbe dijele isto zaglavlje: godina, broj pjesama, trajanje, brojevi diska i zapisa.
-• Brojevi ispod naslova svakog popisa, obavijesti u jednom retku te jasnija prazna stanja i stanja pogreške.
-• iPad: bočna traka dobiva Početnu i Traži, a mini player i traka veze ostaju na svakoj stranici.
-• Ispravci: kod izvođača piše „1 album”, a ne „Albumi: 1”; tekstovi u Reprodukciji i Postavljanju usklađeni su s novim playerom.
+Sada na više jezika Europske unije.
+
+• Omoti albuma: kada mapa albuma na mrežnom dijeljenju nema vlastitu sliku, omot se sada uzima iz mape Covers, Scans ili Artwork unutar nje.
 ### description
 Vespertine reproducira vašu vlastitu glazbu na iPhoneu i iPadu: hi-res datoteke u njihovim izvornim formatima, s vašeg Maca, mrežnog dijeljenja ili aplikacije Datoteke. Bez računa i bez pretplate.
 

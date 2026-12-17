@@ -7,14 +7,9 @@ Nový přehrávač, karty Domů a Hledat, texty písní a Cover Flow pro knihovn
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,ekvalizér,autoeq,texty,smb,nas,audiofil,cover flow,přehrávač
 ### whatsNew
-• Nový přehrávač. Klepněte na minipřehrávač nebo přejeďte nahoru a přehrávač se vysune nad to, co děláte; přejetím dolů ho odložíte. Fronta zaujme místo obalu a na požádání ho vrátí.
-• Aplikace se otevírá na Domů: police s tím, co jste naposledy přidali a přehráli, oblíbené položky a playlisty, hi-res a prostorová alba a nejčastěji přehrávané skladby.
-• Hledat má vlastní kartu a pole je vždy na očích.
-• Vzhled Macu v telefonu: mosazné posuvníky a tlačítka, nadpisy s patkami a odznak signálu, který ukazuje, co výstup přijímá.
-• Stránky alb, playlistů a uchované hudby sdílejí jednu hlavičku: rok, počet skladeb, délku, čísla disků a stop.
-• Počty pod názvem každého seznamu, jednořádková oznámení a srozumitelnější prázdné a chybové stavy.
-• iPad: postranní panel získal Domů a Hledat a minipřehrávač i banner připojení zůstávají na každé stránce.
-• Opravy: u interpretů je „1 album“, ne „Alba: 1“; texty v Přehrávání a Nastavení odpovídají novému přehrávači.
+Nově k dispozici ve více jazycích Evropské unie.
+
+• Obaly alb: když složka alba na síťovém sdílení nemá vlastní obrázek, obal se nyní vezme ze složky Covers, Scans nebo Artwork uvnitř ní.
 ### description
 Vespertine přehrává vaši vlastní hudbu na iPhonu a iPadu: hi-res soubory v jejich vlastních formátech, z vašeho Macu, síťového sdílení nebo aplikace Soubory. Bez účtu a bez předplatného.
 

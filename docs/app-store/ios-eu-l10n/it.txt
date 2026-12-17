@@ -7,14 +7,9 @@ Un nuovo player, le schede Home e Cerca, i testi e Cover Flow, per la libreria s
 ### keywords
 lossless,flac,dsd,dac,usb,alac,offline,equalizzatore,autoeq,testi,smb,nas,audiofilo,cover flow
 ### whatsNew
-• Un nuovo player. Tocca il mini player o scorri verso l’alto: si apre sopra ciò che stai facendo; scorri verso il basso per metterlo via. La coda prende il posto della copertina e la restituisce quando lo chiedi.
-• L’app si apre su Home: scaffali con ciò che hai aggiunto e ascoltato per ultimo, i tuoi preferiti e le tue playlist, gli album hi-res e surround e i brani che ascolti di più.
-• Cerca ha una scheda tutta sua, con il campo sempre in vista.
-• Lo stile del Mac sul telefono: cursori e pulsanti in ottone, titoli con grazie e il badge del segnale che indica cosa riceve l’uscita.
-• Le pagine di album, playlist e musica conservata condividono la stessa intestazione: anno, numero di brani, durata, numeri di disco e di traccia.
-• Totali sotto ogni titolo di elenco, avvisi su una riga e stati vuoti e di errore più chiari.
-• iPad: la barra laterale aggiunge Home e Cerca, e il mini player e il banner di connessione restano su ogni pagina.
-• Correzioni: gli artisti indicano “1 album”, non “Album: 1”; i testi di Riproduzione e Configurazione sono allineati al nuovo player.
+Ora disponibile in più lingue dell’Unione europea.
+
+• Copertine degli album: se la cartella di un album su una condivisione non ha un’immagine propria, la copertina ora viene presa da una cartella Covers, Scans o Artwork al suo interno.
 ### description
 Vespertine riproduce la tua musica su iPhone e iPad: file hi-res nei loro formati originali, dal tuo Mac, da una condivisione di rete o dall’app File. Nessun account e nessun abbonamento.
 

@@ -7,14 +7,9 @@ Uusi soitin, Koti- ja Haku-välilehdet, sanoitukset ja Cover Flow Macin, NAS-lai
 ### keywords
 lossless,flac,dsd,dac,alac,offline,taajuuskorjain,autoeq,sanoitukset,smb,nas,audiofiili,cover flow
 ### whatsNew
-• Uusi soitin. Napauta minisoitinta tai pyyhkäise ylös, niin se nousee kaiken päälle; pyyhkäise alas, niin se painuu pois. Jono ottaa kansikuvan paikan ja luovuttaa sen takaisin pyydettäessä.
-• Sovellus avautuu Kotiin: hyllyt viimeksi lisätystä ja soitetusta, suosikeista ja soittolistoista, hi-res- ja surround-albumeista sekä eniten soitetuista kappaleista.
-• Haulla on oma välilehti, ja kenttä on aina näkyvissä.
-• Macin ilme puhelimessa: messinkiset liukusäätimet ja painikkeet, serifilliset otsikot ja signaalimerkki, joka kertoo, mitä ulostulo vastaanottaa.
-• Albumi-, soittolista- ja säilytetyn musiikin sivuilla on yhteinen otsikko: vuosi, kappaleiden määrä, kesto sekä levy- ja raitanumerot.
-• Määrät jokaisen listan otsikon alla, yksirivisiä ilmoituksia sekä selkeämmät tyhjät tilat ja virheilmoitukset.
-• iPad: sivupalkkiin tulevat Koti ja Haku, ja minisoitin ja yhteysilmoitus pysyvät jokaisella sivulla.
-• Korjaukset: artistien kohdalla lukee ”1 albumi”, ei ”Albumit: 1”; Toisto- ja Asetukset-tekstit vastaavat uutta soitinta.
+Nyt saatavilla useammalla Euroopan unionin kielellä.
+
+• Albumien kansikuvat: jos jaossa olevan albumin kansiossa ei ole omaa kuvaa, kansikuva haetaan nyt sen sisällä olevasta Covers-, Scans- tai Artwork-kansiosta.
 ### description
 Vespertine soittaa oman musiikkisi iPhonella ja iPadilla: hi-res-tiedostot omissa muodoissaan Macistasi, verkkojaosta tai Tiedostot-apista. Ei tiliä eikä tilausta.
 
