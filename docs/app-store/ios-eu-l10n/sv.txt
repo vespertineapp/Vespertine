@@ -1,0 +1,86 @@
+### name
+Vespertine
+### subtitle
+Ditt hi-res-musikbibliotek
+### promo
+En ny spelare, flikarna Hem och Sök, sångtexter och Cover Flow, för biblioteket på din Mac, en NAS eller i Filer. Inget konto, inga annonser, ingen spårning.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,sångtext,smb,nas,audiofil,cover flow,spelare
+### whatsNew
+Nu tillgänglig på fler språk i Europeiska unionen.
+
+• Albumomslag: när en albummapp på en delning saknar egen bild hämtas omslaget nu från en mapp som heter Covers, Scans eller Artwork i den.
+### description
+Vespertine spelar din egen musik på iPhone och iPad: hi-res-filer i sina egna format, från din Mac, en nätverksdelning eller appen Filer. Inget konto och ingen prenumeration.
+
+EN SPELARE SOM RESER SIG UR MINISPELAREN
+Starta en låt så följer minispelaren med dig på varje flik. Tryck på den, eller svep uppåt, så reser sig hela spelaren över biblioteket: omslaget eller en skiva som snurrar med musiken, ett tunt skjutreglage i mässing, blanda, föregående, spela, nästa och upprepa. Kön tar omslagets plats och ger tillbaka den. Svep nedåt för att lägga undan spelaren. Sångtexter, vanliga eller synkade när musiken kommer från din Mac, öppnar du inifrån spelaren.
+
+HEM, BIBLIOTEK, SÖK
+Hem är där appen öppnas: hyllor med det du senast lade till och spelade, dina favoriter och spellistor, hi-res- och surroundalbum och de låtar du spelar mest. Sök har en egen flik, så fältet är alltid i sikte. Biblioteket visar album i ett rutnät eller i Cover Flow, artister, låtar, genrer, spellistor och favoriter. Ett albums sida visar år, antal låtar, längd samt skiv- och spårnummer.
+
+SE VAD UTGÅNGEN TAR EMOT
+Minispelaren och spelaren visar signalen som Vespertine gör på Macen: samplingsfrekvensen och bitdjupet som når utgången, med en fylld prick när filen kommer fram orörd och en ring när den har konverterats.
+
+DIN MUSIK, DÄR DEN FINNS
+• Din Mac: para ihop med Vespertine för Mac och spela hela biblioteket här. Format som iOS inte kan öppna, som DSD, APE eller WavPack, konverteras först till FLAC på Macen.
+• En nätverksdelning: lägg till en SMB-delning på en NAS eller en annan dator och spela den helt utan Mac, hemma eller på resande fot via ditt eget VPN, som Tailscale.
+• Filer: lägg till en mapp från appen Filer, även från ett USB-minne, eller öppna en låt i Vespertine från en annan app.
+
+Från en delning eller en mapp spelar appen FLAC, ALAC, AAC, WAV, AIFF, MP3 och DSD (DSF och DFF), samt APE, WavPack, Ogg Vorbis och Opus i stereo.
+
+SPELA PÅ
+Välj Den här iPhonen eller Den här iPaden, så spelas musiken genom högtalaren, hörlurarna eller en USB-DAC, med låst skärm och kontroller på låsskärmen. Varje utgång talar om vad den kommer att spela innan du väljer den.
+
+HA DEN MED DIG
+Spara album och spellistor på enheten och spela dem utan uppkoppling: på flyget, på resande fot. Du väljer hur mycket utrymme de får ta.
+
+FORMA LJUDET
+• Equalizer med upp till 20 band: importera en AutoEQ- eller Equalizer APO-fil, eller använd tio grafiska band. Varje utgång behåller sin egen.
+• Uppspelningshastighet, med eller utan bibehållen tonhöjd.
+• Balans vänster/höger, sparad för varje utgång.
+• ReplayGain per spår eller per album, med förförstärkning.
+• Övertoning från 1 till 12 sekunder, avstängd som standard.
+• Sovtimer som tonar ut och sedan pausar.
+
+GJORD FÖR IPAD
+Ett sidofält håller Hem, Spelas nu, Sök, biblioteket, kön och utgången ett tryck bort, och minispelaren ligger kvar på varje sida. Layouterna anpassas till stående, liggande och fönstrets storlek. Kortkommandon byter avsnitt och styr uppspelningen.
+
+OCKSÅ EN FJÄRRKONTROLL FÖR DIN MAC
+Med Vespertine på din Mac väljer du var Macen spelar (dess högtalare, en USB-DAC, en receiver eller en högtalargrupp), ställer in dess volym, equalizer och balans och väljer vad som spelas härnäst.
+
+PROVA FÖRST
+Den inbyggda demon öppnar ett påhittat bibliotek med varje skärm i appen, så att du kan titta runt innan du ansluter något.
+
+PRIVAT FRÅN GRUNDEN
+Inga konton, inga annonser, ingen spårning. Appen ansluter bara till de Mac-datorer du parar ihop med och de delningar du lägger till. På 44 språk. Vespertine är öppen källkod under GPL. Vespertine för Mac är gratis på vespertineapp.com.
+### caps
+h-nowplaying: Hi-res-musik i en spelare gjord för den
+h-home: Hem öppnas på din musik
+h-album: Album som berättar mer
+h-search: Sök, alltid i sikte
+h-queue: Kön tar omslagets plats
+h-lyrics: Sångtexter, vanliga eller synkade
+h-sources: Din Mac, din NAS, dina Filer
+h-playon: Här, på en DAC eller på Macen
+h-coverflow: Cover Flow
+h-playback: Forma ljudet
+h-ipadhome: Hela biblioteket, ett sidofält bort
+l-home: Hyllor: nytillagt, favoriter, spellistor, hi-res
+l-album: År, låtar, längd, artist i mässing
+l-search: Egen flik, fältet redo
+l-lyrics: Stora sångtexter över suddigt omslag
+l-sources: Ingen Mac behövs för att spela
+l-playon: Varje utgång säger vad den spelar
+l-coverflow: Luta för att ändra perspektivet
+l-playback: 20-bands-EQ, hastighet, balans, ReplayGain
+p-home: Hem med sidofält, hyllor och minispelare
+p-nowplaying: Sidan Spelas nu
+p-album: Faktarad, artist i mässing
+p-search: Söksidan i sidofältet
+p-queue: Sidan Kö
+p-lyrics: Sångtexter över det suddiga omslaget
+p-sources: Källor
+p-playon: Spela på
+p-coverflow: Album i Cover Flow
+p-playback: Uppspelning: EQ, hastighet, balans

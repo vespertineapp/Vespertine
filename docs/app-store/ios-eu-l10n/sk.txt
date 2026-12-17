@@ -1,0 +1,86 @@
+### name
+Vespertine
+### subtitle
+Vaša hi-res hudobná knižnica
+### promo
+Nový prehrávač, karty Domov a Hľadať, texty piesní a Cover Flow pre knižnicu na Macu, NAS alebo v Súboroch. Bez účtu, bez reklám, bez sledovania.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,ekvalizér,autoeq,texty,smb,nas,audiofil,cover flow,prehrávač
+### whatsNew
+Teraz vo viacerých jazykoch Európskej únie.
+
+• Obaly albumov: keď priečinok albumu na sieťovom zdieľaní nemá vlastný obrázok, obal sa teraz vezme z priečinka Covers, Scans alebo Artwork v ňom.
+### description
+Vespertine prehráva vašu vlastnú hudbu na iPhone a iPade: hi-res súbory v ich vlastných formátoch, z vášho Macu, sieťového zdieľania alebo aplikácie Súbory. Bez účtu a bez predplatného.
+
+PREHRÁVAČ, KTORÝ SA VYSÚVA Z MINIPREHRÁVAČA
+Spustite skladbu a miniprehrávač vás sprevádza na každej karte. Ťuknite naň alebo potiahnite nahor a celý prehrávač sa vysunie nad knižnicu: obal alebo platňa, ktorá sa točí s hudbou, tenký mosadzný posuvník, náhodné prehrávanie, predchádzajúca, prehrať, ďalšia a opakovať. Front zaujme miesto obalu a potom ho vráti. Potiahnutím nadol prehrávač odložíte. Texty piesní, jednoduché alebo synchronizované, keď hudba pochádza z vášho Macu, otvoríte priamo z prehrávača.
+
+DOMOV, KNIŽNICA, HĽADANIE
+Domov je miesto, kde sa aplikácia otvára: police s tým, čo ste naposledy pridali a prehrali, obľúbené položky a playlisty, hi-res a priestorové albumy a najčastejšie prehrávané skladby. Hľadať má vlastnú kartu, takže pole je vždy na očiach. Knižnica zobrazuje albumy v mriežke alebo v Cover Flow, interpretov, skladby, žánre, playlisty a obľúbené. Stránka albumu ukazuje rok, počet skladieb, dĺžku a čísla diskov a stôp.
+
+VIDIEŤ, ČO VÝSTUP PRIJÍMA
+Miniprehrávač aj prehrávač zobrazujú signál ako Vespertine na Macu: vzorkovaciu frekvenciu a bitovú hĺbku, ktoré dorazia na výstup, s plným bodom, keď súbor dorazí bez zmeny, a kruhom, keď bol prevedený.
+
+VAŠA HUDBA TAM, KDE JE
+• Váš Mac: spárujte aplikáciu s Vespertine pre Mac a prehrávajte tu celú jeho knižnicu. Formáty, ktoré iOS neotvorí, napríklad DSD, APE alebo WavPack, sa na Macu najprv prevedú do FLAC.
+• Sieťové zdieľanie: pridajte zdieľanie SMB na NAS alebo inom počítači a prehrávajte ho celkom bez Macu, doma aj na cestách cez vlastnú VPN, napríklad Tailscale.
+• Súbory: pridajte priečinok z aplikácie Súbory, vrátane USB disku, alebo otvorte skladbu vo Vespertine z inej aplikácie.
+
+Zo zdieľania alebo priečinka aplikácia prehráva FLAC, ALAC, AAC, WAV, AIFF, MP3 a DSD (DSF a DFF), ako aj APE, WavPack, Ogg Vorbis a Opus v stereu.
+
+PREHRÁVAŤ NA
+Vyberte Tento iPhone alebo Tento iPad a hudba hrá z reproduktora, slúchadiel alebo USB DAC, so zamknutou obrazovkou a ovládaním na zamknutej obrazovke. Každý výstup povie, čo prehrá, ešte než ho vyberiete.
+
+MAJTE JU SO SEBOU
+Uchovajte albumy a playlisty v zariadení a prehrávajte ich bez pripojenia: v lietadle, na cestách. Vy určíte, koľko miesta môžu zaberať.
+
+TVAROVANIE ZVUKU
+• Ekvalizér až s 20 pásmami: importujte súbor AutoEQ alebo Equalizer APO, alebo použite desať grafických pásiem. Každý výstup si drží svoj.
+• Rýchlosť prehrávania, so zachovaním výšky tónu aj bez neho.
+• Vyváženie vľavo/vpravo, uchované pre každý výstup.
+• ReplayGain podľa skladby alebo albumu, s predzosilnením.
+• Prelínanie od 1 do 12 sekúnd, predvolene vypnuté.
+• Časovač vypnutia, ktorý zvuk stlmí a potom pozastaví prehrávanie.
+
+NAVRHNUTÉ PRE IPAD
+Bočný panel drží Domov, Teraz hrá, Hľadať, knižnicu, front a výstup na jedno ťuknutie a miniprehrávač zostáva na každej stránke. Rozloženia sa prispôsobujú na výšku, na šírku aj veľkosti okna. Klávesové skratky prepínajú sekcie a ovládajú prehrávanie.
+
+AJ DIAĽKOVÝ OVLÁDAČ PRE VÁŠ MAC
+S Vespertine na Macu vyberiete, kde Mac prehráva (jeho reproduktory, USB DAC, prijímač alebo skupina reproduktorov), nastavíte jeho hlasitosť, ekvalizér a vyváženie a vyberiete, čo zaznie ďalej.
+
+NAJPRV SI JU VYSKÚŠAJTE
+Vstavané demo otvorí vymyslenú knižnicu so všetkými obrazovkami aplikácie, aby ste sa mohli porozhliadnuť skôr, než čokoľvek pripojíte.
+
+SÚKROMNÁ OD ZÁKLADOV
+Žiadne účty, žiadne reklamy, žiadne sledovanie. Aplikácia sa pripája len k Macom, ktoré spárujete, a k zdieľaniam, ktoré pridáte. V 44 jazykoch. Vespertine je open source pod licenciou GPL. Vespertine pre Mac je zadarmo na vespertineapp.com.
+### caps
+h-nowplaying: Hi-res hudba v prehrávači, ktorý jej pristane
+h-home: Domov sa otvára vašou hudbou
+h-album: Albumy, ktoré hovoria viac
+h-search: Hľadanie, vždy na očiach
+h-queue: Front zaujme miesto obalu
+h-lyrics: Texty piesní, jednoduché aj synchronizované
+h-sources: Váš Mac, váš NAS, vaše Súbory
+h-playon: Tu, na DAC alebo na Macu
+h-coverflow: Cover Flow
+h-playback: Tvarujte zvuk
+h-ipadhome: Celá knižnica, jeden bočný panel ďaleko
+l-home: Police: nedávne, obľúbené, playlisty, hi-res
+l-album: Rok, skladby, dĺžka, interpret v mosadzi
+l-search: Vlastná karta, pole pripravené
+l-lyrics: Veľké texty nad rozostreným obalom
+l-sources: Na prehrávanie nepotrebujete Mac
+l-playon: Každý výstup povie, čo prehrá
+l-coverflow: Nakloňte a posuňte perspektívu
+l-playback: 20-pásmový EQ, rýchlosť, vyváženie, ReplayGain
+p-home: Domov s bočným panelom, policami a miniprehrávačom
+p-nowplaying: Stránka Teraz hrá
+p-album: Riadok údajov, interpret v mosadzi
+p-search: Stránka hľadania v bočnom paneli
+p-queue: Stránka Front
+p-lyrics: Texty nad rozostreným obalom
+p-sources: Zdroje
+p-playon: Prehrávať na
+p-coverflow: Albumy v Cover Flow
+p-playback: Prehrávanie: EQ, rýchlosť, vyváženie

@@ -1,0 +1,86 @@
+### name
+Vespertine
+### subtitle
+Hi-res zenei könyvtárad
+### promo
+Új lejátszó, Kezdőlap és Keresés lap, dalszövegek és Cover Flow a Mac, a NAS vagy a Fájlok könyvtárához. Nincs fiók, nincs reklám, nincs követés.
+### keywords
+lossless,flac,dsd,dac,alac,offline,hangszínszabályzó,autoeq,dalszöveg,smb,nas,audiofil,cover flow
+### whatsNew
+Mostantól az Európai Unió még több nyelvén is elérhető.
+
+• Albumborítók: ha egy megosztáson lévő albummappában nincs saját kép, a borító mostantól a benne lévő Covers, Scans vagy Artwork mappából érkezik.
+### description
+A Vespertine a saját zenédet játssza le iPhone-on és iPaden: hi-res fájlokat a saját formátumukban, a Macedről, egy hálózati megosztásról vagy a Fájlok alkalmazásból. Nincs fiók, nincs előfizetés.
+
+A MINILEJÁTSZÓBÓL FELEMELKEDŐ LEJÁTSZÓ
+Indíts el egy dalt, és a minilejátszó minden lapon veled marad. Koppints rá, vagy húzd felfelé, és a lejátszó felemelkedik a könyvtár fölé: a borító vagy egy, a zenével együtt forgó lemez, vékony sárgaréz haladásjelző, keverés, előző, lejátszás, következő és ismétlés. A lejátszási sor átveszi a borító helyét, majd visszaadja. Húzd lefelé, hogy elrakd a lejátszót. A dalszövegek (egyszerűek vagy szinkronizáltak, ha a zene a Macedről érkezik) a lejátszóban nyílnak meg.
+
+KEZDŐLAP, KÖNYVTÁR, KERESÉS
+Az alkalmazás a Kezdőlapon nyílik meg: polcok a legutóbb hozzáadott és lejátszott zenékkel, a kedvencekkel és lejátszási listákkal, hi-res és térhatású albumokkal, valamint a legtöbbet játszott dalokkal. A Keresésnek saját lapja van, a mező mindig szem előtt. A Könyvtár albumokat (rácsban vagy Cover Flow nézetben), előadókat, dalokat, műfajokat, lejátszási listákat és kedvenceket mutat. Egy album oldala megmutatja az évet, a dalok számát, a hosszt, valamint a lemez- és sávszámokat.
+
+LÁSD, MIT KAP A KIMENET
+A minilejátszó és a lejátszó úgy mutatja a jelet, ahogy a Vespertine a Macen: a kimenetre érkező mintavételi frekvenciát és bitmélységet, kitöltött ponttal, ha a fájl változatlanul érkezik, és gyűrűvel, ha átalakították.
+
+A ZENÉD, AHOL VAN
+• A Maced: párosítsd az alkalmazást a Vespertine for Mac programmal, és játszd le itt a teljes könyvtárát. Az iOS által meg nem nyitható formátumokat (DSD, APE, WavPack) a Mac előbb FLAC-re alakítja.
+• Hálózati megosztás: adj hozzá egy SMB-megosztást egy NAS-on vagy másik számítógépen, és játszd le Mac nélkül, otthon vagy távol, saját VPN-eddel (például Tailscale).
+• Fájlok: adj hozzá egy mappát a Fájlok alkalmazásból, akár USB-meghajtóról, vagy nyiss meg egy dalt a Vespertine-ben másik alkalmazásból.
+
+Megosztásból vagy mappából FLAC, ALAC, AAC, WAV, AIFF, MP3 és DSD (DSF és DFF), valamint sztereóban APE, WavPack, Ogg Vorbis és Opus fájlokat játszik le.
+
+LEJÁTSZÁS ITT
+Válaszd az Ez az iPhone vagy az Ez az iPad lehetőséget, és a zene a hangszórón, fejhallgatón vagy USB DAC-on szól, zárolt képernyővel, a vezérlők a zárolási képernyőn. Minden kimenet megmondja, mit játszik le, mielőtt kiválasztanád.
+
+VIDD MAGADDAL
+Tarts albumokat és lejátszási listákat az eszközön, és játszd le őket kapcsolat nélkül: repülőn, úton. Te döntöd el, mennyi helyet foglalnak.
+
+FORMÁLD A HANGZÁST
+• Legfeljebb 20 sávos hangszínszabályzó: importálj AutoEQ vagy Equalizer APO fájlt, vagy használj tíz grafikus sávot. Minden kimenet megtartja a sajátját.
+• Lejátszási sebesség a hangmagasság megtartásával vagy anélkül.
+• Bal/jobb balansz, kimenetenként megőrizve.
+• ReplayGain sávonként vagy albumonként, előerősítéssel.
+• Átúsztatás 1–12 másodperc között, alapból kikapcsolva.
+• Elalvásidőzítő, amely elhalkítja a zenét, majd szünetelteti.
+
+IPADRE TERVEZVE
+Az oldalsáv egy koppintásnyira tartja a Kezdőlapot, a Most játszott nézetet, a Keresést, a könyvtárat, a lejátszási sort és a kimenetet; a minilejátszó minden oldalon megmarad. Az elrendezések igazodnak a tájoláshoz és az ablak méretéhez. A billentyűparancsok szakaszt váltanak és vezérlik a lejátszást.
+
+A MACEDNEK IS TÁVIRÁNYÍTÓJA
+A Maceden lévő Vespertine-nel kiválasztod, hol játsszon a Mac (hangszóró, USB DAC, receiver vagy hangszórócsoport), beállítod a hangerejét, hangszínszabályzóját és balanszát, és kiválasztod, mi szóljon legközelebb.
+
+PRÓBÁLD KI ELŐSZÖR
+A beépített demó egy kitalált könyvtárat nyit meg az alkalmazás minden képernyőjével: nézz körül, mielőtt bármit csatlakoztatnál.
+
+ALAPJAIBAN PRIVÁT
+Nincs fiók, nincs reklám, nincs követés. Az alkalmazás csak a párosított Macekhez és a hozzáadott megosztásokhoz csatlakozik. 44 nyelven. A Vespertine nyílt forráskódú, GPL licenc alatt. A Vespertine for Mac ingyenes a vespertineapp.com oldalon.
+### caps
+h-nowplaying: Hi-res zene, neki épített lejátszóban
+h-home: A Kezdőlap a zenéddel nyílik
+h-album: Albumok, amelyek többet mondanak
+h-search: Keresés, mindig szem előtt
+h-queue: A lejátszási sor átveszi a borító helyét
+h-lyrics: Dalszövegek, egyszerűek vagy szinkronizáltak
+h-sources: A Maced, a NAS-od, a Fájljaid
+h-playon: Itt, DAC-on vagy a Macen
+h-coverflow: Cover Flow
+h-playback: Formáld a hangzást
+h-ipadhome: A teljes könyvtár, egy oldalsávnyira
+l-home: Polcok: újak, kedvencek, listák, hi-res
+l-album: Év, dalok, hossz, sárgaréz előadó
+l-search: Saját lap, mező készen
+l-lyrics: Nagy dalszöveg a homályos borító fölött
+l-sources: A lejátszáshoz nem kell Mac
+l-playon: Minden kimenet megmondja, mit játszik
+l-coverflow: Döntsd meg a nézőpont váltásához
+l-playback: 20 sávos EQ, sebesség, balansz, ReplayGain
+p-home: Kezdőlap oldalsávval, polcokkal, minilejátszóval
+p-nowplaying: Most játszott oldal
+p-album: Adatsor, sárgaréz előadó
+p-search: Keresési oldal az oldalsávban
+p-queue: Lejátszásisor-oldal
+p-lyrics: Dalszöveg a homályos borító fölött
+p-sources: Források
+p-playon: Lejátszás itt
+p-coverflow: Albumok Cover Flow nézetben
+p-playback: Lejátszás: EQ, sebesség, balansz

@@ -1,0 +1,86 @@
+### name
+Vespertine
+### subtitle
+Hi-res-musiikkikirjastosi
+### promo
+Uusi soitin, Koti- ja Haku-välilehdet, sanoitukset ja Cover Flow Macin, NAS-laitteen tai Tiedostojen kirjastolle. Ei tiliä, ei mainoksia, ei seurantaa.
+### keywords
+lossless,flac,dsd,dac,alac,offline,taajuuskorjain,autoeq,sanoitukset,smb,nas,audiofiili,cover flow
+### whatsNew
+Nyt saatavilla useammalla Euroopan unionin kielellä.
+
+• Albumien kansikuvat: jos jaossa olevan albumin kansiossa ei ole omaa kuvaa, kansikuva haetaan nyt sen sisällä olevasta Covers-, Scans- tai Artwork-kansiosta.
+### description
+Vespertine soittaa oman musiikkisi iPhonella ja iPadilla: hi-res-tiedostot omissa muodoissaan Macistasi, verkkojaosta tai Tiedostot-apista. Ei tiliä eikä tilausta.
+
+SOITIN, JOKA NOUSEE MINISOITTIMESTA
+Aloita kappale, ja minisoitin pysyy mukanasi jokaisella välilehdellä. Napauta sitä tai pyyhkäise ylös, niin koko soitin nousee kirjaston päälle: kansikuva tai musiikin mukana pyörivä levy, ohut messinkinen hakupalkki, sekoitus, edellinen, toisto, seuraava ja kertaus. Jono ottaa kansikuvan paikan ja palauttaa sen. Pyyhkäise alas, niin soitin painuu pois. Sanoitukset, tavalliset tai synkronoidut, kun musiikki tulee Macistasi, aukeavat soittimen sisältä.
+
+KOTI, KIRJASTO, HAKU
+Koti on paikka, johon sovellus avautuu: hyllyt viimeksi lisätystä ja soitetusta, suosikeista ja soittolistoista, hi-res- ja surround-albumeista sekä eniten soitetuista kappaleista. Haulla on oma välilehti, joten kenttä on aina näkyvissä. Kirjastossa on albumit ruudukkona tai Cover Flow’na, artistit, kappaleet, tyylilajit, soittolistat ja suosikit. Albumin sivu näyttää vuoden, kappaleiden määrän, keston sekä levy- ja raitanumerot.
+
+NÄE, MITÄ ULOSTULO VASTAANOTTAA
+Minisoitin ja soitin näyttävät signaalin kuten Vespertine Macilla: ulostuloon saapuvan näytteenottotaajuuden ja bittisyvyyden, täytetyllä pisteellä, kun tiedosto saapuu muuttumattomana, ja renkaalla, kun se on muunnettu.
+
+MUSIIKKISI SIELTÄ, MISSÄ SE ON
+• Macisi: yhdistä Vespertine Macille -sovellukseen ja soita sen koko kirjasto täällä. Muodot, joita iOS ei osaa avata, kuten DSD, APE tai WavPack, muunnetaan ensin Macilla FLAC-muotoon.
+• Verkkojako: lisää SMB-jako NAS-laitteelta tai toiselta tietokoneelta ja soita se ilman Macia kotona tai matkalla oman VPN-yhteytesi kautta, kuten Tailscalen.
+• Tiedostot: lisää kansio Tiedostot-apista, myös USB-asemalta, tai avaa kappale Vespertinessä toisesta sovelluksesta.
+
+Jaosta tai kansiosta sovellus soittaa FLAC-, ALAC-, AAC-, WAV-, AIFF-, MP3- ja DSD-tiedostoja (DSF ja DFF) sekä APE-, WavPack-, Ogg Vorbis- ja Opus-tiedostoja stereona.
+
+TOISTA LAITTEESSA
+Valitse Tämä iPhone tai Tämä iPad, niin musiikki soi kaiuttimesta, kuulokkeista tai USB-DAC:ista myös näytön ollessa lukittuna, ja säätimet näkyvät lukitusnäytöllä. Jokainen ulostulo kertoo, mitä se soittaa, ennen kuin valitset sen.
+
+PIDÄ SE MUKANASI
+Säilytä albumeja ja soittolistoja laitteella ja soita ne ilman yhteyttä: lentokoneessa, matkalla. Valitset itse, kuinka paljon tilaa ne saavat viedä.
+
+MUOKKAA ÄÄNTÄ
+• Taajuuskorjain jopa 20 kaistalla: tuo AutoEQ- tai Equalizer APO -tiedosto tai käytä kymmentä graafista kaistaa. Jokainen ulostulo muistaa omansa.
+• Toistonopeus, sävelkorkeus säilyttäen tai ilman.
+• Vasen/oikea-tasapaino, tallennettuna jokaiselle ulostulolle.
+• ReplayGain raidoittain tai albumeittain esivahvistimella.
+• Ristiinhäivytys 1–12 sekuntia, oletuksena pois päältä.
+• Uniajastin, joka häivyttää ja sitten keskeyttää.
+
+TEHTY IPADILLE
+Sivupalkki pitää Kodin, Toistetaan nyt -näkymän, haun, kirjaston, jonon ja ulostulon yhden napautuksen päässä, ja minisoitin pysyy jokaisella sivulla. Asettelut mukautuvat pysty- ja vaaka-asentoon sekä ikkunan kokoon. Pikanäppäimet vaihtavat osioita ja ohjaavat toistoa.
+
+MYÖS MACISI KAUKOSÄÄDIN
+Kun Macissasi on Vespertine, valitset, missä Mac soittaa (sen kaiuttimissa, USB-DAC:issa, vastaanottimessa tai kaiutinryhmässä), säädät sen äänenvoimakkuutta, taajuuskorjainta ja tasapainoa ja valitset, mitä soi seuraavaksi.
+
+KOKEILE ENSIN
+Sisäänrakennettu demo avaa keksityn kirjaston, jossa on sovelluksen jokainen näkymä, joten voit katsella ympärillesi ennen kuin yhdistät mitään.
+
+YKSITYISYYS SISÄÄNRAKENNETTUNA
+Ei tilejä, ei mainoksia, ei seurantaa. Sovellus muodostaa yhteyden vain Maceihin, joiden kanssa muodostat parin, ja jakoihin, jotka lisäät. 44 kielellä. Vespertine on avointa lähdekoodia GPL-lisenssillä. Vespertine Macille on ilmainen osoitteessa vespertineapp.com.
+### caps
+h-nowplaying: Hi-res-musiikkia sille tehdyssä soittimessa
+h-home: Koti avautuu musiikkiisi
+h-album: Albumit, jotka kertovat enemmän
+h-search: Haku, aina näkyvissä
+h-queue: Jono ottaa kansikuvan paikan
+h-lyrics: Sanoitukset, tavalliset tai synkronoidut
+h-sources: Macisi, NAS-laitteesi, Tiedostosi
+h-playon: Soita täällä, DAC:illa tai Macilla
+h-coverflow: Cover Flow
+h-playback: Muokkaa ääntä
+h-ipadhome: Koko kirjasto, yhden sivupalkin päässä
+l-home: Hyllyt: uusimmat, suosikit, soittolistat, hi-res
+l-album: Vuosi, kappaleet, kesto, artisti messingillä
+l-search: Oma välilehti, kenttä valmiina
+l-lyrics: Isot sanoitukset sumennetun kannen päällä
+l-sources: Soittoon ei tarvita Macia
+l-playon: Jokainen ulostulo kertoo, mitä se soittaa
+l-coverflow: Kallista vaihtaaksesi perspektiiviä
+l-playback: 20-kaistainen EQ, nopeus, tasapaino, ReplayGain
+p-home: Koti sivupalkilla, hyllyillä ja minisoittimella
+p-nowplaying: Toistetaan nyt -sivu
+p-album: Tietorivi, artisti messingillä
+p-search: Hakusivu sivupalkissa
+p-queue: Jonosivu
+p-lyrics: Sanoitukset sumennetun kannen päällä
+p-sources: Lähteet
+p-playon: Toista laitteessa
+p-coverflow: Albumit Cover Flow’ssa
+p-playback: Toisto: EQ, nopeus, tasapaino

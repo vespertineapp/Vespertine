@@ -1,0 +1,86 @@
+### name
+Vespertine
+### subtitle
+Your Hi-Res Music Library
+### promo
+A new player, Home and Search tabs, lyrics and Cover Flow, for the library on your Mac, a NAS or Files. No account, no ads, no tracking.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,equaliser,autoeq,lyrics,smb,nas,audiophile,cover flow,player
+### whatsNew
+Now available in more languages across the European Union.
+
+• Album covers: when an album folder on a share has no picture of its own, the cover now comes from a Covers, Scans or Artwork folder inside it.
+### description
+Vespertine plays your own music on iPhone and iPad: hi-res files in their own formats, from your Mac, a network share or the Files app. No account and no subscription.
+
+A PLAYER THAT RISES FROM THE MINI PLAYER
+Start a song and the mini player stays with you on every tab. Tap it, or flick up, and the full player rises over the library: the cover or a record that turns with the music, a thin brass scrubber, shuffle, previous, play, next and repeat. The queue takes the cover's place and gives it back. Swipe down to put the player away. Lyrics, plain or synced when the music comes from your Mac, open from inside it.
+
+HOME, LIBRARY, SEARCH
+Home is where the app opens: shelves of what you added and played last, your favourites and playlists, hi-res and surround albums, and the songs you play most. Search has its own tab, so the field is always in sight. The Library has albums in a grid or in Cover Flow, artists, songs, genres, playlists and favourites. An album's page shows its year, how many songs, how long, and disc and track numbers.
+
+SEE WHAT THE OUTPUT RECEIVES
+The mini player and the player show the signal as Vespertine on the Mac does: the sample rate and bit depth reaching the output, with a filled dot when the file arrives untouched and a ring when it was converted.
+
+YOUR MUSIC, FROM WHERE IT LIVES
+• Your Mac: pair with Vespertine for Mac and play its whole library here. Formats iOS can't open, such as DSD, APE or WavPack, are converted to FLAC on the Mac first.
+• A network share: add an SMB share on a NAS or another computer and play it with no Mac at all, at home or away over your own VPN, such as Tailscale.
+• Files: add a folder from the Files app, including a USB drive, or open a song in Vespertine from another app.
+
+From a share or a folder the app plays FLAC, ALAC, AAC, WAV, AIFF, MP3 and DSD (DSF and DFF), and APE, WavPack, Ogg Vorbis and Opus in stereo.
+
+PLAY ON
+Choose This iPhone or This iPad, and the music plays through the speaker, your headphones or a USB DAC, with the screen locked and controls on the Lock Screen. Every output says what it will play before you choose it.
+
+KEEP IT WITH YOU
+Keep albums and playlists on the device and play them with no connection: on a plane, on the road. Choose how much room they may use.
+
+SHAPE THE SOUND
+• Equaliser with up to 20 bands: import an AutoEQ or Equalizer APO file, or use ten graphic bands. Each output keeps its own.
+• Playback speed, with or without keeping the pitch.
+• Left/right balance, kept for each output.
+• ReplayGain by track or by album, with a preamp.
+• Crossfade from 1 to 12 seconds, off by default.
+• Sleep timer that fades out, then pauses.
+
+BUILT FOR IPAD
+A sidebar keeps Home, Now Playing, Search, the library, the queue and the output one tap away, and the mini player stays on every page. Layouts adapt to portrait, landscape and the size of the window. Keyboard shortcuts switch sections and control playback.
+
+ALSO A REMOTE FOR YOUR MAC
+With Vespertine on your Mac, choose where the Mac plays (its speakers, a USB DAC, a receiver or a speaker group), set its volume, equaliser and balance, and choose what plays next.
+
+TRY IT FIRST
+The built-in demo opens a made-up library with every screen of the app, so you can look around before you connect anything.
+
+PRIVATE BY DESIGN
+No accounts, no ads, no tracking. The app connects only to the Macs you pair with and the shares you add. In 44 languages. Vespertine is open source under the GPL. Vespertine for Mac is free from vespertineapp.com.
+### caps
+h-nowplaying: Hi-res music, in a player made for it
+h-home: Home opens on your music
+h-album: Albums that say more
+h-search: Search, always in sight
+h-queue: The queue takes the cover’s place
+h-lyrics: Lyrics, plain or synced
+h-sources: Your Mac, your NAS, your Files
+h-playon: Play it here, on a DAC, or on the Mac
+h-coverflow: Cover Flow
+h-playback: Shape the sound
+h-ipadhome: Your whole library, one sidebar away
+l-home: Shelves: recently added, favourites, playlists, hi-res
+l-album: Year, songs, length, brass artist
+l-search: Its own tab, with the field ready
+l-lyrics: Big lyrics over a blur of the cover
+l-sources: No Mac needed to play
+l-playon: Every output says what it will play
+l-coverflow: Tilt to shift the perspective
+l-playback: 20-band EQ, speed, balance, ReplayGain
+p-home: Home with sidebar, shelves and the mini player
+p-nowplaying: Now Playing page
+p-album: Facts line, brass artist
+p-search: Search page in the sidebar
+p-queue: Queue page
+p-lyrics: Lyrics over the cover blur
+p-sources: Sources
+p-playon: Play On
+p-coverflow: Albums in Cover Flow
+p-playback: Playback: EQ, speed, balance

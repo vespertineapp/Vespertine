@@ -1,0 +1,86 @@
+### name
+Vespertine
+### subtitle
+Biblioteca musical hi-res
+### promo
+Um novo leitor, separadores Início e Pesquisa, letras e Cover Flow, para a biblioteca do seu Mac, de um NAS ou de Ficheiros. Sem conta, sem anúncios, sem rastreio.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,equalizador,autoeq,letras,smb,nas,audiófilo,cover flow,leitor
+### whatsNew
+Agora disponível em mais línguas da União Europeia.
+
+• Capas de álbuns: quando a pasta de um álbum numa partilha não tem imagem própria, a capa passa a vir de uma pasta Covers, Scans ou Artwork dentro dela.
+### description
+O Vespertine reproduz a sua própria música no iPhone e no iPad: ficheiros hi-res nos seus formatos originais, a partir do seu Mac, de uma partilha de rede ou da app Ficheiros. Sem conta e sem subscrição.
+
+UM LEITOR QUE SE ELEVA DO MINILEITOR
+Inicie uma música e o minileitor acompanha-o em todos os separadores. Toque nele, ou deslize para cima, e o leitor completo ergue-se sobre a biblioteca: a capa ou um disco que gira com a música, uma fina barra de progresso em latão, aleatório, anterior, reproduzir, seguinte e repetir. A fila ocupa o lugar da capa e devolve-o. Deslize para baixo para guardar o leitor. As letras, simples ou sincronizadas quando a música vem do seu Mac, abrem-se a partir do próprio leitor.
+
+INÍCIO, BIBLIOTECA, PESQUISA
+O Início é onde a app abre: prateleiras com o que adicionou e ouviu há pouco, os seus favoritos e playlists, álbuns hi-res e surround, e as músicas que mais ouve. A pesquisa tem o seu próprio separador, para que o campo esteja sempre à vista. A biblioteca mostra os álbuns em grelha ou em Cover Flow, os artistas, as músicas, os géneros, as playlists e os favoritos. A página de um álbum indica o ano, quantas músicas tem, a duração e os números de disco e de faixa.
+
+VEJA O QUE A SAÍDA RECEBE
+O minileitor e o leitor mostram o sinal como o Vespertine no Mac: a frequência de amostragem e a profundidade de bits que chegam à saída, com um ponto preenchido quando o ficheiro chega intacto e um anel quando foi convertido.
+
+A SUA MÚSICA, ONDE ELA ESTÁ
+• O seu Mac: emparelhe com o Vespertine para Mac e reproduza aqui toda a biblioteca. Os formatos que o iOS não consegue abrir, como DSD, APE ou WavPack, são primeiro convertidos em FLAC no Mac.
+• Uma partilha de rede: adicione uma partilha SMB num NAS ou noutro computador e reproduza-a sem qualquer Mac, em casa ou fora através da sua própria VPN, como o Tailscale.
+• Ficheiros: adicione uma pasta da app Ficheiros, incluindo uma unidade USB, ou abra uma música no Vespertine a partir de outra app.
+
+A partir de uma partilha ou de uma pasta, a app reproduz FLAC, ALAC, AAC, WAV, AIFF, MP3 e DSD (DSF e DFF), e APE, WavPack, Ogg Vorbis e Opus em estéreo.
+
+REPRODUZIR EM
+Escolha Este iPhone ou Este iPad e a música sai pelo altifalante, pelos auscultadores ou por um DAC USB, com o ecrã bloqueado e os controlos no ecrã de bloqueio. Cada saída diz o que vai reproduzir antes de a escolher.
+
+LEVE-A CONSIGO
+Guarde álbuns e playlists no dispositivo e reproduza-os sem ligação: num avião, na estrada. Escolha quanto espaço podem ocupar.
+
+MOLDE O SOM
+• Equalizador até 20 bandas: importe um ficheiro AutoEQ ou Equalizer APO, ou use dez bandas gráficas. Cada saída mantém o seu.
+• Velocidade de reprodução, com ou sem manutenção do tom.
+• Balanço esquerda/direita, guardado para cada saída.
+• ReplayGain por faixa ou por álbum, com pré-amplificador.
+• Crossfade de 1 a 12 segundos, desativado por predefinição.
+• Temporizador de sono que baixa o volume gradualmente e depois pausa.
+
+FEITA PARA O IPAD
+Uma barra lateral mantém o Início, o A reproduzir, a pesquisa, a biblioteca, a fila e a saída a um toque, e o minileitor fica em todas as páginas. Os esquemas adaptam-se ao modo vertical, ao horizontal e ao tamanho da janela. Os atalhos de teclado mudam de secção e controlam a reprodução.
+
+TAMBÉM UM COMANDO PARA O SEU MAC
+Com o Vespertine no seu Mac, escolha onde o Mac reproduz (os seus altifalantes, um DAC USB, um recetor ou um grupo de altifalantes), defina o volume, o equalizador e o balanço, e escolha o que toca a seguir.
+
+EXPERIMENTE PRIMEIRO
+A demonstração integrada abre uma biblioteca inventada com todos os ecrãs da app, para que possa explorar antes de ligar o que quer que seja.
+
+PRIVADA POR CONCEÇÃO
+Sem contas, sem anúncios, sem rastreio. A app liga-se apenas aos Mac que emparelhar e às partilhas que adicionar. Em 44 idiomas. O Vespertine é de código aberto ao abrigo da GPL. O Vespertine para Mac é gratuito em vespertineapp.com.
+### caps
+h-nowplaying: Música hi-res, num leitor feito para ela
+h-home: O Início abre na sua música
+h-album: Álbuns que dizem mais
+h-search: Pesquisa, sempre à vista
+h-queue: A fila ocupa o lugar da capa
+h-lyrics: Letras, simples ou sincronizadas
+h-sources: O seu Mac, o seu NAS, os seus Ficheiros
+h-playon: Aqui, num DAC ou no Mac
+h-coverflow: Cover Flow
+h-playback: Molde o som
+h-ipadhome: Toda a biblioteca na barra lateral
+l-home: Prateleiras: recentes, favoritos, playlists, hi-res
+l-album: Ano, músicas, duração, artista em latão
+l-search: Separador próprio, campo pronto
+l-lyrics: Letras grandes sobre a capa desfocada
+l-sources: Não precisa de Mac para reproduzir
+l-playon: Cada saída diz o que vai reproduzir
+l-coverflow: Incline para mudar a perspetiva
+l-playback: EQ de 20 bandas, velocidade, balanço, ReplayGain
+p-home: Início com barra lateral, prateleiras e minileitor
+p-nowplaying: Página A reproduzir
+p-album: Linha de dados, artista em latão
+p-search: Página Pesquisa na barra lateral
+p-queue: Página Fila
+p-lyrics: Letras sobre a capa desfocada
+p-sources: Origens
+p-playon: Reproduzir em
+p-coverflow: Álbuns em Cover Flow
+p-playback: Reprodução: EQ, velocidade, balanço
