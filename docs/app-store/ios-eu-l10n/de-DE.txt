@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Deine Hi-Res-Musikmediathek
+### promo
+Neuer Player, Tabs für Start und Suche, Liedtexte und Cover Flow – für die Mediathek auf Mac, NAS oder in Dateien. Kein Konto, keine Werbung, kein Tracking.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,liedtext,smb,nas,audiophil,cover flow,player
+### whatsNew
+• Ein neuer Player. Tippe auf den Mini-Player oder wische nach oben, und er legt sich über alles, was du gerade tust; wische nach unten, um ihn wieder wegzulegen. Die Warteschlange nimmt den Platz des Covers ein und gibt ihn auf Wunsch zurück.
+• Die App startet jetzt auf „Start“: Regale mit dem, was du zuletzt hinzugefügt und gehört hast, mit deinen Favoriten und Playlists, Hi-Res- und Surround-Alben und den Titeln, die du am häufigsten spielst.
+• Die Suche hat einen eigenen Tab, das Suchfeld ist immer im Blick.
+• Das Aussehen des Mac auf dem iPhone: Regler und Tasten in Messing, Titel in Serifenschrift und das Signal-Abzeichen, das anzeigt, was am Ausgang ankommt.
+• Seiten für Alben, Playlists und behaltene Musik teilen sich einen Kopfbereich: Jahr, Anzahl der Titel, Länge, Disc- und Titelnummern.
+• Anzahlen unter jedem Listentitel, einzeilige Hinweise und klarere Leer- und Fehlerzustände.
+• iPad: Die Seitenleiste bekommt „Start“ und „Suchen“, und der Mini-Player und das Verbindungsbanner bleiben auf jeder Seite.
+• Fehlerbehebungen: Bei Künstlern steht „1 Album“ statt „Alben: 1“; die Texte bei „Wiedergabe“ und in der Einrichtung passen zum neuen Player.
+### description
+Vespertine spielt deine eigene Musik auf iPhone und iPad ab: Hi-Res-Dateien in ihren eigenen Formaten, von deinem Mac, einer Netzwerkfreigabe oder aus der App „Dateien“. Kein Konto und kein Abo.
+
+EIN PLAYER, DER SICH AUS DEM MINI-PLAYER ERHEBT
+Starte einen Titel, und der Mini-Player begleitet dich auf jedem Tab. Tippe darauf oder wische nach oben, und der Player erhebt sich über die Mediathek: das Cover oder eine Schallplatte, die sich mit der Musik dreht, ein schlanker Messing-Scrubber, Zufall, Zurück, Wiedergabe, Weiter, Wiederholen. Die Warteschlange nimmt den Platz des Covers ein und gibt ihn zurück. Wische nach unten, um den Player wegzulegen. Liedtexte, einfach oder synchronisiert, wenn die Musik von deinem Mac kommt, öffnest du im Player.
+
+START, MEDIATHEK, SUCHE
+Die App öffnet sich auf „Start“: Regale mit zuletzt Hinzugefügtem und Gespieltem, deinen Favoriten und Playlists, Hi-Res- und Surround-Alben und deinen meistgespielten Titeln. Die Suche hat einen eigenen Tab, das Feld ist immer im Blick. Die Mediathek zeigt Alben im Raster oder in Cover Flow, Künstler, Titel, Genres, Playlists und Favoriten. Eine Albumseite nennt Jahr, Titelanzahl, Länge sowie Disc- und Titelnummern.
+
+SEHEN, WAS AM AUSGANG ANKOMMT
+Mini-Player und Player zeigen das Signal wie Vespertine auf dem Mac: Abtastrate und Bittiefe am Ausgang, mit einem ausgefüllten Punkt, wenn die Datei unverändert eintrifft, und einem Ring, wenn sie umgewandelt wurde.
+
+DEINE MUSIK, WO SIE LIEGT
+• Dein Mac: Koppele die App mit Vespertine für Mac und spiele die ganze Mediathek hier ab. Formate, die iOS nicht öffnen kann, etwa DSD, APE oder WavPack, werden vorher auf dem Mac in FLAC umgewandelt.
+• Eine Netzwerkfreigabe: Füge eine SMB-Freigabe auf einem NAS oder anderen Computer hinzu und spiele sie ganz ohne Mac ab, zu Hause oder unterwegs über dein eigenes VPN wie Tailscale.
+• Dateien: Füge einen Ordner aus der App „Dateien“ hinzu, auch von einem USB-Laufwerk, oder öffne einen Titel aus einer anderen App in Vespertine.
+
+Von Freigabe oder Ordner spielt die App FLAC, ALAC, AAC, WAV, AIFF, MP3 und DSD (DSF und DFF) sowie APE, WavPack, Ogg Vorbis und Opus in Stereo.
+
+WIEDERGABE AUF
+Wähle „Dieses iPhone“ oder „Dieses iPad“, und die Musik läuft über Lautsprecher, Kopfhörer oder einen USB-DAC, auch bei gesperrtem Bildschirm, mit Steuerung auf dem Sperrbildschirm. Jeder Ausgang sagt dir vorab, was er abspielt.
+
+BEHALTE SIE BEI DIR
+Behalte Alben und Playlists auf dem Gerät und spiele sie ohne Verbindung: im Flugzeug, unterwegs. Du bestimmst, wie viel Platz sie belegen.
+
+GESTALTE DEN KLANG
+• Equalizer mit bis zu 20 Bändern: Importiere eine AutoEQ- oder Equalizer-APO-Datei oder nutze zehn grafische Bänder. Jeder Ausgang behält seinen eigenen.
+• Wiedergabegeschwindigkeit, mit oder ohne Beibehaltung der Tonhöhe.
+• Balance links/rechts, für jeden Ausgang gespeichert.
+• ReplayGain pro Titel oder pro Album, mit Vorverstärkung.
+• Überblendung von 1 bis 12 Sekunden, standardmäßig aus.
+• Einschlaftimer, der ausblendet und dann pausiert.
+
+FÜR DAS IPAD GEMACHT
+Eine Seitenleiste hält „Start“, „Jetzt läuft“, Suche, Mediathek, Warteschlange und Ausgang einen Tipp entfernt; der Mini-Player bleibt auf jeder Seite. Layouts passen sich Hoch- und Querformat und der Fenstergröße an. Tastaturkurzbefehle wechseln die Bereiche und steuern die Wiedergabe.
+
+AUCH EINE FERNBEDIENUNG FÜR DEINEN MAC
+Mit Vespertine auf dem Mac wählst du, wo der Mac abspielt (Lautsprecher, USB-DAC, Receiver oder Lautsprechergruppe), stellst Lautstärke, Equalizer und Balance ein und bestimmst, was als Nächstes läuft.
+
+ERST AUSPROBIEREN
+Die integrierte Demo öffnet eine erfundene Mediathek mit allen Bildschirmen der App – sieh dich um, bevor du etwas verbindest.
+
+PRIVATSPHÄRE VON GRUND AUF
+Keine Konten, keine Werbung, kein Tracking. Die App verbindet sich nur mit gekoppelten Macs und hinzugefügten Freigaben. In 44 Sprachen. Vespertine ist Open Source unter der GPL. Vespertine für Mac ist kostenlos auf vespertineapp.com.
+### caps
+h-nowplaying: Hi-Res-Musik, im passenden Player
+h-home: „Start“ öffnet sich mit deiner Musik
+h-album: Alben, die mehr erzählen
+h-search: Suche, immer im Blick
+h-queue: Die Warteschlange ersetzt das Cover
+h-lyrics: Liedtexte, einfach oder synchron
+h-sources: Dein Mac, dein NAS, deine Dateien
+h-playon: Hier, am DAC oder am Mac abspielen
+h-coverflow: Cover Flow
+h-playback: Gestalte den Klang
+h-ipadhome: Die ganze Mediathek, eine Seitenleiste entfernt
+l-home: Regale: zuletzt hinzugefügt, Favoriten, Playlists, Hi-Res
+l-album: Jahr, Titel, Länge, Künstler in Messing
+l-search: Eigener Tab, Suchfeld bereit
+l-lyrics: Große Liedtexte über dem unscharfen Cover
+l-sources: Zum Abspielen kein Mac nötig
+l-playon: Jeder Ausgang nennt, was er abspielt
+l-coverflow: Neigen, um die Perspektive zu verschieben
+l-playback: 20-Band-EQ, Tempo, Balance, ReplayGain
+p-home: Start mit Seitenleiste, Regalen und Mini-Player
+p-nowplaying: Seite „Jetzt läuft“
+p-album: Infozeile, Künstler in Messing
+p-search: Suchseite in der Seitenleiste
+p-queue: Seite „Warteschlange“
+p-lyrics: Liedtexte über dem unscharfen Cover
+p-sources: Quellen
+p-playon: Wiedergabe auf
+p-coverflow: Alben in Cover Flow
+p-playback: Wiedergabe: EQ, Tempo, Balance

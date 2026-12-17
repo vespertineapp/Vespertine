@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Tu biblioteca musical hi-res
+### promo
+Un reproductor nuevo, pestañas de Inicio y Buscar, letras y Cover Flow, para la biblioteca de tu Mac, un NAS o Archivos. Sin cuenta, sin anuncios, sin rastreo.
+### keywords
+lossless,flac,dsd,dac,usb,alac,sin conexión,ecualizador,autoeq,letras,smb,nas,audiófilo,cover flow
+### whatsNew
+• Un reproductor nuevo. Toca el minirreproductor o desliza hacia arriba y se abre sobre lo que estés haciendo; desliza hacia abajo para guardarlo. La cola ocupa el lugar de la carátula y se lo devuelve cuando quieras.
+• La app se abre en Inicio: estantes con lo último que añadiste y reprodujiste, tus favoritos y listas, álbumes hi-res y surround, y las canciones que más escuchas.
+• Buscar tiene su propia pestaña, con el campo siempre a la vista.
+• El aspecto del Mac en el móvil: controles deslizantes y botones de latón, títulos con serifa y la insignia de señal que indica lo que recibe la salida.
+• Las páginas de álbum, lista y música guardada comparten una misma cabecera: año, número de canciones, duración, números de disco y de pista.
+• Recuentos bajo cada título de lista, avisos de una línea y estados vacíos y de error más claros.
+• iPad: la barra lateral incorpora Inicio y Buscar, y el minirreproductor y el banner de conexión permanecen en todas las páginas.
+• Correcciones: los artistas muestran «1 álbum» y no «Álbumes: 1»; los textos de Reproducción y Configuración coinciden con el nuevo reproductor.
+### description
+Vespertine reproduce tu propia música en el iPhone y el iPad: archivos hi-res en sus formatos originales, desde tu Mac, un recurso de red o la app Archivos. Sin cuenta y sin suscripción.
+
+UN REPRODUCTOR QUE SE ELEVA DESDE EL MINIRREPRODUCTOR
+Inicia una canción y el minirreproductor te acompaña en cada pestaña. Tócalo, o desliza hacia arriba, y el reproductor completo se eleva sobre la biblioteca: la carátula o un disco que gira con la música, una fina barra de avance de latón, aleatorio, anterior, reproducir, siguiente y repetir. La cola ocupa el lugar de la carátula y se lo devuelve. Desliza hacia abajo para guardar el reproductor. Las letras, simples o sincronizadas cuando la música viene de tu Mac, se abren desde dentro.
+
+INICIO, BIBLIOTECA, BÚSQUEDA
+La app se abre en Inicio: estantes con lo último que añadiste y reprodujiste, tus favoritos y listas, álbumes hi-res y surround y tus canciones más escuchadas. Buscar tiene su propia pestaña, así que el campo siempre está a la vista. La biblioteca muestra los álbumes en cuadrícula o en Cover Flow, los artistas, las canciones, los géneros, las listas y los favoritos. La página de un álbum indica el año, cuántas canciones tiene, cuánto dura y los números de disco y de pista.
+
+MIRA LO QUE RECIBE LA SALIDA
+El minirreproductor y el reproductor muestran la señal como lo hace Vespertine en el Mac: la frecuencia de muestreo y la profundidad de bits que llegan a la salida, con un punto relleno cuando el archivo llega intacto y un anillo cuando se ha convertido.
+
+TU MÚSICA, DONDE ESTÁ
+• Tu Mac: vincula la app con Vespertine para Mac y reproduce aquí toda su biblioteca. Los formatos que iOS no puede abrir, como DSD, APE o WavPack, se convierten primero a FLAC en el Mac.
+• Un recurso de red: añade un recurso compartido SMB en un NAS u otro ordenador y reprodúcelo sin necesidad de Mac, en casa o fuera a través de tu propia VPN, como Tailscale.
+• Archivos: añade una carpeta desde la app Archivos, incluida una unidad USB, o abre una canción en Vespertine desde otra app.
+
+Desde un recurso compartido o una carpeta, la app reproduce FLAC, ALAC, AAC, WAV, AIFF, MP3 y DSD (DSF y DFF), y APE, WavPack, Ogg Vorbis y Opus en estéreo.
+
+REPRODUCIR EN
+Elige Este iPhone o Este iPad y la música suena por el altavoz, los auriculares o un DAC USB, con la pantalla bloqueada y los controles en la pantalla de bloqueo. Cada salida indica lo que reproducirá antes de elegirla.
+
+LLÉVATELA CONTIGO
+Guarda álbumes y listas en el dispositivo y reprodúcelos sin conexión: en un avión, de viaje. Tú eliges cuánto espacio ocupan.
+
+DA FORMA AL SONIDO
+• Ecualizador de hasta 20 bandas: importa un archivo AutoEQ o Equalizer APO, o usa diez bandas gráficas. Cada salida conserva el suyo.
+• Velocidad de reproducción, con o sin mantener el tono.
+• Balance izquierda/derecha, conservado para cada salida.
+• ReplayGain por pista o por álbum, con preamplificador.
+• Fundido de 1 a 12 segundos, desactivado de forma predeterminada.
+• Temporizador de apagado que baja el volumen poco a poco y luego pausa.
+
+PENSADA PARA EL IPAD
+Una barra lateral mantiene Inicio, Ahora suena, Buscar, la biblioteca, la cola y la salida a un toque; el minirreproductor permanece en todas las páginas. Los diseños se adaptan al modo vertical u horizontal y al tamaño de la ventana. Los atajos de teclado cambian de sección y controlan la reproducción.
+
+TAMBIÉN UN MANDO PARA TU MAC
+Con Vespertine en tu Mac, elige dónde reproduce (sus altavoces, un DAC USB, un receptor o un grupo de altavoces), ajusta volumen, ecualizador y balance, y elige lo que suena a continuación.
+
+PRUÉBALA PRIMERO
+La demo integrada abre una biblioteca inventada con todas las pantallas de la app, para que eches un vistazo antes de conectar nada.
+
+PRIVADA POR DISEÑO
+Sin cuentas, sin anuncios, sin rastreo. La app solo se conecta a los Mac vinculados y a los recursos compartidos añadidos. En 44 idiomas. Vespertine es de código abierto bajo la GPL. Vespertine para Mac es gratis en vespertineapp.com.
+### caps
+h-nowplaying: Música hi-res, en un reproductor hecho para ella
+h-home: Inicio se abre con tu música
+h-album: Álbumes que dicen más
+h-search: Buscar, siempre a la vista
+h-queue: La cola ocupa el lugar de la carátula
+h-lyrics: Letras, simples o sincronizadas
+h-sources: Tu Mac, tu NAS, tus Archivos
+h-playon: Aquí, en un DAC o en el Mac
+h-coverflow: Cover Flow
+h-playback: Da forma al sonido
+h-ipadhome: Toda tu biblioteca en una barra lateral
+l-home: Estantes: añadidos, favoritos, listas, hi-res
+l-album: Año, canciones, duración, artista en latón
+l-search: Pestaña propia, campo listo
+l-lyrics: Letras grandes sobre carátula desenfocada
+l-sources: Reproduce sin necesidad de Mac
+l-playon: Cada salida dice lo que va a reproducir
+l-coverflow: Inclina para cambiar la perspectiva
+l-playback: EQ de 20 bandas, velocidad, balance, ReplayGain
+p-home: Inicio con barra lateral, estantes y minirreproductor
+p-nowplaying: Página Ahora suena
+p-album: Línea de datos, artista en latón
+p-search: Página Buscar en la barra lateral
+p-queue: Página Cola
+p-lyrics: Letras sobre la carátula desenfocada
+p-sources: Fuentes
+p-playon: Reproducir en
+p-coverflow: Álbumes en Cover Flow
+p-playback: Reproducción: EQ, velocidad, balance

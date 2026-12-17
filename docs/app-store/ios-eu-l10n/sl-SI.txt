@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Vaša hi-res glasbena knjižnica
+### promo
+Nov predvajalnik, zavihka Domov in Iskanje, besedila pesmi in Cover Flow za knjižnico na Macu, NAS-u ali v Datotekah. Brez računa, brez oglasov, brez sledenja.
+### keywords
+lossless,flac,dsd,dac,alac,brez povezave,izenačevalnik,autoeq,besedila,smb,nas,avdiofil,cover flow
+### whatsNew
+• Nov predvajalnik. Tapnite minipredvajalnik ali povlecite navzgor in dvignil se bo nad tem, kar počnete; povlecite navzdol, da ga odložite. Čakalna vrsta prevzame mesto ovitka in ga na željo vrne.
+• Aplikacija se odpre na Domov: police s tem, kar ste nazadnje dodali in predvajali, priljubljeno in seznami predvajanja, hi-res in prostorski albumi ter pesmi, ki jih predvajate najpogosteje.
+• Iskanje ima svoj zavihek, polje pa je vedno na očeh.
+• Videz Maca na telefonu: medeninasti drsniki in gumbi, naslovi s serifi in značka signala, ki pokaže, kaj izhod prejema.
+• Strani albumov, seznamov predvajanja in shranjene glasbe imajo skupno glavo: leto, število pesmi, trajanje ter številke plošč in skladb.
+• Števila pod naslovom vsakega seznama, enovrstična obvestila ter jasnejša prazna stanja in stanja napake.
+• iPad: stranska vrstica dobi Domov in Iskanje, minipredvajalnik in pasica povezave pa ostaneta na vsaki strani.
+• Popravki: pri izvajalcih piše »1 album«, ne »Albumi: 1«; besedila v Predvajanju in Nastavitvi ustrezajo novemu predvajalniku.
+### description
+Vespertine predvaja vašo lastno glasbo na iPhonu in iPadu: hi-res datoteke v njihovih izvirnih formatih, z vašega Maca, omrežne skupne rabe ali aplikacije Datoteke. Brez računa in brez naročnine.
+
+PREDVAJALNIK, KI SE DVIGNE IZ MINIPREDVAJALNIKA
+Zaženite pesem in minipredvajalnik vas spremlja na vsakem zavihku. Tapnite ga ali povlecite navzgor in celoten predvajalnik se dvigne nad knjižnico: ovitek ali plošča, ki se vrti z glasbo, tanek medeninast drsnik, naključno, prejšnja, predvajaj, naslednja in ponovi. Čakalna vrsta prevzame mesto ovitka in ga nato vrne. Povlecite navzdol, da predvajalnik odložite. Besedila pesmi, navadna ali sinhronizirana, ko glasba prihaja z vašega Maca, odprete kar iz predvajalnika.
+
+DOMOV, KNJIŽNICA, ISKANJE
+Domov je mesto, kjer se aplikacija odpre: police s tem, kar ste nazadnje dodali in predvajali, priljubljeno in seznami predvajanja, hi-res in prostorski albumi ter pesmi, ki jih predvajate najpogosteje. Iskanje ima svoj zavihek, zato je polje vedno na očeh. Knjižnica prikazuje albume v mreži ali v Cover Flowu, izvajalce, pesmi, žanre, sezname predvajanja in priljubljeno. Stran albuma kaže leto, število pesmi, trajanje ter številke plošč in skladb.
+
+VIDITE, KAJ IZHOD PREJEMA
+Minipredvajalnik in predvajalnik prikazujeta signal kot Vespertine na Macu: vzorčno frekvenco in bitno globino, ki prideta do izhoda, s polno piko, ko datoteka prispe nespremenjena, in obročem, ko je bila pretvorjena.
+
+VAŠA GLASBA, KJER JE
+• Vaš Mac: povežite aplikacijo z Vespertinom za Mac in tu predvajajte njegovo celotno knjižnico. Formate, ki jih iOS ne more odpreti, na primer DSD, APE ali WavPack, Mac najprej pretvori v FLAC.
+• Omrežna skupna raba: dodajte skupno rabo SMB na NAS-u ali drugem računalniku in jo predvajajte povsem brez Maca, doma ali na poti prek lastnega VPN-ja, na primer Tailscale.
+• Datoteke: dodajte mapo iz aplikacije Datoteke, tudi z USB-ključa, ali odprite pesem v Vespertinu iz druge aplikacije.
+
+Iz skupne rabe ali mape aplikacija predvaja FLAC, ALAC, AAC, WAV, AIFF, MP3 in DSD (DSF in DFF) ter APE, WavPack, Ogg Vorbis in Opus v stereu.
+
+PREDVAJAJ NA
+Izberite Ta iPhone ali Ta iPad in glasba igra prek zvočnika, slušalk ali USB DAC-a, ob zaklenjenem zaslonu in s krmilnimi elementi na zaklenjenem zaslonu. Vsak izhod pove, kaj bo predvajal, preden ga izberete.
+
+IMEJTE JO S SEBOJ
+Shranite albume in sezname predvajanja v napravo in jih predvajajte brez povezave: v letalu, na poti. Vi izberete, koliko prostora smejo zasesti.
+
+OBLIKUJTE ZVOK
+• Izenačevalnik z do 20 pasovi: uvozite datoteko AutoEQ ali Equalizer APO ali uporabite deset grafičnih pasov. Vsak izhod ohrani svojega.
+• Hitrost predvajanja, z ohranitvijo višine tona ali brez nje.
+• Ravnovesje levo/desno, shranjeno za vsak izhod.
+• ReplayGain po skladbi ali po albumu, s predojačevalnikom.
+• Crossfade od 1 do 12 sekund, privzeto izklopljen.
+• Časovnik za spanje, ki zvok postopno utiša, nato pa predvajanje zaustavi.
+
+NAREJENO ZA IPAD
+Stranska vrstica ima Domov, Trenutno igra, Iskanje, knjižnico, čakalno vrsto in izhod na dotik stran, minipredvajalnik pa ostane na vsaki strani. Postavitve se prilagajajo pokončni in ležeči legi ter velikosti okna. Bližnjice na tipkovnici preklapljajo med razdelki in upravljajo predvajanje.
+
+TUDI DALJINEC ZA VAŠ MAC
+Z Vespertinom na Macu izberete, kje Mac predvaja (njegovi zvočniki, USB DAC, sprejemnik ali skupina zvočnikov), nastavite njegovo glasnost, izenačevalnik in ravnovesje ter izberete, kaj sledi.
+
+NAJPREJ POSKUSITE
+Vgrajeni demo odpre izmišljeno knjižnico z vsemi zasloni aplikacije, da se lahko razgledate, preden karkoli povežete.
+
+ZASEBNO ŽE PO ZASNOVI
+Brez računov, brez oglasov, brez sledenja. Aplikacija se povezuje samo z Maci, ki jih povežete, in s skupnimi rabami, ki jih dodate. V 44 jezikih. Vespertine je odprtokoden pod licenco GPL. Vespertine za Mac je brezplačen na vespertineapp.com.
+### caps
+h-nowplaying: Hi-res glasba v predvajalniku, narejenem zanjo
+h-home: Domov se odpre z vašo glasbo
+h-album: Albumi, ki povedo več
+h-search: Iskanje, vedno na očeh
+h-queue: Čakalna vrsta prevzame mesto ovitka
+h-lyrics: Besedila pesmi, navadna ali sinhronizirana
+h-sources: Vaš Mac, vaš NAS, vaše Datoteke
+h-playon: Tukaj, na DAC-u ali na Macu
+h-coverflow: Cover Flow
+h-playback: Oblikujte zvok
+h-ipadhome: Vsa knjižnica, eno stransko vrstico stran
+l-home: Police: nedavno, priljubljeno, seznami, hi-res
+l-album: Leto, pesmi, trajanje, izvajalec v medenini
+l-search: Svoj zavihek, polje pripravljeno
+l-lyrics: Veliko besedilo čez zamegljen ovitek
+l-sources: Za predvajanje Maca ne potrebujete
+l-playon: Vsak izhod pove, kaj bo predvajal
+l-coverflow: Nagnite za drugačno perspektivo
+l-playback: 20-pasovni EQ, hitrost, ravnovesje, ReplayGain
+p-home: Domov s stransko vrstico, policami in minipredvajalnikom
+p-nowplaying: Stran Trenutno igra
+p-album: Vrstica podatkov, izvajalec v medenini
+p-search: Stran Iskanje v stranski vrstici
+p-queue: Stran Čakalna vrsta
+p-lyrics: Besedila čez zamegljen ovitek
+p-sources: Viri
+p-playon: Predvajaj na
+p-coverflow: Albumi v Cover Flowu
+p-playback: Predvajanje: EQ, hitrost, ravnovesje

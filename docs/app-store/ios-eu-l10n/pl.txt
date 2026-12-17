@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Twoja biblioteka muzyki hi-res
+### promo
+Nowy odtwarzacz, karty Główna i Szukaj, teksty piosenek i Cover Flow – dla biblioteki na Macu, NAS-ie lub w Plikach. Bez konta, bez reklam, bez śledzenia.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,korektor,autoeq,teksty,smb,nas,audiofil,cover flow,odtwarzacz
+### whatsNew
+• Nowy odtwarzacz. Stuknij minipasek lub przesuń go w górę, a odtwarzacz wysunie się nad to, co robisz; przesuń w dół, aby go schować. Kolejka zajmuje miejsce okładki i oddaje je, gdy o to poprosisz.
+• Aplikacja otwiera się na ekranie Główna: półki z ostatnio dodaną i odtwarzaną muzyką, ulubione i playlisty, albumy hi-res i surround oraz najczęściej odtwarzane utwory.
+• Szukaj ma własną kartę, a pole wyszukiwania jest zawsze na widoku.
+• Wygląd Maca na telefonie: mosiężne suwaki i przyciski, tytuły z szeryfami oraz plakietka sygnału, która pokazuje, co otrzymuje wyjście.
+• Strony albumów, playlist i zachowanej muzyki mają wspólny nagłówek: rok, liczbę utworów, czas trwania, numery płyt i ścieżek.
+• Liczby pod tytułem każdej listy, jednowierszowe komunikaty oraz czytelniejsze stany pustych list i błędów.
+• iPad: pasek boczny zyskał Główną i Szukaj, a minipasek i baner połączenia pozostają na każdej stronie.
+• Poprawki: przy wykonawcach widnieje „1 album”, a nie „Albumy: 1”; teksty w Odtwarzaniu i Konfiguracji pasują do nowego odtwarzacza.
+### description
+Vespertine odtwarza Twoją własną muzykę na iPhonie i iPadzie: pliki hi-res w ich własnych formatach, z Twojego Maca, udziału sieciowego lub aplikacji Pliki. Bez konta i bez subskrypcji.
+
+ODTWARZACZ, KTÓRY WYSUWA SIĘ Z MINIPASKA
+Włącz utwór, a minipasek towarzyszy Ci na każdej karcie. Stuknij go lub przesuń w górę, a pełny odtwarzacz wysunie się nad biblioteką: okładka albo płyta obracająca się razem z muzyką, cienki mosiężny suwak postępu, losowo, poprzedni, odtwarzaj, następny i powtarzaj. Kolejka zajmuje miejsce okładki i je oddaje. Przesuń w dół, aby schować odtwarzacz. Teksty piosenek – zwykłe lub zsynchronizowane, gdy muzyka pochodzi z Twojego Maca – otwierasz wprost z odtwarzacza.
+
+GŁÓWNA, BIBLIOTEKA, SZUKAJ
+Główna to ekran, na którym otwiera się aplikacja: półki z ostatnio dodaną i odtwarzaną muzyką, ulubione i playlisty, albumy hi-res i surround oraz najczęściej odtwarzane utwory. Szukaj ma własną kartę, więc pole wyszukiwania jest zawsze na widoku. Biblioteka pokazuje albumy w siatce lub w Cover Flow, wykonawców, utwory, gatunki, playlisty i ulubione. Strona albumu podaje rok, liczbę utworów, czas trwania oraz numery płyt i ścieżek.
+
+ZOBACZ, CO OTRZYMUJE WYJŚCIE
+Minipasek i odtwarzacz pokazują sygnał tak jak Vespertine na Macu: częstotliwość próbkowania i głębię bitową docierające do wyjścia, z pełną kropką, gdy plik dociera bez zmian, i pierścieniem, gdy został przekonwertowany.
+
+TWOJA MUZYKA, TAM GDZIE JEST
+• Twój Mac: sparuj aplikację z Vespertine na Maca i odtwarzaj tu całą jego bibliotekę. Formaty, których iOS nie otworzy, takie jak DSD, APE czy WavPack, są najpierw konwertowane na Macu do FLAC.
+• Udział sieciowy: dodaj udział SMB na NAS-ie lub innym komputerze i odtwarzaj go bez Maca, w domu lub poza nim przez własną sieć VPN, na przykład Tailscale.
+• Pliki: dodaj folder z aplikacji Pliki, także z dysku USB, albo otwórz utwór w Vespertine z innej aplikacji.
+
+Z udziału lub folderu aplikacja odtwarza FLAC, ALAC, AAC, WAV, AIFF, MP3 i DSD (DSF i DFF) oraz APE, WavPack, Ogg Vorbis i Opus w stereo.
+
+ODTWARZAJ NA
+Wybierz Ten iPhone lub Ten iPad, a muzyka popłynie z głośnika, słuchawek lub DAC-a USB, przy zablokowanym ekranie i z elementami sterowania na ekranie blokady. Każde wyjście informuje, co odtworzy, zanim je wybierzesz.
+
+MIEJ JĄ PRZY SOBIE
+Zachowaj albumy i playlisty na urządzeniu i odtwarzaj je bez połączenia: w samolocie, w drodze. Sam wybierasz, ile miejsca mogą zajmować.
+
+UKSZTAŁTUJ BRZMIENIE
+• Korektor do 20 pasm: zaimportuj plik AutoEQ lub Equalizer APO albo użyj dziesięciu pasm graficznych. Każde wyjście zachowuje własny.
+• Prędkość odtwarzania, z zachowaniem wysokości dźwięku lub bez.
+• Balans lewy/prawy, zachowany osobno dla każdego wyjścia.
+• ReplayGain dla utworu lub albumu, z przedwzmacniaczem.
+• Przenikanie od 1 do 12 sekund, domyślnie wyłączone.
+• Wyłącznik czasowy, który stopniowo wycisza, a potem wstrzymuje odtwarzanie.
+
+STWORZONA DLA IPADA
+Pasek boczny trzyma Główną, Teraz odtwarzane, Szukaj, bibliotekę, kolejkę i wyjście o jedno stuknięcie, a minipasek pozostaje na każdej stronie. Układy dopasowują się do orientacji pionowej, poziomej i rozmiaru okna. Skróty klawiszowe przełączają sekcje i sterują odtwarzaniem.
+
+TAKŻE PILOT DO TWOJEGO MACA
+Dzięki Vespertine na Macu wybierasz, gdzie Mac odtwarza (przez głośniki, DAC USB, amplituner lub grupę głośników), ustawiasz jego głośność, korektor i balans oraz decydujesz, co zagra dalej.
+
+WYPRÓBUJ NAJPIERW
+Wbudowane demo otwiera wymyśloną bibliotekę z każdym ekranem aplikacji, aby można było się rozejrzeć, zanim cokolwiek podłączysz.
+
+PRYWATNA Z ZAŁOŻENIA
+Bez kont, bez reklam, bez śledzenia. Aplikacja łączy się tylko z Macami, które sparujesz, i udziałami, które dodasz. W 44 językach. Vespertine jest otwartoźródłowa na licencji GPL. Vespertine na Maca jest bezpłatna na vespertineapp.com.
+### caps
+h-nowplaying: Muzyka hi-res w odtwarzaczu stworzonym dla niej
+h-home: Główna otwiera się na Twojej muzyce
+h-album: Albumy, które mówią więcej
+h-search: Szukaj, zawsze na widoku
+h-queue: Kolejka zajmuje miejsce okładki
+h-lyrics: Teksty, zwykłe lub zsynchronizowane
+h-sources: Twój Mac, Twój NAS, Twoje Pliki
+h-playon: Tu, na DAC-u lub na Macu
+h-coverflow: Cover Flow
+h-playback: Ukształtuj brzmienie
+h-ipadhome: Cała biblioteka w pasku bocznym
+l-home: Półki: ostatnio dodane, ulubione, playlisty, hi-res
+l-album: Rok, utwory, czas, wykonawca w mosiądzu
+l-search: Własna karta, pole gotowe
+l-lyrics: Duże teksty na rozmytej okładce
+l-sources: Do odtwarzania nie trzeba Maca
+l-playon: Każde wyjście mówi, co odtworzy
+l-coverflow: Przechyl, by zmienić perspektywę
+l-playback: Korektor 20 pasm, prędkość, balans, ReplayGain
+p-home: Główna z paskiem bocznym, półkami i minipaskiem
+p-nowplaying: Strona Teraz odtwarzane
+p-album: Wiersz informacji, wykonawca w mosiądzu
+p-search: Strona Szukaj na pasku bocznym
+p-queue: Strona Kolejka
+p-lyrics: Teksty nad rozmytą okładką
+p-sources: Źródła
+p-playon: Odtwarzaj na
+p-coverflow: Albumy w Cover Flow
+p-playback: Odtwarzanie: korektor, prędkość, balans

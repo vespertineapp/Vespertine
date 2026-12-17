@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Vaša hi-res glazbena knjižnica
+### promo
+Novi player, kartice Početna i Traži, tekstovi pjesama i Cover Flow za knjižnicu na Macu, NAS-u ili u Datotekama. Bez računa, bez oglasa, bez praćenja.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,ekvalizator,autoeq,tekstovi,smb,nas,audiofil,cover flow
+### whatsNew
+• Novi player. Dodirnite mini player ili ga povucite prema gore i podići će se iznad onoga što radite; povucite prema dolje da ga sklonite. Red čekanja preuzima mjesto omota i vraća ga kad to zatražite.
+• Aplikacija se otvara na Početnoj: police s onim što ste zadnje dodali i reproducirali, omiljeno i popisi, hi-res i surround albumi te pjesme koje najčešće slušate.
+• Traži ima vlastitu karticu, a polje je uvijek na vidiku.
+• Izgled Maca na telefonu: mjedeni klizači i gumbi, naslovi sa serifima i značka signala koja pokazuje što izlaz prima.
+• Stranice albuma, popisa i sačuvane glazbe dijele isto zaglavlje: godina, broj pjesama, trajanje, brojevi diska i zapisa.
+• Brojevi ispod naslova svakog popisa, obavijesti u jednom retku te jasnija prazna stanja i stanja pogreške.
+• iPad: bočna traka dobiva Početnu i Traži, a mini player i traka veze ostaju na svakoj stranici.
+• Ispravci: kod izvođača piše „1 album”, a ne „Albumi: 1”; tekstovi u Reprodukciji i Postavljanju usklađeni su s novim playerom.
+### description
+Vespertine reproducira vašu vlastitu glazbu na iPhoneu i iPadu: hi-res datoteke u njihovim izvornim formatima, s vašeg Maca, mrežnog dijeljenja ili aplikacije Datoteke. Bez računa i bez pretplate.
+
+PLAYER KOJI SE DIŽE IZ MINI PLAYERA
+Pokrenite pjesmu i mini player ostaje s vama na svakoj kartici. Dodirnite ga ili povucite prema gore i cijeli se player diže iznad knjižnice: omot ili ploča koja se vrti uz glazbu, tanak mjedeni klizač, nasumično, prethodna, reproduciraj, sljedeća i ponovi. Red čekanja preuzima mjesto omota i zatim ga vraća. Povucite prema dolje da sklonite player. Tekstovi pjesama, obični ili sinkronizirani kad glazba dolazi s vašeg Maca, otvaraju se iz samog playera.
+
+POČETNA, KNJIŽNICA, TRAŽI
+Početna je mjesto na kojem se aplikacija otvara: police s onim što ste zadnje dodali i reproducirali, omiljeno i popisi, hi-res i surround albumi te pjesme koje najčešće slušate. Traži ima vlastitu karticu pa je polje uvijek na vidiku. Knjižnica prikazuje albume u mreži ili u Cover Flowu, izvođače, pjesme, žanrove, popise i omiljeno. Stranica albuma prikazuje godinu, broj pjesama, trajanje te brojeve diska i zapisa.
+
+VIDITE ŠTO IZLAZ PRIMA
+Mini player i player prikazuju signal kao Vespertine na Macu: frekvenciju uzorkovanja i dubinu bita koji stižu do izlaza, s punom točkom kad datoteka stigne neizmijenjena i prstenom kad je pretvorena.
+
+VAŠA GLAZBA, TAMO GDJE JE
+• Vaš Mac: uparite aplikaciju s Vespertineom za Mac i reproducirajte ovdje cijelu njegovu knjižnicu. Formati koje iOS ne može otvoriti, poput DSD-a, APE-a ili WavPacka, prvo se na Macu pretvaraju u FLAC.
+• Mrežno dijeljenje: dodajte SMB dijeljenje na NAS-u ili drugom računalu i reproducirajte ga bez ikakvog Maca, kod kuće ili izvan nje preko vlastitog VPN-a, primjerice Tailscalea.
+• Datoteke: dodajte mapu iz aplikacije Datoteke, uključujući USB pogon, ili otvorite pjesmu u Vespertineu iz druge aplikacije.
+
+Iz dijeljenja ili mape aplikacija reproducira FLAC, ALAC, AAC, WAV, AIFF, MP3 i DSD (DSF i DFF) te APE, WavPack, Ogg Vorbis i Opus u stereu.
+
+REPRODUCIRAJ NA
+Odaberite Ovaj iPhone ili Ovaj iPad i glazba svira kroz zvučnik, slušalice ili USB DAC, uz zaključan zaslon i kontrole na zaključanom zaslonu. Svaki izlaz kaže što će reproducirati prije nego što ga odaberete.
+
+NOSITE JE UZ SEBE
+Sačuvajte albume i popise na uređaju i reproducirajte ih bez veze: u avionu, na putu. Vi birate koliko prostora smiju zauzeti.
+
+OBLIKUJTE ZVUK
+• Ekvalizator s do 20 pojaseva: uvezite datoteku AutoEQ ili Equalizer APO ili upotrijebite deset grafičkih pojaseva. Svaki izlaz pamti svoj.
+• Brzina reprodukcije, uz zadržavanje visine tona ili bez njega.
+• Ravnoteža lijevo/desno, zapamćena za svaki izlaz.
+• ReplayGain po zapisu ili po albumu, s predpojačalom.
+• Crossfade od 1 do 12 sekundi, prema zadanim postavkama isključen.
+• Mjerač vremena za spavanje koji postupno utišava, a zatim pauzira.
+
+NAPRAVLJENO ZA IPAD
+Bočna traka drži Početnu, Trenutačno svira, Traži, knjižnicu, red čekanja i izlaz na jedan dodir, a mini player ostaje na svakoj stranici. Rasporedi se prilagođavaju portretnom i pejzažnom prikazu te veličini prozora. Tipkovnički prečaci mijenjaju odjeljke i upravljaju reprodukcijom.
+
+TAKOĐER DALJINSKI UPRAVLJAČ ZA VAŠ MAC
+S Vespertineom na Macu birate gdje Mac reproducira (njegovi zvučnici, USB DAC, prijemnik ili grupa zvučnika), podešavate njegovu glasnoću, ekvalizator i ravnotežu te birate što slijedi.
+
+PRVO ISPROBAJTE
+Ugrađeni demo otvara izmišljenu knjižnicu sa svakim zaslonom aplikacije kako biste se mogli snaći prije nego što išta povežete.
+
+PRIVATNO PO DIZAJNU
+Bez računa, bez oglasa, bez praćenja. Aplikacija se povezuje samo s Macovima koje uparite i dijeljenjima koja dodate. Na 44 jezika. Vespertine je otvorenog koda pod licencom GPL. Vespertine za Mac besplatan je na vespertineapp.com.
+### caps
+h-nowplaying: Hi-res glazba u playeru stvorenom za nju
+h-home: Početna se otvara na vašoj glazbi
+h-album: Albumi koji govore više
+h-search: Traži, uvijek na vidiku
+h-queue: Red čekanja preuzima mjesto omota
+h-lyrics: Tekstovi pjesama, obični ili sinkronizirani
+h-sources: Vaš Mac, vaš NAS, vaše Datoteke
+h-playon: Ovdje, na DAC-u ili na Macu
+h-coverflow: Cover Flow
+h-playback: Oblikujte zvuk
+h-ipadhome: Cijela knjižnica u jednoj bočnoj traci
+l-home: Police: nedavno dodano, omiljeno, popisi, hi-res
+l-album: Godina, pjesme, trajanje, izvođač u mjedi
+l-search: Vlastita kartica, polje spremno
+l-lyrics: Veliki tekstovi preko zamućenog omota
+l-sources: Za reprodukciju ne treba Mac
+l-playon: Svaki izlaz kaže što će reproducirati
+l-coverflow: Nagnite za promjenu perspektive
+l-playback: EQ s 20 pojaseva, brzina, ravnoteža, ReplayGain
+p-home: Početna s bočnom trakom, policama i mini playerom
+p-nowplaying: Stranica Trenutačno svira
+p-album: Redak s podacima, izvođač u mjedi
+p-search: Stranica Traži u bočnoj traci
+p-queue: Stranica Red čekanja
+p-lyrics: Tekstovi preko zamućenog omota
+p-sources: Izvori
+p-playon: Reproduciraj na
+p-coverflow: Albumi u Cover Flowu
+p-playback: Reprodukcija: EQ, brzina, ravnoteža

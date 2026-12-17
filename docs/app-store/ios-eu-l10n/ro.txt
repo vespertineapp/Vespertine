@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Biblioteca ta muzicală hi-res
+### promo
+Un player nou, filele Acasă și Căutare, versuri și Cover Flow, pentru biblioteca de pe Mac, de pe un NAS sau din Fișiere. Fără cont, fără reclame, fără urmărire.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,egalizator,autoeq,versuri,smb,nas,audiofil,cover flow,player
+### whatsNew
+• Un player nou. Atinge miniplayerul sau trage-l în sus și se ridică peste ce faci; trage în jos ca să-l ascunzi. Coada preia locul copertei și o înapoiază când ceri.
+• Aplicația se deschide pe Acasă: rafturi cu ce ai adăugat și ascultat ultima dată, favoritele și playlisturile tale, albume hi-res și surround și melodiile pe care le asculți cel mai des.
+• Căutarea are propria filă, cu câmpul mereu la vedere.
+• Aspectul Mac-ului pe telefon: glisoare și butoane de alamă, titluri cu serife și insigna de semnal care arată ce primește ieșirea.
+• Paginile de album, de playlist și de muzică păstrată au același antet: anul, numărul de melodii, durata, numerele de disc și de piesă.
+• Numărul de elemente sub fiecare titlu de listă, notificări pe un singur rând și stări goale și de eroare mai clare.
+• iPad: bara laterală primește Acasă și Căutare, iar miniplayerul și bannerul de conexiune rămân pe fiecare pagină.
+• Remedieri: la artiști apare „1 album”, nu „Albume: 1”; textele din Redare și Configurare se potrivesc cu noul player.
+### description
+Vespertine redă muzica ta pe iPhone și iPad: fișiere hi-res în formatele lor, de pe Mac, dintr-o partajare de rețea sau din aplicația Fișiere. Fără cont și fără abonament.
+
+UN PLAYER CARE SE RIDICĂ DIN MINIPLAYER
+Pornește o melodie și miniplayerul rămâne cu tine pe fiecare filă. Atinge-l sau trage-l în sus, iar playerul complet se ridică peste bibliotecă: coperta sau un disc care se rotește odată cu muzica, un glisor subțire de alamă, amestecare, piesa anterioară, redare, piesa următoare și repetare. Coada preia locul copertei și îl înapoiază. Trage în jos ca să ascunzi playerul. Versurile, simple sau sincronizate când muzica vine de pe Mac, se deschid din interiorul lui.
+
+ACASĂ, BIBLIOTECĂ, CĂUTARE
+Acasă este locul unde se deschide aplicația: rafturi cu ce ai adăugat și ascultat ultima dată, favoritele și playlisturile tale, albume hi-res și surround și melodiile pe care le asculți cel mai des. Căutarea are propria filă, așa că câmpul este mereu la vedere. Biblioteca are albumele într-o grilă sau în Cover Flow, artiștii, melodiile, genurile, playlisturile și favoritele. Pagina unui album arată anul, câte melodii are, cât durează și numerele de disc și de piesă.
+
+VEZI CE PRIMEȘTE IEȘIREA
+Miniplayerul și playerul arată semnalul ca Vespertine pe Mac: frecvența de eșantionare și adâncimea de biți care ajung la ieșire, cu un punct plin când fișierul ajunge neatins și un inel când a fost convertit.
+
+MUZICA TA, UNDE SE AFLĂ
+• Mac-ul tău: asociază aplicația cu Vespertine pentru Mac și redă aici toată biblioteca lui. Formatele pe care iOS nu le poate deschide, cum sunt DSD, APE sau WavPack, sunt convertite mai întâi în FLAC pe Mac.
+• O partajare de rețea: adaugă o partajare SMB de pe un NAS sau de pe alt computer și redă-o fără niciun Mac, acasă sau în deplasare prin propriul VPN, cum ar fi Tailscale.
+• Fișiere: adaugă un dosar din aplicația Fișiere, inclusiv de pe o unitate USB, sau deschide o melodie în Vespertine din altă aplicație.
+
+Dintr-o partajare sau dintr-un dosar, aplicația redă FLAC, ALAC, AAC, WAV, AIFF, MP3 și DSD (DSF și DFF), precum și APE, WavPack, Ogg Vorbis și Opus în stereo.
+
+REDĂ PE
+Alege Acest iPhone sau Acest iPad, iar muzica se aude pe difuzor, în căști sau pe un DAC USB, cu ecranul blocat și comenzi pe ecranul de blocare. Fiecare ieșire spune ce va reda înainte să o alegi.
+
+ȚINE-O CU TINE
+Păstrează albume și playlisturi pe dispozitiv și redă-le fără conexiune: în avion, pe drum. Alegi tu cât spațiu pot ocupa.
+
+MODELEAZĂ SUNETUL
+• Egalizator cu până la 20 de benzi: importă un fișier AutoEQ sau Equalizer APO ori folosește zece benzi grafice. Fiecare ieșire îl păstrează pe al ei.
+• Viteză de redare, cu sau fără păstrarea înălțimii sunetului.
+• Balans stânga/dreapta, păstrat pentru fiecare ieșire.
+• ReplayGain pe piesă sau pe album, cu preamplificare.
+• Crossfade de la 1 la 12 secunde, dezactivat implicit.
+• Temporizator de somn care reduce treptat volumul, apoi întrerupe redarea.
+
+FĂCUT PENTRU IPAD
+O bară laterală ține Acasă, În redare, Căutarea, biblioteca, coada și ieșirea la o atingere distanță, iar miniplayerul rămâne pe fiecare pagină. Aspectele se adaptează la modul portret, la cel peisaj și la dimensiunea ferestrei. Comenzile rapide de la tastatură schimbă secțiunile și controlează redarea.
+
+ȘI O TELECOMANDĂ PENTRU MAC
+Cu Vespertine pe Mac, alegi unde redă Mac-ul (difuzoarele lui, un DAC USB, un receiver sau un grup de difuzoare), îi reglezi volumul, egalizatorul și balansul și alegi ce urmează.
+
+ÎNCEARCĂ ÎNTÂI
+Demonstrația încorporată deschide o bibliotecă inventată, cu fiecare ecran al aplicației, ca să arunci o privire înainte să conectezi ceva.
+
+CONFIDENȚIALĂ PRIN CONCEPȚIE
+Fără conturi, fără reclame, fără urmărire. Aplicația se conectează doar la Mac-urile pe care le asociezi și la partajările pe care le adaugi. În 44 de limbi. Vespertine este open source sub GPL. Vespertine pentru Mac este gratuit pe vespertineapp.com.
+### caps
+h-nowplaying: Muzică hi-res, într-un player făcut pentru ea
+h-home: Acasă se deschide pe muzica ta
+h-album: Albume care spun mai mult
+h-search: Căutare, mereu la vedere
+h-queue: Coada preia locul copertei
+h-lyrics: Versuri, simple sau sincronizate
+h-sources: Mac-ul tău, NAS-ul tău, Fișierele tale
+h-playon: Redă aici, pe un DAC sau pe Mac
+h-coverflow: Cover Flow
+h-playback: Modelează sunetul
+h-ipadhome: Toată biblioteca, la o bară laterală distanță
+l-home: Rafturi: recente, favorite, playlisturi, hi-res
+l-album: An, melodii, durată, artist în alamă
+l-search: Filă proprie, câmp pregătit
+l-lyrics: Versuri mari peste coperta estompată
+l-sources: Nu ai nevoie de Mac ca să redai
+l-playon: Fiecare ieșire spune ce va reda
+l-coverflow: Înclină pentru a schimba perspectiva
+l-playback: EQ cu 20 de benzi, viteză, balans, ReplayGain
+p-home: Acasă cu bară laterală, rafturi și miniplayer
+p-nowplaying: Pagina În redare
+p-album: Linie de detalii, artist în alamă
+p-search: Pagina Căutare în bara laterală
+p-queue: Pagina Coadă
+p-lyrics: Versuri peste coperta estompată
+p-sources: Surse
+p-playon: Redă pe
+p-coverflow: Albume în Cover Flow
+p-playback: Redare: EQ, viteză, balans

@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Jouw hi-res-muziekbibliotheek
+### promo
+Een nieuwe speler, tabbladen Home en Zoek, songteksten en Cover Flow, voor de bibliotheek op je Mac, een NAS of Bestanden. Geen account, geen advertenties, geen tracking.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,songtekst,smb,nas,audiofiel,cover flow
+### whatsNew
+• Een nieuwe speler. Tik op de minispeler of veeg omhoog, en hij komt boven alles uit waar je mee bezig bent; veeg omlaag om hem weg te leggen. De wachtrij neemt de plaats van de hoes in en geeft die terug wanneer je erom vraagt.
+• De app opent op Home: planken met wat je het laatst hebt toegevoegd en afgespeeld, je favorieten en playlists, hi-res- en surroundalbums en de nummers die je het vaakst speelt.
+• Zoeken heeft een eigen tabblad, met het zoekveld altijd in beeld.
+• De look van de Mac op je telefoon: koperen schuifregelaars en knoppen, titels met schreef en de signaalbadge die laat zien wat de uitvoer ontvangt.
+• Pagina’s van albums, playlists en bewaarde muziek delen één kop: jaar, aantal nummers, duur, schijf- en tracknummers.
+• Aantallen onder elke lijsttitel, meldingen van één regel en duidelijkere lege en foutstaten.
+• iPad: de zijbalk krijgt Home en Zoek, en de minispeler en de verbindingsbanner blijven op elke pagina.
+• Verbeteringen: bij artiesten staat “1 album” in plaats van “Albums: 1”; de teksten bij Afspelen en Configuratie sluiten aan op de nieuwe speler.
+### description
+Vespertine speelt je eigen muziek af op iPhone en iPad: hi-res-bestanden in hun eigen formaten, vanaf je Mac, een netwerkshare of de app Bestanden. Geen account en geen abonnement.
+
+EEN SPELER DIE OMHOOG KOMT UIT DE MINISPELER
+Start een nummer en de minispeler blijft bij je op elk tabblad. Tik erop of veeg omhoog, en de volledige speler komt boven de bibliotheek uit: de hoes of een plaat die met de muziek meedraait, een dunne koperen voortgangsbalk, willekeurig, vorige, afspelen, volgende en herhalen. De wachtrij neemt de plaats van de hoes in en geeft die weer terug. Veeg omlaag om de speler weg te leggen. Songteksten, gewoon of gesynchroniseerd wanneer de muziek van je Mac komt, open je vanuit de speler zelf.
+
+HOME, BIBLIOTHEEK, ZOEKEN
+Home is waar de app opent: planken met wat je het laatst hebt toegevoegd en afgespeeld, je favorieten en playlists, hi-res- en surroundalbums en de nummers die je het vaakst speelt. Zoeken heeft een eigen tabblad, zodat het veld altijd in beeld is. De bibliotheek toont albums in een raster of in Cover Flow, artiesten, nummers, genres, playlists en favorieten. De pagina van een album toont het jaar, het aantal nummers, de duur en de schijf- en tracknummers.
+
+ZIE WAT DE UITVOER ONTVANGT
+De minispeler en de speler tonen het signaal zoals Vespertine op de Mac: de samplefrequentie en bitdiepte die de uitvoer bereiken, met een gevulde stip als het bestand ongewijzigd aankomt en een ring als het is omgezet.
+
+JE MUZIEK, WAAR DIE STAAT
+• Je Mac: koppel aan Vespertine voor Mac en speel de hele bibliotheek hier af. Formaten die iOS niet kan openen, zoals DSD, APE of WavPack, worden eerst op de Mac naar FLAC omgezet.
+• Een netwerkshare: voeg een SMB-share op een NAS of andere computer toe en speel hem af zonder Mac, thuis of onderweg via je eigen VPN, zoals Tailscale.
+• Bestanden: voeg een map toe uit de app Bestanden, ook van een usb-stick, of open een nummer in Vespertine vanuit een andere app.
+
+Vanaf een share of een map speelt de app FLAC, ALAC, AAC, WAV, AIFF, MP3 en DSD (DSF en DFF), en APE, WavPack, Ogg Vorbis en Opus in stereo.
+
+SPEEL AF OP
+Kies Deze iPhone of Deze iPad, en de muziek klinkt via de speaker, je koptelefoon of een usb-DAC, met vergrendeld scherm en bediening op het toegangsscherm. Elke uitvoer zegt wat hij gaat afspelen voordat je kiest.
+
+NEEM HET MEE
+Bewaar albums en playlists op het apparaat en speel ze af zonder verbinding: in het vliegtuig, onderweg. Jij kiest hoeveel ruimte ze mogen innemen.
+
+VORM HET GELUID
+• Equalizer met maximaal 20 banden: importeer een AutoEQ- of Equalizer APO-bestand, of gebruik tien grafische banden. Elke uitvoer bewaart zijn eigen instelling.
+• Afspeelsnelheid, met of zonder behoud van de toonhoogte.
+• Balans links/rechts, per uitvoer bewaard.
+• ReplayGain per nummer of per album, met een voorversterker.
+• Overvloeien van 1 tot 12 seconden, standaard uit.
+• Slaaptimer die het geluid laat wegsterven en dan pauzeert.
+
+GEMAAKT VOOR IPAD
+Een zijbalk houdt Home, Speelt nu, Zoek, de bibliotheek, de wachtrij en de uitvoer binnen één tik bereik, en de minispeler blijft op elke pagina. Indelingen passen zich aan aan staande en liggende stand en aan de venstergrootte. Sneltoetsen wisselen van onderdeel en bedienen het afspelen.
+
+OOK EEN AFSTANDSBEDIENING VOOR JE MAC
+Met Vespertine op je Mac kies je waar de Mac afspeelt (via zijn luidsprekers, een usb-DAC, een receiver of een luidsprekergroep), stel je volume, equalizer en balans in en kies je wat er daarna wordt gespeeld.
+
+PROBEER HET EERST
+De ingebouwde demo opent een verzonnen bibliotheek met elk scherm van de app, zodat je rond kunt kijken voordat je iets koppelt.
+
+ONTWORPEN VOOR PRIVACY
+Geen accounts, geen advertenties, geen tracking. De app maakt alleen verbinding met de Macs die je koppelt en de shares die je toevoegt. In 44 talen. Vespertine is open source onder de GPL. Vespertine voor Mac is gratis via vespertineapp.com.
+### caps
+h-nowplaying: Hi-res-muziek, in een speler die erbij past
+h-home: Home opent met je muziek
+h-album: Albums die meer vertellen
+h-search: Zoeken, altijd in beeld
+h-queue: De wachtrij neemt de plaats van de hoes in
+h-lyrics: Songteksten, gewoon of gesynchroniseerd
+h-sources: Je Mac, je NAS, je Bestanden
+h-playon: Hier, op een DAC of op de Mac
+h-coverflow: Cover Flow
+h-playback: Vorm het geluid
+h-ipadhome: Je hele bibliotheek, één zijbalk verderop
+l-home: Planken: recent, favorieten, playlists, hi-res
+l-album: Jaar, nummers, duur, artiest in koper
+l-search: Eigen tabblad, veld klaar
+l-lyrics: Grote songteksten over de vage hoes
+l-sources: Geen Mac nodig om af te spelen
+l-playon: Elke uitvoer zegt wat hij speelt
+l-coverflow: Kantel om het perspectief te verschuiven
+l-playback: 20-bands EQ, snelheid, balans, ReplayGain
+p-home: Home met zijbalk, planken en minispeler
+p-nowplaying: Pagina Speelt nu
+p-album: Inforegel, artiest in koper
+p-search: Zoekpagina in de zijbalk
+p-queue: Pagina Wachtrij
+p-lyrics: Songteksten over de vage hoes
+p-sources: Bronnen
+p-playon: Speel af op
+p-coverflow: Albums in Cover Flow
+p-playback: Afspelen: EQ, snelheid, balans

@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Vaše hi-res hudební knihovna
+### promo
+Nový přehrávač, karty Domů a Hledat, texty písní a Cover Flow pro knihovnu na Macu, NAS nebo v Souborech. Bez účtu, bez reklam, bez sledování.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,ekvalizér,autoeq,texty,smb,nas,audiofil,cover flow,přehrávač
+### whatsNew
+• Nový přehrávač. Klepněte na minipřehrávač nebo přejeďte nahoru a přehrávač se vysune nad to, co děláte; přejetím dolů ho odložíte. Fronta zaujme místo obalu a na požádání ho vrátí.
+• Aplikace se otevírá na Domů: police s tím, co jste naposledy přidali a přehráli, oblíbené položky a playlisty, hi-res a prostorová alba a nejčastěji přehrávané skladby.
+• Hledat má vlastní kartu a pole je vždy na očích.
+• Vzhled Macu v telefonu: mosazné posuvníky a tlačítka, nadpisy s patkami a odznak signálu, který ukazuje, co výstup přijímá.
+• Stránky alb, playlistů a uchované hudby sdílejí jednu hlavičku: rok, počet skladeb, délku, čísla disků a stop.
+• Počty pod názvem každého seznamu, jednořádková oznámení a srozumitelnější prázdné a chybové stavy.
+• iPad: postranní panel získal Domů a Hledat a minipřehrávač i banner připojení zůstávají na každé stránce.
+• Opravy: u interpretů je „1 album“, ne „Alba: 1“; texty v Přehrávání a Nastavení odpovídají novému přehrávači.
+### description
+Vespertine přehrává vaši vlastní hudbu na iPhonu a iPadu: hi-res soubory v jejich vlastních formátech, z vašeho Macu, síťového sdílení nebo aplikace Soubory. Bez účtu a bez předplatného.
+
+PŘEHRÁVAČ, KTERÝ SE VYSOUVÁ Z MINIPŘEHRÁVAČE
+Spusťte skladbu a minipřehrávač vás doprovází na každé kartě. Klepněte na něj nebo přejeďte nahoru a celý přehrávač se vysune nad knihovnu: obal nebo deska, která se točí s hudbou, tenký mosazný posuvník, náhodné přehrávání, předchozí, přehrát, další a opakovat. Fronta zaujme místo obalu a pak ho vrátí. Přejetím dolů přehrávač odložíte. Texty písní, prosté nebo synchronizované, když hudba pochází z vašeho Macu, otevřete přímo z přehrávače.
+
+DOMŮ, KNIHOVNA, HLEDÁNÍ
+Domů je místo, kde se aplikace otevírá: police s tím, co jste naposledy přidali a přehráli, oblíbené položky a playlisty, hi-res a prostorová alba a nejčastěji přehrávané skladby. Hledat má vlastní kartu, takže pole je vždy na očích. Knihovna zobrazuje alba v mřížce nebo v Cover Flow, interprety, skladby, žánry, playlisty a oblíbené. Stránka alba ukazuje rok, počet skladeb, délku a čísla disků a stop.
+
+VIDĚT, CO VÝSTUP PŘIJÍMÁ
+Minipřehrávač i přehrávač zobrazují signál jako Vespertine na Macu: vzorkovací frekvenci a bitovou hloubku, které dorazí na výstup, s plnou tečkou, když soubor dorazí beze změny, a kroužkem, když byl převeden.
+
+VAŠE HUDBA TAM, KDE JE
+• Váš Mac: spárujte aplikaci s Vespertine pro Mac a přehrávejte zde celou jeho knihovnu. Formáty, které iOS neotevře, například DSD, APE nebo WavPack, se na Macu nejprve převedou do FLAC.
+• Síťové sdílení: přidejte sdílení SMB na NAS nebo jiném počítači a přehrávejte ho zcela bez Macu, doma i na cestách přes vlastní VPN, například Tailscale.
+• Soubory: přidejte složku z aplikace Soubory, včetně USB disku, nebo otevřete skladbu ve Vespertine z jiné aplikace.
+
+Ze sdílení nebo složky aplikace přehrává FLAC, ALAC, AAC, WAV, AIFF, MP3 a DSD (DSF a DFF) a také APE, WavPack, Ogg Vorbis a Opus ve stereu.
+
+PŘEHRÁVAT NA
+Vyberte Tento iPhone nebo Tento iPad a hudba hraje z reproduktoru, sluchátek nebo USB DAC, se zamčenou obrazovkou a ovládáním na zamčené obrazovce. Každý výstup řekne, co přehraje, ještě než ho vyberete.
+
+MĚJTE JI S SEBOU
+Uchovejte alba a playlisty v zařízení a přehrávejte je bez připojení: v letadle, na cestách. Vy určíte, kolik místa mohou zabrat.
+
+TVAROVÁNÍ ZVUKU
+• Ekvalizér až s 20 pásmy: importujte soubor AutoEQ nebo Equalizer APO, nebo použijte deset grafických pásem. Každý výstup si drží svůj.
+• Rychlost přehrávání, se zachováním výšky tónu i bez něj.
+• Vyvážení vlevo/vpravo, uchované pro každý výstup.
+• ReplayGain podle skladby nebo alba, s předzesílením.
+• Prolínání od 1 do 12 sekund, ve výchozím nastavení vypnuté.
+• Časovač vypnutí, který zvuk postupně ztlumí a pak pozastaví přehrávání.
+
+NAVRŽENO PRO IPAD
+Postranní panel drží Domů, Právě hraje, Hledat, knihovnu, frontu a výstup na jedno klepnutí a minipřehrávač zůstává na každé stránce. Rozvržení se přizpůsobuje na výšku, na šířku i velikosti okna. Klávesové zkratky přepínají sekce a ovládají přehrávání.
+
+TAKÉ DÁLKOVÝ OVLADAČ PRO VÁŠ MAC
+S Vespertine na Macu vyberete, kde Mac přehrává (jeho reproduktory, USB DAC, receiver nebo skupina reproduktorů), nastavíte jeho hlasitost, ekvalizér a vyvážení a vyberete, co zazní dál.
+
+NEJDŘÍV SI JI VYZKOUŠEJTE
+Vestavěné demo otevře vymyšlenou knihovnu se všemi obrazovkami aplikace, abyste se mohli porozhlédnout, než cokoli připojíte.
+
+SOUKROMÁ ZE ZÁKLADU
+Žádné účty, žádné reklamy, žádné sledování. Aplikace se připojuje jen k Macům, které spárujete, a ke sdílením, která přidáte. Ve 44 jazycích. Vespertine je open source pod licencí GPL. Vespertine pro Mac je zdarma na vespertineapp.com.
+### caps
+h-nowplaying: Hi-res hudba v přehrávači, který na ni sedí
+h-home: Domů se otevírá vaší hudbou
+h-album: Alba, která říkají víc
+h-search: Hledání, vždy na očích
+h-queue: Fronta zaujme místo obalu
+h-lyrics: Texty písní, prosté i synchronizované
+h-sources: Váš Mac, váš NAS, vaše Soubory
+h-playon: Tady, na DAC nebo na Macu
+h-coverflow: Cover Flow
+h-playback: Tvarujte zvuk
+h-ipadhome: Celá knihovna v postranním panelu
+l-home: Police: nově přidané, oblíbené, playlisty, hi-res
+l-album: Rok, skladby, délka, interpret v mosazi
+l-search: Vlastní karta, pole připravené
+l-lyrics: Velké texty nad rozostřeným obalem
+l-sources: K přehrávání nepotřebujete Mac
+l-playon: Každý výstup řekne, co přehraje
+l-coverflow: Nakloněním posunete perspektivu
+l-playback: 20pásmový EQ, rychlost, vyvážení, ReplayGain
+p-home: Domů s postranním panelem, policemi a minipřehrávačem
+p-nowplaying: Stránka Právě hraje
+p-album: Řádek údajů, interpret v mosazi
+p-search: Stránka hledání v postranním panelu
+p-queue: Stránka Fronta
+p-lyrics: Texty nad rozostřeným obalem
+p-sources: Zdroje
+p-playon: Přehrávat na
+p-coverflow: Alba v Cover Flow
+p-playback: Přehrávání: EQ, rychlost, vyvážení

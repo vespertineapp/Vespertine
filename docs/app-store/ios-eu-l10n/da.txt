@@ -1,0 +1,91 @@
+### name
+Vespertine
+### subtitle
+Dit hi-res-musikbibliotek
+### promo
+En ny afspiller, fanerne Hjem og Søg, sangtekster og Cover Flow – til biblioteket på din Mac, en NAS eller i Filer. Ingen konto, ingen reklamer, ingen sporing.
+### keywords
+lossless,flac,dsd,dac,usb,alac,offline,equalizer,autoeq,sangtekst,smb,nas,audiofil,cover flow
+### whatsNew
+• En ny afspiller. Tryk på miniafspilleren eller swipe op, så rejser den sig over det, du er i gang med; swipe ned for at lægge den væk. Køen overtager coverets plads og giver den tilbage, når du beder om det.
+• Appen åbner på Hjem: hylder med det, du senest har tilføjet og afspillet, dine favoritter og spillelister, hi-res- og surroundalbum og de sange, du afspiller mest.
+• Søg har sin egen fane, og feltet er altid i sigte.
+• Macens udseende på telefonen: skydere og knapper i messing, overskrifter med seriffer og signalmærket, der viser, hvad udgangen modtager.
+• Sider for album, spillelister og gemt musik deler én overskrift: år, antal sange, længde samt disk- og spornumre.
+• Antal under hver listetitel, beskeder på én linje og tydeligere tomme tilstande og fejlmeddelelser.
+• iPad: sidebjælken får Hjem og Søg, og miniafspilleren og forbindelsesbanneret bliver på hver side.
+• Rettelser: kunstnere viser “1 album” i stedet for “Album: 1”; teksterne i Afspilning og Opsætning passer til den nye afspiller.
+### description
+Vespertine afspiller din egen musik på iPhone og iPad: hi-res-filer i deres egne formater, fra din Mac, en netværksdeling eller appen Filer. Ingen konto og intet abonnement.
+
+EN AFSPILLER, DER REJSER SIG FRA MINIAFSPILLEREN
+Start en sang, og miniafspilleren følger med dig på hver fane. Tryk på den, eller swipe op, og den fulde afspiller rejser sig over biblioteket: coveret eller en plade, der drejer med musikken, en tynd skyder i messing, bland, forrige, afspil, næste og gentag. Køen overtager coverets plads og giver den tilbage. Swipe ned for at lægge afspilleren væk. Sangtekster, almindelige eller synkroniserede, når musikken kommer fra din Mac, åbner du inde fra afspilleren.
+
+HJEM, BIBLIOTEK, SØG
+Hjem er der, hvor appen åbner: hylder med det, du senest har tilføjet og afspillet, dine favoritter og spillelister, hi-res- og surroundalbum og de sange, du afspiller mest. Søg har sin egen fane, så feltet altid er i sigte. Biblioteket har album i et gitter eller i Cover Flow, kunstnere, sange, genrer, spillelister og favoritter. Et albums side viser år, antal sange, længde samt disk- og spornumre.
+
+SE, HVAD UDGANGEN MODTAGER
+Miniafspilleren og afspilleren viser signalet, som Vespertine gør det på Mac: den samplingsfrekvens og bitdybde, der når udgangen, med en udfyldt prik, når filen ankommer urørt, og en ring, når den er konverteret.
+
+DIN MUSIK, DER HVOR DEN ER
+• Din Mac: par den med Vespertine til Mac, og afspil hele dens bibliotek her. Formater, som iOS ikke kan åbne, såsom DSD, APE eller WavPack, konverteres først til FLAC på Mac’en.
+• En netværksdeling: tilføj en SMB-deling på en NAS eller en anden computer, og afspil den helt uden en Mac, hjemme eller på farten via dit eget VPN, for eksempel Tailscale.
+• Filer: tilføj en mappe fra appen Filer, også fra et USB-drev, eller åbn en sang i Vespertine fra en anden app.
+
+Fra en deling eller en mappe afspiller appen FLAC, ALAC, AAC, WAV, AIFF, MP3 og DSD (DSF og DFF) samt APE, WavPack, Ogg Vorbis og Opus i stereo.
+
+AFSPIL PÅ
+Vælg Denne iPhone eller Denne iPad, og musikken afspilles gennem højttaleren, dine hovedtelefoner eller en USB-DAC, med låst skærm og betjening på låseskærmen. Hver udgang fortæller, hvad den vil afspille, før du vælger den.
+
+HAV DEN MED
+Gem album og spillelister på enheden, og afspil dem uden forbindelse: i et fly, på farten. Du vælger, hvor meget plads de må fylde.
+
+FORM LYDEN
+• Equalizer med op til 20 bånd: importér en AutoEQ- eller Equalizer APO-fil, eller brug ti grafiske bånd. Hver udgang beholder sin egen.
+• Afspilningshastighed, med eller uden bevarelse af tonehøjden.
+• Balance venstre/højre, gemt for hver udgang.
+• ReplayGain pr. nummer eller pr. album, med forforstærker.
+• Crossfade fra 1 til 12 sekunder, slået fra som standard.
+• Sovetimer, der toner ud og derefter sætter på pause.
+
+LAVET TIL IPAD
+En sidebjælke holder Hjem, Spiller nu, Søg, biblioteket, køen og udgangen et tryk væk, og miniafspilleren bliver på hver side. Layouts tilpasser sig stående, liggende og vinduets størrelse. Tastaturgenveje skifter mellem sektioner og styrer afspilningen.
+
+OGSÅ EN FJERNBETJENING TIL DIN MAC
+Med Vespertine på din Mac vælger du, hvor Mac’en afspiller (dens højttalere, en USB-DAC, en receiver eller en højttalergruppe), indstiller dens lydstyrke, equalizer og balance og vælger, hvad der afspilles næste gang.
+
+PRØV DEN FØRST
+Den indbyggede demo åbner et opdigtet bibliotek med alle appens skærme, så du kan se dig omkring, før du forbinder noget.
+
+PRIVAT FRA GRUNDEN
+Ingen konti, ingen reklamer, ingen sporing. Appen opretter kun forbindelse til de Mac’er, du parrer med, og de delinger, du tilføjer. På 44 sprog. Vespertine er open source under GPL. Vespertine til Mac er gratis på vespertineapp.com.
+### caps
+h-nowplaying: Hi-res-musik i en afspiller skabt til den
+h-home: Hjem åbner på din musik
+h-album: Album, der fortæller mere
+h-search: Søg, altid i sigte
+h-queue: Køen overtager coverets plads
+h-lyrics: Sangtekster, almindelige eller synkroniserede
+h-sources: Din Mac, din NAS, dine Filer
+h-playon: Her, på en DAC eller på Mac’en
+h-coverflow: Cover Flow
+h-playback: Form lyden
+h-ipadhome: Hele biblioteket, en sidebjælke væk
+l-home: Hylder: nyt, favoritter, spillelister, hi-res
+l-album: År, sange, længde, kunstner i messing
+l-search: Egen fane, feltet klar
+l-lyrics: Store sangtekster over sløret cover
+l-sources: Ingen Mac nødvendig for at afspille
+l-playon: Hver udgang siger, hvad den afspiller
+l-coverflow: Vip for at ændre perspektivet
+l-playback: 20-bånds EQ, hastighed, balance, ReplayGain
+p-home: Hjem med sidebjælke, hylder og miniafspiller
+p-nowplaying: Siden Spiller nu
+p-album: Faktalinje, kunstner i messing
+p-search: Søgesiden i sidebjælken
+p-queue: Siden Kø
+p-lyrics: Sangtekster over det slørede cover
+p-sources: Kilder
+p-playon: Afspil på
+p-coverflow: Album i Cover Flow
+p-playback: Afspilning: EQ, hastighed, balance
