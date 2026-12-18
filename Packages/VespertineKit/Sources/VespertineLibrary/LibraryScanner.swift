@@ -394,6 +394,8 @@ public actor LibraryScanner {
                                arguments: [sourceID, path, cue.signature])
             }
             for id in missing { try db.execute(sql: "UPDATE track SET isMissing = 1 WHERE id = ?", arguments: [id]) }
+            // A file listed twice under two spellings of its path (a tag edit used to leave both, #589) is one row again.
+            try LibraryDatabase.mergeSpellingDuplicates(db, sourceID: sourceID)
             // Moved or renamed files: the new copy takes over the old entry's playlists, plays and analysis.
             let moved = try LibraryDatabase.reconcileMovedTracks(db, sourceID: sourceID)
             // The rows go; their statistics stay in `keptStats` for the same file's return (KeptStats.swift).
@@ -721,7 +723,13 @@ public actor LibraryScanner {
             var added = 0, updated = 0
             for var track in tracks {
                 track.sourceId = sourceID
-                if let existing = try Track.filter(Column("location") == track.location).fetchOne(db) {
+                // The same file under another spelling of its path (accents precomposed or decomposed) is the same song, not a
+                // new one. Swift treats the spellings as equal and SQLite compares bytes, so each is asked for by name (a Set or
+                // `==` would take them for one).
+                let spellings = [track.location, track.location.precomposedStringWithCanonicalMapping,
+                                 track.location.decomposedStringWithCanonicalMapping]
+                if let existing = try Track.filter(spellings.contains(Column("location")))
+                    .order((Column("location") == track.location).desc, Column("id")).fetchOne(db) {
                     track.id = existing.id
                     track.addedAt = existing.addedAt
                     track.playCount = existing.playCount

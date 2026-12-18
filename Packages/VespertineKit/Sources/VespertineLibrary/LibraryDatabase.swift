@@ -1516,67 +1516,93 @@ extension LibraryDatabase {
                 used.insert(o[0]); used.insert(n[0])
             }
         }
-        for (old, new, sameFile) in pairs {
-            // A library-only edit goes with the track (deleting the old one would take it along): kept for later scans,
-            // and shown now in place of the file's tags.
-            if let edit = try Data.fetchOne(db, sql: "SELECT metadata FROM cueTagOverride WHERE trackId = ?", arguments: [old]) {
-                try db.execute(sql: "INSERT OR REPLACE INTO cueTagOverride (trackId, metadata) VALUES (?, ?)", arguments: [new, edit])
-                if var track = try Track.fetchOne(db, key: new), let edited = try? JSONDecoder().decode(Track.self, from: edit) {
-                    track.copyMetadata(from: edited)
-                    try track.update(db)
-                }
+        for (old, new, sameFile) in pairs { try Self.handOver(db, from: old, to: new, sameFile: sameFile) }
+        return Dictionary(uniqueKeysWithValues: pairs.map { ($0.old, $0.new) })
+    }
+
+    /// Gives the track `new` everything the track `old` had (playlists, edits, plays, favorite, analysis) and removes `old`.
+    static func handOver(_ db: Database, from old: Int64, to new: Int64, sameFile: Bool) throws {
+        // A library-only edit goes with the track (deleting the old one would take it along): kept for later scans,
+        // and shown now in place of the file's tags.
+        if let edit = try Data.fetchOne(db, sql: "SELECT metadata FROM cueTagOverride WHERE trackId = ?", arguments: [old]) {
+            try db.execute(sql: "INSERT OR REPLACE INTO cueTagOverride (trackId, metadata) VALUES (?, ?)", arguments: [new, edit])
+            if var track = try Track.fetchOne(db, key: new), let edited = try? JSONDecoder().decode(Track.self, from: edit) {
+                track.copyMetadata(from: edited)
+                try track.update(db)
             }
-            try db.execute(sql: "UPDATE playlistItem SET trackId = ? WHERE trackId = ?", arguments: [new, old])
-            try db.execute(sql: "UPDATE tagHistory SET trackId = ? WHERE trackId = ?", arguments: [new, old])
-            try db.execute(sql: "UPDATE playHistory SET trackId = ? WHERE trackId = ?", arguments: [new, old])
+        }
+        try db.execute(sql: "UPDATE playlistItem SET trackId = ? WHERE trackId = ?", arguments: [new, old])
+        try db.execute(sql: "UPDATE tagHistory SET trackId = ? WHERE trackId = ?", arguments: [new, old])
+        try db.execute(sql: "UPDATE playHistory SET trackId = ? WHERE trackId = ?", arguments: [new, old])
+        try db.execute(sql: """
+            INSERT OR IGNORE INTO favorite (trackId, favoritedAt, borrowed) SELECT ?, favoritedAt, borrowed FROM favorite WHERE trackId = ?
+            """, arguments: [new, old])
+        try db.execute(sql: """
+            INSERT OR IGNORE INTO preferredCopy (trackId, preferredAt) SELECT ?, preferredAt FROM preferredCopy WHERE trackId = ?
+            """, arguments: [new, old])
+        try db.execute(sql: """
+            UPDATE track SET
+              playCount = playCount + (SELECT playCount FROM track WHERE id = :old),
+              lastPlayedAt = CASE
+                WHEN (SELECT lastPlayedAt FROM track WHERE id = :old) IS NULL THEN lastPlayedAt
+                WHEN lastPlayedAt IS NULL THEN (SELECT lastPlayedAt FROM track WHERE id = :old)
+                ELSE max(lastPlayedAt, (SELECT lastPlayedAt FROM track WHERE id = :old)) END,
+              skipCount = CASE WHEN coalesce(skipCount, 0) + coalesce((SELECT skipCount FROM track WHERE id = :old), 0) = 0 THEN skipCount
+                ELSE coalesce(skipCount, 0) + coalesce((SELECT skipCount FROM track WHERE id = :old), 0) END,
+              lastSkippedAt = CASE
+                WHEN (SELECT lastSkippedAt FROM track WHERE id = :old) IS NULL THEN lastSkippedAt
+                WHEN lastSkippedAt IS NULL THEN (SELECT lastSkippedAt FROM track WHERE id = :old)
+                ELSE max(lastSkippedAt, (SELECT lastSkippedAt FROM track WHERE id = :old)) END,
+              rating = coalesce(rating, (SELECT rating FROM track WHERE id = :old)),
+              addedAt = min(addedAt, (SELECT addedAt FROM track WHERE id = :old))
+            WHERE id = :new
+            """, arguments: ["old": old, "new": new])
+        if sameFile, try Bool.fetchOne(db, sql: "SELECT NOT EXISTS (SELECT 1 FROM analysis WHERE trackId = ?)", arguments: [new]) == true {
+            // Same bytes, so the analysis still holds.
             try db.execute(sql: """
-                INSERT OR IGNORE INTO favorite (trackId, favoritedAt, borrowed) SELECT ?, favoritedAt, borrowed FROM favorite WHERE trackId = ?
-                """, arguments: [new, old])
-            try db.execute(sql: """
-                INSERT OR IGNORE INTO preferredCopy (trackId, preferredAt) SELECT ?, preferredAt FROM preferredCopy WHERE trackId = ?
-                """, arguments: [new, old])
+                UPDATE analysis SET trackId = :new, modifiedAt = (SELECT modifiedAt FROM track WHERE id = :new)
+                WHERE trackId = :old AND fileSize = (SELECT fileSize FROM track WHERE id = :new)
+                """, arguments: ["old": old, "new": new])
             try db.execute(sql: """
                 UPDATE track SET
-                  playCount = playCount + (SELECT playCount FROM track WHERE id = :old),
-                  lastPlayedAt = CASE
-                    WHEN (SELECT lastPlayedAt FROM track WHERE id = :old) IS NULL THEN lastPlayedAt
-                    WHEN lastPlayedAt IS NULL THEN (SELECT lastPlayedAt FROM track WHERE id = :old)
-                    ELSE max(lastPlayedAt, (SELECT lastPlayedAt FROM track WHERE id = :old)) END,
-                  skipCount = CASE WHEN coalesce(skipCount, 0) + coalesce((SELECT skipCount FROM track WHERE id = :old), 0) = 0 THEN skipCount
-                    ELSE coalesce(skipCount, 0) + coalesce((SELECT skipCount FROM track WHERE id = :old), 0) END,
-                  lastSkippedAt = CASE
-                    WHEN (SELECT lastSkippedAt FROM track WHERE id = :old) IS NULL THEN lastSkippedAt
-                    WHEN lastSkippedAt IS NULL THEN (SELECT lastSkippedAt FROM track WHERE id = :old)
-                    ELSE max(lastSkippedAt, (SELECT lastSkippedAt FROM track WHERE id = :old)) END,
-                  rating = coalesce(rating, (SELECT rating FROM track WHERE id = :old)),
-                  addedAt = min(addedAt, (SELECT addedAt FROM track WHERE id = :old))
-                WHERE id = :new
+                  analysisVerdict = (SELECT analysisVerdict FROM track WHERE id = :old),
+                  bandwidthHz = (SELECT bandwidthHz FROM track WHERE id = :old),
+                  effectiveBitDepth = (SELECT effectiveBitDepth FROM track WHERE id = :old)
+                WHERE id = :new AND analysisVerdict IS NULL
                 """, arguments: ["old": old, "new": new])
-            if sameFile, try Bool.fetchOne(db, sql: "SELECT NOT EXISTS (SELECT 1 FROM analysis WHERE trackId = ?)", arguments: [new]) == true {
-                // Same bytes, so the analysis still holds.
-                try db.execute(sql: """
-                    UPDATE analysis SET trackId = :new, modifiedAt = (SELECT modifiedAt FROM track WHERE id = :new)
-                    WHERE trackId = :old AND fileSize = (SELECT fileSize FROM track WHERE id = :new)
-                    """, arguments: ["old": old, "new": new])
-                try db.execute(sql: """
-                    UPDATE track SET
-                      analysisVerdict = (SELECT analysisVerdict FROM track WHERE id = :old),
-                      bandwidthHz = (SELECT bandwidthHz FROM track WHERE id = :old),
-                      effectiveBitDepth = (SELECT effectiveBitDepth FROM track WHERE id = :old)
-                    WHERE id = :new AND analysisVerdict IS NULL
-                    """, arguments: ["old": old, "new": new])
-            }
-            if sameFile, try Bool.fetchOne(db, sql: "SELECT NOT EXISTS (SELECT 1 FROM transitionProfile WHERE trackId = ?)", arguments: [new]) == true {
-                // The song's ends and beat grid (Smart Mix, Live Set) still hold too.
-                try db.execute(sql: """
-                    UPDATE transitionProfile SET trackId = :new, modifiedAt = (SELECT modifiedAt FROM track WHERE id = :new)
-                    WHERE trackId = :old AND fileSize = (SELECT fileSize FROM track WHERE id = :new)
-                    """, arguments: ["old": old, "new": new])
-            }
-            // Everything the old entry had is the new one's now: nothing is left to keep for it.
-            try Self.withoutKeepingStats(db) { try db.execute(sql: "DELETE FROM track WHERE id = ?", arguments: [old]) }
         }
-        return Dictionary(uniqueKeysWithValues: pairs.map { ($0.old, $0.new) })
+        if sameFile, try Bool.fetchOne(db, sql: "SELECT NOT EXISTS (SELECT 1 FROM transitionProfile WHERE trackId = ?)", arguments: [new]) == true {
+            // The song's ends and beat grid (Smart Mix, Live Set) still hold too.
+            try db.execute(sql: """
+                UPDATE transitionProfile SET trackId = :new, modifiedAt = (SELECT modifiedAt FROM track WHERE id = :new)
+                WHERE trackId = :old AND fileSize = (SELECT fileSize FROM track WHERE id = :new)
+                """, arguments: ["old": old, "new": new])
+        }
+        // Everything the old entry had is the new one's now: nothing is left to keep for it.
+        try Self.withoutKeepingStats(db) { try db.execute(sql: "DELETE FROM track WHERE id = ?", arguments: [old]) }
+    }
+
+    /// One file kept under two spellings of its path (precomposed and decomposed accents: a share, an older version or
+    /// Finder may give either) is one song: the rows a tag edit once left side by side (#589) become one. The row read last
+    /// stays and takes the other's playlists, plays, favorite and edits. Returns the removed track ID → the one kept.
+    @discardableResult
+    static func mergeSpellingDuplicates(_ db: Database, sourceID: Int64) throws -> [Int64: Int64] {
+        var groups: [String: [(id: Int64, isMissing: Bool)]] = [:]
+        for row in try Row.fetchAll(db, sql: "SELECT id, location, isMissing FROM track WHERE sourceId = ?", arguments: [sourceID]) {
+            // A String key already counts the two spellings as one.
+            let location: String = row["location"]
+            groups[location, default: []].append((row["id"], row["isMissing"]))
+        }
+        var merged: [Int64: Int64] = [:]
+        for rows in groups.values where rows.count > 1 {
+            // A file that is there beats a missing entry; of equals, the newest row (its tags were read last).
+            let keep = rows.max { ($0.isMissing ? 0 : 1, $0.id) < ($1.isMissing ? 0 : 1, $1.id) }!
+            for row in rows where row.id != keep.id {
+                try handOver(db, from: row.id, to: keep.id, sameFile: true)
+                merged[row.id] = keep.id
+            }
+        }
+        return merged
     }
 
     /// Runs `reconcileMovedTracks` for one source. Returns the old track ID → new track ID of each match.
