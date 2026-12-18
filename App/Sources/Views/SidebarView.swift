@@ -215,6 +215,7 @@ struct SidebarView: View {
             Image(systemName: symbol)
         }
         .tag(item)
+        .modifier(ReclickPopsToTop(item: item))
     }
 
     /// A folder, drive or share in Sources.
@@ -248,6 +249,7 @@ struct SidebarView: View {
         .opacity(source.isOnline ? 1 : 0.55)
         .help(sourceHelp(source))
         .tag(SidebarItem.source(id))
+        .modifier(ReclickPopsToTop(item: .source(id)))
         .contextMenu {
             if source.isNetwork {
                 Button("Reconnect") { Task { await model.shares.connect(source) } }
@@ -280,6 +282,17 @@ struct SidebarView: View {
             model.sidebar = .playlist(id)
             if smart { model.smartEditorPlaylist = p } else { newName = p.name; renaming = p }
         }
+    }
+}
+
+/// A click on the row already showing goes back to its top level (#592). The list only reports a change of selection, so
+/// the click is heard beside it; a click that does select leaves nothing to pop.
+private struct ReclickPopsToTop: ViewModifier {
+    @Environment(AppModel.self) private var model
+    let item: SidebarItem
+
+    func body(content: Content) -> some View {
+        content.simultaneousGesture(TapGesture().onEnded { model.clickedSidebar(item) })
     }
 }
 
@@ -335,6 +348,7 @@ private struct FolderRows: View {
         .opacity(source.isOnline ? 1 : 0.55)
         .help(model.library.displayPath(folder.path))
         .tag(SidebarItem.folder(sourceID, folder.path))
+        .modifier(ReclickPopsToTop(item: .folder(sourceID, folder.path)))
         .contextMenu {
             PlayMenu(item: .folder(sourceID, folder.path))
             Divider()
