@@ -610,6 +610,8 @@ struct NRTRenderContext {
     _Atomic uint64_t discardTo;    // ring position the I/O thread drops everything before (0: none asked)
     _Atomic bool draining;
     _Atomic bool integer;
+    // The stream is an encoded format (Dolby TrueHD in MAT frames): 16-bit words written as they are. 2: byte-swapped.
+    _Atomic int words16;
     _Atomic bool unscaled;         // matched 16-bit output: the fader never scales its words
     _Atomic uint32_t underruns;
     _Atomic uint64_t framesRendered;
@@ -936,6 +938,7 @@ NRTRenderContext *nrt_context_create(NRTRing *ring, uint32_t maxFramesPerSlice) 
     atomic_init(&ctx->discardTo, 0);
     atomic_init(&ctx->draining, false);
     atomic_init(&ctx->integer, false);
+    atomic_init(&ctx->words16, 0);
     atomic_init(&ctx->unscaled, false);
     atomic_init(&ctx->underruns, 0);
     atomic_init(&ctx->framesRendered, 0);
@@ -1295,6 +1298,10 @@ uint64_t nrt_context_discard(NRTRenderContext *ctx) {
 void nrt_context_cancel_discard(NRTRenderContext *ctx) { atomic_store(&ctx->discardTo, 0); }
 void nrt_context_set_draining(NRTRenderContext *ctx, bool d) { atomic_store(&ctx->draining, d); }
 void nrt_context_set_unscaled(NRTRenderContext *ctx, bool u) { atomic_store(&ctx->unscaled, u); }
+void nrt_context_set_words16(NRTRenderContext *ctx, bool on, bool swapped) {
+    atomic_store(&ctx->words16, on ? (swapped ? 2 : 1) : 0);
+    if (on) atomic_store(&ctx->passthrough, true);
+}
 void nrt_context_set_integer(NRTRenderContext *ctx, bool i) { atomic_store(&ctx->integer, i); if (i) atomic_store(&ctx->passthrough, true); }
 uint32_t nrt_context_take_underruns(NRTRenderContext *ctx) { return atomic_exchange(&ctx->underruns, 0); }
 void nrt_context_set_rebuffer(NRTRenderContext *ctx, uint32_t resumeFrames) {
@@ -1813,6 +1820,42 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
     (void)inDevice; (void)inNow; (void)inInputData; (void)inInputTime; (void)inOutputTime;
     NRTRenderContext *ctx = (NRTRenderContext *)inClientData;
     if (!ctx || !outOutputData || outOutputData->mNumberBuffers == 0) return noErr;
+
+    const int words16 = atomic_load_explicit(&ctx->words16, memory_order_relaxed);
+    if (words16) {
+        // An encoded stream (IEC 61937 bursts on a format of its own): the buffer holds 16-bit words, not floats. The ring
+        // carries each word as the float it would be as PCM (word / 32768, exact), so this gives back the same word.
+        AudioBuffer *b = &outOutputData->mBuffers[0];
+        const uint32_t outCh = b->mNumberChannels ? b->mNumberChannels : 1;
+        const uint32_t ch = nrt_ring_channels(ctx->ring);
+        const uint32_t frames = b->mDataByteSize / (uint32_t)(sizeof(int16_t) * outCh);
+        int16_t *out = (int16_t *)b->mData;
+        if (!out) return noErr;
+        uint32_t done = 0;
+        while (done < frames) {
+            uint32_t n = frames - done;
+            if (n > ctx->scratchFrames) n = ctx->scratchFrames;
+            pull(ctx, n);
+            for (uint32_t f = 0; f < n; f++) {
+                int16_t *o = out + (size_t)(done + f) * outCh;
+                const float *s = ctx->scratch + (size_t)f * ch;
+                for (uint32_t c = 0; c < outCh; c++) {
+                    float v = c < ch ? s[c] * 32768.f : 0.f;
+                    if (v > 32767.f) v = 32767.f; else if (v < -32768.f) v = -32768.f;
+                    const uint16_t w = (uint16_t)(int16_t)lrintf(v);
+                    o[c] = (int16_t)(words16 == 2 ? (uint16_t)(w << 8 | w >> 8) : w);
+                }
+            }
+            done += n;
+        }
+        // Other buffers (there should be none on a device set to an encoded format): silence.
+        for (uint32_t bi = 1; bi < outOutputData->mNumberBuffers; bi++) {
+            AudioBuffer *other = &outOutputData->mBuffers[bi];
+            if (other->mData) memset(other->mData, 0, other->mDataByteSize);
+        }
+        atomic_fetch_add_explicit(&ctx->framesRendered, frames, memory_order_relaxed);
+        return noErr;
+    }
 
     // Fast path: one interleaved buffer (the common case for USB DACs).
     if (outOutputData->mNumberBuffers == 1) {

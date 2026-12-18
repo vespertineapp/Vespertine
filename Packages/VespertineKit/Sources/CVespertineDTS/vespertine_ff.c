@@ -522,3 +522,38 @@ int nff_dsd_convert(NFFDSDConverter *c, const uint8_t *interleaved, int bytes, f
     }
     return r == AVERROR(EAGAIN) || r == AVERROR_EOF ? written : -1;
 }
+
+// MARK: - Raw packets
+
+int nff_read_packet(NFFDecoder *d, uint8_t *out, int capacity, int64_t *sample) {
+    AVStream *st = d->fmt->streams[d->stream];
+    for (;;) {
+        // A packet too big for the caller's buffer is still held from the last call.
+        if (d->packet->data == NULL || d->packet->stream_index != d->stream) {
+            av_packet_unref(d->packet);
+            int r = av_read_frame(d->fmt, d->packet);
+            if (r == AVERROR_EOF) { d->eof = true; return 0; }
+            if (r < 0) return -1;
+            if (d->packet->stream_index != d->stream) continue;
+        }
+        if (d->packet->size <= 0) { av_packet_unref(d->packet); continue; }
+        if (d->packet->size > capacity) return d->packet->size == 1 ? -2 : -d->packet->size;
+        memcpy(out, d->packet->data, (size_t)d->packet->size);
+        int size = d->packet->size;
+        int64_t ts = d->packet->pts != AV_NOPTS_VALUE ? d->packet->pts : d->packet->dts;
+        *sample = ts == AV_NOPTS_VALUE ? -1 : av_rescale_q(ts, st->time_base, (AVRational){1, d->rate});
+        av_packet_unref(d->packet);
+        return size;
+    }
+}
+
+bool nff_seek_packets(NFFDecoder *d, int64_t frame) {
+    if (frame < 0) frame = 0;
+    AVStream *st = d->fmt->streams[d->stream];
+    av_packet_unref(d->packet);
+    int64_t ts = av_rescale_q(frame, (AVRational){1, d->rate}, st->time_base);
+    if (av_seek_frame(d->fmt, d->stream, ts, AVSEEK_FLAG_BACKWARD) < 0
+        && av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_BYTE) < 0) return false;
+    d->eof = false;
+    return true;
+}

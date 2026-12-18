@@ -130,6 +130,9 @@ void nrt_context_set_draining(NRTRenderContext *_Nonnull ctx, bool draining);
 /// Integer mode: the ring carries 32-bit integer samples (bit patterns in the float slots) for a device set
 /// to a non-mixable Int32 format. They're copied untouched (implies passthrough); meters read them as integers.
 void nrt_context_set_integer(NRTRenderContext *_Nonnull ctx, bool integer);
+/// The device stream is an encoded format carrying IEC 61937 bursts (Dolby TrueHD in MAT frames): the IOProc writes the
+/// ring's samples as 16-bit words (byte-swapped when the stream is big-endian) instead of floats. Implies passthrough.
+void nrt_context_set_words16(NRTRenderContext *_Nonnull ctx, bool on, bool swapped);
 /// "Match 16-bit sources": the output's words are the file's own (float samples carrying 16-bit words), so the fader
 /// for play, pause and seek never scales them: a command applies at once, as in integer mode.
 void nrt_context_set_unscaled(NRTRenderContext *_Nonnull ctx, bool unscaled);

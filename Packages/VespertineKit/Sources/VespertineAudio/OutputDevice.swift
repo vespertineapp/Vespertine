@@ -224,10 +224,20 @@ enum DeviceQuery {
                 .map { Int($0.mChannelsPerFrame) } ?? 0)
         }
         let channels = channelCapacity(streams: streams, configured: outputChannelCount(device))
-        return DeviceCapabilities(sampleRates: nominalRates(device), physicalFormats: Array(Set(formats)),
+        var capabilities = DeviceCapabilities(sampleRates: nominalRates(device), physicalFormats: Array(Set(formats)),
                                   outputChannels: channels, supportsDoP: supportsDoP,
                                   speakerLayoutChannels: speakerLayout(device).flatMap { $0.hasSpeakerPositions ? Int($0.channelCount) : nil },
                                   streamFormats: perStream.count > 1 ? perStream : nil, dopUnplayedCarriers: dopUnplayedCarriers)
+        // Formats for compressed streams (an HDMI output's): only a single stream's, which is where they are set.
+        let all = outputStreams(device)
+        if all.count == 1 {
+            let encoded = physicalFormats(all[0]).filter { $0.mFormat.mFormatID != kAudioFormatLinearPCM }.map {
+                EncodedFormat(formatID: $0.mFormat.mFormatID, minRate: $0.mSampleRateRange.mMinimum, maxRate: $0.mSampleRateRange.mMaximum,
+                              channels: Int($0.mFormat.mChannelsPerFrame))
+            }
+            if !encoded.isEmpty { capabilities.encodedFormats = Array(Set(encoded)) }
+        }
+        return capabilities
     }
 
     /// Channels the device can carry: per stream, the widest format it offers (or its current one,

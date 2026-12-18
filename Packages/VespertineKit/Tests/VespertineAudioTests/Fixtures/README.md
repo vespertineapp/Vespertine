@@ -13,6 +13,21 @@ and the same stream in Matroska with title/artist/album tags. `truehd-tones.thd`
 tones as 24-bit 48 kHz Dolby TrueHD (FFmpeg's experimental `truehd` encoder), raw and in Matroska;
 `truehd-source.flac` is the 24-bit PCM they were encoded from (TrueHD is lossless, so decoding must match it exactly).
 
+`truehd-noise-96k.mka`: 0.6 s of pink noise in 5.1 at 96 kHz as Dolby TrueHD in Matroska (access units of 80 samples and
+of varying size, unlike the tones):
+`ffmpeg -f lavfi -i "anoisesrc=d=0.6:c=pink:r=96000:a=0.3:s=7,aformat=sample_fmts=s32:channel_layouts=5.1" -c:a truehd -strict -2 -f truehd n.thd`,
+then `ffmpeg -i n.thd -c copy truehd-noise-96k.mka`.
+
+`truehd-tones.spdif.sha256`, `truehd-noise-96k.spdif.sha256`, `truehd-tones.first-burst.spdif`: what FFmpeg's S/PDIF
+muxer (FFmpeg 9.0.2, `libavformat/spdifenc.c`) makes of the two TrueHD streams, which `TrueHDBitstreamTests` holds
+Vespertine's MAT framer to: `ffmpeg -i truehd-tones.mka -c copy -f spdif truehd-tones.spdif` (IEC 61937-9: one
+61,440-byte burst per MAT frame, 16-bit little-endian words). The whole output is 3 MB, so the fixtures are the SHA-256
+of each 61,440-byte burst in order, one per line, and the first burst in full. FFmpeg warns about timestamps that
+don't increase (a container's millisecond times are longer than an access unit); the packets are written all the same.
+To check another file, a Dolby Atmos one included, against your own FFmpeg, set `VESPERTINE_TRUEHD_SAMPLE` to its
+path and run `swift test --filter TrueHDBitstreamTests`: the test muxes it with `ffmpeg -f spdif` and compares every
+byte. No commercial TrueHD or Atmos audio is in the repository.
+
 `dts-channel-change.dts`: a raw DTS stream whose channel count changes partway: 0.1 s of a 440 Hz sine in stereo, then
 0.1 s of a 550 Hz sine in 5.1 (on every channel), each encoded on its own with FFmpeg's `dca` encoder (`-strict -2`,
 768 kb/s, 48 kHz) and the two files joined byte for byte (`cat`).

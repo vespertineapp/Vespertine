@@ -40,6 +40,7 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 
 - macOS reports an HDMI output's speakers for the channel count the link is at now. Before November 2026, a receiver left at 2 or 6 channels by another app read as a stereo or 5.1 setup and surround was folded down; Vespertine now always uses an 8-channel receiver's 8-channel layout.
 - With the receiver's Audio TV Out, HDMI CEC or HDMI Through switched on, it sometimes renegotiated the HDMI link by itself and offered the Mac only 2 channels, and 8-channel audio was silent until it offered 8 again. With all three off it stayed at 8 channels.
+- Dolby TrueHD needs a format of its own on the HDMI output (`mtc+`, at 768 kHz), which macOS lists only when the receiver says it takes TrueHD. It is not linear PCM, which is why the list of PCM formats above has nothing at 768 kHz. No receiver has been checked with it yet.
 - The receiver takes a second or two to lock onto a new stream, so the first moment of a song can be lost when the format changes.
 - Speakers wired to the wrong terminals (surrounds on the surround back terminals) sound like a channel-mapping fault. The receiver's own level calibration test tone tells them apart.
 

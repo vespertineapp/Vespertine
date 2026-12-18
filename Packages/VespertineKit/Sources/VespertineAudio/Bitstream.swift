@@ -11,10 +11,11 @@ import SFBAudioEngine
 
 /// What a source can be sent as.
 public enum BitstreamFormat: String, Sendable, Hashable {
-    case ac3, eac3, dts
+    case ac3, eac3, dts, truehd
 
     public init?(codec: String) {
         switch codec {
+        case "Dolby TrueHD", "Dolby Atmos (TrueHD)": self = .truehd
         case "Dolby Digital": self = .ac3
         case "Dolby Digital Plus", DolbyAtmos.codecName: self = .eac3
         case "DTS": self = .dts
@@ -27,12 +28,28 @@ public enum BitstreamFormat: String, Sendable, Hashable {
         case .ac3: "Dolby Digital"
         case .eac3: "Dolby Digital Plus"
         case .dts: "DTS"
+        case .truehd: "Dolby TrueHD"
         }
     }
 
+    /// The Core Audio format an HDMI output offers for Dolby TrueHD in MAT frames ('mtc+'; not in Apple's headers). The
+    /// receiver is told the link carries a compressed stream, which it isn't when the same words go out as ordinary PCM.
+    public static let trueHDFormatID: UInt32 = 0x6D74_632B
+    /// Its sibling some outputs list instead ('mtct'): used where 'mtc+' isn't offered.
+    public static let trueHDAlternateFormatID: UInt32 = 0x6D74_6374
+    /// Both, in order of preference.
+    public static let trueHDFormatIDs: [UInt32] = [trueHDFormatID, trueHDAlternateFormatID]
+
     /// The carrier's sample rate for a stream at `rate`: Dolby Digital Plus needs four times the rate
-    /// (HDMI only); the others run at the stream's own rate.
-    public func carrierRate(for rate: Double) -> Double { self == .eac3 ? rate * 4 : rate }
+    /// (HDMI only); Dolby TrueHD 768 kHz whatever its own (705.6 kHz for 44.1 kHz and its multiples; HDMI only, and on a
+    /// format of its own: see `FormatPlanner.trueHDCarrier`); the others run at the stream's own rate.
+    public func carrierRate(for rate: Double) -> Double {
+        switch self {
+        case .eac3: rate * 4
+        case .truehd: SampleRate.isFamily441(rate) ? 705_600 : 768_000
+        case .ac3, .dts: rate
+        }
+    }
 }
 
 /// Why a frame can't go out in a burst. The framers check their own input rather than trust the reader: a burst

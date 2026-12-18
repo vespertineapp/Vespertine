@@ -16,8 +16,28 @@ public enum FormatPlanner {
 
     public static func plan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy = .matchSource,
                             spatial: SpatialMode = .off, bitstream: Bool = false, spatializeStereo: Bool = false,
-                            dsdToPCMForRoom: Bool = false, dsdToPCMForTransitions: Bool = false) -> OutputPlan {
-        if bitstream, let kind = BitstreamFormat(codec: source.codec) {
+                            dsdToPCMForRoom: Bool = false, dsdToPCMForTransitions: Bool = false,
+                            trueHDRefused: Bool = false) -> OutputPlan {
+        // Dolby TrueHD the receiver can't be sent: decoded here like any other file, and the path says why.
+        var decodedBecause = ""
+        if bitstream, let kind = BitstreamFormat(codec: source.codec), kind == .truehd {
+            if trueHDRefused {
+                decodedBecause = "The output didn't take its Dolby TrueHD format, so TrueHD is decoded here. "
+            } else if let carrier = trueHDCarrier(source: source, device: rawDevice) {
+                let atmos = source.codec == "Dolby Atmos (TrueHD)"
+                return OutputPlan(mode: .bitstream, deviceSampleRate: carrier.rate, decodedSampleRate: carrier.rate,
+                                  physicalBitDepth: 16, channels: carrier.channels, dsdConvertedToPCM: false,
+                                  reason: "\(atmos ? "Dolby TrueHD with Dolby Atmos" : "Dolby TrueHD") sent untouched to the receiver "
+                                    + "(MAT frames, IEC 61937 at \(SampleRate.format(carrier.rate)) kHz"
+                                    + (carrier.channels == 8 ? " on 8 channels)" : ")")
+                                    + (atmos ? "; a receiver with Dolby Atmos renders the objects" : ""),
+                                  encodedFormatID: carrier.formatID)
+            } else {
+                let rate = SampleRate.format(BitstreamFormat.truehd.carrierRate(for: source.sampleRate))
+                decodedBecause = "This output offers no Dolby TrueHD format at \(rate) kHz (macOS lists one only for HDMI to a receiver that takes TrueHD), "
+                    + "so TrueHD is decoded here. "
+            }
+        } else if bitstream, let kind = BitstreamFormat(codec: source.codec) {
             // A receiver on this output decodes Dolby and DTS itself: send the frames untouched.
             let carrier = kind.carrierRate(for: source.sampleRate)
             if rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2, rawDevice.bestIntegerBitDepth(at: carrier) >= 16 {
@@ -26,6 +46,32 @@ public enum FormatPlanner {
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)")
             }
         }
+        var plan = decodedPlan(source: source, device: rawDevice, policy: policy, spatial: spatial, spatializeStereo: spatializeStereo,
+                               dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions)
+        if !decodedBecause.isEmpty { plan.reason = decodedBecause + plan.reason }
+        return plan
+    }
+
+    /// The device format Dolby TrueHD goes out on, nil when the device has none. macOS offers one ('mtc+') on HDMI to a
+    /// receiver that takes TrueHD ('mtct' on some): two channels at 768 kHz (705.6 for 44.1 kHz and its multiples), preferred, or on some
+    /// devices eight at a quarter of that. Never linear PCM: a receiver reads 768 kHz or eight-channel PCM as PCM, and
+    /// would play the frames as noise.
+    static func trueHDCarrier(source: SourceFormat, device: DeviceCapabilities) -> (rate: Double, channels: Int, formatID: UInt32)? {
+        let rate = BitstreamFormat.truehd.carrierRate(for: source.sampleRate)
+        let formats = device.encodedFormats ?? []
+        // Two channels under either format ID before eight under any.
+        for (channels, carrier) in [(2, rate), (8, rate / 4)] {
+            for id in BitstreamFormat.trueHDFormatIDs
+            where formats.contains(where: { $0.formatID == id && $0.channels == channels && $0.supports(rate: carrier) }) {
+                return (carrier, channels, id)
+            }
+        }
+        return nil
+    }
+
+    /// The plan for a source decoded here (everything but a bitstream).
+    static func decodedPlan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy, spatial: SpatialMode,
+                            spatializeStereo: Bool, dsdToPCMForRoom: Bool, dsdToPCMForTransitions: Bool) -> OutputPlan {
         if spatializeStereo, let upmixed = upmixPlan(source: source, device: rawDevice, policy: policy, spatial: spatial,
                                                      dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions) {
             return upmixed

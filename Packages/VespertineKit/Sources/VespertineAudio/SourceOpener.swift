@@ -374,6 +374,9 @@ enum SourceOpener {
             if let dts = probed.pcm as? DTSDecoder {
                 decoder = dts.carrier
                 try decoder.seek(to: 0)
+            } else if BitstreamFormat(codec: probed.format.codec) == .truehd {
+                // Dolby TrueHD: its access units in MAT frames, on the stream of the file that was picked.
+                decoder = try TrueHDBitstreamDecoder.open(url: probed.url, stream: (probed.pcm as? FFmpegDecoder)?.stream, channels: plan.channels)
             } else {
                 decoder = try BitstreamDecoder.open(url: probed.url)
             }
@@ -544,7 +547,8 @@ public enum SourceInspector {
     /// A DVD-Video VIDEO_TS folder's entry file (VIDEO_TS.IFO), which the library splits by the disc's navigation.
     public static var dvdFolderExtensions: Set<String> { SourceOpener.dvdFolderExtensions }
 
-    /// Whether this file can go to a receiver untouched: Dolby streams, and DTS CDs (the stored bitstream).
+    /// Whether this file can go to a receiver untouched: Dolby streams (Dolby TrueHD only where the output has a format
+    /// for it, which the planner checks), and DTS CDs (the stored bitstream).
     public static func canBitstream(_ url: URL, codec: String) -> Bool {
         guard let kind = BitstreamFormat(codec: codec) else { return false }
         return kind != .dts || !FFmpegDecoder.extensions.contains(url.pathExtension.lowercased())

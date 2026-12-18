@@ -69,6 +69,24 @@ public struct PhysicalFormat: Sendable, Hashable, Codable {
     }
 }
 
+/// A format other than linear PCM that an output stream can be set to (an HDMI output's formats for compressed streams).
+public struct EncodedFormat: Sendable, Hashable, Codable {
+    /// Core Audio's format ID (a four-character code).
+    public var formatID: UInt32
+    public var minRate: Double
+    public var maxRate: Double
+    public var channels: Int
+
+    public init(formatID: UInt32, minRate: Double, maxRate: Double, channels: Int) {
+        self.formatID = formatID
+        self.minRate = minRate
+        self.maxRate = maxRate
+        self.channels = channels
+    }
+
+    public func supports(rate: Double) -> Bool { rate >= minRate - 0.5 && rate <= maxRate + 0.5 }
+}
+
 /// What the planner needs to know about an output device.
 public struct DeviceCapabilities: Sendable, Hashable, Codable {
     /// Discrete nominal rates the device can be set to, ascending.
@@ -85,6 +103,8 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
     public var streamFormats: [[PhysicalFormat]]?
     /// DoP carrier rates this DAC offers as PCM rates but doesn't play DSD at (`DoPKnownDAC.noDoPCarriers`). nil: none known.
     public var dopUnplayedCarriers: [Double]?
+    /// The formats other than linear PCM its streams offer (a single-stream device's). nil: none, or not known.
+    public var encodedFormats: [EncodedFormat]?
 
     public init(sampleRates: [Double], physicalFormats: [PhysicalFormat], outputChannels: Int, supportsDoP: Bool,
                 speakerLayoutChannels: Int? = nil, streamFormats: [[PhysicalFormat]]? = nil, dopUnplayedCarriers: [Double]? = nil) {
@@ -168,6 +188,9 @@ public struct OutputPlan: Sendable, Hashable {
     public var integerSamples = false
     /// "Match 16-bit sources": what became of a 16-bit source the setting applied to. nil: it didn't apply.
     public var sixteenBit: SixteenBitMatch? = nil
+    /// Bitstream on a device format of its own rather than as 16-bit PCM: the Core Audio format ID the stream is set to
+    /// (Dolby TrueHD in MAT frames, `BitstreamFormat.trueHDFormatID`). The words are written to it as they are. nil: PCM.
+    public var encodedFormatID: UInt32? = nil
 
     /// Channels the decoded stream (and ring) carries: `channels`. Channels written to the device:
     public var deviceChannels: Int { deviceChannelCount ?? channels }
@@ -177,6 +200,7 @@ public struct OutputPlan: Sendable, Hashable {
         mode == other.mode && integerSamples == other.integerSamples && abs(deviceSampleRate - other.deviceSampleRate) < 0.5
             && physicalBitDepth == other.physicalBitDepth && channels == other.channels
             && deviceChannels == other.deviceChannels && spatial == other.spatial && spatialBed == other.spatialBed && upmix == other.upmix
+            && encodedFormatID == other.encodedFormatID
     }
 }
 
