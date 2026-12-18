@@ -89,3 +89,12 @@ void nff_dsd_converter_destroy(NFFDSDConverter *_Nullable c);
 /// them), into as many float frames in `planes`. The filter carries on from the previous call. Returns frames
 /// written, -1 on error.
 int nff_dsd_convert(NFFDSDConverter *_Nonnull c, const uint8_t *_Nonnull interleaved, int bytes, float *_Nonnull const *_Nonnull planes);
+
+// MARK: Raw packets (for sending a stream to a receiver untouched): the container's packets of this stream, undecoded.
+
+/// Copies the stream's next packet into `out` and returns its size: 0 at the end, -1 on a read error, and minus the
+/// size needed (less than -1) when `capacity` is too small (the packet is kept for the next call). `sample` is set to the
+/// packet's time in samples of the stream, -1 when the container doesn't say. Don't mix with nff_read on the same decoder.
+int nff_read_packet(NFFDecoder *_Nonnull d, uint8_t *_Nonnull out, int capacity, int64_t *_Nonnull sample);
+/// Positions packet reading at the container's nearest entry point at or before `frame` (a sample position).
+bool nff_seek_packets(NFFDecoder *_Nonnull d, int64_t frame);

@@ -797,6 +797,8 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     /// The Dolby/DTS stream sent to a receiver as a bitstream, decoded again beside it for the meters and the visualizer.
     private var bitstreamMeter: (item: UUID, source: BedMeterSource)?
+    /// Outputs that list a Dolby TrueHD format but wouldn't be set to it: TrueHD is decoded for them from then on.
+    private var trueHDRefusedDevices: Set<String> = []
 
     /// Where the visualizer reads while macOS renders Dolby Atmos (there's no `session` then). Guarded by `sessionLock`.
     private var systemTap: (any SystemRenderTap)?
@@ -1522,13 +1524,30 @@ public final class PlaybackEngine: @unchecked Sendable {
                                       policy: ratePolicy(for: device),
                                       spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
                                       dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                      dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes)
+                                      dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
+                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid))
             plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
             plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                  eligible: mayMatchSixteenBit(plan, item: item, device: device))
         }
         if session == nil || !GroupOutput.isSameOutput(sessionDevice, device) || !(session!.plan.isDeviceCompatible(with: plan)) {
-            do { try replaceSession(device: device, plan: plan) } catch {
+            do {
+                do { try replaceSession(device: device, plan: plan) } catch where plan.encodedFormatID != nil && !isGroup {
+                    // The output lists a Dolby TrueHD format but wouldn't be set to it (or wouldn't be held): the song plays
+                    // decoded instead of not at all, the path says so, and this output isn't asked again until the engine restarts.
+                    log.notice("Dolby TrueHD format refused (\(error.localizedDescription)); decoding to PCM")
+                    trueHDRefusedDevices.insert(device.uid)
+                    plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities,
+                                              policy: ratePolicy(for: device),
+                                              spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
+                                              dsdToPCMForRoom: settings.convertsDSDForRoom(device),
+                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes, trueHDRefused: true)
+                    plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
+                    plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
+                                                         eligible: mayMatchSixteenBit(plan, item: item, device: device))
+                    try replaceSession(device: device, plan: plan)
+                }
+            } catch {
                 if let uid = settings.deviceUID, device.uid == uid {
                     throw ChosenDeviceNotReady(uid: uid, reason: "configure: \(error.localizedDescription)")
                 }
@@ -2317,7 +2336,8 @@ public final class PlaybackEngine: @unchecked Sendable {
                 var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
                                               spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
                                               dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes)
+                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
+                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid))
                 plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
                 plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                      eligible: mayMatchSixteenBit(plan, item: next, device: device))
@@ -2399,7 +2419,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
         var resampled = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: .fixed(session.plan.deviceSampleRate),
                                            spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
-                                           dsdToPCMForRoom: settings.convertsDSDForRoom(device), dsdToPCMForTransitions: true)
+                                           dsdToPCMForRoom: settings.convertsDSDForRoom(device), dsdToPCMForTransitions: true,
+                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid))
         resampled.integerSamples = false
         if let grouped = groupPlan(for: probed, device: device, policy: .fixed(session.plan.deviceSampleRate)) { resampled = grouped }
         guard resampled.mode == .pcm, session.plan.isDeviceCompatible(with: resampled) else { return nil }
@@ -2474,7 +2495,8 @@ public final class PlaybackEngine: @unchecked Sendable {
             var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
                                           spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
                                           dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                          dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes)
+                                          dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
+                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid))
             plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
             plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                  eligible: mayMatchSixteenBit(plan, item: next, device: device))
@@ -2659,7 +2681,8 @@ public final class PlaybackEngine: @unchecked Sendable {
                                               policy: ratePolicy(for: device),
                                               spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
                                               dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes)
+                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
+                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid))
                 plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
                 plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                      eligible: mayMatchSixteenBit(plan, item: next, device: device))
