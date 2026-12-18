@@ -63,6 +63,63 @@ nonisolated struct TrackRow: Identifiable, Hashable, Sendable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
+/// How a song list marks the row of the song the player is on.
+enum NowPlayingMark: Equatable {
+    case playing, paused
+}
+
+extension PlayerController {
+    /// Whether `track` is the song the player is on (playing, paused, or just ended and not yet followed by another).
+    func plays(_ track: Track) -> Bool {
+        guard let current else { return false }
+        return current.track.id == track.id
+    }
+
+    /// The mark `track`'s row shows: none unless it is the current song and playback hasn't stopped.
+    func nowPlayingMark(of track: Track) -> NowPlayingMark? {
+        guard plays(track), state != .stopped else { return nil }
+        return isPlaying ? .playing : .paused
+    }
+}
+
+/// The # cell of a song list's row: the song's number, or the speaker while it is the song playing.
+///
+/// A view of its own, reading the player in its own body, so it is drawn again the moment the player moves to another
+/// song (a song ends, Previous or Next). The table's column closure read the player too, but the table doesn't draw its
+/// cells again for that: the speaker stayed on the song that had ended until its row scrolled out of sight or the list
+/// was clicked (issue #587).
+struct NowPlayingNumberCell: View {
+    let player: PlayerController
+    let track: Track
+    /// What the cell shows while its song isn't the current one.
+    let number: String
+
+    var body: some View {
+        if let mark = player.nowPlayingMark(of: track) {
+            Image(systemName: mark == .playing ? "speaker.wave.2.fill" : "speaker.fill")
+                .font(.system(size: 10))
+                .rowForeground(Palette.brass)
+                .accessibilityLabel("Now Playing")
+        } else {
+            Text(number)
+                .font(Typeface.mono(11.5))
+                .rowForeground(Palette.text3)
+        }
+    }
+}
+
+/// The title of a song list's row, in brass while it is the current song. Its own view for the reason `NowPlayingNumberCell` is.
+struct NowPlayingTitle: View {
+    let player: PlayerController
+    let track: Track
+
+    var body: some View {
+        Text(track.title)
+            .font(Typeface.ui(13))
+            .rowForeground(player.plays(track) ? Palette.brassHi : Palette.text)
+    }
+}
+
 struct TrackTable: View {
     @Environment(AppModel.self) private var model
     let tracks: [Track]
@@ -129,16 +186,8 @@ struct TrackTable: View {
     @TableColumnBuilder<TrackRow, KeyPathComparator<TrackRow>>
     private func nameColumns(discs: Bool) -> some TableColumnContent<TrackRow, KeyPathComparator<TrackRow>> {
             TableColumn("#", value: \.index) { row in
-                if model.player.current?.track.id == row.track.id, model.player.state != .stopped {
-                    Image(systemName: model.player.isPlaying ? "speaker.wave.2.fill" : "speaker.fill")
-                        .font(.system(size: 10))
-                        .rowForeground(Palette.brass)
-                        .accessibilityLabel("Now Playing")
-                } else {
-                    Text(showAlbum ? "\(row.index + 1)" : number(row.track, discs: discs))
-                        .font(Typeface.mono(11.5))
-                        .rowForeground(Palette.text3)
-                }
+                NowPlayingNumberCell(player: model.player, track: row.track,
+                                     number: showAlbum ? "\(row.index + 1)" : number(row.track, discs: discs))
             }
             .width(discs ? 44 : 36)
             .customizationID(TrackColumn.number.rawValue)
@@ -146,9 +195,7 @@ struct TrackTable: View {
             TableColumn("Title", value: \.track.title) { row in
                 HStack(spacing: 8) {
                     if covers { RowCover(key: model.artworkKey(row.track)).opacity(row.track.isMissing ? 0.45 : 1) }
-                    Text(row.track.title)
-                        .font(Typeface.ui(13))
-                        .rowForeground(model.player.current?.track.id == row.track.id ? Palette.brassHi : Palette.text)
+                    NowPlayingTitle(player: model.player, track: row.track)
                         .opacity(row.track.isMissing ? 0.45 : 1)
                 }
             }
@@ -236,7 +283,7 @@ struct TrackTable: View {
                 // Selected rows show the heart through the row's own highlight (FavoriteCell), not by reading the
                 // selection here: that redrew every row of the table on each click, which on a large library lagged
                 // behind Shift- and Command-clicks.
-                FavoriteCell(model: model, track: row.track, emphasized: model.player.current?.track.id == row.track.id)
+                FavoriteCell(model: model, track: row.track)
             }
             .width(22)
             .customizationID(TrackColumn.favorite.rawValue)

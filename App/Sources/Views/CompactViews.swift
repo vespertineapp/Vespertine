@@ -100,11 +100,54 @@ struct MenuBarLabel: View {
     }
 }
 
+/// How tall the menu bar panel may be.
+enum MenuBarPanel {
+    /// Left free of the visible screen's height, so the panel doesn't touch the Dock or the screen's bottom edge.
+    static let margin: CGFloat = 16
+    /// When there is no screen to ask (a Mac with its display asleep).
+    static let fallbackHeight: CGFloat = 700
+
+    /// The visible height (below the menu bar, above the Dock) of the screen the pointer is on, less the margin: the click
+    /// that opened the panel was in that screen's menu bar. The first screen when the pointer is on none.
+    static func maxHeight(screens: [(frame: CGRect, visible: CGRect)], pointer: CGPoint) -> CGFloat {
+        guard let screen = screens.first(where: { $0.frame.contains(pointer) }) ?? screens.first else { return fallbackHeight }
+        return max(screen.visible.height - margin, 200)
+    }
+
+    @MainActor static var maxHeight: CGFloat {
+        maxHeight(screens: NSScreen.screens.map { ($0.frame, $0.visibleFrame) }, pointer: NSEvent.mouseLocation)
+    }
+}
+
+/// `content` at its own height when it fits in `maxHeight`, and scrolling in a view of that height when it is taller, so
+/// nothing in it is out of reach (a panel of a window-style menu bar extra can't scroll by itself).
+struct CappedHeight<Content: View>: View {
+    let maxHeight: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView(.vertical) { content }
+        }
+        .frame(maxHeight: maxHeight)
+    }
+}
+
 struct MenuBarView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
+    /// Asked each time the panel opens, since the screen it opens on can differ.
+    @State private var maxHeight = MenuBarPanel.maxHeight
 
     var body: some View {
+        CappedHeight(maxHeight: maxHeight) { panel }
+            .frame(width: 360)
+            .background(Palette.panel)
+            .onAppear { maxHeight = MenuBarPanel.maxHeight }
+    }
+
+    @ViewBuilder private var panel: some View {
         let player = model.player
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
@@ -145,7 +188,6 @@ struct MenuBarView: View {
         .foregroundStyle(Palette.text)
         .padding(16)
         .frame(width: 360)
-        .background(Palette.panel)
     }
 }
 
