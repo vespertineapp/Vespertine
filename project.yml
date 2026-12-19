@@ -18,8 +18,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.4.4"
-    CURRENT_PROJECT_VERSION: "89"
+    MARKETING_VERSION: "1.4.5"
+    CURRENT_PROJECT_VERSION: "90"
     DEAD_CODE_STRIPPING: YES
 targets:
   Vespertine:
