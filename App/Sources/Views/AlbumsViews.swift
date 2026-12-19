@@ -146,8 +146,7 @@ struct AlbumCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
-                ArtworkView(key: album.artworkKey, size: 600, cornerRadius: 6)
-                    .shadow(color: .black.opacity(0.45), radius: 13, y: 10)
+                AlbumCover(key: album.artworkKey)
                     .overlay {
                         if isPlaying {
                             RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.brass, lineWidth: 1.5)
@@ -241,8 +240,7 @@ struct AlbumFamilyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
-                ArtworkView(key: family.artworkKey, size: 600, cornerRadius: 6)
-                    .shadow(color: .black.opacity(0.45), radius: 13, y: 10)
+                AlbumCover(key: family.artworkKey)
                     .overlay {
                         if isPlaying { RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.brass, lineWidth: 1.5) }
                     }
