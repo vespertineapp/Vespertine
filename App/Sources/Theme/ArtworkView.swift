@@ -9,6 +9,19 @@ import VespertineLibrary
 import VespertineVisualizer
 import SwiftUI
 
+/// Adaptive columns can differ by half a point. Share work by the actual number of pixels to draw.
+struct CoverRequest: Hashable {
+    let key: String
+    let pixels: Int
+
+    init(_ key: String, side: CGFloat, scale: CGFloat) {
+        self.key = key
+        pixels = max(1, Int((side * scale).rounded(.up)))
+    }
+
+    var id: NSString { "\(key)_\(pixels)" as NSString }
+}
+
 @MainActor
 final class ArtworkCache {
     static let shared = ArtworkCache()
@@ -18,14 +31,17 @@ final class ArtworkCache {
     /// The visualizer's decoded pictures (up to 2048 px, 8-bit sRGB) by artwork key.
     private let visualizerPictures = NSCache<NSString, CGImage>()
 
-    /// Covers of rows in song lists (`rowCover`), small and decoded, by key and side: enough for the rows of a long scroll.
-    private let rowCovers = NSCache<NSString, CGImage>()
-    /// The row covers being made now, so rows that ask for one cover together (an album's songs side by side) share one read.
-    private var rowCoverLoads: [String: Task<CGImage?, Never>] = [:]
-    /// How many row covers were read from disk or memory and made small (for tests).
-    private(set) var rowCoverReads = 0
+    /// Decoded covers for song lists and album cards. Bound the bytes too: cards cost much more than rows.
+    private let covers = NSCache<NSString, CGImage>()
+    private var coverLoads: [CoverRequest: Task<CGImage?, Never>] = [:]
+    private(set) var coverReads = 0
 
-    init() { cache.countLimit = 600; visualizerPictures.countLimit = 8; rowCovers.countLimit = 2000 }
+    init() {
+        cache.countLimit = 600
+        visualizerPictures.countLimit = 8
+        covers.countLimit = 2000
+        covers.totalCostLimit = 96 * 1024 * 1024
+    }
 
     /// Pictures that are never written anywhere (a song a control app sent came with one): the last few, by a key made here.
     private var memoryOnly: [(key: String, image: NSImage)] = []
@@ -54,57 +70,60 @@ final class ArtworkCache {
         return image
     }
 
-    /// A row's cover, if it has been made already: drawn with the row's first frame, so scrolling back shows no placeholder.
-    func cachedRowCover(_ key: String, side: CGFloat) -> CGImage? { rowCovers.object(forKey: Self.rowCoverID(key, side) as NSString) }
+    func cachedCover(_ request: CoverRequest) -> CGImage? { covers.object(forKey: request.id) }
 
-    /// A row's cover, `side` points square on a Retina screen: read from the smallest file the store has of it that is big
-    /// enough (its 160 px thumbnail, nearly always), made small and decoded off the main thread, and kept. A table scrolling
-    /// past hundreds of songs never decodes a full-size cover, and draws an already-decoded picture. Nil when there is none.
-    func rowCover(_ key: String, side: CGFloat) async -> CGImage? {
-        let id = Self.rowCoverID(key, side)
-        if let hit = rowCovers.object(forKey: id as NSString) { return hit }
-        if let loading = rowCoverLoads[id] { return await loading.value }
-        let pixels = Int((side * 2).rounded(.up))
+    /// Rows of one album share a read. File checks, downsampling and decoding all run off the main thread.
+    func cover(_ request: CoverRequest) async -> CGImage? {
+        if let hit = cachedCover(request) { return hit }
+        if let loading = coverLoads[request] { return await loading.value }
+        let key = request.key, pixels = request.pixels
         let task: Task<CGImage?, Never>
         if key.hasPrefix("memory-") {
             guard let kept = memoryOnly.first(where: { $0.key == key })?.image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
             task = Task.detached(priority: .userInitiated) { Self.downsample(kept, to: pixels) }
         } else {
             guard let store else { return nil }
-            let urls = store.candidateURLs(for: key, minimumSize: pixels)
-            guard !urls.isEmpty else { return nil }
             task = Task.detached(priority: .userInitiated) {
-                for url in urls {
+                for url in store.candidateURLs(for: key, minimumSize: pixels) {
                     if let picture = Self.thumbnail(url, pixels: pixels) { return picture }
                 }
                 return nil
             }
         }
-        rowCoverReads += 1
-        rowCoverLoads[id] = task
+        coverReads += 1
+        coverLoads[request] = task
         let picture = await task.value
-        rowCoverLoads[id] = nil
-        if let picture { rowCovers.setObject(picture, forKey: id as NSString) }
+        coverLoads[request] = nil
+        if let picture { covers.setObject(picture, forKey: request.id, cost: picture.bytesPerRow * picture.height) }
         return picture
     }
 
-    private static func rowCoverID(_ key: String, _ side: CGFloat) -> String { "\(key)_row\(Int(side.rounded()))" }
+    /// Covers fill a square. Size the short edge so a wide scan stays sharp after cropping, up to the
+    /// 600 px artwork the cards used before. Never expand a pathological aspect ratio without a bound.
+    nonisolated private static func longestSide(width: Int, height: Int, pixels: Int) -> Int {
+        let ratio = Double(max(width, height)) / Double(max(1, min(width, height)))
+        return Int(min(Double(max(600, pixels)), (Double(pixels) * ratio).rounded(.up)))
+    }
 
-    /// The picture in `url`, at most `pixels` on its longer side, decoded now (not when it is first drawn).
+    /// Decode now, before the first draw.
     nonisolated private static func thumbnail(_ url: URL, pixels: Int) -> CGImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+        let width = properties?[kCGImagePropertyPixelWidth] as? Int ?? pixels
+        let height = properties?[kCGImagePropertyPixelHeight] as? Int ?? pixels
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceThumbnailMaxPixelSize: pixels,
+            kCGImageSourceThumbnailMaxPixelSize: longestSide(width: width, height: height, pixels: pixels),
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    /// `image` drawn at most `pixels` on its longer side (a cover kept in memory only).
+    /// A cover kept in memory only.
     nonisolated private static func downsample(_ image: CGImage, to pixels: Int) -> CGImage? {
-        let scale = min(1, Double(pixels) / Double(max(image.width, image.height, 1)))
+        let limit = longestSide(width: image.width, height: image.height, pixels: pixels)
+        let scale = min(1, Double(limit) / Double(max(image.width, image.height, 1)))
         let width = max(1, Int((Double(image.width) * scale).rounded())), height = max(1, Int((Double(image.height) * scale).rounded()))
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
@@ -159,13 +178,31 @@ struct ArtworkView: View {
     @State private var image: NSImage?
 
     var body: some View {
+        ArtworkSquare(image: image.map(Image.init(nsImage:)), cornerRadius: cornerRadius)
+            .task(id: key) {
+                guard let key else { image = nil; return }
+                image = ArtworkCache.shared.cached(key, size: size)
+                if image == nil {
+                    let loaded = await ArtworkCache.shared.image(key, size: size)
+                    guard !Task.isCancelled else { return }
+                    image = loaded
+                }
+            }
+    }
+}
+
+private struct ArtworkSquare: View {
+    let image: Image?
+    let cornerRadius: CGFloat
+
+    var body: some View {
         // Always a square the size the layout gives it: the image fills and is cropped to it, so a
         // non-square cover (wide scans, box sets) can never widen its card or overlap its neighbours.
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
                 if let image {
-                    Image(nsImage: image)
+                    image
                         .resizable()
                         .interpolation(.high)
                         .scaledToFill()
@@ -175,16 +212,7 @@ struct ArtworkView: View {
             }
             .clipped()
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
-        .task(id: key) {
-            guard let key else { image = nil; return }
-            image = ArtworkCache.shared.cached(key, size: size)
-            if image == nil {
-                let loaded = await ArtworkCache.shared.image(key, size: size)
-                guard !Task.isCancelled else { return }
-                image = loaded
-            }
-        }
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
     }
 
     private var placeholder: some View {
@@ -197,9 +225,86 @@ struct ArtworkView: View {
     }
 }
 
-/// A song's cover in a row of a song list: small and square, from `ArtworkCache.rowCover`. A cover already made is drawn
-/// with the row's first frame; one that isn't is read in the background while a quiet placeholder stands in. A row the
-/// table reuses for another song never shows the song before's cover.
+/// Draw a cache hit on the first frame. During a resize keep the old resolution until the new one is
+/// ready, but never carry a picture over to a different album or a reused table row.
+private struct DecodedCover<Content: View>: View {
+    let request: CoverRequest?
+    @ViewBuilder var content: (CGImage?) -> Content
+    @State private var loaded: (request: CoverRequest, picture: CGImage)?
+
+    var body: some View {
+        let picture = request.flatMap { request in
+            if loaded?.request == request { return loaded?.picture }
+            return ArtworkCache.shared.cachedCover(request) ?? (loaded?.request.key == request.key ? loaded?.picture : nil)
+        }
+        content(picture)
+            .task(id: request) {
+                guard let request, loaded?.request != request else { return }
+                if loaded?.request.key == request.key, ArtworkCache.shared.cachedCover(request) == nil {
+                    // Don't decode every intermediate width as the Inspector slides in.
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                guard !Task.isCancelled else { return }
+                let picture = await ArtworkCache.shared.cover(request)
+                guard !Task.isCancelled, let picture else { return }
+                loaded = (request, picture)
+            }
+    }
+}
+
+struct AlbumCover: View {
+    let key: String?
+    @Environment(\.displayScale) private var scale
+
+    var body: some View {
+        Color.clear.aspectRatio(1, contentMode: .fit)
+            .overlay {
+                GeometryReader { geometry in
+                    let side = geometry.size.width
+                    DecodedCover(request: key.map { CoverRequest($0, side: side, scale: scale) }) { picture in
+                        ArtworkSquare(image: picture.map { Image(decorative: $0, scale: scale) }, cornerRadius: 6)
+                    }
+                }
+            }
+            .background(AlbumCoverShadow())
+    }
+}
+
+/// Every cover has the same silhouette. Render the blur once per display scale and stretch only the
+/// straight edges and centre. Keep the padding outside the card's layout and hit area.
+private struct AlbumCoverShadow: View {
+    @Environment(\.displayScale) private var scale
+    private static let margin: CGFloat = 4 * 13   // blur and offset
+    private static let corner: CGFloat = margin + 6
+    private static var images: [CGFloat: Image] = [:]
+
+    var body: some View {
+        Self.image(scale: scale)
+            .padding(-Self.margin)
+            .allowsHitTesting(false)
+    }
+
+    private static func image(scale: CGFloat) -> Image? {
+        if let cached = images[scale] { return cached }
+        let side = 2 * corner + 1
+        let renderer = ImageRenderer(content:
+            Canvas { context, size in
+                context.addFilter(.shadow(color: .black.opacity(0.45), radius: 13, y: 10, options: .shadowOnly))
+                let rect = CGRect(origin: .zero, size: size).insetBy(dx: margin, dy: margin)
+                context.fill(RoundedRectangle(cornerRadius: 6, style: .continuous).path(in: rect), with: .color(.black))
+            }
+            .frame(width: side + 2 * margin, height: side + 2 * margin))
+        renderer.scale = scale
+        guard let picture = renderer.cgImage else { return nil }
+        let cap = margin + corner
+        let image = Image(decorative: picture, scale: scale)
+            .resizable(capInsets: EdgeInsets(top: cap, leading: cap, bottom: cap, trailing: cap))
+        images[scale] = image
+        return image
+    }
+}
+
+/// A song's cover in a row of a song list.
 struct RowCover: View {
     /// The side of a cover in a track table's row, in points: within the row's height, so rows stay as tall as they were.
     static let side: CGFloat = 20
@@ -207,29 +312,20 @@ struct RowCover: View {
     var side: CGFloat = RowCover.side
     var cornerRadius: CGFloat = 3
 
-    @State private var loaded: (key: String, picture: CGImage)?
-
     var body: some View {
-        let picture = key.flatMap { key in loaded?.key == key ? loaded?.picture : ArtworkCache.shared.cachedRowCover(key, side: side) }
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).fill(Palette.raised)
-            if let picture {
-                Image(decorative: picture, scale: 2).resizable().interpolation(.high).scaledToFill()
-            } else {
-                Image(systemName: "music.note").font(.system(size: side * 0.45, weight: .light)).foregroundStyle(Palette.text3)
+        DecodedCover(request: key.map { CoverRequest($0, side: side, scale: 2) }) { picture in
+            ZStack {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).fill(Palette.raised)
+                if let picture {
+                    Image(decorative: picture, scale: 2).resizable().interpolation(.high).scaledToFill()
+                } else {
+                    Image(systemName: "music.note").font(.system(size: side * 0.45, weight: .light)).foregroundStyle(Palette.text3)
+                }
             }
-        }
-        .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
-        .accessibilityHidden(true)
-        .task(id: key) {
-            // The picture is always handed to the view, even when the cache has it by now: the row may have been drawn before it
-            // was made (an album's rows ask together), and nothing else tells it to draw again.
-            guard let key, loaded?.key != key else { return }
-            let picture = await ArtworkCache.shared.rowCover(key, side: side)
-            guard !Task.isCancelled, let picture else { return }
-            loaded = (key, picture)
+            .frame(width: side, height: side)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
+            .accessibilityHidden(true)
         }
     }
 }
