@@ -173,18 +173,23 @@ struct LibraryDetail<Content: View, Queue: View, Inspector: View>: View {
                 // Give every routed page the final width once. Interpolating the scroll view's
                 // bounds would make adaptive grids rebuild their columns throughout the slide.
                 .animation(nil, value: showInspector || showQueue)
+            // The page already has its final width, so a closing panel must draw above it to be seen sliding out.
             if showQueue {
                 Hairline(vertical: true)
+                    .zIndex(1)
                 queue
                     .frame(width: 348)
                     .clipped()
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+                    .zIndex(1)
             } else if showInspector {
                 Hairline(vertical: true)
+                    .zIndex(1)
                 inspector
                     .frame(width: 348)
                     .clipped()
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+                    .zIndex(1)
             }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showInspector)
