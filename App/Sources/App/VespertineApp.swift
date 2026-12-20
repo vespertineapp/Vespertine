@@ -114,6 +114,7 @@ struct VespertineApp: App {
 }
 
 struct VespertineCommands: Commands {
+    @FocusedValue(PanelTransitions.self) private var transitions
     let model: AppModel
     @Environment(\.openWindow) private var openWindow
 
@@ -232,6 +233,11 @@ struct VespertineCommands: Commands {
                                                    set: { model.settings.exclusiveMode = $0; model.syncEngine() }))
             Divider()
             Button("Loopback Test…") { openWindow(id: "main"); model.showLoopbackTest = true }
+        }
+        CommandGroup(replacing: .sidebar) {
+            Button("Toggle Sidebar") { transitions?.toggleSidebar() }
+                .keyboardShortcut("s", modifiers: [.control, .command])
+                .disabled(transitions == nil)
         }
         CommandGroup(after: .sidebar) {
             Button(model.showInspector ? String(localized: "Hide Inspector") : String(localized: "Show Inspector")) { model.showInspector.toggle() }

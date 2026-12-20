@@ -13,22 +13,32 @@ struct MainWindow: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var transitions = PanelTransitions()
+
     var body: some View {
         @Bindable var model = model
         VStack(spacing: 0) {
             NavigationSplitView {
                 SidebarView()
+                    .toolbar(removing: .sidebarToggle)
                     .navigationSplitViewColumnWidth(min: 200, ideal: 232, max: 300)
             } detail: {
                 LibraryDetail(showInspector: model.showInspector, showQueue: model.showQueue, reduceMotion: reduceMotion,
-                              content: ContentRouter(), queue: QueuePanel(), inspector: InspectorView())
+                              content: ContentRouter(), queue: QueuePanel(), inspector: InspectorView(), transitions: transitions)
+                    .background(SidebarActionTarget(transitions: transitions))
             }
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { transitions.splitWidth = $0 }
             TransportBar()
         }
+        .focusedSceneValue(transitions)
+        .onDisappear { transitions.cancel() }
         .background(Palette.window)
         .tint(Palette.brass)
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search albums, artists and songs")
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button("Toggle Sidebar", systemImage: "sidebar.left", action: transitions.toggleSidebar)
+            }
             ToolbarItem(placement: .navigation) {
                 Button { _ = model.path.popLast() } label: { Label("Back", systemImage: "chevron.backward") }
                     .disabled(model.path.isEmpty)
@@ -158,6 +168,72 @@ struct LookupRequest: Identifiable {
     var id: String { tracks.compactMap(\.id).map(String.init).joined(separator: ",") }
 }
 
+/// Panel transitions can overlap across edges, or reverse on the same edge.
+/// Only the current completion for each edge can release its hold on the page.
+@Observable @MainActor
+final class PanelTransitions {
+    enum Edge { case sidebar, panel }
+
+    @ObservationIgnored weak var sidebarTarget: NSView?
+    @ObservationIgnored var splitWidth: CGFloat?
+    @ObservationIgnored var detailWidth: CGFloat?
+    private(set) var frozenWidth: CGFloat?
+    private var active: [Edge: UUID] = [:]
+    private let timeout: Duration
+
+    init(timeout: Duration = .seconds(1)) {
+        self.timeout = timeout
+    }
+
+    func begin(_ edge: Edge) -> @MainActor () -> Void {
+        // The sidebar covers or reveals the full-width page. A right panel alone
+        // keeps the detail width and takes its space once, at the start of the slide.
+        if edge == .sidebar {
+            frozenWidth = splitWidth ?? frozenWidth ?? detailWidth
+        } else if active.isEmpty {
+            frozenWidth = detailWidth
+        }
+        let id = UUID()
+        active[edge] = id
+        let finish = { @MainActor [weak self] in
+            guard let self, self.active[edge] == id else { return }
+            self.active[edge] = nil
+            if self.active.isEmpty { self.frozenWidth = nil }
+        }
+        Task { [timeout] in
+            try? await Task.sleep(for: timeout)
+            finish()
+        }
+        return finish
+    }
+
+    func cancel() {
+        active.removeAll()
+        frozenWidth = nil
+    }
+
+    func toggleSidebar() {
+        guard let sidebarTarget else { return }
+        let finish = begin(.sidebar)
+        NSAnimationContext.runAnimationGroup { _ in
+            sidebarTarget.tryToPerform(#selector(NSSplitViewController.toggleSidebar(_:)), with: nil)
+        } completionHandler: {
+            Task { @MainActor in finish() }
+        }
+    }
+}
+
+/// Send the native action up the detail's responder chain even when focus is in the toolbar.
+private struct SidebarActionTarget: NSViewRepresentable {
+    let transitions: PanelTransitions
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        transitions.sidebarTarget = view
+        return view
+    }
+    func updateNSView(_ view: NSView, context: Context) {}
+}
+
 struct LibraryDetail<Content: View, Queue: View, Inspector: View>: View {
     var showInspector: Bool
     var showQueue: Bool
@@ -166,34 +242,59 @@ struct LibraryDetail<Content: View, Queue: View, Inspector: View>: View {
     let queue: Queue
     let inspector: Inspector
 
+    let transitions: PanelTransitions
+    private let panelWidth: CGFloat = 348
+    private let minimumWidth: CGFloat = 520
+
+    private enum Panel { case closed, queue, inspector }
+    private var requested: Panel { showQueue ? .queue : showInspector ? .inspector : .closed }
+    @State private var presented: Panel?
+
     var body: some View {
+        let panel = presented ?? requested
+        let reserved = panel == .closed ? 0 : panelWidth + 1 // includes the hairline
+        let pageWidth = transitions.frozenWidth.map { max(minimumWidth, $0 - reserved) }
         HStack(spacing: 0) {
-            content
-                .frame(minWidth: 520)
-                // Give every routed page the final width once. Interpolating the scroll view's
-                // bounds would make adaptive grids rebuild their columns throughout the slide.
-                .animation(nil, value: showInspector || showQueue)
-            // The page already has its final width, so a closing panel must draw above it to be seen sliding out.
-            if showQueue {
+            GeometryReader { proxy in
+                // Keep measuring the viewport. Releasing the observable width reflows the page
+                // even if the last resize arrived several frames before animation completion.
+                content.frame(width: pageWidth ?? proxy.size.width)
+                    .frame(width: proxy.size.width, alignment: .trailing)
+                    .clipped()
+            }
+            .frame(minWidth: minimumWidth)
+            .animation(nil, value: panel)
+            if panel == .queue {
                 Hairline(vertical: true)
                     .zIndex(1)
                 queue
-                    .frame(width: 348)
+                    .frame(width: panelWidth)
                     .clipped()
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                     .zIndex(1)
-            } else if showInspector {
+            } else if panel == .inspector {
                 Hairline(vertical: true)
                     .zIndex(1)
                 inspector
-                    .frame(width: 348)
+                    .frame(width: panelWidth)
                     .clipped()
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                     .zIndex(1)
             }
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showInspector)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showQueue)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { transitions.detailWidth = $0 }
+        .onChange(of: requested, initial: true) { _, next in
+            guard presented != nil, !reduceMotion else {
+                presented = next
+                return
+            }
+            let finish = transitions.begin(.panel)
+            withAnimation(.easeInOut(duration: 0.22), completionCriteria: .removed) {
+                presented = next
+            } completion: {
+                finish()
+            }
+        }
     }
 }
 
