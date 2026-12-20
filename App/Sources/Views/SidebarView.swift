@@ -136,6 +136,7 @@ struct SidebarView: View {
             TidalSidebarSection()
         }
         .listStyle(.sidebar)
+        .background(SidebarReclick { model.clickedSidebar(model.sidebar) })
         .tint(Palette.brass)
         // A folder picked elsewhere (a QA launch, a folder's page) shows in the tree: the folders above it open.
         .onChange(of: selectedFolderAncestors, initial: true) { _, ancestors in model.expandedFolders.formUnion(ancestors) }
@@ -215,7 +216,6 @@ struct SidebarView: View {
             Image(systemName: symbol)
         }
         .tag(item)
-        .modifier(ReclickPopsToTop(item: item))
     }
 
     /// A folder, drive or share in Sources.
@@ -249,7 +249,6 @@ struct SidebarView: View {
         .opacity(source.isOnline ? 1 : 0.55)
         .help(sourceHelp(source))
         .tag(SidebarItem.source(id))
-        .modifier(ReclickPopsToTop(item: .source(id)))
         .contextMenu {
             if source.isNetwork {
                 Button("Reconnect") { Task { await model.shares.connect(source) } }
@@ -285,14 +284,50 @@ struct SidebarView: View {
     }
 }
 
-/// A click on the row already showing goes back to its top level (#592). The list only reports a change of selection, so
-/// the click is heard beside it; a click that does select leaves nothing to pop.
-private struct ReclickPopsToTop: ViewModifier {
-    @Environment(AppModel.self) private var model
-    let item: SidebarItem
+/// A click on the row already selected goes back to that section's top level (#592). It is heard from the window's
+/// event stream, so the list's own selection, dragging and disclosure handling never see a difference (#602): gestures
+/// on the row's label stopped clicks on the label from selecting on macOS 14, and a recognizer on the row view never
+/// hears clicks there. A click on any other row is left to the list, which selects it.
+private struct SidebarReclick: NSViewRepresentable {
+    let reclicked: () -> Void
 
-    func body(content: Content) -> some View {
-        content.simultaneousGesture(TapGesture().onEnded { model.clickedSidebar(item) })
+    func makeNSView(context: Context) -> Watcher { Watcher() }
+    func updateNSView(_ view: Watcher, context: Context) { view.reclicked = reclicked }
+
+    final class Watcher: NSView {
+        var reclicked: (() -> Void)?
+        private var monitor: Any?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if let monitor { NSEvent.removeMonitor(monitor) }
+            monitor = nil
+            guard window != nil else { return }
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+                MainActor.assumeIsolated { self?.heard(event) }
+                return event
+            }
+        }
+
+        private func heard(_ event: NSEvent) {
+            guard let window, event.window === window, event.modifierFlags.isDisjoint(with: [.command, .shift, .control]),
+                  convert(bounds, to: nil).contains(event.locationInWindow),
+                  let root = window.contentView,
+                  let hit = root.hitTest(root.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
+            else { return }
+            // On macOS 14 a click beside the label lands on the table itself, not on a row view: ask the table which row.
+            var view: NSView? = hit
+            while let v = view, !(v is NSTableView) {
+                if v is NSButton || (v as? NSTextField)?.isEditable == true { return }
+                view = v.superview
+            }
+            guard let table = view as? NSTableView else { return }
+            let row = table.row(at: table.convert(event.locationInWindow, from: nil))
+            guard row >= 0, table.isRowSelected(row) else { return }
+            reclicked?()
+        }
     }
 }
 
@@ -348,7 +383,6 @@ private struct FolderRows: View {
         .opacity(source.isOnline ? 1 : 0.55)
         .help(model.library.displayPath(folder.path))
         .tag(SidebarItem.folder(sourceID, folder.path))
-        .modifier(ReclickPopsToTop(item: .folder(sourceID, folder.path)))
         .contextMenu {
             PlayMenu(item: .folder(sourceID, folder.path))
             Divider()
