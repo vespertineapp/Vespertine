@@ -135,21 +135,27 @@ struct SongListCoversTests {
         let cache = ArtworkCache.shared
         for scale: CGFloat in [1, 2] {
             let key = cache.keepInMemory(try #require(NSImage(data: try jpeg(side: 600))))
-            let request = CoverRequest(key, side: 184, scale: scale)
+            let request = CoverRequest(key, side: AlbumCover.gridSide, scale: scale)
             let picture = try #require(await cache.cover(request))
-            let view = AlbumCover(key: key).frame(width: 184, height: 184).environment(\.displayScale, scale)
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = scale
-            let image = try #require(renderer.cgImage)
-            #expect(image.width == request.pixels)
+            func render(_ side: CGFloat) throws -> CGImage {
+                let view = AlbumCover(key: key).frame(width: side, height: side).environment(\.displayScale, scale)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = scale
+                return try #require(renderer.cgImage)
+            }
             // Compare to the actual decoded JPEG. Colour conversion can change the original fill values.
             func sample(_ image: CGImage) throws -> NSColor {
                 let bitmap = NSBitmapImageRep(cgImage: image)
                 return try #require(bitmap.colorAt(x: image.width / 4, y: image.height / 4)?.usingColorSpace(.sRGB))
             }
-            let expected = try sample(picture), shown = try sample(image)
-            #expect(abs(shown.redComponent - expected.redComponent) < 0.02)
-            #expect(abs(shown.blueComponent - expected.blueComponent) < 0.02)
+            let expected = try sample(picture)
+            for side: CGFloat in [174, 184] {
+                let image = try render(side)
+                #expect(image.width == Int(side * scale))
+                let shown = try sample(image)
+                #expect(abs(shown.redComponent - expected.redComponent) < 0.02)
+                #expect(abs(shown.blueComponent - expected.blueComponent) < 0.02)
+            }
         }
     }
 

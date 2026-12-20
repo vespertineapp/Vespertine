@@ -20,25 +20,8 @@ struct MainWindow: View {
                 SidebarView()
                     .navigationSplitViewColumnWidth(min: 200, ideal: 232, max: 300)
             } detail: {
-                HStack(spacing: 0) {
-                    ContentRouter()
-                        .frame(minWidth: 520)
-                    if model.showQueue {
-                        Hairline(vertical: true)
-                        QueuePanel()
-                            .frame(width: 348)
-                            .clipped()
-                            .transition(reduceMotion ? .opacity : .move(edge: .trailing))
-                    } else if model.showInspector {
-                        Hairline(vertical: true)
-                        InspectorView()
-                            .frame(width: 348)
-                            .clipped()   // nothing inside may spill over the list beside it
-                            .transition(reduceMotion ? .opacity : .move(edge: .trailing))
-                    }
-                }
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: model.showInspector)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: model.showQueue)
+                LibraryDetail(showInspector: model.showInspector, showQueue: model.showQueue, reduceMotion: reduceMotion,
+                              content: ContentRouter(), queue: QueuePanel(), inspector: InspectorView())
             }
             TransportBar()
         }
@@ -173,6 +156,40 @@ private struct MissingSongsAlert: ViewModifier {
 struct LookupRequest: Identifiable {
     let tracks: [Track]
     var id: String { tracks.compactMap(\.id).map(String.init).joined(separator: ",") }
+}
+
+struct LibraryDetail<Content: View, Queue: View, Inspector: View>: View {
+    var showInspector: Bool
+    var showQueue: Bool
+    let reduceMotion: Bool
+    let content: Content
+    let queue: Queue
+    let inspector: Inspector
+
+    var body: some View {
+        HStack(spacing: 0) {
+            content
+                .frame(minWidth: 520)
+                // Give every routed page the final width once. Interpolating the scroll view's
+                // bounds would make adaptive grids rebuild their columns throughout the slide.
+                .animation(nil, value: showInspector || showQueue)
+            if showQueue {
+                Hairline(vertical: true)
+                queue
+                    .frame(width: 348)
+                    .clipped()
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+            } else if showInspector {
+                Hairline(vertical: true)
+                inspector
+                    .frame(width: 348)
+                    .clipped()
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+            }
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showInspector)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showQueue)
+    }
 }
 
 /// Picks the content for the current sidebar item, search and album/artist pages. Pages you

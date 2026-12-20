@@ -241,7 +241,7 @@ private struct DecodedCover<Content: View>: View {
             .task(id: request) {
                 guard let request, loaded?.request != request else { return }
                 if loaded?.request.key == request.key, ArtworkCache.shared.cachedCover(request) == nil {
-                    // Don't decode every intermediate width as the Inspector slides in.
+                    // Keep the previous image while a change in resolution settles.
                     try? await Task.sleep(for: .milliseconds(100))
                 }
                 guard !Task.isCancelled else { return }
@@ -253,17 +253,18 @@ private struct DecodedCover<Content: View>: View {
 }
 
 struct AlbumCover: View {
+    // A grid card can change width when a panel opens. Decode for its largest size once
+    // so the same cache entry is ready at every column count on this display.
+    static let gridSide: CGFloat = 220
     let key: String?
+    var decodeSide: CGFloat = Self.gridSide
     @Environment(\.displayScale) private var scale
 
     var body: some View {
         Color.clear.aspectRatio(1, contentMode: .fit)
             .overlay {
-                GeometryReader { geometry in
-                    let side = geometry.size.width
-                    DecodedCover(request: key.map { CoverRequest($0, side: side, scale: scale) }) { picture in
-                        ArtworkSquare(image: picture.map { Image(decorative: $0, scale: scale) }, cornerRadius: 6)
-                    }
+                DecodedCover(request: key.map { CoverRequest($0, side: decodeSide, scale: scale) }) { picture in
+                    ArtworkSquare(image: picture.map { Image(decorative: $0, scale: scale) }, cornerRadius: 6)
                 }
             }
             .background(AlbumCoverShadow())

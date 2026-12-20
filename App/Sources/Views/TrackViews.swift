@@ -979,9 +979,9 @@ struct SearchResultsView: View {
                     shelf("Albums", count: albumFamilies.count) {
                         ForEach(albumFamilies) { family in
                             if family.editions.count > 1 {
-                                AlbumFamilyCard(family: family).frame(width: 150)
+                                AlbumFamilyCard(family: family, coverSide: 150).frame(width: 150)
                             } else {
-                                AlbumCard(album: family.representative).frame(width: 150)
+                                AlbumCard(album: family.representative, coverSide: 150).frame(width: 150)
                             }
                         }
                     }

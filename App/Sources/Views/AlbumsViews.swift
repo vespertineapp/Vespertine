@@ -57,7 +57,7 @@ struct AlbumsGridView: View {
     /// The Albums page: a sort order, and the library's size in the subtitle.
     var isLibrary = false
 
-    private let columns = [GridItem(.adaptive(minimum: 164, maximum: 220), spacing: 22, alignment: .top)]
+    private let columns = [GridItem(.adaptive(minimum: 164, maximum: AlbumCover.gridSide), spacing: 22, alignment: .top)]
 
     /// How the albums are shown: this grid, or one of the 3D ways (AlbumStageViews).
     @AppStorage(AlbumDisplay.defaultsKey) private var displayName = AlbumDisplay.grid.rawValue
@@ -139,6 +139,7 @@ struct AlbumsGridView: View {
 struct AlbumCard: View {
     @Environment(AppModel.self) private var model
     let album: Album
+    var coverSide = AlbumCover.gridSide
     @State private var hovering = false
 
     var isPlaying: Bool { model.player.currentLibraryTrack?.albumKey == album.key && model.player.state != .stopped }
@@ -146,7 +147,7 @@ struct AlbumCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
-                AlbumCover(key: album.artworkKey)
+                AlbumCover(key: album.artworkKey, decodeSide: coverSide)
                     .overlay {
                         if isPlaying {
                             RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.brass, lineWidth: 1.5)
@@ -231,6 +232,7 @@ struct CopiesPill: View {
 struct AlbumFamilyCard: View {
     @Environment(AppModel.self) private var model
     let family: AlbumFamily
+    var coverSide = AlbumCover.gridSide
 
     private var isPlaying: Bool {
         guard let key = model.player.currentLibraryTrack?.albumKey, model.player.state != .stopped else { return false }
@@ -240,7 +242,7 @@ struct AlbumFamilyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
-                AlbumCover(key: family.artworkKey)
+                AlbumCover(key: family.artworkKey, decodeSide: coverSide)
                     .overlay {
                         if isPlaying { RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.brass, lineWidth: 1.5) }
                     }
