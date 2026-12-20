@@ -231,10 +231,10 @@ final class AppModel {
     let remote: RemoteServer
 
     var sidebar: SidebarItem = .albums { didSet { if oldValue != sidebar { path = []; searchText = "" } } }
-    /// A click on a sidebar row. On the item already showing it goes back to that section's top level, as in Finder
-    /// (#592); choosing a different item is the list selection's job.
+    /// A row click can arrive without a List selection change (#602). Clicking the current section pops it to the top (#592).
     func clickedSidebar(_ item: SidebarItem) {
-        if item == sidebar, !path.isEmpty { path = [] }
+        if item != sidebar { sidebar = item }
+        else if !path.isEmpty { path = [] }
     }
     /// The folders open in the sidebar's folder tree, by path (sources' own folders included). Kept while the app is open.
     var expandedFolders: Set<String> = []

@@ -1,5 +1,5 @@
 //
-// Vespertine: clicking the sidebar item you are already in (#592) goes back to that section's top level, like Finder.
+// Vespertine: sidebar clicks select a section (#602) or go back to its top level (#592).
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
@@ -17,7 +17,7 @@ struct SidebarReclickTests {
     }
 
     @Test("Clicking the section you are in pops back to its top level",
-          arguments: [SidebarItem.albums, .artists, .genres, .recentlyAdded, .source(1)])
+          arguments: [SidebarItem.albums, .artists, .genres, .recentlyAdded, .playlist(1), .source(1), .folder(1, "/Music")])
     func popsToTopLevel(item: SidebarItem) throws {
         let model = try model()
         model.sidebar = item
@@ -27,13 +27,15 @@ struct SidebarReclickTests {
         #expect(model.path.isEmpty)
     }
 
-    @Test("Clicking a different section leaves the page alone: choosing it is the selection's job")
-    func otherSectionKeepsPath() throws {
+    @Test("Clicking a different section opens it at its top level",
+          arguments: [SidebarItem.artists, .playlist(1), .source(1), .folder(1, "/Music")])
+    func switchesSection(item: SidebarItem) throws {
         let model = try model()
         model.sidebar = .albums
         model.path = [.album("Downstairs")]
-        model.clickedSidebar(.artists)
-        #expect(model.path == [.album("Downstairs")])
+        model.clickedSidebar(item)
+        #expect(model.sidebar == item)
+        #expect(model.path.isEmpty)
     }
 
     @Test("Clicking the top level does nothing")
