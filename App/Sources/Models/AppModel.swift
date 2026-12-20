@@ -267,10 +267,37 @@ final class AppModel {
     }
     /// Asks the filter bar of a page to open its panel (on a facet, when given).
     var filterPanelRequest: FilterPanelRequest?
-    var selectedTrackIDs: Set<Int64> = [] { didSet { if selectedTrackIDs != oldValue { selectionChangedAt = .now } } }
+    var selectedTrackIDs: Set<Int64> = [] {
+        didSet {
+            if selectedTrackIDs != oldValue {
+                selectionChangedAt = .now
+                playingDetailsOverride = nil
+            }
+        }
+    }
     /// When the selection last changed; the Analysis tab shows whichever changed last, selection or playback.
     private(set) var selectionChangedAt: Date = .distantPast
-    var inspectorTab: InspectorTab = .nowPlaying
+    // Get Info can explicitly request Details again, even for an unchanged selection.
+    var inspectorTab: InspectorTab = .nowPlaying { didSet { playingDetailsOverride = nil } }
+    private var playingDetailsOverride: Int64?
+    let tagEditorDrafts = TagEditorDrafts()
+
+    var playingDetailsID: Int64? { player.isPlaying ? player.current?.track.id : nil }
+
+    var detailsTrackIDs: Set<Int64> {
+        if let playingDetailsOverride { return [playingDetailsOverride] }
+        if !selectedTrackIDs.isEmpty { return selectedTrackIDs }
+        return player.current?.track.id.map { [$0] } ?? []
+    }
+
+    /// Keep editing the song the listener asked about, even if playback advances.
+    func showPlayingDetails() {
+        guard let id = playingDetailsID else { return }
+        inspectorTab = .details
+        playingDetailsOverride = id
+        showInspector = true
+    }
+
     /// The Inspector and Up Next share the right side of the window, as lyrics and the queue do in Apple Music:
     /// showing one hides the other, and hiding Up Next brings back the Inspector if it was open before.
     var showInspector = true { didSet { if showInspector, showQueue { showQueue = false } } }
