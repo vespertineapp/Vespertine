@@ -32,6 +32,8 @@ built=${provenance[1]:-} dmg_sha=${provenance[2]:-}
 [[ -n $built && -n $dmg_sha ]] || { print -u2 "$dmg.built-from is missing: build the release with scripts/release.sh --notarize first."; exit 1; }
 [[ "$(shasum -a 256 "$dmg" | cut -d' ' -f1)" == "$dmg_sha" ]] \
   || { print -u2 "$dmg isn't the DMG release.sh made from $built; build the release again."; exit 1; }
+# A release that changes how the app looks or responds needs a hand-test sign-off on this exact DMG (#602).
+scripts/check-ui-signoff.sh "$version" "$built" "$dmg_sha"
 
 feed="$out/appcast"
 rm -rf "$feed" && mkdir -p "$feed"
