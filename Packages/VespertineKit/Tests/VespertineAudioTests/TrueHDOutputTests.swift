@@ -5,6 +5,7 @@
 
 import AVFAudio
 import CoreAudio
+import CVespertineRT
 import Foundation
 import Testing
 @testable import VespertineAudio
@@ -176,6 +177,58 @@ struct TrueHDOutputTests {
         #expect(!OutputSession.carries(Self.trueHD, physical: good, virtual: Self.asbd(Self.trueHD, 768_000, 2, bits: 24), rate: 768_000, channels: 2))
         let eight = Self.asbd(Self.trueHD, 192_000, 8)
         #expect(OutputSession.carries(Self.trueHD, physical: eight, virtual: eight, rate: 192_000, channels: 8))
+    }
+
+    @Test("A default-output notification during HDMI setup must not split the first MAT burst", arguments: [2, 8])
+    func deviceNoticeDuringSetup(channels: Int) throws {
+        let rate = channels == 2 ? 768_000.0 : 192_000.0
+        let device = OutputDevice(id: 4250, uid: "sim-hdmi", name: "HDMI", manufacturer: "", modelUID: nil,
+                                  transport: .hdmi, nominalSampleRate: 48_000,
+                                  capabilities: Self.receiver([Self.mat(rate, channels: channels)]),
+                                  hasHardwareVolume: false, isDefault: true)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        let frames = MATFramer.burstBytes / (2 * channels)
+        let first = Locked<(queued: Int, burst: Data)?>(nil)
+        let rendered = DispatchSemaphore(value: 0)
+        engine.sessionFactory = { [weak engine] _, plan in
+            let session = try OutputSession(simulating: plan, rate: plan.deviceSampleRate, bufferFrames: frames)
+            session.simulated!.held = true
+            nrt_context_set_words16(session.context, true, false)
+            // Taking exclusive access can move the system default. The HDMI device itself is still connected.
+            engine?.devicesChanged()
+            return session
+        }
+        engine.outputListing = { [weak engine] in
+            // Run the first callback while the engine handles that notice, before it can refill the ring.
+            if let session = engine?.currentSessionForTesting, session.isRunning, first.withLock({ $0 == nil }) {
+                let queued = session.readableFrames
+                var burst = Data(count: MATFramer.burstBytes)
+                burst.withUnsafeMutableBytes { raw in
+                    let buffer = AudioBuffer(mNumberChannels: UInt32(channels), mDataByteSize: UInt32(raw.count), mData: raw.baseAddress)
+                    var list = AudioBufferList(mNumberBuffers: 1, mBuffers: buffer)
+                    var now = AudioTimeStamp(), input = AudioBufferList()
+                    _ = nrt_device_ioproc(0, &now, &input, &now, &list, &now, UnsafeMutableRawPointer(session.context))
+                }
+                first.withLock { $0 = (queued, burst) }
+                rendered.signal()
+            }
+            return [device]
+        }
+        var settings = EngineSettings()
+        settings.deviceUID = device.uid
+        settings.bitstreamDeviceUIDs = [device.uid]
+        engine.update(settings: settings)
+        engine.play(PlayableItem(url: TrueHDBitstreamTests.url("truehd-tones.mka")))
+        try #require(rendered.wait(timeout: .now() + 10) == .success)
+        let got = try #require(first.withLock { $0 })
+        let expected = try Data(contentsOf: TrueHDBitstreamTests.url("truehd-tones.first-burst.spdif"))
+        // At 50 bursts/s the usual 300 ms prefill holds 15. If the producer stalls here,
+        // there must be no partial packet at the end of the ring for the IOProc to pad with zeros.
+        #expect(got.queued >= 15 * frames)
+        #expect(got.queued % frames == 0)
+        #expect(got.burst == expected)
+        #expect(engine.currentSessionForTesting?.totalRead == UInt64(frames))
     }
 
     @Test("Through the engine's converter to the ring and back to 16-bit words, every word is the one the framer made", arguments: [2, 8])

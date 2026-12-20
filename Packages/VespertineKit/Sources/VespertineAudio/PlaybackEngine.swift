@@ -412,7 +412,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard streaming, !(decoder is ReadAheadDecoder) else { return decoder }
         var firstRead: (@Sendable () -> Int64)?
         if let entry = staged[cacheKey(item)] { firstRead = { entry.lastRead } }
-        return ReadAheadDecoder(decoder, firstRead: firstRead)
+        return ReadAheadDecoder(decoder, chunk: chunkFrames, firstRead: firstRead)
     }
 
     /// When audio last arrived from a network share (a share slow to answer but still delivering isn't dead).
@@ -551,7 +551,12 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private var underrunTotal = 0
     private var emptyTransitions = 0
-    private let chunkFrames: AVAudioFrameCount = 4096
+    /// Publish MAT bursts to the ring whole. If a 15,360-frame HDMI callback sees only part
+    /// of a burst, it pads it with zeros and every subsequent preamble lands mid-packet.
+    private var chunkFrames: AVAudioFrameCount {
+        guard let plan = session?.plan, plan.encodedFormatID != nil else { return 4096 }
+        return AVAudioFrameCount(MATFramer.burstBytes / (2 * plan.channels))
+    }
 
     public convenience init() { self.init(deviceWait: 60) }
 
@@ -815,8 +820,6 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// part of a switch on a busy share (seconds, while the cache copies the same file); the decoder can
     /// simply seek back to where playback is, if the new output needs the same kind of decoding.
     private var carried: (item: UUID, probed: ProbedSource, decoder: PCMDecoding, mode: OutputPlan.Mode)?
-
-    private var hasPendingCommands: Bool { shared.withLock { !$0.commands.isEmpty } }
 
     private func post(_ command: Command) {
         shared.withLock { $0.commands.append(command) }
@@ -2103,6 +2106,16 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private func prefill() throws {
         guard let session else { return }
+        // Taking exclusive HDMI output can move the system default. A device notice is still handled
+        // on the next iteration, but mustn't start MAT output with an empty ring.
+        var interrupted: Bool {
+            shared.withLock { state in
+                state.commands.contains { command in
+                    if case .devicesChanged = command, session.plan.encodedFormatID != nil { return false }
+                    return true
+                }
+            }
+        }
         // Network files (streamed, not yet cached) start with more in hand: a slow first read from
         // a share must not become an audible gap.
         let seconds = decoding?.streaming == true ? 1.5 : 0.3
@@ -2113,7 +2126,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         while chunks < 256 {
             // A command waiting (another output, pause, skip) goes first: it would throw this work away,
             // and on a slow share the rest of the prefill can take seconds. Playback rebuffers as usual.
-            if session.readableFrames >= target || hasPendingCommands { break }
+            if session.readableFrames >= target || interrupted { break }
             if fill() { chunks += 1; continue }
             // Read ahead from a share and nothing decoded yet: wait for it, a little at a time so a command
             // still goes first, and not for ever (the output then starts and rebuffers).
@@ -2123,7 +2136,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let decoding { try primeNetworkLead(decoding) }
         // The first decode may have become ready while the disk lead was being filled. Populate the
         // output ring now too; starting an empty output and filling it on the next tick creates a stall.
-        while let decoding, !decoding.finished, session.readableFrames < target, !hasPendingCommands {
+        while let decoding, !decoding.finished, session.readableFrames < target, !interrupted {
             if fill() { continue }
             guard let ahead = decoding.decoder as? ReadAheadDecoder, !ahead.hasEnded else { break }
             ahead.waitForAudio(timeout: 0.05)
