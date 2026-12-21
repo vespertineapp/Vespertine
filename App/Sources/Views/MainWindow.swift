@@ -18,7 +18,7 @@ struct MainWindow: View {
     var body: some View {
         @Bindable var model = model
         VStack(spacing: 0) {
-            NavigationSplitView {
+            NavigationSplitView(columnVisibility: Bindable(transitions).columnVisibility) {
                 SidebarView()
                     .toolbar(removing: .sidebarToggle)
                     .navigationSplitViewColumnWidth(min: 200, ideal: 232, max: 300)
@@ -37,7 +37,8 @@ struct MainWindow: View {
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search albums, artists and songs")
         .toolbar {
             ToolbarItem(placement: .navigation) {
-                Button("Toggle Sidebar", systemImage: "sidebar.left", action: transitions.toggleSidebar)
+                Button(transitions.sidebarTitle, systemImage: "sidebar.left", action: transitions.toggleSidebar)
+                    .help(transitions.sidebarTitle)
             }
             ToolbarItem(placement: .navigation) {
                 Button { _ = model.path.popLast() } label: { Label("Back", systemImage: "chevron.backward") }
@@ -175,7 +176,22 @@ final class PanelTransitions {
     enum Edge { case sidebar, panel }
 
     @ObservationIgnored weak var sidebarTarget: NSView?
-    @ObservationIgnored var splitWidth: CGFloat?
+    var columnVisibility: NavigationSplitViewVisibility = .automatic
+    var sidebarTitle: String {
+        columnVisibility == .detailOnly ? String(localized: "Show Sidebar") : String(localized: "Hide Sidebar")
+    }
+
+    @ObservationIgnored private var sidebarLink: CADisplayLink? {
+        didSet { oldValue?.invalidate() }
+    }
+    @ObservationIgnored var splitWidth: CGFloat? {
+        didSet {
+            // The slide changes the detail, not the enclosing split. Allow a point for rounding.
+            if active[.sidebar] != nil, let splitWidth, let frozenWidth, abs(splitWidth - frozenWidth) > 1 {
+                cancel()
+            }
+        }
+    }
     @ObservationIgnored var detailWidth: CGFloat?
     private(set) var frozenWidth: CGFloat?
     private var active: [Edge: UUID] = [:]
@@ -189,6 +205,7 @@ final class PanelTransitions {
         // The sidebar covers or reveals the full-width page. A right panel alone
         // keeps the detail width and takes its space once, at the start of the slide.
         if edge == .sidebar {
+            sidebarLink = nil
             frozenWidth = splitWidth ?? frozenWidth ?? detailWidth
         } else if active.isEmpty {
             frozenWidth = detailWidth
@@ -197,6 +214,7 @@ final class PanelTransitions {
         active[edge] = id
         let finish = { @MainActor [weak self] in
             guard let self, self.active[edge] == id else { return }
+            if edge == .sidebar { self.sidebarLink = nil }
             self.active[edge] = nil
             if self.active.isEmpty { self.frozenWidth = nil }
         }
@@ -208,23 +226,65 @@ final class PanelTransitions {
     }
 
     func cancel() {
+        sidebarLink = nil
         active.removeAll()
         frozenWidth = nil
     }
 
     func toggleSidebar() {
-        guard let sidebarTarget else { return }
+        let action = #selector(NSSplitViewController.toggleSidebar(_:))
         let finish = begin(.sidebar)
-        NSAnimationContext.runAnimationGroup { _ in
-            sidebarTarget.tryToPerform(#selector(NSSplitViewController.toggleSidebar(_:)), with: nil)
-        } completionHandler: {
-            Task { @MainActor in finish() }
+        let id = active[.sidebar]
+        let minimum = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0.0 : 0.15
+        let monitor = SidebarMonitor(transitions: self, earliestRelease: CACurrentMediaTime() + minimum, finish: finish)
+        guard let sidebarTarget, sidebarTarget.tryToPerform(action, with: nil) else {
+            NSApp.sendAction(action, to: nil, from: nil)
+            finish()
+            return
+        }
+        // The action can synchronously resize the window, cancelling this hold.
+        guard active[.sidebar] == id else { return }
+        let link = sidebarTarget.displayLink(target: monitor, selector: #selector(SidebarMonitor.tick))
+        sidebarLink = link
+        link.add(to: .main, forMode: .common)
+    }
+}
+
+/// A native toggle need not join the caller's animation group. Wait for actual
+/// movement, then two unchanged display frames. The hold timeout covers a lost slide.
+@MainActor final class SidebarMonitor: NSObject {
+    private weak var transitions: PanelTransitions?
+    private let earliestRelease: CFTimeInterval
+    private let finish: @MainActor () -> Void
+    private var width: CGFloat?
+    private var stableFrames: Int?
+
+    init(transitions: PanelTransitions, earliestRelease: CFTimeInterval, finish: @escaping @MainActor () -> Void) {
+        self.transitions = transitions
+        self.earliestRelease = earliestRelease
+        self.finish = finish
+        width = transitions.detailWidth
+    }
+
+    @objc func tick(_ link: CADisplayLink) {
+        guard transitions != nil else { link.invalidate(); return }
+        sample(at: CACurrentMediaTime())
+    }
+
+    func sample(at time: CFTimeInterval) {
+        guard let current = transitions?.detailWidth else { return }
+        if width != current {
+            width = current
+            stableFrames = 0
+        } else if let frames = stableFrames {
+            stableFrames = frames + 1
+            if frames + 1 >= 2, time >= earliestRelease { finish() }
         }
     }
 }
 
 /// Send the native action up the detail's responder chain even when focus is in the toolbar.
-private struct SidebarActionTarget: NSViewRepresentable {
+struct SidebarActionTarget: NSViewRepresentable {
     let transitions: PanelTransitions
     func makeNSView(context: Context) -> NSView {
         let view = NSView()

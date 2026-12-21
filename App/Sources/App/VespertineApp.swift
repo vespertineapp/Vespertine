@@ -235,7 +235,7 @@ struct VespertineCommands: Commands {
             Button("Loopback Test…") { openWindow(id: "main"); model.showLoopbackTest = true }
         }
         CommandGroup(replacing: .sidebar) {
-            Button("Toggle Sidebar") { transitions?.toggleSidebar() }
+            Button(transitions?.sidebarTitle ?? String(localized: "Show Sidebar")) { transitions?.toggleSidebar() }
                 .keyboardShortcut("s", modifiers: [.control, .command])
                 .disabled(transitions == nil)
         }
