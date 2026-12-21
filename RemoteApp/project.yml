@@ -16,8 +16,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.2.1"
-    CURRENT_PROJECT_VERSION: "18"
+    MARKETING_VERSION: "1.2.2"
+    CURRENT_PROJECT_VERSION: "19"
 targets:
   VespertineRemote:
     type: application
