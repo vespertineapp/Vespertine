@@ -358,10 +358,16 @@ final class LibraryStore {
     /// What the Library's own entries count (Albums, Artists, Songs): the files. A music server's music is under its own entry.
     /// With the local library off there are no files, and the servers' music is what they list.
     var libraryStats: LibraryDatabase.Stats { streamedAccounts.isEmpty || !filesOn ? stats : fileStats }
+    let tagEditorDrafts = TagEditorDrafts()
     /// Bumped whenever tracks change, so detail views can reload.
     private(set) var revision = 0 {
         // A changed track may be a new copy of a song: the albums' copies are counted again.
-        didSet { copyCountsCurrent = false; countCopies(); relinkSoon() }
+        didSet {
+            copyCountsCurrent = false
+            countCopies()
+            relinkSoon()
+            tagEditorDrafts.prune(in: database)
+        }
     }
     /// Counts the changes that can alter a song's cover without its queue entry knowing (tag edits, reverts, enrichment).
     private(set) var artworkRevision = 0

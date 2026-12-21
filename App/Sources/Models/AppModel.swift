@@ -279,8 +279,9 @@ final class AppModel {
     private(set) var selectionChangedAt: Date = .distantPast
     // Get Info can explicitly request Details again, even for an unchanged selection.
     var inspectorTab: InspectorTab = .nowPlaying { didSet { playingDetailsOverride = nil } }
-    private var playingDetailsOverride: Int64?
-    let tagEditorDrafts = TagEditorDrafts()
+    private(set) var playingDetailsOverride: Int64?
+
+    func showSelection() { playingDetailsOverride = nil }
 
     var playingDetailsID: Int64? { player.isPlaying ? player.current?.track.id : nil }
 
@@ -300,11 +301,17 @@ final class AppModel {
 
     /// The Inspector and Up Next share the right side of the window, as lyrics and the queue do in Apple Music:
     /// showing one hides the other, and hiding Up Next brings back the Inspector if it was open before.
-    var showInspector = true { didSet { if showInspector, showQueue { showQueue = false } } }
+    var showInspector = true {
+        didSet {
+            if !showInspector { playingDetailsOverride = nil }
+            if showInspector, showQueue { showQueue = false }
+        }
+    }
     var showQueue = false {
         didSet {
             guard showQueue != oldValue else { return }
             if showQueue {
+                playingDetailsOverride = nil
                 inspectorBeforeQueue = showInspector
                 if showInspector { showInspector = false }
             } else if inspectorBeforeQueue, !showInspector {
