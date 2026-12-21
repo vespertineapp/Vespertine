@@ -5,49 +5,194 @@
 
 import VespertineAudio
 import VespertineLibrary
+import GRDB
 import SwiftUI
 import UniformTypeIdentifiers
+
+/// The inspector removes the editor when another tab opens. Keep unfinished drafts in
+/// recency order, keyed by the whole selection so a batch never becomes a single-song edit.
+final class TagEditorDrafts {
+    private var recent: [(ids: Set<Int64>, draft: TagEditorDraft)] = []
+    private(set) var pruning: Task<Void, Never>?
+
+    func draft(for ids: Set<Int64>) -> TagEditorDraft {
+        recent.removeAll { !$0.draft.hasEdits && !$0.draft.saving }
+        let draft: TagEditorDraft
+        if let index = recent.firstIndex(where: { $0.ids == ids }) {
+            draft = recent.remove(at: index).draft
+        } else {
+            draft = TagEditorDraft()
+        }
+        recent.append((ids, draft))
+        // A save still owns its draft until the write finishes.
+        while recent.count > 20, let oldest = recent.dropLast().firstIndex(where: { !$0.draft.saving }) {
+            recent.remove(at: oldest)
+        }
+        return draft
+    }
+
+    func prune(in database: LibraryDatabase) {
+        pruning?.cancel()
+        let selections = recent.map(\.ids)
+        guard !selections.isEmpty else { return }
+        pruning = Task { [weak self] in
+            // Query IDs only, including hidden sources. Chunk large selections for SQLite.
+            let deleted = try? await database.writer.read { db in
+                let ids = Array(selections.reduce(into: Set<Int64>()) { $0.formUnion($1) })
+                var missing = Set(ids)
+                for start in stride(from: 0, to: ids.count, by: 900) {
+                    try Task.checkCancellation()
+                    let chunk = ids[start..<min(start + 900, ids.count)]
+                    missing.subtract(try Track.filter(keys: chunk).select(Column("id"), as: Int64.self).fetchAll(db))
+                }
+                return missing
+            }
+            guard !Task.isCancelled, let deleted, !deleted.isEmpty else { return }
+            self?.recent.removeAll { !$0.ids.isDisjoint(with: deleted) }
+        }
+    }
+}
+
+@Observable
+final class TagEditorDraft {
+    private(set) var values: [TagField: String] = [:]
+    private var loaded: [TagField: String] = [:]
+    private enum Original: Equatable {
+        case shared(String)
+        case mixed([Int64: String])
+    }
+    private var originals: [TagField: Original] = [:]
+    var edited: Set<TagField> { Set(originals.keys) }
+    var custom: [TagEditorView.CustomTag] = []
+    private var loadedCustom: [TagEditorView.CustomTag] = []
+    var artwork: TagEdit.ArtworkChange?
+    private var artworkKeys: [Int64: String] = [:]
+    var saving = false
+    var status: String?
+
+    // Preserve a partially typed row, but not an accidental tap on "+".
+    var hasEdits: Bool {
+        !edited.isEmpty || artwork != nil || custom.contains { row in
+            (!row.key.isEmpty || !row.value.isEmpty) && !loadedCustom.contains(row)
+        }
+    }
+
+    var canSave: Bool {
+        !edited.isEmpty || artwork != nil || custom.contains { $0.value != ($0.original ?? "") && !$0.key.isEmpty }
+    }
+
+    func set(_ field: TagField, to value: String, tracks: [Track] = []) {
+        values[field] = value
+        if loaded[field] == value {
+            originals[field] = nil
+        } else if originals[field] == nil {
+            originals[field] = Self.original(field, shared: loaded, tracks: tracks)
+        }
+    }
+
+    private static func original(_ field: TagField, shared: [TagField: String], tracks: [Track]) -> Original {
+        if let value = shared[field] { return .shared(value) }
+        // Two different batches of values can both display as "Mixed".
+        var result: [Int64: String] = [:]
+        for track in tracks {
+            if let id = track.id { result[id] = field.value(in: track) ?? "" }
+        }
+        return .mixed(result)
+    }
+
+    func clearEdits() {
+        originals = [:]
+        artwork = nil
+        custom = loadedCustom
+    }
+
+    func discard() {
+        clearEdits()
+        values = loaded
+        status = nil
+    }
+
+    func refresh(shared: [TagField: String], rows: [TagEditorView.CustomTag],
+                 tracks: [Track] = [], artworkKeys: [Int64: String] = [:]) {
+        for (field, baseline) in originals {
+            if values[field] == shared[field] || baseline != Self.original(field, shared: shared, tracks: tracks) {
+                originals[field] = nil
+            }
+        }
+        loaded = shared
+        for field in TagField.allCases where originals[field] == nil { values[field] = shared[field] }
+        if self.artworkKeys != artworkKeys { artwork = nil }
+        self.artworkKeys = artworkKeys
+        refreshCustom(rows)
+    }
+
+    private func refreshCustom(_ rows: [TagEditorView.CustomTag]) {
+        // Match by key, including a newly typed key that another editor has since added.
+        let previous = Dictionary(uniqueKeysWithValues: loadedCustom.map { ($0.key, $0) })
+        let rows = rows.map { row in
+            var row = row
+            if let old = previous[row.key] { row.id = old.id }
+            return row
+        }
+        var merged = rows
+        for row in custom where !loadedCustom.contains(row) && (!row.key.isEmpty || !row.value.isEmpty) {
+            let original = loadedCustom.first { $0.id == row.id }
+            let key = row.key.uppercased()
+            let before = previous[key]
+            let now = rows.first { $0.key == key }
+            guard before?.original == now?.original, before?.mixed == now?.mixed else { continue }
+            if let original {
+                guard let index = rows.firstIndex(where: { $0.key == original.key }),
+                      rows[index].original == original.original, rows[index].mixed == original.mixed else { continue }
+                merged[index] = row
+            } else {
+                merged.append(row)
+            }
+        }
+        loadedCustom = rows
+        custom = merged
+    }
+}
 
 struct TagEditorView: View {
     @Environment(AppModel.self) private var model
 
-    @State private var tracks: [Track] = []
-    /// The selection `tracks` was loaded for; reloads of the same selection keep what you've typed.
-    @State private var loadedIDs: Set<Int64>?
-    @State private var draft: [TagField: String] = [:]
-    @State private var mixed: Set<TagField> = []
-    @State private var edited: Set<TagField> = []
-    @State private var custom: [CustomTag] = []
-    /// The custom tag rows as last loaded, to tell whether `custom` has been edited since.
-    @State private var loadedCustom: [CustomTag] = []
-    @State private var artwork: TagEdit.ArtworkChange?
-    @State private var saving = false
-    @State private var status: String?
+    @State private var editor = TagEditor()
     @State private var showArtworkPicker = false
-    /// Whether the selection's files can't be rewritten: checked once per selection, off the main thread (asking a
-    /// dead share hangs until it times out).
-    @State private var readOnlyFiles = false
+    private var tracks: [Track] { editor.tracks }
+    private var draft: TagEditorDraft { editor.draft }
+    private var mixed: Set<TagField> { editor.mixed.subtracting(draft.edited) }
 
     nonisolated struct CustomTag: Identifiable, Hashable, Sendable {
-        let id = UUID()
+        var id = UUID()
         var key: String
         var value: String
         var original: String?
+        var mixed: [Int64: String]?
     }
 
     private static let mainFields: [TagField] = [.title, .artist, .album, .albumArtist, .composer, .genre, .releaseDate, .label]
     private static let sortFields: [TagField] = [.titleSort, .artistSort, .albumSort, .albumArtistSort]
 
     var body: some View {
-        let ids = model.selectedTrackIDs.isEmpty ? (model.player.current?.track.id.map { Set([$0]) } ?? []) : model.selectedTrackIDs
+        let ids = model.detailsTrackIDs
         VStack(spacing: 0) {
-            if tracks.isEmpty {
+            if tracks.isEmpty || editor.loadedIDs != ids {
                 Text("Select one or more tracks to view and edit their tags.")
                     .font(Typeface.ui(12)).foregroundStyle(Palette.text3).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, maxHeight: .infinity).padding(30)
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
+                        if model.playingDetailsOverride != nil {
+                            HStack(spacing: 6) {
+                                Text("Playing song").foregroundStyle(Palette.text2)
+                                Text(verbatim: "·").foregroundStyle(Palette.text3)
+                                Button("Show Selection") { model.showSelection() }
+                                    .buttonStyle(.plain).foregroundStyle(Palette.brass)
+                            }
+                            .font(Typeface.ui(11.5)).padding(.bottom, 8)
+                        }
                         header
                         musicBrainzRow.padding(.vertical, 14)
                         ForEach(Self.mainFields, id: \.self) { field($0) }
@@ -74,13 +219,14 @@ struct TagEditorView: View {
                     .padding(20)
                 }
                 .scrollContentBackground(.hidden)
+                .disabled(draft.saving)
                 footer
             }
         }
         // Cheap to compare on every update, unlike the sorted list of a large selection.
-        .task(id: [ids.hashValue, ids.count, model.library.revision]) { await load(ids) }
+        .task(id: [ids.hashValue, ids.count, model.library.revision]) { await editor.load(in: model) }
         .fileImporter(isPresented: $showArtworkPicker, allowedContentTypes: [.image]) { result in
-            if case .success(let url) = result, let data = try? Data(contentsOf: url) { artwork = .replace(data) }
+            if case .success(let url) = result, let data = try? Data(contentsOf: url) { draft.artwork = .replace(data) }
         }
     }
 
@@ -96,7 +242,7 @@ struct TagEditorView: View {
                 if !mixed.isEmpty { Text("Mixed values shown in italics").font(Typeface.ui(11.5)).foregroundStyle(Palette.text3) }
                 HStack(spacing: 6) {
                     Button("Choose…") { showArtworkPicker = true }.buttonStyle(QuietButtonStyle(compact: true))
-                    Button("Remove") { artwork = .remove }.buttonStyle(QuietButtonStyle(compact: true))
+                    Button("Remove") { draft.artwork = .remove }.buttonStyle(QuietButtonStyle(compact: true))
                 }
                 .padding(.top, 4)
             }
@@ -105,7 +251,7 @@ struct TagEditorView: View {
 
     private var artworkWell: some View {
         ZStack {
-            switch artwork {
+            switch draft.artwork {
             case .replace(let data):
                 if let image = NSImage(data: data) {
                     Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
@@ -118,10 +264,10 @@ struct TagEditorView: View {
         }
         .frame(width: 84, height: 84)
         .clipShape(RoundedRectangle(cornerRadius: 5))
-        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(artwork == nil ? Palette.hairlineStrong : Palette.brass, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(draft.artwork == nil ? Palette.hairlineStrong : Palette.brass, lineWidth: 1))
         .dropDestination(for: Data.self) { items, _ in
             guard let data = items.first, NSImage(data: data) != nil else { return false }
-            artwork = .replace(data)
+            draft.artwork = .replace(data)
             return true
         }
         .help("Drop an image to replace the front cover")
@@ -165,11 +311,11 @@ struct TagEditorView: View {
     }
 
     private func input(_ f: TagField) -> some View {
-        let isMixed = mixed.contains(f) && !edited.contains(f)
+        let isMixed = mixed.contains(f)
         let mixedNote = String(localized: "Mixed", comment: "Placeholder: the selected tracks have different values for this tag")
         return TextField("", text: Binding(
-            get: { draft[f] ?? "" },
-            set: { draft[f] = $0; edited.insert(f) }))
+            get: { draft.values[f] ?? "" },
+            set: { editor.set(f, to: $0) }))
             .textFieldStyle(.plain)
             .font(Typeface.ui(12.5))
             .foregroundStyle(Palette.text)
@@ -185,7 +331,7 @@ struct TagEditorView: View {
             .padding(.horizontal, 8)
             .frame(height: 26)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(edited.contains(f) ? Palette.brass.opacity(0.6) : Palette.hairline))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(draft.edited.contains(f) ? Palette.brass.opacity(0.6) : Palette.hairline))
             .accessibilityLabel(f.label)   // "Track Total" for the second of "Track … of …"
             .accessibilityHint(isMixed ? mixedNote : "")
     }
@@ -193,31 +339,32 @@ struct TagEditorView: View {
     private var lyrics: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionLabel(text: String(localized: "Lyrics"))
-            TextEditor(text: Binding(get: { draft[.lyrics] ?? "" }, set: { draft[.lyrics] = $0; edited.insert(.lyrics) }))
+            TextEditor(text: Binding(get: { draft.values[.lyrics] ?? "" }, set: { editor.set(.lyrics, to: $0) }))
                 .font(Typeface.ui(12))
                 .scrollContentBackground(.hidden)
                 .padding(6)
                 .frame(minHeight: 80, maxHeight: 180)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(edited.contains(.lyrics) ? Palette.brass.opacity(0.6) : Palette.hairline))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(draft.edited.contains(.lyrics) ? Palette.brass.opacity(0.6) : Palette.hairline))
                 .accessibilityLabel("Lyrics")
         }
         .padding(.top, 10)
     }
 
     private var customTags: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        @Bindable var draft = editor.draft
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 SectionLabel(text: String(localized: "Custom tags"))
                 Spacer()
-                Button { custom.append(CustomTag(key: "", value: "", original: nil)) } label: { Image(systemName: "plus") }
+                Button { draft.custom.append(CustomTag(key: "", value: "", original: nil)) } label: { Image(systemName: "plus") }
                     .buttonStyle(.plain).foregroundStyle(Palette.text2)
                     .accessibilityLabel("Add custom tag")
             }
             // The key column is at least as wide as the longest key (up to about half the row), so keys such as
             // MUSICBRAINZ_ALBUMARTISTID aren't cut off; short keys keep the even split.
-            let longestKey = custom.map(\.key).max { $0.count < $1.count } ?? ""
-            ForEach($custom) { $tag in
+            let longestKey = draft.custom.map(\.key).max { $0.count < $1.count } ?? ""
+            ForEach($draft.custom) { $tag in
                 HStack(spacing: 6) {
                     ZStack(alignment: .leading) {
                         Text(verbatim: longestKey).font(Typeface.mono(11)).hidden().fixedSize()
@@ -306,21 +453,17 @@ struct TagEditorView: View {
     }
 
     private var footerText: some View {
-        Text(status ?? footerNote).font(Typeface.ui(11)).foregroundStyle(Palette.text3)
+        Text(draft.status ?? footerNote).font(Typeface.ui(11)).foregroundStyle(Palette.text3)
     }
 
     @ViewBuilder private var footerButtons: some View {
-        Button("Revert") { revert() }.buttonStyle(QuietButtonStyle(compact: true)).disabled(saving).fixedSize()
-            .help(hasChanges ? String(localized: "Discard unsaved changes") : String(localized: "Restore the tags from before the last save"))
-        Button(saving ? String(localized: "Saving…") : String(localized: "Save")) { save() }.buttonStyle(BrassButtonStyle()).disabled(!hasChanges || saving).fixedSize()
+        Button("Revert") { editor.revert(in: model) }.buttonStyle(QuietButtonStyle(compact: true)).disabled(draft.saving).fixedSize()
+            .help(draft.hasEdits ? String(localized: "Discard unsaved changes") : String(localized: "Restore the tags from before the last save"))
+        Button(draft.saving ? String(localized: "Saving…") : String(localized: "Save")) { editor.save(in: model) }.buttonStyle(BrassButtonStyle()).disabled(!draft.canSave || draft.saving).fixedSize()
             .keyboardShortcut("s", modifiers: .command)
     }
 
     // MARK: Logic
-
-    private var hasChanges: Bool {
-        !edited.isEmpty || artwork != nil || custom.contains { $0.value != ($0.original ?? "") && !$0.key.isEmpty }
-    }
 
     private var formatLine: String {
         let formats = Set(tracks.map(\.formatSummary))
@@ -334,7 +477,7 @@ struct TagEditorView: View {
 
     private var footerNote: String {
         let files = Set(tracks.filter { $0.cueStartFrame == nil }.map(\.filePath)).count
-        if readOnlyFiles { return String(localized: "Read-only location · saved in Vespertine's library; the files aren't changed") }
+        if editor.readOnlyFiles { return String(localized: "Read-only location · saved in Vespertine's library; the files aren't changed") }
         // Only CUE or disc-image tracks selected: their tags live in the library alone, so no file is written.
         if files == 0 { return String(localized: "Saved in Vespertine's library; the files aren't changed") }
         let kind = Self.tagFormat(codec: Set(tracks.map(\.codec)).first ?? "")
@@ -352,27 +495,33 @@ struct TagEditorView: View {
         default: String(localized: "tags", comment: "Generic name for the metadata written to a file, as in: Writes tags to 3 files")
         }
     }
+}
 
-    /// Shows the tags of the selection. The library changes under a selection all the time (a scan, an analysis,
-    /// this editor's own save), so a reload of the same tracks keeps what you've typed and the last save's result;
-    /// only the fields you haven't touched show the fresh values. A new selection, or `discardingEdits`, starts over.
-    private func load(_ ids: Set<Int64>, discardingEdits: Bool = false) async {
-        // Off the main thread: ⌘A on a whole library selects thousands of songs, and fetching and comparing all their
-        // tags here held the window up for seconds (and again on each library change while the selection stayed).
-        let database = model.library.database
-        let loaded = await Task.detached(priority: .userInitiated) { Self.summarize(ids, in: database) }.value
-        guard !Task.isCancelled else { return }
+/// A pane owns its loaded tracks. Drafts and in-flight saves survive the pane being replaced.
+@Observable
+final class TagEditor {
+    private(set) var tracks: [Track] = []
+    private(set) var loadedIDs: Set<Int64>?
+    private(set) var draft = TagEditorDraft()
+    private(set) var mixed: Set<TagField> = []
+    private(set) var readOnlyFiles = false
+
+    func set(_ field: TagField, to value: String) {
+        draft.set(field, to: value, tracks: tracks)
+    }
+
+    func load(in model: AppModel) async {
+        let ids = model.detailsTrackIDs
+        guard let loaded = await Self.latestSummary(ids, in: model.library), ids == model.detailsTrackIDs else { return }
         tracks = loaded.tracks
-        let fresh = discardingEdits || ids != loadedIDs
-        loadedIDs = ids
-        if fresh { draft = [:]; mixed = []; edited = []; artwork = nil; status = nil; checkWritable() }
-        for f in TagField.allCases where !edited.contains(f) {
-            if let value = loaded.shared[f] { draft[f] = value; mixed.remove(f) } else { draft[f] = nil; mixed.insert(f) }
+        if tracks.isEmpty, model.playingDetailsOverride != nil { model.showSelection() }
+        if ids != loadedIDs {
+            loadedIDs = ids
+            draft = model.library.tagEditorDrafts.draft(for: ids)
+            checkWritable(in: model)
         }
-        // Custom tags are refreshed only while they're as loaded (a new row or a changed one is yours).
-        let untouched = custom.elementsEqual(loadedCustom) { $0.key == $1.key && $0.value == $1.value && $0.original == $1.original }
-        if fresh || untouched { custom = loaded.custom }
-        loadedCustom = loaded.custom
+        loaded.refresh(draft)
+        mixed = Set(TagField.allCases).subtracting(loaded.shared.keys)
     }
 
     /// A selection's songs in disc and track order, the value of each tag they all share (a tag missing from the map
@@ -380,10 +529,27 @@ struct TagEditorView: View {
     private nonisolated struct Summary: Sendable {
         var tracks: [Track]
         var shared: [TagField: String]
-        var custom: [CustomTag]
+        var custom: [TagEditorView.CustomTag]
+        var artworkKeys: [Int64: String]
+
+        @MainActor func refresh(_ draft: TagEditorDraft) {
+            draft.refresh(shared: shared, rows: custom, tracks: tracks, artworkKeys: artworkKeys)
+        }
     }
 
-    private nonisolated static func summarize(_ ids: Set<Int64>, in database: LibraryDatabase) -> Summary {
+    // A rescan or another save can finish while the database read is in flight.
+    private static func latestSummary(_ ids: Set<Int64>, in library: LibraryStore) async -> Summary? {
+        while !Task.isCancelled {
+            let revision = library.revision
+            let result = await summary(ids, in: library.database)
+            if Task.isCancelled { return nil }
+            if revision == library.revision { return result }
+        }
+        return nil
+    }
+
+    // Off the main thread: ⌘A on a whole library selects thousands of songs.
+    @concurrent private nonisolated static func summary(_ ids: Set<Int64>, in database: LibraryDatabase) async -> Summary {
         let tracks = ((try? database.tracks(ids: Array(ids))) ?? [])
             .sorted { ($0.discNumber ?? 0, $0.trackNumber ?? 0) < ($1.discNumber ?? 0, $1.trackNumber ?? 0) }
         var shared: [TagField: String] = [:]
@@ -393,13 +559,17 @@ struct TagEditorView: View {
                 if tracks.allSatisfy({ (f.value(in: $0) ?? "") == value }) { shared[f] = value }
             }
         }
-        return Summary(tracks: tracks, shared: shared, custom: customTagRows(tracks))
+        var artworkKeys: [Int64: String] = [:]
+        for track in tracks {
+            if let id = track.id { artworkKeys[id] = track.artworkKey }
+        }
+        return Summary(tracks: tracks, shared: shared, custom: customTagRows(tracks), artworkKeys: artworkKeys)
     }
 
     /// One file answers for the lot: they share a source, and each check is a round trip on a share. A share added
     /// read-only needs no check; otherwise the file is asked on a GCD thread, and one that doesn't answer in time
     /// (a dead share) counts as read-only.
-    private func checkWritable() {
+    private func checkWritable(in model: AppModel) {
         guard let first = tracks.first(where: { $0.cueStartFrame == nil }) else { readOnlyFiles = false; return }
         if first.sourceId.map(TagWriter.readOnlyShares(model.library.sources).contains) == true { readOnlyFiles = true; return }
         readOnlyFiles = false
@@ -411,56 +581,69 @@ struct TagEditorView: View {
         }
     }
 
-    private nonisolated static func customTagRows(_ tracks: [Track]) -> [CustomTag] {
+    private nonisolated static func customTagRows(_ tracks: [Track]) -> [TagEditorView.CustomTag] {
         let keys = Set(tracks.flatMap { $0.extraTags.keys }).subtracting(["LABEL", "ORGANIZATION", "PUBLISHER"]).sorted()
         return keys.map { key in
             let values = Set(tracks.map { $0.extraTags[key] ?? "" })
-            return CustomTag(key: key, value: values.count == 1 ? values.first! : "", original: values.count == 1 ? values.first! : nil)
+            if values.count == 1 {
+                return TagEditorView.CustomTag(key: key, value: values.first!, original: values.first)
+            }
+            var mixed: [Int64: String] = [:]
+            for track in tracks {
+                if let id = track.id { mixed[id] = track.extraTags[key] }
+            }
+            return TagEditorView.CustomTag(key: key, value: "", original: nil, mixed: mixed)
         }
     }
 
-    private func save() {
-        var fields: [TagField: String?] = [:]
-        for f in edited { fields.updateValue(draft[f].flatMap { $0.isEmpty ? nil : $0 }, forKey: f) }
-        var customEdits: [String: String?] = [:]
-        for tag in custom where !tag.key.isEmpty && tag.value != (tag.original ?? "") {
-            customEdits.updateValue(tag.value.isEmpty ? nil : tag.value, forKey: tag.key)
-        }
-        let edit = TagEdit(fields: fields, custom: customEdits, artwork: artwork)
-        let targets = tracks
-        let selection = loadedIDs
-        saving = true
-        Task {
-            let result = await model.library.apply(edit, to: targets)
-            saving = false
-            // Another selection is on screen now: its draft isn't this save's to clear.
-            guard loadedIDs == selection else { return }
+    @discardableResult
+    func save(in model: AppModel) -> Task<Void, Never>? {
+        guard let ids = loadedIDs, ids == model.detailsTrackIDs, draft.canSave, !draft.saving else { return nil }
+        // Keep the target fixed, even if another pane opens before the database answers.
+        let draft = self.draft
+        draft.saving = true
+        return Task {
+            defer { draft.saving = false }
+            guard let latest = await Self.latestSummary(ids, in: model.library), latest.tracks.count == ids.count else { return }
+            latest.refresh(draft)
+            guard draft.canSave else { return }
+            var fields: [TagField: String?] = [:]
+            for f in draft.edited { fields.updateValue(draft.values[f].flatMap { $0.isEmpty ? nil : $0 }, forKey: f) }
+            var customEdits: [String: String?] = [:]
+            for tag in draft.custom where !tag.key.isEmpty && tag.value != (tag.original ?? "") {
+                customEdits.updateValue(tag.value.isEmpty ? nil : tag.value, forKey: tag.key)
+            }
+            let edit = TagEdit(fields: fields, custom: customEdits, artwork: draft.artwork)
+            let result = await model.library.apply(edit, to: latest.tracks)
             if let result {
                 // Only CUE or disc-image tracks: no file was written, so "Saved 0 files" would say nothing true.
                 var parts: [String] = result.written == 0 && result.databaseOnly > 0 ? [] : [String(localized: "Saved \(result.written) files")]
                 if result.databaseOnly > 0 { parts.append(String(localized: "\(result.databaseOnly) CUE tracks in library")) }
                 if !result.failures.isEmpty { parts.append(String(localized: "\(result.failures.count) failed: \(result.failures[0].message)")) }
-                status = parts.joined(separator: " · ")
+                draft.status = parts.joined(separator: " · ")
             }
             // Saved: the reload the save brings shows what was written. A failure keeps the draft to try again.
-            if let result, result.failures.isEmpty {
-                edited = []
-                artwork = nil
-                custom = Self.customTagRows(tracks)
-            }
+            if let result, result.failures.isEmpty { draft.clearEdits() }
         }
     }
 
-    private func revert() {
-        if hasChanges {
-            let ids = loadedIDs ?? Set(tracks.compactMap(\.id))
-            Task { await load(ids, discardingEdits: true) }
-        } else {
-            let targets = tracks
-            Task {
-                let restored = await model.library.revert(targets)
-                status = String(localized: "Restored previous tags for \(restored) tracks")
+    @discardableResult
+    func revert(in model: AppModel) -> Task<Void, Never>? {
+        guard loadedIDs == model.detailsTrackIDs, !draft.saving else { return nil }
+        if draft.hasEdits {
+            // Discard immediately even if the pane closes before the fresh values arrive.
+            let discarded = draft
+            discarded.discard()
+            return Task {
+                guard draft === discarded, loadedIDs == model.detailsTrackIDs else { return }
+                await load(in: model)
             }
+        }
+        let targets = tracks
+        let draft = self.draft
+        return Task {
+            let restored = await model.library.revert(targets)
+            draft.status = String(localized: "Restored previous tags for \(restored) tracks")
         }
     }
 }
