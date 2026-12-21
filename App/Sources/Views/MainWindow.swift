@@ -13,22 +13,33 @@ struct MainWindow: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var transitions = PanelTransitions()
+
     var body: some View {
         @Bindable var model = model
         VStack(spacing: 0) {
-            NavigationSplitView {
+            NavigationSplitView(columnVisibility: Bindable(transitions).columnVisibility) {
                 SidebarView()
+                    .toolbar(removing: .sidebarToggle)
                     .navigationSplitViewColumnWidth(min: 200, ideal: 232, max: 300)
             } detail: {
                 LibraryDetail(showInspector: model.showInspector, showQueue: model.showQueue, reduceMotion: reduceMotion,
-                              content: ContentRouter(), queue: QueuePanel(), inspector: InspectorView())
+                              content: ContentRouter(), queue: QueuePanel(), inspector: InspectorView(), transitions: transitions)
+                    .background(SidebarActionTarget(transitions: transitions))
             }
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { transitions.splitWidth = $0 }
             TransportBar()
         }
+        .focusedSceneValue(transitions)
+        .onDisappear { transitions.cancel() }
         .background(Palette.window)
         .tint(Palette.brass)
         .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search albums, artists and songs")
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button(transitions.sidebarTitle, systemImage: "sidebar.left", action: transitions.toggleSidebar)
+                    .help(transitions.sidebarTitle)
+            }
             ToolbarItem(placement: .navigation) {
                 Button { _ = model.path.popLast() } label: { Label("Back", systemImage: "chevron.backward") }
                     .disabled(model.path.isEmpty)
@@ -158,6 +169,131 @@ struct LookupRequest: Identifiable {
     var id: String { tracks.compactMap(\.id).map(String.init).joined(separator: ",") }
 }
 
+/// Panel transitions can overlap across edges, or reverse on the same edge.
+/// Only the current completion for each edge can release its hold on the page.
+@Observable @MainActor
+final class PanelTransitions {
+    enum Edge { case sidebar, panel }
+
+    @ObservationIgnored weak var sidebarTarget: NSView?
+    var columnVisibility: NavigationSplitViewVisibility = .automatic
+    var sidebarTitle: String {
+        columnVisibility == .detailOnly ? String(localized: "Show Sidebar") : String(localized: "Hide Sidebar")
+    }
+
+    @ObservationIgnored private var sidebarLink: CADisplayLink? {
+        didSet { oldValue?.invalidate() }
+    }
+    @ObservationIgnored var splitWidth: CGFloat? {
+        didSet {
+            // The slide changes the detail, not the enclosing split. Allow a point for rounding.
+            if active[.sidebar] != nil, let splitWidth, let frozenWidth, abs(splitWidth - frozenWidth) > 1 {
+                cancel()
+            }
+        }
+    }
+    @ObservationIgnored var detailWidth: CGFloat?
+    private(set) var frozenWidth: CGFloat?
+    private var active: [Edge: UUID] = [:]
+    private let timeout: Duration
+
+    init(timeout: Duration = .seconds(1)) {
+        self.timeout = timeout
+    }
+
+    func begin(_ edge: Edge) -> @MainActor () -> Void {
+        // The sidebar covers or reveals the full-width page. A right panel alone
+        // keeps the detail width and takes its space once, at the start of the slide.
+        if edge == .sidebar {
+            sidebarLink = nil
+            frozenWidth = splitWidth ?? frozenWidth ?? detailWidth
+        } else if active.isEmpty {
+            frozenWidth = detailWidth
+        }
+        let id = UUID()
+        active[edge] = id
+        let finish = { @MainActor [weak self] in
+            guard let self, self.active[edge] == id else { return }
+            if edge == .sidebar { self.sidebarLink = nil }
+            self.active[edge] = nil
+            if self.active.isEmpty { self.frozenWidth = nil }
+        }
+        Task { [timeout] in
+            try? await Task.sleep(for: timeout)
+            finish()
+        }
+        return finish
+    }
+
+    func cancel() {
+        sidebarLink = nil
+        active.removeAll()
+        frozenWidth = nil
+    }
+
+    func toggleSidebar() {
+        let action = #selector(NSSplitViewController.toggleSidebar(_:))
+        let finish = begin(.sidebar)
+        let id = active[.sidebar]
+        let minimum = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0.0 : 0.15
+        let monitor = SidebarMonitor(transitions: self, earliestRelease: CACurrentMediaTime() + minimum, finish: finish)
+        guard let sidebarTarget, sidebarTarget.tryToPerform(action, with: nil) else {
+            NSApp.sendAction(action, to: nil, from: nil)
+            finish()
+            return
+        }
+        // The action can synchronously resize the window, cancelling this hold.
+        guard active[.sidebar] == id else { return }
+        let link = sidebarTarget.displayLink(target: monitor, selector: #selector(SidebarMonitor.tick))
+        sidebarLink = link
+        link.add(to: .main, forMode: .common)
+    }
+}
+
+/// A native toggle need not join the caller's animation group. Wait for actual
+/// movement, then two unchanged display frames. The hold timeout covers a lost slide.
+@MainActor final class SidebarMonitor: NSObject {
+    private weak var transitions: PanelTransitions?
+    private let earliestRelease: CFTimeInterval
+    private let finish: @MainActor () -> Void
+    private var width: CGFloat?
+    private var stableFrames: Int?
+
+    init(transitions: PanelTransitions, earliestRelease: CFTimeInterval, finish: @escaping @MainActor () -> Void) {
+        self.transitions = transitions
+        self.earliestRelease = earliestRelease
+        self.finish = finish
+        width = transitions.detailWidth
+    }
+
+    @objc func tick(_ link: CADisplayLink) {
+        guard transitions != nil else { link.invalidate(); return }
+        sample(at: CACurrentMediaTime())
+    }
+
+    func sample(at time: CFTimeInterval) {
+        guard let current = transitions?.detailWidth else { return }
+        if width != current {
+            width = current
+            stableFrames = 0
+        } else if let frames = stableFrames {
+            stableFrames = frames + 1
+            if frames + 1 >= 2, time >= earliestRelease { finish() }
+        }
+    }
+}
+
+/// Send the native action up the detail's responder chain even when focus is in the toolbar.
+struct SidebarActionTarget: NSViewRepresentable {
+    let transitions: PanelTransitions
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        transitions.sidebarTarget = view
+        return view
+    }
+    func updateNSView(_ view: NSView, context: Context) {}
+}
+
 struct LibraryDetail<Content: View, Queue: View, Inspector: View>: View {
     var showInspector: Bool
     var showQueue: Bool
@@ -166,34 +302,59 @@ struct LibraryDetail<Content: View, Queue: View, Inspector: View>: View {
     let queue: Queue
     let inspector: Inspector
 
+    let transitions: PanelTransitions
+    private let panelWidth: CGFloat = 348
+    private let minimumWidth: CGFloat = 520
+
+    private enum Panel { case closed, queue, inspector }
+    private var requested: Panel { showQueue ? .queue : showInspector ? .inspector : .closed }
+    @State private var presented: Panel?
+
     var body: some View {
+        let panel = presented ?? requested
+        let reserved = panel == .closed ? 0 : panelWidth + 1 // includes the hairline
+        let pageWidth = transitions.frozenWidth.map { max(minimumWidth, $0 - reserved) }
         HStack(spacing: 0) {
-            content
-                .frame(minWidth: 520)
-                // Give every routed page the final width once. Interpolating the scroll view's
-                // bounds would make adaptive grids rebuild their columns throughout the slide.
-                .animation(nil, value: showInspector || showQueue)
-            // The page already has its final width, so a closing panel must draw above it to be seen sliding out.
-            if showQueue {
+            GeometryReader { proxy in
+                // Keep measuring the viewport. Releasing the observable width reflows the page
+                // even if the last resize arrived several frames before animation completion.
+                content.frame(width: pageWidth ?? proxy.size.width)
+                    .frame(width: proxy.size.width, alignment: .trailing)
+                    .clipped()
+            }
+            .frame(minWidth: minimumWidth)
+            .animation(nil, value: panel)
+            if panel == .queue {
                 Hairline(vertical: true)
                     .zIndex(1)
                 queue
-                    .frame(width: 348)
+                    .frame(width: panelWidth)
                     .clipped()
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                     .zIndex(1)
-            } else if showInspector {
+            } else if panel == .inspector {
                 Hairline(vertical: true)
                     .zIndex(1)
                 inspector
-                    .frame(width: 348)
+                    .frame(width: panelWidth)
                     .clipped()
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                     .zIndex(1)
             }
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showInspector)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: showQueue)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { transitions.detailWidth = $0 }
+        .onChange(of: requested, initial: true) { _, next in
+            guard presented != nil, !reduceMotion else {
+                presented = next
+                return
+            }
+            let finish = transitions.begin(.panel)
+            withAnimation(.easeInOut(duration: 0.22), completionCriteria: .removed) {
+                presented = next
+            } completion: {
+                finish()
+            }
+        }
     }
 }
 
