@@ -74,6 +74,7 @@ struct NowPlayingPanel: View {
                             .foregroundStyle(Palette.text)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
+                        if model.playingDetailsID != nil { PlayingDetailsButton() }
                         FavoriteButton(track: track, size: 15)
                     }
                     .padding(.top, 20)
@@ -168,6 +169,25 @@ struct NowPlayingPanel: View {
                 withAnimation(.easeInOut(duration: 0.8)) { glow = c }
             }
         }
+    }
+}
+
+private struct PlayingDetailsButton: View {
+    @Environment(AppModel.self) private var model
+    @State private var hovering = false
+
+    var body: some View {
+        Button { model.showPlayingDetails() } label: {
+            Image(systemName: "info.circle")
+                .font(.system(size: 15))
+                .foregroundStyle(hovering ? Palette.text2 : Palette.text3)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Show Details")
+        .accessibilityLabel("Show Details")
     }
 }
 
