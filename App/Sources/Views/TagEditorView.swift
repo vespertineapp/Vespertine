@@ -635,7 +635,7 @@ final class TagEditor {
             let discarded = draft
             discarded.discard()
             return Task {
-                guard draft === discarded, loadedIDs == model.detailsTrackIDs else { return }
+                guard self.draft === discarded, loadedIDs == model.detailsTrackIDs else { return }
                 await load(in: model)
             }
         }
