@@ -203,6 +203,143 @@ private final class Clock: @unchecked Sendable {
         #expect(await lrclib.lyrics(for: song(title: "c"), enabled: true) == nil)
     }
 
+    // MARK: Timings from another recording
+
+    /// LRCLIB's answer for a recording that is 322 s long, as it is also found on entries for shorter and longer takes.
+    private static func entry(synced: String?, plain: String?) -> String {
+        func json(_ text: String?) -> String {
+            guard let text else { return "null" }
+            let data = try! JSONSerialization.data(withJSONObject: [text], options: [])
+            let array = String(decoding: data, as: UTF8.self)
+            return String(array.dropFirst().dropLast())
+        }
+        return #"{"id":7,"instrumental":false,"plainLyrics":\#(json(plain)),"syncedLyrics":\#(json(synced))}"#
+    }
+
+    private static let longTake = "[00:12.00] First made-up line\n[01:40.50] Second made-up line\n[03:05.00] Third made-up line\n[05:22.43] Last made-up line"
+    private static let longTakePlain = "First made-up line\nSecond made-up line\n\nThird made-up line\nLast made-up line (plain)"
+
+    @Test("Timings that run past the end of the song belong to another recording: its words are shown as plain lyrics")
+    func timingsPastTheEndAreShownPlain() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let fake = FakeLRCLIB([.status(200, Self.entry(synced: Self.longTake, plain: Self.longTakePlain))])
+        let lyrics = try #require(await client(fake, cache: cache).lyrics(for: song(duration: 228), enabled: true))
+        #expect(!lyrics.isSynced)
+        #expect(lyrics.source == .online)
+        #expect(lyrics.lines.allSatisfy { $0.time == nil })
+        #expect(lyrics.lines.map(\.text) == ["First made-up line", "Second made-up line", "", "Third made-up line", "Last made-up line (plain)"])
+        // No line is ever followed.
+        #expect(lyrics.lineIndex(at: 100) == nil)
+    }
+
+    @Test("Without plain words, the synced text is shown with its times removed")
+    func syncedTextWithoutItsTimes() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let text = "[00:12.00] First made-up line\n[00:30.00]\n[01:40.50] Second made-up line\n[01:41.00]\n[01:42.00]\n[05:22.43] Last made-up line\n[05:30.00]"
+        for (n, plain) in ([nil, "", "  \n "] as [String?]).enumerated() {
+            let fake = FakeLRCLIB([.status(200, Self.entry(synced: text, plain: plain))])
+            let lyrics = try #require(await client(fake, cache: cache).lyrics(for: song(title: "t\(n)", duration: 228), enabled: true))
+            #expect(!lyrics.isSynced)
+            #expect(lyrics.lines.allSatisfy { $0.time == nil })
+            // The pauses become one blank line each time; none at the start or the end.
+            #expect(lyrics.lines.map(\.text) == ["First made-up line", "", "Second made-up line", "", "Last made-up line"])
+        }
+    }
+
+    @Test("An answer already on disk is judged against the song being played, without asking LRCLIB again")
+    func keptAnswerIsJudgedWhenRead() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let query = try #require(LRCLIBQuery(track: song(duration: 228)))
+        let kept = #"{"asked":0,"found":true,"instrumental":false,"synced":"[00:12.00] One made-up line\n[05:22.43] Another made-up line","plain":"One made-up line\nAnother made-up line"}"#
+        try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        let file = cache.appendingPathComponent(query.cacheName)
+        try Data(kept.utf8).write(to: file)
+
+        let fake = FakeLRCLIB([])
+        let lrclib = client(fake, cache: cache)
+        let shown = try #require(await lrclib.lyrics(for: song(duration: 228), enabled: true))
+        #expect(!shown.isSynced)
+        #expect(shown.lines.map(\.text) == ["One made-up line", "Another made-up line"])
+        #expect(fake.requests.isEmpty)
+        // What is kept is LRCLIB's answer as it came: the judgement is made when it is read.
+        #expect(try String(contentsOf: file, encoding: .utf8) == kept)
+        // A song that is long enough for those timings (same file here, as the cache is by whole seconds) still follows them.
+        #expect(await lrclib.lyrics(for: song(duration: 228.4), enabled: true)?.isSynced == false)
+    }
+
+    @Test("The same kept answer is followed for a song long enough to hold its timings")
+    func keptAnswerForALongEnoughSong() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let fake = FakeLRCLIB([.status(200, Self.entry(synced: Self.longTake, plain: Self.longTakePlain))])
+        let lrclib = client(fake, cache: cache)
+        #expect(await lrclib.lyrics(for: song(duration: 341), enabled: true)?.isSynced == true)
+        #expect(await lrclib.lyrics(for: song(duration: 341), enabled: true)?.lines.map(\.time) == [12, 100.5, 185, 322.43])
+        #expect(fake.requests.count == 1)
+    }
+
+    @Test("A few seconds past the end are allowed; more than that are another recording")
+    func toleranceAtTheEnd() async throws {
+        let text = "[00:10.00] A made-up line\n[03:20.00] Another made-up line"   // 200 s
+        let plain = "A made-up line\nAnother made-up line"
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let limit = LRCLIBClient.syncedOverrun
+        #expect(limit == 3)
+        for (length, followed) in [(200.0, true), (197.5, true), (200 - limit, true), (200 - limit - 0.01, false), (150.0, false)] {
+            let fake = FakeLRCLIB([.status(200, Self.entry(synced: text, plain: plain))])
+            let lyrics = try #require(await client(fake, cache: cache).lyrics(for: song(title: "t\(length)", duration: length), enabled: true))
+            #expect(lyrics.isSynced == followed, "length \(length)")
+        }
+    }
+
+    @Test("Empty timed lines at the end (an end marker) don't count towards where the song ends")
+    func trailingEmptyLinesAreIgnored() async throws {
+        let text = "[00:10.00] A made-up line\n[03:00.00] Another made-up line\n[04:10.00]\n[04:20.00] "
+        let plain = "A made-up line\nAnother made-up line"
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        let fake = FakeLRCLIB([.status(200, Self.entry(synced: text, plain: plain))])
+        let lyrics = try #require(await client(fake, cache: cache).lyrics(for: song(duration: 190), enabled: true))
+        #expect(lyrics.isSynced)
+        #expect(lyrics.lines.count == 4)
+    }
+
+    @Test("A song of unknown length keeps the synced lyrics, as before")
+    func unknownLengthBehavesAsBefore() async throws {
+        let cache = try folder()
+        defer { try? FileManager.default.removeItem(at: cache) }
+        for length in [0, -1, .nan, .infinity] as [Double] {
+            let fake = FakeLRCLIB([.status(200, Self.entry(synced: Self.longTake, plain: Self.longTakePlain))])
+            let lyrics = try #require(await client(fake, cache: cache).lyrics(for: song(title: "t\(length)", duration: length), enabled: true))
+            #expect(lyrics.isSynced, "length \(length)")
+        }
+    }
+
+    @Test("Synced lyrics from the song's own tag or .lrc are never judged by its length")
+    func ownLyricsAreLeftAlone() async throws {
+        let dir = try folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let fake = FakeLRCLIB([])
+        let lrclib = client(fake, cache: dir.appendingPathComponent("cache", isDirectory: true))
+        let deadline: TimeInterval = 300
+
+        var tagged = song(duration: 60)
+        tagged.lyrics = Self.longTake
+        let embedded = try #require(await Lyrics.find(for: tagged, online: lrclib, fetchOnline: true, timeout: deadline))
+        #expect(embedded.source == .embedded && embedded.isSynced)
+
+        let file = dir.appendingPathComponent("Song.flac")
+        try Data().write(to: file)
+        try Self.longTake.write(to: dir.appendingPathComponent("Song.lrc"), atomically: true, encoding: .utf8)
+        let beside = try #require(await Lyrics.find(for: song(file.path, duration: 60), online: lrclib, fetchOnline: true, timeout: deadline))
+        #expect(beside.source == .sidecar && beside.isSynced)
+        #expect(fake.requests.isEmpty)
+    }
+
     // MARK: The cache
 
     @Test("An answer is kept on disk: the same song isn't asked for again, not even by the next launch")
