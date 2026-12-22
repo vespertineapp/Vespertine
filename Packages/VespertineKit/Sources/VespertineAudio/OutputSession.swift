@@ -326,6 +326,10 @@ final class OutputSession: @unchecked Sendable {
             throw CoreAudioError(status, "AudioDeviceCreateIOProcID")
         }
         ioProcID = procID
+        // Playback reads nothing from the device's inputs, so a device that has some (an audio interface, a loopback) is not
+        // run as a microphone while music plays. Not fatal when refused: the I/O proc plays all the same.
+        let inputStatus = IOProcStreamUsage.turnInputOff(device: deviceID, procID: procID)
+        if inputStatus != noErr { log.notice("The device's inputs stay on for playback: \(CoreAudioError(inputStatus, "set I/O proc stream usage"))") }
 
         // Installed once the device is configured; late notices of our own changes read back as no change.
         let block: AudioObjectPropertyListenerBlock = { [formatNotice] _, _ in formatNotice.withLock { $0 = true } }
