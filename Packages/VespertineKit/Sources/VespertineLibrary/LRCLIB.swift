@@ -61,6 +61,8 @@ public actor LRCLIBClient {
     static let notFoundLifetime: TimeInterval = 7 * 86_400
     /// How long to wait after "too many requests" that doesn't say.
     public static let defaultBackOff: TimeInterval = 60
+    /// How far past the end of the song its last timed line may start before the timings are taken for another recording's.
+    static let syncedOverrun: TimeInterval = 3
     /// Between two requests, as LRCLIB asks of its clients.
     static let spacing: Duration = .milliseconds(250)
     /// The cache's limits: an answer is a few kilobytes, so 5,000 songs' worth is far under 50 MB.
@@ -113,11 +115,11 @@ public actor LRCLIBClient {
     /// when it can't be reached in time.
     public func lyrics(for track: Track, enabled: Bool) async -> Lyrics? {
         guard enabled, let query = LRCLIBQuery(track: track) else { return nil }
-        if let kept = kept(query) { return kept.lyrics }
+        if let kept = kept(query) { return kept.lyrics(trackLength: track.duration) }
         guard now() >= quietUntil, !Task.isCancelled else { return nil }
         guard let answer = await ask(query) else { return nil }
         keep(answer, for: query)
-        return answer.lyrics
+        return answer.lyrics(trackLength: track.duration)
     }
 
     // MARK: Asking
@@ -187,9 +189,18 @@ public actor LRCLIBClient {
             plain = object["plainLyrics"] as? String
         }
 
-        var lyrics: Lyrics? {
+        /// What to show for a song `length` seconds long (0, negative or not finite: not known). Synced lyrics when LRCLIB has
+        /// them, unless they run past the end of the song: LRCLIB lends one recording's timings to entries for other
+        /// takes, and times that can't be this song's would show the wrong line (or none) all the way through. Then the
+        /// words are shown plain: LRCLIB's plain lyrics, else the synced text without its times. This is decided here,
+        /// when the answer is read, so an answer kept earlier is judged the same, and what is kept stays as LRCLIB sent it.
+        func lyrics(trackLength length: TimeInterval) -> Lyrics? {
             guard found, !instrumental else { return nil }
-            if let synced = synced.flatMap({ Lyrics.parse($0, source: .online) }), synced.isSynced { return synced }
+            if let synced = synced.flatMap({ Lyrics.parse($0, source: .online) }), synced.isSynced {
+                guard length.isFinite, length > 0, let last = synced.lastTimeWithWords, last > length + LRCLIBClient.syncedOverrun else { return synced }
+                let words = plain.flatMap { Lyrics.parse($0, source: .online) }
+                return (words.map { $0.isSynced ? $0.withoutTimes : $0 } ?? nil) ?? synced.withoutTimes
+            }
             return plain.flatMap { Lyrics.parse($0, source: .online) } ?? synced.flatMap { Lyrics.parse($0, source: .online) }
         }
     }
@@ -236,5 +247,21 @@ public actor LRCLIBClient {
             count -= 1
             total -= file.size
         }
+    }
+}
+
+private extension Lyrics {
+    /// When the last line that has words starts; an empty timed line after it (a marker for the end) doesn't count.
+    var lastTimeWithWords: TimeInterval? { lines.last(where: { !$0.text.isEmpty })?.time }
+
+    /// The same words with no times: pauses are one blank line each, none at the start or the end. nil without words.
+    var withoutTimes: Lyrics? {
+        var kept: [Line] = []
+        for line in lines {
+            if line.text.isEmpty, kept.last?.text.isEmpty ?? true { continue }
+            kept.append(Line(time: nil, text: line.text))
+        }
+        while kept.last?.text.isEmpty == true { kept.removeLast() }
+        return kept.isEmpty ? nil : Lyrics(lines: kept, source: source)
     }
 }
