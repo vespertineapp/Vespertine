@@ -21,7 +21,7 @@ import UniformTypeIdentifiers
 struct AlbumStageCoverLoadingTests {
     /// The system's texture loader, given all the time it could want: for the tests of which file or edition a cover
     /// comes from, where it answering a little late on a busy runner is no failure (the stage's own gives up after 2 s and
-    /// uploads by hand, which `loaderStalls`, `loaderMissedItsTime` and `everySharedThreadTaken` look at).
+    /// uploads by hand, which `loaderStalls`, `loaderMissedItsTime` and `everySharedThreadTakenLoaderSilent` look at).
     static let patient = SystemTextureLoader(timeout: .seconds(120))
 
     // MARK: Fixtures
@@ -451,7 +451,35 @@ struct AlbumStageCoverLoadingTests {
         #expect(after.texture != nil && after.fallback == nil && stand.asked == 2)
     }
 
-    @Test("With every one of Swift's shared threads taken, the system's texture loader is waited for no longer than its time, and the cover comes by hand",
+    @Test("With every one of Swift's shared threads taken, a texture loader that doesn't answer is waited for no longer than its time, and the cover comes by hand",
+          .timeLimit(.minutes(1)))
+    func everySharedThreadTakenLoaderSilent() async throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { return }
+        let image = try Self.picture(side: 256)
+        // The loader as it is when no shared thread is free for it: it takes the request and answers nothing. Stood in for,
+        // since the system's own does that only some of the time even then (`everySharedThreadTaken`).
+        let stand = HeldLoader()
+        let loader = SystemTextureLoader(timeout: .milliseconds(300)) { image, _, device, answer in stand.ask(image, device, answer) }
+        let (made, seconds, stalled) = try await SharedThreads.off {
+            SharedThreads.taken(upTo: 15) {
+                let start = Date()
+                let made = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+                return (made, Date().timeIntervalSince(start), loader.isStalled)
+            }
+        }
+        // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
+        #expect(seconds < 8, "the caller waited \(seconds) s")
+        let texture = try #require(made.texture)
+        #expect(made.fallback == .loaderStalled && stalled && stand.asked == 1)
+        Self.expectOrange(try Self.middle(texture, device: device), "every shared thread taken")
+        // Its late answer comes once a thread is free: it is asked again, and answers.
+        stand.letGo(image, device)
+        #expect(!loader.isStalled)
+        let after = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+        #expect(after.texture != nil && after.fallback == nil && stand.asked == 2)
+    }
+
+    @Test("With every one of Swift's shared threads taken, the system's texture loader is waited for no longer than its time, and the cover comes",
           .timeLimit(.minutes(1)))
     func everySharedThreadTaken() async throws {
         guard let device = MTLCreateSystemDefaultDevice() else { return }
@@ -467,7 +495,10 @@ struct AlbumStageCoverLoadingTests {
         // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
         #expect(seconds < 8, "the caller waited \(seconds) s")
         let texture = try #require(made.texture)
-        #expect(made.fallback == .loaderStalled)
+        // Whether the system's loader answers with every shared thread taken is up to the system: the first request of a
+        // process stalls, a later one is answered within milliseconds about as often as not. So either way is right: the
+        // loader's own texture (no fallback) or the picture by hand (it didn't answer in time), and nothing else.
+        #expect(made.fallback == nil || made.fallback == .loaderStalled, "fell back by \(String(describing: made.fallback))")
         Self.expectOrange(try Self.middle(texture, device: device), "every shared thread taken")
     }
 

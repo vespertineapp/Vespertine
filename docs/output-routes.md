@@ -22,6 +22,7 @@ Core Audio lets one app hold a device exclusively ("hog mode") and set its sampl
 
 - Exclusive access is a per-app setting (off by default so the Mac's other sounds keep working); shared mode is still bit-perfect while no other app is playing to the DAC.
 - A multichannel DAC or interface gets each channel on its own output, unmixed.
+- An interface that also has inputs (most USB audio interfaces, and virtual devices such as loopbacks) is played to without running its inputs: playback turns them off for its own I/O proc, so macOS shows no microphone light while music plays. macOS still asks once whether Vespertine may use the microphone the first time it plays to such a device, because Core Audio makes that check when an app that is allowed to record opens a device that has inputs; Don't Allow plays all the same. Room measurement, the loopback test and Mac Sound Output are what record.
 - How to check it on your own hardware: [VERIFICATION.md](VERIFICATION.md). Design: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## HDMI: receivers, TVs and sound bars
