@@ -129,6 +129,13 @@ struct TidalSignInTests {
         return true
     }
 
+    /// The library has the account now (read from the database, which the sign-in wrote before it showed the code), and the
+    /// model's own list of accounts, a copy that follows the database a moment after each write, then shows it too.
+    private func expectKept(_ streaming: StreamingModel, _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+        #expect(try streaming.core.accounts(Tidal.providerID).count == 1, note, sourceLocation: sourceLocation)
+        #expect(await until { streaming.accounts(Tidal.providerID).count == 1 }, "the list of accounts follows", sourceLocation: sourceLocation)
+    }
+
     // MARK: Registration
 
     @Test("Without a client, TIDAL is not available in this build: never registered, its switch does nothing")
@@ -206,7 +213,7 @@ struct TidalSignInTests {
         #expect(await until { if case .code = signIn.phase { true } else { false } })
         guard case .code(let code, _, _) = signIn.phase else { return }
         #expect(code == "VSPR-QRTT")
-        #expect(streaming.accounts(Tidal.providerID).count == 1)
+        try await expectKept(streaming)
         scratch.notes.withLock { $0.answer = true }
         #expect(await until { signIn.phase == .done(user: "vesper.listener", limit: .lossless) })
         let source = try #require(streaming.accounts(Tidal.providerID).first)
@@ -240,7 +247,7 @@ struct TidalSignInTests {
         #expect(await until { if case .code = signIn.phase { true } else { false } })
         scratch.notes.withLock { $0.answer = false }
         #expect(await until { signIn.phase == .failed(StreamingError.signInDeclined.localizedDescription, method: .deviceCode) })
-        #expect(streaming.accounts(Tidal.providerID).count == 1, "kept while the sheet is open, to try again")
+        try await expectKept(streaming, "kept while the sheet is open, to try again")
         signIn.cancel()
         #expect(await until { streaming.accounts(Tidal.providerID).isEmpty })
     }
