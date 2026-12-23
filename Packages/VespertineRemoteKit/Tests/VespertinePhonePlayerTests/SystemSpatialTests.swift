@@ -14,6 +14,7 @@ import AVFoundation
 import CoreMedia
 import Foundation
 import Testing
+import VespertineChannels
 import VespertineRemoteProtocol
 @testable import VespertinePhonePlayer
 
@@ -183,6 +184,33 @@ final class FakeSink: PlayerSink, @unchecked Sendable {
         #expect(CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: nil, dataPointerOut: &pointer) == noErr)
         let floats = UnsafeRawPointer(try #require(pointer)).bindMemory(to: Float.self, capacity: 64 * 6)
         for i in [0, 1, 63] { for c in 0..<6 { #expect(floats[i * 6 + c] == Float(c * 1000 + i), "frame \(i) channel \(c)") } }
+    }
+
+    /// A layout named by a tag is a 12-byte header and nothing after it. It was handed to Core Media as 32 bytes, so 20 bytes
+    /// past the end of the layout were read and kept in the format description (AddressSanitizer reported the read).
+    @Test func aLayoutNamedByATagIsCarriedWithoutAnythingAfterIt() throws {
+        let layout = try #require(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_MPEG_5_1_A))
+        #expect(layout.layout.pointee.mNumberChannelDescriptions == 0)
+        #expect(try carriedLayoutSize(of: layout) == 12)
+    }
+
+    @Test func aLayoutOfNamedSpeakersIsCarriedWithAllOfThem() throws {
+        for speakers in [[L, R], fivePointOne] {
+            let layout = try #require(ChannelLayouts.layout(labels: speakers))
+            #expect(try carriedLayoutSize(of: layout) == 12 + 20 * speakers.count, "\(speakers.count) speakers")
+        }
+    }
+
+    /// The size of the layout in the format description of a sample buffer made from a little audio with `layout`.
+    private func carriedLayoutSize(of layout: AVAudioChannelLayout) throws -> Int {
+        let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, interleaved: false, channelLayout: layout)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16))
+        buffer.frameLength = 16
+        let sample = try #require(SampleBuffers.make(buffer, start: 0))
+        let description = try #require(CMSampleBufferGetFormatDescription(sample))
+        var size = 0
+        _ = try #require(CMAudioFormatDescriptionGetChannelLayout(description, sizeOut: &size))
+        return size
     }
 }
 

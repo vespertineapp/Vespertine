@@ -17,6 +17,7 @@ import AVFAudio
 import AVFoundation
 import CoreMedia
 import Foundation
+import VespertineChannels
 
 /// What the pump hands its audio to. Every buffer is played after the one before it, on one clock that starts at zero
 /// with `play()` after a `stop()`.
@@ -108,7 +109,7 @@ enum SampleBuffers {
         let layout = format.channelLayout
         let made: OSStatus = if let layout {
             CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: &description,
-                                           layoutSize: Self.layoutSize(layout.layout), layout: layout.layout,
+                                           layoutSize: layout.byteSize, layout: layout.layout,
                                            magicCookieSize: 0, magicCookie: nil, extensions: nil, formatDescriptionOut: &formatDescription)
         } else {
             CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: &description, layoutSize: 0, layout: nil,
@@ -143,12 +144,6 @@ enum SampleBuffers {
             presentationTimeStamp: CMTime(value: start, timescale: CMTimeScale(format.sampleRate.rounded())), packetDescriptions: nil,
             sampleBufferOut: &sample)
         return status == noErr ? sample : nil
-    }
-
-    /// The size of a layout with its channel descriptions.
-    static func layoutSize(_ layout: UnsafePointer<AudioChannelLayout>) -> Int {
-        let descriptions = Int(layout.pointee.mNumberChannelDescriptions)
-        return MemoryLayout<AudioChannelLayout>.size + max(0, descriptions - 1) * MemoryLayout<AudioChannelDescription>.size
     }
 }
 

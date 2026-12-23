@@ -203,12 +203,17 @@ jobs:
           WATCHDOG_QUIET: 0
         run: |
           status=0
+          began=$(mktemp -t remote-tests-began)
           for dir in Packages/VespertineRemoteKit/Tests/*/; do
             target=$(basename "$dir")
             echo "::group::$target"
-            scripts/run-with-watchdog.sh 300 swift test --package-path Packages/VespertineRemoteKit --skip-build --filter "$target" || status=1
+            scripts/run-with-watchdog.sh 300 swift test --package-path Packages/VespertineRemoteKit --skip-build --filter "$target" \
+              || { code=$?; echo "::error::$target ended with exit code $code"; status=1; }
             echo "::endgroup::"
           done
+          # A test process that dies leaves no final line, and its signal is one line of swift's own output among the tests'.
+          # The crash report says where and why: show it (waits up to 30 s for the crash reporter to write it).
+          if [ "$status" != 0 ]; then python3 -I scripts/crash-reports.py "$began" 30; fi
           exit $status
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: runner.environment == 'github-hosted' && github.ref == 'refs/heads/main' && steps.kit-cache.outputs.cache-hit != 'true'
