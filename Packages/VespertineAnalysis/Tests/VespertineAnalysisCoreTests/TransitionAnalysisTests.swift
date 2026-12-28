@@ -384,6 +384,33 @@ struct BeatTests {
         #expect(t.firstDownbeat(atOrAfter: 1) == 1.25)
     }
 
+    @Test("Onsets that swell or stop without a beat give a sane tempo or none, never a crash (#623)", arguments: 0..<400)
+    func noBeatNoCrash(seed: Int) {
+        // Their autocorrelation is a near-straight slope at the best lag, not a peak.
+        var g = UInt64(seed) &* 0x9E37_79B9_7F4A_7C15 &+ 1
+        func next() -> Double {
+            g = g &* 6364136223846793005 &+ 1442695040888963407
+            return Double(g >> 11) / Double(1 << 53)
+        }
+        let count = 1000 + Int(next() * 5000)
+        let edge = Int(next() * Double(count)), wobble = next() < 0.3 ? 0 : next() * 0.2, slow = 200 + next() * 4000
+        let shape = seed % 4
+        let onsets = (0..<count).map { i -> Float in
+            let base: Double = switch shape {
+            case 0: i < edge ? 1 : 0
+            case 1: Double(i) / Double(count)
+            case 2: 0.5 + 0.5 * sin(2 * .pi * Double(i) / slow)
+            default: exp(-Double(abs(i - edge)) / slow)
+            }
+            return Float(base + wobble * next())
+        }
+        let tempo = TransitionAnalyzer.tempo(onsets, low: onsets, range: 0..<count, hopSeconds: 0.01, offset: 0)
+        if let tempo {
+            #expect((60.0...200).contains(tempo.bpm), "\(tempo.bpm) BPM")
+            #expect(tempo.beat.isFinite && tempo.beat >= 0)
+        }
+    }
+
     @Test("Noise has no beat; under ten seconds is too short to tell")
     func noBeat() {
         let p = Synth.profile(Synth.noise(40, dbfs: -16, channels: 1), channels: 1)

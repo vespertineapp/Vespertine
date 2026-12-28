@@ -426,11 +426,12 @@ public final class TransitionAnalyzer {
         if Double(half) >= Double(minLag) - 0.5, ac[half] >= 0.8 * ac[bestLag] { bestLag = half }
         let confidence = max(0, min(1, ac[bestLag] / ac[0]))
         guard confidence >= tempoConfidenceNeeded else { return nil }
-        // A fractional period from the peak's neighbours.
+        // A fractional period from the peak's neighbours. The best lag needn't be a peak itself: on a near-straight
+        // slope (onsets that swell or stop, with no beat) the parabola's top is far off or below zero, so a hop at most.
         var period = Double(bestLag)
         let l = ac[bestLag - 1], c = ac[bestLag], rr = ac[bestLag + 1]
         let denominator = l - 2 * c + rr
-        if denominator < 0 { period += 0.5 * (l - rr) / denominator }
+        if denominator < 0 { period += max(-1, min(1, 0.5 * (l - rr) / denominator)) }
         // The phase that lands most onsets on beats, then a line through the strongest onset near each beat.
         let whole = max(1, Int(period.rounded()))
         var bestPhase = 0, bestSum = -Double.infinity
