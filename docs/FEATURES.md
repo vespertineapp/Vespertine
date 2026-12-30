@@ -170,3 +170,13 @@ While a song plays (started on the Mac, from the remote, Shortcuts or a control 
 When the iPhone or iPad app plays a song itself, its badge says only what can be shown. **ORIGINAL FILE** means the device plays the song's own file. **ORIGINAL FILE · NO PROCESSING** appears only for a lossless file on a DAC that iOS reports running at the song's own rate and channel count, with the volume at 100% and nothing in Vespertine changing the sound. **ORIGINAL FILE · VERIFIED ON THIS DAC** appears only when, on top of that, the DAC passed the app's DoP listening test at exactly the song's rate (176.4, 192, 352.8 or 384 kHz): a DAC can only play that test as music if every frame reached it as sent.
 
 Both stronger badges go back to plain **ORIGINAL FILE** when the volume is below 100%, when iOS resamples, on Bluetooth, AirPlay or the built-in speaker, and when anything in Vespertine alters the sound. iOS gives apps no exclusive access to an output and does not report its bit depth, so none of this is an independent digital measurement, and no rate below 176.4 kHz can be verified this way. Not yet tested on hardware: see `docs/IOS-AUDIO-BENCH.md`, B8.
+
+## Eclipsa Audio (IAMF) on Mac
+
+Vespertine renders IAMF to speakers and never marks that render BIT-PERFECT.
+
+Open a raw `.iamf` stream or a self-contained MP4 with a single IAMF track, including fragmented MP4. The decoder accepts LPCM, FLAC, Opus and AAC-LC. It reads channel layers, mono and projected ambisonics through fourth order, object positions, mix gain automation and loudness metadata. The library shows the codec and the duration after trimming. Playback chooses a presentation that declares the destination layout, breaking ties in file order. It combines the submixes. The signal path identifies the chosen mix and speaker render.
+
+The speaker layouts are stereo, 5.1, 7.1, 5.1.4, 7.1.4 and 9.1.6. Configure the speaker labels or a speaker group for surround. An unlabelled interface gets stereo. The decoder reads a bounded snapshot up to 256 MiB. Seeking back through predictive audio replays from the start internally, which can take time.
+
+Support covers a subset of IAMF. Object playback covers fixed positions and one step or inter-linear update per audio frame. Dedicated binaural rendering, encrypted tracks, multiple tracks, changing configurations and complex edits are outside this decoder. The player can skip a presentation that requires an unknown element and choose another supported mix. See [decoding limits and offline verification](IAMF.md).
