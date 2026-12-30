@@ -162,6 +162,9 @@ public struct SmartRule: Codable, Sendable, Hashable, Identifiable {
             default: return nil
             }
         case .verdict: column = "analysisVerdict"
+        // Stars, whatever scale the file's tag used. A song with no rating stays NULL: it is never "is", "≥" or "≤" a number
+        // of stars, and it is "is not" any (as before). A rating of 0 is no stars, and is 0.
+        case .rating: column = RatingStars.sql()
         default: column = field.rawValue
         }
         if field == .isFavorite {
@@ -193,6 +196,15 @@ public struct SmartRule: Codable, Sendable, Hashable, Identifiable {
             case .greaterOrEqual: return ("\(column) >= ?", [number - tolerance])
             case .lessOrEqual: return ("\(column) <= ?", [number + tolerance])
             default: return nil
+            }
+        }
+        if field == .genre {
+            // A song tagged with several genres ("Folk; Rock") is each of them; the whole tag still matches as before.
+            let matches = "(IFNULL(genre, '') = ? COLLATE NOCASE OR IFNULL(vesperHasGenre(genre, ?), 0))"
+            switch op {
+            case .equals: return (matches, [value, value])
+            case .notEquals: return ("NOT \(matches)", [value, value])
+            default: break
             }
         }
         switch op {

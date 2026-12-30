@@ -67,6 +67,11 @@ enum CommentPictures {
 
     /// The first value of each comment named in `names` (upper case), keyed by its upper-cased name.
     static func values(_ names: Set<String>, inVorbisComment body: Data) -> [String: String] {
+        allValues(names, inVorbisComment: body).compactMapValues(\.first)
+    }
+
+    /// Every value of each comment named in `names` (upper case), in file order, keyed by its upper-cased name.
+    static func allValues(_ names: Set<String>, inVorbisComment body: Data) -> [String: [String]] {
         let b = [UInt8](body)
         var p = 0
         func u32le() -> Int? {
@@ -77,15 +82,15 @@ enum CommentPictures {
         guard let vendor = u32le(), p + vendor <= b.count else { return [:] }
         p += vendor
         guard let count = u32le() else { return [:] }
-        var found: [String: String] = [:]
+        var found: [String: [String]] = [:]
         for _ in 0..<count {
             guard let length = u32le(), p + length <= b.count else { break }
             let entry = b[p..<(p + length)]
             p += length
             guard let equals = entry.firstIndex(of: UInt8(ascii: "=")),
-                  let name = String(bytes: entry[..<equals], encoding: .utf8)?.uppercased(), names.contains(name), found[name] == nil,
+                  let name = String(bytes: entry[..<equals], encoding: .utf8)?.uppercased(), names.contains(name),
                   let value = String(bytes: entry[(equals + 1)...], encoding: .utf8) else { continue }
-            found[name] = value
+            found[name, default: []].append(value)
         }
         return found
     }

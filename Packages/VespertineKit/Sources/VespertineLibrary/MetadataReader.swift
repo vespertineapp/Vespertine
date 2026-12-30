@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import CVespertineTags
 import Foundation
 import VespertineAudio
 import SFBAudioEngine
@@ -110,7 +111,7 @@ public enum MetadataReader {
             // Various Artists, as Music and most players do (the file isn't changed).
             albumArtist: md.albumArtist.flatMap(nonEmpty) ?? ((md.isCompilation ?? false) ? Track.variousArtists : nil),
             composer: md.composer.flatMap(nonEmpty),
-            genre: md.genre.flatMap(nonEmpty), releaseDate: releaseDate.map(displayDate),
+            genre: genre(md.genre.flatMap(nonEmpty), of: url), releaseDate: releaseDate.map(displayDate),
             year: originalYear(extra, releaseYear: releaseDate.flatMap(year(from:))),
             // A number of 0 is no number. Missing numbers come from the file name ("… - 05 - Title", "05 Title"),
             // a missing disc from a numbered disc folder ("CD 02"), so albums with incomplete tags still list in order.
@@ -131,6 +132,37 @@ public enum MetadataReader {
             rgAlbumGain: md.replayGainAlbumGain, rgAlbumPeak: md.replayGainAlbumPeak,
             artworkKey: artworkKey, playCount: 0, lastPlayedAt: nil, isMissing: false,
             effectiveBitDepth: nil, bandwidthHz: nil, analysisVerdict: nil)
+    }
+
+    /// Tag formats whose genre the tag reader passes on as only the first of several values (Vorbis comments).
+    static let firstValueOnlyExtensions: Set<String> = ["ogg", "oga", "opus", "spx"]
+
+    /// The genre to keep: every value of a GENRE field holding several, joined with "; " (which `Genres.split` splits
+    /// on), or `first` (the tag reader's) unchanged. The tag reader keeps only the first value of a Vorbis comment, joins
+    /// ID3v2 and APE values with " / " (which reads as one genre: "Pop/Rock" is one) and MP4 values with ", ". Only
+    /// those files are read again: FLAC's comment block directly, the others through TagLib.
+    static func genre(_ first: String?, of url: URL) -> String? {
+        guard let first else { return nil }
+        let ext = url.pathExtension.lowercased()
+        let values: [String]
+        if ext == "flac" {
+            values = CommentPictures.flacVorbisComment(at: url).flatMap { CommentPictures.allValues(["GENRE"], inVorbisComment: $0)["GENRE"] } ?? []
+        } else if firstValueOnlyExtensions.contains(ext) || first.contains(" / ") || first.contains(", ") {
+            values = taggedValues("GENRE", of: url)
+        } else {
+            values = []
+        }
+        let names = values.compactMap(nonEmpty)
+        return names.count > 1 ? names.joined(separator: "; ") : first
+    }
+
+    /// Every value TagLib's property map holds for `key` (none if it can't read the file).
+    static func taggedValues(_ key: String, of url: URL) -> [String] {
+        var buffer = [CChar](repeating: 0, count: 8192)
+        let count = url.withUnsafeFileSystemRepresentation { path in path.map { nvt_property_get($0, key, &buffer, Int32(buffer.count)) } ?? -1 }
+        guard count > 1 else { return [] }
+        let values = String(cString: buffer).components(separatedBy: "\n")
+        return values.count == Int(count) ? values : []   // cut short (or a value with a line break): keep the first
     }
 
     /// A file's pictures in the order to try them: the front cover, then the rest in file order, the back cover last.

@@ -554,6 +554,24 @@ public actor TagWriter {
         TagWriter.protectDate(in: file)
         try file.writeMetadata()
         try Self.keepEveryValue(multiValued, of: target, edit: edit)
+        try Self.writeSeparateGenres(edit, into: target, of: url)
+    }
+
+    /// Formats whose tags hold several values of one field (Vorbis comments, ID3v2.4, MP4, APE). WAV, AIFF and DSF
+    /// are saved as ID3v2.3, which has no such list: a genre edited to "A; B" stays that one value there.
+    static let severalValueExtensions: Set<String> = ["flac", "ogg", "oga", "opus", "spx", "mp3", "m4a", "m4b", "mp4", "ape", "wv", "mpc"]
+
+    /// A genre edited to "A; B; C" (the way the library shows several) is written as that many GENRE values where the
+    /// format holds several. One name, with a comma or a slash in it or not, is written as it was typed.
+    static func writeSeparateGenres(_ edit: TagEdit, into target: URL, of url: URL) throws {
+        guard case let value?? = edit.fields[.genre], severalValueExtensions.contains(url.pathExtension.lowercased()) else { return }
+        let names = value.split(separator: ";").compactMap { MetadataReader.nonEmpty(String($0)) }
+        guard names.count > 1 else { return }
+        try target.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return }
+            let status = withCStrings(names) { nvt_property_set(path, "GENRE", $0, Int32(names.count)) }
+            guard status == 0 else { throw TagWriteError.valuesNotKept }
+        }
     }
 
     /// A copy of `url` beside it to write the tags into: a clone where the volume can make one (free), otherwise a full
