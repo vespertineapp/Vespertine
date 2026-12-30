@@ -19,6 +19,17 @@ private let readAC4: VAC4ReadAt = { opaque, offset, bytes, count in
 final class AC4Decoder: NSObject, PCMDecoding {
     let url: URL
     private(set) var objects = 0
+    let estimateIMS: Bool
+    private(set) var ims: UInt32 = 0
+    var decoderName: String {
+        if objects > 0 { return "A-JOC · 7.1.4 object render" }
+        switch ims {
+        case 3: return "Vespertine · AC-4 IMS · estimated 7.1.4 upmix"
+        case 2: return "AC-4 IMS · Dolby Atmos source · compatible stereo"
+        case 1: return "AC-4 IMS · compatible stereo"
+        default: return "MacinDecode AC-4 · channel PCM"
+        }
+    }
     private var file: PlaybackFile?
     private var handle: OpaquePointer?
     private var scratch: [Float] = []
@@ -32,7 +43,7 @@ final class AC4Decoder: NSObject, PCMDecoding {
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
 
-    init(url: URL) { self.url = url }
+    init(url: URL, estimateIMS: Bool = false) { self.url = url; self.estimateIMS = estimateIMS }
     deinit { try? close() }
 
     func open() throws {
@@ -40,11 +51,12 @@ final class AC4Decoder: NSObject, PCMDecoding {
         let reader = try PlaybackFile(forReadingFrom: url)
         let size = try reader.seekToEnd()
         var info = VAC4Format()
-        let opened = vac4_open(Unmanaged.passUnretained(reader).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", &info)
+        let opened = vac4_open(Unmanaged.passUnretained(reader).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, &info)
         guard let opened else { throw SourceOpenerError.undecodable(.ac4, url) }
         file = reader
         handle = opened
         objects = Int(info.objects)
+        ims = info.ims
         length = Int64(info.length)
         position = 0
         processingFormat = DTSDecoder.format(rate: Double(info.rate), channels: info.mask.nonzeroBitCount, mask: UInt64(info.mask))

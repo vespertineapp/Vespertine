@@ -77,7 +77,7 @@ final class AppSettings {
     }
     /// The playback speed (1 = as recorded). Never kept between launches: each launch starts at 1, untouched.
     var playbackSpeed: Double = PlaybackSpeed.normal
-    /// Dolby Atmos: rendered by macOS (objects), or its channel bed played through Vespertine.
+    /// Dolby Atmos: rendered by macOS (objects), or rendered by Vespertine with channel fallback.
     var atmosBySystem: Bool { didSet { defaults.set(atmosBySystem, forKey: "atmosBySystem") } }
     /// Songs with a stereo and a multichannel version: which to play.
     var versionPreference: TrackVersions.Preference { didSet { defaults.set(versionPreference.rawValue, forKey: "versionPreference") } }

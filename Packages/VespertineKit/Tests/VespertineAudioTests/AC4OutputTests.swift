@@ -100,6 +100,30 @@ struct AC4OutputTests {
         #expect(d.position == d.length)
     }
 
+    @Test("Raw fractional AC-4 carrier cadence is independent of PCM decoder support")
+    func fractional() throws {
+        for (code, periods) in [(3, [1602, 1601, 1602, 1601, 1602]), (8, [801, 801, 800, 801, 801]), (11, [400, 401, 400, 401, 400])] {
+            var data: [UInt8] = []
+            for seq in 0..<10 {
+                var unit = frame()
+                unit[5] = UInt8(seq << 4 | 4 | (code >> 2))
+                unit[6] = UInt8((code & 3) << 6 | 0x30)
+                data += unit
+            }
+            let url = try fixture(data)
+            defer { try? FileManager.default.removeItem(at: url) }
+            let decoder = try #require(AC4CarrierDecoder(url: url, rates: [48_000]))
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 2048))
+            for samples in periods + periods {
+                try decoder.decode(into: buffer, length: UInt32(samples))
+                #expect(buffer.frameLength == samples)
+                #expect(UInt16(bitPattern: buffer.int16ChannelData![0][0]) == 0xf872)
+                #expect(buffer.int16ChannelData![0][2] == Int16(code << 8 | 0x18))
+            }
+            #expect(decoder.position == decoder.length)
+        }
+    }
+
     @Test("A large frame requires HBR4 for the entire file")
     func highRate() throws {
         let url = try fixture(frame() + frame(8192))
@@ -161,6 +185,36 @@ struct AC4OutputTests {
             let got = UnsafeBufferPointer(start: buffer.floatChannelData![c], count: 997)
             #expect(got.elementsEqual(samples[c][15_300..<16_297]))
         }
+    }
+
+    @Test("A receiver refusing normal AC-4 gets HBR4 before PCM", arguments: [false, true])
+    func retryLink(refuseBoth: Bool) throws {
+        let formats = [48_000.0, 192_000].map { EncodedFormat(formatID: DolbyAC4.formatID, minRate: $0, maxRate: $0, channels: 2) }
+        let device = OutputDevice(id: 4521, uid: "ac4-hdmi", name: "HDMI", manufacturer: "", modelUID: nil,
+                                  transport: .hdmi, nominalSampleRate: 48_000,
+                                  capabilities: TrueHDOutputTests.receiver(formats), hasHardwareVolume: false, isDefault: true)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        let rates = Locked<[Double]>([])
+        let accepted = DispatchSemaphore(value: 0)
+        engine.outputListing = { [device] in [device] }
+        engine.sessionFactory = { _, plan in
+            if plan.encodedFormatID == DolbyAC4.formatID {
+                rates.withLock { $0.append(plan.deviceSampleRate) }
+                if plan.deviceSampleRate == 48_000 || refuseBoth { throw DTSError.decoding }
+            }
+            let session = try OutputSession(simulating: plan, rate: plan.deviceSampleRate, bufferFrames: 512)
+            session.simulated!.held = true
+            if (refuseBoth && plan.mode == .pcm) || (!refuseBoth && plan.mode == .bitstream) { accepted.signal() }
+            return session
+        }
+        var settings = EngineSettings()
+        settings.deviceUID = device.uid
+        settings.bitstreamDeviceUIDs = [device.uid]
+        engine.update(settings: settings)
+        engine.play(PlayableItem(url: scene))
+        try #require(accepted.wait(timeout: .now() + 10) == .success)
+        #expect(rates.withLock { $0 } == [48_000, 192_000])
     }
 
     @Test("Both carrier types preserve all object metadata through the output converter", arguments: [1, 4])

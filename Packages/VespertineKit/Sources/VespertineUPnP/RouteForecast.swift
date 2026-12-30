@@ -76,7 +76,7 @@ public struct RouteForecast: Sendable, Hashable {
                                 limits: StreamLimits?, homeTheater: Bool = false) -> RouteForecast {
         var notes: [String] = []
         if let limits, source.channels > limits.maxChannels {
-            notes.append(isAtmos(source)
+            notes.append(isAtmos(source) && source.channels <= 8
                 ? String(localized: "Dolby Atmos can't be sent to \(limits.playerKind) from a computer: the song's 5.1 bed is folded to stereo.", comment: "%@ is a kind of network player (Sonos).")
                 : String(localized: "Surround can't be sent to \(limits.playerKind) from a computer: the song is folded to stereo.", comment: "%@ is a kind of network player (Sonos)."))
         }
@@ -130,7 +130,7 @@ public struct RouteForecast: Sendable, Hashable {
             && (source.bitDepth ?? 99) <= bits
         var notes: [String] = []
         if source.channels > 2 {
-            notes.append(isAtmos(source)
+            notes.append(isAtmos(source) && source.channels <= 8
                 ? String(localized: "AirPlay from Vespertine carries two channels: no Dolby Atmos; the song's 5.1 bed is folded to stereo.")
                 : String(localized: "AirPlay from Vespertine carries two channels: the song is folded to stereo."))
         }
@@ -179,7 +179,8 @@ public struct RouteForecast: Sendable, Hashable {
             } else {
                 notes.append(String(localized: "Surround is folded to \(layout(outputs)): this output has \(outputs) channels.", comment: "%1$@ is a layout (stereo), %2$lld a channel count."))
             }
-            if isAtmos(source) { notes.append(String(localized: "Dolby Atmos objects aren't rendered here: the song's 5.1 bed plays.")) }
+            if source.codec == DolbyAtmos.codecName, source.channels == 12 { notes.append("OpenJOC · 7.1.4") }
+            else if isAtmos(source) { notes.append(String(localized: "Dolby Atmos objects aren't rendered here: the song's 5.1 bed plays.")) }
         }
         let changed = plan.resamples || plan.dsdConvertedToPCM || (source.channels > 2 && outputs < source.channels) || plan.spatial != .off
             || (source.bitDepth ?? 0) > plan.physicalBitDepth && plan.physicalBitDepth > 0 || link != .wired

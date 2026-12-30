@@ -40,7 +40,7 @@ public enum RendererMode {
     /// A 7.1.4 render is wider than FLAC. Use a channel count the player
     /// actually lists for FLAC at this rate. Without a declaration use stereo.
     static func flacFold(_ source: SourceFormat, capabilities: RendererCapabilities) -> Int? {
-        guard DolbyAC4.decoded(source.codec), source.channels > 8 else { return nil }
+        guard source.channels > 8 else { return nil }
         let widths = capabilities.entries.filter {
             $0.mime == "audio/flac" && Double($0.rate ?? Int.max) >= source.sampleRate
         }.compactMap(\.channels)

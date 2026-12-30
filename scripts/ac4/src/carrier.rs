@@ -16,6 +16,7 @@ pub struct Carrier {
     units: Vec<Unit>,
     next: usize,
     factor: usize,
+    base_rate: u32,
     length: u64,
     packet: Vec<u8>,
     burst: Vec<i16>,
@@ -71,7 +72,7 @@ fn pack(bytes: &[u8], code: u8, frames: usize, factor: usize, out: &mut Vec<i16>
 impl Carrier {
     fn open(source: Source, raw: bool, available: u32) -> Option<(Self, CarrierInfo)> {
         let mut input = BufReader::with_capacity(65536, source);
-        let (mut units, format, priming) = index(&mut input, raw)?;
+        let (mut units, format, priming) = index(&mut input, raw, true)?;
         // Never play a hidden edit or omit part of a sync frame.
         if priming != 0 || units.is_empty() {
             return None;
@@ -85,7 +86,7 @@ impl Carrier {
             if toc.base_sampling_frequency_hz()? != format.rate
                 || (toc.fs_index == 0 && toc.frame_rate_index != 13)
                 || (i == 0 && !toc.iframe_global)
-                || unit.start.abs_diff(length) > 1
+                || (!raw && unit.start.abs_diff(length) > 1)
             {
                 return None;
             }
@@ -106,7 +107,7 @@ impl Carrier {
             length += samples as u64;
         }
         // MP4 movie timescale rounding can shorten the final frame by a fraction of a millisecond.
-        if format.length.abs_diff(length) > u64::from(format.rate / 1000) {
+        if !raw && format.length.abs_diff(length) > u64::from(format.rate / 1000) {
             return None;
         }
         let available = if format.rate == 44_100 {
@@ -129,6 +130,7 @@ impl Carrier {
                 units,
                 next: 0,
                 factor: factor as usize,
+                base_rate: format.rate,
                 length,
                 packet: bytes,
                 burst: vec![],
@@ -165,7 +167,10 @@ impl Carrier {
                     .get(self.next + 1)
                     .map_or(self.length, |u| u.start);
                 let samples = (end - u.start) as usize;
-                if !(0..5).any(|p| period(toc.frame_rate_index, p) == Some(samples)) {
+                if toc.iframe_global != u.sync
+                    || toc.base_sampling_frequency_hz()? != self.base_rate
+                    || !(0..5).any(|p| period(toc.frame_rate_index, p) == Some(samples))
+                {
                     return None;
                 }
                 pack(
