@@ -267,6 +267,12 @@ final class OutputSession: @unchecked Sendable {
         }
 
         let speakers = DeviceQuery.speakerLayout(deviceID)
+        // The device can change between enumeration and opening the streams.
+        // Let the engine replan before a sample reaches the wrong speaker.
+        if group == nil, let expected = plan.destinationLabels, speakers?.channelLabels != expected {
+            if hogged { DeviceControl.releaseHog(deviceID) }
+            throw CoreAudioError(kAudioHardwareIllegalOperationError, "Speaker layout changed during setup")
+        }
         let routeLayout = Self.routeLayout(plan: plan, speakers: speakers)
         applied = AppliedFormat(
             sampleRate: rate,
@@ -341,6 +347,9 @@ final class OutputSession: @unchecked Sendable {
         var addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
             + streams.flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
+        if group == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
+            addresses.append((deviceID, .output(kAudioDevicePropertyPreferredChannelLayout)))
+        }
         // A group's members are watched too: a member changed by another app is what the aggregate hides.
         for member in group?.members.members ?? [] {
             addresses.append((member.deviceID, .global(kAudioDevicePropertyNominalSampleRate)))
@@ -381,6 +390,10 @@ final class OutputSession: @unchecked Sendable {
     /// Core Audio said something changed.
     func formatChanged() -> Bool {
         guard formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) else { return false }
+        if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
+            let current = DeviceQuery.speakerLayout(deviceID).flatMap { $0.hasSpeakerPositions ? $0.channelLabels : nil }
+            if current != plan.destinationLabels { return true }
+        }
         let streams = DeviceQuery.outputStreams(deviceID)
         let physicals = streams.compactMap { try? HAL.get($0, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()) }
         if let encoded = plan.encodedFormatID {

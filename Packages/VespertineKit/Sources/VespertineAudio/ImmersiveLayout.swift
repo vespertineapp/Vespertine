@@ -31,7 +31,10 @@ enum ImmersiveLayout: String, Sendable {
         if let group {
             return .matching(group.speakers.map(\.role))
         }
-        guard let labels = DeviceQuery.speakerLayout(device.id)?.channelLabels else { return .surround714 }
+        guard let labels = device.capabilities.speakerLabels,
+              labels.count <= device.capabilities.outputChannels,
+              ChannelLayouts.speakerMap(source: Self.surround916.roles.map(\.channelLabel), outputs: labels) != nil
+        else { return .surround714 }
         return .matching(ChannelLayouts.normalizedSurrounds(labels).compactMap(SpeakerRole.init(label:)))
     }
 }

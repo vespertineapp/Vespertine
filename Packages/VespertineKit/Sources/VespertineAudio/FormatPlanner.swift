@@ -114,6 +114,7 @@ public enum FormatPlanner {
             // A configured speaker layout: channels are placed by speaker position (5.1 into a 7.1 room,
             // 7.1 folded into a 5.1 room), so every source channel reaches the right speaker.
             plan.channels = speakers
+            plan.destinationLabels = rawDevice.speakerLabels
             plan.reason = speakers == source.channels
                 ? "\(name) to \(name) speakers. " + plan.reason
                 : "\(name) placed on the \(ChannelLayouts.name(channels: speakers)) speaker setup. " + plan.reason
@@ -173,6 +174,7 @@ public enum FormatPlanner {
             plan.reason = "\(name) upmixed to 5.1 and rendered with Spatial Audio (\(spatial == .headTracked ? "head tracked" : "fixed")). " + plan.reason
         case .speakers(let n):
             plan.channels = n
+            plan.destinationLabels = device.speakerLabels
             plan.reason = "\(name) upmixed to 5.1, placed on the \(ChannelLayouts.name(channels: n)) speaker setup. " + plan.reason
         case .outputs:
             plan.channels = StereoUpmixer.outputChannels

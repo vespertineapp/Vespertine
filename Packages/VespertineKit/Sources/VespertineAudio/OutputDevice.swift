@@ -224,10 +224,12 @@ enum DeviceQuery {
                 .map { Int($0.mChannelsPerFrame) } ?? 0)
         }
         let channels = channelCapacity(streams: streams, configured: outputChannelCount(device))
+        let labels = speakerLayout(device).flatMap { $0.hasSpeakerPositions ? $0.channelLabels : nil }
         var capabilities = DeviceCapabilities(sampleRates: nominalRates(device), physicalFormats: Array(Set(formats)),
                                   outputChannels: channels, supportsDoP: supportsDoP,
-                                  speakerLayoutChannels: speakerLayout(device).flatMap { $0.hasSpeakerPositions ? Int($0.channelCount) : nil },
+                                  speakerLayoutChannels: labels?.count,
                                   streamFormats: perStream.count > 1 ? perStream : nil, dopUnplayedCarriers: dopUnplayedCarriers)
+        capabilities.speakerLabels = labels
         // Formats for compressed streams (an HDMI output's): only a single stream's, which is where they are set.
         let all = outputStreams(device)
         if all.count == 1 {

@@ -202,3 +202,88 @@ extension SceneRegressionTests {
         }
     }
 }
+
+extension SceneRegressionTests {
+    @Test("The same configured width can have different speaker assignments")
+    func configuredLayout() throws {
+        let order = ImmersiveLayout.surround916.roles.map(\.channelLabel)
+        var device = TrueHDOutputTests.receiver(nil)
+        device.outputChannels = 16
+        device.speakerLayoutChannels = 16
+        device.speakerLabels = order
+        let file = SourceFormat(encoding: .pcm, codec: "WAV", sampleRate: 48_000, bitDepth: 24, channels: 16, channelLabels: order)
+        let first = FormatPlanner.plan(source: file, device: device)
+        device.speakerLabels?.swapAt(2, 3)
+        let second = FormatPlanner.plan(source: file, device: device)
+        #expect(!first.isDeviceCompatible(with: second))
+        let labels = try #require(second.destinationLabels)
+        let speakers = try #require(ChannelLayouts.layout(labels: labels))
+        let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channelLayout: speakers)
+        let scene = ImmersiveLayout.surround916.format
+        let map = try #require(OutputSession.speakerMap(from: scene, to: format, plan: second))
+        #expect(map[2] == 3 && map[3] == 2)
+        let input = try #require(AVAudioPCMBuffer(pcmFormat: scene, frameCapacity: 32))
+        input.frameLength = 32
+        for c in 0..<16 {
+            input.floatChannelData![c].update(repeating: 0, count: 32)
+            input.floatChannelData![c][c] = 1
+        }
+        let output = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32))
+        let converter = try #require(OutputSession.converter(from: scene, to: format, plan: second))
+        try converter.convert(to: output, from: input)
+        try #require(output.frameLength == 32)
+        for c in 0..<16 {
+            let row = UnsafeBufferPointer(start: output.floatChannelData![c], count: 32)
+            #expect(row[map[c]] == 1 && row.filter { $0 != 0 }.count == 1)
+        }
+    }
+
+    @Test("A carrier-only preflight belongs to a set of eligible rates")
+    func carrierOnly() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ac4")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data([0xac, 0x40, 0, 5, 0x80, 7, 0x70, 0xa5, 0xa5]).write(to: url)
+        let link = try SourceOpener.probe(url, ac4Rates: [48_000, 192_000])
+        #expect(link.format.codec == DolbyAC4.codecName)
+        #expect(link.matchesScene(.surround714, estimateIMS: false, ac4Rates: [192_000, 48_000]))
+        #expect(!link.matchesScene(.surround714, estimateIMS: false, ac4Rates: [192_000]))
+        #expect(!link.matchesScene(.surround714, estimateIMS: false))
+    }
+
+    @Test("Bed override, library inspection and receiver remain independent")
+    func trueHDBed() throws {
+        let url = fixture("atmos-scene.thd")
+        let bed = try SourceOpener.probe(url, renderTrueHDObjects: false)
+        let scene = try SourceOpener.probe(url)
+        let inspected = try SourceInspector.inspectContainer(url)
+        #expect(inspected.format.channels == bed.format.channels)
+        #expect(scene.format.bedChannels == bed.format.channels)
+        #expect(bed.format.channels < 12 && bed.decoderName.contains("bed"))
+        #expect(!scene.matchesScene(.surround714, estimateIMS: false, renderTrueHDObjects: false))
+        #expect(!bed.matchesScene(.surround714, estimateIMS: false))
+        let receiver = TrueHDOutputTests.receiver([TrueHDOutputTests.mat(768_000, channels: 2)])
+        func burst(_ probe: ProbedSource) throws -> [Int16] {
+            let plan = FormatPlanner.plan(source: probe.format, device: receiver, bitstream: true)
+            let decoder = try SourceOpener.decoder(for: probe, plan: plan, item: PlayableItem(url: url))
+            let b = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 15_360))
+            try decoder.decode(into: b)
+            try #require(b.frameLength == 15_360)
+            return Array(UnsafeBufferPointer(start: b.int16ChannelData![0], count: 30_720))
+        }
+        let original = try burst(bed)
+        let rendered = try burst(scene)
+        #expect(original.elementsEqual(rendered))
+    }
+
+    @Test("Cancellation is polled while rebuilding a timeline")
+    func midSeek() throws {
+        let decoder = try SourceOpener.pcmDecoder(for: fixture("atmos-scene.thd"))
+        var count = 0
+        #expect(throws: CancellationError.self) {
+            try NetworkPlaybackCache.cancellingReads(when: { count += 1; return count >= 40 }) { try decoder.seek(to: 82_333) }
+        }
+        #expect(count >= 40 && decoder.position < 82_333)
+        try decoder.seek(to: 23_555)
+        #expect(decoder.position == 23_555)
+    }
+}

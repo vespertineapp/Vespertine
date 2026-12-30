@@ -78,6 +78,7 @@ final class AppSettings {
     /// The playback speed (1 = as recorded). Never kept between launches: each launch starts at 1, untouched.
     var playbackSpeed: Double = PlaybackSpeed.normal
     /// Dolby Atmos: rendered by macOS (objects), or rendered by Vespertine with channel fallback.
+    var trueHDObjects: Bool { didSet { defaults.set(trueHDObjects, forKey: "trueHDObjects") } }
     var atmosBySystem: Bool { didSet { defaults.set(atmosBySystem, forKey: "atmosBySystem") } }
     /// Songs with a stereo and a multichannel version: which to play.
     var versionPreference: TrackVersions.Preference { didSet { defaults.set(versionPreference.rawValue, forKey: "versionPreference") } }
@@ -284,7 +285,7 @@ final class AppSettings {
         }
         roomStore = RoomProfileStore(directory: resolvedDataDirectory)
         defaults.register(defaults: [
-            "exclusiveMode": false, "keepDisplayAwake": true, "atmosBySystem": true, "integerMode": true, "matchSixteenBit": false, "releaseAfterPause": 30.0, "replayGain": "off", "replayGainPreamp": 0.0,
+            "exclusiveMode": false, "keepDisplayAwake": true, "atmosBySystem": true, "trueHDObjects": true, "integerMode": true, "matchSixteenBit": false, "releaseAfterPause": 30.0, "replayGain": "off", "replayGainPreamp": 0.0,
             "allowDigitalVolume": false, "digitalVolume": 1.0, "importMode": ImportMode.reference.rawValue,
             "watchFolders": false, LocalLibrarySwitch.key: true, "fetchArtworkOnline": true, "scrobble": false, "lastFMScrobble": true, "lastFMNowPlaying": true, "discordPresence": false, "dopListUpdates": true, "discordArtwork": true, "miniPlayerFloats": true, "skipNonMusic": true,
             "networkCache": true, "networkCacheLimitGB": 20.0, "networkPrefetch": 3,
@@ -297,6 +298,7 @@ final class AppSettings {
         Self.migrateAutomaticWorkToOff(defaults)
         exclusiveMode = defaults.bool(forKey: "exclusiveMode")
         keepDisplayAwake = defaults.bool(forKey: "keepDisplayAwake")
+        trueHDObjects = defaults.bool(forKey: "trueHDObjects")
         atmosBySystem = defaults.bool(forKey: "atmosBySystem")
         versionPreference = TrackVersions.Preference(rawValue: defaults.string(forKey: "versionPreference") ?? "") ?? .matchOutput
         bundleCopies = defaults.bool(forKey: "bundleCopies")
@@ -555,6 +557,7 @@ final class AppSettings {
         s.deviceDigitalVolumes = deviceDigitalVolumes
         s.preferHardwareVolume = true
         s.atmosBySystem = atmosBySystem
+        s.trueHDObjects = trueHDObjects
         s.integerMode = integerMode
         s.matchSixteenBit = matchSixteenBit
         s.playbackSpeed = speedControl ? PlaybackSpeed.rounded(playbackSpeed) : PlaybackSpeed.normal

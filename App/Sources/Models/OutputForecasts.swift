@@ -55,18 +55,21 @@ extension AppModel {
     func forecast(for device: OutputDevice) -> RouteForecast? {
         guard let song = forecastSong else { return nil }
         let engine = settings.engineSettings()
-        let bitstream = engine.bitstreamDeviceUIDs.contains(device.uid)
-        var plan = FormatPlanner.plan(source: song.format, device: device.planningCapabilities, policy: engine.ratePolicies[device.uid] ?? .matchSource,
+        let source = song.format.forecastSource(on: device, settings: engine)
+        let grouped = GroupOutput.isGroupOutput(device)
+        let bitstream = !grouped && engine.bitstreamDeviceUIDs.contains(device.uid)
+            && SourceInspector.canBitstream(song.item.url, codec: source.codec)
+        var plan = FormatPlanner.plan(source: source, device: device.planningCapabilities, policy: engine.ratePolicies[device.uid] ?? .matchSource,
                                       spatial: engine.spatialMode(for: device), bitstream: bitstream, spatializeStereo: engine.spatializesStereo(for: device),
                                       dsdToPCMForRoom: engine.convertsDSDForRoom(device), dsdToPCMForTransitions: engine.transitions.avoidsUnmixableModes)
         // The plan asks for the deepest integer format; a device that only mixes in float still carries 24 bits exactly.
-        if plan.physicalBitDepth > 24, (song.format.bitDepth ?? 24) <= 24 { plan.physicalBitDepth = song.format.bitDepth ?? 24 }
+        if plan.physicalBitDepth > 24, (source.bitDepth ?? 24) <= 24 { plan.physicalBitDepth = source.bitDepth ?? 24 }
         let link: RouteForecast.DeviceLink = switch device.profile.kind {
         case .bluetooth, .airPodsMaxBluetooth: .bluetooth
         case .airPlay: .systemAirPlay
         default: .wired
         }
-        return RouteForecast.device(source: song.format, plan: plan, link: link, atmosBySystem: engine.atmosBySystem)
+        return RouteForecast.device(source: source, plan: plan, link: link, atmosBySystem: engine.atmosBySystem && !grouped && !bitstream)
     }
 }
 
