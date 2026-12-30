@@ -177,33 +177,73 @@ struct ExpandedPlaybackTests {
         let source = try SourceOpener.probe(url)
         #expect(source.format.codec == DolbyAC4.channelCodec && source.format.encoding == .lossy && source.format.bitDepth == nil)
         let pcm = try SourceOpener.pcmDecoder(for: url)
+        let channels = Int(pcm.processingFormat.channelCount)
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: pcm.processingFormat, frameCapacity: 8192))
         var peak: Float = 0
         var total: Int64 = 0
-        var check: [Float] = []
+        let window = 4096
+        var check = [[Float]](repeating: [], count: channels)
         let target = pcm.length / 2
         while true {
             try pcm.decode(into: buffer)
             if buffer.frameLength == 0 { break }
             let n = Int(buffer.frameLength)
-            if (total..<(total + Int64(n))).contains(target) {
-                let start = Int(target - total)
-                check = Array(UnsafeBufferPointer(start: buffer.floatChannelData![0] + start, count: min(512, n - start)))
-            }
-            for c in 0..<source.format.channels {
+            for c in 0..<channels {
                 let data = buffer.floatChannelData![c]
-                for i in 0..<n { peak = max(peak, abs(data[i])) }
+                for i in 0..<n {
+                    peak = max(peak, abs(data[i]))
+                    let at = total + Int64(i)
+                    if at >= target, at < target + Int64(window) { check[c].append(data[i]) }
+                }
             }
             total += Int64(n)
         }
         #expect(total == pcm.length)
         #expect(peak > 0 && peak.isFinite)
-        try #require(!check.isEmpty)
+        try #require(check.allSatisfy { $0.count == window })
         try pcm.seek(to: target)
-        try pcm.decode(into: buffer)
-        let after = Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: check.count))
-        let delta = zip(after, check).map { abs($0 - $1) }.max() ?? 0
-        print("AC4 \(url.lastPathComponent): \(total) frames, peak \(peak), seek delta \(delta)")
-        #expect(delta < 0.0001)
+        var after = [[Float]](repeating: [], count: channels)
+        while after[0].count < window {
+            try pcm.decode(into: buffer, length: AVAudioFrameCount(window - after[0].count))
+            try #require(buffer.frameLength > 0)
+            for c in 0..<channels {
+                after[c].append(contentsOf: UnsafeBufferPointer(start: buffer.floatChannelData![c], count: Int(buffer.frameLength)))
+            }
+        }
+        // A-SPX regenerates the band above its crossover with a noise table and tone phases that carry on from frame to
+        // frame and reset only on a configuration change (ETSI TS 103 190-1 5.7.6.4.3), not at an I-frame. A decode
+        // started at another sync frame therefore has other noise samples there, at the same energy, however long the
+        // preroll. Below the crossover the output is deterministic: compare samples there and energy above it.
+        var low: Float = 0
+        var energy: Double = 0
+        for c in 0..<channels {
+            let (straight, seeked) = (Self.lowPass(check[c]), Self.lowPass(after[c]))
+            let edge = Self.taps
+            for i in edge..<(window - edge) { low = max(low, abs(straight[i] - seeked[i])) }
+            func high(_ x: [Float], _ l: [Float]) -> Double { zip(x, l).reduce(0) { $0 + Double(($1.0 - $1.1) * ($1.0 - $1.1)) } / Double(window) }
+            let (a, b) = (high(check[c], straight), high(after[c], seeked))
+            if a > 1e-10 || b > 1e-10 { energy = max(energy, abs(10 * log10(max(b, 1e-20) / max(a, 1e-20)))) }
+        }
+        print("AC4 \(url.lastPathComponent): \(total) frames, peak \(peak), seek: below 4 kHz \(low), above it \(energy) dB")
+        #expect(low < 1e-5)
+        #expect(energy < 0.5)
+    }
+
+    static let taps = 191
+
+    /// 4 kHz low-pass at 48 kHz: a Blackman-windowed sinc, about 75 dB down by 6 kHz.
+    static func lowPass(_ x: [Float]) -> [Float] {
+        let half = taps / 2
+        var h = (0..<taps).map { i -> Double in
+            let n = Double(i - half), w = 0.42 - 0.5 * cos(2 * .pi * Double(i) / Double(taps - 1)) + 0.08 * cos(4 * .pi * Double(i) / Double(taps - 1))
+            return (n == 0 ? 1 : sin(2 * .pi * 4000 / 48000 * n) / (2 * .pi * 4000 / 48000 * n)) * w
+        }
+        let sum = h.reduce(0, +)
+        h = h.map { $0 / sum }
+        return x.indices.map { i in
+            var acc = 0.0
+            for k in 0..<taps where i + k - half >= 0 && i + k - half < x.count { acc += h[k] * Double(x[i + k - half]) }
+            return Float(acc)
+        }
     }
 }
