@@ -38,9 +38,11 @@ let package = Package(
             name: "CVespertineRT",
             linkerSettings: [.linkedFramework("CoreAudio"), .linkedFramework("AudioToolbox")]
         ),
-        // DTS CDs / DTS-in-WAV: FFmpeg's DTS decoder only (scripts/build-dts-decoder.sh).
+        // MacinDecode AC-4 channel PCM (scripts/build-ac4-decoder.sh).
+        .binaryTarget(name: "VespertineAC4", path: "Vendor/VespertineAC4.xcframework"),
+        // Additional codecs and containers (scripts/build-dts-decoder.sh).
         .binaryTarget(name: "FFmpegDCA", path: "Vendor/FFmpegDCA.xcframework"),
-        .target(name: "CVespertineDTS", dependencies: ["FFmpegDCA"]),
+        .target(name: "CVespertineDTS", dependencies: ["FFmpegDCA", "VespertineAC4"]),
         // libwavpack with DSD support, prefixed so it can't meet the WavPack inside SFBAudioEngine, which leaves DSD out
         // (scripts/build-wavpack-dsd.sh).
         .binaryTarget(name: "WavPackDSD", path: "Vendor/WavPackDSD.xcframework"),

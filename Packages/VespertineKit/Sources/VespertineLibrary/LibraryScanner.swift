@@ -143,6 +143,10 @@ public actor LibraryScanner {
         SourceInspector.supportedExtensions.subtracting(["cue", "txt", "log"])
     }
 
+    static func isDVDPart(_ url: URL) -> Bool {
+        url.pathExtension.lowercased() == "vob" && url.deletingLastPathComponent().lastPathComponent.uppercased() == "VIDEO_TS"
+    }
+
     /// What the tag reader called a file no decoder opened ("MP4"; the decoders' own names never are). Rows saved with it
     /// before the file's real format could be read are read again, once the scanner knows better.
     static func isFallbackLabel(_ codec: String) -> Bool { codec == "MP4" }
@@ -557,6 +561,12 @@ public actor LibraryScanner {
                                 files.append(ListedFile(url: url, size: Int64(v.fileSize ?? -1), modified: v.contentModificationDate ?? .distantPast))
                             }
                         }
+                        // Keep single-file imports playable. For a complete audio title set the ATS IFO
+                        // defines mix boundaries, which can be in the middle of an AOB.
+                        for entry in files where entry.url.pathExtension.lowercased() == "ifo" {
+                            let parts = DVDVideoVolume.groupedAudioParts(entry.url)
+                            if !parts.isEmpty { files.removeAll { parts.contains($0.url) } }
+                        }
                         return (files, cues, dirs, ArtworkStore.pickCover(images) != nil || ArtworkStore.canCoverAlbumAbove(images: images, folder: dir.lastPathComponent) ? dir : nil)
                     })
                 } ?? (dir: dir, result: .failure(ScanError.notResponding(path: dir.path))) }
@@ -668,11 +678,27 @@ public actor LibraryScanner {
             }
             return try? DVDTracks.read(url: url, artwork: artwork, folderArt: folderArt, size: remote?.size, modified: remote?.modified)
         }
+        // The IFO reader already indexes the LPCM by chapter. Keep compressed mixes
+        // that the navigation reader misses, but never add menus or the LPCM a second time.
+        let container: SourceInspector.ContainerInspection?
+        if SourceInspector.containerExtensions.contains(ext) {
+            container = try? SourceInspector.inspectContainer(url)
+            // A multiplexed file can be video-only (including Blu-ray menu assets).
+            guard container != nil else { return [] }
+        } else { container = nil }
+        if isDVDPart(url), let container {
+            let name = url.lastPathComponent.uppercased()
+            if name == "VIDEO_TS.VOB" || name.hasSuffix("_0.VOB") { return [] }
+            let mixes = container.streams.filter { $0.codec != "LPCM" }
+            guard !mixes.isEmpty else { return [] }
+            guard let track = try? MetadataReader.read(url: url, artwork: artwork, folderArt: folderArt, container: container) else { return nil }
+            return ContainerStreamTracks.split(track, url: url, streams: mixes, alwaysSelect: true)
+        }
         let read: Track?
-        if let remote {
+        if let remote, container == nil {
             read = try? RemoteMetadata.readTrack(url: url, size: remote.size, modified: remote.modified, artwork: artwork, folderArt: folderArt)
         } else {
-            read = try? MetadataReader.read(url: url, artwork: artwork, folderArt: folderArt)
+            read = try? MetadataReader.read(url: url, artwork: artwork, folderArt: folderArt, container: container)
         }
         guard let base = read else { return nil }
         // No sheet beside the file: one inside it (a FLAC CUESHEET block, a CUESHEET tag), or several audio streams.
@@ -681,8 +707,8 @@ public actor LibraryScanner {
             cue = (embedded, file.tracks, "embedded")
         }
         guard let cue else {
-            if remote == nil, ["mka", "mkv", "webm"].contains(ext) {
-                return ContainerStreamTracks.split(base, url: url, streams: SourceInspector.audioStreams(in: url))
+            if let container {
+                return ContainerStreamTracks.split(base, url: url, streams: container.streams)
             }
             return [base]
         }

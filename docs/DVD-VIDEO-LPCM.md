@@ -2,7 +2,7 @@
 
 Vespertine plays the LPCM music on a DVD-Video disc straight from the disc image (`.iso`) or from a `VIDEO_TS` folder. Nothing is mounted, extracted or written. A disc becomes one album per title and one track per chapter. Each track is an exact sample range of its VOB's audio. Tracks go through the same import, index, decode and seek paths as CUE and SACD tracks.
 
-**DVD-Audio is not supported.** That covers `AUDIO_TS`, MLP (Meridian Lossless Packing) and DVD-Audio PCM (`.AOB`). A disc that has only DVD-Audio content reports “This is a DVD-Audio disc” and adds no tracks. A hybrid disc plays only its DVD-Video LPCM.
+**DVD-Audio MLP** also plays from unencrypted UDF and ISO 9660 images and from `AUDIO_TS` folders. Add the whole folder to keep the title information. Vespertine reads numbered AOB parts as a continuous stream and splits linear titles at clock restarts, including mix changes partway through a file. A program can contain several songs. Standalone AOBs play individually. Images without usable title pointers fall back to one program per title set, which requires a consistent format and clock. DVD-Audio chapter navigation, packed DVD-Audio PCM and encrypted content remain unsupported. When scanning a `VIDEO_TS` folder Vespertine also lists supported compressed mixes from title VOBs by file, separately from the LPCM chapters.
 
 ## Supported formats
 

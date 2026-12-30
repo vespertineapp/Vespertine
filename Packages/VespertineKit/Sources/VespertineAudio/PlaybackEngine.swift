@@ -554,7 +554,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// Publish MAT bursts to the ring whole. If a 15,360-frame HDMI callback sees only part
     /// of a burst, it pads it with zeros and every subsequent preamble lands mid-packet.
     private var chunkFrames: AVAudioFrameCount {
-        guard let plan = session?.plan, plan.encodedFormatID != nil else { return 4096 }
+        guard let plan = session?.plan, let id = plan.encodedFormatID, BitstreamFormat.trueHDFormatIDs.contains(id) else { return 4096 }
         return AVAudioFrameCount(MATFramer.burstBytes / (2 * plan.channels))
     }
 
@@ -804,6 +804,14 @@ public final class PlaybackEngine: @unchecked Sendable {
     private var bitstreamMeter: (item: UUID, source: BedMeterSource)?
     /// Outputs that list a Dolby TrueHD format but wouldn't be set to it: TrueHD is decoded for them from then on.
     private var trueHDRefusedDevices: Set<String> = []
+    private var ac4RefusedDevices: Set<String> = []
+
+    private func ac4Rates(_ item: PlayableItem, _ device: OutputDevice) -> [Double] {
+        guard device.transport == .hdmi, settings.bitstreamDeviceUIDs.contains(device.uid),
+              !ac4RefusedDevices.contains(device.uid), !GroupOutput.isGroupOutput(device),
+              item.regionStartFrame == nil, item.regionFrameLength == nil else { return [] }
+        return FormatPlanner.ac4Rates(device: device.planningCapabilities)
+    }
 
     /// Where the visualizer reads while macOS renders Dolby Atmos (there's no `session` then). Guarded by `sessionLock`.
     private var systemTap: (any SystemRenderTap)?
@@ -1502,7 +1510,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         if carried != nil, carry == nil { carried = nil }
         if let carry { probed = carry.probed }
         else if let reuse = unusedProbe, reuse.item == item.id, reuse.probed.url == url { probed = reuse.probed }
-        else { probed = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream) }
+        else { probed = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
+                                               ac4Rates: ac4Rates(item, device)) }
         unusedProbe = (item.id, probed)
         mark("probe")
         // Opening the file is the slow part on a busy share: if you've skipped on meanwhile, stop here,
@@ -1536,15 +1545,18 @@ public final class PlaybackEngine: @unchecked Sendable {
         if session == nil || !GroupOutput.isSameOutput(sessionDevice, device) || !(session!.plan.isDeviceCompatible(with: plan)) {
             do {
                 do { try replaceSession(device: device, plan: plan) } catch where plan.encodedFormatID != nil && !isGroup {
-                    // The output lists a Dolby TrueHD format but wouldn't be set to it (or wouldn't be held): the song plays
-                    // decoded instead of not at all, the path says so, and this output isn't asked again until the engine restarts.
-                    log.notice("Dolby TrueHD format refused (\(error.localizedDescription)); decoding to PCM")
-                    trueHDRefusedDevices.insert(device.uid)
+                    // Refusing one compressed format must not disable the others on the same device.
+                    let ac4 = plan.encodedFormatID == DolbyAC4.formatID
+                    if ac4 { ac4RefusedDevices.insert(device.uid) }
+                    else { trueHDRefusedDevices.insert(device.uid) }
+                    log.notice("Encoded format refused (\(error.localizedDescription)); decoding to PCM")
+                    if ac4 && probed.format.codec == DolbyAC4.codecName { throw SourceOpenerError.undecodable(.ac4, probed.url) }
                     plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities,
                                               policy: ratePolicy(for: device),
-                                              spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
+                                              spatial: settings.spatialMode(for: device), bitstream: bitstream && !ac4, spatializeStereo: settings.spatializesStereo(for: device),
                                               dsdToPCMForRoom: settings.convertsDSDForRoom(device),
                                               dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes, trueHDRefused: true)
+                    if ac4 { plan.reason = "The output refused its AC-4 carrier. " + plan.reason }
                     plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
                     plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                          eligible: mayMatchSixteenBit(plan, item: item, device: device))
@@ -2082,7 +2094,8 @@ public final class PlaybackEngine: @unchecked Sendable {
                        item: PlayableItem) throws -> (ProbedSource, PCMDecoding)? {
         guard probed.format.encoding == .pcm || (probed.format.encoding == .dsd && plan.mode == .dop),
               current.supportsSeeking else { return nil }
-        let local = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream)
+        let local = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
+                                           ac4Rates: plan.encodedFormatID == DolbyAC4.formatID ? [plan.deviceSampleRate] : [])
         guard local.format == probed.format else { return nil }
         let decoder = try SourceOpener.decoder(for: local, plan: plan, item: item)
         let position = current.position
@@ -2341,7 +2354,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             return
         }
         do {
-            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream)
+            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device))
             let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
             var formatB = BoundaryFormat.systemRenderer
             var planB: OutputPlan?
@@ -2502,7 +2515,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let opening = Date()
         let rate = session.plan.deviceSampleRate
         do {
-            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream)
+            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device))
             let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
             guard !(probed.format.codec == DolbyAtmos.codecName && settings.atmosBySystem && !bitstream) else { return skipFades(session) }
             var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
@@ -2681,7 +2694,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         return
                     }
                 }
-                let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream)
+                let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device))
                 let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
                 if probed.format.codec == DolbyAtmos.codecName, settings.atmosBySystem, !bitstream {
                     // macOS renders Atmos: let this track play out, then hand the next one over.

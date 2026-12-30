@@ -13,6 +13,62 @@ import VespertineTestSupport
 
 @Suite("DVD-Video in the library")
 struct DVDLibraryTests {
+    @Test("DVD-Audio MLP title sets in one image retain distinct playable references on rescan")
+    func mlpImage() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let bytes = try Data(contentsOf: ContainerLibraryTests.fixture("mlp-stereo.aob"))
+        let image = DVDFixture.image([:], audioTS: ["ATS_01_1.AOB": Array(bytes), "ATS_02_1.AOB": Array(bytes)])
+        try Data(image).write(to: dir.appendingPathComponent("Titles.iso"))
+        let db = try LibraryDatabase.inMemory()
+        let scanner = LibraryScanner(database: db, artwork: ArtworkStore(directory: dir.appendingPathComponent(".art")))
+        await scanner.setSkipsNonMusic(false)
+        let source = try db.addSource(LibrarySource(path: dir.path, mode: .reference))
+        let summary = try await scanner.scan(source)
+        #expect(summary.added == 2 && summary.failed.isEmpty)
+        let tracks = try db.allTracks()
+        #expect(tracks.compactMap { $0.dvdStream?.titleSet }.sorted() == [1, 2])
+        #expect(tracks.allSatisfy { $0.dvdStream?.isAudioTitle == true && $0.codec == "MLP Lossless" && $0.bitDepth == 24 && $0.isLossless })
+        let again = try await scanner.scan(source)
+        #expect(again.updated == 0 && again.added == 0 && again.missing == 0)
+    }
+
+    @Test("A DVD-Audio folder can change mix partway through an AOB without duplicate files")
+    func mlpFolder() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let folder = dir.appendingPathComponent("AUDIO_TS")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let bytes = try Data(contentsOf: ContainerLibraryTests.fixture("mlp-stereo.aob"))
+        let count = bytes.count / 2048
+        let sets = bytes + bytes
+        try sets.prefix(8192).write(to: folder.appendingPathComponent("ATS_01_1.AOB"))
+        try sets.dropFirst(8192).write(to: folder.appendingPathComponent("ATS_01_2.AOB"))
+        var ifo = Data(repeating: 0, count: 4096)
+        ifo.replaceSubrange(0..<12, with: "DVDAUDIO-ATS".utf8)
+        ifo[2049] = 2
+        ifo[2055] = 79
+        for i in 0..<2 {
+            let offset = 24 + i * 28
+            ifo[2063 + 8 * i] = UInt8(offset)
+            let base = 2048 + offset
+            ifo[base + 3] = 1
+            ifo[base + 13] = 16
+            ifo[base + 23] = UInt8(count * i)
+            ifo[base + 27] = UInt8(count * (i + 1) - 1)
+        }
+        try ifo.write(to: folder.appendingPathComponent("ATS_01_0.IFO"))
+        let db = try LibraryDatabase.inMemory()
+        let scanner = LibraryScanner(database: db, artwork: ArtworkStore(directory: dir.appendingPathComponent(".art")))
+        await scanner.setSkipsNonMusic(false)
+        let source = try db.addSource(LibrarySource(path: dir.path, mode: .reference))
+        let summary = try await scanner.scan(source)
+        #expect(summary.added == 2 && summary.failed.isEmpty)
+        let tracks = try db.allTracks()
+        #expect(tracks.allSatisfy { $0.isDVDFolderTrack && $0.codec == "MLP Lossless" })
+        #expect(tracks.compactMap { $0.dvdStream?.firstSector }.sorted() == [0, count])
+    }
+
     static let format = DVDFixture.Format(bits: 24, rate: 96_000, channels: 2)
 
     static func vob(_ id: Int, seconds: Double, seed: Int, cells: [(id: Int, startPTM: Int64)]? = nil) -> DVDFixture.VOB {

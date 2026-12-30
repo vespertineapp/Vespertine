@@ -41,6 +41,37 @@ public enum MediaType {
         return aliases.first { $0.contains(base) }?.first ?? base
     }
 
+    /// A generic MP4 or wildcard entry says nothing about AC-4. Use only the
+    /// specific HTTP representation the renderer lists, within that entry's limits.
+    static func originalMime(url: URL, source: SourceFormat?, capabilities: RendererCapabilities) -> String? {
+        let ext = url.pathExtension.lowercased()
+        guard let source, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName else {
+            return mime(forExtension: ext)
+        }
+        guard source.encoding == .lossy, source.channels > 0, source.sampleRate > 0 else { return nil }
+        for entry in capabilities.entries {
+            if let rate = entry.rate, source.sampleRate > Double(rate) { continue }
+            if let channels = entry.channels, source.channels > channels { continue }
+            let parts = entry.contentFormat.lowercased().split(separator: ";")
+            let codecs = parts.dropFirst().compactMap { parameter -> String? in
+                let pair = parameter.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+                guard pair.count == 2, pair[0].trimmingCharacters(in: .whitespaces) == "codecs" else { return nil }
+                let value = pair[1].trimmingCharacters(in: .whitespaces)
+                if value.count >= 2, value.first == "\"", value.last == "\"" { return String(value.dropFirst().dropLast()) }
+                return value
+            }
+            if ext == "ac4", ["audio/ac4", "audio/ac-4"].contains(entry.mime),
+               codecs.isEmpty || codecs == ["ac-4"] { return entry.mime }
+            guard ["mp4", "m4a", "m4b"].contains(ext), entry.mime == "audio/mp4",
+                  codecs.count == 1, let codec = codecs.first,
+                  codec == "ac-4" || (codec == source.ac4CodecParameter &&
+                      codec.wholeMatch(of: /ac-4\.[0-9a-f]{2}\.[0-9a-f]{2}\.[0-9a-f]{2}/) != nil) else { continue }
+            // Construct a header from known tokens. Never reflect arbitrary Sink parameters.
+            return "audio/mp4; codecs=\(codec)"
+        }
+        return nil
+    }
+
     public static func mime(forExtension ext: String) -> String? {
         switch ext.lowercased() {
         case "flac": "audio/flac"
@@ -59,11 +90,13 @@ public enum MediaType {
 
     /// "FLAC", "WAV", … for a MIME type.
     public static func shortName(_ mime: String) -> String {
-        switch normalise(mime) {
+        if mime.lowercased().contains("codecs=ac-4") { return DolbyAC4.codecName }
+        return switch normalise(mime) {
         case "audio/flac": "FLAC"
         case "audio/wav": "WAV"
         case "audio/aiff": "AIFF"
         case "audio/mp4": "MP4 (ALAC/AAC)"
+        case "audio/ac-4", "audio/ac4": DolbyAC4.codecName
         case "audio/mpeg": "MP3"
         case "audio/x-dsf": "DSF"
         case "audio/x-dff": "DSDIFF"
@@ -130,7 +163,7 @@ public struct RendererCapabilities: Sendable, Hashable {
     /// The formats it lists, by short name, in the order listed, once each.
     public var acceptedFormats: [String] {
         var seen = Set<String>()
-        return entries.map { MediaType.shortName($0.mime) }.filter { seen.insert($0).inserted }
+        return entries.map { MediaType.shortName($0.contentFormat) }.filter { seen.insert($0).inserted }
     }
 
     /// What to warn about when `source` is sent as `mime`. Rate and channel limits count only where the renderer states

@@ -37,6 +37,17 @@ public enum RendererModeDecision: Sendable, Equatable {
 }
 
 public enum RendererMode {
+    /// A 7.1.4 render is wider than FLAC. Use a channel count the player
+    /// actually lists for FLAC at this rate. Without a declaration use stereo.
+    static func flacFold(_ source: SourceFormat, capabilities: RendererCapabilities) -> Int? {
+        guard DolbyAC4.decoded(source.codec), source.channels > 8 else { return nil }
+        let widths = capabilities.entries.filter {
+            $0.mime == "audio/flac" && Double($0.rate ?? Int.max) >= source.sampleRate
+        }.compactMap(\.channels)
+        let limit = widths.max() ?? 2
+        return [8, 6, 2, 1].first { $0 <= limit } ?? 2
+    }
+
     /// `renderer` capabilities with no entries (GetProtocolInfo failed or answered nothing) accept everything: the renderer
     /// is left to refuse what it can't play.
     ///
@@ -52,13 +63,17 @@ public enum RendererMode {
         let accepts: (String) -> Bool = { capabilities.entries.isEmpty || capabilities.accepts(mime: $0) }
         let wholeFile = item.regionStartFrame == nil && item.regionFrameLength == nil && item.sacdArea == nil && item.dvd == nil
             && item.audioStream == nil && url.isFileURL
-        let mime = MediaType.mime(forExtension: url.pathExtension)
+        let mime = MediaType.originalMime(url: url, source: source, capabilities: capabilities)
         // DSD is passed through only as a file the renderer lists; it can't be processed into FLAC without becoming PCM.
         let fitted: StreamPlan? = if let limits, let source { StreamNegotiation.plan(source: source, mime: wholeFile ? mime : nil, limits: limits) } else { nil }
         if reasons.isEmpty, wholeFile, let mime, accepts(mime), fitted?.original ?? true { return .passThrough(mime: mime) }
+        if source?.codec == DolbyAC4.codecName { return .unplayable(UndecodedFormat.ac4.failure) }
         // What fitting the song to the player does to it, after what the listener asked for.
         if let fitted, !fitted.original {
             for step in fitted.changes.map(\.processing) where !reasons.contains(step) && (step != .format || reasons.isEmpty) { reasons.append(step) }
+        }
+        if limits == nil, let source, flacFold(source, capabilities: capabilities) != nil {
+            reasons.append(.downmix)
         }
         if reasons.isEmpty { reasons.append(.format) }
         guard accepts("audio/flac") else {

@@ -354,6 +354,14 @@ struct RendererPlaybackTests {
         h.media.stop()
     }
 
+    @Test("MP4 compatibility does not imply AC-4 decoding")
+    func ac4Renderer() {
+        let item = PlayableItem(url: URL(fileURLWithPath: "/music/test.m4a"))
+        let caps = RendererCapabilities.parse(sink: "http-get:*:audio/mp4:*,http-get:*:audio/flac:*")
+        let ac4 = SourceFormat(encoding: .lossy, codec: DolbyAC4.channelCodec, sampleRate: 48_000, bitDepth: nil, channels: 2)
+        #expect(RendererMode.decide(item: item, url: item.url, source: ac4, settings: .init(), capabilities: caps) == .processed([.format]))
+    }
+
     @Test("Effects without a processed stream maker can't play; settings decide the mode")
     func modeDecision() throws {
         let item = PlayableItem(url: URL(fileURLWithPath: "/music/a.flac"))

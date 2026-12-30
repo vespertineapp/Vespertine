@@ -288,6 +288,13 @@ public struct SignalPath: Sendable, Hashable {
             if faderRamping || modifiesSamples, group.stage == .none { return String(localized: "DIGITAL GAIN", comment: "Status badge (short, uppercase).") }
             return group.badges.first { $0 != "BIT-PERFECT" && $0 != "SPEAKER GROUP" } ?? "SPEAKER GROUP"
         }
+        // This describes the link, not the receiver's eventual speaker count or decoder quality.
+        if plan.mode == .bitstream, plan.encodedFormatID == DolbyAC4.formatID, applied.exclusive,
+           applied.physicalFormatKnown, applied.virtualChannels == 2, applied.physicalBitDepth == 16,
+           abs(applied.sampleRate - plan.deviceSampleRate) < 0.5, concealedFrames == 0, !modifiesSamples {
+            let codec = DolbyAC4.codecName.uppercased()
+            return String(localized: "BITSTREAM · \(codec)", comment: "Status badge (short, uppercase), then the codec, e.g. DOLBY DIGITAL.")
+        }
         if isBitPerfect {
             switch plan.mode {
             case .dop: return String(localized: "NATIVE DSD · DoP", comment: "Status badge (short, uppercase).")

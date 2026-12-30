@@ -172,7 +172,7 @@ Receive from Other Apps and Music Servers have been tested with Vespertine's own
   <img src="docs/screenshots/languages-wall.png" width="800" alt="Vespertine written in each of its 45 interface languages, from ヴェスパタイン and Веспертайн to فسبرتاين and वेस्परटाइन, at mixed sizes and typefaces">
 </p>
 
-**Formats:** FLAC, ALAC, WAV, AIFF, DSF, DSDIFF, SACD ISO, DVD-Video LPCM, Dolby Digital, Dolby Digital Plus with Atmos, Dolby TrueHD, MLP, DTS, DTS-HD MA, DTS CDs, APE, WavPack (including DSD), TTA, TAK, Opus, Vorbis, Musepack, MP3 and AAC, the audio of Matroska and WebM files, plus CUE sheets (beside the file, or inside a FLAC). From TIDAL: FLAC (Max and Lossless) and AAC (High).
+**Formats:** FLAC, ALAC, WAV, AIFF, DSF, DSDIFF, SACD ISO, DVD-Video LPCM, Blu-ray transport streams, DVD-Audio MLP files and images, Dolby AC-4 including selected A-JOC presentations, Dolby Digital, Dolby Digital Plus with Atmos, Dolby TrueHD, MLP, DTS, DTS-HD MA, DTS CDs, APE, WavPack (including DSD), TTA, TAK, Opus, Vorbis, Musepack, MP1/2/3, AAC, Windows Media Audio, ATRAC, the audio of Matroska and WebM files, plus CUE sheets (beside the file, or inside a FLAC). From TIDAL: FLAC (Max and Lossless) and AAC (High).
 
 [All features, formats and screenshots](docs/FEATURES.md)
 
@@ -215,7 +215,8 @@ PCM playback has been tested up to 768 kHz and DSD256 on a Fosi Audio ZD3, and u
 - Intel Macs are untested (the Intel build has run under Rosetta). DoP is reported to work up to DSD256 on the Fosi Audio ZD3, up to DSD128 on the FiiO K11, and up to DSD256 on the FiiO KA15 (developer reports, no capture); DSD512 over DoP is untested on hardware.
 - No audio effect plugins, and no client for any commercial streaming service except TIDAL's, which is unofficial. Convolution is only part of room correction. Network Players (Sonos and UPnP), AirPlay Players, Receive from Other Apps, Music Servers (OpenSubsonic) and TIDAL (unofficial) are beta and off by default. A network player or AirPlay receiver is never labelled BIT-PERFECT: the badge says what was sent.
 - TIDAL: no downloads or offline copies, one account at a time, no editing of TIDAL playlists from Vespertine, and Dolby Atmos from TIDAL is coming. It was tried against a real account at Max (24-bit at 192, 96 and 44.1 kHz), Lossless and High; the code sign-in to its end and a token refresh after a day are not yet verified ([details](docs/STREAMING.md#tidal-unofficial-beta)).
-- No DVD-Audio or DRM-protected Apple Music downloads. Dolby AC-4 and MPEG-H 3D Audio (Sony 360 Reality Audio) files are listed and named but not decoded, MQA plays as the plain FLAC it contains, and Auro-3D as ordinary surround PCM (no decoder for any of them; see [docs/FEATURES.md](docs/FEATURES.md)). TrueHD Atmos and DTS:X objects are not rendered, and TrueHD and DTS-HD MA receiver passthrough is unsupported on macOS.
+- **Experimental AC-4 playback on Mac.** Supported AC-4 presentations decode to channel PCM. Immersive Stereo (IMS) plays its compatible stereo mix. Compatible UPnP players can receive the original AC-4 file. Supported A-JOC objects render to a 7.1.4 speaker layout. Experimental HDMI passthrough requires an explicit AC-4 link and still needs hardware validation. [Formats and receiver behavior](docs/FEATURES.md)
+- Unencrypted Blu-ray and DVD-Audio files play individually. DVD-Audio ISO images and folders play MLP by program. No Blu-ray playlists, disc menus or DVD-Audio chapter navigation. MPEG-H 3D Audio and protected Apple Music downloads remain unsupported. MQA plays as FLAC and Auro-3D as ordinary surround PCM. TrueHD Atmos and DTS:X objects are not rendered locally. TrueHD passthrough requires a compatible HDMI format and remains experimental. DTS-HD MA plays as decoded PCM.
 
 ## Building
 

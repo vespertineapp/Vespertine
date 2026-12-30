@@ -21,6 +21,19 @@ struct DolbyAC4Tests {
         #expect(!message.contains("not recognized"), "\(message)")
     }
 
+    @Test("The first IMS presentation can be matched against a receiver codec declaration")
+    func configuration() throws {
+        #expect(DolbyAC4.codecParameter(at: stub) == "ac-4.02.02.00")
+        let config = try #require(MP4.audioDescription(stub, configuration: true)?.dac4)
+        for n in 0..<29 { #expect(DolbyAC4.codecParameter(config.prefix(n)) == nil) }
+        var altered = config
+        altered[12] = 1
+        altered[14] = 0xfb
+        #expect(DolbyAC4.codecParameter(altered) == "ac-4.02.01.03")
+        altered[13] = 255
+        #expect(DolbyAC4.codecParameter(altered) == nil)
+    }
+
     @Test("Its format is reported as lossy Dolby AC-4, 48 kHz stereo, with no bit depth")
     func formatIsHonest() throws {
         let format = try #require(SourceInspector.undecodableFormat(stub))

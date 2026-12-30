@@ -522264,6 +522264,281 @@
         }
       }
     },
+    "This DVD-Audio disc has no playable DVD-Video LPCM tracks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ይህ የDVD-Audio ዲስክ ሊጫወቱ የሚችሉ የDVD-Video LPCM ትራኮች የሉትም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحتوي قرص DVD-Audio هذا على مسارات DVD-Video LPCM قابلة للتشغيل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই DVD-Audio ডিস্কে চালানোর মতো কোনো DVD-Video LPCM ট্র্যাক নেই।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento disk DVD-Audio neobsahuje žádné přehratelné stopy DVD-Video LPCM."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne DVD-Audio-disk har ingen DVD-Video LPCM-spor, der kan afspilles."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese DVD-Audio enthält keine abspielbaren DVD-Video-LPCM-Spuren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτός ο δίσκος DVD-Audio δεν έχει αναπαραγώγιμα κομμάτια DVD-Video LPCM."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This DVD-Audio disc has no playable DVD-Video LPCM tracks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este disco DVD-Audio no contiene pistas LPCM de DVD-Video que se puedan reproducir."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این دیسک DVD-Audio هیچ قطعهٔ قابل پخش DVD-Video LPCM ندارد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tällä DVD-Audio-levyllä ei ole toistettavia DVD-Video LPCM -raitoja."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walang mapapatugtog na DVD-Video LPCM track sa DVD-Audio disc na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque DVD-Audio ne contient aucune piste LPCM de DVD-Vidéo lisible."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ DVD-Audio ડિસ્કમાં વગાડી શકાય એવા કોઈ DVD-Video LPCM ટ્રૅક નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wannan faifan DVD-Audio ba shi da waƙoƙin DVD-Video LPCM da za a iya kunnawa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בתקליטור DVD-Audio זה אין רצועות DVD-Video LPCM שניתן לנגן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस DVD-Audio डिस्क में चलाने योग्य कोई DVD-Video LPCM ट्रैक नहीं है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a DVD-Audio lemez nem tartalmaz lejátszható DVD-Video LPCM hangsávot."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk DVD-Audio ini tidak memiliki trek DVD-Video LPCM yang dapat diputar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo disco DVD-Audio non contiene tracce LPCM di DVD-Video riproducibili."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このDVD-Audioディスクには再生可能なDVD-VideoのLPCMトラックがありません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ DVD-Audio ಡಿಸ್ಕ್‌ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಬಹುದಾದ DVD-Video LPCM ಟ್ರ್ಯಾಕ್‌ಗಳಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 DVD-Audio 디스크에는 재생할 수 있는 DVD-Video LPCM 트랙이 없습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ DVD-Audio ഡിസ്കിൽ പ്ലേ ചെയ്യാവുന്ന DVD-Video LPCM ട്രാക്കുകളില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या DVD-Audio डिस्कवर प्ले करता येतील असे DVD-Video LPCM ट्रॅक नाहीत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cakera DVD-Audio ini tiada trek DVD-Video LPCM yang boleh dimainkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne DVD-Audio-platen har ingen DVD-Video LPCM-spor som kan spilles av."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze dvd-audioschijf bevat geen afspeelbare dvd-video-LPCM-tracks."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਸ DVD-Audio ਡਿਸਕ ਉੱਤੇ ਚਲਾਉਣ ਯੋਗ ਕੋਈ DVD-Video LPCM ਟਰੈਕ ਨਹੀਂ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta płyta DVD-Audio nie zawiera ścieżek LPCM DVD-Video, które można odtworzyć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este disco DVD-Audio não contém faixas LPCM de DVD-Video que possam ser reproduzidas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este disco DVD-Audio não contém faixas LPCM de DVD-Video que possam ser reproduzidas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest disc DVD-Audio nu conține piste DVD-Video LPCM care pot fi redate."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här DVD-Audio-skivan har inga DVD-Video LPCM-spår som kan spelas upp."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diski hii ya DVD-Audio haina nyimbo za DVD-Video LPCM zinazoweza kuchezwa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்த DVD-Audio வட்டில் இயக்கக்கூடிய DVD-Video LPCM டிராக்குகள் இல்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ DVD-Audio డిస్క్‌లో ప్లే చేయగల DVD-Video LPCM ట్రాక్‌లు లేవు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แผ่น DVD-Audio นี้ไม่มีแทร็ก DVD-Video LPCM ที่เล่นได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu DVD-Audio diskinde oynatılabilir DVD-Video LPCM parçası yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому диску DVD-Audio немає доріжок DVD-Video LPCM, які можна відтворити."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس DVD-Audio ڈسک پر چلنے کے قابل کوئی DVD-Video LPCM ٹریک نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đĩa DVD-Audio này không có bản nhạc DVD-Video LPCM nào có thể phát."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 DVD-Audio 光碟沒有可播放的 DVD-Video LPCM 音軌。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 DVD-Audio 光盘没有可播放的 DVD-Video LPCM 音轨。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 DVD-Audio 光碟沒有可播放的 DVD-Video LPCM 音軌。"
+          }
+        }
+      }
+    },
     "This DVD-Video is damaged (%@).": {
       "comment": "The damaged part, e.g. “audio packet”.",
       "extractionState": "manual",
@@ -523906,281 +524181,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "此格式於 %2$@ 經由 %1$@ 逐位元一致地返回。檢查的是 Vespertine 的軟體，而非此裝置。"
-          }
-        }
-      }
-    },
-    "This is a DVD-Audio disc. Vespertine plays DVD-Video LPCM, not DVD-Audio (MLP or DVD-Audio PCM).": {
-      "extractionState": "manual",
-      "localizations": {
-        "am": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ይህ የDVD-Audio ዲስክ ነው። Vespertine DVD-Video LPCMን ያጫውታል፣ DVD-Audioን (MLP ወይም DVD-Audio PCM) አይደለም።"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هذا قرص DVD-Audio. يشغّل Vespertine صوت DVD-Video LPCM، وليس DVD-Audio (MLP أو DVD-Audio PCM)."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "এটি একটি DVD-Audio ডিস্ক। Vespertine DVD-Video LPCM চালায়, DVD-Audio (MLP বা DVD-Audio PCM) নয়।"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toto je disk DVD-Audio. Vespertine přehrává DVD-Video LPCM, ne DVD-Audio (MLP nebo DVD-Audio PCM)."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dette er en DVD-Audio-disk. Vespertine afspiller DVD-Video LPCM, ikke DVD-Audio (MLP eller DVD-Audio PCM)."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dies ist eine DVD-Audio-Disc. Vespertine spielt DVD-Video-LPCM ab, nicht DVD-Audio (MLP oder DVD-Audio-PCM)."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Αυτός είναι δίσκος DVD-Audio. Το Vespertine αναπαράγει DVD-Video LPCM, όχι DVD-Audio (MLP ή DVD-Audio PCM)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is a DVD-Audio disc. Vespertine plays DVD-Video LPCM, not DVD-Audio (MLP or DVD-Audio PCM)."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este es un disco DVD-Audio. Vespertine reproduce DVD-Video LPCM, no DVD-Audio (MLP o DVD-Audio PCM)."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "این یک دیسک DVD-Audio است. Vespertine صدای DVD-Video LPCM را پخش می‌کند، نه DVD-Audio (MLP یا DVD-Audio PCM)."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tämä on DVD-Audio-levy. Vespertine toistaa DVD-Video LPCM:ää, ei DVD-Audiota (MLP tai DVD-Audio PCM)."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Isa itong DVD-Audio disc. Nagpe-play ang Vespertine ng DVD-Video LPCM, hindi DVD-Audio (MLP o DVD-Audio PCM)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ceci est un disque DVD-Audio. Vespertine lit le DVD-Video LPCM, pas le DVD-Audio (MLP ou DVD-Audio PCM)."
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "આ DVD-Audio ડિસ્ક છે. Vespertine DVD-Video LPCM વગાડે છે, DVD-Audio (MLP અથવા DVD-Audio PCM) નહીં."
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wannan faifan DVD-Audio ne. Vespertine yana kunna DVD-Video LPCM, ba DVD-Audio ba (MLP ko DVD-Audio PCM)."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "זהו דיסק DVD-Audio. Vespertine מנגן DVD-Video LPCM, לא DVD-Audio (MLP או DVD-Audio PCM)."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यह एक DVD-Audio डिस्क है। Vespertine DVD-Video LPCM चलाता है, DVD-Audio (MLP या DVD-Audio PCM) नहीं।"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ez egy DVD-Audio lemez. A Vespertine DVD-Video LPCM-et játszik le, DVD-Audiót nem (MLP vagy DVD-Audio PCM)."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ini adalah disk DVD-Audio. Vespertine memutar DVD-Video LPCM, bukan DVD-Audio (MLP atau DVD-Audio PCM)."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questo è un disco DVD-Audio. Vespertine riproduce DVD-Video LPCM, non DVD-Audio (MLP o DVD-Audio PCM)."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "これはDVD-Audioディスクです。VespertineはDVD-Video LPCMを再生します。DVD-Audio（MLPまたはDVD-Audio PCM）は再生しません。"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಇದು DVD-Audio ಡಿಸ್ಕ್. Vespertine DVD-Video LPCM ಅನ್ನು ಪ್ಲೇ ಮಾಡುತ್ತದೆ, DVD-Audio (MLP ಅಥವಾ DVD-Audio PCM) ಅಲ್ಲ."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이것은 DVD-Audio 디스크입니다. Vespertine은 DVD-Video LPCM을 재생하며, DVD-Audio(MLP 또는 DVD-Audio PCM)는 재생하지 않습니다."
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ഇതൊരു DVD-Audio ഡിസ്കാണ്. Vespertine DVD-Video LPCM ആണ് പ്ലേ ചെയ്യുന്നത്, DVD-Audio (MLP അല്ലെങ്കിൽ DVD-Audio PCM) അല്ല."
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ही DVD-Audio डिस्क आहे. Vespertine DVD-Video LPCM वाजवते, DVD-Audio (MLP किंवा DVD-Audio PCM) नाही."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ini ialah cakera DVD-Audio. Vespertine memainkan DVD-Video LPCM, bukan DVD-Audio (MLP atau DVD-Audio PCM)."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dette er en DVD-Audio-plate. Vespertine spiller av DVD-Video LPCM, ikke DVD-Audio (MLP eller DVD-Audio PCM)."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dit is een DVD-Audio-schijf. Vespertine speelt DVD-Video LPCM af, geen DVD-Audio (MLP of DVD-Audio PCM)."
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ਇਹ ਇੱਕ DVD-Audio ਡਿਸਕ ਹੈ। Vespertine DVD-Video LPCM ਚਲਾਉਂਦਾ ਹੈ, DVD-Audio (MLP ਜਾਂ DVD-Audio PCM) ਨਹੀਂ।"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To jest płyta DVD-Audio. Vespertine odtwarza DVD-Video LPCM, a nie DVD-Audio (MLP ani DVD-Audio PCM)."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este é um disco DVD-Audio. O Vespertine reproduz DVD-Video LPCM, não DVD-Audio (MLP ou DVD-Audio PCM)."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este é um disco DVD-Audio. O Vespertine reproduz DVD-Video LPCM, não DVD-Audio (MLP ou DVD-Audio PCM)."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acesta este un disc DVD-Audio. Vespertine redă DVD-Video LPCM, nu DVD-Audio (MLP sau DVD-Audio PCM)."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Det här är en DVD-Audio-skiva. Vespertine spelar DVD-Video LPCM, inte DVD-Audio (MLP eller DVD-Audio PCM)."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hii ni diski ya DVD-Audio. Vespertine inacheza DVD-Video LPCM, si DVD-Audio (MLP au DVD-Audio PCM)."
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "இது ஒரு DVD-Audio டிஸ்க். Vespertine DVD-Video LPCM-ஐ இயக்கும், DVD-Audio-வை (MLP அல்லது DVD-Audio PCM) அல்ல."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ఇది DVD-Audio డిస్క్. Vespertine DVD-Video LPCMను ప్లే చేస్తుంది, DVD-Audio (MLP లేదా DVD-Audio PCM)ను కాదు."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "นี่คือดิสก์ DVD-Audio Vespertine เล่น DVD-Video LPCM ไม่ใช่ DVD-Audio (MLP หรือ DVD-Audio PCM)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu bir DVD-Audio diski. Vespertine DVD-Video LPCM çalar, DVD-Audio (MLP veya DVD-Audio PCM) çalmaz."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Це диск DVD-Audio. Vespertine відтворює DVD-Video LPCM, а не DVD-Audio (MLP або DVD-Audio PCM)."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "یہ ایک DVD-Audio ڈسک ہے۔ Vespertine، DVD-Video LPCM چلاتا ہے، DVD-Audio (MLP یا DVD-Audio PCM) نہیں۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đây là đĩa DVD-Audio. Vespertine phát DVD-Video LPCM, không phát DVD-Audio (MLP hoặc DVD-Audio PCM)."
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這是 DVD-Audio 光碟。Vespertine 播放 DVD-Video LPCM，不播放 DVD-Audio（MLP 或 DVD-Audio PCM）。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这是 DVD-Audio 光盘。Vespertine 播放 DVD-Video LPCM，不播放 DVD-Audio（MLP 或 DVD-Audio PCM）。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這是 DVD-Audio 光碟。Vespertine 播放 DVD-Video LPCM，不播放 DVD-Audio（MLP 或 DVD-Audio PCM）。"
           }
         }
       }

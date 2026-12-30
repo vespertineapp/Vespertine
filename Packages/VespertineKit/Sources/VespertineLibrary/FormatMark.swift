@@ -29,6 +29,8 @@ public struct FormatMark: Sendable, Hashable {
         switch codec {
         case "Dolby Atmos (TrueHD)": return .init(family: .dolby, brand: "DOLBY", product: "ATMOS", carrier: "TrueHD bed · lossless")
         case "Dolby Atmos": return .init(family: .dolby, brand: "DOLBY", product: "ATMOS", carrier: "Digital Plus")
+        case DolbyAC4.objectCodec: return .init(family: .dolby, brand: "DOLBY", product: "AC-4", carrier: "A-JOC")
+        case DolbyAC4.channelCodec: return .init(family: .dolby, brand: "DOLBY", product: "AC-4", carrier: "Channel PCM")
         case "Dolby TrueHD": return .init(family: .dolby, brand: "DOLBY", product: "TRUEHD")
         case "Dolby Digital Plus": return .init(family: .dolby, brand: "DOLBY", product: "DIGITAL PLUS")
         case "Dolby Digital": return .init(family: .dolby, brand: "DOLBY", product: "DIGITAL")

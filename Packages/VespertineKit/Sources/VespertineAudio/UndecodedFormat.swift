@@ -1,5 +1,5 @@
 //
-// Vespertine: formats Vespertine can't decode, named plainly instead of failing with a vague error: Dolby AC-4 and
+// Vespertine: format identification and fallback messages for unsupported Dolby AC-4 presentations and
 // MPEG-H 3D Audio (no decoder in macOS or in the bundled FFmpeg), and MQA and Auro-3D, which are ordinary PCM to
 // Vespertine and play as exactly that. Text only: these are trademarks, and Vespertine names the file's format.
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -28,14 +28,16 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         switch self {
         case .mqa: String(localized: "Played as FLAC, not unfolded", comment: "Badge note under MQA: Vespertine can't decode MQA, so the file plays as the plain FLAC it contains.")
         case .auro3D: String(localized: "Played as PCM, not decoded", comment: "Badge note under Auro-3D: Vespertine can't decode the Auro-3D height channels, so the file plays as the ordinary surround PCM it contains.")
-        case .ac4, .mpegH: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: no decoder is available to Vespertine, so the file can't play.")
+        case .ac4, .mpegH: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
         }
     }
 
     /// What a file that can't play says when played.
     public var failure: String {
         switch self {
-        case .ac4, .mpegH:
+        case .ac4:
+            String(localized: "This file can't be played (\(name)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
+        case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
                    comment: "Why a file can't be played, in “This file can't be played (…).” %@ is an audio format: Dolby AC-4, or MPEG-H 3D Audio (also used by Sony 360 Reality Audio).")
         case .mqa, .auro3D: note
@@ -60,7 +62,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
             // An MPEG-H audio stream (MHAS) starts with a sync packet: 0xC0 0x01 0xA5.
             guard let head = bytes(url, 3) else { return nil }
             return head == [0xC0, 0x01, 0xA5] ? .mpegH : nil
-        case "mp4", "m4a", "m4b", "mov":
+        case "mp4", "m4a", "m4b", "m4v", "mov":
             return MP4.audioSampleEntry(url).flatMap(Self.init(sampleEntry:))
         default:
             return nil
@@ -146,7 +148,11 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
 enum MP4 {
     /// The four-character code of the first sound track's sample description ("mp4a", "alac", "ec-3", "ac-4", "mhm1" …).
     static func audioSampleEntry(_ url: URL) -> String? {
-        guard let file = try? FileHandle(forReadingFrom: url), let size = try? file.seekToEnd() else { return nil }
+        audioDescription(url, configuration: false)?.entry
+    }
+
+    static func audioDescription(_ url: URL, configuration: Bool) -> (entry: String, dac4: Data?)? {
+        guard let file = try? PlaybackFile(forReadingFrom: url), let size = try? file.seekToEnd() else { return nil }
         defer { try? file.close() }
 
         func box(at offset: UInt64, end: UInt64) -> (type: String, body: UInt64, end: UInt64)? {
@@ -177,7 +183,16 @@ enum MP4 {
                       let stsd = children(stbl.body, stbl.end).first(where: { $0.type == "stsd" }),
                       // stsd: version/flags (4), entry count (4), then the first entry: size (4), format (4).
                       (try? file.seek(toOffset: stsd.body + 12)) != nil, let entry = try? file.read(upToCount: 4), entry.count == 4 else { continue }
-                return String(decoding: entry, as: UTF8.self)
+                let type = String(decoding: entry, as: UTF8.self)
+                // A version-zero audio sample entry has a 28-byte fixed body before its child boxes.
+                guard configuration, type == "ac-4", let audio = box(at: stsd.body + 8, end: stsd.end),
+                      audio.type == type, audio.end - audio.body >= 28,
+                      let config = children(audio.body + 28, audio.end).first(where: { $0.type == "dac4" }),
+                      config.end - config.body <= 65_536,
+                      (try? file.seek(toOffset: config.body)) != nil,
+                      let data = try? file.read(upToCount: Int(config.end - config.body)),
+                      data.count == config.end - config.body else { return (type, nil) }
+                return (type, data)
             }
         }
         return nil

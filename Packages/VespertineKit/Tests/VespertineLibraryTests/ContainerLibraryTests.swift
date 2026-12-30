@@ -26,6 +26,36 @@ struct ContainerLibraryTests {
         return (dir, db, scanner, try db.addSource(LibrarySource(path: dir.path, mode: .reference)))
     }
 
+    @Test("Transport streams retain both mixes and Blu-ray LPCM precision across rescans")
+    func discStreams() async throws {
+        let (dir, db, scanner, source) = try await library([("dolby-streams.ts", "Film.ts"), ("bluray-lpcm.m2ts", "Stereo.m2ts")])
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let first = try await scanner.scan(source)
+        #expect(first.added == 3 && first.failed.isEmpty)
+        let tracks = try db.allTracks()
+        let mixes = tracks.filter { $0.audioStream != nil }.sorted { $0.location < $1.location }
+        #expect(mixes.map(\.audioStream) == [0, 1])
+        #expect(mixes.map(\.codec) == ["Dolby Digital", "Dolby Digital Plus"])
+        let stereo = try #require(tracks.first { $0.codec == "LPCM" })
+        #expect(stereo.channels == 2 && stereo.isLossless && stereo.bitDepth == 24 && stereo.sampleRate == 96_000)
+        let second = try await scanner.scan(source)
+        #expect(second.updated == 0 && second.added == 0 && second.missing == 0)
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["VESPERTINE_AC4_DIR"] != nil))
+    func ac4Share() throws {
+        let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["VESPERTINE_AC4_DIR"]!)
+        let files = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+        for url in files where UndecodedFormat.undecodable(at: url) == .ac4 {
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            let track = try RemoteMetadata.readTrack(url: url, size: Int64(try #require(values.fileSize)), modified: .now,
+                                                     artwork: nil, folderArt: nil)
+            #expect(track.codec == DolbyAC4.channelCodec && !track.isLossless && track.bitDepth == nil)
+            #expect(track.duration > 0 && track.channels > 0 && track.sampleRate > 0)
+            #expect(track.undecodedFormat == nil && track.formatMark?.family == .dolby)
+        }
+    }
+
     @Test("A FLAC CUESHEET block splits the file into its tracks, at the sample the block says")
     func cueBlock() async throws {
         let (dir, db, scanner, source) = try await library([("cue-block.flac", "Album.flac")])

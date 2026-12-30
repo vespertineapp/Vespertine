@@ -88,7 +88,7 @@ public enum MusicFinder {
         let excluded = excludingRoots.map { $0.standardizedFileURL.path + "/" }
         candidates = candidates.filter { url in
             let path = url.path
-            return extensions.contains(url.pathExtension.lowercased())
+            return extensions.contains(url.pathExtension.lowercased()) && !LibraryScanner.isDVDPart(url)
                 && !excludedPathFragments.contains { path.contains($0) }
                 && !excluded.contains { path.hasPrefix($0) }
         }

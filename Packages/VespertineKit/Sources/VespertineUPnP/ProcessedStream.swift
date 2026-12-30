@@ -34,7 +34,17 @@ public enum FLACStreamWriter {
         try encoder.openReturningError()
         defer { try? encoder.close() }
         let frames: AVAudioFrameCount = 4096
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames), let words = buffer.int32ChannelData?[0] else {
+        // SFB requires its negotiated WAVE layout on every buffer. NetworkRender
+        // emits MPEG order, which puts the side pair before the back channels.
+        let order: [Int]? = switch channels {
+        case 7: [0, 1, 2, 3, 6, 4, 5]
+        case 8: [0, 1, 2, 3, 6, 7, 4, 5]
+        default: nil
+        }
+        let processing = encoder.processingFormat
+        guard processing.isInterleaved, Int(processing.channelCount) == channels,
+              Int(processing.streamDescription.pointee.mBytesPerFrame) == channels * 4,
+              let buffer = AVAudioPCMBuffer(pcmFormat: processing, frameCapacity: frames), let words = buffer.int32ChannelData?[0] else {
             throw RendererPlaybackError.unplayable("FLAC buffer")
         }
         guard !isCancelled() else { return }
@@ -42,7 +52,13 @@ public enum FLACStreamWriter {
             let samples = render.next(maxFrames: Int(frames))
             if samples.isEmpty { break }
             let shift = Int32(32 - bits)
-            for i in samples.indices { words[i] = samples[i] << shift }
+            if let order {
+                for i in stride(from: 0, to: samples.count, by: channels) {
+                    for c in order.indices { words[i + c] = samples[i + order[c]] << shift }
+                }
+            } else {
+                for i in samples.indices { words[i] = samples[i] << shift }
+            }
             buffer.frameLength = AVAudioFrameCount(samples.count / channels)
             try encoder.encode(from: buffer)
         }
