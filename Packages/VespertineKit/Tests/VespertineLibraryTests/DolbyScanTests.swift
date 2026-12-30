@@ -16,8 +16,15 @@ struct DolbyScanTests {
         ("dolby-digital-tones.ac3", "Dolby Digital"), ("dolby-digital-plus-tones.ec3", "Dolby Digital Plus"),
         ("dolby-digital-plus-tones.m4a", "Dolby Digital Plus"),
     ])
-    func reads(name: String, codec: String) throws {
-        let track = try MetadataReader.read(url: fixtures.appendingPathComponent(name), artwork: nil)
+    func reads(name: String, codec: String) async throws {
+        let url = fixtures.appendingPathComponent(name)
+        // The MP4 object probe uses AVAssetReader. Keep the cooperative
+        // executor free to finish its read, even on a three-core runner.
+        let track: Track = try await withCheckedThrowingContinuation { done in
+            Thread {
+                done.resume(with: Result { try MetadataReader.read(url: url, artwork: nil) })
+            }.start()
+        }
         #expect(track.codec == codec)
         #expect(track.channels == 6)
         #expect(!track.isLossless)
