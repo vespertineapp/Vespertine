@@ -10,6 +10,9 @@ struct SceneRegressionTests {
     func fixture(_ name: String) -> URL {
         Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures/Formats")!
     }
+    /// FFmpeg's TrueHD encoder, 5.1 at 48 kHz, 1178 access units. Packet tests need no object presentation.
+    static let plainTrueHD = Bundle.module.url(forResource: "truehd-tones.thd", withExtension: nil, subdirectory: "Fixtures")!
+    static let objectsOff = !TrueHDScene.available
 
     @Test("Changing only the HDMI carrier request invalidates the held AC-4 probe")
     func carrierChanges() throws {
@@ -113,9 +116,11 @@ struct SceneRegressionTests {
         #expect(!bad.statusLine.hasPrefix("BITSTREAM"))
     }
 
-    @Test("A superseding command cancels scene seeks", arguments: ["ajoc-move.ac4", "joc-714.ec3", "atmos-scene.thd"])
+    static let sceneFiles = ["ajoc-move.ac4", "joc-714.ec3"] + (TrueHDScene.available ? ["atmos-scene"] : [])
+
+    @Test("A superseding command cancels scene seeks", arguments: sceneFiles)
     func cancelledSeek(_ name: String) throws {
-        let decoder = try SourceOpener.pcmDecoder(for: fixture(name))
+        let decoder = try SourceOpener.pcmDecoder(for: name == "atmos-scene" ? TrueHDScene.url! : fixture(name))
         #expect(throws: CancellationError.self) {
             try NetworkPlaybackCache.cancellingReads(when: { true }) { try decoder.seek(to: decoder.length / 2) }
         }
@@ -123,10 +128,11 @@ struct SceneRegressionTests {
 
     @Test("A packet reader must count access units instead of rounding unknown timestamps")
     func packetClock() throws {
-        let url = fixture("atmos-scene.thd")
+        let url = Self.plainTrueHD
         let units = TrueHDUnits.split(Array(try Data(contentsOf: url))).units
+        try #require(units.count == 1178)
         let source = try FFmpegTrueHDSource(url: url)
-        for index in [1701, 769, 1800, 0] {
+        for index in [1101, 769, 1170, 0] {
             let major = try #require(units[0...index].lastIndex(where: TrueHDUnits.hasMajorSync))
             let at = try source.seek(toSample: Int64(index * 40 + 19))
             #expect(at == Int64(major * 40))
@@ -139,7 +145,8 @@ struct SceneRegressionTests {
 extension SceneRegressionTests {
     // Two TrueHD tracks at millisecond resolution. Offsetting the entire cluster
     // keeps presentation time distinct from the decoded sample ordinal.
-    private func container() throws -> URL {
+    private func container(_ source: URL) throws -> URL {
+        let units = TrueHDUnits.split(Array(try Data(contentsOf: source))).units
         func element(_ id: [UInt8], _ data: [UInt8]) -> [UInt8] {
             let n = data.count
             let size: [UInt8] = [0x10, UInt8(n >> 16), UInt8(truncatingIfNeeded: n >> 8), UInt8(truncatingIfNeeded: n)]
@@ -147,7 +154,7 @@ extension SceneRegressionTests {
         }
         let header = element([0x1a, 0x45, 0xdf, 0xa3], element([0x42, 0x82], Array("matroska".utf8)))
         let scale = element([0x2a, 0xd7, 0xb1], [0x0f, 0x42, 0x40])
-        let duration = withUnsafeBytes(of: Double(2171).bitPattern.bigEndian) { Array($0) }
+        let duration = withUnsafeBytes(of: Double(units.count * 40 / 48 + 171).bitPattern.bigEndian) { Array($0) }
         let info = element([0x15, 0x49, 0xa9, 0x66], scale + element([0x44, 0x89], duration))
         let rate = withUnsafeBytes(of: Double(48_000).bitPattern.bigEndian) { Array($0) }
         let audio = element([0xe1], element([0xb5], rate) + element([0x9f], [8]))
@@ -157,12 +164,12 @@ extension SceneRegressionTests {
         }
         let tracks = element([0x16, 0x54, 0xae, 0x6b], track(1) + track(2))
         var blocks = element([0xe7], [171])
-        let units = TrueHDUnits.split(Array(try Data(contentsOf: fixture("atmos-scene.thd")))).units
+        let broken = units.count * 19 / 24
         for (i, unit) in units.enumerated() {
             let time = (i * 40 + 24) / 48
             let flags: UInt8 = TrueHDUnits.hasMajorSync(unit) ? 128 : 0
             for id: UInt8 in [0x81, 0x82] {
-                let bytes = id == 0x81 && i == 1900 ? units[1899] : unit
+                let bytes = id == 0x81 && i == broken ? units[broken - 1] : unit
                 let prefix: [UInt8] = [id, UInt8(time >> 8), UInt8(truncatingIfNeeded: time), flags]
                 blocks += element([0xa3], prefix + bytes)
             }
@@ -173,9 +180,22 @@ extension SceneRegressionTests {
         return out
     }
 
+    @Test("A TrueHD stream without an object presentation stays on the channel decoder")
+    func plainTrueHDRefusesObjects() throws {
+        #expect(throws: (any Error).self) {
+            let decoder = try TrueHDObjectDecoder(url: Self.plainTrueHD, stream: nil)
+            try decoder.open()
+        }
+        let source = try SourceOpener.probe(Self.plainTrueHD)
+        #expect(source.format.codec != "Dolby Atmos (TrueHD)")
+        #expect(!source.decoderName.contains("oadec"))
+        #expect(source.format.channels == 6)
+        #expect(!(try SourceOpener.pcmDecoder(for: Self.plainTrueHD) is TrueHDObjectDecoder))
+    }
+
     @Test("Damage from a later packet cannot poison a clean restart")
     func seekClearsDamage() throws {
-        let packets = try FFmpegTrueHDSource(url: fixture("atmos-scene.thd"))
+        let packets = try FFmpegTrueHDSource(url: Self.plainTrueHD)
         _ = try packets.next()
         // Feed the packet boundary directly. A demuxer may drop partial tails.
         packets.enqueue([0, 12, 0])
@@ -184,13 +204,29 @@ extension SceneRegressionTests {
         #expect(packets.damagedPackets == 0)
     }
 
-    @Test("Offset Matroska track two preserves every channel at coarse timestamps")
+    @Test("Track two of an offset Matroska file seeks to major syncs by access unit count")
+    func selectedPackets() throws {
+        let url = try container(Self.plainTrueHD)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let packets = try FFmpegTrueHDSource(url: url, stream: 1)
+        let units = TrueHDUnits.split(Array(try Data(contentsOf: Self.plainTrueHD))).units
+        var checked = 0
+        for i in units.indices where TrueHDUnits.hasMajorSync(units[i]) {
+            let position = try packets.seek(toSample: Int64(i * 40 + 18))
+            #expect(position == Int64(i * 40))
+            checked += 1
+        }
+        #expect(checked == 74)
+    }
+
+    @Test("Offset Matroska track two preserves every channel at coarse timestamps", .disabled(if: objectsOff))
     func selectedStream() throws {
-        let url = try container()
+        let scene = TrueHDScene.url!
+        let url = try container(scene)
         defer { try? FileManager.default.removeItem(at: url) }
         let decoder = try TrueHDObjectDecoder(url: url, stream: 1)
         try decoder.open()
-        let reference = try SourceOpener.pcmDecoder(for: fixture("atmos-scene.thd"))
+        let reference = try SourceOpener.pcmDecoder(for: scene)
         let all = try #require(AVAudioPCMBuffer(pcmFormat: reference.processingFormat, frameCapacity: 96_000))
         try reference.decode(into: all)
         try #require(all.frameLength == 96_000)
@@ -208,7 +244,7 @@ extension SceneRegressionTests {
         #expect(b.frameLength == 0)
         #expect(decoder.length == 96_000)
         let packets = try FFmpegTrueHDSource(url: url, stream: 1)
-        let units = TrueHDUnits.split(Array(try Data(contentsOf: fixture("atmos-scene.thd")))).units
+        let units = TrueHDUnits.split(Array(try Data(contentsOf: scene))).units
         for i in units.indices where TrueHDUnits.hasMajorSync(units[i]) {
             let position = try packets.seek(toSample: Int64(i * 40 + 18))
             #expect(position == Int64(i * 40))
@@ -263,9 +299,9 @@ extension SceneRegressionTests {
         #expect(!link.matchesScene(.surround714, estimateIMS: false))
     }
 
-    @Test("Bed override, library inspection and receiver remain independent")
+    @Test("Bed override, library inspection and receiver remain independent", .disabled(if: objectsOff))
     func trueHDBed() throws {
-        let url = fixture("atmos-scene.thd")
+        let url = TrueHDScene.url!
         let bed = try SourceOpener.probe(url, renderTrueHDObjects: false)
         let scene = try SourceOpener.probe(url)
         let inspected = try SourceInspector.inspectContainer(url)
@@ -287,7 +323,7 @@ extension SceneRegressionTests {
         let rendered = try burst(scene)
         #expect(original.elementsEqual(rendered))
         let plan = FormatPlanner.plan(source: scene.format, device: receiver, bitstream: true)
-        let container = try container()
+        let container = try container(url)
         defer { try? FileManager.default.removeItem(at: container) }
         let selected = try SourceOpener.probe(container, audioStream: 1)
         let left = try SourceOpener.decoder(for: bed, plan: plan, item: PlayableItem(url: url))
@@ -309,9 +345,9 @@ extension SceneRegressionTests {
         #expect(right.length == right.position)
     }
 
-    @Test("Cancellation is polled while rebuilding a timeline")
+    @Test("Cancellation is polled while rebuilding a timeline", .disabled(if: objectsOff))
     func midSeek() throws {
-        let decoder = try SourceOpener.pcmDecoder(for: fixture("atmos-scene.thd"))
+        let decoder = try SourceOpener.pcmDecoder(for: TrueHDScene.url!)
         var count = 0
         #expect(throws: CancellationError.self) {
             try NetworkPlaybackCache.cancellingReads(when: { count += 1; return count >= 40 }) { try decoder.seek(to: 82_333) }
@@ -325,7 +361,7 @@ extension SceneRegressionTests {
 extension SceneRegressionTests {
     @Test("A cancelled raw stream duration scan never installs a partial decoder")
     func interruptDurationScan() throws {
-        let reader = FFmpegDecoder(url: fixture("atmos-scene.thd"))
+        let reader = FFmpegDecoder(url: Self.plainTrueHD)
         var count = 0
         #expect(throws: CancellationError.self) {
             try NetworkPlaybackCache.cancellingReads(when: { count += 1; return count == 32 }) {
@@ -334,6 +370,6 @@ extension SceneRegressionTests {
         }
         #expect(count >= 32 && !reader.isOpen)
         try reader.open()
-        #expect(reader.length == 96_000)
+        #expect(reader.length == 47_120)
     }
 }

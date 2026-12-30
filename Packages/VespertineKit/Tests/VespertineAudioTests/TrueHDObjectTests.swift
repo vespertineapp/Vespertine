@@ -4,9 +4,9 @@ import Foundation
 import Testing
 @testable import VespertineAudio
 
-@Suite("TrueHD presentation 3")
+@Suite("TrueHD presentation 3", .enabled(if: TrueHDScene.available, "Set VESPERTINE_TRUEHD_SCENE (scripts/fetch-truehd-scene.sh)"))
 struct TrueHDObjectTests {
-    let url = Bundle.module.url(forResource: "atmos-scene.thd", withExtension: nil, subdirectory: "Fixtures/Formats")!
+    let url = TrueHDScene.url!
 
     @Test("A synthetic moving scene reaches 7.1.4 with sample-accurate timing")
     func scene() throws {
