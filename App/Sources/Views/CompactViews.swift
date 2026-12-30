@@ -304,7 +304,7 @@ struct PlaybackSettings: View {
                 }
                 (s.atmosBySystem
                      ? Text("macOS renders the Atmos objects for the output, as Apple Music does: Apple's Spatial Audio renderer on AirPods (head-tracked where macOS provides it), height channels on a multichannel device. The spectrum, channel meters and Visualizer show the 5.1 or 7.1 bed from a separate decode (not the objects), which never touches what macOS plays.")
-                     : Text(verbatim: "Dolby Digital Plus · OpenJOC 7.1.4 / PCM 5.1 / PCM 7.1"))
+                     : Text(verbatim: "Dolby Digital Plus · OpenJOC 7.1.4 / 9.1.6 / PCM 5.1 / PCM 7.1"))
                     .font(.caption).foregroundStyle(.secondary)
                 Picker("Stereo and surround versions", selection: $s.versionPreference) {
                     Text("Match the output").tag(TrackVersions.Preference.matchOutput)

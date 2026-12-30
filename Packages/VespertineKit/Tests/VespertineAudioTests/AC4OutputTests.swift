@@ -151,18 +151,22 @@ struct AC4OutputTests {
         Bundle.module.url(forResource: "ajoc-move.ac4", withExtension: nil, subdirectory: "Fixtures/Formats")!
     }
 
-    @Test("Eight objects, a separate LFE, and a timed move from centre to top rear right")
-    func objectPlayback() throws {
-        let source = try SourceOpener.probe(scene)
+    @Test("Eight objects, a separate LFE, and a timed move from centre to top rear right", arguments: [ImmersiveLayout.surround714, .surround916])
+    func objectPlayback(layout: ImmersiveLayout) throws {
+        let channels = layout.roles.count
+        let source = try SourceOpener.probe(scene, sceneLayout: layout)
         #expect(source.format.codec == DolbyAC4.objectCodec)
-        #expect(source.format.channelLabels?.count == 12)
-        let pcm = try SourceOpener.pcmDecoder(for: scene)
+        #expect(source.format.channelLabels == layout.roles.map(\.channelLabel))
+        #expect(!source.matchesScene(layout.wide ? .surround714 : .surround916, estimateIMS: false))
+        let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000,
+                              physicalBitDepth: 32, channels: channels, dsdConvertedToPCM: false, reason: "")
+        let pcm = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: scene))
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: pcm.processingFormat, frameCapacity: 997))
-        var samples = [[Float]](repeating: [], count: 12)
-        try #require(pcm.processingFormat.channelCount == 12)
+        var samples = [[Float]](repeating: [], count: channels)
+        try #require(pcm.processingFormat.channelCount == channels)
         repeat {
             try pcm.decode(into: buffer)
-            for c in 0..<12 {
+            for c in 0..<channels {
                 samples[c].append(contentsOf: UnsafeBufferPointer(start: buffer.floatChannelData![c], count: Int(buffer.frameLength)))
             }
         } while buffer.frameLength > 0
@@ -181,7 +185,7 @@ struct AC4OutputTests {
         try pcm.seek(to: 15_300)
         try pcm.decode(into: buffer)
         try #require(buffer.frameLength == 997)
-        for c in 0..<12 {
+        for c in 0..<channels {
             let got = UnsafeBufferPointer(start: buffer.floatChannelData![c], count: 997)
             #expect(got.elementsEqual(samples[c][15_300..<16_297]))
         }

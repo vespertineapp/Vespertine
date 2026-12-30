@@ -461,6 +461,7 @@ dependencies = [
  "macindecode-ac4-mp4",
  "macindecode-ac4-scene",
  "openjoc-api",
+ "rustfft",
 ]
 
 [[package]]

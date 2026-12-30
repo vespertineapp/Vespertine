@@ -33,6 +33,27 @@ struct GroupOutputTests {
                      clockLeaderUID: fosi)
     }
 
+    @Test("Every 9.1.6 scene channel reaches its own speaker across two eight-channel interfaces")
+    func immersiveRouting() throws {
+        var base = group()
+        base.members = [SpeakerGroup.Member(deviceUID: fosi, name: "A", channelCount: 8),
+                        SpeakerGroup.Member(deviceUID: fiio, name: "B", channelCount: 8)]
+        let members = [device(fosi, "A", id: 1, channels: 8), device(fiio, "B", id: 2, channels: 8)]
+        let full = try #require(GroupPresets.apply(.surround916, to: base))
+        let output = GroupOutput.presented(full, members: members)
+        let layout = ImmersiveLayout.resolve(on: output, group: full)
+        try #require(layout == .surround916)
+        let router = try #require(PositionRouter(source: layout.roles.map(\.channelLabel), group: full))
+        for (i, role) in layout.roles.enumerated() {
+            let route = try #require(router.routes[i].first)
+            #expect(router.routes[i].count == 1)
+            #expect(route.kind == .own && route.gain == 1)
+            #expect(route.output == full.aggregateChannels[role])
+        }
+        let reduced = try #require(GroupPresets.apply(.surround714, to: full))
+        #expect(ImmersiveLayout.resolve(on: output, group: reduced) == .surround714)
+    }
+
     // MARK: Finding the members
 
     @Test("With every member connected the group is an output of its own: the group's UID and name, all the channels, the common rates")

@@ -83,9 +83,11 @@ final class ProbedSource: @unchecked Sendable {
     /// A WavPack file's DSD, opened again per decoder by `SourceOpener.decoder`.
     let wavPackDSD: Bool
     let ac4Carrier: AC4CarrierDecoder?
-    func matchesIMS(_ requested: Bool) -> Bool {
-        guard let decoder = pcm as? AC4Decoder, decoder.ims != 0 else { return true }
-        return decoder.estimateIMS == requested
+    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool) -> Bool {
+        if let joc = pcm as? JOCDecoder { return joc.sceneLayout == layout }
+        guard let decoder = pcm as? AC4Decoder else { return true }
+        if decoder.ims != 0 && decoder.estimateIMS != estimateIMS { return false }
+        return (decoder.objects == 0 && decoder.ims != 3) || decoder.sceneLayout == layout
     }
     var systemAtmos: Bool {
         guard format.codec == DolbyAtmos.codecName else { return false }
@@ -188,7 +190,7 @@ enum SourceOpener {
     /// `area` picks an SACD image's area (stereo when nil), `dvd` a DVD-Video's LPCM run (its first track's when
     /// nil), `audioStream` a Matroska or WebM file's audio stream (the best one when nil); other files ignore them.
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
-                      estimateIMS: Bool = false, renderJOC: Bool = true) throws -> ProbedSource {
+                      estimateIMS: Bool = false, renderJOC: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
         if dvd != nil || dvdFolderExtensions.contains(ext) || (sacdExtensions.contains(ext) && !SACDImage.isSACD(url) && DVDVideoDisc.isDVDVideo(url)) {
             if let dvd, dvd.isAudioTitle {
@@ -224,7 +226,7 @@ enum SourceOpener {
         }
         if let special = UndecodedFormat.undecodable(at: url) {
             guard special == .ac4 else { throw SourceOpenerError.undecodable(special, url) }
-            let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS)
+            let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
             let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
             do { try decoder.open() } catch {
                 guard let carrier else { throw error }
@@ -279,10 +281,10 @@ enum SourceOpener {
         func objectRender() -> ProbedSource? {
             guard renderJOC, NetworkPlaybackCache.lookup(url)?.isComplete != false,
                   let source = try? BitstreamDecoder.frameSource(url: url, stream: audioStream) else { return nil }
-            let decoder = JOCDecoder(url: url, source: source, stream: audioStream)
+            let decoder = JOCDecoder(url: url, source: source, stream: audioStream, sceneLayout: sceneLayout)
             guard (try? decoder.open()) != nil else { return nil }
-            let format = SourceFormat(encoding: .lossy, codec: DolbyAtmos.codecName, sampleRate: 48_000, bitDepth: nil, channels: 12)
-            return ProbedSource(url: url, format: format, decoderName: "OpenJOC · E-AC-3 JOC · 7.1.4 object render", pcm: decoder, dsd: nil)
+            let format = SourceFormat(encoding: .lossy, codec: DolbyAtmos.codecName, sampleRate: 48_000, bitDepth: nil, channels: sceneLayout.roles.count)
+            return ProbedSource(url: url, format: format, decoderName: "OpenJOC · E-AC-3 JOC · \(sceneLayout.rawValue) object render", pcm: decoder, dsd: nil)
         }
         if ["ec3", "eac3"].contains(ext) || (DolbyAC4.containerExtensions.contains(ext)
             && MP4.audioDescription(url, configuration: false)?.entry == "ec-3"),
