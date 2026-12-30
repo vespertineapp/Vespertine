@@ -252,6 +252,40 @@ struct EAC3Grouper {
     mutating func reset() { frames = []; blocks = 0 }
 }
 
+/// Checks that every independent frame of a Dolby Digital Plus burst brings the same set of dependent and other
+/// substreams (a 7.1 stream: each independent frame followed by its dependent one). A burst whose sets differ from the
+/// stream's, or that starts with frames belonging to no independent frame, would make a receiver switch layouts or play
+/// extra channels against the wrong audio, so it is refused. A new set that holds for two bursts in a row is a real
+/// change (a programme going from 5.1 to 7.1) and becomes the stream's set.
+struct EAC3SetCheck {
+    struct Member: Hashable { var dependent: Bool; var substream: Int }
+    private var established: [Member]?
+    private var candidate: [Member]?
+
+    /// The substreams after each independent frame of substream 0, or nil when the group is not one consistent set.
+    static func set(of group: [DolbyFrames.Frame]) -> [Member]? {
+        guard let first = group.first, first.startsAudio else { return nil }
+        var sets: [[Member]] = [], current: [Member] = []
+        for frame in group.dropFirst() {
+            if frame.startsAudio { sets.append(current); current = [] }
+            else { current.append(Member(dependent: frame.isDependent, substream: frame.substream)) }
+        }
+        sets.append(current)
+        return sets.allSatisfy { $0 == sets[0] } ? sets[0] : nil
+    }
+
+    mutating func accepts(_ group: [DolbyFrames.Frame]) -> Bool {
+        guard let set = Self.set(of: group) else { candidate = nil; return false }
+        if established == nil || established == set { established = set; candidate = nil; return true }
+        if candidate == set { established = set; candidate = nil; return true }
+        candidate = set
+        return false
+    }
+
+    /// After a seek the next burst is compared with the stream's set again, not with one seen before the seek.
+    mutating func reset() { candidate = nil }
+}
+
 /// Where compressed Dolby frames come from: an elementary stream file, or the audio track of an MP4.
 protocol DolbyFrameSource: AnyObject {
     /// Next frame, or nil at the end.
@@ -270,6 +304,9 @@ final class ElementaryDolbySource: DolbyFrameSource {
     private var buffer: [UInt8] = []
     private var fileOffset: UInt64 = 0
     private var eof = false
+    /// After a seek: frames are dropped until one starts audio. The offset assumes every unit is the size of the
+    /// first, so after an incomplete set it can land inside a unit, where the next frame may be a dependent one.
+    private var aligning = false
     let sampleRate: Double
     let isEnhanced: Bool
     let totalSamples: Int64
@@ -303,7 +340,12 @@ final class ElementaryDolbySource: DolbyFrameSource {
 
     func next() throws -> DolbyFrames.Frame? {
         while true {
-            if let f = DolbyFrames.frame(in: buffer, at: 0) { buffer.removeFirst(f.bytes.count); return f }
+            if let f = DolbyFrames.frame(in: buffer, at: 0) {
+                buffer.removeFirst(f.bytes.count)
+                if aligning, !f.startsAudio { continue }
+                aligning = false
+                return f
+            }
             if buffer.count >= 2, damagedHeader || (!(buffer[0] == 0x0B && buffer[1] == 0x77) && (buffer.count > 4096 || eof)) {
                 // Resync: drop to the next sync word. A last byte that could start one stays for the next read.
                 if let i = (1..<buffer.count - 1).first(where: { buffer[$0] == 0x0B && buffer[$0 + 1] == 0x77 }) { buffer.removeFirst(i) }
@@ -328,7 +370,7 @@ final class ElementaryDolbySource: DolbyFrameSource {
     func seek(toSample sample: Int64) throws -> Int64 {
         let unit = max(0, sample) / Int64(samplesPerUnit)
         try handle.seek(toOffset: start + UInt64(unit) * UInt64(unitBytes))
-        buffer.removeAll(); eof = false
+        buffer.removeAll(); eof = false; aligning = true
         return unit * Int64(samplesPerUnit)
     }
 }
@@ -492,7 +534,7 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     func seek(to frame: AVAudioFramePosition) throws {
         let sample = max(0, frame) / ratio
         let start = try source.seek(toSample: sample)
-        pendingSamples.removeAll(); eac3Group.reset(); done = false
+        pendingSamples.removeAll(); eac3Group.reset(); eac3Sets.reset(); done = false
         position_ = start * ratio
         // Land on the exact carrier frame (bursts are silent after their payload, so this is safe).
         let skip = Int(frame - position_)
@@ -513,6 +555,7 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     }
 
     private var eac3Group = EAC3Grouper()
+    private var eac3Sets = EAC3SetCheck()
 
     private func refill() throws {
         guard let frame = try source.next() else {
@@ -531,9 +574,13 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     /// One Dolby Digital Plus group's burst, or silence for as long as its audio blocks last (four carrier frames per
     /// sample) if the framer refuses it. A short last group is expected at the end of a stream and not counted.
     private func eac3Carrier(_ group: [DolbyFrames.Frame], last: Bool) -> [Int16] {
+        let blocks = group.filter(\.startsAudio).reduce(0) { $0 + $1.blocks }
+        guard eac3Sets.accepts(group) else {
+            concealedFrames += 1
+            return IEC61937.silence(frames: blocks * 256 * Int(ratio))
+        }
         do throws(BurstError) { return try IEC61937.eac3Burst(group.map(\.bytes)) }
         catch {
-            let blocks = group.filter(\.startsAudio).reduce(0) { $0 + $1.blocks }
             if !(last && error == .blocks(blocks) && blocks < 6) { concealedFrames += 1 }
             return IEC61937.silence(frames: blocks * 256 * Int(ratio))
         }
