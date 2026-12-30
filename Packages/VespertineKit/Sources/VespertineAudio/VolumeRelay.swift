@@ -21,7 +21,7 @@ import Foundation
 ///
 /// Each copy comes back as a change notification from the other side, and that notification can still carry the level
 /// from before the copy. Copied back, it pulled nearly every step of the AirPods Max crown to the old level. So for a
-/// moment after a write, a side showing the level it had just before or just after it is taken as an echo.
+/// moment after a write, recheck a return to an older level before treating it as a key press or knob turn.
 public final class VolumeRelay: @unchecked Sendable {
     private let queue = DispatchQueue(label: "org.szeremeta.vespertine.volume-relay")
     /// The device Vespertine plays on.
@@ -30,9 +30,8 @@ public final class VolumeRelay: @unchecked Sendable {
     private var standIn: (id: AudioObjectID, volume: Float32?, muted: UInt32?)?
     private var listeners: [(object: AudioObjectID, address: AudioObjectPropertyAddress, block: AudioObjectPropertyListenerBlock)] = []
     private var standInListeners: [(object: AudioObjectID, address: AudioObjectPropertyAddress, block: AudioObjectPropertyListenerBlock)] = []
-    /// The levels each side had just before and after the relay wrote to it, kept for `echoWindow`.
-    private var written: [AudioObjectID: [(levels: Levels, at: DispatchTime)]] = [:]
-    private static let echoWindow = 0.5
+    private var echoes: [AudioObjectID: Echoes] = [:]
+    private var confirmation: DispatchWorkItem?
     /// Closer than a volume key step (1/16, or 1/64 with Option-Shift), wider than a device's rounding of a copied
     /// level (AirPods Max: 1/127).
     static let echoTolerance: Float32 = 0.01
@@ -51,7 +50,7 @@ public final class VolumeRelay: @unchecked Sendable {
         case leftAlone
     }
 
-    private struct Levels {
+    struct Levels: Equatable {
         var volume: Float32?
         var mute: UInt32?
 
@@ -60,6 +59,37 @@ public final class VolumeRelay: @unchecked Sendable {
                 guard let a = volume, let b = other.volume else { return volume == other.volume }
                 return abs(a - b) < VolumeRelay.echoTolerance
             }()
+        }
+    }
+
+    /// A drag can cross every level a subsequent key press might select. Only the latest
+    /// value is an acknowledgement. Older values need a second reading after the HAL settles.
+    struct Echoes {
+        enum Action { case ignore, recheck, forward }
+        private var recent: [(levels: Levels, at: DispatchTime)] = []
+
+        mutating func record(before: Levels, after: Levels, now: DispatchTime = .now()) {
+            expire(now)
+            recent += [(before, now), (after, now)]
+        }
+
+        mutating func action(for value: Levels, now: DispatchTime = .now()) -> Action {
+            expire(now)
+            if recent.last?.levels.matches(value) == true { return .ignore }
+            return recent.contains { $0.levels.matches(value) } ? .recheck : .forward
+        }
+
+        private mutating func expire(_ now: DispatchTime) {
+            recent.removeAll { $0.at + .milliseconds(500) <= now }
+        }
+    }
+
+    struct Recheck {
+        let source: Levels
+        let destination: Levels
+
+        func confirmed(source: Levels, destination: Levels) -> Bool {
+            self.source == source && self.destination == destination
         }
     }
 
@@ -121,7 +151,7 @@ public final class VolumeRelay: @unchecked Sendable {
             RelayChanges(standIn: $0, volume: standIn?.volume, mute: standIn?.muted)
         }
         updateAlerts()   // first, so alerts are down before the stand-in goes up
-        copyLevels(from: target, to: output)
+        copyLevels(levels(of: target), to: output)
         listen(&standInListeners, output, Self.volume) { [weak self] in self?.changed(on: output) }
         listen(&standInListeners, output, Self.mute) { [weak self] in self?.changed(on: output) }
         listen(&standInListeners, AudioObjectID(kAudioObjectSystemObject), .global(kAudioHardwarePropertyDefaultSystemOutputDevice)) { [weak self] in
@@ -132,17 +162,38 @@ public final class VolumeRelay: @unchecked Sendable {
 
     /// Volume or mute changed on the device or its stand-in.
     private func changed(on device: AudioObjectID) {
-        guard let target, let standIn else { return }
-        let now = DispatchTime.now()
-        let recent = (written[device] ?? []).filter { now.uptimeNanoseconds - $0.at.uptimeNanoseconds < UInt64(Self.echoWindow * 1e9) }
-        written[device] = recent
-        let levels = levels(of: device)
-        if recent.contains(where: { $0.levels.matches(levels) }) { return }
-        if device == standIn.id {
+        guard let target, let standIn, device == target || device == standIn.id else { return }
+        let other = device == target ? standIn.id : target
+        let value = levels(of: device)
+        switch echoes[device, default: Echoes()].action(for: value) {
+        case .ignore:
+            return
+        case .forward:
+            forward(value, from: device, to: other)
+        case .recheck:
+            // Earlier readings can linger for 10–25 ms. A real key press can also land
+            // on one of them. Never replay the old reading over a newer change on either side.
+            confirmation?.cancel()
+            let pending = Recheck(source: value, destination: levels(of: other))
+            let check = DispatchWorkItem { [weak self] in
+                guard let self, DeviceControl.hogOwner(target) == getpid(), DeviceControl.systemOutputDevice() == standIn.id,
+                      pending.confirmed(source: self.levels(of: device), destination: self.levels(of: other)) else { return }
+                self.forward(value, from: device, to: other)
+            }
+            confirmation = check
+            queue.asyncAfter(deadline: .now() + .milliseconds(60), execute: check)
+        }
+    }
+
+    private func forward(_ levels: Levels, from device: AudioObjectID, to other: AudioObjectID) {
+        confirmation?.cancel()
+        confirmation = nil
+        echoes[device] = nil
+        if device == standIn?.id {
             changes?.relayedVolume = levels.volume
             changes?.relayedMute = levels.mute
         }
-        copyLevels(from: device, to: device == target ? standIn.id : target)
+        copyLevels(levels, to: other)
         // Alerts follow once the level settles: a held key or a turning knob moves it many times a second, and each
         // update runs osascript.
         alertUpdate?.cancel()
@@ -157,29 +208,31 @@ public final class VolumeRelay: @unchecked Sendable {
 
     /// Copies volume and mute from one side to the other. Unchanged values aren't written. What the stand-in is given
     /// is noted before it is written, so a crash in between leaves nothing behind the next launch doesn't know about.
-    private func copyLevels(from: AudioObjectID, to: AudioObjectID) {
+    private func copyLevels(_ source: Levels, to: AudioObjectID) {
         let before = levels(of: to)
         var after = before
         let toStandIn = to == standIn?.id
-        if let v = try? HAL.get(from, Self.volume, initial: Float32(0)), let current = before.volume, abs(v - current) > 0.0005 {
+        if let v = source.volume, let current = before.volume, abs(v - current) > 0.0005 {
             if toStandIn { changes?.relayedVolume = v }
             try? HAL.set(to, Self.volume, v)
             after.volume = v
         }
-        if let m = try? HAL.get(from, Self.mute, initial: UInt32(0)), HAL.isSettable(to, Self.mute),
+        if let m = source.mute, HAL.isSettable(to, Self.mute),
            let current = before.mute, m != current {
             if toStandIn { changes?.relayedMute = m }
             try? HAL.set(to, Self.mute, m)
             after.mute = m
         }
         guard after.volume != before.volume || after.mute != before.mute else { return }
-        written[to, default: []] += [(before, .now()), (after, .now())]
+        echoes[to, default: Echoes()].record(before: before, after: after)
     }
 
     /// Ends relaying: the stand-in gets its own volume and mute back, and the alert volume its own value.
     private func release() {
         removeListeners(&standInListeners)
-        written = [:]
+        confirmation?.cancel()
+        confirmation = nil
+        echoes = [:]
         guard let standIn else { return }
         self.standIn = nil
         if let v = standIn.volume { try? HAL.set(standIn.id, Self.volume, v) }

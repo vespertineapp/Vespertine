@@ -103,6 +103,15 @@ struct VolumeRelayTests {
         #expect(abs(level(held) - 0.71) < 0.01)
         #expect(abs(level(standIn) - 0.71) < 0.01)
 
+        // Step back to a level the slider just crossed, well inside the echo window.
+        try HAL.set(held, Self.volume, Float32(0.4375))
+        Thread.sleep(forTimeInterval: 0.08)
+        try HAL.set(held, Self.volume, Float32(0.50))
+        Thread.sleep(forTimeInterval: 0.08)
+        try HAL.set(standIn, Self.volume, Float32(0.4375))
+        settle()
+        #expect(abs(level(held) - 0.4375) < 0.01, "a key immediately after a drag reaches the held output")
+
         DeviceControl.releaseHog(held)                      // pause long enough, or a shared device
         settle()
         #expect(abs(level(standIn) - standInVolume) < 0.01, "the stand-in gets its own volume back")
@@ -110,7 +119,7 @@ struct VolumeRelayTests {
         #expect(RelayChanges.load() == nil)
         try HAL.set(standIn, Self.volume, Float32(0.10))
         settle()
-        #expect(abs(level(held) - 0.71) < 0.01, "no relay without the hold")
+        #expect(abs(level(held) - 0.4375) < 0.01, "no relay without the hold")
         relay.stop()
     }
 
@@ -145,6 +154,46 @@ struct VolumeRelayTests {
         RelayChanges.store(RelayChanges(standIn: uid, volume: 0.30, mute: mute, relayedVolume: 0.80, relayedMute: mute))
         DeviceRestore.afterCrash()
         #expect(abs(level(standIn) - 0.55) < 0.01, "a level set since is kept")
+    }
+}
+
+@Suite("Switching between the slider and volume keys")
+struct VolumeRelayHandoffTests {
+    private func level(_ volume: Float, mute: UInt32 = 0) -> VolumeRelay.Levels {
+        .init(volume: volume, mute: mute)
+    }
+
+    @Test("A key or fine step can return to a level from the drag, even inside half a second")
+    func returnToEarlierLevel() {
+        let now = DispatchTime.now()
+        var echoes = VolumeRelay.Echoes()
+        for step in 1...16 {
+            let start = 0.25 + Float(step - 1) / 64
+            echoes.record(before: level(start), after: level(start + 1 / 64), now: now)
+        }
+        #expect(echoes.action(for: level(0.50), now: now) == .ignore)
+        #expect(echoes.action(for: level(0.504), now: now) == .ignore, "hardware rounding")
+        for key in [level(0.4375), level(0.484375)] {
+            #expect(echoes.action(for: key, now: now + .milliseconds(20)) == .recheck)
+            let pending = VolumeRelay.Recheck(source: key, destination: level(0.5))
+            #expect(pending.confirmed(source: key, destination: level(0.5)))
+            #expect(!pending.confirmed(source: level(0.5), destination: level(0.5)), "the old notification caught up")
+            #expect(!pending.confirmed(source: key, destination: level(0.6)), "the slider moved again")
+        }
+        #expect(echoes.action(for: level(0.5625), now: now) == .forward)
+        #expect(echoes.action(for: level(0.4375), now: now + .milliseconds(501)) == .forward)
+    }
+
+    @Test("Mute changes are distinct from a volume echo and a quick unmute gets checked")
+    func mute() {
+        var echoes = VolumeRelay.Echoes()
+        let on = level(0.5), muted = level(0.5, mute: 1)
+        echoes.record(before: level(0.25), after: on)
+        #expect(echoes.action(for: muted) == .forward)
+        echoes.record(before: on, after: muted)
+        #expect(echoes.action(for: muted) == .ignore)
+        #expect(echoes.action(for: on) == .recheck)
+        #expect(!VolumeRelay.Recheck(source: on, destination: muted).confirmed(source: muted, destination: muted))
     }
 }
 
