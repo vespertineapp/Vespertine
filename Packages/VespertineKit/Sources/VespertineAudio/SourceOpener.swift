@@ -213,7 +213,8 @@ enum SourceOpener {
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
                       estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
-        if ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext) {
+        let waveFile = ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext)
+        if waveFile {
             if let decoder = try SpatialWaveDecoder.probe(url) {
                 let pcm = decoder.processingFormat
                 let codec = decoder.directSpeakers ? "ADM DirectSpeakers" : "Ambisonics B-Format"
@@ -256,7 +257,7 @@ enum SourceOpener {
             let format = SourceFormat(encoding: .dsd, codec: "DSDIFF", sampleRate: Double(info.rate), bitDepth: 1, channels: info.channels, channelLabels: dsdiffLabels(info.channelIDs))
             return ProbedSource(url: url, format: format, decoderName: "DSDIFF · DST", pcm: nil, dsd: nil, dstDSDIFF: info)
         }
-        if let special = UndecodedFormat.undecodable(at: url) {
+        if !waveFile, let special = UndecodedFormat.undecodable(at: url) {
             guard special == .ac4 else { throw SourceOpenerError.undecodable(special, url) }
             let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
             let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
