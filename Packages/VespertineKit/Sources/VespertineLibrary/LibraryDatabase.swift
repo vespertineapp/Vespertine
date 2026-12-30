@@ -92,8 +92,8 @@ public final class LibraryDatabase: Sendable {
         return folded
     }
 
-    /// Registers `vesperSort` on a connection, and `vesperFolder` (`folderOf`, for the sidebar's folder tree). Every
-    /// connection that runs a query ordering by it needs it.
+    /// Registers `vesperSort` on a connection, `vesperFolder` (`folderOf`, for the sidebar's folder tree) and `vesperHasGenre`
+    /// (smart playlist rules). Every connection that runs a query using them needs them.
     static func addSortFunction(to db: Database) {
         // A song's artist and album repeat along a whole album or artist, so remembered folds (per connection, which
         // runs one statement at a time) save most of the work on a big library.
@@ -103,6 +103,11 @@ public final class LibraryDatabase: Sendable {
         })
         db.add(function: DatabaseFunction("vesperFolder", argumentCount: 1, pure: true) { values in
             String.fromDatabaseValue(values[0]).map(folderOf)
+        })
+        // Smart playlist rules on genre: whether a tag holding several genres has this one (see `Genres.split`).
+        db.add(function: DatabaseFunction("vesperHasGenre", argumentCount: 2, pure: true) { values in
+            guard let raw = String.fromDatabaseValue(values[0]), let name = String.fromDatabaseValue(values[1]) else { return false }
+            return Genres.keys(raw).contains(Genres.key(name))
         })
     }
 
@@ -511,8 +516,21 @@ public final class LibraryDatabase: Sendable {
                 )
                 """)
         }
+        m.registerMigration("v29-every-genre") { db in try db.execute(sql: Self.everyGenreRecheckSQL) }
         return m
     }
+}
+
+extension LibraryDatabase {
+    /// After 1.4.8, every value of a genre tag holding several is read (#645); before, only the first of a Vorbis comment's
+    /// (FLAC, Ogg, Opus), ID3v2 and APE values joined with " / " as one name, MP4 values with ", ". Marks those tracks
+    /// stale (a changed date makes the next scan read the file again), without changing their identity or history.
+    static let everyGenreRecheckSQL = """
+        UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
+        WHERE isMissing = 0 AND cueStartFrame IS NULL AND location = filePath AND genre IS NOT NULL AND (
+            genre LIKE '% / %' OR genre LIKE '%, %' OR lower(filePath) LIKE '%.flac' OR lower(filePath) LIKE '%.ogg'
+            OR lower(filePath) LIKE '%.oga' OR lower(filePath) LIKE '%.opus' OR lower(filePath) LIKE '%.spx')
+        """
 }
 
 // MARK: - Albums of untagged files
