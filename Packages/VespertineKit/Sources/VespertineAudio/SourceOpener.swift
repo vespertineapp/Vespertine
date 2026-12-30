@@ -421,6 +421,16 @@ enum SourceOpener {
                 try? decoder.seek(to: 0)
             }
         }
+        // Ambisonics only where the CAF declares ACN order and normalisation; never by channel count.
+        if ext == "caf", let declared = AmbisonicCAF.declared(url) {
+            guard declared.order <= AmbisonicDecoder.maxOrder else { throw SourceOpenerError.unsupported(url) }
+            let field = try AmbisonicDecoder(decoder, declared: declared)
+            let format = SourceFormat(encoding: .pcm, codec: "Ambisonics (ACN/\(declared.n3d ? "N3D" : "SN3D"))",
+                                      sampleRate: field.processingFormat.sampleRate, bitDepth: nil,
+                                      channels: Int(field.processingFormat.channelCount))
+            return ProbedSource(url: url, format: format, decoderName: "Ambisonics order \(declared.order) · basic 7.1.4 speaker decode",
+                                pcm: field, dsd: nil)
+        }
         // The DTS check reads the first frames. A decoder that can't seek back to the start (Shorten without
         // a seek table) is opened again, so playback doesn't begin a fraction of a second in.
         if decoder.position != 0 { (raw, decoder) = try openDecoder() }
