@@ -22,10 +22,12 @@ final class IAMFHandleBytes: IAMFBytes {
     }
     deinit { try? file.close() }
     func read(_ range: Range<Int>) throws -> Data {
-        try file.seek(toOffset: UInt64(range.lowerBound))
-        let data = try file.read(upToCount: range.count) ?? Data()
-        try check(data.count == range.count, "Short read")
-        return data
+        try autoreleasepool {
+            try file.seek(toOffset: UInt64(range.lowerBound))
+            let data = Data(try file.read(upToCount: range.count) ?? Data())
+            try check(data.count == range.count, "Short read")
+            return data
+        }
     }
 }
 

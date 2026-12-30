@@ -117,7 +117,8 @@ func smoke(_ root: URL) throws {
 
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
 do {
-    if CommandLine.arguments.count > 2 && CommandLine.arguments[2] == "long" { try long(directory) }
+    if CommandLine.arguments.count > 3 && CommandLine.arguments[2] == "gigabyte" { try gigabyte(URL(fileURLWithPath: CommandLine.arguments[3])) }
+    else if CommandLine.arguments.count > 2 && CommandLine.arguments[2] == "long" { try long(directory) }
     else if CommandLine.arguments.count > 2 { try references(directory, filter: CommandLine.arguments[2]) }
     else { try smoke(directory) }
 }

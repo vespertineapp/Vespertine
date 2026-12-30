@@ -116,3 +116,85 @@ func long(_ root: URL) throws {
     try check(forward < 0.25 && back < 0.25, "Seek in a long stateful stream replays from the start")
     print("PASS long stateful seek")
 }
+
+private func footprint() -> Int {
+    var info = task_vm_info_data_t()
+    var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+    let result = withUnsafeMutablePointer(to: &info) {
+        $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+    }
+    return result == KERN_SUCCESS ? Int(info.phys_footprint) : -1
+}
+
+/// Over 1 GB of 24-bit third-order ambisonics (16 LPCM substreams, 48 kHz) written
+/// to `directory`, indexed, seeked and played through to 7.1.4, then deleted.
+func gigabyte(_ directory: URL) throws {
+    let url = directory.appendingPathComponent("generated-third-order.iamf")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let units = 23_500, samples = 960, channels = 16
+    var head = obu(248, Array("iamf".utf8) + [0, 0])
+    head += obu(0, [1] + Array("ipcm".utf8) + leb(samples) + [0, 0, 1, 24, 0, 0, 187, 128])
+    head += obu(8, [2, 1 << 5, 1, UInt8(channels)] + (0..<channels).map(UInt8.init) + [0, 0, UInt8(channels), UInt8(channels)] + (0..<channels).map(UInt8.init))
+    let gain: [UInt8] = [5, 128, 247, 2, 128, 0, 0]
+    head += obu(16, [3, 0, 1, 1, 2, 0, 0] + gain + gain + [1, 164, 0, 0, 0, 0, 0])
+    FileManager.default.createFile(atPath: url.path, contents: Data(head))
+    let writer = try FileHandle(forWritingTo: url)
+    try writer.seekToEnd()
+    var chunk = [UInt8](), payload = [UInt8](repeating: 0, count: samples * 3)
+    for unit in 0..<units {
+        for c in 0..<channels {
+            for i in 0..<samples {
+                let v = ((unit * 7 + c * 131 + i) % 8192 - 4096) * (c + 1) * 64
+                payload[3 * i] = UInt8(truncatingIfNeeded: v)
+                payload[3 * i + 1] = UInt8(truncatingIfNeeded: v >> 8)
+                payload[3 * i + 2] = UInt8(truncatingIfNeeded: v >> 16)
+            }
+            chunk += obu(UInt8((6 + c) << 3), payload)
+        }
+        if chunk.count > 4 << 20 || unit == units - 1 { try writer.write(contentsOf: chunk); chunk.removeAll(keepingCapacity: true) }
+    }
+    try writer.close()
+    let size = try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int ?? 0
+    try check(size >= 1_000_000_000, "Generated size")
+    let before = footprint()
+    var clock = Date()
+    let program = try IAMFProgram(IAMFHandleBytes(url))
+    let player = try IAMFRenderer(program, output: 9)
+    let opening = Date().timeIntervalSince(clock)
+    let opened = footprint()
+    try check(program.frames == units * samples, "Length")
+    let targets = [program.frames * 9 / 10, program.frames / 10, program.frames / 2 + 333]
+    var seeks = [Double](), jumped = [[[Float]]]()
+    for target in targets {
+        clock = Date()
+        try player.seek(target)
+        seeks.append(Date().timeIntervalSince(clock))
+        jumped.append(try player.read(4096))
+    }
+    try player.seek(0)
+    clock = Date()
+    var peak = footprint()
+    var continuous = [Int: [[Float]]]()
+    while player.position < program.frames {
+        let start = player.position
+        let block = try player.read(4096)
+        for (k, target) in targets.enumerated() where target >= start && target < start + block[0].count {
+            continuous[k] = block.map { Array($0[(target - start)...]) }
+        }
+        if start % (4096 * 256) == 0 { peak = max(peak, footprint()) }
+    }
+    let playing = Date().timeIntervalSince(clock)
+    for (k, window) in jumped.enumerated() {
+        guard let reference = continuous[k] else { throw CheckFailure(reason: "window") }
+        let n = min(reference[0].count, window[0].count)
+        try check(window.map { Array($0.prefix(n)) } == reference.map { Array($0.prefix(n)) }, "Seek \(k) differs from playing through")
+    }
+    let mib = { (bytes: Int) in String(format: "%.1f MiB", Double(bytes) / 1_048_576) }
+    let seconds = Double(program.frames) / 48000
+    print("Generated \(size) bytes, \(units) units, \(String(format: "%.1f", seconds)) s of 24-bit third-order ambisonics")
+    print("Open and index \(String(format: "%.3f", opening)) s. Footprint before \(mib(before)), after open \(mib(opened)), peak while playing \(mib(peak))")
+    print("Seeks to 90%, 10%, 50%: \(seeks.map { String(format: "%.4f s", $0) }.joined(separator: ", ")), each identical to playing through")
+    print("Play-through to 7.1.4 \(String(format: "%.2f", playing)) s, \(String(format: "%.1f", seconds / playing))x real time")
+    try check(opened - before < 64 << 20 && peak - before < 128 << 20, "Memory grows with the file")
+    print("PASS gigabyte")
+}

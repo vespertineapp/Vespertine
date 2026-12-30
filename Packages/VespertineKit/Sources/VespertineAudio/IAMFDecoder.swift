@@ -73,15 +73,19 @@ final class IAMFFileBytes: IAMFBytes {
     func read(_ range: Range<Int>) throws -> Data {
         try requireIAMF(range.lowerBound >= 0 && range.upperBound <= count && range.count <= IAMFStream.largestRead, "Read outside file")
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-        try file.seek(toOffset: UInt64(range.lowerBound))
-        var result = Data()
-        while result.count < range.count {
-            guard let chunk = try file.read(upToCount: range.count - result.count), !chunk.isEmpty else {
-                throw IAMFError("File ended early")
+        // FileHandle returns autoreleased buffers. Without a pool per read, indexing
+        // a long file on one thread would hold every byte read until the pool drains.
+        return try autoreleasepool {
+            try file.seek(toOffset: UInt64(range.lowerBound))
+            var result = Data(capacity: range.count)
+            while result.count < range.count {
+                guard let chunk = try file.read(upToCount: range.count - result.count), !chunk.isEmpty else {
+                    throw IAMFError("File ended early")
+                }
+                result.append(chunk)
             }
-            result.append(chunk)
+            return result
         }
-        return result
     }
 }
 
