@@ -97,6 +97,19 @@ final class ProbedSource: @unchecked Sendable {
     var systemAtmos: Bool { format.canUseSystemAtmos }
     fileprivate var selectedStream: Int? { (pcm as? FFmpegDecoder)?.stream ?? (pcm as? JOCDecoder)?.stream ?? (pcm as? TrueHDObjectDecoder)?.stream }
 
+    // Owned by the engine's decoder thread. Preflight only on a requested receiver route,
+    // before opening the device. The original PCM decoder is still at the start on failure.
+    fileprivate var dtsCore: DTSCoreCarrierDecoder?
+    func canBitstream(_ item: PlayableItem) -> Bool {
+        guard SourceInspector.canBitstream(url, codec: format.codec) else { return false }
+        guard format.codec == "DTS", !(pcm is DTSDecoder) else { return true }
+        guard pcm is FFmpegDecoder, item.regionStartFrame == nil, item.regionFrameLength == nil else { return false }
+        if dtsCore == nil {
+            dtsCore = try? DTSCoreCarrierDecoder(url: url, stream: selectedStream, rate: format.sampleRate)
+        }
+        return dtsCore != nil
+    }
+
     fileprivate init(url: URL, format: SourceFormat, decoderName: String, pcm: PCMDecoding?, dsd: DSDDecoding?, sacd: SACDImage.Area? = nil, dstDSDIFF: DSTDSDIFFInfo? = nil,
                      wavPackDSD: Bool = false, ac4Carrier: AC4CarrierDecoder? = nil, ac4Rates: [Double] = [], trueHDRequested: Bool = true) {
         self.trueHDRequested = trueHDRequested
@@ -180,7 +193,7 @@ enum SourceOpener {
 
     static var supportedExtensions: Set<String> {
         AudioDecoder.supportedPathExtensions.union(DSDDecoder.supportedPathExtensions).union(dolbyExtensions)
-            .union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(sacdExtensions).union(dvdFolderExtensions).union(undecodableExtensions)
+            .union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(sacdExtensions).union(dvdFolderExtensions).union(undecodableExtensions).union(["amb", "bw64", "bwf", "rf64"])
     }
 
     /// Disc images: SACD, or DVD-Video (read in place).
@@ -200,6 +213,18 @@ enum SourceOpener {
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
                       estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
+        let waveFile = ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext)
+        if waveFile {
+            if let decoder = try SpatialWaveDecoder.probe(url) {
+                let pcm = decoder.processingFormat
+                let codec = decoder.directSpeakers ? "ADM DirectSpeakers" : "Ambisonics B-Format"
+                let name = decoder.directSpeakers ? "PCM · ADM DirectSpeakers (CHNA)" : "FuMa · first-order speaker render"
+                let format = SourceFormat(encoding: .pcm, codec: codec, sampleRate: pcm.sampleRate,
+                                          bitDepth: decoder.bitDepth, channels: Int(pcm.channelCount))
+                return ProbedSource(url: url, format: format, decoderName: name, pcm: decoder, dsd: nil)
+            }
+            if ext == "amb" { throw SourceOpenerError.unsupported(url) }
+        }
         if dvd != nil || dvdFolderExtensions.contains(ext) || (sacdExtensions.contains(ext) && !SACDImage.isSACD(url) && DVDVideoDisc.isDVDVideo(url)) {
             if let dvd, dvd.isAudioTitle {
                 return try dvdAudio(try DVDVideoVolume.open(url), ref: dvd)
@@ -232,7 +257,7 @@ enum SourceOpener {
             let format = SourceFormat(encoding: .dsd, codec: "DSDIFF", sampleRate: Double(info.rate), bitDepth: 1, channels: info.channels, channelLabels: dsdiffLabels(info.channelIDs))
             return ProbedSource(url: url, format: format, decoderName: "DSDIFF · DST", pcm: nil, dsd: nil, dstDSDIFF: info)
         }
-        if let special = UndecodedFormat.undecodable(at: url) {
+        if !waveFile, let special = UndecodedFormat.undecodable(at: url) {
             guard special == .ac4 else { throw SourceOpenerError.undecodable(special, url) }
             let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
             let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
@@ -303,7 +328,8 @@ enum SourceOpener {
             let d = decoder.describe
             let format = SourceFormat(encoding: d.lossless ? .pcm : .lossy, codec: d.codec, sampleRate: d.sampleRate,
                                       bitDepth: d.bits, channels: d.channels)
-            if d.codec == "Dolby Digital Plus", let objects = objectRender() { return objects }
+            if d.codec == "Dolby Digital Plus", !["ec3", "eac3"].contains(ext),
+               let objects = objectRender() { return objects }
             if renderDolbyObjects, renderTrueHDObjects, d.codec == "Dolby Atmos (TrueHD)", d.sampleRate == 48_000,
                NetworkPlaybackCache.lookup(url)?.isComplete != false,
                let objects = try? TrueHDObjectDecoder(url: url, stream: audioStream),
@@ -371,6 +397,13 @@ enum SourceOpener {
         var raw: AudioDecoder, decoder: GuardedDecoder
         do { (raw, decoder) = try openDecoder() }
         catch {
+            // Some systems expose the container but cannot open a raw AC-3 or E-AC-3
+            // decoder. Keep the original native error for unrelated or malformed input.
+            if dolbyExtensions.contains(ext), !NetworkPlaybackCache.readsCancelled,
+               let source = try? openFFmpeg(),
+               ["Dolby Digital", "Dolby Digital Plus", DolbyAtmos.codecName].contains(source.format.codec) {
+                return source
+            }
             if FFmpegDecoder.fallbackExtensions.contains(ext), let source = try? openFFmpeg() { return source }
             throw error
         }
@@ -387,6 +420,16 @@ enum SourceOpener {
                 // FFmpeg found no DTS frames after all: the file is the ordinary PCM it looks like.
                 try? decoder.seek(to: 0)
             }
+        }
+        // Ambisonics only where the CAF declares ACN order and normalisation; never by channel count.
+        if ext == "caf", let declared = AmbisonicCAF.declared(url) {
+            guard declared.order <= AmbisonicDecoder.maxOrder else { throw SourceOpenerError.unsupported(url) }
+            let field = try AmbisonicDecoder(decoder, declared: declared)
+            let format = SourceFormat(encoding: .pcm, codec: "Ambisonics (ACN/\(declared.n3d ? "N3D" : "SN3D"))",
+                                      sampleRate: field.processingFormat.sampleRate, bitDepth: nil,
+                                      channels: Int(field.processingFormat.channelCount))
+            return ProbedSource(url: url, format: format, decoderName: "Ambisonics order \(declared.order) · basic 7.1.4 speaker decode",
+                                pcm: field, dsd: nil)
         }
         // The DTS check reads the first frames. A decoder that can't seek back to the start (Shorten without
         // a seek table) is opened again, so playback doesn't begin a fraction of a second in.
@@ -472,6 +515,12 @@ enum SourceOpener {
             } else if let dts = probed.pcm as? DTSDecoder {
                 decoder = dts.carrier
                 try decoder.seek(to: 0)
+            } else if probed.format.codec == "DTS" {
+                guard probed.canBitstream(item), let core = probed.dtsCore,
+                      core.processingFormat.sampleRate == plan.deviceSampleRate, plan.channels == 2
+                else { throw SourceOpenerError.unsupported(probed.url) }
+                try core.seek(to: 0)
+                return core
             } else if BitstreamFormat(codec: probed.format.codec) == .truehd {
                 // Dolby TrueHD: its access units in MAT frames, on the stream of the file that was picked.
                 decoder = try TrueHDBitstreamDecoder.open(url: probed.url, stream: probed.selectedStream, channels: plan.channels)
@@ -615,7 +664,7 @@ enum SourceOpener {
         }
         switch ext {
         case "flac", "oga": return "FLAC"
-        case "wav", "wave", "w64", "rf64", "bwf": return "WAV"
+        case "wav", "wave", "w64", "rf64", "bw64", "bwf": return "WAV"
         case "aif", "aiff", "aifc": return "AIFF"
         case "caf": return "CAF"
         case "ape": return "APE"
@@ -661,7 +710,7 @@ public enum SourceInspector {
     public static var supportedExtensions: Set<String> { SourceOpener.supportedExtensions }
     public static var containerExtensions: Set<String> { FFmpegDecoder.containers }
     /// Formats with no tag container of their own (read from the decoder and the file name).
-    public static var untaggedExtensions: Set<String> { SourceOpener.dolbyExtensions.union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(SourceOpener.undecodableExtensions) }
+    public static var untaggedExtensions: Set<String> { SourceOpener.dolbyExtensions.union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(SourceOpener.undecodableExtensions).union(["amb", "bw64", "bwf", "rf64"]) }
 
     /// A recognized format to report if a decoder could not open the file.
     public static func undecodable(_ url: URL) -> UndecodedFormat? {
@@ -673,11 +722,12 @@ public enum SourceInspector {
     public static var dvdFolderExtensions: Set<String> { SourceOpener.dvdFolderExtensions }
 
     /// Whether this file can go to a receiver untouched: Dolby streams (Dolby TrueHD only where the output has a format
-    /// for it, which the planner checks), and DTS CDs (the stored bitstream).
+    /// for it, which the planner checks), DTS CDs and candidate DTS cores subject to packet validation.
     public static func canBitstream(_ url: URL, codec: String) -> Bool {
         if DolbyAC4.decoded(codec) || codec == DolbyAC4.codecName { return true }
         guard let kind = BitstreamFormat(codec: codec) else { return false }
-        return kind != .dts || !FFmpegDecoder.extensions.contains(url.pathExtension.lowercased())
+        let ext = url.pathExtension.lowercased()
+        return kind != .dts || !FFmpegDecoder.extensions.contains(ext) || DTSCoreCarrierDecoder.extensions.contains(ext)
     }
 
     package static func dvdAudioTitles(_ url: URL) -> [(ref: DVDStreamRef, format: SourceFormat, duration: Double)] {
