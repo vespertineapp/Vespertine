@@ -8,7 +8,7 @@
 import Foundation
 
 public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
-    case mqa, ac4, mpegH, auro3D, adm, dolbyE
+    case mqa, ac4, mpegH, auro3D, adm, dolbyE, iamf
 
     /// The name, as a codec column shows it.
     public var name: String {
@@ -17,6 +17,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         case .dolbyE: "Dolby E"
         case .mqa: "MQA"
         case .ac4: "Dolby AC-4"
+        case .iamf: "Eclipsa Audio (IAMF)"
         case .mpegH: "MPEG-H 3D Audio"
         case .auro3D: "Auro-3D"
         }
@@ -30,14 +31,14 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         switch self {
         case .mqa: String(localized: "Played as FLAC, not unfolded", comment: "Badge note under MQA: Vespertine can't decode MQA, so the file plays as the plain FLAC it contains.")
         case .auro3D: String(localized: "Played as PCM, not decoded", comment: "Badge note under Auro-3D: Vespertine can't decode the Auro-3D height channels, so the file plays as the ordinary surround PCM it contains.")
-        case .ac4, .mpegH, .adm, .dolbyE: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
+        case .ac4, .mpegH, .adm, .dolbyE, .iamf: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
         }
     }
 
     /// What a file that can't play says when played.
     public var failure: String {
         switch self {
-        case .ac4, .adm, .dolbyE:
+        case .ac4, .adm, .dolbyE, .iamf:
             String(localized: "This file can't be played (\(name)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
         case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
@@ -61,6 +62,9 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
             catch SourceOpenerError.undecodable(.adm, _) { return .adm }
             catch { return nil }
             return nil
+        case "iamf":
+            guard let head = bytes(url, 1), let first = head.first, first >> 3 == 31 else { return nil }
+            return .iamf
         case "ac4":
             // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present).
             guard let head = bytes(url, 2) else { return nil }
@@ -79,6 +83,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     init?(sampleEntry: String) {
         switch sampleEntry {
         case "ac-4": self = .ac4
+        case "iamf": self = .iamf
         case "mha1", "mha2", "mhm1", "mhm2": self = .mpegH
         default: return nil
         }
