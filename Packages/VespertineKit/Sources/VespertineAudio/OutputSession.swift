@@ -116,10 +116,20 @@ final class OutputSession: @unchecked Sendable {
     /// `format` as it is when its channels name their speakers (or it has two or fewer), else the same samples with the
     /// speakers of WAV order for the count; as it is where there is no such order. The standard layout's tag is used where
     /// it lists those speakers (3 to 6 channels), so a 5.1 with no names folds exactly as one with them.
+    ///
+    /// A file that names its rear heights as WAVE's top back pair (a 7.1.4 WAV) has them named as Core Audio's rear heights:
+    /// Apple's fold gives the top back pair nothing, and mixes the rear heights in. Only where the file names no rear heights of
+    /// its own, so no two channels share a name.
     static func namedForFold(_ format: AVAudioFormat) -> AVAudioFormat {
         let channels = Int(format.channelCount)
-        guard channels > 2, ChannelLayouts.speakerLabels(format.channelLayout) == nil,
-              let labels = ChannelLayouts.wavOrderLabels(channels: channels) else { return format }
+        if let named = ChannelLayouts.speakerLabels(format.channelLayout) {
+            let rear: [AudioChannelLabel: AudioChannelLabel] = [kAudioChannelLabel_TopBackLeft: kAudioChannelLabel_LeftTopRear,
+                                                                kAudioChannelLabel_TopBackRight: kAudioChannelLabel_RightTopRear]
+            guard named.contains(where: { rear[$0] != nil }), !named.contains(where: { rear.values.contains($0) }),
+                  let layout = ChannelLayouts.layout(labels: named.map { rear[$0] ?? $0 }) else { return format }
+            return AVAudioFormat(streamDescription: format.streamDescription, channelLayout: layout) ?? format
+        }
+        guard channels > 2, let labels = ChannelLayouts.wavOrderLabels(channels: channels) else { return format }
         let standard = ChannelLayouts.layout(channels: channels).flatMap { $0.channelLabels == labels ? $0 : nil }
         guard let layout = standard ?? ChannelLayouts.layout(labels: labels) else { return format }
         return AVAudioFormat(streamDescription: format.streamDescription, channelLayout: layout) ?? format
