@@ -88,3 +88,15 @@ Pairing with HomePod, Apple TV and other AirPlay 2 receivers (in progress) is Ve
 ## Trademarks
 
 Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus and Dolby TrueHD are trademarks of Dolby Laboratories. DTS, DTS-HD Master Audio and DTS:X are trademarks of DTS, Inc. Apple, AirPods, AirPods Max and Spatial Audio are trademarks of Apple Inc. Vespertine names these formats and products only to describe what it plays. It is not certified, licensed or endorsed by Dolby, DTS or Apple, and it does not use their logos.
+
+## IAMF speaker matrices
+
+The selected speaker and ambisonics gain tables in IAMFMatrices.swift are adapted from
+Alliance for Open Media's IAMF Tools, iamf/cli/renderer/gains/precomputed_gains.cc,
+Copyright (c) 2024, Alliance for Open Media. All rights reserved.
+
+The BSD 3-Clause Clear licence permits redistribution under these conditions.
+“Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:”
+
+[Full conditions, disclaimer and separate AOM Patent License 1.0](App/Licenses/IAMF.txt).
+The software licence grants no patent rights. No patent clearance is asserted.

@@ -74,6 +74,7 @@ struct IAMFCodec {
     let samples, rate, bits: Int
     let little: Bool
     let cookie: Data
+    private(set) var preSkip: Int?
     var lossy: Bool { name == "Opus" || name == "AAC" }
 
     init(_ reader: inout IAMFReader) throws {
@@ -99,11 +100,13 @@ struct IAMFCodec {
             bits = 0
             rate = 48000
             try requireIAMF(try r.byte() == 1 && r.byte() == 2, "Unsupported Opus config")
-            _ = try r.uint(2) // Informational pre-skip, already in OBU trims.
+            preSkip = try r.uint(2)
+            try requireIAMF(roll == -((3840 + samples - 1) / samples) && preSkip != 0, "Opus roll distance or pre-skip")
             _ = try r.uint(4)
             try requireIAMF(try r.uint(3) == 0 && [120, 240, 480, 960, 1920, 2880].contains(samples), "Unsupported Opus frame")
             cookie = Data()
         case "fLaC":
+            try requireIAMF(roll == 0, "FLAC roll distance")
             name = "FLAC"
             little = false
             try requireIAMF(try r.byte() & 127 == 0 && r.uint(3) == 34, "Missing FLAC STREAMINFO")
@@ -116,6 +119,7 @@ struct IAMFCodec {
             try requireIAMF([16, 24, 32].contains(bits), "FLAC bit depth")
             cookie = info
         case "mp4a":
+            try requireIAMF(roll == -1, "AAC roll distance")
             name = "AAC"
             bits = 0
             little = false
@@ -201,6 +205,7 @@ struct IAMFProgram {
     private var definitions: [Int: IAMFDefinition] = [:]
     private var streams: [Int: (codec: Int, width: Int)] = [:]
     private var segmentCount = 0
+    private var profile = 0
 
     init(_ input: Data) throws {
         try requireIAMF(input.count <= Self.limit && input.count >= 8, "Empty or over 256 MiB")
@@ -238,7 +243,9 @@ struct IAMFProgram {
             }
             switch kind {
             case 31:
-                try requireIAMF(try !sequence && b.fourCC() == "iamf" && b.byte() <= 5 && b.byte() <= 5, "Unsupported sequence profile")
+                try requireIAMF(try !sequence && b.fourCC() == "iamf", "Unsupported sequence profile")
+                profile = try b.byte()
+                try requireIAMF(try profile <= 5 && b.byte() <= 5, "Unsupported sequence profile")
                 sequence = true
             case 0:
                 let id = try b.leb()
@@ -288,8 +295,12 @@ struct IAMFProgram {
             default: throw IAMFError("Unsupported OBU type \(kind)")
             }
         }
+        let initial = units.prefix(while: { $0.start == 0 }).reduce(0) { $0 + $1.trim }
+        for codec in codecs.values {
+            if let skip = codec.preSkip { try requireIAMF(skip == initial, "Opus pre-skip differs from OBU trim") }
+        }
         if let edit {
-            try requireIAMF(units.prefix(while: { $0.start == 0 }).reduce(0) { $0 + $1.trim } == edit, "MP4 edit differs from OBU trim")
+            try requireIAMF(initial == edit, "MP4 edit differs from OBU trim")
         }
         try requireIAMF(frames > 0 && unit.packets.isEmpty && unit.params.isEmpty && !mixes.isEmpty, "Missing mix or incomplete audio")
     }
@@ -400,6 +411,7 @@ struct IAMFProgram {
                 if info & 2 != 0 {
                     for _ in 0..<(try r.byte()) {
                         let key = try r.byte()
+                        try requireIAMF(anchors[key] == nil, "Repeated loudness anchor")
                         anchors[key] = try r.signed()
                     }
                 }
@@ -409,7 +421,10 @@ struct IAMFProgram {
             try requireIAMF(!tracks.isEmpty && !layouts.isEmpty, "Empty submix")
             subs.append(.init(elements: tracks, output: output, layouts: layouts))
         }
-        try requireIAMF(!subs.isEmpty, "Empty mix")
+        try requireIAMF(!subs.isEmpty && subs.count <= 2 && (subs.count == 1 || profile >= 3), "Invalid submix count for profile")
+        let ids = subs.flatMap { $0.elements.map(\.id) }
+        try requireIAMF(Set(ids).count == ids.count && (profile > 0 || ids.count <= 1) &&
+                        (profile != 1 || ids.count <= 2), "Invalid element count for profile")
         var tags = [String: String]()
         if r.remaining > 0 {
             for _ in 0..<(try r.byte()) {

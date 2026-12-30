@@ -19,6 +19,17 @@ func smoke(_ root: URL) throws {
         let wrapped = try IAMFProgram(input("test_000002" + ext))
         try check(wrapped.data == raw && wrapped.frames == program.frames, ext)
     }
+    let player = try IAMFRenderer(program, output: 0)
+    let samples = try player.read(9000)
+    try check(samples.count == 2 && samples[0].count == 8000 && samples[0][0] == -100.0/32768, "samples")
+    for offset in [7631, 0, 8000, 257, 7999] {
+        try player.seek(offset)
+        try check(try player.read(413) == samples.map { Array($0.dropFirst(offset).prefix(413)) }, "seek \(offset)")
+    }
+    for ext in ["_f.mp4", "_s.mp4"] {
+        let wrapped = try IAMFProgram(input("test_000002" + ext))
+        try check(try IAMFRenderer(wrapped, output: 0).read(9000) == samples, ext)
+    }
     for length in Array(0...139) + [raw.count - 1] {
         try check((try? IAMFProgram(raw.prefix(length))) == nil, "truncation \(length)")
     }
@@ -34,11 +45,16 @@ func smoke(_ root: URL) throws {
         try check((try? IAMFProgram(data)) == nil, "random \(count)")
         var mutation = raw
         mutation[count % 140] ^= data[0]
-        _ = try? IAMFProgram(mutation)
+        if let parsed = try? IAMFProgram(mutation) {
+            _ = try? IAMFRenderer(parsed, output: 0).read(513)
+        }
     }
-    print("PASS raw, flat and fragmented MP4, duration, loudness, truncation, overflow, random and mutated inputs")
+    print("PASS raw, flat and fragmented MP4, samples, duration, loudness, seeks, truncation, overflow, random and mutated inputs")
 }
 
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
-do { try smoke(directory) }
+do {
+    if CommandLine.arguments.count > 2 { try references(directory, filter: CommandLine.arguments[2]) }
+    else { try smoke(directory) }
+}
 catch { print("FAIL", error); exit(1) }
