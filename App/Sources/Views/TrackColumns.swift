@@ -90,7 +90,8 @@ nonisolated extension Track {
     var yearOrNone: Int { year ?? -1 }
     var trackNumberOrNone: Int { trackNumber ?? -1 }
     var discNumberOrNone: Int { discNumber ?? -1 }
-    var ratingOrNone: Int { rating ?? -1 }
+    /// In stars, so ratings from the 0–5, 0–100 and 0–255 scales sort together. A song with no rating sorts before every other.
+    var ratingOrNone: Int { ratingStarCount ?? -1 }
     var bpmOrNone: Int { bpm ?? -1 }
     /// A song never played sorts as played before any that was.
     var lastPlayedOrNever: Double { lastPlayedAt?.timeIntervalSinceReferenceDate ?? -.greatestFiniteMagnitude }
@@ -98,12 +99,9 @@ nonisolated extension Track {
     var skipsOrNone: Int { skipCount ?? 0 }
     var lastSkippedOrNever: Double { lastSkippedAt?.timeIntervalSinceReferenceDate ?? -.greatestFiniteMagnitude }
 
-    /// The rating as stars: a 0–5 rating as it is, a 0–100 one (as most taggers write RATING) in fifths, a 0–255 one
-    /// (ID3's POPM) the same way. Empty when there is none.
+    /// The rating as stars (`RatingStars`: 0–5 as it is, 0–100 in fifths, 0–255 in 51sts). Empty when there is none.
     var ratingStars: String {
-        guard let rating, rating > 0 else { return "" }
-        let stars = rating <= 5 ? rating : rating <= 100 ? Int((Double(rating) / 20).rounded()) : Int((Double(rating) / 51).rounded())
-        return String(repeating: "★", count: max(1, min(5, stars)))
+        String(repeating: "★", count: ratingStarCount ?? 0)
     }
 }
 
