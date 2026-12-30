@@ -35,7 +35,9 @@ public final class GroupMeasurementOutput: @unchecked Sendable {
     /// Configures `devices` (the group's members, in the group's order) at `rate` and combines them. Throws, leaving nothing held and
     /// no aggregate behind, when a member can't be held or can't run at the rate.
     public static func open(group: SpeakerGroup, devices: [OutputDevice], rate: Double, exclusive: Bool = true) throws -> GroupMeasurementOutput {
-        let resources = try GroupSessionResources.open(group: group, devices: devices, rate: rate, exclusive: exclusive)
+        let resources = try GroupSessionResources.open(group: group, devices: devices, rate: rate,
+                                                       exclusive: GroupOutput.exclusive(setting: exclusive, members: devices),
+                                                       forMeasurement: true)
         return GroupMeasurementOutput(resources: resources, rate: rate, channels: group.totalChannels)
     }
 
@@ -76,7 +78,9 @@ final class GroupSilenceHold: @unchecked Sendable {
     func start() throws {
         var id: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcIDWithBlock(&id, device, queue) { _, _, _, outputData, _ in
-            for buffer in UnsafeMutableAudioBufferListPointer(outputData) { memset(buffer.mData, 0, Int(buffer.mDataByteSize)) }
+            for buffer in UnsafeMutableAudioBufferListPointer(outputData) {
+                if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
+            }
         }
         guard status == noErr, let id else { throw RoomHardwareError(String(localized: "The group's output couldn't be kept running (\(Int(status))).")) }
         procID = id

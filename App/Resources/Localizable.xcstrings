@@ -601398,270 +601398,270 @@
         }
       }
     },
-    "UMIK-1 on a stand at ear height where you sit, pointing straight up (use its 90° calibration file). Keep the room quiet.": {
+    "%@ on a stand at ear height where you sit, pointing straight up (use its 90° calibration file). Keep the room quiet.": {
       "localizations": {
         "am": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1ን በመቆሚያ ላይ በሚቀመጡበት ቦታ በጆሮ ከፍታ፣ በቀጥታ ወደ ላይ ያድርጉ (የ90° የመለኪያ ፋይሉን ይጠቀሙ)። ክፍሉን ጸጥ ያድርጉ።"
+            "value": "%@ን በመቆሚያ ላይ በሚቀመጡበት ቦታ በጆሮ ከፍታ፣ በቀጥታ ወደ ላይ ያድርጉ (የ90° የመለኪያ ፋይሉን ይጠቀሙ)። ክፍሉን ጸጥ ያድርጉ።"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ضع UMIK-1 على حامل بمستوى الأذن حيث تجلس، موجّهًا إلى الأعلى مباشرة (استخدم ملف معايرة 90°). حافظ على هدوء الغرفة."
+            "value": "ضع %@ على حامل بمستوى الأذن حيث تجلس، موجّهًا إلى الأعلى مباشرة (استخدم ملف معايرة 90°). حافظ على هدوء الغرفة."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 একটি স্ট্যান্ডে আপনার আসনে কানের উচ্চতায় সোজা উপরের দিকে রাখুন (এর 90° ক্যালিব্রেশন ফাইল ব্যবহার করুন)। ঘর শান্ত রাখুন।"
+            "value": "%@ একটি স্ট্যান্ডে আপনার আসনে কানের উচ্চতায় সোজা উপরের দিকে রাখুন (এর 90° ক্যালিব্রেশন ফাইল ব্যবহার করুন)। ঘর শান্ত রাখুন।"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 na stojanu ve výšce uší tam, kde sedíte, mířící přímo nahoru (použijte jeho kalibrační soubor 90°). Udržujte v místnosti ticho."
+            "value": "%@ na stojanu ve výšce uší tam, kde sedíte, mířící přímo nahoru (použijte jeho kalibrační soubor 90°). Udržujte v místnosti ticho."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 på et stativ i ørehøjde, hvor du sidder, pegende lige op (brug dens 90°-kalibreringsfil). Hold rummet stille."
+            "value": "%@ på et stativ i ørehøjde, hvor du sidder, pegende lige op (brug dens 90°-kalibreringsfil). Hold rummet stille."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 auf einem Stativ in Ohrhöhe an deinem Platz, senkrecht nach oben gerichtet (nimm seine 90°-Kalibrierdatei). Halte den Raum ruhig."
+            "value": "%@ auf einem Stativ in Ohrhöhe an deinem Platz, senkrecht nach oben gerichtet (nimm seine 90°-Kalibrierdatei). Halte den Raum ruhig."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 σε βάση στο ύψος των αυτιών εκεί που κάθεστε, στραμμένο ευθεία προς τα πάνω (χρησιμοποιήστε το αρχείο βαθμονόμησης 90°). Κρατήστε τον χώρο ήσυχο."
+            "value": "%@ σε βάση στο ύψος των αυτιών εκεί που κάθεστε, στραμμένο ευθεία προς τα πάνω (χρησιμοποιήστε το αρχείο βαθμονόμησης 90°). Κρατήστε τον χώρο ήσυχο."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 en un soporte a la altura del oído donde te sientas, apuntando hacia arriba (usa su archivo de calibración de 90°). Mantén la sala en silencio."
+            "value": "%@ en un soporte a la altura del oído donde te sientas, apuntando hacia arriba (usa su archivo de calibración de 90°). Mantén la sala en silencio."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 را روی پایه‌ای هم‌سطح گوش در جای نشستنتان، رو به بالا قرار دهید (از فایل کالیبراسیون ۹۰ درجه آن استفاده کنید). اتاق را ساکت نگه دارید."
+            "value": "%@ را روی پایه‌ای هم‌سطح گوش در جای نشستنتان، رو به بالا قرار دهید (از فایل کالیبراسیون ۹۰ درجه آن استفاده کنید). اتاق را ساکت نگه دارید."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 telineessä korvien korkeudella istumapaikallasi, suoraan ylöspäin (käytä sen 90°:n kalibrointitiedostoa). Pidä huone hiljaisena."
+            "value": "%@ telineessä korvien korkeudella istumapaikallasi, suoraan ylöspäin (käytä sen 90°:n kalibrointitiedostoa). Pidä huone hiljaisena."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 sa stand na kapantay ng tainga kung saan ka nakaupo, nakaturo nang diretso pataas (gamitin ang 90° na calibration file nito). Panatilihing tahimik ang kuwarto."
+            "value": "%@ sa stand na kapantay ng tainga kung saan ka nakaupo, nakaturo nang diretso pataas (gamitin ang 90° na calibration file nito). Panatilihing tahimik ang kuwarto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 sur un pied à hauteur d’oreille à votre place, pointé droit vers le haut (utilisez son fichier d’étalonnage 90°). Gardez la pièce silencieuse."
+            "value": "%@ sur un pied à hauteur d’oreille à votre place, pointé droit vers le haut (utilisez son fichier d’étalonnage 90°). Gardez la pièce silencieuse."
           }
         },
         "gu": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 ને સ્ટેન્ડ પર તમારી બેઠક પર કાનની ઊંચાઈએ, સીધું ઉપર તરફ રાખો (તેની 90° કેલિબ્રેશન ફાઇલ વાપરો). રૂમ શાંત રાખો."
+            "value": "%@ ને સ્ટેન્ડ પર તમારી બેઠક પર કાનની ઊંચાઈએ, સીધું ઉપર તરફ રાખો (તેની 90° કેલિબ્રેશન ફાઇલ વાપરો). રૂમ શાંત રાખો."
           }
         },
         "ha": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 a kan tsayawa a tsayin kunne inda kake zama, yana nuna sama kai tsaye (yi amfani da fayil ɗin daidaitawarsa na 90°). Bar ɗakin shiru."
+            "value": "%@ a kan tsayawa a tsayin kunne inda kake zama, yana nuna sama kai tsaye (yi amfani da fayil ɗin daidaitawarsa na 90°). Bar ɗakin shiru."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 על מעמד בגובה האוזניים במקום שבו אתם יושבים, מופנה ישר למעלה (השתמשו בקובץ הכיול של 90°). שמרו על שקט בחדר."
+            "value": "%@ על מעמד בגובה האוזניים במקום שבו אתם יושבים, מופנה ישר למעלה (השתמשו בקובץ הכיול של 90°). שמרו על שקט בחדר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 को स्टैंड पर अपनी सीट पर कान की ऊँचाई पर, सीधा ऊपर की ओर रखें (उसकी 90° कैलिब्रेशन फ़ाइल इस्तेमाल करें)। कमरे को शांत रखें।"
+            "value": "%@ को स्टैंड पर अपनी सीट पर कान की ऊँचाई पर, सीधा ऊपर की ओर रखें (उसकी 90° कैलिब्रेशन फ़ाइल इस्तेमाल करें)। कमरे को शांत रखें।"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 állványon, fülmagasságban ott, ahol ülsz, egyenesen felfelé irányítva (használd a 90°-os kalibrációs fájlját). Legyen csend a szobában."
+            "value": "%@ állványon, fülmagasságban ott, ahol ülsz, egyenesen felfelé irányítva (használd a 90°-os kalibrációs fájlját). Legyen csend a szobában."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 di atas stand setinggi telinga di tempat Anda duduk, menghadap lurus ke atas (pakai file kalibrasi 90°-nya). Jaga ruangan tetap tenang."
+            "value": "%@ di atas stand setinggi telinga di tempat Anda duduk, menghadap lurus ke atas (pakai file kalibrasi 90°-nya). Jaga ruangan tetap tenang."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 su un supporto all’altezza delle orecchie dove ti siedi, rivolto verso l’alto (usa il file di calibrazione a 90°). Tieni la stanza in silenzio."
+            "value": "%@ su un supporto all’altezza delle orecchie dove ti siedi, rivolto verso l’alto (usa il file di calibrazione a 90°). Tieni la stanza in silenzio."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 をスタンドに付け、座る位置の耳の高さで真上に向けます（90° のキャリブレーションファイルを使用）。部屋は静かにしてください。"
+            "value": "%@ をスタンドに付け、座る位置の耳の高さで真上に向けます（90° のキャリブレーションファイルを使用）。部屋は静かにしてください。"
           }
         },
         "kn": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 ಅನ್ನು ಸ್ಟ್ಯಾಂಡ್ ಮೇಲೆ ನೀವು ಕೂರುವಲ್ಲಿ ಕಿವಿಯ ಎತ್ತರದಲ್ಲಿ, ನೇರವಾಗಿ ಮೇಲಕ್ಕೆ ಇಡಿ (ಅದರ 90° ಕ್ಯಾಲಿಬ್ರೇಶನ್ ಫೈಲ್ ಬಳಸಿ). ಕೋಣೆಯನ್ನು ಶಾಂತವಾಗಿಡಿ."
+            "value": "%@ ಅನ್ನು ಸ್ಟ್ಯಾಂಡ್ ಮೇಲೆ ನೀವು ಕೂರುವಲ್ಲಿ ಕಿವಿಯ ಎತ್ತರದಲ್ಲಿ, ನೇರವಾಗಿ ಮೇಲಕ್ಕೆ ಇಡಿ (ಅದರ 90° ಕ್ಯಾಲಿಬ್ರೇಶನ್ ಫೈಲ್ ಬಳಸಿ). ಕೋಣೆಯನ್ನು ಶಾಂತವಾಗಿಡಿ."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1을 스탠드에 달아 앉는 자리의 귀 높이에서 위쪽을 똑바로 향하게 하세요(90° 보정 파일 사용). 방을 조용히 해 주세요."
+            "value": "%@을 스탠드에 달아 앉는 자리의 귀 높이에서 위쪽을 똑바로 향하게 하세요(90° 보정 파일 사용). 방을 조용히 해 주세요."
           }
         },
         "ml": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 ഒരു സ്റ്റാൻഡിൽ നിങ്ങൾ ഇരിക്കുന്നിടത്ത് ചെവിയുടെ ഉയരത്തിൽ, നേരെ മുകളിലേക്ക് വയ്ക്കുക (അതിന്റെ 90° കാലിബ്രേഷൻ ഫയൽ ഉപയോഗിക്കുക). മുറി ശാന്തമാക്കി വയ്ക്കുക."
+            "value": "%@ ഒരു സ്റ്റാൻഡിൽ നിങ്ങൾ ഇരിക്കുന്നിടത്ത് ചെവിയുടെ ഉയരത്തിൽ, നേരെ മുകളിലേക്ക് വയ്ക്കുക (അതിന്റെ 90° കാലിബ്രേഷൻ ഫയൽ ഉപയോഗിക്കുക). മുറി ശാന്തമാക്കി വയ്ക്കുക."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 स्टँडवर तुमच्या जागी कानाच्या उंचीवर, सरळ वर तोंड करून ठेवा (त्याची 90° कॅलिब्रेशन फाइल वापरा). खोली शांत ठेवा."
+            "value": "%@ स्टँडवर तुमच्या जागी कानाच्या उंचीवर, सरळ वर तोंड करून ठेवा (त्याची 90° कॅलिब्रेशन फाइल वापरा). खोली शांत ठेवा."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 pada dirian setinggi telinga di tempat anda duduk, menghala lurus ke atas (gunakan fail penentukuran 90°nya). Pastikan bilik senyap."
+            "value": "%@ pada dirian setinggi telinga di tempat anda duduk, menghala lurus ke atas (gunakan fail penentukuran 90°nya). Pastikan bilik senyap."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 på et stativ i ørehøyde der du sitter, rettet rett opp (bruk 90°-kalibreringsfilen). Hold rommet stille."
+            "value": "%@ på et stativ i ørehøyde der du sitter, rettet rett opp (bruk 90°-kalibreringsfilen). Hold rommet stille."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 op een standaard op oorhoogte waar je zit, recht omhoog gericht (gebruik het 90°-kalibratiebestand). Houd de ruimte stil."
+            "value": "%@ op een standaard op oorhoogte waar je zit, recht omhoog gericht (gebruik het 90°-kalibratiebestand). Houd de ruimte stil."
           }
         },
         "pa": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 ਨੂੰ ਸਟੈਂਡ 'ਤੇ ਆਪਣੀ ਸੀਟ 'ਤੇ ਕੰਨ ਦੀ ਉਚਾਈ 'ਤੇ, ਸਿੱਧਾ ਉੱਪਰ ਵੱਲ ਰੱਖੋ (ਉਸਦੀ 90° ਕੈਲੀਬ੍ਰੇਸ਼ਨ ਫ਼ਾਈਲ ਵਰਤੋ)। ਕਮਰਾ ਸ਼ਾਂਤ ਰੱਖੋ।"
+            "value": "%@ ਨੂੰ ਸਟੈਂਡ 'ਤੇ ਆਪਣੀ ਸੀਟ 'ਤੇ ਕੰਨ ਦੀ ਉਚਾਈ 'ਤੇ, ਸਿੱਧਾ ਉੱਪਰ ਵੱਲ ਰੱਖੋ (ਉਸਦੀ 90° ਕੈਲੀਬ੍ਰੇਸ਼ਨ ਫ਼ਾਈਲ ਵਰਤੋ)। ਕਮਰਾ ਸ਼ਾਂਤ ਰੱਖੋ।"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 na statywie na wysokości uszu w miejscu, gdzie siedzisz, skierowany prosto w górę (użyj pliku kalibracji 90°). Zachowaj ciszę w pomieszczeniu."
+            "value": "%@ na statywie na wysokości uszu w miejscu, gdzie siedzisz, skierowany prosto w górę (użyj pliku kalibracji 90°). Zachowaj ciszę w pomieszczeniu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 num pedestal na altura do ouvido onde você senta, apontado para cima (use o arquivo de calibração de 90°). Mantenha a sala em silêncio."
+            "value": "%@ num pedestal na altura do ouvido onde você senta, apontado para cima (use o arquivo de calibração de 90°). Mantenha a sala em silêncio."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 num tripé à altura dos ouvidos onde se senta, virado para cima (use o ficheiro de calibração de 90°). Mantenha a sala em silêncio."
+            "value": "%@ num tripé à altura dos ouvidos onde se senta, virado para cima (use o ficheiro de calibração de 90°). Mantenha a sala em silêncio."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 pe un stativ la înălțimea urechilor, unde stai, îndreptat drept în sus (folosește fișierul lui de calibrare de 90°). Păstrează liniștea în cameră."
+            "value": "%@ pe un stativ la înălțimea urechilor, unde stai, îndreptat drept în sus (folosește fișierul lui de calibrare de 90°). Păstrează liniștea în cameră."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 på ett stativ i öronhöjd där du sitter, riktad rakt uppåt (använd dess 90°-kalibreringsfil). Håll rummet tyst."
+            "value": "%@ på ett stativ i öronhöjd där du sitter, riktad rakt uppåt (använd dess 90°-kalibreringsfil). Håll rummet tyst."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 juu ya stendi kwenye usawa wa sikio unapoketi, ikielekea juu moja kwa moja (tumia faili yake ya urekebishaji ya 90°). Weka chumba kimya."
+            "value": "%@ juu ya stendi kwenye usawa wa sikio unapoketi, ikielekea juu moja kwa moja (tumia faili yake ya urekebishaji ya 90°). Weka chumba kimya."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1-ஐ ஸ்டாண்டில் நீங்கள் அமரும் இடத்தில் காது உயரத்தில், நேராக மேல்நோக்கி வையுங்கள் (அதன் 90° அளவுத்திருத்தக் கோப்பைப் பயன்படுத்துங்கள்). அறையை அமைதியாக வையுங்கள்."
+            "value": "%@-ஐ ஸ்டாண்டில் நீங்கள் அமரும் இடத்தில் காது உயரத்தில், நேராக மேல்நோக்கி வையுங்கள் (அதன் 90° அளவுத்திருத்தக் கோப்பைப் பயன்படுத்துங்கள்). அறையை அமைதியாக வையுங்கள்."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1ను స్టాండ్‌పై మీరు కూర్చునే చోట చెవి ఎత్తులో, నేరుగా పైకి ఉంచండి (దాని 90° కాలిబ్రేషన్ ఫైల్ వాడండి). గదిని నిశ్శబ్దంగా ఉంచండి."
+            "value": "%@ను స్టాండ్‌పై మీరు కూర్చునే చోట చెవి ఎత్తులో, నేరుగా పైకి ఉంచండి (దాని 90° కాలిబ్రేషన్ ఫైల్ వాడండి). గదిని నిశ్శబ్దంగా ఉంచండి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ติด UMIK-1 บนขาตั้งที่ระดับหูตรงที่คุณนั่ง หันขึ้นตรงๆ (ใช้ไฟล์คาลิเบรต 90° ของมัน) ให้ห้องเงียบ"
+            "value": "ติด %@ บนขาตั้งที่ระดับหูตรงที่คุณนั่ง หันขึ้นตรงๆ (ใช้ไฟล์คาลิเบรต 90° ของมัน) ให้ห้องเงียบ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1'i oturduğunuz yerde kulak hizasında bir sehpaya, dümdüz yukarı bakacak şekilde koyun (90° kalibrasyon dosyasını kullanın). Odayı sessiz tutun."
+            "value": "%@'i oturduğunuz yerde kulak hizasında bir sehpaya, dümdüz yukarı bakacak şekilde koyun (90° kalibrasyon dosyasını kullanın). Odayı sessiz tutun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 на стійці на рівні вух там, де ви сидите, спрямований прямо вгору (використовуйте його файл калібрування 90°). Тримайте в кімнаті тишу."
+            "value": "%@ на стійці на рівні вух там, де ви сидите, спрямований прямо вгору (використовуйте його файл калібрування 90°). Тримайте в кімнаті тишу."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "UMIK-1 کو اپنی نشست پر کان کی اونچائی پر اسٹینڈ پر، سیدھا اوپر کی طرف رکھیں (اس کی 90° کیلیبریشن فائل استعمال کریں)۔ کمرے کو خاموش رکھیں۔"
+            "value": "%@ کو اپنی نشست پر کان کی اونچائی پر اسٹینڈ پر، سیدھا اوپر کی طرف رکھیں (اس کی 90° کیلیبریشن فائل استعمال کریں)۔ کمرے کو خاموش رکھیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt UMIK-1 trên chân đế ngang tai tại chỗ bạn ngồi, hướng thẳng lên (dùng tệp hiệu chuẩn 90° của nó). Giữ phòng yên tĩnh."
+            "value": "Đặt %@ trên chân đế ngang tai tại chỗ bạn ngồi, hướng thẳng lên (dùng tệp hiệu chuẩn 90° của nó). Giữ phòng yên tĩnh."
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 UMIK-1 裝在腳架上，放在你座位的耳朵高度，垂直向上（使用它的 90° 校準檔案）。保持房間安靜。"
+            "value": "把 %@ 裝在腳架上，放在你座位的耳朵高度，垂直向上（使用它的 90° 校準檔案）。保持房間安靜。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 UMIK-1 装在支架上，放在你座位的耳朵高度，竖直朝上（使用它的 90° 校准文件）。保持房间安静。"
+            "value": "把 %@ 装在支架上，放在你座位的耳朵高度，竖直朝上（使用它的 90° 校准文件）。保持房间安静。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 UMIK-1 裝在腳架上，放在你座位的耳朵高度，垂直朝上（使用它的 90° 校準檔案）。保持房間安靜。"
+            "value": "把 %@ 裝在腳架上，放在你座位的耳朵高度，垂直朝上（使用它的 90° 校準檔案）。保持房間安靜。"
           }
         }
       }

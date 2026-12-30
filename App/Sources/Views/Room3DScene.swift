@@ -80,8 +80,10 @@ struct Room3DScene {
         // The front of the room, named on its wall, or along the floor's front edge where the wall is open or seen from above.
         let frontOpen = plan || layout.isNear(.front)
         let label = context.resolve(Text("front").font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.text3))
-        context.draw(label, at: frontOpen ? CGPoint(x: at(Point3D(x: 0, y: d)).x, y: at(Point3D(x: 0, y: d)).y + (plan ? 9 : -8))
-                                          : at(Point3D(x: 0, y: d, z: min(top - 0.25, top * 0.86))))
+        let front = frontOpen ? CGPoint(x: at(Point3D(x: 0, y: d)).x, y: at(Point3D(x: 0, y: d)).y + (plan ? 9 : -8))
+                              : at(Point3D(x: 0, y: d, z: min(top - 0.25, top * 0.86)))
+        context.draw(label, at: front)
+        let labelSize = label.measure(in: CGSize(width: 140, height: 20))
 
         if fillsRoom { drawListeningArea(in: &context) }
 
@@ -110,6 +112,63 @@ struct Room3DScene {
                 context.stroke(line(corners[1], corners[2]), with: .color(Palette.text3.opacity(0.35)), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
             }
         }
+        drawLabels(in: &context, avoiding: CGRect(x: front.x - labelSize.width / 2, y: front.y - labelSize.height / 2,
+                                                 width: labelSize.width, height: labelSize.height))
+    }
+
+    /// Draw labels last so a nearer height speaker cannot paint over a rear channel's name.
+    private func drawLabels(in context: inout GraphicsContext, avoiding front: CGRect) {
+        let bounds = CGRect(x: 0, y: 0, width: layout.viewWidth, height: layout.viewHeight).insetBy(dx: 3, dy: 3)
+        var occupied = [front]
+        var labels: [(SpeakerGroup.Speaker, CGPoint)] = []
+        for speaker in group.speakers where speaker.position.isFinite {
+            let point = RoomCanvas.point(of: speaker, in: group)
+            let size = Self.size(of: speaker.role)
+            let z = min(max(point.z, size.height / 2), max(layout.roomHeight - size.height / 2, size.height / 2))
+            let middle = layout.project(Point3D(point.floor, z: z))
+            let top = at(Point3D(point.floor, z: z + size.height / 2))
+            let r = max(7, size.width * middle.pointsPerMetre * 0.54)
+            let h = max(middle.y - top.y, r)
+            let cabinet = CGRect(x: middle.x - r, y: middle.y - h, width: 2 * r, height: 2 * h)
+            guard bounds.intersects(cabinet) else { continue }
+            occupied.append(cabinet)
+            labels.append((speaker, CGPoint(x: cabinet.midX, y: cabinet.minY)))
+        }
+        for (speaker, anchor) in labels {
+            let chosen = selected == speaker.id
+            let member = group.members.firstIndex { $0.deviceUID == speaker.deviceUID } ?? 0
+            let tint = Room3DView.color(ofMember: member)
+            let name = context.resolve(Text(verbatim: speaker.role.rawValue).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(chosen ? Palette.base : Palette.text))
+            let measured = name.measure(in: CGSize(width: 80, height: 20))
+            let preferred = CGRect(x: anchor.x - measured.width / 2 - 5, y: anchor.y - measured.height - 9,
+                                   width: measured.width + 10, height: measured.height + 4)
+            let chip = Self.labelFrame(preferred, within: bounds, avoiding: occupied)
+            occupied.append(chip)
+            if chip != preferred {
+                context.stroke(Path { path in
+                    path.move(to: anchor)
+                    path.addLine(to: CGPoint(x: chip.midX, y: chip.midY))
+                }, with: .color(tint.opacity(0.8)), lineWidth: 1)
+            }
+            context.fill(Path(roundedRect: chip, cornerRadius: 4), with: .color(chosen ? Palette.brassHi : Palette.base.opacity(0.94)))
+            context.stroke(Path(roundedRect: chip, cornerRadius: 4), with: .color(tint.opacity(chosen ? 0 : 0.9)), lineWidth: 0.75)
+            context.draw(name, at: CGPoint(x: chip.midX, y: chip.midY))
+        }
+    }
+
+    static func labelFrame(_ preferred: CGRect, within bounds: CGRect, avoiding occupied: [CGRect]) -> CGRect {
+        let x = min(max(preferred.minX, bounds.minX), bounds.maxX - preferred.width)
+        let y = min(max(preferred.minY, bounds.minY), bounds.maxY - preferred.height)
+        let base = CGRect(origin: CGPoint(x: x, y: y), size: preferred.size)
+        for row in [0, -1, 1, -2, 2, -3, 3] {
+            for column in [0, -1, 1, -2, 2] {
+                let candidate = base.offsetBy(dx: CGFloat(column) * (base.width + 5), dy: CGFloat(row) * (base.height + 5))
+                if bounds.contains(candidate), !occupied.contains(where: { candidate.insetBy(dx: -2, dy: -2).intersects($0) }) {
+                    return candidate
+                }
+            }
+        }
+        return base
     }
 
     // MARK: The floor
@@ -245,14 +304,6 @@ struct Room3DScene {
             }
         }
 
-        // The speaker's short name on a chip above it.
-        let above = layout.project(Point3D(point.floor, z: middle.z + size.height / 2))
-        let name = context.resolve(Text(verbatim: speaker.role.rawValue).font(.system(size: 9.5, weight: .semibold)).foregroundStyle(chosen ? Palette.base : Palette.text))
-        let measured = name.measure(in: CGSize(width: 80, height: 20))
-        let chip = CGRect(x: above.x - measured.width / 2 - 5, y: above.y - measured.height - 9, width: measured.width + 10, height: measured.height + 4)
-        context.fill(Path(roundedRect: chip, cornerRadius: 4), with: .color(chosen ? Palette.brassHi : Palette.base.opacity(0.82)))
-        context.stroke(Path(roundedRect: chip, cornerRadius: 4), with: .color(tint.opacity(chosen ? 0 : 0.9)), lineWidth: 0.75)
-        context.draw(name, at: CGPoint(x: chip.midX, y: chip.midY))
         if chosen {
             // Its distance from the ears, beside the line of sound.
             let ears = RoomCanvas.seatPoint(in: group)

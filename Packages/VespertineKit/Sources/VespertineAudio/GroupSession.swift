@@ -105,10 +105,13 @@ final class GroupSessionResources: @unchecked Sendable {
     /// Configures the members at `rate` (held, if `exclusive`), then combines them. Whatever fails leaves nothing held and no
     /// aggregate behind. `devices` are the group's members in the group's order.
     static func open(group: SpeakerGroup, devices: [OutputDevice], rate: Double, exclusive: Bool,
-                     drift: GroupAggregate.DriftMode = .byClockDomain) throws -> GroupSessionResources {
+                     drift: GroupAggregate.DriftMode = .byClockDomain, forMeasurement: Bool = false) throws -> GroupSessionResources {
         // Mac Sound Output: if the helper plays this group for other apps, it lets go of the DACs first.
         SystemOutputHandOff.claim(group.id)
-        let members = try GroupMemberSession.begin(devices: devices, rate: rate, exclusive: exclusive)
+        // A rejected rate, busy DAC or failed aggregate must return the system relay too.
+        var handedOff = false
+        defer { if !handedOff { SystemOutputHandOff.giveBack(group.id) } }
+        let members = try GroupMemberSession.begin(devices: devices, rate: rate, exclusive: exclusive, forMeasurement: forMeasurement)
         if let wrong = GroupApplied.memberNotAt(rate, members.members) {
             members.release()
             throw GroupMemberError.rateRefused(uid: wrong, name: devices.first { $0.uid == wrong }?.name ?? wrong, rate: rate)
@@ -116,6 +119,7 @@ final class GroupSessionResources: @unchecked Sendable {
         do {
             let plan = try GroupAggregate.plan(for: group, clockDomain: { GroupAggregateDevice.clockDomain(uid: $0) }, drift: drift)
             let aggregate = try GroupAggregateDevice.create(plan)
+            handedOff = true
             return GroupSessionResources(group: group, aggregate: aggregate, members: members)
         } catch {
             members.release()

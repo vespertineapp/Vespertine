@@ -126,6 +126,28 @@ struct RoomDraftNaming: View {
 
 // MARK: - Guided: strength and A/B
 
+private struct RoomPreampReadout: View {
+    let playback: RoomCorrectionPlayback
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Preamp")
+            Text("\(playback.preampDB.formatted(.number.precision(.fractionLength(1)))) dB")
+                .monospacedDigit()
+            if playback.preampDB <= EQPreset.preampRange.lowerBound {
+                let peak = playback.estimatedPeakDB
+                if peak > 0.05 {
+                    Image(systemName: "exclamationmark.triangle")
+                    Text("The curve peaks at +\(peak.formatted(.number.precision(.fractionLength(1)))) dB, so loud passages can clip.")
+                        .foregroundStyle(Palette.copper)
+                }
+            }
+        }
+        .font(Typeface.ui(11.5)).foregroundStyle(Palette.text2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The two controls everyone gets: how much of the correction plays, and a switch between the original music and the
 /// corrected music.
 struct RoomListeningControls: View {
@@ -138,7 +160,7 @@ struct RoomListeningControls: View {
     var body: some View {
         let settings = model.settings
         let on = settings.roomProfile(for: device.uid)?.id == profile.id
-        let playing = profile.atStrength
+        let playing = RoomCorrectionPlayback(profile: profile).withHeadroom()
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Text("Strength").font(Typeface.ui(12.5)).foregroundStyle(Palette.text).frame(width: 70, alignment: .leading)
@@ -171,9 +193,8 @@ struct RoomListeningControls: View {
                 .fixedSize()
                 .accessibilityLabel("Compare the original music with the corrected music")
             }
-            if on, playing.filters.preampDB < -0.05 {
-                Text("Corrected plays \(abs(playing.filters.preampDB).formatted(.number.precision(.fractionLength(1)))) dB quieter, so it can't clip. Match the level by ear before judging.")
-                    .font(Typeface.ui(11)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
+            if on, playing.preampDB < -0.05 {
+                RoomPreampReadout(playback: playing)
             }
         }
         .padding(16)
@@ -215,8 +236,7 @@ struct RoomAdvancedControls: View {
                     ForEach(profile.channelMap.entries.sorted { $0.output < $1.output }, id: \.speaker) { entry in
                         RoomSpeakerEditor(profile: profile, speaker: entry.speaker, edit: edit)
                     }
-                    Text("The preamp is set from the filters so the corrected music can't clip: \(profile.filters.preampDB.formatted(.number.precision(.fractionLength(1)))) dB now.")
-                        .font(Typeface.ui(11)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
+                    RoomPreampReadout(playback: RoomCorrectionPlayback(profile: profile).withHeadroom())
                 }
             }
             if profile.origin == .measured { section(String(localized: "Microphone")) { micInfo } }
@@ -288,8 +308,6 @@ struct RoomDesignControls: View {
                         .gridColumnAlignment(.leading)
                 }
             }
-            Text("Nothing is boosted below where the speaker rolls off, and the preamp keeps the result from clipping, whatever the limits say.")
-                .font(Typeface.ui(11)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
             if profile.filtersEdited == true {
                 Text("You have edited this profile's filters. Applying fits them again and replaces your edits.")
                     .font(Typeface.ui(11.5)).foregroundStyle(Palette.copper).fixedSize(horizontal: false, vertical: true)

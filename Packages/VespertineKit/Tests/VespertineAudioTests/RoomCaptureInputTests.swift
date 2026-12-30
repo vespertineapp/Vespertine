@@ -27,6 +27,37 @@ struct RoomCaptureInputTests {
                                        streams: [.init(current: current ?? float(nominal), available: formats)], sharesDeviceWithOutput: shares)
     }
 
+    /// Reads advertised formats only. No IOProc, rate changes, recording or playback.
+    @Test("Connected input and output rate plans", .enabled(if: ProcessInfo.processInfo.environment["VESPERTINE_ROOM_PREFLIGHT"] == "1"))
+    func connectedRatePlans() {
+        let inputs = RoomDeviceDirectory.inputs()
+        let outputs = OutputDevices.list().filter { $0.capabilities.outputChannels >= 2 && $0.nominalSampleRate >= 44_100 }
+        var single = 0, groups = 0
+        for input in inputs {
+            for (index, output) in outputs.enumerated() {
+                if let rate = try? CoreAudioRoomDevice.measurementRate(inputDevice: input.id, outputDevice: output.id) {
+                    if input.id == output.id {
+                        #expect(abs(rate - output.nominalSampleRate) < 0.5)
+                    } else {
+                        #expect(CaptureInputPlanner.usableRates.contains(rate))
+                    }
+                    single += 1
+                }
+                for other in outputs.dropFirst(index + 1) {
+                    let pair = [output, other]
+                    guard let rate = try? CoreAudioRoomDevice.groupMeasurementRate(inputDevice: input.id, members: pair) else { continue }
+                    #expect(CaptureInputPlanner.usableRates.contains(rate))
+                    for member in pair {
+                        #expect(member.capabilities.sampleRates.contains { abs($0 - rate) < 0.5 })
+                    }
+                    groups += 1
+                }
+            }
+        }
+        let n = outputs.count
+        print("Room preflight: \(inputs.count) inputs, \(n) outputs, \(single)/\(inputs.count * n) single and \(groups)/\(inputs.count * n * (n - 1) / 2) paired rate plans")
+    }
+
     // MARK: Rate
 
     @Test("A 48 kHz-only microphone records at 48 kHz whatever the output runs at (Fosi ZD3 at 176.4 kHz)")
@@ -80,6 +111,15 @@ struct RoomCaptureInputTests {
         let plan = try CaptureInputPlanner.plan(Self.umik(rates: [44_100, 48_000, 176_400], nominal: 176_400, shares: true), outputRate: 176_400)
         #expect(plan.captureRate == 176_400)
         #expect(!plan.changesNominalRate)
+    }
+
+    @Test("A group can measure at 48 kHz even if the microphone starts at 44.1")
+    func commonRate() throws {
+        let mic = Self.umik(rates: [44_100, 48_000], nominal: 44_100)
+        let plan = try CaptureInputPlanner.groupPlan(mic, outputRates: [48_000, 96_000])
+        #expect(plan.captureRate == 48_000 && plan.changesNominalRate)
+        #expect(throws: CaptureInputError.self) { try CaptureInputPlanner.groupPlan(mic, outputRates: [96_000]) }
+        #expect(RoomDeviceDirectory.measurementOutput(uid: "nonexistent-output-for-audit") == nil)
     }
 
     // MARK: Format
@@ -154,6 +194,20 @@ struct RoomCaptureInputTests {
         d.mBitsPerChannel = 24
         d.mBytesPerFrame = 3
         #expect(CaptureStreamFormat(d).sampleKind == .int24)
+        d.mFormatFlags = kAudioFormatFlagIsSignedInteger
+        #expect(CaptureStreamFormat(d).sampleKind == .int24)
+        d.mBytesPerFrame = 8
+        d.mChannelsPerFrame = 2
+        #expect(CaptureStreamFormat(d).sampleKind == nil, "low-aligned 24-in-32 must not be read as packed")
+        d.mFormatFlags |= kAudioFormatFlagIsAlignedHigh
+        #expect(CaptureStreamFormat(d).sampleKind == .int32)
+        d.mBitsPerChannel = 32
+        d.mFormatFlags = kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked
+        #expect(CaptureStreamFormat(d).sampleKind == .int32)
+        d.mFormatFlags |= kAudioFormatFlagIsNonInterleaved
+        #expect(CaptureStreamFormat(d).sampleKind == nil)
+        d.mBytesPerFrame = 4
+        #expect(CaptureStreamFormat(d).sampleKind == .int32)
         d.mFormatFlags = kAudioFormatFlagIsPacked
         #expect(CaptureStreamFormat(d).sampleKind == nil, "unsigned integer")
     }

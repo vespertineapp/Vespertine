@@ -127,13 +127,19 @@ public struct EQPreset: Codable, Hashable, Sendable, Identifiable {
     public var preampGain: Double { pow(10, min(max(preampDB, Self.preampRange.lowerBound), Self.preampRange.upperBound) / 20) }
 
     /// The sections the I/O thread runs at `sampleRate`, in band order.
-    func sections(sampleRate: Double) -> [NRTBiquad] {
-        Array(bands.compactMap { $0.section(sampleRate: sampleRate) }.prefix(Self.maxBands))
+    func sections(sampleRate: Double, limit: Int = Self.maxBands) -> [NRTBiquad] {
+        Array(bands.compactMap { $0.section(sampleRate: sampleRate) }.prefix(limit))
     }
 
     /// The overall response in dB, preamp included, at each of `frequencies` (Hz).
     public func responseDB(at frequencies: [Double], sampleRate: Double) -> [Double] {
-        let sections = sections(sampleRate: sampleRate)
+        responseDB(at: frequencies, sampleRate: sampleRate, limit: Self.maxBands)
+    }
+
+    // Room correction has its own, larger section bank. Graphs and headroom must use the
+    // same count as the corresponding render path.
+    func responseDB(at frequencies: [Double], sampleRate: Double, limit: Int) -> [Double] {
+        let sections = sections(sampleRate: sampleRate, limit: limit)
         let preamp = 20 * log10(preampGain)
         return frequencies.map { f in
             guard f > 0, f < sampleRate / 2 else { return preamp }
@@ -142,17 +148,31 @@ public struct EQPreset: Codable, Hashable, Sendable, Identifiable {
         }
     }
 
-    /// The highest point of the response from 20 Hz to 20 kHz (or Nyquist), in dB. Above 0, loud music can clip.
+    /// Estimated peak over the digital passband. Boosts outside the audible range can also clip.
     public func peakDB(sampleRate: Double = 48_000) -> Double {
-        let top = min(20_000, sampleRate * 0.49)
-        let grid = (0...240).map { 20 * pow(top / 20, Double($0) / 240) }
-        return responseDB(at: grid, sampleRate: sampleRate).max() ?? 0
+        peakDB(sampleRate: sampleRate, limit: Self.maxBands)
+    }
+
+    func peakDB(sampleRate: Double, limit: Int) -> Double {
+        guard sampleRate.isFinite, sampleRate > 0 else { return 0 }
+        let top = (sampleRate / 2).nextDown
+        var grid = (0...320).map { 10 * pow(top / 10, Double($0) / 320) }
+        grid.append(contentsOf: [0.1, top])
+        // The regular logarithmic grid can miss a narrow peak, especially near Nyquist.
+        for band in bands where band.isActive && band.frequency.isFinite && band.frequency < top {
+            let width = min(band.frequency, top - band.frequency) / max(band.q, 0.05)
+            for i in -4...4 {
+                let f = band.frequency + Double(i) * width / 8
+                if f > 0 && f < top { grid.append(f) }
+            }
+        }
+        return responseDB(at: grid, sampleRate: sampleRate, limit: limit).max() ?? 0
     }
 
     /// The preamp that brings the peak of the response down to 0 dB (never above 0 dB of preamp).
     public func preampForNoClipping(sampleRate: Double = 48_000) -> Double {
         let withoutPreamp = EQPreset(name: name, preampDB: 0, bands: bands).peakDB(sampleRate: sampleRate)
-        return min(0, -(withoutPreamp * 10).rounded(.up) / 10)
+        return max(Self.preampRange.lowerBound, min(0, -((withoutPreamp - 1e-8) * 10).rounded(.up) / 10))
     }
 
     private static func magnitudeDB(_ b: NRTBiquad, w: Double) -> Double {
@@ -254,7 +274,7 @@ extension EQPreset {
 
     /// The preset as Equalizer APO / AutoEQ text, which `parse` reads back.
     public var apoText: String {
-        var lines = [String(format: "Preamp: %.1f dB", preampDB)]
+        var lines = [String(format: "Preamp: %.10g dB", preampDB)]
         for (i, b) in bands.enumerated() {
             let type = switch b.kind {
             case .peak: "PK"
@@ -263,8 +283,8 @@ extension EQPreset {
             case .lowPass: "LPQ"
             case .highPass: "HPQ"
             }
-            let gain = b.kind.hasGain ? String(format: " Gain %.1f dB", b.gainDB) : ""
-            lines.append(String(format: "Filter %d: %@ %@ Fc %.0f Hz%@ Q %.2f", i + 1, b.enabled ? "ON" : "OFF", type, b.frequency, gain, b.q))
+            let gain = b.kind.hasGain ? String(format: " Gain %.10g dB", b.gainDB) : ""
+            lines.append(String(format: "Filter %d: %@ %@ Fc %.10g Hz%@ Q %.10g", i + 1, b.enabled ? "ON" : "OFF", type, b.frequency, gain, b.q))
         }
         return lines.joined(separator: "\n") + "\n"
     }

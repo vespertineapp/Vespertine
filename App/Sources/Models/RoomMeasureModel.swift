@@ -9,6 +9,7 @@
 import AppKit
 import Foundation
 import Observation
+import UniformTypeIdentifiers
 import VespertineAudio
 
 @Observable
@@ -23,9 +24,19 @@ final class RoomMeasureModel {
         var id: RoomMeasurementStep { step }
     }
 
-    /// Where the calibration file was last chosen from (remembered), else the UMIK-1 folder in Documents.
-    static var defaultCalibration: String {
-        UserDefaults.standard.string(forKey: "roomCalibrationPath") ?? "~/Documents/UMIK-1/"
+    @ObservationIgnored private let preferences: UserDefaults
+    private var calibrationKey: String { "roomCalibration.\(inputChannel).\(inputUID)" }
+
+    private func loadCalibration() {
+        // A different port may be a different microphone on the very same interface.
+        calibrationPath = (!launched ? launch?.calibrationPath : nil)
+            ?? (inputUID.isEmpty ? nil : preferences.string(forKey: calibrationKey)) ?? ""
+    }
+
+    func rememberCalibration() {
+        guard !inputUID.isEmpty, !simulate, !calibrationPath.isEmpty else { return }
+        preferences.set(calibrationPath, forKey: calibrationKey)
+        preferences.set(calibrationPath, forKey: "roomCalibrationPath") // file panel starting folder only
     }
 
     /// Where measurement folders go: Documents, or the data directory of an isolated QA run (`-VespertineDataDirectory`).
@@ -41,7 +52,7 @@ final class RoomMeasureModel {
     @ObservationIgnored let launch: RoomMeasureLaunch?
     var phase = Phase.ready
     var headline = String(localized: "Ready to measure")
-    var detail = String(localized: "Place the UMIK-1 at your listening position pointing up, then start. The speakers will play quiet sweeps that rise only as far as needed.")
+    var detail = ""
     var issues: [String] = []
     var steps: [StepRow] = []
     var recordingProgress = 0.0
@@ -49,6 +60,30 @@ final class RoomMeasureModel {
     var folder: URL?
     var plot: NSImage?
     var calibrationPath: String
+    private(set) var inputs: [RoomAudioDevice] = []
+    var inputUID = "" {
+        didSet { if inputUID != oldValue { inputChannel = 0; loadCalibration() } }
+    }
+    var inputChannel = 0 {
+        didSet { if inputChannel != oldValue { loadCalibration() } }
+    }
+    var selectedInput: RoomAudioDevice? { inputs.first { $0.uid == inputUID } }
+
+    func refreshInputs(_ devices: [RoomAudioDevice] = RoomDeviceDirectory.inputs()) {
+        inputs = devices
+        // Never choose a laptop mic by accident, or switch devices after an unplug.
+        if inputUID.isEmpty {
+            let matches = inputs.filter { $0.name.localizedCaseInsensitiveContains("UMIK") }
+            if matches.count == 1 { inputUID = matches[0].uid }
+        }
+        if inputChannel >= (selectedInput?.channels ?? 0) { inputChannel = 0 }
+    }
+
+    func inputTitle(_ device: RoomAudioDevice) -> String {
+        let duplicate = inputs.contains { $0.name == device.name && $0.uid != device.uid }
+        return duplicate ? "\(device.name) · \(device.uid)" : device.name
+    }
+
     /// Microphone positions around the seat (the first is the seat itself).
     var positions = RoomMeasureLaunch.maxPositions
     /// The speakers measured: stereo, or 5.1 on an output with six channels or more.
@@ -57,16 +92,16 @@ final class RoomMeasureModel {
     var attempt = 1
     /// The profile designed from a completed run, until it is saved or discarded.
     var draft: RoomProfile?
-    /// The output to measure (Vespertine's own); nil or not connected: the Mac's default output.
+    /// The output to measure (Vespertine's own); nil only: the Mac's default output.
     @ObservationIgnored var preferredOutputUID: String?
     /// Pauses Vespertine's playback before the measurement takes the output (for a group, stops it and waits until the engine
     /// has let the DACs go). The measurement starts when it returns.
     @ObservationIgnored var pausePlayback: (@MainActor () async -> Void)?
     /// A speaker group to measure instead of a single output: the group, and its members as Core Audio lists them, in the group's
     /// order. nil for a single output. The layout and channel map then come from the group, not from the picker.
-    @ObservationIgnored var groupTarget: (group: SpeakerGroup, members: [OutputDevice])?
+    var groupTarget: (group: SpeakerGroup, members: [OutputDevice])?
     /// Why the group can't be measured now (a member isn't connected), shown when the measurement starts.
-    @ObservationIgnored var groupProblem: String?
+    var groupProblem: String?
     /// Seconds of the group's settle left, while it plays before the first sweep.
     var settleRemaining: Int?
     /// Called with the group once its followers' skew and rate have been measured: the app saves it (`SpeakerGroupStore.upsert`).
@@ -80,6 +115,8 @@ final class RoomMeasureModel {
     @ObservationIgnored private var runTask: Task<Void, Never>?
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var autoRetries = 0
+    @ObservationIgnored private var preparing = false
+    @ObservationIgnored private var runID = UUID()
     @ObservationIgnored private var launched = false
     @ObservationIgnored private var calibration: MicCalibration?
     @ObservationIgnored private var speakers: [RoomSpeaker] = []
@@ -87,9 +124,10 @@ final class RoomMeasureModel {
     @ObservationIgnored private var micSerial = ""
     @ObservationIgnored private var groupOutput: GroupMeasurementOutput?
 
-    init(arguments: [String] = ProcessInfo.processInfo.arguments) {
+    init(arguments: [String] = ProcessInfo.processInfo.arguments, preferences: UserDefaults = .standard) {
+        self.preferences = preferences
         launch = RoomMeasureLaunch.parse(arguments)
-        calibrationPath = launch?.calibrationPath ?? Self.defaultCalibration
+        calibrationPath = launch?.calibrationPath ?? ""
         positions = launch?.positions ?? RoomMeasureLaunch.maxPositions
         simulate = launch?.simulate ?? false
     }
@@ -99,6 +137,11 @@ final class RoomMeasureModel {
     /// Starts a run if, and only if, the app was launched with `--room-measure`. Does nothing the second time.
     func startIfLaunched() {
         guard let launch, !launched else { return }
+        if launch.calibrationPath == nil, !launch.simulate {
+            let matches = inputs.filter { $0.name.localizedCaseInsensitiveContains(launch.micName) }
+            if matches.count == 1 { inputUID = matches[0].uid; inputChannel = 0 }
+            else { calibrationPath = "" }
+        }
         launched = true
         NSApp.activate(ignoringOtherApps: true)
         start(micName: launch.micName)
@@ -106,7 +149,7 @@ final class RoomMeasureModel {
 
     // MARK: Actions
 
-    func start(micName: String = "UMIK") {
+    func start(micName: String? = nil) {
         guard !isBusy else { return }
         issues = []
         plot = nil
@@ -114,11 +157,29 @@ final class RoomMeasureModel {
         phase = .running
         headline = String(localized: "Getting ready")
         detail = ""
+        // Validate and keep one snapshot. The archived file must match the calibration hash.
+        let path = (calibrationPath as NSString).expandingTildeInPath
+        let bytes: Data
+        do {
+            if simulate && launch?.calibrationPath == nil {
+                bytes = Data("\"SERNO: Simulation\"\n10 0\n20000 0\n".utf8)
+            } else {
+                bytes = try Data(contentsOf: URL(fileURLWithPath: path))
+            }
+            calibration = try MicCalibration.parse(bytes)
+            if micName == nil { rememberCalibration() }
+        } catch {
+            return fail([String(localized: "Calibration file"), path, error.localizedDescription].joined(separator: "\n"))
+        }
+        preparing = true
+        let id = UUID()
+        runID = id
         runTask = Task { [weak self] in
-            await self?.pausePlayback?()
-            // Cancelled while playback was let go: no DACs opened, no folder made; back to the start.
-            guard !Task.isCancelled else { self?.reset(); return }
-            await self?.setUpAndRun(micName: micName)
+            guard let self, self.runID == id else { return }
+            if !self.simulate { await self.pausePlayback?() }
+            guard self.runID == id else { return }
+            guard !Task.isCancelled else { self.reset(); return }
+            await self.setUpAndRun(micName: micName, bytes: bytes)
         }
     }
 
@@ -137,9 +198,10 @@ final class RoomMeasureModel {
     }
 
     func cancel() {
-        controller?.cancel()
-        // Before the controller exists the group is still settling; stopping that ends the run.
-        if controller == nil { runTask?.cancel() }
+        if phase == .waitingForMic { reset(); return }
+        // Settle and clock timing run outside the sweep controller.
+        if preparing { runTask?.cancel() }
+        else { controller?.cancel() }
     }
 
     /// Lets go of the group's aggregate and its members, if a group is being measured. Safe to call again.
@@ -151,6 +213,8 @@ final class RoomMeasureModel {
 
     /// Back to the start, ready for another measurement (anything running is cancelled first).
     func reset() {
+        runID = UUID()
+        preparing = false
         controller?.cancel()
         runTask?.cancel()
         pollTask?.cancel()
@@ -173,11 +237,12 @@ final class RoomMeasureModel {
 
     func chooseCalibration() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.plainText, .text]
-        panel.directoryURL = URL(fileURLWithPath: (Self.defaultCalibration as NSString).expandingTildeInPath).deletingLastPathComponent()
+        panel.allowedContentTypes = [.plainText, .text] + ["cal", "frd", "csv"].compactMap { UTType(filenameExtension: $0) }
+        if let last = preferences.string(forKey: "roomCalibrationPath") {
+            panel.directoryURL = URL(fileURLWithPath: (last as NSString).expandingTildeInPath).deletingLastPathComponent()
+        }
         if panel.runModal() == .OK, let url = panel.url {
             calibrationPath = url.path
-            UserDefaults.standard.set(url.path, forKey: "roomCalibrationPath")
         }
     }
 
@@ -186,6 +251,8 @@ final class RoomMeasureModel {
     // MARK: Set up
 
     private func fail(_ message: String) {
+        preparing = false
+        pollTask?.cancel()
         releaseGroup()
         phase = .failed
         headline = String(localized: "Can't measure yet")
@@ -193,16 +260,29 @@ final class RoomMeasureModel {
         writeStatus(message: message)
     }
 
-    private func setUpAndRun(micName: String) async {
+    private func setUpAndRun(micName: String?, bytes: Data) async {
+        guard let cal = calibration else { return }
+        let selectedChannel = simulate || micName != nil ? 0 : inputChannel
         // Devices.
         let mic: RoomAudioDevice, output: RoomAudioDevice
         var groupSetup: GroupMeasurement.Setup?
         if simulate {
             mic = RoomAudioDevice(id: 1, name: "Simulated microphone", uid: "sim-mic", channels: 1, nominalRate: 48_000)
-            output = RoomAudioDevice(id: 2, name: "Simulated speakers", uid: "sim-out", channels: 2, nominalRate: 48_000)
+            if let target = groupTarget, case .success(let setup) = GroupMeasurement.setup(for: target.group) {
+                groupSetup = setup
+                layout = setup.layout
+            }
+            output = RoomAudioDevice(id: 2, name: "Simulated speakers", uid: "sim-out",
+                                     channels: groupSetup?.outputsNeeded ?? layout.speakers.count, nominalRate: 48_000)
         } else {
-            guard let found = RoomDeviceDirectory.inputDevice(named: micName) else {
-                return fail(String(localized: "No microphone named “\(micName)” is connected. Plug in the UMIK-1 and try again."))
+            let connected = RoomDeviceDirectory.inputs()
+            let matches = connected.filter { device in
+                if let micName { return device.name.localizedCaseInsensitiveContains(micName) }
+                return device.uid == inputUID
+            }
+            guard matches.count == 1, let found = matches.first, (0..<min(64, found.channels)).contains(selectedChannel) else {
+                return fail(String(localized: "Microphone") + " · " + (micName ?? selectedInput?.name ?? inputUID)
+                            + "\n" + String(localized: "Choose…"))
             }
             mic = found
             if let target = groupTarget {
@@ -210,9 +290,9 @@ final class RoomMeasureModel {
                 switch GroupMeasurement.setup(for: target.group) {
                 case .failure(let problem): return fail(problem.description)
                 case .success(let setup):
-                    guard let members = target.members.first else { return fail(groupProblem ?? String(localized: "The group's outputs aren't all connected.")) }
+                    guard !target.members.isEmpty else { return fail(groupProblem ?? String(localized: "The group's outputs aren't all connected.")) }
                     let measuringRate: Double
-                    do { measuringRate = try CoreAudioRoomDevice.measurementRate(inputDevice: mic.id, outputDevice: members.id) }
+                    do { measuringRate = try CoreAudioRoomDevice.groupMeasurementRate(inputDevice: mic.id, members: target.members) }
                     catch { return fail(String(localized: "\(mic.name) can't be recorded for this measurement: \(error.localizedDescription)")) }
                     do {
                         let opened = try GroupMeasurementOutput.open(group: target.group, devices: target.members, rate: measuringRate)
@@ -227,8 +307,8 @@ final class RoomMeasureModel {
                     layout = setup.layout
                 }
             } else {
-                guard let out = preferredOutputUID.flatMap(RoomDeviceDirectory.output(uid:)) ?? RoomDeviceDirectory.defaultOutput() else {
-                    return fail(String(localized: "There is no default output device."))
+                guard let out = RoomDeviceDirectory.measurementOutput(uid: preferredOutputUID) else {
+                    return fail(String(localized: "That output isn’t connected to this Mac."))
                 }
                 output = out
             }
@@ -238,7 +318,7 @@ final class RoomMeasureModel {
             return fail(String(localized: "Output channels on \(output.name): \(output.channels). This measurement needs \(needed)."))
         }
         let outputRate = output.nominalRate
-        guard outputRate >= 8_000 else { return fail(String(localized: "Couldn't read the sample rate of \(output.name).")) }
+        guard outputRate.isFinite, outputRate >= 44_100 else { return fail(String(localized: "Couldn't read the sample rate of \(output.name).")) }
         // The measurement runs at a rate the microphone supports (a UMIK-1 only does 48 kHz), not at the output's: the
         // output keeps its rate and the stimulus is converted to it.
         let rate: Double
@@ -251,13 +331,7 @@ final class RoomMeasureModel {
             catch { return fail(String(localized: "\(mic.name) can't be recorded for this measurement: \(error.localizedDescription)")) }
         }
 
-        // Calibration file.
-        let path = (calibrationPath as NSString).expandingTildeInPath
-        let cal: MicCalibration
-        do { cal = try MicCalibration.parse(try Data(contentsOf: URL(fileURLWithPath: path))) }
-        catch { return fail(String(localized: "The calibration file at \(path) couldn't be read: \(error.localizedDescription) Choose the UMIK-1's calibration file (90° for a microphone pointing up).")) }
-        calibration = cal
-        let serial = cal.serial ?? URL(fileURLWithPath: path).lastPathComponent.split(separator: "_").first.map(String.init) ?? "unknown"
+        let serial = cal.serial ?? URL(fileURLWithPath: calibrationPath).deletingPathExtension().lastPathComponent
 
         // Folder, session, controller.
         let stamp = Self.timestamp()
@@ -266,13 +340,15 @@ final class RoomMeasureModel {
         do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
         catch { return fail(String(localized: "Couldn't create \(folder.path): \(error.localizedDescription)")) }
         self.folder = folder
-        try? Data(contentsOf: URL(fileURLWithPath: path)).write(to: folder.appendingPathComponent("microphone-calibration.txt"))
+        do { try bytes.write(to: folder.appendingPathComponent("microphone-calibration.txt"), options: .atomic) }
+        catch { return fail(error.localizedDescription) }
 
         var settings = RoomMeasurementSettings(inputDevice: mic.id, outputDevice: output.id)
+        settings.inputChannel = selectedChannel
         settings.sampleRate = rate
         settings.positions = positions
         settings.referenceSpeaker = groupSetup?.referenceSpeaker
-        let session = RoomSession(id: UUID(), createdAt: Date(), deviceUID: groupSetup?.deviceUID ?? output.uid, layout: layout,
+        let session = RoomSession(id: UUID(), createdAt: Date(), deviceUID: output.uid, layout: layout,
                                   channelMap: groupSetup?.channelMap ?? .standard(layout),
                                   mic: cal.mic(orientation: .upward), target: RoomFilterDesignOptions.default.target.roomTarget)
         outputName = output.name
@@ -282,13 +358,15 @@ final class RoomMeasureModel {
         let permission: MicrophonePermission = simulate ? AlwaysGrantedMicrophone() : SystemMicrophonePermission()
         let captureSession = RoomCaptureSession(device: device, permission: permission, pollInterval: 0.02, stallTimeout: 5)
         capture = captureSession
+        let id = runID
         let controller = RoomMeasurementController(settings: settings, session: session, capturer: captureSession, folder: folder) { [weak self] state in
-            Task { @MainActor in self?.stateChanged(state) }
+            Task { @MainActor in if self?.runID == id, self?.phase == .running { self?.stateChanged(state) } }
         }
         self.controller = controller
         steps = Self.plan(speakers: speakers, positions: positions).map { StepRow(step: $0, status: .pending) }
+        let micLabel = mic.channels > 1 ? String(localized: "\(mic.name) · channel \(selectedChannel + 1)") : mic.name
         deviceLines = [
-            String(localized: "Microphone: \(mic.name) (serial \(serial), \(Int(cal.points.count)) calibration points, mic pointing up)"),
+            String(localized: "Microphone: \(micLabel) (serial \(serial), \(Int(cal.points.count)) calibration points, mic pointing up)"),
             groupSetup != nil
                 ? String(localized: "Output: the group \(output.name) at \(Int(outputRate)) Hz, channels 1–\(needed) on its outputs in the group's order; timing tones from \(groupSetup?.referenceSpeaker.rawValue ?? "the leader") on the clock leader")
                 : String(localized: "Output: \(output.name) at \(Int(outputRate)) Hz, speakers on channels 1–\(needed) in the standard order (unverified wiring)"),
@@ -297,33 +375,36 @@ final class RoomMeasureModel {
         ]
         try? "\(folder.path)\n".write(to: root.appendingPathComponent("last-run.txt"), atomically: true, encoding: .utf8)
         startPolling()
-        if groupSetup != nil, !(await settle()) { return }
+        if groupSetup != nil, !simulate, !(await settle()) { return }
         if groupSetup != nil, !simulate, let target = groupTarget, let held = groupOutput {
-            if !(await measureMemberSkew(group: target.group, output: held, outputID: output.id, micID: mic.id, rate: rate)) { return }
+            if !(await measureMemberSkew(group: target.group, output: held, outputID: output.id, micID: mic.id, inputChannel: selectedChannel, rate: rate)) { return }
         }
+        preparing = false
         await drive(controller)
     }
 
     /// The skew step of a group's measurement: each follower's delay against the clock leader and its rate while drift-corrected, from the
     /// timing chirps through the same microphone and aggregate as the sweeps (`GroupSkewMeasurement`). Written into the group and saved
     /// through `groupMeasured`. A follower that can't be timed is left as it was and said so; the sweeps go on. False when stopped meanwhile.
-    private func measureMemberSkew(group: SpeakerGroup, output held: GroupMeasurementOutput, outputID: UInt32, micID: UInt32, rate: Double) async -> Bool {
+    private func measureMemberSkew(group: SpeakerGroup, output held: GroupMeasurementOutput, outputID: UInt32, micID: UInt32, inputChannel: Int, rate: Double) async -> Bool {
         skewLines = []
+        let id = runID
         let started = holdStarted
         let capture: GroupSkewMeasurement.Capture = { layout, leaderChannel, followerChannel, span in
             let device = GroupSkewDevice(inner: CoreAudioRoomDevice(), leaderChannel: leaderChannel, followerChannel: followerChannel, control: false, span: span)
             let session = RoomCaptureSession(device: device, permission: SystemMicrophonePermission(), pollInterval: 0.02, stallTimeout: 5)
-            let request = RoomCaptureRequest(inputDevice: micID, outputDevice: outputID, inputChannel: 0, outputChannel: followerChannel, referenceChannel: leaderChannel, layout: layout)
+            let request = RoomCaptureRequest(inputDevice: micID, outputDevice: outputID, inputChannel: inputChannel, outputChannel: followerChannel, referenceChannel: leaderChannel, layout: layout)
             return try await session.record(request).samples
         }
         headline = String(localized: "Timing the DACs against each other")
         let outcome = await GroupSkewMeasurement.run(group: group, rate: rate, corrected: held.correctedMemberUIDs,
                                                       secondsSinceOutputStarted: { Date().timeIntervalSince(started) }, capture: capture) { [weak self] line in
-            Task { @MainActor in self?.detail = line }
+            Task { @MainActor in if self?.runID == id, self?.preparing == true { self?.detail = line } }
         }
+        guard id == runID else { return false }
         if Task.isCancelled { reset(); return false }
         for done in outcome.outcomes {
-            let skew = (done.group.members.first { $0.name == done.followerName }?.skewMs ?? 0).formatted(.number.precision(.fractionLength(2)))
+            let skew = done.result.electronicMs.formatted(.number.precision(.fractionLength(2)))
             let spread = done.spreadFrames.formatted(.number.precision(.fractionLength(1)))
             let drift = done.rateTrimPPM.map { String(localized: ", and falls behind \($0.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always()))) ppm while it plays", comment: "Appended to the line about a follower DAC's delay: its steady drift behind the leader.") } ?? ""
             skewLines.append(String(localized: "\(done.followerName) sounds \(skew) ms after the leader (good captures: \(done.goodRuns), spread \(spread) frames)\(drift)", comment: "Room measurement of a speaker group: how late a follower DAC plays after the clock leader."))
@@ -337,6 +418,7 @@ final class RoomMeasureModel {
     /// The group plays silence for `GroupMeasurement.settleSeconds` before the first sweep, so the followers' drift correction has
     /// settled. False when stopped meanwhile.
     private func settle() async -> Bool {
+        let id = runID
         let total = Int(GroupMeasurement.settleSeconds)
         for left in stride(from: total, through: 1, by: -1) {
             if Task.isCancelled { break }
@@ -345,6 +427,7 @@ final class RoomMeasureModel {
             detail = String(localized: "The group plays silence for \(total) s so the second DAC is in step with the first. \(left) s left.", comment: "Room measurement of a speaker group: total seconds of silence, then the seconds left.")
             try? await Task.sleep(for: .seconds(1))
         }
+        guard id == runID else { return false }
         settleRemaining = nil
         if Task.isCancelled {
             // Nothing was captured: back to the start, with the group let go (a retry would play to an aggregate that is gone).
@@ -370,11 +453,13 @@ final class RoomMeasureModel {
     private func drive(_ controller: RoomMeasurementController) async {
         var end = await controller.run()
         // Unattended (started from the command line): problems that can pass by themselves get a few more tries.
-        while launch != nil, case .needsAttention(_, let found) = end, autoRetries < 4, found.allSatisfy(Self.transient) {
+        while !Task.isCancelled, launch != nil, case .needsAttention(_, let found) = end, autoRetries < 4, found.allSatisfy(Self.transient) {
             autoRetries += 1
             try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
             end = await controller.run()
         }
+        guard self.controller === controller else { return }
         await finish(end)
     }
 
@@ -390,6 +475,7 @@ final class RoomMeasureModel {
         switch end {
         case .completed:
             await publishResults()
+            guard !Task.isCancelled else { return }
         case .needsAttention(_, let found), .failed(_, let found):
             issues = found.map(\.message)
             if case .failed = end { phase = .failed; headline = String(localized: "This step kept failing") }
@@ -406,6 +492,7 @@ final class RoomMeasureModel {
         case .idle, .running:
             break
         }
+        if phase == .failed || phase == .finished { pollTask?.cancel(); releaseGroup() }
         recordingProgress = 0
         updateSteps(end)
         writeStatus(message: headline)
@@ -513,6 +600,7 @@ final class RoomMeasureModel {
                     .write(to: folder.appendingPathComponent("room-correction-predicted.png"), options: .atomic)
                 return (written, result.profile)
             }.value
+            guard self.controller === controller else { return }
             if let first = written.first { plot = NSImage(contentsOf: first.plot) }
             draft = profile
             releaseGroup()
@@ -520,6 +608,7 @@ final class RoomMeasureModel {
             headline = String(localized: "Measurement complete")
             detail = String(localized: "Raw captures, the session file, the calibrated responses and the designed profile are in the measurement folder.")
         } catch {
+            guard self.controller === controller else { return }
             phase = .failed
             headline = String(localized: "The captures were saved, but the responses couldn't be computed")
             detail = error.localizedDescription

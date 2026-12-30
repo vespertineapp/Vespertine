@@ -91,7 +91,7 @@ struct RoomCorrectionChoice: View {
         VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Room Correction").font(Typeface.ui(12))
-                Text(profiles.isEmpty ? "Measure with a UMIK-1 or import REW filters to correct your room."
+                Text(profiles.isEmpty ? "No room correction for this output yet."
                                       : "Changes the sound, so this output isn't bit-perfect while it's on.")
                     .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
             }
@@ -245,7 +245,7 @@ struct RoomCorrectionWindow: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("No room correction for this output yet.").font(Typeface.ui(14, weight: .semibold)).foregroundStyle(Palette.text)
-            Text("Measure: a UMIK-1 microphone and its calibration file. Quiet sweeps play through each speaker at five spots around your seat.")
+            Text("Each speaker plays a rising tone. Between rounds, move the microphone to the next glowing spot.")
                 .font(Typeface.ui(12.5)).foregroundStyle(Palette.text2).fixedSize(horizontal: false, vertical: true)
             Text("Import: filters from REW or another tool, as Equalizer APO text or impulse responses (WAV, AIFF, CAF, FLAC).")
                 .font(Typeface.ui(12.5)).foregroundStyle(Palette.text2).fixedSize(horizontal: false, vertical: true)
@@ -284,7 +284,11 @@ struct RoomCorrectionWindow: View {
                 .accessibilityLabel("Room correction")
                 .accessibilityHint("Turns room correction on or off for this output")
             }
-            notes(device, on: on)
+            if let group = model.group(for: device), let selected, !selected.applies(to: group) {
+                note("exclamationmark.triangle", String(localized: "Not applied: this stream's channels don't match the speakers the profile was made for."))
+            } else {
+                notes(device, on: on)
+            }
             if device.capabilities.supportsDoP, !profiles.isEmpty { dsdChoice(device, on: on) }
         }
         .padding(16)
@@ -486,7 +490,7 @@ struct RoomCorrectionWindow: View {
 
     private func summary(_ profile: RoomProfile) -> String {
         let date = profile.createdAt.formatted(date: .abbreviated, time: .shortened)
-        let preamp = profile.atStrength.filters.preampDB.formatted(.number.precision(.fractionLength(1)))
+        let preamp = RoomCorrectionPlayback(profile: profile).withHeadroom().preampDB.formatted(.number.precision(.fractionLength(1)))
         switch profile.origin {
         case .measured: return String(localized: "Microphone \(profile.micSerial) · measured \(date) · preamp \(preamp) dB")
         case .equalizerAPO: return String(localized: "Imported from Equalizer APO or REW · \(date) · preamp \(preamp) dB")
@@ -510,12 +514,12 @@ struct RoomCorrectionWindow: View {
                     if model.settings.roomAdvancedMode { RoomGraphLayerToggles(layers: $layers) }
                 }
                 RoomCurvesView(preview: preview, reveal: showAfter ? 1 : 0, layers: model.settings.roomAdvancedMode ? layers : .all).frame(height: 300)
-                Text("Thin: measured. Bold: predicted after correction (calculated, not measured). Dashed: target. Measure again with correction on to check it in the room.")
+                Text("Bold lines are predicted, not measured. Target: \(profile.designOptions?.target.name ?? profile.target.name).")
                     .font(Typeface.ui(11)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
-                RoomCorrectionCurvesView(profile: profile.atStrength).frame(height: 240)
+                RoomCorrectionCurvesView(profile: profile).frame(height: 240)
                 Text("What the imported correction does to each speaker.")
                     .font(Typeface.ui(11)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
             }
@@ -673,7 +677,9 @@ struct RoomCorrectionCurvesView: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.hairline))
         .task(id: profile) {
             let profile = profile
-            curves = await Task.detached(priority: .userInitiated) { RoomCorrectionCurves(profile: profile) }.value
+            curves = nil
+            let next = await Task.detached(priority: .userInitiated) { RoomCorrectionCurves(profile: profile) }.value
+            if !Task.isCancelled { curves = next }
         }
         .accessibilityElement()
         .accessibilityLabel("Room correction per speaker")
@@ -810,7 +816,7 @@ struct RoomMeasureWizard: View {
             case .running, .needsAttention, .waitingForMic, .cancelled, .failed:
                 running
             case .finished:
-                result
+                ScrollView { result }
             }
             Spacer(minLength: 0)
             buttons
@@ -819,18 +825,24 @@ struct RoomMeasureWizard: View {
         .frame(width: 820, height: 700)
         .background(Palette.window)
         .onAppear {
-            model.preferredOutputUID = device?.uid
+            model.refreshInputs()
             model.groupMeasured = { group in app.speakerGroups?.upsert(group) }
             setGroupTarget()
             model.startIfLaunched()
         }
-        .onDisappear { if model.groupTarget != nil, model.phase != .finished { model.reset() } }
+        .onChange(of: device?.uid) { _, _ in
+            if model.phase == .ready { setGroupTarget() }
+        }
+        .interactiveDismissDisabled(model.phase != .ready)
+        .onDisappear { model.reset() }
     }
 
     /// A group's output is measured as the group (its layout, its outputs, a private aggregate of its members), not as one device.
     private func setGroupTarget() {
+        model.preferredOutputUID = device?.uid
         model.groupProblem = nil
         guard let device, let group = app.group(for: device) else { model.groupTarget = nil; return }
+        if let fit = RoomLayout.layout(for: group) { model.layout = fit.layout }
         switch GroupOutput.resolve(group, among: app.devices.devices) {
         case .ready(_, let members): model.groupTarget = (group, members)
         case .missing(let names):
@@ -900,25 +912,62 @@ struct RoomMeasureWizard: View {
                     .pickerStyle(.segmented)
                     .frame(width: 300)
                     .disabled(!surroundPossible)
-                    .onAppear { if !surroundPossible { model.layout = .stereo } }
+                    .onAppear { if !surroundPossible || model.layout != .surround51 { model.layout = .stereo } }
                 }
                 Stepper("Spots around your seat: \(model.positions)", value: $model.positions, in: 1...RoomMeasureLaunch.maxPositions)
                     .font(Typeface.ui(12))
             }
+            ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                instruction("1", "Place the microphone", "UMIK-1 on a stand at ear height where you sit, pointing straight up (use its 90° calibration file). Keep the room quiet.")
+                inputControls
+                let mic = model.selectedInput?.name ?? String(localized: "Microphone")
+                instruction("1", "Place the microphone", "\(mic) on a stand at ear height where you sit, pointing straight up (use its 90° calibration file). Keep the room quiet.")
                 instruction("2", "Allow the microphone", "macOS asks once whether Vespertine may use the microphone. Choose Allow; it only listens while a measurement runs.")
                 instruction("3", "Level", "Music pauses. A quiet test plays first; the sweeps get only as loud as the microphone needs. Keep your amplifier at a comfortable level.")
                 instruction("4", "Sweeps", "Each speaker plays a rising tone. Between rounds, move the microphone to the next glowing spot.")
-                Text(device.map { String(localized: "Output: \($0.name), at the rate it is set to now.") } ?? String(localized: "Output: the Mac's default output."))
-                    .font(Typeface.ui(11.5)).foregroundStyle(Palette.text2)
+                if model.groupTarget == nil {
+                    Text(device.map { String(localized: "Output: \($0.name), at the rate it is set to now.") } ?? String(localized: "Output: the Mac's default output."))
+                        .font(Typeface.ui(11.5)).foregroundStyle(Palette.text2)
+                }
                 HStack {
-                    TextField("Calibration file", text: $model.calibrationPath).textFieldStyle(.roundedBorder).font(Typeface.mono(11))
+                    Text("Calibration file").font(Typeface.ui(12))
+                    TextField("Calibration file", text: $model.calibrationPath, prompt: Text(verbatim: ".txt, .cal, .frd, .csv")).textFieldStyle(.roundedBorder).font(Typeface.mono(11))
                     Button("Choose…") { model.chooseCalibration() }
                 }
+                .disabled(model.simulate || model.selectedInput == nil)
                 Toggle("Use a simulated room (no microphone, no sound)", isOn: $model.simulate).font(Typeface.ui(12))
             }
+            .padding(.trailing, 6)
+            }
         }
+    }
+
+    private var inputControls: some View {
+        @Bindable var model = model
+        return HStack(spacing: 8) {
+            Picker("Microphone", selection: Binding(get: { model.selectedInput?.uid ?? "" }, set: { model.inputUID = $0 })) {
+                Text("Choose…").tag("")
+                ForEach(model.inputs, id: \.uid) { input in
+                    Text(verbatim: model.inputTitle(input)).tag(input.uid)
+                }
+            }
+            if let input = model.selectedInput, input.channels > 1 {
+                Picker("Channels", selection: $model.inputChannel) {
+                    ForEach(0..<min(64, input.channels), id: \.self) { i in
+                        Text(verbatim: "\(i + 1)").tag(i)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 62)
+                .accessibilityLabel("Channels")
+            }
+            Button { model.refreshInputs(); setGroupTarget() } label: {
+                Image(systemName: "arrow.clockwise")
+            }
+            .help("Refresh")
+            .accessibilityLabel("Refresh")
+        }
+        .disabled(model.simulate)
     }
 
     private func instruction(_ n: String, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
@@ -971,6 +1020,7 @@ struct RoomMeasureWizard: View {
             switch model.phase {
             case .ready:
                 Button("Start measurement") { model.start() }.keyboardShortcut(.defaultAction)
+                    .disabled(!model.simulate && (model.selectedInput == nil || model.groupProblem != nil || model.calibrationPath.isEmpty))
                 Button("Close") { close() }
             case .running:
                 Button("Stop") { model.cancel() }.keyboardShortcut(.cancelAction)
@@ -984,7 +1034,7 @@ struct RoomMeasureWizard: View {
                 Button("Start over") { model.reset() }.keyboardShortcut(.defaultAction)
                 Button("Close") { model.reset(); close() }
             case .finished:
-                if let draft = model.draft {
+                if let draft = model.draft, !model.simulate {
                     Button("Save and turn on") { save(draft, true); model.reset() }.keyboardShortcut(.defaultAction)
                     Button("Save") { save(draft, false); model.reset() }
                 }

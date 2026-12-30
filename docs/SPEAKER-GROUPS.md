@@ -72,6 +72,9 @@ With "pause", the group pauses and names the DAC that went away; with "carry on"
 
 ## What is not verified
 
+For a repeatable check of rate compatibility, channel maps, measurement and playback, see the
+[room and speaker group verification guide](ROOM-AUDIO-VERIFICATION.md).
+
 - Hand testing on the Fosi Audio ZD3 and FiiO K11 is not a measurement. Not yet measured from the app on real DACs: bit-exact leader, follower quality, quad channel for channel, the Identify tone, the sliders, a real unplug, one hour of playback. [verification/hardware/SPEAKER-GROUPS.md](../verification/hardware/SPEAKER-GROUPS.md) is the script for the next session.
 - From the 11-06 session: start offsets are repeatable to about the measurement's noise (σ 21 µs) in typical runs, but 3 of 49 drift-corrected runs came in about 3.5 ms (166 frames) late, unexplained; the follower crept about 0.2 ms between 1.6 s and 15.6 s and had not flattened (the 2026-11-07 mic session: a steady +13.5 ppm for 2 minutes, not a settling); the Fosi against FiiO drift over 300 s was not measured.
 - The Room Portrait in the wizard still draws its stereo/5.1 sketch for a quad.
@@ -80,6 +83,10 @@ With "pause", the group pauses and names the DAC that went away; with "carry on"
 ## Screens and demo
 
 The screens here come from a demonstration group and from virtual audio devices (Vespertine Loopback and BlackHole 2ch) standing in for two stereo DACs. They show the interface, not a measurement of real DACs.
+
+**The 3D editor.** This demo uses six two-channel outputs for a 7.1.4 layout. A line joins a displaced label to its speaker when two cabinets overlap in the current view.
+
+![The 7.1.4 room with all twelve speaker labels visible, including the subwoofer and four height speakers](screenshots/speaker-groups-714.png)
 
 **The signal path with a group playing.** A 5.1 test file folded into the quad by speaker position: the leader's pair is bit-perfect and says it is the clock leader; the other pair is marked resampled, and the group as a whole is not labelled BIT-PERFECT.
 

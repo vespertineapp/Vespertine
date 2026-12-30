@@ -83,7 +83,7 @@ struct EqualizerWindow: View {
                 List(selection: $selection) {
                     ForEach(settings.eqPresets) { preset in
                         HStack {
-                            Text(preset.name).lineLimit(1)
+                            Text(preset.name).lineLimit(2).help(preset.name)
                             Spacer()
                             if let device = model.activeDevice, settings.eqPreset(for: device)?.id == preset.id {
                                 Image(systemName: "hifispeaker.fill").font(.system(size: 10)).foregroundStyle(Palette.brass)
@@ -244,11 +244,11 @@ struct EqualizerEditor: View {
         let bypass = model.activeDevice.flatMap { model.settings.eqPreset(for: $0)?.id == preset.id ? model.equalizerStatus.reason : nil }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
-                    TextField("Name", text: $preset.name)
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField("Name", text: $preset.name, axis: .vertical)
+                        .lineLimit(1...3)
                         .textFieldStyle(.plain)
                         .font(Typeface.serif(24)).foregroundStyle(Palette.text)
-                    Spacer()
                     if let device = model.activeDevice {
                         Toggle("Use on \(device.name)", isOn: Binding(
                             get: { model.settings.eqPreset(for: device)?.id == preset.id },
@@ -275,9 +275,10 @@ struct EqualizerEditor: View {
                         Button("Set Preamp to \(preset.preampForNoClipping(sampleRate: sampleRate).formatted(.number.precision(.fractionLength(1)))) dB") {
                             preset.preampDB = preset.preampForNoClipping(sampleRate: sampleRate)
                         }
+                        .disabled(preset.preampDB == EQPreset.preampRange.lowerBound)
                         .controlSize(.small)
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .contain)
                 }
                 Hairline()
                 bands
@@ -310,7 +311,7 @@ struct EqualizerEditor: View {
                             ForEach(EQBand.Kind.allCases) { Text($0.label).tag($0) }
                         }
                         .labelsHidden().frame(width: 110)
-                        unitField("Frequency", value: $band.frequency, unit: "Hz", digits: 0)
+                        unitField("Frequency", value: $band.frequency, unit: "Hz", digits: 2)
                         unitField("Gain", value: $band.gainDB, unit: "dB", digits: 1)
                             .disabled(!band.kind.hasGain)
                         unitField("Q", value: $band.q, unit: "", digits: 2)
@@ -326,7 +327,11 @@ struct EqualizerEditor: View {
 
     private func unitField(_ label: LocalizedStringKey, value: Binding<Double>, unit: String, digits: Int) -> some View {
         HStack(spacing: 4) {
-            TextField(label, value: value, format: .number.precision(.fractionLength(0...digits)))
+            let bounds = unit == "Hz" ? EQBand.frequencyRange : unit == "dB" ? EQBand.gainRange : EQBand.qRange
+            TextField(label, value: Binding(get: { value.wrappedValue }, set: { next in
+                guard next.isFinite else { return }
+                value.wrappedValue = min(max(next, bounds.lowerBound), bounds.upperBound)
+            }), format: .number.grouping(.never).precision(.fractionLength(0...digits)))
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)

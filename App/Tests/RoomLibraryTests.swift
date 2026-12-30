@@ -20,6 +20,67 @@ struct RoomLibraryTests {
                            layout: .stereo, channelMap: .standard(.stereo), micSerial: "1", calibrationSHA256: nil, target: .flat, filters: filters)
     }
 
+    @Test("Projected speaker labels stay in the canvas and clear nearby cabinets and labels")
+    func speakerLabelPlacement() {
+        let bounds = CGRect(x: 0, y: 0, width: 300, height: 200)
+        let edge = CGRect(x: -4, y: -30, width: 30, height: 14)
+        var occupied = [CGRect(x: 0, y: 0, width: 40, height: 24)]
+        for _ in 0..<4 {
+            let label = Room3DScene.labelFrame(edge, within: bounds, avoiding: occupied)
+            #expect(bounds.contains(label))
+            #expect(!occupied.contains { label.intersects($0) })
+            occupied.append(label)
+        }
+    }
+
+    @Test("Microphone selection keeps the exact input and resets a channel only when needed")
+    func microphoneIdentity() {
+        let model = RoomMeasureModel(arguments: [])
+        let mic = RoomAudioDevice(id: 1, name: "UMIK-2", uid: "a", channels: 2, nominalRate: 48_000)
+        let other = RoomAudioDevice(id: 2, name: mic.name, uid: "b", channels: 2, nominalRate: 48_000)
+        model.refreshInputs([mic, other])
+        #expect(model.selectedInput == nil)
+        #expect(model.inputTitle(mic) != model.inputTitle(other))
+        model.inputUID = other.uid
+        model.inputChannel = 1
+        model.refreshInputs([other, mic])
+        #expect(model.selectedInput == other && model.inputChannel == 1)
+        model.refreshInputs([mic])
+        #expect(model.selectedInput == nil)
+        model.inputUID = mic.uid
+        #expect(model.selectedInput == mic && model.inputChannel == 0)
+    }
+
+    @Test("A calibration belongs to one device and one input channel")
+    func calibrationAssociation() throws {
+        let (root, defaults, suite) = try scratch()
+        defer { defaults.removePersistentDomain(forName: suite); try? FileManager.default.removeItem(at: root) }
+        let model = RoomMeasureModel(arguments: [], preferences: defaults)
+        model.inputUID = "interface"
+        model.inputChannel = 1
+        model.calibrationPath = "/second.cal"
+        model.rememberCalibration()
+        model.inputChannel = 0
+        #expect(model.calibrationPath.isEmpty)
+        model.inputUID = "other"
+        model.inputChannel = 1
+        #expect(model.calibrationPath.isEmpty)
+        model.inputUID = "interface"
+        model.inputChannel = 1
+        #expect(model.calibrationPath == "/second.cal")
+    }
+
+    @Test("A missing calibration fails before playback is interrupted")
+    func calibrationPreflight() {
+        let model = RoomMeasureModel(arguments: [])
+        model.calibrationPath = "/nonexistent-calibration-\(UUID()).cal"
+        model.pausePlayback = { Issue.record("Playback should not pause") }
+        model.start()
+        #expect(model.phase == .failed)
+        model.reset()
+        #expect(model.phase == .ready)
+    }
+
     @Test("Profiles and the one switched on, saved in the old preferences, come over and are written to the library file")
     func migratesPreferences() throws {
         let (root, defaults, suite) = try scratch()

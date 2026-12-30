@@ -101,7 +101,8 @@ public enum RoomAPO {
             if let scope { for s in scope { change(&own[s, default: Part()]) } } else { change(&shared) }
         }
 
-        for raw in text.components(separatedBy: .newlines) {
+        let body = text.first == "\u{FEFF}" ? text.dropFirst() : text[...]
+        for raw in body.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             lineNumber += 1
             let line = raw.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty, !line.hasPrefix("#"), !line.hasPrefix(";"), let colon = line.firstIndex(of: ":") else { continue }
@@ -119,8 +120,13 @@ public enum RoomAPO {
                 guard let db = tokens.first.flatMap(EQPreset.number) else { throw EQImportError.unreadable(line: lineNumber) }
                 if scope == nil { preampDB += db } else { update { $0.levelDB += db } }
             case "delay":
-                guard let value = tokens.first.flatMap(EQPreset.number), value >= 0 else { throw EQImportError.unreadable(line: lineNumber) }
-                guard tokens.count < 2 || tokens[1].lowercased() == "ms" else { throw EQImportError.delayInSamples(line: lineNumber) }
+                guard let token = tokens.first?.lowercased() else { throw EQImportError.unreadable(line: lineNumber) }
+                let number = token.prefix { "+-.0123456789,e".contains($0) }
+                let suffix = token.dropFirst(number.count)
+                guard let value = EQPreset.number(String(number)), value >= 0 else { throw EQImportError.unreadable(line: lineNumber) }
+                guard (suffix.isEmpty || suffix == "ms"), tokens.count < 2 || tokens[1].lowercased() == "ms" else {
+                    throw EQImportError.delayInSamples(line: lineNumber)
+                }
                 update { $0.delayMs += value }
             case "graphiceq":
                 throw EQImportError.graphicEQ
@@ -158,13 +164,13 @@ public enum RoomAPO {
     /// `profile` as Equalizer APO text, which `profile(_:name:deviceUID:)` reads back. Measured filters (impulse
     /// responses) can't be written as text; a comment names them.
     public static func text(_ profile: RoomProfile) -> String {
-        var lines = ["# \(profile.name)", String(format: "Preamp: %.1f dB", profile.filters.preampDB)]
+        var lines = ["# \(profile.name)", String(format: "Preamp: %.10g dB", profile.filters.preampDB)]
         for entry in profile.channelMap.entries.sorted(by: { $0.output < $1.output }) {
             let speaker = entry.speaker
             let alignment = profile.alignment(for: speaker)
             lines.append("Channel: " + name(speaker))
-            if alignment.levelDB != 0 { lines.append(String(format: "Preamp: %.1f dB", alignment.levelDB)) }
-            if alignment.delayMs > 0 { lines.append(String(format: "Delay: %.2f ms", alignment.delayMs)) }
+            if alignment.levelDB != 0 { lines.append(String(format: "Preamp: %.10g dB", alignment.levelDB)) }
+            if alignment.delayMs > 0 { lines.append(String(format: "Delay: %.10g ms", alignment.delayMs)) }
             if let impulse = profile.impulses?[speaker] { lines.append("# Convolution: \(impulse.name) (impulse responses aren't exported)") }
             let bands = profile.filters.channels[speaker] ?? []
             let filters = EQPreset(name: profile.name, bands: bands).apoText.components(separatedBy: "\n").dropFirst().filter { !$0.isEmpty }

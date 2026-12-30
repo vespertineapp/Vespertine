@@ -35,7 +35,7 @@ final class RoomStimulusPlayer: @unchecked Sendable {
     private let samples: UnsafeMutablePointer<Float>
     private let count: Int
     private let channels: [Int]
-    private let position = UnsafeMutablePointer<Int>.allocate(capacity: 1)
+    private let position: UnsafeMutablePointer<Int>
     private var procID: AudioDeviceIOProcID?
     private let queue = DispatchQueue(label: "org.szeremeta.vespertine.room-player", qos: .userInteractive)
 
@@ -46,9 +46,11 @@ final class RoomStimulusPlayer: @unchecked Sendable {
         channels = stimulus.tracks.map(\.channel)
         let name = HAL.getString(device, .global(kAudioObjectPropertyName)) ?? "The output"
         let actual = (try? HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
-        guard actual >= 8_000 else { throw RoomHardwareError("\(name)'s sample rate couldn't be read.") }
+        guard actual.isFinite, actual >= 8_000, actual <= 1_536_000 else { throw RoomHardwareError("\(name)'s sample rate couldn't be read.") }
         // The IOProc writes Float32; every output stream has to be on it.
-        for stream in (try? HAL.getArray(device, .output(kAudioDevicePropertyStreams), of: AudioStreamID.self)) ?? [] {
+        let streams = try HAL.getArray(device, .output(kAudioDevicePropertyStreams), of: AudioStreamID.self)
+        guard !streams.isEmpty else { throw RoomHardwareError("\(name) has no output streams.") }
+        for stream in streams {
             guard let format = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
                   CaptureStreamFormat(format).isFloat32 else {
                 throw RoomHardwareError("\(name)'s output isn't on Float32 (set it in Audio MIDI Setup).")
@@ -69,6 +71,7 @@ final class RoomStimulusPlayer: @unchecked Sendable {
         for (t, track) in converted.enumerated() {
             (samples + t * count).initialize(from: track, count: count)
         }
+        position = .allocate(capacity: 1)
         position.initialize(to: 0)
     }
 
@@ -96,9 +99,11 @@ final class RoomStimulusPlayer: @unchecked Sendable {
         var id: AudioDeviceIOProcID?
         try check(AudioDeviceCreateIOProcIDWithBlock(&id, device, queue) { _, _, _, outputData, _ in
             let list = UnsafeMutableAudioBufferListPointer(outputData)
-            var firstChannel = 0
+            var firstChannel = 0, advanced = 0
             for buffer in list {
                 let width = Int(buffer.mNumberChannels)
+                // Disabled streams still occupy their original channel slots.
+                defer { firstChannel += width }
                 guard let data = buffer.mData?.assumingMemoryBound(to: Float.self), width > 0 else { continue }
                 let frames = Int(buffer.mDataByteSize) / (MemoryLayout<Float>.size * width)
                 memset(buffer.mData, 0, Int(buffer.mDataByteSize))
@@ -109,9 +114,9 @@ final class RoomStimulusPlayer: @unchecked Sendable {
                         if p < count { data[f * width + column] = track[p] }
                     }
                 }
-                firstChannel += width
+                advanced = max(advanced, frames)
             }
-            position.pointee += list.first.map { Int($0.mDataByteSize) / (MemoryLayout<Float>.size * max(1, Int($0.mNumberChannels))) } ?? 0
+            position.pointee += advanced
         }, "AudioDeviceCreateIOProcIDWithBlock (output)")
         procID = id
         try check(AudioDeviceStart(device, id), "AudioDeviceStart (output)")
@@ -130,7 +135,6 @@ public final class CoreAudioRoomDevice: RoomCaptureDevice, @unchecked Sendable {
     private let lock = NSLock()
     private var recorder: LoopbackRecorder?
     private var player: RoomStimulusPlayer?
-    private var channel = 0
     private var cursor = 0
     private var seenDiscontinuities = 0
     private var devices: [AudioObjectID] = []
@@ -146,27 +150,28 @@ public final class CoreAudioRoomDevice: RoomCaptureDevice, @unchecked Sendable {
         return try LoopbackRecorder.plan(for: inputDevice, outputRate: outputRate, sharesDeviceWithOutput: inputDevice == outputDevice).captureRate
     }
 
+    public static func groupMeasurementRate(inputDevice: UInt32, members: [OutputDevice]) throws -> Double {
+        let input = try LoopbackRecorder.describe(inputDevice, fixedRate: nil)
+        let rates = GroupCapabilities.combined(members.map(\.capabilities)).sampleRates
+        return try CaptureInputPlanner.groupPlan(input, outputRates: rates).captureRate
+    }
+
     public func start(request: RoomCaptureRequest, stimulus: RoomStimulus) throws {
         lock.lock(); defer { lock.unlock() }
         stopLocked()
         let rate = request.layout.sampleRate
         // The microphone records at a rate it supports (the layout's, chosen by `measurementRate`); the output keeps its own.
         let recorder = try LoopbackRecorder(measuring: request.inputDevice, outputRate: rate, onlyRate: rate, sharesDeviceWithOutput: request.inputDevice == request.outputDevice,
-                                            maxChannels: min(64, max(8, request.inputChannel + 1)))
+                                            maxChannels: 1, firstChannel: request.inputChannel)
         guard abs(recorder.captureRate - rate) < 0.5 else {
             recorder.restore()
             throw RoomHardwareError("The microphone records at \(Int(recorder.captureRate)) Hz, not the measurement's \(Int(rate)) Hz.")
-        }
-        guard request.inputChannel < recorder.channels else {
-            recorder.restore()
-            throw RoomHardwareError("The input has \(recorder.channels) channels, not \(request.inputChannel + 1).")
         }
         let player: RoomStimulusPlayer
         do { player = try RoomStimulusPlayer(device: request.outputDevice, stimulus: stimulus, rate: rate) }
         catch { recorder.restore(); throw error }
         self.recorder = recorder
         self.player = player
-        channel = request.inputChannel
         cursor = 0
         seenDiscontinuities = 0
         devices = [request.inputDevice, request.outputDevice]
@@ -185,7 +190,7 @@ public final class CoreAudioRoomDevice: RoomCaptureDevice, @unchecked Sendable {
                                                         connected: GroupAggregateDevice.isConnected(uid:))
         }
         recorder.drain()
-        let all = recorder.samples[channel]
+        let all = recorder.samples[0]
         let take = min(maxFrames, all.count - cursor)
         let frames = take > 0 ? Array(all[cursor..<cursor + take]) : []
         cursor += take
@@ -247,6 +252,17 @@ public enum RoomDeviceDirectory {
         return RoomAudioDevice(id: id, name: name, uid: uid, channels: channelCount(id, scope: scope), nominalRate: rate)
     }
 
+    /// Inputs for an explicit selection. Re-resolve by persistent UID before recording.
+    public static func inputs() -> [RoomAudioDevice] {
+        DeviceQuery.allDeviceIDs().compactMap { describe($0, scope: kAudioObjectPropertyScopeInput) }
+            .filter { $0.channels > 0 && !$0.uid.isEmpty }
+    }
+
+    public static func measurementOutput(uid: String?) -> RoomAudioDevice? {
+        if let uid { return output(uid: uid) }
+        return defaultOutput()
+    }
+
     /// The first input device whose name contains `fragment` (case-insensitive).
     public static func inputDevice(named fragment: String) -> RoomAudioDevice? {
         for id in DeviceQuery.allDeviceIDs() {
@@ -301,7 +317,7 @@ public final class SimulatedRoomDevice: RoomCaptureDevice, @unchecked Sendable {
     /// RBJ cookbook) and a one-pole treble roll-off.
     private func speaker(_ channel: Int, playing samples: [Float], rate: Double, frames: Int) -> [Double] {
         let g = gain[channel] ?? 0.04
-        let shift = Int(((delaySeconds[channel] ?? 0.009) * rate).rounded())
+        let shift = Int(((delaySeconds[channel] ?? (0.010 + Double(channel) * 0.0004)) * rate).rounded())
         let f0 = channel == 0 ? 63.0 : 71.0, q = 3.0, boost = 7.0
         let a: Double = pow(10, boost / 40), w: Double = 2 * Double.pi * f0 / rate
         let alpha: Double = sin(w) / (2 * q), cw: Double = cos(w)

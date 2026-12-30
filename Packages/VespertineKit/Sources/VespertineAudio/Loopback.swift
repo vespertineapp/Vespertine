@@ -288,8 +288,9 @@ final class LoopbackRecorder {
     /// input offers. The input's own rate is moved to it for the recording (restored by `restore()`).
     /// `onlyRate`: record at exactly that rate (the one `plan` chose earlier), moving the input to it if it offers it.
     convenience init(measuring device: AudioObjectID, outputRate: Double, onlyRate: Double? = nil, sharesDeviceWithOutput: Bool,
-                     maxChannels: Int = 8) throws {
-        try self.init(device: device, outputRate: outputRate, fixedRate: sharesDeviceWithOutput, onlyRate: onlyRate, maxChannels: maxChannels)
+                     maxChannels: Int = 8, firstChannel: Int = 0) throws {
+        try self.init(device: device, outputRate: outputRate, fixedRate: sharesDeviceWithOutput, onlyRate: onlyRate,
+                      maxChannels: maxChannels, firstChannel: firstChannel)
     }
 
     /// What Core Audio says the input offers (read-only).
@@ -311,11 +312,12 @@ final class LoopbackRecorder {
             })
         }
         var rates = DeviceQuery.nominalRates(device)
+        if rates.isEmpty { rates = [nominal] }
         if let onlyRate { rates = rates.filter { abs($0 - onlyRate) < 0.5 } }
         if let fixedRate {
             return CaptureInputDescription(name: name, nominalRate: fixedRate, supportedRates: [fixedRate], streams: described, sharesDeviceWithOutput: true)
         }
-        return CaptureInputDescription(name: name, nominalRate: nominal, supportedRates: rates.isEmpty && onlyRate == nil ? [nominal] : rates, streams: described)
+        return CaptureInputDescription(name: name, nominalRate: nominal, supportedRates: rates, streams: described)
     }
 
     /// The plan for `device` without touching it.
@@ -350,7 +352,8 @@ final class LoopbackRecorder {
         }
         let rate = plan.captureRate
         let streams = (try? HAL.getArray(device, .input(kAudioDevicePropertyStreams), of: AudioStreamID.self)) ?? []
-        var setup = Setup(rate: rate, kinds: plan.kinds, channels: 0)
+        guard streams.count == plan.kinds.count else { throw LoopbackError.inputFormat(name) }
+        var setup = Setup(rate: rate, kinds: [], channels: 0)
         do {
             if plan.changesNominalRate {
                 setup.changedRate = description.nominalRate
@@ -374,15 +377,19 @@ final class LoopbackRecorder {
                     do {
                         try HAL.set(stream, .global(kAudioStreamPropertyVirtualFormat), change)
                         setup.formats.append((stream, current))
-                        current = change
+                        // The HAL may accept a request but keep a different format. Read it back below.
                     } catch {
                         // Not settable (an aggregate, say): fine when it is readable as it is.
                         guard CaptureStreamFormat(current).sampleKind != nil, abs(current.mSampleRate - rate) < 0.5 else { throw LoopbackError.inputFormat(name) }
                     }
                 }
-                guard abs(current.mSampleRate - rate) < 0.5, let read = CaptureStreamFormat(current).sampleKind else { throw LoopbackError.inputFormat(name) }
-                setup.kinds[i] = read
-                setup.channels += Int(current.mChannelsPerFrame)
+                current = try HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription())
+                let actual = CaptureStreamFormat(current)
+                guard abs(current.mSampleRate - rate) < 0.5, let read = actual.sampleKind,
+                      actual.channels == description.streams[i].current.channels else { throw LoopbackError.inputFormat(name) }
+                // The IOProc indexes buffers. A planar stream contributes one per channel.
+                setup.kinds.append(contentsOf: repeatElement(read, count: actual.interleaved ? 1 : min(actual.channels, Int(NRT_CAPTURE_MAX_BUFFERS))))
+                setup.channels += actual.channels
             }
         } catch {
             setup.undo(device)
@@ -391,15 +398,19 @@ final class LoopbackRecorder {
         return setup
     }
 
-    private init(device: AudioObjectID, outputRate: Double, fixedRate: Bool, onlyRate: Double?, maxChannels: Int) throws {
+    private init(device: AudioObjectID, outputRate: Double, fixedRate: Bool, onlyRate: Double?, maxChannels: Int, firstChannel: Int = 0) throws {
         self.device = device
         let name = HAL.getString(device, .global(kAudioObjectPropertyName)) ?? "The input"
         self.name = name
         let setup = try Self.prepare(device, name: name, outputRate: outputRate, fixedRate: fixedRate, onlyRate: onlyRate)
+        guard firstChannel >= 0, firstChannel < min(setup.channels, Int(NRT_CAPTURE_MAX_BUFFERS)) else {
+            setup.undo(device)
+            throw LoopbackError.inputFormat(name)
+        }
         captureRate = setup.rate
         changedRate = setup.changedRate
         changedFormats = setup.formats
-        channels = max(1, min(setup.channels, maxChannels))
+        channels = max(1, min(setup.channels - firstChannel, maxChannels))
         let maxSlice = (try? HAL.get(device, .global(kAudioDevicePropertyBufferFrameSizeRange), initial: AudioValueRange()))
             .map { UInt32(min(max($0.mMaximum, 4096), 65_536)) } ?? 16_384
         guard let ring = nrt_ring_create(UInt32(max(setup.rate, 44_100) * 4), UInt32(channels)) else {
@@ -411,6 +422,7 @@ final class LoopbackRecorder {
             setup.undo(device)
             throw CoreAudioError(-1, "allocate capture")
         }
+        nrt_capture_set_first_channel(capture, UInt32(firstChannel))
         for (i, kind) in setup.kinds.enumerated() { nrt_capture_set_kind(capture, UInt32(i), kind.rawValue) }
         self.ring = ring
         self.capture = capture

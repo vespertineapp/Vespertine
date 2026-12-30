@@ -972,6 +972,21 @@ static void capture_audit(void) {
     nrt_ring_reset(ring);
     nrt_capture_ioproc(0, &time, list, &time, &none, &time, capture);
     assert(nrt_ring_readable(ring) == 512);
+    // Skip a whole plane and one channel in the next, interleaved integer buffer.
+    int16_t inputs[512][3];
+    for (int i = 0; i < 512; i++) {
+        inputs[i][0] = 0; inputs[i][1] = 16384; inputs[i][2] = -8192;
+    }
+    list->mBuffers[0] = (AudioBuffer){1, 0, NULL};  // Unused stream disabled by the driver.
+    list->mBuffers[1] = (AudioBuffer){3, sizeof inputs, inputs};
+    nrt_ring_reset(ring);
+    nrt_capture_set_kind(capture, 1, NRT_SAMPLE_INT16);
+    nrt_capture_set_first_channel(capture, 2);
+    nrt_capture_ioproc(0, &time, list, &time, &none, &time, capture);
+    for (int i = 0; i < 512; i++) {
+        assert(nrt_ring_read(ring, frame, 1) == 1);
+        assert(frame[0] == 0.5f && frame[1] == -0.25f);
+    }
     free(list);
     nrt_capture_destroy(capture);
     nrt_ring_destroy(ring);

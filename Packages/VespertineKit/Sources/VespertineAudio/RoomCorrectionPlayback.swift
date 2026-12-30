@@ -52,6 +52,9 @@ public struct RoomCorrectionPlayback: Hashable, Sendable, Codable {
     /// A profile measured on a speaker group: how its DACs were clocked then. Its delays already hold the delay between them
     /// (`GroupDelay.chain`). nil for any other profile.
     public var measuredGroupClock: GroupClockContext?
+    /// For a group, the complete aggregate width, including unused outputs. Zero means
+    /// the profile's speaker map no longer matches and should be reported as bypassed.
+    private var groupWidth: Int?
 
     public static let maxChannels = Int(NRT_ROOM_MAX_CHANNELS)
     public static let maxBandsPerChannel = Int(NRT_ROOM_MAX_SECTIONS)
@@ -74,7 +77,7 @@ public struct RoomCorrectionPlayback: Hashable, Sendable, Codable {
     public init(profile source: RoomProfile, impulseDirectory: URL = RoomImpulse.defaultDirectory) {
         // The profile as it plays: at its strength.
         let profile = source.atStrength
-        let outputs = (profile.channelMap.entries.map(\.output).max() ?? -1) + 1
+        let outputs = min(profile.channelMap.entries.map(\.output).max() ?? -1, Self.maxChannels - 1) + 1
         var channels = [RoomChannelPlayback](repeating: RoomChannelPlayback(), count: max(0, min(outputs, Self.maxChannels)))
         for entry in profile.channelMap.entries where entry.output >= 0 && entry.output < channels.count {
             let alignment = profile.alignment(for: entry.speaker).clamped
@@ -87,6 +90,16 @@ public struct RoomCorrectionPlayback: Hashable, Sendable, Codable {
         measuredGroupClock = profile.origin == .measured ? profile.groupClock : nil
     }
 
+    /// A stereo fallback after member loss must never inherit the first two filters
+    /// of a different aggregate. Keep the name so Signal Path can explain the bypass.
+    public init(profile: RoomProfile, group: SpeakerGroup) {
+        self.init(profile: profile)
+        guard profile.applies(to: group), group.totalChannels >= channels.count,
+              group.totalChannels <= Self.maxChannels else { groupWidth = 0; return }
+        groupWidth = group.totalChannels
+        channels.append(contentsOf: repeatElement(RoomChannelPlayback(), count: group.totalChannels - channels.count))
+    }
+
     /// Changes nothing: no preamp and no channel with an effect.
     public var isFlat: Bool { preampDB == 0 && !channels.contains(where: \.isActive) }
 
@@ -96,7 +109,7 @@ public struct RoomCorrectionPlayback: Hashable, Sendable, Codable {
     public func changesOnlyTiming<Channels: Sequence>(channels used: Channels) -> Bool where Channels.Element == Int {
         guard preampDB == 0 else { return false }
         return used.allSatisfy { c in
-            guard c < channels.count else { return true }
+            guard channels.indices.contains(c) else { return true }
             let channel = channels[c]
             return channel.levelDB == 0 && !channel.bands.contains(where: \.isActive) && channel.impulse == nil && !channel.inverted
                 && !(channel.advancePPM > 0)
@@ -105,7 +118,10 @@ public struct RoomCorrectionPlayback: Hashable, Sendable, Codable {
 
     /// The stream's channels line up with the speakers it was made for: the same layout, or the front left and right
     /// of a surround profile for stereo music. Anything else (mono, a surround stream on a stereo profile) bypasses it.
-    public func applies(channels count: Int) -> Bool { count == channels.count || (count == 2 && channels.count > 2) }
+    public func applies(channels count: Int) -> Bool {
+        if let groupWidth { return groupWidth > 0 && count == groupWidth }
+        return count == channels.count || (count == 2 && channels.count > 2)
+    }
 
     public var preampGain: Double { pow(10, min(max(preampDB, EQPreset.preampRange.lowerBound), 0) / 20) }
 
@@ -171,10 +187,10 @@ public struct RoomCorrectionPlayback: Hashable, Sendable, Codable {
     /// Channel `channel`'s response in dB from its bands, preamp and level (the delay doesn't change it; a measured
     /// filter isn't included), at each of `frequencies`.
     public func responseDB(channel: Int, at frequencies: [Double], sampleRate: Double) -> [Double] {
-        let correction = channel < channels.count ? channels[channel] : RoomChannelPlayback()
-        let bands = Array(correction.bands.prefix(Self.maxBandsPerChannel))
+        let correction = channels.indices.contains(channel) ? channels[channel] : RoomChannelPlayback()
+        let bands = correction.bands
         let offset: Double = 20 * log10(preampGain) + correction.levelDB
-        return EQPreset(name: name, preampDB: 0, bands: bands).responseDB(at: frequencies, sampleRate: sampleRate).map { $0 + offset }
+        return EQPreset(name: name, preampDB: 0, bands: bands).responseDB(at: frequencies, sampleRate: sampleRate, limit: RoomCorrectionPlayback.maxBandsPerChannel).map { $0 + offset }
     }
 
     /// Installs the delay, level and bands of `correction` (nil: none) on `context` for a stream of `channelCount`
