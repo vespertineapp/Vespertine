@@ -313,6 +313,9 @@ final class ElementaryDolbySource: DolbyFrameSource {
     /// After a seek: frames are dropped until one starts audio. The offset assumes every unit is the size of the
     /// first, so after an incomplete set it can land inside a unit, where the next frame may be a dependent one.
     private var aligning = false
+    /// Only the local object path uses this. The receiver still gets the
+    /// original syncframes, with no fabricated compressed packets.
+    private(set) var gapBeforeFrame = 0
     let sampleRate: Double
     let isEnhanced: Bool
     let totalSamples: Int64
@@ -345,17 +348,28 @@ final class ElementaryDolbySource: DolbyFrameSource {
     deinit { try? handle.close() }
 
     func next() throws -> DolbyFrames.Frame? {
+        var skipped = 0
+        gapBeforeFrame = 0
         while true {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if let f = DolbyFrames.frame(in: buffer, at: 0) {
                 buffer.removeFirst(f.bytes.count)
                 if aligning, !f.startsAudio { continue }
+                // Resynchronization across a whole number of constant-size
+                // units gives a known hole in the raw stream's sample clock.
+                if !aligning, f.startsAudio, skipped > 0, skipped.isMultiple(of: unitBytes),
+                   skipped / unitBytes <= 12_000 / samplesPerUnit {
+                    gapBeforeFrame = skipped / unitBytes * samplesPerUnit
+                }
                 aligning = false
                 return f
             }
             if buffer.count >= 2, damagedHeader || (!(buffer[0] == 0x0B && buffer[1] == 0x77) && (buffer.count > 4096 || eof)) {
                 // Resync: drop to the next sync word. A last byte that could start one stays for the next read.
+                let previous = buffer.count
                 if let i = (1..<buffer.count - 1).first(where: { buffer[$0] == 0x0B && buffer[$0 + 1] == 0x77 }) { buffer.removeFirst(i) }
                 else { buffer.removeFirst(buffer.count - (!eof && buffer.last == 0x0B ? 1 : 0)) }
+                skipped = min(4 << 20, skipped + previous - buffer.count)
                 continue
             }
             if eof { return nil }

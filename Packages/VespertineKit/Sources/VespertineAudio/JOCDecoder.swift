@@ -84,9 +84,10 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         recovery = nil
     }
 
-    private func packet() throws -> (bytes: [UInt8], frames: Int)? {
+    private func packet() throws -> (bytes: [UInt8], frames: Int, gap: Int)? {
         guard let first = try pending ?? source.next() else { return nil }
         guard first.startsAudio, (1...6).contains(first.blocks), first.bytes.count <= 65_536 else { throw DTSError.decoding }
+        let gap = (source as? ElementaryDolbySource)?.gapBeforeFrame ?? 0
         var data = first.bytes
         pending = nil
         // MP4 samples already contain dependent frames. The raw and
@@ -96,7 +97,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
             guard !frame.bytes.isEmpty, frame.bytes.count <= 65_536 - data.count else { throw DTSError.decoding }
             data += frame.bytes
         }
-        return (data, first.blocks * 256)
+        return (data, first.blocks * 256, gap)
     }
 
     private func refill() throws -> Bool {
@@ -106,10 +107,10 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
             if drained { return false }
             let next = try packet()
             drained = next == nil
-            if let next { try recovery.enqueue(next.bytes, frames: next.frames) }
+            if let next { try recovery.enqueue(next.bytes, frames: next.frames, gap: next.gap) }
             let data = next?.bytes ?? []
             var produced: Int?
-            if recovery.bedStart == nil, drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))) {
+            if recovery.bedStart == nil, (next?.gap ?? 0) == 0, drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))) {
                 let result = data.withUnsafeBufferPointer {
                     vjoc_push(handle, $0.baseAddress, Int32($0.count), &objects, 4096)
                 }
