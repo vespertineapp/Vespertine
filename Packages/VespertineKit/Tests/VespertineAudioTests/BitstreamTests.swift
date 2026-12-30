@@ -203,6 +203,102 @@ struct BitstreamTests {
         #expect(try Self.carrier(decoder) == whole)
     }
 
+    /// `dependentStream` with unit `drop`'s dependent frame (or its independent frame) left out.
+    private func brokenStream(units: Int, drop: Int, independent: Bool) -> [UInt8] {
+        var stream: [UInt8] = []
+        for u in 0..<units {
+            let tag = UInt8(truncatingIfNeeded: 2 * u)
+            if !(u == drop && independent) { stream += eac3Frame(bytes: 200, blocks: 6, tag: tag) }
+            if !(u == drop && !independent) { stream += eac3Frame(bytes: 120, blocks: 6, dependent: true, tag: tag &+ 1) }
+        }
+        return stream
+    }
+
+    @Test("7.1: an independent frame that lost its dependent one goes out as silence, not as a 5.1 burst in a 7.1 stream")
+    func incompleteSetConcealed() throws {
+        let url = try temporaryFile(brokenStream(units: 10, drop: 4, independent: false))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let out = try Self.carrier(decoder)
+        let complete = BitstreamPacker.eac3Groups(DolbyFrames.frames(in: dependentStream(units: 10, blocks: 6))).map { $0.flatMap(\.bytes) }
+        #expect(unpack(out, lengthInBytes: true).map(\.payload) == complete.enumerated().filter { $0.offset != 4 }.map(\.element))
+        #expect(out.count == 10 * 6144 * 2)
+        #expect(out[(4 * 6144 * 2)..<(5 * 6144 * 2)].allSatisfy { $0 == 0 })
+        #expect(decoder.concealedFrames == 1)
+    }
+
+    @Test("7.1: a dependent frame whose independent frame is missing is never sent in another frame's burst")
+    func orphanDependentConcealed() throws {
+        let url = try temporaryFile(brokenStream(units: 10, drop: 4, independent: true))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let payloads = unpack(try Self.carrier(decoder), lengthInBytes: true).map(\.payload)
+        let complete = BitstreamPacker.eac3Groups(DolbyFrames.frames(in: dependentStream(units: 10, blocks: 6))).map { $0.flatMap(\.bytes) }
+        // Unit 4's dependent joins unit 3's group, so that group is refused as a whole.
+        #expect(payloads == complete.enumerated().filter { $0.offset != 3 && $0.offset != 4 }.map(\.element))
+        #expect(decoder.concealedFrames == 1)
+    }
+
+    @Test("7.1: a seek into a stream with an earlier incomplete set starts at an independent frame, never an orphan dependent")
+    func seekAfterIncompleteSet() throws {
+        // Unit 2 lacks its dependent, so the constant unit size puts unit 6's offset 120 bytes into its independent frame;
+        // the next sync word there is unit 6's dependent frame.
+        let url = try temporaryFile(brokenStream(units: 10, drop: 2, independent: false))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        try decoder.seek(to: 6 * 6144)
+        let buffer = AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 6144)!
+        try decoder.decode(into: buffer, length: 6144)
+        let got = Array(UnsafeBufferPointer(start: buffer.int16ChannelData![0], count: Int(buffer.frameLength) * 2))
+        let first = try #require(unpack(got, lengthInBytes: true).first)
+        let complete = BitstreamPacker.eac3Groups(DolbyFrames.frames(in: dependentStream(units: 10, blocks: 6))).map { $0.flatMap(\.bytes) }
+        #expect(first.payload == complete[7])
+        #expect(decoder.concealedFrames == 0)
+    }
+
+    @Test("7.1: a stream that changes its dependent set for good is followed after one silent burst")
+    func dependentSetChange() throws {
+        // Five units of 5.1, then five of 7.1 (a programme change): one burst at the change is held back, the rest play.
+        var stream: [UInt8] = []
+        for u in 0..<10 {
+            let tag = UInt8(2 * u)
+            stream += eac3Frame(bytes: 200, blocks: 6, tag: tag)
+            if u >= 5 { stream += eac3Frame(bytes: 120, blocks: 6, dependent: true, tag: tag + 1) }
+        }
+        let url = try temporaryFile(stream)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let payloads = unpack(try Self.carrier(decoder), lengthInBytes: true).map(\.payload)
+        let groups = BitstreamPacker.eac3Groups(DolbyFrames.frames(in: stream)).map { $0.flatMap(\.bytes) }
+        #expect(payloads == groups.enumerated().filter { $0.offset != 5 }.map(\.element))
+        #expect(decoder.concealedFrames == 1)
+    }
+
+    @Test("A stream that never starts audio again is not collected without end: a group stops at what a burst can carry")
+    func runawayGroup() throws {
+        let independent = try #require(DolbyFrames.frame(in: eac3Frame(bytes: 200, blocks: 6, tag: 0), at: 0))
+        let dependent = try #require(DolbyFrames.frame(in: eac3Frame(bytes: 4000, blocks: 6, dependent: true, tag: 1), at: 0))
+        var grouper = EAC3Grouper()
+        #expect(grouper.add(independent) == nil)
+        var released = 0
+        for _ in 0..<100 {
+            if grouper.add(dependent) != nil { released += 1 }
+        }
+        // 400 kB of dependent frames, no independent one: let go in groups no bigger than one burst plus a frame.
+        #expect(released >= 14)
+
+        var stream = eac3Frame(bytes: 200, blocks: 6, tag: 0)
+        for _ in 0..<100 { stream += eac3Frame(bytes: 4000, blocks: 6, dependent: true, tag: 1) }
+        stream += eac3Frame(bytes: 200, blocks: 6, tag: 2)
+        let url = try temporaryFile(stream)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let out = try Self.carrier(decoder)
+        #expect(unpack(out, lengthInBytes: true).isEmpty)
+        #expect(out.count <= 2 * 6144 * 2 && out.allSatisfy { $0 == 0 })
+        #expect(decoder.concealedFrames >= 2)
+    }
+
     // MARK: The framers check their input (blind-agent findings B-01 to B-03, docs/VERIFICATION-BLIND.md)
 
     /// A synthetic AC-3 syncframe: 48 kHz, frmsizecod 16 (256 words), bsid 8, `bsmod`.
