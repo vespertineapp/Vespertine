@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Long-stream checks built from small inputs in memory.
+// Long-stream checks built from small inputs in memory: size limits and seek cost.
 import Foundation
 
 private func leb(_ value: Int) -> [UInt8] {
@@ -81,4 +81,38 @@ func long(_ root: URL) throws {
         try check(samples[0] == Array(repeating: Float(target) / 32768, count: 16), "Large stream seek \(target)")
     }
     print("PASS \(data.count) bytes LPCM indexed in \(String(format: "%.3f", indexed)) s, four exact seeks")
+
+    // 2. A stateful stream (LPCM with demixing and reconstruction gain) made four
+    //    minutes long. A seek near the end must not replay everything before it.
+    let source = try boundedInput(root.appendingPathComponent("test_000036.iamf"), limit: 64 << 20)
+    let split = try units(Array(source))
+    var repeated = split.prefix
+    for _ in 0..<48 { for unit in split.units.dropFirst().dropLast() { repeated += unit } }
+    let stateful = try IAMFProgram(Data(repeated))
+    let rate = stateful.rate
+    let near = stateful.frames - rate
+    let continuous = try IAMFRenderer(stateful, output: 9)
+    var reference = [[Float]]()
+    while continuous.position < stateful.frames {
+        let start = continuous.position
+        let block = try continuous.read(8192)
+        if (start..<(start + block[0].count)).contains(near) {
+            reference = block.map { Array($0.dropFirst(near - start).prefix(512)) }
+        }
+    }
+    let seeker = try IAMFRenderer(stateful, output: 9)
+    var clock = Date()
+    try seeker.seek(near)
+    let forward = Date().timeIntervalSince(clock)
+    let first = try seeker.read(reference[0].count)
+    try check(first.map { Array($0.prefix(reference[0].count)) } == reference, "Long forward seek output")
+    clock = Date()
+    try seeker.seek(near - 30 * rate)
+    try seeker.seek(near)
+    let back = Date().timeIntervalSince(clock)
+    try check(try seeker.read(reference[0].count) == reference, "Long backward seek output")
+    let minutes = Double(stateful.frames) / Double(rate) / 60
+    print(String(format: "Stateful %.1f min: forward seek %.3f s, back and forth %.3f s", minutes, forward, back))
+    try check(forward < 0.25 && back < 0.25, "Seek in a long stateful stream replays from the start")
+    print("PASS long stateful seek")
 }

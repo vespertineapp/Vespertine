@@ -134,17 +134,36 @@ struct IAMFChannels {
         system = last.0.system
     }
 
-    mutating func render(_ planes: [[Float]], element: IAMFElement, unit: IAMFUnit, samples: Int, overlap: Int) throws -> [[Float]] {
+    /// The parameter state of one unit: demixing mode and weight, and smoothed
+    /// reconstruction gains. Playback and seeking both advance it once per unit,
+    /// so a seek can restore it without decoding audio.
+    mutating func advance(element: IAMFElement, unit: IAMFUnit) -> (weight: Float, recon: [Int: (prior: Float, current: Float)]) {
         let demix = element.demix.flatMap { unit.params[$0]?.first }
         mode = demix?.mode ?? element.mode
-        let alpha: Float = mode & 3 == 1 ? 0.707 : 1
-        let beta: Float = mode & 3 == 2 ? 0.866 : alpha
-        let delta: Float = mode & 3 == 2 ? 0.866 : 0.707
         if demix == nil { weightIndex = element.weight }
         else if started { weightIndex = max(0, min(10, weightIndex + (mode < 4 ? -1 : 1))) }
         started = true
-        let w = Self.weights[weightIndex]
         let recon = element.recon.flatMap { unit.params[$0]?.first?.recon } ?? [:]
+        var smoothed = [Int: (prior: Float, current: Float)]()
+        for (index, group) in groups.enumerated() where index > 0 && group.2.recon {
+            for bit in 0..<12 {
+                let key = index * 12 + bit
+                guard let gain = recon[key] else { continue }
+                let prior = history[key] ?? 1
+                let current = prior * 0.75 + gain * 0.25
+                history[key] = current
+                smoothed[key] = (prior, current)
+            }
+        }
+        return (Self.weights[weightIndex], smoothed)
+    }
+
+    mutating func render(_ planes: [[Float]], element: IAMFElement, unit: IAMFUnit, samples: Int, overlap: Int) throws -> [[Float]] {
+        let state = advance(element: element, unit: unit)
+        let alpha: Float = mode & 3 == 1 ? 0.707 : 1
+        let beta: Float = mode & 3 == 2 ? 0.866 : alpha
+        let delta: Float = mode & 3 == 2 ? 0.866 : 0.707
+        let w = state.weight
         var channels: [Role: [Float]] = [:]
         var next = 0
         var previous = Shape(0,0,0)
@@ -186,7 +205,7 @@ struct IAMFChannels {
                 if layer.recon {
                     for bit in 0..<12 {
                         let key = index * 12 + bit
-                        guard let gain = recon[key] else { continue }
+                        guard let (prior, current) = state.recon[key] else { continue }
                         var role = Self.reconRoles[bit]
                         if bit == 2 && new == 2 { role = .r2 }
                         if bit == 2 && new == 3 { role = .r3 }
@@ -194,9 +213,6 @@ struct IAMFChannels {
                         if bit == 5 && shape.top == 2 { role = .tf2L }
                         if bit == 6 && shape.top == 2 { role = .tf2R }
                         guard var values = channels[role] else { throw IAMFError("Reconstruction gain channel") }
-                        let prior = history[key] ?? 1
-                        let current = prior * 0.75 + gain * 0.25
-                        history[key] = current
                         for i in values.indices {
                             let angle = Float.pi * 2 / Float(2 * overlap - 1)
                             let factor = i >= overlap ? current :

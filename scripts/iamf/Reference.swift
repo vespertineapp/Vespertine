@@ -31,7 +31,7 @@ final class IAMFHandleBytes: IAMFBytes {
 
 /// The supplied references are canonical PCM WAV files. Match the suite's
 /// per-channel peak, including the left-aligned 24-bit values read by scipy.
-private func compare(_ player: IAMFRenderer, _ url: URL) throws -> (Double, Double) {
+private func compare(_ player: IAMFRenderer, _ url: URL) throws -> (Double, Double, String) {
     let file = try FileHandle(forReadingFrom: url)
     defer { try? file.close() }
     var header = try file.read(upToCount: 44) ?? Data()
@@ -78,14 +78,27 @@ private func compare(_ player: IAMFRenderer, _ url: URL) throws -> (Double, Doub
     try check(try player.read(1)[0].isEmpty, "Trailing frame")
     try player.seek(middle)
     try check(try player.read(probe[0].count) == probe, "Seek sample mismatch")
+    // The same seek through a checkpoint and the codecs' roll distance, as a
+    // long file uses. Lossless coding must be identical. Report lossy drift.
+    let limit = player.replayLimit
+    player.replayLimit = 0
+    if let scale = ProcessInfo.processInfo.environment["IAMF_PREROLL_UNITS"].flatMap(Int.init) { player.preroll = scale }
+    try player.seek(frames)
+    try player.seek(middle)
+    let jumped = try player.read(probe[0].count)
+    player.replayLimit = limit
+    var drift: Float = 0
+    for (a, b) in zip(jumped, probe) { for (x, y) in zip(a, b) { drift = max(drift, abs(x - y)) } }
+    if player.roll == 0 { try check(jumped == probe, "Checkpoint seek differs from playing through") }
+    let jump = drift == 0 ? "exact" : String(format: "%.1f dBFS", 20 * log10(Double(drift)))
     let peak = Double(2 * scale - 1)
     let scores = errors.map { $0 == 0 ? Double.infinity : 10 * log10(peak * peak * Double(frames) / $0) }
-    return (scores.reduce(0, +) / Double(channels), scores.min() ?? 0)
+    return (scores.reduce(0, +) / Double(channels), scores.min() ?? 0, jump)
 }
 
 func references(_ directory: URL, filter: String) throws {
     let names = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
-    print("file\tmix\tsubmix\tlayout\tsystem\tcodec\tframes\tlimit\taverage\tworst\tstatus\treason")
+    print("file\tmix\tsubmix\tlayout\tsystem\tcodec\tframes\tlimit\taverage\tworst\tstatus\treason\tcheckpoint seek")
     for name in names where name.hasSuffix(".iamf") && name.hasPrefix(filter) {
         let stem = String(name.dropLast(5))
         let waves = names.filter { $0.hasPrefix(stem + "_rendered_") && $0.hasSuffix(".wav") }
@@ -102,13 +115,13 @@ func references(_ directory: URL, filter: String) throws {
                     case .success: reason = "Binaural reference"
                     case let .failure(error): reason = String(describing: error)
                     }
-                    print([source, "-", "-", "-", "-", "-", "-", "\(limit)", "-", "-", "unsupported", reason].joined(separator: "\t"))
+                    print([source, "-", "-", "-", "-", "-", "-", "\(limit)", "-", "-", "unsupported", reason, "-"].joined(separator: "\t"))
                     continue
                 }
                 let parts = wave.dropLast(4).split(separator: "_").compactMap { Int($0) }
                 guard parts.count >= 3 else { throw CheckFailure(reason: wave) }
                 let id = parts[parts.count-3], sub = parts[parts.count-2], index = parts[parts.count-1]
-                var system = "-", codec = "-", frames = "-", average = "-", worst = "-"
+                var system = "-", codec = "-", frames = "-", average = "-", worst = "-", jump = "-"
                 var status = "unsupported", reason = ""
                 do {
                     let p = try program.get()
@@ -124,12 +137,13 @@ func references(_ directory: URL, filter: String) throws {
                     let score = try compare(player, directory.appendingPathComponent(wave))
                     average = String(format: "%.5f", score.0)
                     worst = String(format: "%.5f", score.1)
+                    jump = score.2
                     if score.0 < Double(limit) { reason = "PSNR below limit" }
                     else if score.1 < Double(limit) { reason = "At least one channel below limit" }
                     else { status = "pass" }
                 } catch { reason = String(describing: error) }
                 print([source, "\(id)", "\(sub)", "\(index)", system, codec, frames, "\(limit)",
-                       average, worst, status, reason].joined(separator: "\t"))
+                       average, worst, status, reason, jump].joined(separator: "\t"))
             }
         }
     }
