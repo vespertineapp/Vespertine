@@ -347,6 +347,12 @@ final class ElementaryDolbySource: DolbyFrameSource {
 
     deinit { try? handle.close() }
 
+    private func lostSamples(_ skipped: Int) -> Int {
+        guard !aligning, skipped > 0, skipped.isMultiple(of: unitBytes),
+              skipped / unitBytes <= 12_000 / samplesPerUnit else { return 0 }
+        return skipped / unitBytes * samplesPerUnit
+    }
+
     func next() throws -> DolbyFrames.Frame? {
         var skipped = 0
         gapBeforeFrame = 0
@@ -357,10 +363,7 @@ final class ElementaryDolbySource: DolbyFrameSource {
                 if aligning, !f.startsAudio { continue }
                 // Resynchronization across a whole number of constant-size
                 // units gives a known hole in the raw stream's sample clock.
-                if !aligning, f.startsAudio, skipped > 0, skipped.isMultiple(of: unitBytes),
-                   skipped / unitBytes <= 12_000 / samplesPerUnit {
-                    gapBeforeFrame = skipped / unitBytes * samplesPerUnit
-                }
+                if f.startsAudio { gapBeforeFrame = lostSamples(skipped) }
                 aligning = false
                 return f
             }
@@ -372,7 +375,10 @@ final class ElementaryDolbySource: DolbyFrameSource {
                 skipped = min(4 << 20, skipped + previous - buffer.count)
                 continue
             }
-            if eof { return nil }
+            if eof {
+                gapBeforeFrame = lostSamples(skipped + buffer.count)
+                return nil
+            }
             let chunk = try handle.read(upToCount: 65_536) ?? Data()
             if chunk.isEmpty { eof = true } else { buffer += chunk; fileOffset += UInt64(chunk.count) }
         }

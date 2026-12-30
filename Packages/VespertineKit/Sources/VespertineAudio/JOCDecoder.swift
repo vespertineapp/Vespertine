@@ -13,6 +13,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
     private var handle: OpaquePointer?
     private var pending: DolbyFrames.Frame?
     private var drained = false
+    private var lostAtEnd = 0
     private var recovery: SceneRecovery?
     private var objects: [Float]
     private var output: [Float] = []
@@ -74,6 +75,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         handle = session
         pending = nil
         drained = false
+        lostAtEnd = 0
         cursor = 0
         count = 0
     }
@@ -85,6 +87,13 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
     }
 
     private func packet() throws -> (bytes: [UInt8], frames: Int, gap: Int)? {
+        // The lookahead at EOF may have crossed a whole erased unit.
+        // Account for those samples once, before draining the renderer.
+        if lostAtEnd > 0 {
+            let frames = min(1536, lostAtEnd)
+            lostAtEnd -= frames
+            return ([], frames, 0)
+        }
         guard let first = try pending ?? source.next() else { return nil }
         guard first.startsAudio, (1...6).contains(first.blocks), first.bytes.count <= 65_536 else { throw DTSError.decoding }
         let gap = (source as? ElementaryDolbySource)?.gapBeforeFrame ?? 0
@@ -97,6 +106,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
             guard !frame.bytes.isEmpty, frame.bytes.count <= 65_536 - data.count else { throw DTSError.decoding }
             data += frame.bytes
         }
+        if pending == nil { lostAtEnd = (source as? ElementaryDolbySource)?.gapBeforeFrame ?? 0 }
         return (data, first.blocks * 256, gap)
     }
 
