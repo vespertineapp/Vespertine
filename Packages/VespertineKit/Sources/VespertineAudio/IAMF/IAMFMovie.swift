@@ -147,13 +147,19 @@ struct IAMFMovie {
         stream = result
         boundaries = ends
         var metadata = [String: String]()
-        let names = ["©nam": "title", "©ART": "artist", "©alb": "album", "aART": "albumartist",
+        let names = ["©nam": "title", "©ART": "artist", "©alb": "album", "aART": "album_artist",
                      "©day": "date", "©gen": "genre", "©wrt": "composer", "©cmt": "comment"]
         if let list = try? moov.child("udta").child("meta").child("ilst", skip: 4) {
             for tag in try list.children() {
-                guard let key = names[tag.name], let value = try? tag.child("data").body,
-                      (8...4104).contains(value.count) else { continue }
-                metadata[key] = String(data: value.dropFirst(8), encoding: .utf8)
+                guard let value = try? tag.child("data").body, (8...4104).contains(value.count) else { continue }
+                if tag.name == "trkn" || tag.name == "disk" {
+                    var numbers = IAMFReader(value.dropFirst(8))
+                    _ = try numbers.take(2)
+                    let id = try numbers.uint(2), total = try numbers.uint(2)
+                    if id > 0 { metadata[tag.name == "trkn" ? "track" : "disc"] = "\(id)/\(total)" }
+                } else if let key = names[tag.name] {
+                    metadata[key] = String(data: value.dropFirst(8), encoding: .utf8)
+                }
             }
         }
         tags = metadata

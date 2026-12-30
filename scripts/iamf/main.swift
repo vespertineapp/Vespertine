@@ -11,6 +11,23 @@ func smoke(_ root: URL) throws {
     func input(_ name: String) throws -> Data {
         try Data(contentsOf: root.appendingPathComponent(name))
     }
+    var accepted: [String] = []
+    for id in ["000000_3", "000007", "000014", "000016", "000022", "000025", "000027", "000028", "000040",
+               "000063", "000084", "000085", "000091", "000124", "000125", "000127", "000128", "000709"] {
+        let data = try input("test_\(id).iamf")
+        if (try? IAMFProgram(data)) != nil { accepted.append(id) }
+    }
+    try check(accepted.isEmpty, "Invalid streams accepted: \(accepted)")
+    let movie = try input("test_000002_s.mp4")
+    let fragmented = try input("test_000002_f.mp4")
+    for file in [movie, fragmented] {
+        for missing in [1, 9, 257, file.count / 2] {
+            try check((try? IAMFProgram(file.dropLast(missing))) == nil, "Truncated movie")
+        }
+        var bad = file
+        bad.replaceSubrange(0..<16, with: [0,0,0,1,109,111,111,118] + Array(repeating: UInt8.max, count: 8))
+        try check((try? IAMFProgram(bad)) == nil, "Overflowing MP4 box")
+    }
     let raw = try input("test_000002.iamf")
     let program = try IAMFProgram(raw)
     try check(program.rate == 16000 && program.frames == 8000, "duration")

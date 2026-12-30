@@ -5,6 +5,7 @@ import Foundation
 /// Keep different reductions of a speaker distinct until reconstruction ends.
 struct IAMFChannels {
     private enum Role: Hashable {
+        case backC, sub2, topCenter, topFrontC, topRearC, bottomC, bottomL, bottomR, bottomBackL, bottomBackR
         case mono, l2, r2, l3, r3, l, r, center, sub, ls, rs, sideL, sideR, backL, backR
         case tf3L, tf3R, tf2L, tf2R, topL, topR, rearL, rearR, wideL, wideR, midL, midR
     }
@@ -15,6 +16,11 @@ struct IAMFChannels {
             if bed == 1 { return [.mono] }
             if bed == 2 { return [.l2, .r2] }
             if bed == 3 { return [.l3, .r3, .center, .sub, .tf3L, .tf3R] }
+            if system == 7 { return [.l, .r, .center, .sub, .backL, .backR, .wideL, .wideR, .backC, .sub2,
+                                      .sideL, .sideR, .topL, .topR, .topFrontC, .topCenter, .rearL, .rearR,
+                                      .midL, .midR, .topRearC, .bottomC, .bottomL, .bottomR] }
+            if system == 14 { return [.l, .r, .center, .sub, .sideL, .sideR, .backL, .backR, .topL, .topR,
+                                       .topCenter, .rearL, .rearR, .bottomL, .bottomR, .bottomBackL, .bottomBackR] }
             if bed == 9 { return [.l, .r, .center, .sub, .backL, .backR, .wideL, .wideR, .sideL, .sideR,
                                   .topL, .topR, .rearL, .rearR, .midL, .midR] }
             var order: [Role] = [.l, .r, .center, .sub]
@@ -30,7 +36,13 @@ struct IAMFChannels {
         [.sub], [.ls, .rs], [.sideL, .sideR], [.backL, .backR], [.topL, .topR], [.rearL, .rearR],
         [.topL, .topR, .rearL, .rearR], [.l, .r, .center],
         [.wideL, .wideR, .l, .r, .sideL, .sideR, .backL, .backR, .topL, .topR, .midL, .midR, .rearL, .rearR, .center, .sub],
-        [.l, .r], [.sideL, .sideR], [.midL, .midR], [.topL, .topR, .midL, .midR, .rearL, .rearR]
+        [.l, .r], [.sideL, .sideR], [.midL, .midR], [.topL, .topR, .midL, .midR, .rearL, .rearR],
+        [.wideL, .wideR, .l, .r, .sideL, .sideR, .backL, .backR, .topL, .topR, .midL, .midR, .rearL, .rearR,
+         .bottomL, .bottomR, .center, .backC, .topFrontC, .topCenter, .topRearC, .bottomC, .sub, .sub2],
+        [.sub, .sub2], [.bottomL, .bottomR, .bottomC],
+        [.l, .r, .sideL, .sideR, .backL, .backR, .topL, .topR, .rearL, .rearR, .bottomL, .bottomR, .bottomBackL,
+         .bottomBackR, .center, .topCenter, .sub],
+        [.bottomL, .bottomR, .bottomBackL, .bottomBackR], [.topCenter], [.topL, .topR, .rearL, .rearR, .topCenter]
     ]
     private static let masks: [Role: Int] = [.mono:32, .l2:32, .r2:16, .l3:32, .r3:16,
         .ls:8, .rs:4, .tf3L:2, .tf3R:1, .tf2L:2, .tf2R:1]
@@ -38,6 +50,31 @@ struct IAMFChannels {
     private var history: [Int: Float] = [:]
     private var weightIndex = 0
     private var started = false
+    private var mode = 0
+
+    // Inverse of the scalable height path for the two reduced height layouts.
+    func reduction(to target: Int, fallback: [[Float]]) -> [[Float]] {
+        guard system == 9 && (target == 10 || target == 11) else { return fallback }
+        let d: Float = mode & 3 == 2 ? 0.866 : 0.707
+        let alpha: Float = mode & 3 == 1 ? 0.707 : 1
+        let beta: Float = mode & 3 == 2 ? 0.866 : alpha
+        let width = IAMFMatrices.channels[target]
+        var matrix = Array(repeating: [Float](repeating: 0, count: width), count: 12)
+        for c in 0..<(width - 2) { matrix[c][c] = 1 }
+        for side in 0...1 {
+            let top = width - 2 + side
+            matrix[8 + side][top] = 1
+            matrix[10 + side][top] = d
+            if target == 11 {
+                matrix[4 + side][side] = alpha * d
+                matrix[6 + side][side] = beta * d
+                matrix[4 + side][top] = alpha * d * Self.weights[weightIndex]
+                matrix[6 + side][top] = beta * d * Self.weights[weightIndex]
+            }
+        }
+        return matrix
+    }
+    private static let weights: [Float] = [0, 0.0179, 0.0391, 0.0658, 0.1038, 0.25, 0.3962, 0.4342, 0.4609, 0.4821, 0.5]
     private var groups: [(Shape, [Role], IAMFLayer)] = []
     private let expanded: Bool
     let system: Int
@@ -53,7 +90,13 @@ struct IAMFChannels {
                 let index = layer.layout - 16
                 try requireIAMF(layers.count == 1 && Self.expanded.indices.contains(index), "Expanded channel group")
                 names = Self.expanded[index]
-                shape = index == 1 ? Self.shapes[4] : index < 8 ? Self.shapes[7] : Shape(9, 6, 13)
+                switch index {
+                case 1: shape = Self.shapes[4]
+                case 0...7: shape = Self.shapes[7]
+                case 8...12: shape = Shape(9, 6, 13)
+                case 13...15: shape = Shape(10, 9, 7)
+                default: shape = Shape(7, 5, 14)
+                }
             } else {
                 try requireIAMF(Self.shapes.indices.contains(layer.layout), "Unknown channel group")
                 shape = Self.shapes[layer.layout]
@@ -78,7 +121,7 @@ struct IAMFChannels {
                 if old < 3 && new >= 3 { names += [.center, .sub] }
                 if old == 1 && new >= 2 { names.append(.l2) }
             }
-            let singles = names.filter { [.mono, .center, .sub].contains($0) }.count +
+            let singles = names.filter { [.mono, .center, .sub, .sub2, .backC, .topFrontC, .topCenter, .topRearC, .bottomC].contains($0) }.count +
                 (previous.bed == 1 && shape.bed >= 2 ? 1 : 0)
             try requireIAMF(names.count == layer.streams + layer.pairs && singles == layer.streams - layer.pairs,
                             "Inconsistent coupled channels")
@@ -93,15 +136,14 @@ struct IAMFChannels {
 
     mutating func render(_ planes: [[Float]], element: IAMFElement, unit: IAMFUnit, samples: Int, overlap: Int) throws -> [[Float]] {
         let demix = element.demix.flatMap { unit.params[$0]?.first }
-        let mode = demix?.mode ?? element.mode
+        mode = demix?.mode ?? element.mode
         let alpha: Float = mode & 3 == 1 ? 0.707 : 1
         let beta: Float = mode & 3 == 2 ? 0.866 : alpha
         let delta: Float = mode & 3 == 2 ? 0.866 : 0.707
         if demix == nil { weightIndex = element.weight }
         else if started { weightIndex = max(0, min(10, weightIndex + (mode < 4 ? -1 : 1))) }
         started = true
-        let weights: [Float] = [0, 0.0179, 0.0391, 0.0658, 0.1038, 0.25, 0.3962, 0.4342, 0.4609, 0.4821, 0.5]
-        let w = weights[weightIndex]
+        let w = Self.weights[weightIndex]
         let recon = element.recon.flatMap { unit.params[$0]?.first?.recon } ?? [:]
         var channels: [Role: [Float]] = [:]
         var next = 0

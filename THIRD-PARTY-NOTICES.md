@@ -100,3 +100,9 @@ The BSD 3-Clause Clear licence permits redistribution under these conditions.
 
 [Full conditions, disclaimer and separate AOM Patent License 1.0](App/Licenses/IAMF.txt).
 The software licence grants no patent rights. No patent clearance is asserted.
+
+The 7.1.5.4 and 10.2.9.3 input matrices come from the Alliance for Open Media
+Open Audio Renderer, src/renderer/ear/m2m_rdr.c, Copyright (c) 2025, Alliance for Open Media.
+All rights reserved. The [licence and patent terms](App/Licenses/IAMF.txt) are included.
+
+“Redistribution and use in source and binary forms, with or without modification, are permitted (subject to the limitations in the disclaimer below) provided that the following conditions are met:”

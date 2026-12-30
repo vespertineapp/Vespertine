@@ -36,7 +36,7 @@ struct IAMFDefinition: Equatable {
             let start = time * audioRate / rate
             time += size
             let end = time * audioRate / rate
-            try requireIAMF(end > start && end <= samples, "Parameter crosses a temporal unit")
+            try requireIAMF(end > start && end <= audioRate, "Parameter longer than one second")
             var segment = IAMFSegment(range: start..<end)
             switch type {
             case 0:
@@ -65,7 +65,7 @@ struct IAMFDefinition: Equatable {
             }
             result.append(segment)
         }
-        try requireIAMF(time == ticks && r.remaining == 0, "Parameter block length")
+        try requireIAMF(time == ticks && time * audioRate % (rate * samples) == 0 && r.remaining == 0, "Parameter block length")
         return result
     }
 }
@@ -91,16 +91,23 @@ struct IAMFSegment {
 
 struct IAMFGain {
     let id, level: Int
+    var offset = 0
 
     func values(_ unit: IAMFUnit, count: Int) -> [Float] {
         var gains = [Float](repeating: pow(10, Float(level) / 5120), count: count)
+        let elapsed = unit.elapsed[id] ?? 0
         for segment in unit.params[id] ?? [] {
+            let active = segment.range.clamped(to: elapsed..<(elapsed + count))
             if segment.a == segment.b && segment.control == nil {
                 let gain = segment.amplitude(at: segment.range.lowerBound)
-                for i in segment.range { gains[i] = gain }
+                for i in active { gains[i - elapsed] = gain }
             } else {
-                for i in segment.range { gains[i] = segment.amplitude(at: i) }
+                for i in active { gains[i - elapsed] = segment.amplitude(at: i) }
             }
+        }
+        if offset != 0 {
+            let factor = pow(10, Float(offset) / 5120)
+            for i in gains.indices { gains[i] *= factor }
         }
         return gains
     }

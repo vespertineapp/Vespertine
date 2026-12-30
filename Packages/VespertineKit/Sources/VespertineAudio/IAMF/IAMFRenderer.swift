@@ -40,7 +40,7 @@ final class IAMFRenderer {
             guard let element = program.elements[track.id], let codec = program.codecs[element.codec] else {
                 throw IAMFError("Missing element or codec")
             }
-            stateful = stateful || codec.name != "LPCM" || element.layers.count > 1
+            stateful = stateful || codec.name != "LPCM" || element.layers.count > 1 || element.demix != nil
             for (i, id) in element.ids.enumerated() {
                 packets[id] = try IAMFPackets(codec, channels: element.widths[i])
             }
@@ -82,7 +82,7 @@ final class IAMFRenderer {
         for submix in mix.submixes {
             var part = Array(repeating: [Float](repeating: 0, count: n), count: channels)
             for track in submix.elements {
-                guard let element = program.elements[track.id], let matrix = matrices[track.id] else { throw IAMFError("Missing element") }
+                guard let element = program.elements[track.id], var matrix = matrices[track.id] else { throw IAMFError("Missing element") }
                 var decoded = [[Float]]()
                 for id in element.ids {
                     guard let bytes = unit.packets[id], let decoder = packets[id] else { throw IAMFError("Missing audio packet") }
@@ -91,6 +91,9 @@ final class IAMFRenderer {
                 if speakers[track.id] != nil {
                     let overlap = program.codecs[element.codec]?.name == "AAC" ? 64 : 60
                     decoded = try speakers[track.id]!.render(decoded, element: element, unit: unit, samples: n, overlap: overlap)
+                }
+                if element.demix != nil, let bed = speakers[track.id] {
+                    matrix = bed.reduction(to: output, fallback: matrix)
                 }
                 let spatial = try Self.transform(decoded, with: matrix, frames: n)
                 let gain = track.gain.values(unit, count: n)
