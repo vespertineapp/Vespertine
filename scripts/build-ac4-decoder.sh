@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 revision=09199847d32f754917f538a57d70c0128a928e5b
+# Upstream rewrote its history on 30 December 2026; this revision is no longer on GitHub. Point
+# VESPERTINE_AC4_CORE_URL at a copy that holds it (tree ef40ae787f01401ec89b0484333dd9e0e58a08b2).
+core_url=${VESPERTINE_AC4_CORE_URL:-https://github.com/SakuzyPeng/MacinDecode-AC4-Core.git}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp -R scripts/ac4/{Cargo.toml,Cargo.lock,src,examples} "$work/"
@@ -13,7 +16,7 @@ cp -R scripts/ac4/{Cargo.toml,Cargo.lock,src,examples} "$work/"
   git -C oadec fetch -q --depth 1 https://github.com/blast1see/oadec.git 8f47ba17708561dd12dd1b47a92db77ca38af2b2
   git -C oadec checkout -q --detach FETCH_HEAD
   git init -q core
-  git -C core fetch -q --depth 1 https://github.com/SakuzyPeng/MacinDecode-AC4-Core.git "$revision"
+  git -C core fetch -q --depth 1 "$core_url" "$revision"
   git -C core checkout -q --detach "$revision"
   python3 -m venv env
   source env/bin/activate
