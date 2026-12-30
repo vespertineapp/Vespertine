@@ -25,7 +25,7 @@ export const ac4Post = {
     {
       title: `What plays today`,
       blocks: [
-        { p: `Vespertine opens raw <code>.ac4</code> files and AC-4 inside MP4 and M4A.` },
+        { p: `Vespertine opens raw <code>.ac4</code> files and AC-4 inside ordinary MP4 and M4A. There is a gap I found by trying it on Dolby's own sample files: version 1.4.8 refuses AC-4 at 29.97 frames a second, and MP4s cut into fragments for streaming. I'm working on both.` },
         { ul: [
           `<strong>A-JOC mixes</strong> are rebuilt and placed in a 7.1.4 layout: twelve channels, four of them overhead. From there they behave like any other surround file. They can go straight to a 7.1.4 speaker setup, fold down to fewer speakers, or play as Spatial Audio on AirPods.`,
           `<strong>IMS files</strong> play in stereo unless you ask for more.`,
