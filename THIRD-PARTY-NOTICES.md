@@ -1,6 +1,6 @@
 # Third-party notices
 
-Vespertine is free software under the GPL-3.0-or-later (see [LICENSE](LICENSE)). It includes the components below, each under its own license. The complete source of Vespertine, including the scripts that build the bundled FFmpeg decoders, is in this repository, so any component can be rebuilt and relinked.
+Vespertine source is GPL-3.0-or-later (see [LICENSE](LICENSE)). The combined Mac build that includes oadec uses GPL-3.0-only. It includes the components below, each under its own license. The complete source of Vespertine, including the scripts that build the bundled FFmpeg decoders, is in this repository, so any component can be rebuilt and relinked.
 
 | Component | License | Used for | Source |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Vespertine is free software under the GPL-3.0-or-later (see [LICENSE](LICENSE)).
 | MacinDecode-AC4-Core | MIT | AC-4 channel PCM, IMS metadata and A-JOC scenes | [Pinned source](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) |
 | oadec 0.22.0 (blast1see) | GPL-3.0-only | TrueHD object decoding and speaker rendering, synthetic test scene | [Pinned source](https://github.com/blast1see/oadec/tree/8f47ba17708561dd12dd1b47a92db77ca38af2b2), [notice](App/Licenses/oadec.txt) |
 | OpenJOC 0.23.0 | Apache-2.0 | E-AC-3 JOC reconstruction and speaker rendering, without embedded HRTFs | [Source](https://github.com/chyinan/OpenJOC/tree/af2eb28cb87f0e953ad248b0053b21ba3cb0ce4b) |
-| Rust standard library and libm 0.2.16 (build dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
+| Rust standard library and libm 0.2.16 (decoder dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
 | FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | Disc and transport audio, Windows Media, ATRAC, RealAudio, DTS, DTS-HD, TrueHD/MLP, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
 | MAT framing for Dolby TrueHD, after FFmpeg's `libavformat/spdifenc.c` (Copyright (c) 2009 Bartlomiej Wolowiec, Copyright (c) 2010, 2020 Anssi Hannula, Copyright (c) 2010 Carl Eugen Hoyos) | LGPL-2.1-or-later | Dolby TrueHD sent to a receiver untouched | [`Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift`](Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift) |
 | DST decoder, from FFmpeg's `libavcodec/dstdec.c` (Copyright (c) 2014 Peter Ross) | LGPL-2.1-or-later | DST-compressed SACD audio | [`Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c`](Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c) |
@@ -32,6 +32,10 @@ Vespertine is free software under the GPL-3.0-or-later (see [LICENSE](LICENSE)).
 Versions are the ones in the app's lockfile, [`App/Package.resolved`](App/Package.resolved), which release builds are held to. The full license and copyright text of every component ships inside the app, in `Contents/Resources/Licenses` (from [`App/Licenses`](App/Licenses), including SFBAudioEngine's `ACKNOWLEDGMENTS.md` at the shipped version). The FFmpeg source the decoders are built from is attached to every GitHub release; the other LGPL libraries' sources are linked above, and the prebuilt ones come from SFBAudioEngine's `*-binary-xcframework` packages, whose repositories hold the build scripts.
 
 The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded in `Contents/Frameworks`. Each is signed with Vespertine's identity.
+
+## TrueHD objects
+
+The [TrueHD adapter](scripts/ac4/src/truehd.rs) links six oadec crates under GPL-3.0-only. The project contributor agreement does not change upstream rights. This branch combines the universal archives from revisions 8bb65e8 and f9e2bea for local tests only. The second object exports the three TrueHD functions and shares the Rust unwind personality. Before distribution, rebuild from the unified locked manifest, verify both slices and make matching complete source, adapter, build scripts and table prerequisites available with the binary under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html). Check fixture redistribution separately.
 
 ## AC-4 and E-AC-3 JOC
 
