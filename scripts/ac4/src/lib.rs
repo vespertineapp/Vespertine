@@ -278,13 +278,35 @@ pub struct Decoder {
 
 // An audio sync does not imply an independent IMS control. Until the first
 // presentation has been identified, keep the priming history as well.
-fn preroll_start(units: &[Unit], format: Format, estimate_ims: bool, target: u64) -> usize {
+// A container can list every sample as sync (no stss, or the trex defaults of many fragmented
+// MP4s): `independent` checks the frame's own TOC before a restart is chosen.
+fn preroll_start(
+    units: &[Unit],
+    format: Format,
+    estimate_ims: bool,
+    target: u64,
+    mut independent: impl FnMut(usize) -> Option<bool>,
+) -> Option<usize> {
     if format.ims == 3 || (estimate_ims && format.channels() == 0) {
-        return 0;
+        return Some(0);
     }
     let before = target.saturating_sub(u64::from(format.rate));
-    let restart = units.partition_point(|u| u.start <= before);
-    units[..restart].iter().rposition(|u| u.sync).unwrap_or(0)
+    let mut end = units.partition_point(|u| u.start <= before);
+    while let Some(i) = units[..end].iter().rposition(|u| u.sync) {
+        if i == 0 || independent(i)? {
+            return Some(i);
+        }
+        end = i;
+    }
+    Some(0)
+}
+
+fn independent(input: &mut Input, packet: &mut Vec<u8>, raw: bool, unit: Unit) -> Option<bool> {
+    input.seek(SeekFrom::Start(unit.offset)).ok()?;
+    packet.resize(unit.size as usize, 0);
+    input.read_exact(packet).ok()?;
+    let data = if raw { raw_payload(packet)? } else { &packet[..] };
+    Some(Ac4Toc::parse(data).ok()?.iframe_global)
 }
 
 impl Decoder {
@@ -462,9 +484,13 @@ impl Decoder {
             return Some(());
         }
         let target = position + self.priming;
-        // Reconstruct overlap and filter history from an earlier independent frame. Some MP4s
-        // omit stss, so a sample listed as sync can actually be dependent. Retry from the start.
-        let first = preroll_start(&self.units, self.format, self.estimate_ims, target);
+        // Reconstruct overlap and filter history from an earlier independent frame. If that
+        // still fails, retry from the start.
+        let (units, raw) = (&self.units, self.raw);
+        let (input, packet) = (&mut self.input, &mut self.packet);
+        let first = preroll_start(units, self.format, self.estimate_ims, target, |i| {
+            independent(input, packet, raw, units[i])
+        })?;
         if self.preroll(first, target).is_some() {
             return Some(());
         }
@@ -774,6 +800,33 @@ mod tests {
         let starts: Vec<u64> = units.iter().map(|u| u.start).collect();
         assert_eq!(starts, [0, 1920, 3840]);
         assert_eq!(format.length, 3 * 1920);
+    }
+
+    #[test]
+    fn a_seek_restarts_at_a_real_i_frame_when_every_sample_is_listed_as_sync() {
+        let units: Vec<Unit> = (0..100)
+            .map(|i| Unit { offset: 0, size: 1, start: i * 1920, sync: true })
+            .collect();
+        let format = Format { rate: 48_000, mask: 3, ..Default::default() };
+        let mut checked = vec![];
+        // I-frames every 25 units. A second before frame 60 is in unit 35: back to unit 25.
+        let first = preroll_start(&units, format, false, 60 * 1920, |i| {
+            checked.push(i);
+            Some(i % 25 == 0)
+        });
+        assert_eq!(first, Some(25));
+        assert_eq!(checked, (25..=35).rev().collect::<Vec<_>>());
+        // Sync flags that are right cost one check.
+        let marked: Vec<Unit> = units
+            .iter()
+            .map(|&u| Unit { sync: u.start % (25 * 1920) == 0, ..u })
+            .collect();
+        let mut count = 0;
+        let first = preroll_start(&marked, format, false, 60 * 1920, |i| {
+            count += 1;
+            Some(i % 25 == 0)
+        });
+        assert_eq!((first, count), (Some(25), 1));
     }
 
     // A raw frame: sync word, size, a TOC for 2048 samples at 48 kHz, filler.
