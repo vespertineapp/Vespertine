@@ -23,7 +23,7 @@ struct SceneRecoveryTests {
     }
 
     private func check(_ decoder: PCMDecoding, length: Int, hit: Int, bed: [[Float]], order: [Int],
-                       clean: [[Float]], seek: Bool) throws {
+                       clean: [[Float]], referenceGain: Double, seek: Bool) throws {
         let format = decoder.processingFormat
         let samples = try read(decoder, frames: length)
         try #require(decoder.position == Int64(length))
@@ -47,7 +47,8 @@ struct SceneRecoveryTests {
             }
         }
         let gain = xy / xx
-        try #require((0.5...2.001).contains(gain))
+        // Compare the frozen gain with the clean, whole-track RMS ratio.
+        try #require(abs(20 * log10(gain / referenceGain)) < 1)
         var delta = 0.0
         for (input, output) in order.enumerated() {
             for i in hit..<length {
@@ -78,6 +79,13 @@ struct SceneRecoveryTests {
         }
     }
 
+    private func rmsRatio(_ clean: [[Float]], _ bed: [[Float]]) -> Double {
+        func energy(_ samples: [[Float]]) -> Double {
+            samples.reduce(0) { $0 + $1.reduce(0.0) { $0 + Double($1) * Double($1) } }
+        }
+        return sqrt(energy(clean) / energy(bed))
+    }
+
     private func copy(_ data: Data, ext: String) throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + ext)
         try data.write(to: url)
@@ -104,6 +112,7 @@ struct SceneRecoveryTests {
         let bed = try read(SourceOpener.pcmDecoder(for: url, renderDolbyObjects: false), frames: 96_000)
         let original = try Data(contentsOf: url)
         let units = TrueHDUnits.split(Array(original)).units
+        let ratio = rmsRatio(clean, bed)
         var seed: UInt32 = 142
         let random = (0..<8).map { _ in
             seed = seed &* 1664525 &+ 1013904223
@@ -121,7 +130,7 @@ struct SceneRecoveryTests {
             let decoder = try SourceOpener.pcmDecoder(for: file)
             try #require(decoder is TrueHDObjectDecoder)
             try check(decoder, length: 96_000, hit: unit * 40, bed: bed,
-                      order: Array(0..<8), clean: clean, seek: index == 1)
+                      order: Array(0..<8), clean: clean, referenceGain: ratio, seek: index == 1)
         }
     }
 
@@ -139,6 +148,7 @@ struct SceneRecoveryTests {
         let reference = FFmpegDecoder(url: url)
         try reference.open()
         let bed = try read(reference, frames: 38_400)
+        let ratio = rmsRatio(clean, bed)
         var seed: UInt32 = 701
         for index in 0..<10 {
             seed = seed &* 1664525 &+ 1013904223
@@ -148,7 +158,7 @@ struct SceneRecoveryTests {
             let file = try copy(damaged, ext: "ec3")
             defer { try? FileManager.default.removeItem(at: file) }
             try check(open(file), length: 38_400, hit: packet * 1536, bed: bed,
-                      order: [0, 1, 2, 3, 6, 7], clean: clean, seek: index == 0)
+                      order: [0, 1, 2, 3, 6, 7], clean: clean, referenceGain: ratio, seek: index == 0)
         }
     }
 }
@@ -217,5 +227,48 @@ extension SceneRecoveryTests {
         #expect(samples.count == 12)
         for c in [4, 5, 8, 9, 10, 11] { #expect(samples[c][20_000...].allSatisfy { $0 == 0 }) }
         for c in [0, 1, 6, 7] { #expect(samples[c][20_000...].contains { abs($0) > 0.001 }) }
+    }
+}
+
+extension SceneRecoveryTests {
+    @Test("A-JOC with no separate bed reports the missing fallback", arguments: [13514, 11799, 9481, 13316])
+    func noAJOCBed(_ offset: Int) throws {
+        let url = try #require(Bundle.module.url(forResource: "ajoc-move.ac4", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        var data = try Data(contentsOf: url)
+        let bit = try #require([13514: 2, 11799: 3, 9481: 1, 13316: 4][offset])
+        data[offset] ^= 1 << bit
+        let file = try copy(data, ext: "ac4")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let reader = AC4Decoder(url: file)
+        try reader.open()
+        try #require(reader.objects > 0)
+        let pcm = try #require(AVAudioPCMBuffer(pcmFormat: reader.processingFormat, frameCapacity: 4096))
+        do {
+            for _ in 0..<9 {
+                try reader.decode(into: pcm)
+                if pcm.frameLength == 0 { break }
+            }
+            Issue.record("Expected an unavailable presentation")
+        } catch {
+            #expect(error.localizedDescription.contains("channel bed"))
+        }
+    }
+}
+
+extension SceneRecoveryTests {
+    @Test("A lost syncframe cannot move later JOC audio earlier")
+    func lostSyncframe() throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        var data = try Data(contentsOf: url)
+        data.resetBytes(in: (8 * 4096)..<(9 * 4096))
+        let file = try copy(data, ext: "ec3")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let decoder = try SourceOpener.pcmDecoder(for: file)
+        try #require(decoder is JOCDecoder)
+        let result = try read(decoder, frames: 38_400)
+        #expect(result[8...].allSatisfy { $0[(9 * 1536)...].allSatisfy { $0 == 0 } })
+        try decoder.seek(to: 21_125)
+        let slice = try read(decoder, frames: 891)
+        for c in slice.indices { #expect(slice[c].elementsEqual(result[c][21_125..<22_016])) }
     }
 }

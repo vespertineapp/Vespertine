@@ -97,7 +97,9 @@ final class SceneRecovery {
         if bedStart == nil, frames == nil || (end && scene.count != bed.count) {
             guard rendered else { throw DTSError.decoding }
             bedStart = released + Int64(scene.count / channels)
-            if sceneEnergy > 1e-7, bedEnergy > 1e-7 {
+            // The initial object ramp can be much quieter than the bed.
+            // Use unity until a tenth of a second has been measured.
+            if released + Int64(scene.count / channels) >= 4800, sceneEnergy > 1e-7, bedEnergy > 1e-7 {
                 gain = Float(max(0.5, min(2, sqrt(sceneEnergy / bedEnergy))))
             }
         }
