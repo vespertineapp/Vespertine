@@ -92,4 +92,47 @@ struct IAMFPlaybackTests {
         }
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["VESPERTINE_IAMF_TESTS"] != nil))
+    func iamfMovieTags() throws {
+        let directory = URL(fileURLWithPath: try #require(ProcessInfo.processInfo.environment["VESPERTINE_IAMF_TESTS"]))
+        func word(_ value: Int) -> Data {
+            var integer = UInt32(value).bigEndian
+            return withUnsafeBytes(of: &integer) { Data($0) }
+        }
+        func box(_ name: String, _ payload: Data) throws -> Data {
+            word(payload.count + 8) + (try #require(name.data(using: .isoLatin1))) + payload
+        }
+        func tag(_ name: String, _ payload: Data, kind: Int = 1) throws -> Data {
+            try box(name, box("data", word(kind) + word(0) + payload))
+        }
+        var entries = try tag("©nam", Data("Two tones".utf8))
+        entries += try tag("©ART", Data("Studio".utf8))
+        entries += try tag("©alb", Data("Rooms".utf8))
+        entries += try tag("©cmt", Data("Take 8".utf8))
+        entries += try tag("trkn", Data([0,0,0,2,0,12,0,0]), kind: 0)
+        entries += try tag("disk", Data([0,0,0,1,0,3]), kind: 0)
+        let user = try box("udta", box("meta", word(0) + box("ilst", entries)))
+        for suffix in ["_s.mp4", "_f.mp4"] {
+            let source = directory.appendingPathComponent("test_000002" + suffix)
+            let handle = try FileHandle(forReadingFrom: source)
+            defer { try? handle.close() }
+            var data = try #require(try handle.read(upToCount: 65536))
+            let header = try #require(data.range(of: Data("moov".utf8))).lowerBound
+            try #require(header >= 4)
+            let start = header - 4
+            let length = data[start..<header].reduce(0) { $0 << 8 | Int($1) }
+            try #require(length >= 8 && length <= data.count - start)
+            // In these fixtures mdat precedes moov or uses a moof-relative offset.
+            data.replaceSubrange(start..<header, with: word(length + user.count))
+            data.insert(contentsOf: user, at: start + length)
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+            try data.write(to: file)
+            defer { try? FileManager.default.removeItem(at: file) }
+            let track = try MetadataReader.read(url: file, artwork: nil)
+            #expect(track.title == "Two tones" && track.artist == "Studio" && track.album == "Rooms")
+            #expect(track.comment == "Take 8")
+            #expect(track.trackNumber == 2 && track.trackTotal == 12)
+            #expect(track.discNumber == 1 && track.discTotal == 3)
+        }
+    }
 }

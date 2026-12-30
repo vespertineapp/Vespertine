@@ -40,6 +40,10 @@ public enum MetadataReader {
         let props = file?.properties
         let md = file?.metadata ?? containerMetadata(presentation?.tags ?? container?.tags ?? (iamf ? [:] : SourceInspector.containerTags(url)))
 
+        if let tags = presentation?.tags {
+            md.comment = tags["comment"]
+            md.discTotal = Self.total(inNumber: tags["disc"])
+        }
         let inspected = presentation.map { (format: $0.format, duration: $0.duration) }
             ?? container.map { (format: $0.format, duration: $0.duration) }
             ?? (iamf ? nil : try? SourceInspector.inspectWithDuration(url))
