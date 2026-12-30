@@ -185,7 +185,8 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     private var started = false
     private var packet = [UInt8](repeating: 0, count: 65_536)
     let sampleRate: Double
-    let totalSamples: Int64
+    private(set) var totalSamples: Int64
+    private var unitsRead: Int64 = 0
     private(set) var damagedPackets = 0
     private let samplesPerUnit: Int
 
@@ -206,7 +207,12 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             var sample: Int64 = -1
             let size = Int(nff_read_packet(handle, &packet, Int32(packet.count), &sample))
-            if size == 0 { return nil }
+            if size == 0 {
+                // A container duration can include a track offset or a longer neighbouring track.
+                // Only count demuxed units, never a second delivery of the seek history.
+                if damagedPackets == 0 { totalSamples = unitsRead * Int64(samplesPerUnit) }
+                return nil
+            }
             if size == -1 { throw SourceOpenerError.unsupported(decoder.url) }
             if size < 0 { packet = [UInt8](repeating: 0, count: -size); continue }
             enqueue(Array(packet[0..<size]))
@@ -217,6 +223,7 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     func enqueue(_ bytes: [UInt8]) {
         let (units, damaged) = TrueHDUnits.split(bytes)
         if damaged { damagedPackets += 1 }
+        unitsRead += Int64(units.count)
         pending += units
     }
 
@@ -229,6 +236,7 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         pending.removeAll(keepingCapacity: true)
         damagedPackets = 0
+        unitsRead = 0
         if started {
             try decoder.close()
             try decoder.open()
@@ -268,6 +276,8 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     private var pendingSamples: [Int16] = []    // carrier words not yet delivered
     private var position_: AVAudioFramePosition = 0
     private var done = false
+    private var fromStart = true
+    private var measuredLength: AVAudioFramePosition?
     /// Words per carrier frame (2 or 8), and carrier frames per stream sample.
     private let channels: Int
     private let framesPerUnit: Int64
@@ -315,6 +325,7 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     var position: AVAudioFramePosition { position_ }
     /// Whole bursts: the last MAT frame is sent in full, so the stream runs up to 20 ms past its last sample.
     var length: AVAudioFramePosition {
+        if let measuredLength { return measuredLength }
         let units = (source.totalSamples + samplesPerUnit - 1) / samplesPerUnit
         let perBurst = Int64(MATFramer.unitsPerFrame)
         return (units + perBurst - 1) / perBurst * perBurst * framesPerUnit
@@ -346,12 +357,15 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         let sample = max(0, frame) / framesPerUnit * samplesPerUnit
         let start = try source.seek(toSample: sample)
         pendingSamples.removeAll(); framer.reset(); done = false; refused = 0
+        fromStart = start == 0
         position_ = start / samplesPerUnit * framesPerUnit
     }
 
     private func refill() throws {
         guard let unit = try source.next() else {
             if let last = framer.finish() { append(last) }
+            // Unit timing can leave a partial burst after the nominal duration.
+            if fromStart { measuredLength = position_ + Int64(pendingSamples.count / channels) }
             done = true
             return
         }

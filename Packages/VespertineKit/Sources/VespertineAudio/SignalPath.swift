@@ -249,6 +249,7 @@ public struct SignalPath: Sendable, Hashable {
     // number of speakers a local object renderer would have produced.
     private var verifiedCarrier: Bool {
         guard plan.mode == .bitstream, renderer == nil, group == nil, !convertedByServer,
+              deviceProfile.canBeBitPerfect, foldedOnto == nil,
               applied.exclusive, applied.physicalFormatKnown, !modifiesSamples,
               !faderRamping, transition?.audible != true, concealedFrames == 0,
               plan.spatial == .off, !plan.upmix, applied.virtualChannels == plan.deviceChannels,
@@ -257,10 +258,14 @@ public struct SignalPath: Sendable, Hashable {
             // OutputSession.carries has checked the physical and virtual formats.
             guard applied.physicalBitDepth == 16 else { return false }
             if id == DolbyAC4.formatID {
-                return plan.deviceChannels == 2 && (DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName)
+                return plan.deviceChannels == 2 && source.ac4CarrierRate == plan.deviceSampleRate
+                    && (source.sampleRate == plan.deviceSampleRate || source.sampleRate * 4 == plan.deviceSampleRate)
+                    && (DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName)
             }
+            let linkRate = BitstreamFormat.truehd.carrierRate(for: source.sampleRate)
             return BitstreamFormat.trueHDFormatIDs.contains(id) && BitstreamFormat(codec: source.codec) == .truehd
-                && (plan.deviceChannels == 2 || plan.deviceChannels == 8)
+                && ((plan.deviceChannels == 2 && plan.deviceSampleRate == linkRate)
+                    || (plan.deviceChannels == 8 && plan.deviceSampleRate == linkRate / 4))
         }
         guard let kind = BitstreamFormat(codec: source.codec), kind != .truehd else { return false }
         return plan.deviceChannels == 2 && applied.physicalIsInteger && applied.physicalBitDepth >= 16

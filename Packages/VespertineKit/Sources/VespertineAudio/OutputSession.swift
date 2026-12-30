@@ -391,7 +391,10 @@ final class OutputSession: @unchecked Sendable {
     func formatChanged() -> Bool {
         guard formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) else { return false }
         if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
-            let current = DeviceQuery.speakerLayout(deviceID).flatMap { $0.hasSpeakerPositions ? $0.channelLabels : nil }
+            // A stereo preference on a wider interface leaves the discrete route unchanged.
+            let current = DeviceQuery.speakerLayout(deviceID).flatMap {
+                $0.channelCount > 2 && $0.hasSpeakerPositions ? $0.channelLabels : nil
+            }
             if current != plan.destinationLabels { return true }
         }
         let streams = DeviceQuery.outputStreams(deviceID)

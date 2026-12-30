@@ -16,6 +16,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     private var samples = [Float](repeating: 0, count: 40 * TrueHDObjectDecoder.channels)
     private var cursor = 40
     private var needsRestart = false
+    private var atEnd = false
     let processingFormat = TrueHDObjectDecoder.layout.format
     var sourceFormat: AVAudioFormat { processingFormat }
     var inputSource: InputSource { (try? InputSource(for: url)) ?? InputSource(data: Data()) }
@@ -47,6 +48,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
 
     private func restart() throws {
         try close()
+        atEnd = false
         let actual = try source.seek(toSample: 0)
         guard actual == 0, let session = vthd_open() else { throw DTSError.decoding }
         handle = session
@@ -78,10 +80,10 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     func seek(to frame: AVAudioFramePosition) throws {
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-        if frame == length { position = frame; cursor = 40; return }
+        if frame == length { position = frame; cursor = 40; atEnd = true; return }
         // Trims persist across major syncs and can predate any fixed preroll.
         // A forward seek may continue the current verified timeline.
-        if frame < position || needsRestart { try restart() }
+        if frame < position || needsRestart || atEnd { try restart() }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == 40, try !refill() { throw DTSError.decoding }
@@ -99,10 +101,13 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     func decode(into buffer: AVAudioPCMBuffer, length: AVAudioFrameCount) throws {
         buffer.frameLength = 0
         guard isOpen, buffer.format == processingFormat, let planes = buffer.floatChannelData else { throw DTSError.decoding }
-        let want = min(Int(length), Int(buffer.frameCapacity), Int(self.length - position))
+        guard !atEnd else { return }
+        // Continue through the final access unit even when a coarse container clock
+        // rounds its end down. The demuxer records the actual duration at EOF.
+        let want = min(Int(length), Int(buffer.frameCapacity))
         var done = 0
         while done < want {
-            if cursor == 40, try !refill() { break }
+            if cursor == 40, try !refill() { atEnd = true; break }
             let n = min(want - done, 40 - cursor)
             for c in 0..<Self.channels {
                 for i in 0..<n { planes[c][done + i] = samples[Self.channels * (cursor + i) + c] }
