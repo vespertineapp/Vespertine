@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import AVFAudio
+import Foundation
+import Testing
+@testable import VespertineAudio
+
+@Suite("Explicit surround file formats")
+struct SurroundFormatTests {
+    private func fixture(_ name: String) throws -> URL {
+        try #require(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures/Formats"))
+    }
+
+    @Test("A clear DTS core reaches the receiver intact from raw and selected container tracks",
+          arguments: ["core-51.dts", "core-pair.mka"])
+    func dtsCore(_ name: String) throws {
+        let url = try fixture(name)
+        let stream = name.hasSuffix("mka") ? 1 : nil
+        let source = try SourceOpener.probe(url, audioStream: stream)
+        try #require(source.format.codec == "DTS")
+        #expect(SourceInspector.canBitstream(url, codec: source.format.codec))
+        let plan = FormatPlanner.plan(source: source.format, device: TrueHDOutputTests.receiver(nil), bitstream: true)
+        try #require(plan.mode == .bitstream)
+        let decoder = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: url))
+        let block = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 113))
+        var words = [UInt16]()
+        repeat {
+            try decoder.decode(into: block)
+            words += UnsafeBufferPointer(start: block.int16ChannelData![0], count: Int(block.frameLength) * 2).map(UInt16.init(bitPattern:))
+        } while block.frameLength > 0
+        try #require(words.count == 6 * 1024)
+        let raw = try Data(contentsOf: fixture("core-51.dts"))
+        var payload = Data()
+        for i in stride(from: 0, to: words.count, by: 1024) {
+            #expect(Array(words[i..<(i + 4)]) == [0xf872, 0x4e1f, 11, 8192])
+            for word in words[(i + 4)..<(i + 516)] {
+                payload.append(UInt8(word >> 8))
+                payload.append(UInt8(truncatingIfNeeded: word))
+            }
+            #expect(words[(i + 516)..<(i + 1024)].allSatisfy { $0 == 0 })
+        }
+        #expect(raw == payload)
+        try decoder.seek(to: 1_202)
+        #expect(decoder.position == 1_024)
+        try decoder.decode(into: block)
+        #expect(UInt16(bitPattern: block.int16ChannelData![0][0]) == 0xf872)
+    }
+
+    private func wave(_ channels: Int, _ kind: UInt32, _ bits: Int, _ data: Data, mask: UInt32 = 0) -> Data {
+        func le<T: FixedWidthInteger>(_ n: T) -> Data { withUnsafeBytes(of: n.littleEndian) { Data($0) } }
+        var out = Data("RIFF".utf8)
+        out += le(UInt32(70 + data.count))
+        out += Data("WAVEJUNK".utf8)
+        out += le(UInt32(1)) + Data([0, 0])
+        out += Data("fmt ".utf8)
+        out += le(UInt32(40)) + le(UInt16(0xfffe)) + le(UInt16(channels))
+        let width = channels * bits / 8
+        out += le(UInt32(48_000)) + le(UInt32(48_000 * width)) + le(UInt16(width))
+        out += le(UInt16(bits)) + le(UInt16(22)) + le(UInt16(bits)) + le(mask)
+        out += le(kind) + Data([0x21, 0x07, 0xd3, 0x11, 0x86, 0x44, 0xc8, 0xc1, 0xca, 0, 0, 0])
+        out += Data("data".utf8) + le(UInt32(data.count)) + data
+        return out
+    }
+
+    @Test("First-order B-format channels are axes, never four independent speakers", arguments: [16, 24, 32])
+    func ambisonics(_ depth: Int) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + (depth == 16 ? ".amb" : ".wav"))
+        defer { try? FileManager.default.removeItem(at: url) }
+        var data = Data()
+        for i in 0..<4 {
+            for c in 0..<4 {
+                let positive = i == c
+                let word = depth == 32 ? Float(positive ? 0.5 : 0).bitPattern : positive ? UInt32(1 << (depth - 2)) : 0
+                for b in 0..<(depth / 8) { data.append(UInt8(truncatingIfNeeded: word >> (b * 8))) }
+            }
+        }
+        try wave(4, depth == 32 ? 3 : 1, depth, data).write(to: url)
+        let source = try SourceOpener.probe(url)
+        try #require(source.format.codec == "Ambisonics B-Format")
+        #expect(!source.exactAsIntegers && source.decoderName.contains("FuMa"))
+        let decoder = try SourceOpener.pcmDecoder(for: url)
+        try #require(decoder.processingFormat.channelCount == 12 && decoder.length == 4)
+        let b = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 8))
+        try decoder.decode(into: b)
+        try #require(b.frameLength == 4)
+        let p = b.floatChannelData!
+        #expect(p[0][0] == p[11][0] && p[0][0] > 0)
+        #expect(p[0][1] > 0 && p[4][1] < 0)
+        #expect(p[0][2] > 0 && p[1][2] < 0)
+        #expect(p[8][3] > 0 && p[0][3] < 0)
+        #expect((0..<4).allSatisfy { p[3][$0] == 0 })
+        let height = p[8][3]
+        try decoder.seek(to: 3)
+        try decoder.decode(into: b)
+        #expect(b.frameLength == 1 && p[8][0] == height)
+        try decoder.decode(into: b)
+        #expect(b.frameLength == 0)
+    }
+
+    @Test("Unknown higher order and incomplete or speaker-masked B-Format are refused")
+    func malformed() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".amb")
+        defer { try? FileManager.default.removeItem(at: url) }
+        for input in [wave(9, 1, 16, Data(count: 90)), wave(4, 1, 16, Data(count: 7)),
+                      wave(4, 1, 16, Data(count: 80), mask: 15)] {
+            try input.write(to: url)
+            #expect(throws: (any Error).self) { try SourceOpener.probe(url) }
+        }
+    }
+}
