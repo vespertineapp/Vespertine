@@ -462,8 +462,14 @@ enum SourceOpener {
                                   channels: Int(processing.mChannelsPerFrame))
         var name = decoderName(for: raw)
         // Dolby E in PCM would play as full-scale noise.
-        if lossless, dolbyECarried(ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
-            throw SourceOpenerError.undecodable(.dolbyE, url)
+        if lossless, let carrier = try dolbyECarrier(ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
+            guard decodeDolbyE else { throw SourceOpenerError.undecodable(.dolbyE, url) }
+            let player = try DolbyEDecoder(reader: decoder, carrier: carrier, programme: audioStream ?? 0)
+            let output = player.processingFormat
+            let programme = SourceFormat(encoding: .lossy, codec: "Dolby E", sampleRate: output.sampleRate,
+                                         bitDepth: nil, channels: Int(output.channelCount))
+            return ProbedSource(url: url, format: programme, decoderName: "FFmpeg Dolby E · Programme \(player.programme + 1)",
+                                pcm: player, dsd: nil)
         }
         // MQA and Auro-3D are ordinary PCM to everything here: it plays as that, and the signal path says so.
         if lossless, let carried = pcmCarriedFormat(url: url, ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
@@ -613,28 +619,12 @@ enum SourceOpener {
     }
 
     /// SMPTE 337M Dolby E in the first 8,192 frames of an uncompressed 16, 20 or 24-bit file, read through a decoder of its own.
-    static func dolbyECarried(ext: String, open: () throws -> GuardedDecoder, bits: Int?, channels: Int) -> Bool {
-        guard ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(ext), [16, 20, 24].contains(bits ?? 0),
-              (2...32).contains(channels), let scan = try? open() else { return false }
+    private static func dolbyECarrier(ext: String, open: () throws -> GuardedDecoder, bits: Int?, channels: Int) throws -> DolbyECarrier? {
+        guard ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(ext),
+              [16, 20, 24].contains(bits ?? 0), (2...32).contains(channels) else { return nil }
+        let scan = try open()
         defer { try? scan.close() }
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: scan.processingFormat, frameCapacity: 4_096),
-              Int(scan.processingFormat.channelCount) == channels else { return false }
-        var samples = [[Int32]](repeating: [], count: channels)
-        let interleaved = buffer.format.isInterleaved, stride = buffer.stride
-        while samples[0].count < 8_192, (try? scan.decode(into: buffer, length: 4_096)) != nil, buffer.frameLength > 0 {
-            let n = Int(buffer.frameLength)
-            for c in 0..<channels {
-                // As 24-bit integers, whatever the decoder hands over: 16-bit words land in the top 16 bits.
-                let plane = interleaved ? 0 : c
-                func at(_ i: Int) -> Int { interleaved ? i * stride + c : i }
-                if let ints = buffer.int32ChannelData { samples[c] += (0..<n).map { ints[plane][at($0)] >> 8 } }
-                else if let shorts = buffer.int16ChannelData { samples[c] += (0..<n).map { Int32(shorts[plane][at($0)]) << 8 } }
-                else if let floats = buffer.floatChannelData {
-                    samples[c] += (0..<n).map { Int32(max(-8_388_608, min(8_388_607, (floats[plane][at($0)] * 8_388_608).rounded()))) }
-                } else { return false }
-            }
-        }
-        return UndecodedFormat.hasDolbyE(samples)
+        return try DolbyECarrier.find(DolbyECarrier.read(scan, frames: 8192))
     }
 
     /// RF64 / BW64 (EBU Tech 3306, ITU-R BS.2088) or Sony Wave64, by the file's first bytes.
