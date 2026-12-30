@@ -215,8 +215,9 @@ enum SourceOpener {
             let decoder = AC4Decoder(url: url)
             try decoder.open()
             let f = decoder.processingFormat
-            let format = SourceFormat(encoding: .lossy, codec: DolbyAC4.channelCodec, sampleRate: f.sampleRate,
+            var format = SourceFormat(encoding: .lossy, codec: DolbyAC4.channelCodec, sampleRate: f.sampleRate,
                                       bitDepth: nil, channels: Int(f.channelCount))
+            format.ac4CodecParameter = DolbyAC4.codecParameter(at: url)
             return ProbedSource(url: url, format: format, decoderName: "MacinDecode AC-4 · channel PCM",
                                 pcm: decoder, dsd: nil)
         }

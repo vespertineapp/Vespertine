@@ -22,6 +22,8 @@ public struct SourceFormat: Sendable, Hashable, Codable {
     public var channels: Int
     /// The speaker of each channel (Core Audio channel labels), when the file says and it is multichannel.
     public var channelLabels: [UInt32]?
+    /// The first AC-4 presentation's MP4 codecs parameter, when explicitly signalled.
+    public internal(set) var ac4CodecParameter: String?
 
     public init(encoding: Encoding, codec: String, sampleRate: Double, bitDepth: Int?, channels: Int, channelLabels: [UInt32]? = nil) {
         self.encoding = encoding

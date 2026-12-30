@@ -681,12 +681,18 @@ public final class RendererPlayback: @unchecked Sendable {
         let url = staged?.url ?? resolved
         // Given up while it was copied: nothing is probed, and no encoder made.
         if cancelled() { throw CancellationError() }
-        let described = try? SourceDescription.describe(item, url: url)
+        var described = try? SourceDescription.describe(item, url: url)
+        // A network player may decode a presentation the Mac cannot render. Never let
+        // a failed AC-4 probe fall through as unknown MP4 or be labelled lossless.
+        if described == nil, UndecodedFormat.undecodable(at: url) == .ac4 {
+            guard let source = DolbyAC4.format(of: url) else { throw SourceOpenerError.undecodable(.ac4, url) }
+            described = (source, DolbyAC4.codecName)
+        }
         let (settings, settingsRevision) = state.withLock { ($0.settings, $0.settingsRevision) }
         let limits = renderer.limits
         let wholeFile = item.regionStartFrame == nil && item.regionFrameLength == nil && item.sacdArea == nil && item.dvd == nil
             && item.audioStream == nil && url.isFileURL
-        let fitted = limits.flatMap { limits in described.map { StreamNegotiation.plan(source: $0.format, mime: wholeFile ? MediaType.originalMime(url: url, source: $0.format) : nil, limits: limits) } }
+        let fitted = limits.flatMap { limits in described.map { StreamNegotiation.plan(source: $0.format, mime: wholeFile ? MediaType.originalMime(url: url, source: $0.format, capabilities: renderer.capabilities) : nil, limits: limits) } }
         let decision = RendererMode.decide(item: item, url: url, source: described?.format, settings: settings, capabilities: renderer.capabilities, limits: limits)
         let info = metadataProvider?(item) ?? RendererTrackInfo(title: url.deletingPathExtension().lastPathComponent)
         var processing: [SignalPath.RendererStage.Processing] = []
@@ -700,6 +706,7 @@ public final class RendererPlayback: @unchecked Sendable {
         case .passThrough(let type):
             mime = type
             resource = .file(url, mime: type)
+            if sent?.codec == DolbyAC4.channelCodec { sent?.codec = DolbyAC4.codecName }
         case .processed(let reasons):
             guard let processed else { throw RendererPlaybackError.unplayable(String(localized: "Processed streams aren't available.")) }
             processing = reasons
@@ -739,11 +746,11 @@ public final class RendererPlayback: @unchecked Sendable {
         // What fitting the song to the player cost, each in a sentence: nothing is taken away without saying so.
         if let limits, let fitted, file != nil { warnings += fitted.changes.filter(\.changesSamples).map { $0.message(player: limits.playerKind) } }
         let stage = SignalPath.RendererStage(name: renderer.name, protocolName: renderer.kind.protocolName, processing: processing,
-                                             sentCodec: file == nil ? source.codec : "FLAC", sentSampleRate: sent?.sampleRate ?? source.sampleRate,
+                                             sentCodec: file == nil ? (sent?.codec ?? source.codec) : "FLAC", sentSampleRate: sent?.sampleRate ?? source.sampleRate,
                                              sentBitDepth: file == nil ? source.bitDepth : sent?.bitDepth ?? 24, sentChannels: sent?.channels ?? source.channels,
                                              gapless: transport.gapless, warnings: warnings)
         let volume: SignalPath.VolumeStage = settings.activeVolumeDB.map { .digital(dB: $0) } ?? .fixed
-        let path = SignalPath.renderer(stage, source: source, decoderName: described?.decoderName ?? "", volume: volume,
+        let path = SignalPath.renderer(stage, source: source, decoderName: sent?.codec == DolbyAC4.codecName ? DolbyAC4.codecName : described?.decoderName ?? "", volume: volume,
                                        replayGainDB: processing.contains(.replayGain) ? item.replayGainDB : nil,
                                        equalizer: processing.contains(.equalizer) ? settings.activeEqualizer?.name : nil,
                                        roomCorrection: processing.contains(.roomCorrection) ? settings.activeRoomCorrection?.name : nil)

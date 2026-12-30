@@ -45,7 +45,7 @@ scripts/build-dts-decoder.sh
 
 The AC-4 static library ships in `Vendor/VespertineAC4.xcframework`. Rebuild with `scripts/build-ac4-decoder.sh` from the repository root using Xcode, Python 3.12+ and Rust 1.101 with both Apple desktop targets. The script pins MacinDecode and verifies its ETSI table inputs. Normal Swift builds need no Rust installation.
 
-From `Packages/VespertineKit`, run `swift test --filter 'ExpandedPlaybackTests|ContainerLibraryTests|ac4Renderer'`. Set `VESPERTINE_AC4_DIR` to a local directory of playable raw or MP4 AC-4 files for full-track decode, level, seek and network metadata checks. Keep listening material outside the repo. The transport fixtures use 120 ms of 500/1500 Hz test tones at 96 kHz (Blu-ray LPCM) and the first 320 ms of the existing Dolby Digital and Digital Plus test signals remuxed into separate MPEG-TS streams.
+From `Packages/VespertineKit`, run `swift test --filter 'ExpandedPlaybackTests|ContainerLibraryTests|ac4Renderer|AC4DeliveryTests'`. Set `VESPERTINE_AC4_DIR` to a local directory of playable raw or MP4 AC-4 files for full-track decode, level, seek and network metadata checks. Keep listening material outside the repo. The transport fixtures use 120 ms of 500/1500 Hz test tones at 96 kHz (Blu-ray LPCM) and the first 320 ms of the existing Dolby Digital and Digital Plus test signals remuxed into separate MPEG-TS streams.
 
 The WavPack with DSD support (SFBAudioEngine's has none) ships prebuilt in `Vendor/WavPackDSD.xcframework`; `scripts/build-wavpack-dsd.sh` rebuilds it from WavPack's release tarball the same way. The new-format fixtures in `Tests/VespertineAudioTests/Fixtures/Formats` are described in the README beside them and made by the scripts in `docs/fixtures`.
 
@@ -141,3 +141,8 @@ scripts/shoot-ios.sh <UDID> build/ios-shots                    # every screen, f
 ## Website
 
 The website (vespertineapp.com) is an Astro site in `site/`: `cd site && npm ci && npm run dev`. Its version, download link and "What's new" come from the GitHub releases at build time, and publishing a release rebuilds it, so a release needs no website edit. Feature, format and FAQ wording lives in `site/src/data/content.ts`; keep it in step with this folder's docs. [site/README.md](../site/README.md) has the rest.
+
+
+### Native AC-4 file delivery
+
+Set `VESPERTINE_AC4_NETWORK_FILE` to an unprotected AC-4 M4A or MP4 to compare its bytes through the loopback UPnP player. The checked-in MP4 stub verifies only delivery, including the case where the local decoder cannot open a presentation. The player must advertise `audio/mp4;codecs=ac-4` or an exact first-presentation codec string, parsed from the `dac4` box following [ETSI TS 103 190-2 Annex E](https://www.etsi.org/deliver/etsi_ts/103100_103199/10319002/01.03.01_60/ts_10319002v010301p.pdf). Raw streams require a matching raw audio type. A generic MP4 declaration or wildcard does not enable AC-4. Receiver limits and requested processing still apply. This path serves files over HTTP. It does not send IEC 61937 bursts to Mac audio devices.

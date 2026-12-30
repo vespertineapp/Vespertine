@@ -36,7 +36,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     public var failure: String {
         switch self {
         case .ac4:
-            "\(name) · \(note)"
+            String(localized: "This file can't be played (\(name)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
         case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
                    comment: "Why a file can't be played, in “This file can't be played (…).” %@ is an audio format: Dolby AC-4, or MPEG-H 3D Audio (also used by Sony 360 Reality Audio).")
@@ -148,6 +148,10 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
 enum MP4 {
     /// The four-character code of the first sound track's sample description ("mp4a", "alac", "ec-3", "ac-4", "mhm1" …).
     static func audioSampleEntry(_ url: URL) -> String? {
+        audioDescription(url, configuration: false)?.entry
+    }
+
+    static func audioDescription(_ url: URL, configuration: Bool) -> (entry: String, dac4: Data?)? {
         guard let file = try? PlaybackFile(forReadingFrom: url), let size = try? file.seekToEnd() else { return nil }
         defer { try? file.close() }
 
@@ -179,7 +183,16 @@ enum MP4 {
                       let stsd = children(stbl.body, stbl.end).first(where: { $0.type == "stsd" }),
                       // stsd: version/flags (4), entry count (4), then the first entry: size (4), format (4).
                       (try? file.seek(toOffset: stsd.body + 12)) != nil, let entry = try? file.read(upToCount: 4), entry.count == 4 else { continue }
-                return String(decoding: entry, as: UTF8.self)
+                let type = String(decoding: entry, as: UTF8.self)
+                // A version-zero audio sample entry has a 28-byte fixed body before its child boxes.
+                guard configuration, type == "ac-4", let audio = box(at: stsd.body + 8, end: stsd.end),
+                      audio.type == type, audio.end - audio.body >= 28,
+                      let config = children(audio.body + 28, audio.end).first(where: { $0.type == "dac4" }),
+                      config.end - config.body <= 65_536,
+                      (try? file.seek(toOffset: config.body)) != nil,
+                      let data = try? file.read(upToCount: Int(config.end - config.body)),
+                      data.count == config.end - config.body else { return (type, nil) }
+                return (type, data)
             }
         }
         return nil
