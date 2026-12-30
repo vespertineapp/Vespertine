@@ -91,27 +91,34 @@ struct VisualizerArtworkImageTests {
         #expect(renderer.setArtwork(ctx.makeImage()!))
         #expect(!renderer.setArtwork(nil) && !renderer.hasArtwork)
     }
+}
 
-    @Test("The renderer takes a cover while every one of Swift's shared threads is taken, without the main thread waiting on the texture loader for good",
-          .timeLimit(.minutes(1)))
-    @MainActor
-    func rendererTakesACoverWithEverySharedThreadTaken() throws {
-        guard let renderer = VisualizerRenderer() else { return }   // no Metal device
-        // A loader of its own, given little time, so this test doesn't stall the one the other tests share.
-        renderer.textureLoader = SystemTextureLoader(timeout: .milliseconds(300))
-        let ctx = CGContext(data: nil, width: 600, height: 600, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-        ctx.setFillColor(red: 0.9, green: 0.4, blue: 0.1, alpha: 1); ctx.fill(CGRect(x: 0, y: 0, width: 600, height: 600))
-        let cover = ctx.makeImage()!
-        // The main thread isn't one of the shared threads; the texture loader needs one of those free. They are let go
-        // after 15 s whatever happens: a main thread that waited on them would take that long.
-        let (set, seconds) = SharedThreads.taken(upTo: 15) {
-            let start = Date()
-            let set = renderer.setArtwork(cover)
-            return (set, Date().timeIntervalSince(start))
+// The test that takes every one of Swift's cooperative threads, in a `swift test` of its own (the suite's name is what the CI
+// step filters on): beside the other tests each of them stood waiting for a thread until it was done.
+extension VisualizerArtworkImageTests {
+    @Suite("Visualizer cover pictures, with every shared thread taken (own run)")
+    struct PoolHolding {
+        @Test("The renderer takes a cover while every one of Swift's shared threads is taken, without the main thread waiting on the texture loader for good",
+              .timeLimit(.minutes(1)))
+        @MainActor
+        func rendererTakesACoverWithEverySharedThreadTaken() throws {
+            guard let renderer = VisualizerRenderer() else { return }   // no Metal device
+            // A loader of its own, given little time, so this test doesn't stall the one the other tests share.
+            renderer.textureLoader = SystemTextureLoader(timeout: .milliseconds(300))
+            let ctx = CGContext(data: nil, width: 600, height: 600, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            ctx.setFillColor(red: 0.9, green: 0.4, blue: 0.1, alpha: 1); ctx.fill(CGRect(x: 0, y: 0, width: 600, height: 600))
+            let cover = ctx.makeImage()!
+            // The main thread isn't one of the shared threads; the texture loader needs one of those free. They are let go
+            // after 15 s whatever happens: a main thread that waited on them would take that long.
+            let (set, seconds) = SharedThreads.taken(upTo: 15) {
+                let start = Date()
+                let set = renderer.setArtwork(cover)
+                return (set, Date().timeIntervalSince(start))
+            }
+            #expect(set && renderer.hasArtwork)
+            #expect(seconds < 8, "the main thread waited \(seconds) s")
         }
-        #expect(set && renderer.hasArtwork)
-        #expect(seconds < 8, "the main thread waited \(seconds) s")
     }
 }
 

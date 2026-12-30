@@ -284,25 +284,6 @@ struct AtmosVisualizerTests {
         #expect(decoder.tap.copy(left: &early, right: &earlyR, playhead: 20_000) == nil)   // before the seek target
     }
 
-    @Test("The real file's bed decodes while every thread of Swift's concurrency pool is blocked")
-    func decodesWhilePoolIsBlocked() throws {
-        // AVAssetReader's first buffer waited for a free pool thread: on a 3-core CI machine running the suite, for over
-        // two minutes. Block every pool thread there is (whichever this test doesn't hold now take one as it frees up).
-        let width = ProcessInfo.processInfo.activeProcessorCount
-        let gate = DispatchSemaphore(value: 0)
-        for _ in 0..<width { Task.detached { Self.hold(gate) } }
-        defer { for _ in 0..<width { gate.signal() } }
-        let tracing = TraceBox()
-        let decoder = Self.fixtureDecoder(tracing)
-        decoder.start(at: 0) { 2 }
-        defer { decoder.stop() }
-        try Self.waitForBed(decoder, through: 60_000, timeout: 30, trace: tracing.trace)
-        #expect(decoder.error == nil)
-    }
-
-    /// Keeps the calling thread until `gate` is signalled (a pool thread, from a task).
-    private static func hold(_ gate: DispatchSemaphore) { gate.wait() }
-
     @Test("A seek doesn't wait for a read that is stuck: the new position decodes at once, and the stuck run stores nothing")
     func seekDoesNotWaitForStuckRead() throws {
         let stuck = StuckBedReader()
@@ -453,6 +434,32 @@ struct AtmosVisualizerTests {
         let deadline = Date().addingTimeInterval(20)
         while decoder.error == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
         #expect(decoder.error is FakeBedReader.Failure)
+    }
+}
+
+// The test that takes every thread of Swift's cooperative pool, in a `swift test` of its own (the suite's name is what the CI
+// step filters on): beside the other tests it left each of them waiting for a thread until it was done.
+extension AtmosVisualizerTests {
+    @Suite("Visualizer while macOS renders Dolby Atmos, with every thread of Swift's pool held (own run)")
+    struct PoolHolding {
+        @Test("The real file's bed decodes while every thread of Swift's concurrency pool is blocked")
+        func decodesWhilePoolIsBlocked() throws {
+            // AVAssetReader's first buffer waited for a free pool thread: on a 3-core CI machine running the suite, for over
+            // two minutes. Block every pool thread there is (whichever this test doesn't hold now take one as it frees up).
+            let width = ProcessInfo.processInfo.activeProcessorCount
+            let gate = DispatchSemaphore(value: 0)
+            for _ in 0..<width { Task.detached { Self.hold(gate) } }
+            defer { for _ in 0..<width { gate.signal() } }
+            let tracing = TraceBox()
+            let decoder = AtmosVisualizerTests.fixtureDecoder(tracing)
+            decoder.start(at: 0) { 2 }
+            defer { decoder.stop() }
+            try AtmosVisualizerTests.waitForBed(decoder, through: 60_000, timeout: 30, trace: tracing.trace)
+            #expect(decoder.error == nil)
+        }
+
+        /// Keeps the calling thread until `gate` is signalled (a pool thread, from a task).
+        private static func hold(_ gate: DispatchSemaphore) { gate.wait() }
     }
 }
 
