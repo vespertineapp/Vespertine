@@ -21,7 +21,8 @@ Vespertine is free software under the GPL-3.0-or-later (see [LICENSE](LICENSE)).
 | LAME | LGPL-2.0 | MP3, from SFBAudioEngine's bundled libraries | https://lame.sourceforge.io |
 | TTA | LGPL-3.0 | True Audio | https://sourceforge.net/projects/tta/ |
 | DUMB (CDUMB 2.0.3) | DUMB license (zlib-like) | Tracker formats | https://github.com/kode54/dumb |
-| MacinDecode-AC4-Core | MIT | AC-4 channel PCM | [Pinned source](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) |
+| MacinDecode-AC4-Core | MIT | AC-4 channel PCM, IMS metadata and A-JOC scenes | [Pinned source](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) |
+| OpenJOC 0.23.0 | Apache-2.0 | E-AC-3 JOC reconstruction and speaker rendering, without embedded HRTFs | [Source](https://github.com/chyinan/OpenJOC/tree/af2eb28cb87f0e953ad248b0053b21ba3cb0ce4b) |
 | Rust standard library and libm 0.2.16 (build dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
 | FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | Disc and transport audio, Windows Media, ATRAC, RealAudio, DTS, DTS-HD, TrueHD/MLP, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
 | MAT framing for Dolby TrueHD, after FFmpeg's `libavformat/spdifenc.c` (Copyright (c) 2009 Bartlomiej Wolowiec, Copyright (c) 2010, 2020 Anssi Hannula, Copyright (c) 2010 Carl Eugen Hoyos) | LGPL-2.1-or-later | Dolby TrueHD sent to a receiver untouched | [`Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift`](Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift) |
@@ -31,7 +32,9 @@ Versions are the ones in the app's lockfile, [`App/Package.resolved`](App/Packag
 
 The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded in `Contents/Frameworks`. Each is signed with Vespertine's identity.
 
-## AC-4
+## AC-4 and E-AC-3 JOC
+
+The [JOC adapter](scripts/ac4/src/joc.rs) uses the OpenJOC packet API. Cargo verifies the crate checksums in [Cargo.lock](scripts/ac4/Cargo.lock). The app includes the [Rust dependency and license list](App/Licenses/OpenJOC.txt). [JOCForge](https://github.com/chyinan/JOCForge) 1.3.0 generated the synthetic test signal from [this script](scripts/make-joc-fixture.py) and is not included in the app.
 
 The Mac build links a static universal library built by [build-ac4-decoder.sh](scripts/build-ac4-decoder.sh). The [adapter](scripts/ac4/src/lib.rs) uses MacinDecode's bounded media reader and scene API. The upstream build generates tables from its checksum-pinned ETSI TS 103 190 inputs. The upstream MIT notice, Rust library notices and libm license are in `App/Licenses`. This is an independent experimental decoder. Review redistribution and patent licensing before publishing binaries.
 

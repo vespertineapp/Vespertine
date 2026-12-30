@@ -50,8 +50,9 @@ struct AC4DeliveryTests {
         try await send(scene, type: "audio/ac4")
     }
 
-    @Test("Render A-JOC into a FLAC width the player takes", arguments: [2, 6, 8])
-    func renderedScene(width: Int) async throws {
+    @Test("Render A-JOC and JOC into a FLAC width the player takes", arguments: [2, 6, 8], ["ajoc-move.ac4", "joc-714.ec3"])
+    func renderedScene(width: Int, filename: String) async throws {
+        let scene = self.scene.deletingLastPathComponent().appendingPathComponent(filename)
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let fake = try await FakeRenderer(kind: .av(setNext: true))
@@ -72,7 +73,7 @@ struct AC4DeliveryTests {
         let file = directory.appendingPathComponent("received.flac")
         try bytes.write(to: file)
         let samples = try flacSamples(file)
-        #expect(samples.count == width * 30_720)
+        #expect(samples.count == width * (filename.hasSuffix(".ac4") ? 30_720 : 38_400))
         #expect(samples.contains { $0 != 0 })
         let render = try NetworkRender(item: PlayableItem(url: scene), url: scene, equalizer: nil, roomCorrection: nil,
                                        digitalVolumeDB: nil, target: .fixed(sampleRate: 48_000, channels: width))

@@ -1,6 +1,8 @@
 // Vespertine: bounded, seekable AC-4 channel and object playback.
 // SPDX-License-Identifier: GPL-3.0-or-later
 mod carrier;
+mod ims;
+mod joc;
 mod render;
 use macindecode_ac4_bitstream::{Ac4Toc, SyncFrameIter};
 use macindecode_ac4_decode::native::resampler::OutputRate;
@@ -55,6 +57,7 @@ pub struct Format {
     rate: u32,
     mask: u32,
     objects: u32,
+    ims: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -76,7 +79,7 @@ fn raw_payload(bytes: &[u8]) -> Option<&[u8]> {
     Some(frame.raw_frame)
 }
 
-fn index(input: &mut Input, raw: bool) -> Option<(Vec<Unit>, Format, u64)> {
+fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Format, u64)> {
     let mut units = Vec::new();
     let mut format = Format::default();
     if raw {
@@ -98,8 +101,13 @@ fn index(input: &mut Input, raw: bool) -> Option<(Vec<Unit>, Format, u64)> {
                 start: format.length,
                 sync: toc.iframe_global,
             });
-            format.length +=
-                u64::from(OutputRate::from_toc(&toc)?.frame_samples(toc.codec_frame_len_base(1)?)?);
+            // A raw carrier has its own IEC clock. In particular, 29.97,
+            // 59.94 and 119.88 fps have no fixed-size PCM frame.
+            if !carrier {
+                format.length += u64::from(
+                    OutputRate::from_toc(&toc)?.frame_samples(toc.codec_frame_len_base(1)?)?,
+                );
+            }
             offset += bytes.len() as u64;
         }
         return Some((units, format, 0));
@@ -182,6 +190,9 @@ pub struct Decoder {
     priming: u64,
     session: Ac4DecoderSession,
     renderer: render::Renderer,
+    estimate_ims: bool,
+    spatial: ims::Estimate,
+    stereo: Vec<f32>,
     next: usize,
     packet: Vec<u8>,
     pcm: Vec<f32>,
@@ -190,9 +201,9 @@ pub struct Decoder {
 }
 
 impl Decoder {
-    fn open(source: Source, raw: bool) -> Option<Box<Self>> {
+    fn open(source: Source, raw: bool, estimate_ims: bool) -> Option<Box<Self>> {
         let mut input = BufReader::with_capacity(65536, source);
-        let (units, format, priming) = index(&mut input, raw)?;
+        let (units, format, priming) = index(&mut input, raw, false)?;
         if format.length == 0 {
             return None;
         }
@@ -204,6 +215,9 @@ impl Decoder {
             priming,
             session: session(),
             renderer: Default::default(),
+            estimate_ims,
+            spatial: Default::default(),
+            stereo: Vec::new(),
             next: 0,
             packet: vec![],
             pcm: vec![],
@@ -256,6 +270,14 @@ impl Decoder {
             if self.format.objects != 0 || frame.presentation().path() != ScenePath::ChannelBased {
                 return None;
             }
+            if let Some(ims) = frame.ims_metadata() {
+                if self.format.ims == 0 {
+                    self.format.ims = match ims.source_content() {
+                        ImsSourceContent::DolbyAtmos => 2,
+                        _ => 1,
+                    };
+                }
+            }
             let [bed] = frame.beds() else { return None };
             if !matches!(bed.source(), SceneElementSource::NativeChannels { .. }) {
                 return None;
@@ -275,10 +297,17 @@ impl Decoder {
                 }
                 mask |= bit;
             }
-            if self.format.mask != 0 && self.format.mask != mask {
+            let estimate = self.estimate_ims
+                && self.format.rate == 48000
+                && mask == 3
+                && frame.ims_metadata().is_some();
+            let output_mask = if estimate { render::MASK } else { mask };
+            if self.format.mask != 0
+                && (self.format.mask != output_mask || (self.format.ims == 3) != estimate)
+            {
                 return None;
             }
-            self.format.mask = mask;
+            self.format.mask = output_mask;
             for component in bed.components() {
                 let c = (mask & (speaker(component.speaker())? - 1)).count_ones() as usize;
                 let samples = component.plane().samples();
@@ -291,6 +320,27 @@ impl Decoder {
                     }
                     self.pcm[base + i * channels + c] = s;
                 }
+            }
+            if estimate {
+                self.format.ims = 3;
+                if frame.diagnostics().discontinuity()
+                    || frame.diagnostics().configuration_changed()
+                {
+                    self.spatial = Default::default();
+                }
+                for control in frame.ims_metadata()?.payloads() {
+                    if control.spatial_control_header().is_some() {
+                        self.spatial.control(control.codec_sample_start());
+                    }
+                }
+                self.stereo.clear();
+                self.stereo.extend_from_slice(&self.pcm[base..]);
+                self.pcm.truncate(base);
+                self.spatial.render(
+                    frame.timeline().codec_sample_start(),
+                    &self.stereo,
+                    &mut self.pcm,
+                )?;
             }
         }
         if self.pcm.is_empty() {
@@ -329,6 +379,7 @@ impl Decoder {
     fn preroll(&mut self, first: usize, target: u64) -> Option<()> {
         self.session = session();
         self.renderer = Default::default();
+        self.spatial = Default::default();
         self.next = first;
         let mut skip = target.checked_sub(self.units.get(first)?.start)?;
         loop {
@@ -383,7 +434,7 @@ pub struct Worker {
     channels: usize,
 }
 impl Worker {
-    fn start(source: Source, raw: bool) -> Option<(Self, Format)> {
+    fn start(source: Source, raw: bool, estimate_ims: bool) -> Option<(Self, Format)> {
         let (ready, opened) = sync_channel(0);
         let (commands, requests) = sync_channel(0);
         let (reply, results) = sync_channel(0);
@@ -391,7 +442,7 @@ impl Worker {
             .name("Vespertine AC-4".into())
             .stack_size(8 << 20)
             .spawn(move || {
-                let Some(mut decoder) = Decoder::open(source, raw) else {
+                let Some(mut decoder) = Decoder::open(source, raw, estimate_ims) else {
                     return;
                 };
                 if ready.send(decoder.format).is_err() {
@@ -434,6 +485,7 @@ pub unsafe extern "C" fn vac4_open(
     read_at: ReadAt,
     len: u64,
     raw: bool,
+    estimate_ims: bool,
     format: *mut Format,
 ) -> *mut Worker {
     catch_unwind(|| {
@@ -448,6 +500,7 @@ pub unsafe extern "C" fn vac4_open(
                 pos: 0,
             },
             raw,
+            estimate_ims,
         ) else {
             return ptr::null_mut();
         };
