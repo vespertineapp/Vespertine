@@ -685039,6 +685039,275 @@
         }
       }
     },
+    "%@, sent untouched for the receiver to decode": {
+      "comment": "Output forecast. %@ names the encoded stream.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@፣ ተቀባዩ እንዲፈታው ሳይነካ ይላካል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، يُرسل دون تغيير ليفكّه المستقبِل"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, রিসিভার ডিকোড করবে বলে অপরিবর্তিত পাঠানো হয়"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, posláno beze změny k dekódování v přijímači"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, sendt uberørt, så receiveren afkoder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, unverändert gesendet, der Receiver decodiert"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, στέλνεται ανέγγιχτο για αποκωδικοποίηση από τον δέκτη"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, enviado intacto para que lo descodifique el receptor"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، دست‌نخورده فرستاده می‌شود تا گیرنده رمزگشایی کند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, lähetetään koskemattomana vastaanottimen purettavaksi"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ipinapadala nang hindi ginagalaw para i-decode ng receiver"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, envoyé intact pour être décodé par l’ampli"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, રિસીવર ડીકોડ કરે તે માટે અકબંધ મોકલાય છે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ana aikawa ba tare da taɓawa ba don risiva ta warware"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, נשלח ללא שינוי לפענוח במקלט"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, रिसीवर डिकोड करे इसलिए अछूता भेजा जाता है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, érintetlenül küldve, a vevő dekódolja"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, dikirim tanpa diubah untuk didekode receiver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, inviato intatto perché lo decodifichi il ricevitore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、レシーバーがデコードできるよう無加工で送信"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ರಿಸೀವರ್ ಡಿಕೋಡ್ ಮಾಡಲು ಬದಲಾಯಿಸದೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, 리시버가 디코딩하도록 그대로 전송"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, റിസീവർ ഡീകോഡ് ചെയ്യാൻ മാറ്റമില്ലാതെ അയയ്ക്കുന്നു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, रिसीव्हरने डीकोड करावे म्हणून न बदलता पाठवले जाते"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, dihantar tanpa diubah untuk dinyahkod oleh penerima"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, sendt urørt for at mottakeren skal dekode"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, onaangeroerd verzonden zodat de receiver decodeert"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ਰਿਸੀਵਰ ਡੀਕੋਡ ਕਰੇ ਇਸ ਲਈ ਬਿਨਾਂ ਬਦਲੇ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, wysłane bez zmian do zdekodowania przez amplituner"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, enviado intacto para o receiver decodificar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, enviado intacto para o recetor descodificar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, trimis neatins pentru a fi decodat de receiver"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, skickas orört så att receivern avkodar"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, hutumwa bila kuguswa ili kipokezi kifasiri"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ரிசீவர் டிகோட் செய்ய மாற்றமின்றி அனுப்பப்படும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, రిసీవర్ డీకోడ్ చేయడానికి మార్పు లేకుండా పంపబడుతుంది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ส่งไปโดยไม่แตะต้องให้รีซีฟเวอร์ถอดรหัส"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, alıcı çözsün diye dokunulmadan gönderilir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, надсилається без змін для декодування ресивером"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، ریسیور ڈی کوڈ کرے اس لیے بغیر تبدیلی بھیجا جاتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, gửi nguyên vẹn để bộ thu giải mã"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，原封不動傳送，由接收器解碼"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，原样发送，由接收器解码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，原封不動傳送，由接收器解碼"
+          }
+        }
+      }
+    },
     "%@ %@, sent untouched for the receiver to decode": {
       "comment": "Output list: Dolby or DTS frames go to an AV receiver as they are. %1$@ is the codec, %2$@ the layout (5.1).",
       "localizations": {
@@ -690407,6 +690676,275 @@
           }
         }
       }
+    },
+    "Dolby Atmos objects aren't rendered here: the song's %@ bed plays.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የDolby Atmos ነገሮች እዚህ አይሰሩም፦ የዘፈኑ %@ መሠረት ይጫወታል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تُعرض كائنات Dolby Atmos هنا: تُشغَّل قاعدة %@ في الأغنية."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখানে Dolby Atmos অবজেক্ট রেন্ডার হয় না: গানের %@ বেড বাজে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objekty Dolby Atmos se zde nevykreslují: hraje základ %@ skladby."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-objekter renderes ikke her: sangens %@-bund spiller."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby-Atmos-Objekte werden hier nicht gerendert: Das %@-Bett des Titels spielt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα αντικείμενα Dolby Atmos δεν αποδίδονται εδώ: παίζει η βάση %@ του τραγουδιού."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los objetos Dolby Atmos no se renderizan aquí: suena la base %@ de la canción."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشیای Dolby Atmos اینجا رندر نمی‌شوند: بستر %@ آهنگ پخش می‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos -objekteja ei renderöidä tässä: kappaleen %@-pohja soi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi nire-render dito ang mga Dolby Atmos object: ang %@ bed ng kanta ang tumutugtog."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les objets Dolby Atmos ne sont pas rendus ici : la base %@ du morceau est lue."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "અહીં Dolby Atmos ઑબ્જેક્ટ રેન્ડર થતા નથી: ગીતનો %@ બેડ વાગે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a sarrafa abubuwan Dolby Atmos a nan ba: tushen %@ na waƙar ne ke kunnawa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אובייקטים של Dolby Atmos לא מעובדים כאן: בסיס ה־%@ של השיר מתנגן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ Dolby Atmos ऑब्जेक्ट रेंडर नहीं होते: गाने का %@ बेड बजता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Dolby Atmos-objektumok itt nem renderelődnek: a dal %@-es alapja szól."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objek Dolby Atmos tidak dirender di sini: bed %@ lagu yang diputar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli oggetti Dolby Atmos non vengono renderizzati qui: suona la base %@ del brano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここではDolby Atmosのオブジェクトはレンダリングされず、曲の%@ベッドが再生されます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇಲ್ಲಿ Dolby Atmos ಆಬ್ಜೆಕ್ಟ್‌ಗಳನ್ನು ರೆಂಡರ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ: ಹಾಡಿನ %@ ಬೆಡ್ ಪ್ಲೇ ಆಗುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 Dolby Atmos 오브젝트가 렌더링되지 않고 곡의 %@ 베드가 재생됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇവിടെ Dolby Atmos ഒബ്ജക്റ്റുകൾ റെൻഡർ ചെയ്യില്ല: പാട്ടിന്റെ %@ ബെഡ് പ്ലേ ചെയ്യും."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "येथे Dolby Atmos ऑब्जेक्ट रेंडर होत नाहीत: गाण्याचा %@ बेड वाजतो."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objek Dolby Atmos tidak dipaparkan di sini: dasar %@ lagu yang dimainkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-objekter gjengis ikke her: sangens %@-grunnlag spilles."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-objecten worden hier niet weergegeven: de %@-basis van het nummer speelt."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇੱਥੇ Dolby Atmos ਆਬਜੈਕਟ ਰੈਂਡਰ ਨਹੀਂ ਹੁੰਦੇ: ਗੀਤ ਦਾ %@ ਬੈੱਡ ਵੱਜਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obiekty Dolby Atmos nie są tu renderowane: gra podstawa %@ utworu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os objetos Dolby Atmos não são renderizados aqui: toca a base %@ da música."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os objetos Dolby Atmos não são renderizados aqui: toca a base %@ da música."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obiectele Dolby Atmos nu sunt randate aici: se redă baza %@ a melodiei."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos-objekt renderas inte här: låtens %@-bädd spelas."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitu vya Dolby Atmos havichakatwi hapa: msingi wa %@ wa wimbo ndio unaocheza."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இங்கே Dolby Atmos பொருள்கள் ரெண்டர் செய்யப்படாது: பாடலின் %@ அடித்தளம் இயங்கும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇక్కడ Dolby Atmos ఆబ్జెక్ట్‌లు రెండర్ కావు: పాట %@ బెడ్ ప్లే అవుతుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ที่นี่ไม่ได้เรนเดอร์ออบเจกต์ Dolby Atmos จะเล่นชั้น %@ ของเพลง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Atmos nesneleri burada işlenmez: şarkının %@ tabanı çalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єкти Dolby Atmos тут не рендеряться: грає основа %@ пісні."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہاں Dolby Atmos آبجیکٹس رینڈر نہیں ہوتے: گانے کا %@ بیڈ چلتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các đối tượng Dolby Atmos không được kết xuất ở đây: lớp nền %@ của bài hát được phát."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此處不渲染 Dolby Atmos 物件：播放歌曲的 %@ 聲床。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此处不渲染 Dolby Atmos 对象：播放歌曲的 %@ 声床。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此處不渲染 Dolby Atmos 物件：播放歌曲的 %@ 聲床。"
+          }
+        }
+      },
+      "comment": "Output forecast. %@ names the bed layout."
     },
     "Dolby Atmos objects aren't rendered here: the song's 5.1 bed plays.": {
       "localizations": {
