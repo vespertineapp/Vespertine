@@ -35,7 +35,9 @@ The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded i
 
 ## Spatial file readers
 
-The WAVE parser, square and cube speaker matrices and DTS core preflight are Vespertine code (GPL-3.0-or-later). The format references are Martin Leese's [B-format WAVE description](https://www.ambisonic.net/fileformats.html) and [ETSI TS 102 114 V1.5.1](https://www.etsi.org/deliver/etsi_ts/102100_102199/102114/01.05.01_60/ts_102114v010501p.pdf). DTS demultiplexing uses the FFmpeg build credited above. The two core fixtures contain generated silence encoded with FFmpeg's DCA encoder.
+The DirectSpeakers track reader implements a subset of [ITU-R BS.2088-2](https://www.itu.int/rec/R-REC-BS.2088/en) and the common definitions in [ITU-R BS.2094-2](https://www.itu.int/rec/R-REC-BS.2094/en). It uses no third-party renderer or copied XML definitions.
+
+The WAVE parser, square and cube speaker matrices and DTS core preflight are Vespertine code (GPL-3.0-or-later). The format references are Martin Leese's [B-format WAVE description](https://www.ambisonic.net/fileformats.html) and [ETSI TS 102 114 V1.5.1](https://www.etsi.org/deliver/etsi_ts/102100_102199/102114/01.05.01_60/ts_102114v010501p.pdf). DTS demultiplexing and raw AC-3 and E-AC-3 decoder fallback use the FFmpeg build credited above. The two core fixtures contain generated silence encoded with FFmpeg's DCA encoder.
 
 ## TrueHD objects
 

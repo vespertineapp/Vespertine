@@ -133,6 +133,9 @@ A short setup assistant opens the first time Vespertine starts. It finds or adds
 | Dolby Atmos | DD+ with Atmos in `.ec3` `.m4a` `.mp4` | macOS rendering, local 7.1.4 or 9.1.6 OpenJOC rendering, or channel fallback. Receiver passthrough retains the compressed frames. |
 | Dolby TrueHD, MLP | `.thd` `.mlp` `.mka` | Lossless channel decode and experimental 7.1.4 rendering of supported 48 kHz TrueHD point objects by oadec |
 | Dolby Digital, Dolby Digital Plus | `.ac3` `.ec3` `.eac3`, Dolby in `.m4a` `.mp4` | macOS decode with FFmpeg fallback for unsupported modes or a failed native open. Receiver bitstream is tested on one AV receiver, an Onkyo TX-NR717 over HDMI, and one Sony TV (see docs/DEVICES.md), and untested on multichannel USB DACs; reports wanted |
+| First-order Ambisonics | `.amb` or WAVE with B-format subtype | FuMa WXY to quad or WXYZ to eight corners of 7.1.4. Signed PCM 16/24/32 or Float32. No guessed ordering for AmbiX or higher orders |
+| ADM DirectSpeakers | `.wav` `.bwf` `.bw64` `.rf64` | One complete common CHNA speaker pack up to 7.1.4. XML, object, mixed and ambiguous track assignments are refused |
+| DTS core receiver | `.dts` `.mka` `.mkv` | Whole files up to 128 MiB. Selected complete 16-bit cores after preflight. Other DTS tracks use local decoding |
 | DTS-HD MA, DTS-HD HR, DTS | `.dts` `.dtshd` `.mka` | FFmpeg decode; MA is lossless; DTS:X objects are not rendered |
 | DTS CDs, DTS-WAV | `.wav` `.flac` with optional `.cue` | Decode to 5.1; receiver bitstream is tested on one AV receiver, an Onkyo TX-NR717 over HDMI, and one Sony TV (see docs/DEVICES.md), and untested on multichannel USB DACs; reports wanted |
 | APE, WavPack, TTA, TAK | `.ape` `.wv` `.tta` `.tak` | Lossless PCM. TAK decodes through FFmpeg, bit for bit against FFmpeg's CRC-checked decode |
