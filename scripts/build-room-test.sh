@@ -61,6 +61,7 @@ else
 fi
 codesign --verify --deep --strict --verbose=2 "$app"
 codesign -dv "$app" 2>&1 | grep -E "Identifier|Signature|Authority=Developer ID Application|TeamIdentifier|flags"
+scripts/unregister-build.sh "$app" 2>/dev/null || true
 print "signing: $signed (not notarized)"
 print "bundle id: $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")"
 print "version: $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$plist")"
