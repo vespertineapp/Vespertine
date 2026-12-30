@@ -342,34 +342,6 @@ struct AlbumStageCoverLoadingTests {
         return (dir, url)
     }
 
-    @Test("Covers made the old way, many at once on Swift's shared threads, all arrive: the texture loader can't make them wait for each other for good",
-          .timeLimit(.minutes(1)))
-    func manyAtOnceOnSharedThreads() async throws {
-        guard let device = MTLCreateSystemDefaultDevice() else { return }
-        let (dir, url) = try Self.coverFile()
-        defer { try? FileManager.default.removeItem(at: dir) }
-        // As 1.3.5 made them: as many as the stage asks for at once (and twice that), each in a detached task, each
-        // waiting on the system's texture loader. With its synchronous call, as many of these as the Mac has cores waited
-        // for each other for good (an 8-core Mac: every cover a placeholder, forever). A loader of their own, so the stall
-        // they cause is theirs alone.
-        let device1 = UncheckedDevice(device: device)
-        let loader = SystemTextureLoader()
-        let pictures = await withTaskGroup(of: Bool.self) { group in
-            for n in 0..<(2 * ProcessInfo.processInfo.activeProcessorCount + 8) {
-                group.addTask {
-                    await Task.detached(priority: .utility) {
-                        let item = AlbumStageItem(id: "album-\(n)", title: "T", artist: "A", artworkKey: "k")
-                        return AlbumStageCoverLoader.cover(for: item, files: [[url]], side: 512, spine: false, device: device1.device,
-                                                           textureLoader: loader.loading(device: device1.device))
-                            .cover.hasPicture
-                    }.value
-                }
-            }
-            return await group.reduce(into: [Bool]()) { $0.append($1) }
-        }
-        #expect(pictures.count == 2 * ProcessInfo.processInfo.activeProcessorCount + 8 && pictures.allSatisfy { $0 })
-    }
-
     @Test("Covers asked for many at once, as the stage asks, all arrive with their pictures, made off Swift's shared threads",
           .timeLimit(.minutes(1)))
     func manyAtOnce() async throws {
@@ -451,57 +423,6 @@ struct AlbumStageCoverLoadingTests {
         #expect(after.texture != nil && after.fallback == nil && stand.asked == 2)
     }
 
-    @Test("With every one of Swift's shared threads taken, a texture loader that doesn't answer is waited for no longer than its time, and the cover comes by hand",
-          .timeLimit(.minutes(1)))
-    func everySharedThreadTakenLoaderSilent() async throws {
-        guard let device = MTLCreateSystemDefaultDevice() else { return }
-        let image = try Self.picture(side: 256)
-        // The loader as it is when no shared thread is free for it: it takes the request and answers nothing. Stood in for,
-        // since the system's own does that only some of the time even then (`everySharedThreadTaken`).
-        let stand = HeldLoader()
-        let loader = SystemTextureLoader(timeout: .milliseconds(300)) { image, _, device, answer in stand.ask(image, device, answer) }
-        let (made, seconds, stalled) = try await SharedThreads.off {
-            SharedThreads.taken(upTo: 15) {
-                let start = Date()
-                let made = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
-                return (made, Date().timeIntervalSince(start), loader.isStalled)
-            }
-        }
-        // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
-        #expect(seconds < 8, "the caller waited \(seconds) s")
-        let texture = try #require(made.texture)
-        #expect(made.fallback == .loaderStalled && stalled && stand.asked == 1)
-        Self.expectOrange(try Self.middle(texture, device: device), "every shared thread taken")
-        // Its late answer comes once a thread is free: it is asked again, and answers.
-        stand.letGo(image, device)
-        #expect(!loader.isStalled)
-        let after = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
-        #expect(after.texture != nil && after.fallback == nil && stand.asked == 2)
-    }
-
-    @Test("With every one of Swift's shared threads taken, the system's texture loader is waited for no longer than its time, and the cover comes",
-          .timeLimit(.minutes(1)))
-    func everySharedThreadTaken() async throws {
-        guard let device = MTLCreateSystemDefaultDevice() else { return }
-        let image = try Self.picture(side: 256)
-        let loader = SystemTextureLoader(timeout: .milliseconds(300))
-        let (made, seconds) = try await SharedThreads.off {
-            SharedThreads.taken(upTo: 15) {
-                let start = Date()
-                let made = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
-                return (made, Date().timeIntervalSince(start))
-            }
-        }
-        // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
-        #expect(seconds < 8, "the caller waited \(seconds) s")
-        let texture = try #require(made.texture)
-        // Whether the system's loader answers with every shared thread taken is up to the system: the first request of a
-        // process stalls, a later one is answered within milliseconds about as often as not. So either way is right: the
-        // loader's own texture (no fallback) or the picture by hand (it didn't answer in time), and nothing else.
-        #expect(made.fallback == nil || made.fallback == .loaderStalled, "fell back by \(String(describing: made.fallback))")
-        Self.expectOrange(try Self.middle(texture, device: device), "every shared thread taken")
-    }
-
     struct UncheckedDevice: @unchecked Sendable {
         let device: MTLDevice
     }
@@ -517,6 +438,93 @@ struct AlbumStageCoverLoadingTests {
         #expect(log.note([.appKitDecoder, .uploadedByHand], album: "b", title: "B"))
         #expect(!log.note([], album: "c", title: "C"))
         #expect(log.note([.undecodable], album: "c", title: "C"))
+    }
+}
+
+// The tests that take every one of Swift's cooperative threads (or ask for more at once than there are), in a `swift test` of
+// their own: the suite's name is what the CI step filters on. Beside the other tests each of them stood waiting for a thread
+// until these were done, and on a busy Mac that was long enough to run other tests' clocks out.
+extension AlbumStageCoverLoadingTests {
+    @Suite("Album stage covers, with every shared thread taken (own run)", .serialized)
+    struct PoolHolding {
+        @Test("Covers made the old way, many at once on Swift's shared threads, all arrive: the texture loader can't make them wait for each other for good",
+              .timeLimit(.minutes(1)))
+        func manyAtOnceOnSharedThreads() async throws {
+            guard let device = MTLCreateSystemDefaultDevice() else { return }
+            let (dir, url) = try AlbumStageCoverLoadingTests.coverFile()
+            defer { try? FileManager.default.removeItem(at: dir) }
+            // As 1.3.5 made them: as many as the stage asks for at once (and twice that), each in a detached task, each
+            // waiting on the system's texture loader. With its synchronous call, as many of these as the Mac has cores waited
+            // for each other for good (an 8-core Mac: every cover a placeholder, forever). A loader of their own, so the stall
+            // they cause is theirs alone.
+            let device1 = UncheckedDevice(device: device)
+            let loader = SystemTextureLoader()
+            let pictures = await withTaskGroup(of: Bool.self) { group in
+                for n in 0..<(2 * ProcessInfo.processInfo.activeProcessorCount + 8) {
+                    group.addTask {
+                        await Task.detached(priority: .utility) {
+                            let item = AlbumStageItem(id: "album-\(n)", title: "T", artist: "A", artworkKey: "k")
+                            return AlbumStageCoverLoader.cover(for: item, files: [[url]], side: 512, spine: false, device: device1.device,
+                                                               textureLoader: loader.loading(device: device1.device))
+                                .cover.hasPicture
+                        }.value
+                    }
+                }
+                return await group.reduce(into: [Bool]()) { $0.append($1) }
+            }
+            #expect(pictures.count == 2 * ProcessInfo.processInfo.activeProcessorCount + 8 && pictures.allSatisfy { $0 })
+        }
+
+        @Test("With every one of Swift's shared threads taken, a texture loader that doesn't answer is waited for no longer than its time, and the cover comes by hand",
+              .timeLimit(.minutes(1)))
+        func everySharedThreadTakenLoaderSilent() async throws {
+            guard let device = MTLCreateSystemDefaultDevice() else { return }
+            let image = try AlbumStageCoverLoadingTests.picture(side: 256)
+            // The loader as it is when no shared thread is free for it: it takes the request and answers nothing. Stood in for,
+            // since the system's own does that only some of the time even then (`everySharedThreadTaken`).
+            let stand = HeldLoader()
+            let loader = SystemTextureLoader(timeout: .milliseconds(300)) { image, _, device, answer in stand.ask(image, device, answer) }
+            let (made, seconds, stalled) = try await SharedThreads.off {
+                SharedThreads.taken(upTo: 15) {
+                    let start = Date()
+                    let made = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+                    return (made, Date().timeIntervalSince(start), loader.isStalled)
+                }
+            }
+            // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
+            #expect(seconds < 8, "the caller waited \(seconds) s")
+            let texture = try #require(made.texture)
+            #expect(made.fallback == .loaderStalled && stalled && stand.asked == 1)
+            AlbumStageCoverLoadingTests.expectOrange(try AlbumStageCoverLoadingTests.middle(texture, device: device), "every shared thread taken")
+            // Its late answer comes once a thread is free: it is asked again, and answers.
+            stand.letGo(image, device)
+            #expect(!loader.isStalled)
+            let after = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+            #expect(after.texture != nil && after.fallback == nil && stand.asked == 2)
+        }
+
+        @Test("With every one of Swift's shared threads taken, the system's texture loader is waited for no longer than its time, and the cover comes",
+              .timeLimit(.minutes(1)))
+        func everySharedThreadTaken() async throws {
+            guard let device = MTLCreateSystemDefaultDevice() else { return }
+            let image = try AlbumStageCoverLoadingTests.picture(side: 256)
+            let loader = SystemTextureLoader(timeout: .milliseconds(300))
+            let (made, seconds) = try await SharedThreads.off {
+                SharedThreads.taken(upTo: 15) {
+                    let start = Date()
+                    let made = AlbumStageCover.texture(from: image, device: device, loader: loader.loading(device: device))
+                    return (made, Date().timeIntervalSince(start))
+                }
+            }
+            // The shared threads are let go after 15 s whatever happens: a caller that waited on them would take that long.
+            #expect(seconds < 8, "the caller waited \(seconds) s")
+            let texture = try #require(made.texture)
+            // Whether the system's loader answers with every shared thread taken is up to the system: the first request of a
+            // process stalls, a later one is answered within milliseconds about as often as not. So either way is right: the
+            // loader's own texture (no fallback) or the picture by hand (it didn't answer in time), and nothing else.
+            #expect(made.fallback == nil || made.fallback == .loaderStalled, "fell back by \(String(describing: made.fallback))")
+            AlbumStageCoverLoadingTests.expectOrange(try AlbumStageCoverLoadingTests.middle(texture, device: device), "every shared thread taken")
+        }
     }
 }
 
