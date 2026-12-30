@@ -58,6 +58,17 @@ pub struct Format {
     mask: u32,
     objects: u32,
     ims: u32,
+    scene_channels: u32,
+}
+
+impl Format {
+    fn channels(self) -> usize {
+        if self.scene_channels != 0 {
+            self.scene_channels as usize
+        } else {
+            self.mask.count_ones() as usize
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -191,7 +202,8 @@ pub struct Decoder {
     session: Ac4DecoderSession,
     renderer: render::Renderer,
     estimate_ims: bool,
-    spatial: ims::Estimate,
+    wide: bool,
+    spatial: Option<ims::Estimate>,
     stereo: Vec<f32>,
     next: usize,
     packet: Vec<u8>,
@@ -201,7 +213,7 @@ pub struct Decoder {
 }
 
 impl Decoder {
-    fn open(source: Source, raw: bool, estimate_ims: bool) -> Option<Box<Self>> {
+    fn open(source: Source, raw: bool, estimate_ims: bool, wide: bool) -> Option<Box<Self>> {
         let mut input = BufReader::with_capacity(65536, source);
         let (units, format, priming) = index(&mut input, raw, false)?;
         if format.length == 0 {
@@ -216,7 +228,8 @@ impl Decoder {
             session: session(),
             renderer: Default::default(),
             estimate_ims,
-            spatial: Default::default(),
+            wide,
+            spatial: None,
             stereo: Vec::new(),
             next: 0,
             packet: vec![],
@@ -259,11 +272,11 @@ impl Decoder {
                 return None;
             }
             if frame.presentation().path() == ScenePath::Ajoc {
-                if self.format.mask != 0 && self.format.objects == 0 {
+                if self.format.channels() != 0 && self.format.objects == 0 {
                     return None;
                 }
-                self.renderer.render(frame, &mut self.pcm)?;
-                self.format.mask = render::MASK;
+                self.renderer.render(frame, self.wide, &mut self.pcm)?;
+                self.format.scene_channels = if self.wide { 16 } else { 12 };
                 self.format.objects = frame.objects().len() as u32;
                 continue;
             }
@@ -301,8 +314,8 @@ impl Decoder {
                 && self.format.rate == 48000
                 && mask == 3
                 && frame.ims_metadata().is_some();
-            let output_mask = if estimate { render::MASK } else { mask };
-            if self.format.mask != 0
+            let output_mask = if estimate { 0 } else { mask };
+            if self.format.channels() != 0
                 && (self.format.mask != output_mask || (self.format.ims == 3) != estimate)
             {
                 return None;
@@ -323,30 +336,45 @@ impl Decoder {
             }
             if estimate {
                 self.format.ims = 3;
-                if frame.diagnostics().discontinuity()
-                    || frame.diagnostics().configuration_changed()
-                {
-                    self.spatial = Default::default();
-                }
-                for control in frame.ims_metadata()?.payloads() {
-                    if control.spatial_control_header().is_some() {
-                        self.spatial.control(control.codec_sample_start());
-                    }
-                }
+                self.format.scene_channels = if self.wide { 16 } else { 12 };
+                // Close the previous overlap before resetting a discontinuous scene.
                 self.stereo.clear();
                 self.stereo.extend_from_slice(&self.pcm[base..]);
                 self.pcm.truncate(base);
-                self.spatial.render(
+                if (frame.diagnostics().discontinuity()
+                    || frame.diagnostics().configuration_changed())
+                    && let Some(mut prev) = self.spatial.take()
+                {
+                    prev.finish(&mut self.pcm)?;
+                }
+                let estimate = self
+                    .spatial
+                    .get_or_insert_with(|| ims::Estimate::new(self.wide));
+                for control in frame.ims_metadata()?.payloads() {
+                    if let Some(header) = control.spatial_control_header()
+                        && control.bytes().len() > 2
+                    {
+                        let independent = header.audio_frame_marker
+                            == macindecode_ac4_bitstream::emdf::ImsAudioFrameMarker::Independent;
+                        estimate.control(control.codec_sample_start(), independent);
+                    }
+                }
+                estimate.render(
                     frame.timeline().codec_sample_start(),
                     &self.stereo,
                     &mut self.pcm,
                 )?;
             }
         }
-        if self.pcm.is_empty() {
+        self.next += 1;
+        if self.next == self.units.len()
+            && let Some(spatial) = &mut self.spatial
+        {
+            spatial.finish(&mut self.pcm)?;
+        }
+        if self.pcm.is_empty() && self.spatial.is_none() {
             return None;
         }
-        self.next += 1;
         Some(())
     }
 
@@ -379,12 +407,12 @@ impl Decoder {
     fn preroll(&mut self, first: usize, target: u64) -> Option<()> {
         self.session = session();
         self.renderer = Default::default();
-        self.spatial = Default::default();
+        self.spatial = None;
         self.next = first;
         let mut skip = target.checked_sub(self.units.get(first)?.start)?;
         loop {
             self.decode()?;
-            let channels = self.format.mask.count_ones() as usize;
+            let channels = self.format.channels();
             let count = (self.pcm.len() / channels) as u64;
             if skip < count {
                 self.cursor = skip as usize * channels;
@@ -395,7 +423,7 @@ impl Decoder {
     }
 
     fn read(&mut self, out: &mut [f32]) -> Option<i32> {
-        let ch = self.format.mask.count_ones() as usize;
+        let ch = self.format.channels();
         let want = (out.len() / ch).min((self.format.length - self.position) as usize);
         let mut done = 0;
         while done < want {
@@ -434,7 +462,7 @@ pub struct Worker {
     channels: usize,
 }
 impl Worker {
-    fn start(source: Source, raw: bool, estimate_ims: bool) -> Option<(Self, Format)> {
+    fn start(source: Source, raw: bool, estimate_ims: bool, wide: bool) -> Option<(Self, Format)> {
         let (ready, opened) = sync_channel(0);
         let (commands, requests) = sync_channel(0);
         let (reply, results) = sync_channel(0);
@@ -442,7 +470,7 @@ impl Worker {
             .name("Vespertine AC-4".into())
             .stack_size(8 << 20)
             .spawn(move || {
-                let Some(mut decoder) = Decoder::open(source, raw, estimate_ims) else {
+                let Some(mut decoder) = Decoder::open(source, raw, estimate_ims, wide) else {
                     return;
                 };
                 if ready.send(decoder.format).is_err() {
@@ -472,7 +500,7 @@ impl Worker {
                 results,
                 thread,
                 buffer: Vec::new(),
-                channels: format.mask.count_ones() as usize,
+                channels: format.channels(),
             },
             format,
         ))
@@ -480,12 +508,13 @@ impl Worker {
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn vac4_open(
+pub unsafe extern "C" fn vac4_open_scene(
     context: *mut c_void,
     read_at: ReadAt,
     len: u64,
     raw: bool,
     estimate_ims: bool,
+    wide: bool,
     format: *mut Format,
 ) -> *mut Worker {
     catch_unwind(|| {
@@ -501,6 +530,7 @@ pub unsafe extern "C" fn vac4_open(
             },
             raw,
             estimate_ims,
+            wide,
         ) else {
             return ptr::null_mut();
         };

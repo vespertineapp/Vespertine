@@ -469,7 +469,7 @@ struct DeviceSettings: View {
                              : Text("Upmixes stereo and mono songs to 5.1 for Spatial Audio. Off plays them as they are."))
                             .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 3) {
-                            Text(verbatim: "AC-4 IMS · 7.1.4 ·")
+                            Text(verbatim: "AC-4 IMS · 7.1.4 / 9.1.6 ·")
                             Text("Upmixed to surround")
                         }
                         .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3)

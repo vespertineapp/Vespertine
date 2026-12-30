@@ -20,11 +20,12 @@ final class AC4Decoder: NSObject, PCMDecoding {
     let url: URL
     private(set) var objects = 0
     let estimateIMS: Bool
+    let sceneLayout: ImmersiveLayout
     private(set) var ims: UInt32 = 0
     var decoderName: String {
-        if objects > 0 { return "A-JOC · 7.1.4 object render" }
+        if objects > 0 { return "A-JOC · \(sceneLayout.rawValue) object render" }
         switch ims {
-        case 3: return "Vespertine · AC-4 IMS · estimated 7.1.4 upmix"
+        case 3: return "Vespertine · AC-4 IMS · estimated \(sceneLayout.rawValue) upmix"
         case 2: return "AC-4 IMS · Dolby Atmos source · compatible stereo"
         case 1: return "AC-4 IMS · compatible stereo"
         default: return "MacinDecode AC-4 · channel PCM"
@@ -43,7 +44,11 @@ final class AC4Decoder: NSObject, PCMDecoding {
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
 
-    init(url: URL, estimateIMS: Bool = false) { self.url = url; self.estimateIMS = estimateIMS }
+    init(url: URL, estimateIMS: Bool = false, sceneLayout: ImmersiveLayout = .surround714) {
+        self.url = url
+        self.estimateIMS = estimateIMS
+        self.sceneLayout = sceneLayout
+    }
     deinit { try? close() }
 
     func open() throws {
@@ -51,7 +56,7 @@ final class AC4Decoder: NSObject, PCMDecoding {
         let reader = try PlaybackFile(forReadingFrom: url)
         let size = try reader.seekToEnd()
         var info = VAC4Format()
-        let opened = vac4_open(Unmanaged.passUnretained(reader).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, &info)
+        let opened = vac4_open_scene(Unmanaged.passUnretained(reader).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, sceneLayout.wide, &info)
         guard let opened else { throw SourceOpenerError.undecodable(.ac4, url) }
         file = reader
         handle = opened
@@ -59,7 +64,15 @@ final class AC4Decoder: NSObject, PCMDecoding {
         ims = info.ims
         length = Int64(info.length)
         position = 0
-        processingFormat = DTSDecoder.format(rate: Double(info.rate), channels: info.mask.nonzeroBitCount, mask: UInt64(info.mask))
+        if info.sceneChannels != 0 {
+            guard info.sceneChannels == sceneLayout.roles.count, info.rate == 48_000 else {
+                try close()
+                throw DTSError.decoding
+            }
+            processingFormat = sceneLayout.format
+        } else {
+            processingFormat = DTSDecoder.format(rate: Double(info.rate), channels: info.mask.nonzeroBitCount, mask: UInt64(info.mask))
+        }
     }
 
     func close() throws {

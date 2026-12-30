@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Inspect presentation 0 and optionally pass the intact, timed IMS stream
 //! to a local renderer. No PCM-to-spatial inference and no network access.
+use macindecode_ac4_bitstream::emdf::ImsAudioFrameMarker;
 use macindecode_ac4_mp4::reader::*;
 use macindecode_ac4_scene::*;
 use std::{
@@ -36,9 +37,14 @@ fn inspect(path: &Path, mut raw: impl Write, mut events: impl Write) -> Result<(
     let mut packets = 0;
     let mut known = 0;
     let mut extra = 0;
+    let mut independent = 0;
+    let mut dependent = 0;
+    let mut first_anchor = None;
+    let mut max_interval = 0;
+    let mut previous: Option<i64> = None;
     writeln!(
         events,
-        "access_unit,start_sample,control_sample,bytes,additional_parameters"
+        "access_unit,start_sample,control_sample,bytes,additional_parameters,audio_frame_marker"
     )?;
     for (i, info) in media.sample_infos().enumerate() {
         let unit = info?;
@@ -63,20 +69,40 @@ fn inspect(path: &Path, mut raw: impl Write, mut events: impl Write) -> Result<(
         let ims = frame.ims_metadata().ok_or("presentation 0 is not IMS")?;
         for p in ims.payloads().filter(|p| p.id() == 18) {
             packets += 1;
-            let params = match p.spatial_control_header() {
+            let t = p.presentation_sample_start().ok_or("missing timestamp")?;
+            let (params, marker) = match p.spatial_control_header() {
                 Some(h) => {
                     known += 1;
-                    if h.additional_parameters_present {
+                    let params = if h.additional_parameters_present {
                         extra += 1;
                         "yes"
                     } else {
                         "no"
+                    };
+                    let marker = match h.audio_frame_marker {
+                        ImsAudioFrameMarker::Independent => {
+                            independent += 1;
+                            first_anchor.get_or_insert(t);
+                            "independent"
+                        }
+                        ImsAudioFrameMarker::Dependent => {
+                            dependent += 1;
+                            "dependent"
+                        }
+                    };
+                    if let Some(last) = previous {
+                        max_interval = max_interval.max(t.saturating_sub(last));
                     }
+                    previous = Some(t);
+                    (params, marker)
                 }
-                None => "unknown",
+                None => ("unknown", "unknown"),
             };
-            let t = p.presentation_sample_start().ok_or("missing timestamp")?;
-            writeln!(events, "{i},{sample},{t},{},{params}", p.bytes().len())?;
+            writeln!(
+                events,
+                "{i},{sample},{t},{},{params},{marker}",
+                p.bytes().len()
+            )?;
         }
         sample += i64::from(frame.timeline().duration_samples());
         raw.write_all(&[0xac, 0x40])?;
@@ -89,7 +115,7 @@ fn inspect(path: &Path, mut raw: impl Write, mut events: impl Write) -> Result<(
     raw.flush()?;
     events.flush()?;
     println!(
-        "frames={sample} presentation={length} packets={packets} recognized={known} extended={extra}"
+        "frames={sample} presentation={length} packets={packets} recognized={known} extended={extra} independent={independent} dependent={dependent} first_anchor={first_anchor:?} max_interval_samples={max_interval}"
     );
     Ok(())
 }
