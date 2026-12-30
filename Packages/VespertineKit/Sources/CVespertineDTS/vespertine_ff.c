@@ -107,6 +107,13 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
     } else {
         d->stream = av_find_best_stream(d->fmt, AVMEDIA_TYPE_AUDIO, -1, -1, &codec, 0);
     }
+    // Only the opt-in programme decoder may open Dolby E. Autodetection
+    // can otherwise bypass the setting for a renamed raw S337M file.
+    if (codec && codec->id == AV_CODEC_ID_DOLBY_E) {
+        fail(error, errorSize, "Dolby E requires a supported PCM carrier and programme selection", 0);
+        nff_close(d);
+        return NULL;
+    }
     if (d->stream < 0 || !codec) { fail(error, errorSize, "no audio stream FFmpeg can decode here", d->stream); nff_close(d); return NULL; }
     AVStream *st = d->fmt->streams[d->stream];
     if (disc && st->start_time != AV_NOPTS_VALUE) d->origin = st->start_time;
@@ -230,7 +237,7 @@ int nff_audio_streams(const NFFDecoder *d, NFFStreamInfo *out, int max) {
             s->bits = st->codecpar->bits_per_raw_sample;
             if (!s->bits) s->bits = av_get_bits_per_sample(st->codecpar->codec_id);
             s->isDefault = (st->disposition & AV_DISPOSITION_DEFAULT) != 0;
-            s->decodable = s->channels > 0 && s->channels <= 64 && s->sampleRate > 0 &&
+            s->decodable = st->codecpar->codec_id != AV_CODEC_ID_DOLBY_E && s->channels > 0 && s->channels <= 64 && s->sampleRate > 0 &&
                            avcodec_find_decoder(st->codecpar->codec_id) != NULL;
             snprintf(s->codec, sizeof s->codec, "%s", avcodec_get_name(st->codecpar->codec_id));
             const char *profile = avcodec_profile_name(st->codecpar->codec_id, st->codecpar->profile);
