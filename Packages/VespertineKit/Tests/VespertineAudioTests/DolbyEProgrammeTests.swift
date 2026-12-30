@@ -14,6 +14,13 @@ struct DolbyEProgrammeTests {
         let file = try DolbyETests.wave(bits: bits, channels: channels, pair: pair, bursts: false)
         var wav = try Data(contentsOf: file)
         let bytes = bits == 16 ? 2 : 3
+        if words == 3640 {
+            wav.append(Data(repeating: 0, count: 400 * channels * bytes))
+            for i in 0..<4 {
+                wav[4 + i] = UInt8(truncatingIfNeeded: (wav.count - 8) >> (8 * i))
+                wav[40 + i] = UInt8(truncatingIfNeeded: (wav.count - 44) >> (8 * i))
+            }
+        }
         func word(_ sample: Int, _ value: Int) {
             let index = 44 + ((sample / 2) * channels + pair + sample % 2) * bytes
             for i in 0..<bytes { wav[index + i] = UInt8(truncatingIfNeeded: value >> (8 * (i + 3 - bytes))) }
@@ -21,9 +28,9 @@ struct DolbyEProgrammeTests {
         let (pa, pb, pc) = DolbyETests.preamble(bits: bits, dataType: error ? 0x9c : 0x1c)
         let sync = bits == 16 ? 0x078e00 : bits == 20 ? 0x0788e0 : 0x07888e
         // Revision, metadata size in words, programme configuration, current and original rate.
-        let header = (UInt64(32) << 14) | (UInt64(configuration) << 8) | 0x33
+        let header = (UInt64(32) << 14) | (UInt64(configuration) << 8) | (words == 3640 ? 0x22 : 0x33)
         for frame in 0..<5 {
-            let n = frame * 3840
+            let n = frame * (words == 3640 ? 4000 : 3840)
             word(n, Int(pa))
             word(n + 1, Int(pb))
             word(n + 2, Int(pc))
@@ -36,18 +43,19 @@ struct DolbyEProgrammeTests {
         return file
     }
 
-    @Test("Opt-in only, five 25 fps bursts, native clock and exact seek", arguments: [16, 20, 24])
-    func clock(_ bits: Int) throws {
-        let file = try fixture(bits: bits, pair: bits == 24 ? 2 : 0)
+    @Test("Opt-in only, five bursts, native clock and exact seek", arguments: [16, 20, 24], [24, 25])
+    func clock(_ bits: Int, _ fps: Int) throws {
+        let rate = Double(fps * 1792)
+        let file = try fixture(bits: bits, words: fps == 24 ? 3640 : 3648, pair: bits == 24 ? 2 : 0)
         defer { try? FileManager.default.removeItem(at: file) }
         #expect(!EngineSettings().dolbyE)
         #expect(throws: SourceOpenerError.self) { _ = try SourceOpener.probe(file) }
         let source = try SourceOpener.probe(file, decodeDolbyE: true)
-        #expect(source.format.channels == 6 && source.format.sampleRate == 44_800)
+        #expect(source.format.channels == 6 && source.format.sampleRate == rate)
         #expect(source.format.codec == "Dolby E")
         #expect(source.format.channelLabels == ImmersiveLayout.surround714.roles.map(\.channelLabel).enumerated()
             .filter { [0, 1, 2, 3, 6, 7].contains($0.offset) }.map(\.element))
-        let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 44_800,
+        let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: rate,
                               physicalBitDepth: 32, channels: 6, dsdConvertedToPCM: false, reason: "")
         let decoder = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: file))
         #expect(decoder.length == 8960)

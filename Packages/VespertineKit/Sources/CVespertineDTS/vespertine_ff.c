@@ -719,8 +719,12 @@ NFFDolbyE *nff_dolby_e_open(void) {
 
 bool nff_dolby_e_decode(NFFDolbyE *d, const uint8_t *data, int size,
                         int channels, int rate, float *output, int capacity) {
-    if (size < 4 || size > 3648 * 3 || (channels != 6 && channels != 8) ||
-        capacity < channels * 1792 || (rate != 44800 && rate != 43008)) return false;
+    if ((channels != 6 && channels != 8) || capacity < channels * 1792 ||
+        (rate != 44800 && rate != 43008)) return false;
+    // A packet can have enough metadata for FFmpeg to return silent PCM
+    // even when almost all of its declared payload is missing.
+    int words = rate == 44800 ? 3648 : 3640;
+    if (size != words * 2 && size != words * 3) return false;
     if (av_new_packet(d->packet, size) < 0) return false;
     memcpy(d->packet->data, data, size);
     int r = avcodec_send_packet(d->context, d->packet);
