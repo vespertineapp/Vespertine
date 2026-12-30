@@ -114,3 +114,26 @@ struct RouteForecastTests {
         #expect(forecast.notes.first?.hasPrefix("Bluetooth") == true)
     }
 }
+
+extension RouteForecastTests {
+    @Test("Object forecasts keep the codec, renderer and receiver distinct")
+    func immersiveForecast() {
+        let device = dac(rates: [48_000], channels: 16)
+        func forecast(_ codec: String, _ channels: Int, _ system: Bool) -> RouteForecast {
+            let source = SourceFormat(encoding: codec == DolbyAtmos.codecName ? .lossy : .pcm, codec: codec,
+                                      sampleRate: 48_000, bitDepth: nil, channels: channels)
+            return RouteForecast.device(source: source, plan: FormatPlanner.plan(source: source, device: device), atmosBySystem: system)
+        }
+        for (channels, layout) in [(12, "7.1.4"), (16, "9.1.6")] {
+            #expect(forecast(DolbyAtmos.codecName, channels, false).notes.contains("OpenJOC · \(layout)"))
+        }
+        for system in [false, true] {
+            let bed = forecast("Dolby Atmos (TrueHD)", 8, system)
+            #expect(!bed.sent.contains("macOS"))
+            #expect(bed.notes.contains { $0.contains("7.1 bed") })
+            let objects = forecast("Dolby Atmos (TrueHD)", 12, system)
+            #expect(!objects.sent.contains("macOS"))
+            #expect(objects.notes.contains("oadec · 7.1.4"))
+        }
+    }
+}
