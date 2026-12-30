@@ -312,6 +312,10 @@ struct PlaybackSettings: View {
                 .onChange(of: s.trueHDObjects) { model.syncEngine() }
                 Text(verbatim: "\(String(localized: "On")) · 48 kHz → 7.1.4 (β)   /   \(String(localized: "Off")) · \(String(localized: "Channel bed through Vespertine"))")
                     .font(.caption).foregroundStyle(.secondary)
+                Toggle("Experimental Dolby E playback", isOn: $s.dolbyE)
+                    .onChange(of: s.dolbyE) { model.syncEngine() }
+                Text("For 24 or 25 fps Dolby E in PCM. Programme audio and CRC checks are unverified.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Stereo and surround versions", selection: $s.versionPreference) {
                     Text("Match the output").tag(TrackVersions.Preference.matchOutput)
                     Text("Always stereo").tag(TrackVersions.Preference.stereo)
