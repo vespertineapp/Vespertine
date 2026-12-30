@@ -6,8 +6,26 @@ import Foundation
 import SFBAudioEngine
 import CVespertineDTS
 
+// A synchronous Rust command may read on the decoder worker. Pass the active
+// seek check across that boundary and release it before returning to the engine.
+private final class AC4Input {
+    let file: PlaybackFile
+    let cancellation = Locked<(() -> Bool)?>(nil)
+    init(_ file: PlaybackFile) { self.file = file }
+}
+
 private let readAC4: VAC4ReadAt = { opaque, offset, bytes, count in
-    let file = Unmanaged<PlaybackFile>.fromOpaque(opaque).takeUnretainedValue()
+    let input = Unmanaged<AC4Input>.fromOpaque(opaque).takeUnretainedValue()
+    if let stop = input.cancellation.withLock({ $0 }) {
+        if stop() { return -1 }
+        return NetworkPlaybackCache.cancellingReads(when: stop) {
+            readBytes(input.file, offset, bytes, count)
+        }
+    }
+    return readBytes(input.file, offset, bytes, count)
+}
+
+private func readBytes(_ file: PlaybackFile, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {
     do {
         if file.currentOffset() != offset { try file.seek(toOffset: offset) }
         guard let data = try file.read(upToCount: Int(count)) else { return 0 }
@@ -31,7 +49,7 @@ final class AC4Decoder: NSObject, PCMDecoding {
         default: return "MacinDecode AC-4 · channel PCM"
         }
     }
-    private var file: PlaybackFile?
+    private var input: AC4Input?
     private var handle: OpaquePointer?
     private var scratch: [Float] = []
     private(set) var processingFormat = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
@@ -56,9 +74,10 @@ final class AC4Decoder: NSObject, PCMDecoding {
         let reader = try PlaybackFile(forReadingFrom: url)
         let size = try reader.seekToEnd()
         var info = VAC4Format()
-        let opened = vac4_open_scene(Unmanaged.passUnretained(reader).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, sceneLayout.wide, &info)
+        let context = AC4Input(reader)
+        let opened = vac4_open_scene(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, sceneLayout.wide, &info)
         guard let opened else { throw SourceOpenerError.undecodable(.ac4, url) }
-        file = reader
+        input = context
         handle = opened
         objects = Int(info.objects)
         ims = info.ims
@@ -78,13 +97,35 @@ final class AC4Decoder: NSObject, PCMDecoding {
     func close() throws {
         if let handle { vac4_close(handle) }
         handle = nil
-        try? file?.close()
-        file = nil
+        try? input?.file.close()
+        input = nil
     }
 
     func seek(to frame: AVAudioFramePosition) throws {
-        guard let handle, frame >= 0, frame <= length, vac4_seek(handle, UInt64(frame)) else { throw DTSError.decoding }
-        position = frame
+        guard let handle, let input, frame >= 0, frame <= length else { throw DTSError.decoding }
+        let stop = NetworkPlaybackCache.readCancellation
+        if stop?() == true { throw CancellationError() }
+        input.cancellation.withLock { $0 = stop }
+        defer { input.cancellation.withLock { $0 = nil } }
+        // A codec sync point may contain only dependent IMS controls. Rebuild
+        // from the presentation origin, after priming, in bounded chunks.
+        let origin: Int64 = ims == 3 && frame < length ? 0 : frame
+        guard vac4_seek(handle, UInt64(origin)) else {
+            if stop?() == true { throw CancellationError() }
+            throw DTSError.decoding
+        }
+        position = origin
+        if origin < frame {
+            let capacity = Int(processingFormat.channelCount) * 4096
+            if scratch.count < capacity { scratch = .init(repeating: 0, count: capacity) }
+            while position < frame {
+                if stop?() == true { throw CancellationError() }
+                let n = vac4_read(handle, &scratch, Int32(min(frame - position, 4096)))
+                if stop?() == true { throw CancellationError() }
+                guard n > 0 else { throw DTSError.decoding }
+                position += Int64(n)
+            }
+        }
     }
 
     func decode(into buffer: AVAudioBuffer) throws {
@@ -117,7 +158,7 @@ final class AC4Decoder: NSObject, PCMDecoding {
 /// before choosing a single rate for the track. No scene decode is required.
 final class AC4CarrierDecoder: NSObject, PCMDecoding {
     let url: URL
-    private let file: PlaybackFile
+    private let input: AC4Input
     private var handle: OpaquePointer?
     let processingFormat: AVAudioFormat
     let baseRate: Double
@@ -138,13 +179,14 @@ final class AC4CarrierDecoder: NSObject, PCMDecoding {
         for (bit, rate) in [48_000.0, 44_100, 192_000, 176_400].enumerated() where rates.contains(rate) {
             factors |= 1 << bit
         }
-        guard factors != 0, let opened = vac4_carrier_open(Unmanaged.passUnretained(reader).toOpaque(),
+        let context = AC4Input(reader)
+        guard factors != 0, let opened = vac4_carrier_open(Unmanaged.passUnretained(context).toOpaque(),
             readAC4, size, url.pathExtension.lowercased() == "ac4", factors, &info) else { return nil }
         let rate = Double(info.baseRate * info.factor)
         guard rates.contains(rate), let format = AVAudioFormat(commonFormat: .pcmFormatInt16,
             sampleRate: rate, channels: 2, interleaved: true) else { vac4_carrier_close(opened); return nil }
         self.url = url
-        file = reader
+        input = context
         handle = opened
         baseRate = Double(info.baseRate)
         length = Int64(info.length)
@@ -154,7 +196,7 @@ final class AC4CarrierDecoder: NSObject, PCMDecoding {
     deinit { try? close() }
     func open() throws { guard isOpen else { throw DTSError.decoding } }
     func close() throws {
-        if let handle { vac4_carrier_close(handle); self.handle = nil; try file.close() }
+        if let handle { vac4_carrier_close(handle); self.handle = nil; try input.file.close() }
     }
     func seek(to frame: AVAudioFramePosition) throws {
         guard let handle, frame >= 0 else { throw DTSError.decoding }

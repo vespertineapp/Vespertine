@@ -11,9 +11,12 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     let stream: Int?
     private let source: FFmpegTrueHDSource
     private var handle: OpaquePointer?
-    private var samples = [Float](repeating: 0, count: 40 * 12)
+    private static let layout = ImmersiveLayout.surround714
+    private static let channels = layout.roles.count
+    private var samples = [Float](repeating: 0, count: 40 * TrueHDObjectDecoder.channels)
     private var cursor = 40
-    let processingFormat = DTSDecoder.format(rate: 48_000, channels: 12, mask: 0x2d63f)
+    private var needsRestart = false
+    let processingFormat = TrueHDObjectDecoder.layout.format
     var sourceFormat: AVAudioFormat { processingFormat }
     var inputSource: InputSource { (try? InputSource(for: url)) ?? InputSource(data: Data()) }
     var isOpen: Bool { handle != nil }
@@ -34,7 +37,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     func open() throws {
         guard !isOpen else { return }
         guard source.sampleRate == 48_000, length > 0 else { throw DTSError.decoding }
-        try start(at: 0)
+        try restart()
     }
 
     func close() throws {
@@ -42,10 +45,10 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
         handle = nil
     }
 
-    private func start(at target: Int64) throws {
+    private func restart() throws {
         try close()
-        let actual = try source.seek(toSample: target)
-        guard actual >= 0, actual <= length, let session = vthd_open() else { throw DTSError.decoding }
+        let actual = try source.seek(toSample: 0)
+        guard actual == 0, let session = vthd_open() else { throw DTSError.decoding }
         handle = session
         position = actual
         // A profile flag alone does not establish a playable presentation.
@@ -60,6 +63,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
 
     private func refill() throws -> Bool {
         guard let handle else { throw DTSError.decoding }
+        needsRestart = true
         let unit = try source.next()
         guard source.damagedPackets == 0 else { throw DTSError.decoding }
         guard let unit else { return false }
@@ -67,23 +71,19 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
             vthd_push(handle, $0.baseAddress!, Int32($0.count), &samples, 40)
         }) == 40 else { throw DTSError.decoding }
         cursor = 0
+        needsRestart = false
         return true
     }
 
     func seek(to frame: AVAudioFramePosition) throws {
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
+        if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         if frame == length { position = frame; cursor = 40; return }
-        // An arbitrary restart may lack a complete object update. In that
-        // case reconstruct the timeline from the first presentation.
-        let early = max(0, frame - 96_000)
-        do {
-            try start(at: early)
-            guard position <= frame else { throw DTSError.decoding }
-        } catch {
-            guard early > 0 else { throw error }
-            try start(at: 0)
-        }
+        // Trims persist across major syncs and can predate any fixed preroll.
+        // A forward seek may continue the current verified timeline.
+        if frame < position || needsRestart { try restart() }
         while position < frame {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == 40, try !refill() { throw DTSError.decoding }
             let n = min(Int(frame - position), 40 - cursor)
             cursor += n
@@ -104,8 +104,8 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
         while done < want {
             if cursor == 40, try !refill() { break }
             let n = min(want - done, 40 - cursor)
-            for c in 0..<12 {
-                for i in 0..<n { planes[c][done + i] = samples[12 * (cursor + i) + c] }
+            for c in 0..<Self.channels {
+                for i in 0..<n { planes[c][done + i] = samples[Self.channels * (cursor + i) + c] }
             }
             done += n
             cursor += n

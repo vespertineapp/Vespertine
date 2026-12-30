@@ -109,12 +109,14 @@ final class JOCDecoder: NSObject, PCMDecoding {
 
     func seek(to frame: AVAudioFramePosition) throws {
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
+        if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         if frame == length { position = frame; return }
         // Reconstruct filter and spatial history before handing samples out.
         // A random access packet can lack metadata. Retry from the beginning.
         let start = max(0, frame - 64 * 1536)
         do { try preroll(from: start, to: frame) }
         catch {
+            if error is CancellationError || NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             guard start > 0 else { throw error }
             try preroll(from: 0, to: frame)
         }
@@ -127,6 +129,7 @@ final class JOCDecoder: NSObject, PCMDecoding {
         try prime()
         position = actual
         while position < frame {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
             let step = min(frame - position, Int64(count - cursor))
             cursor += Int(step)
