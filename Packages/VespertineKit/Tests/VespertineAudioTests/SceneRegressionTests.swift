@@ -321,3 +321,19 @@ extension SceneRegressionTests {
         #expect(decoder.position == 23_555)
     }
 }
+
+extension SceneRegressionTests {
+    @Test("A cancelled raw stream duration scan never installs a partial decoder")
+    func interruptDurationScan() throws {
+        let reader = FFmpegDecoder(url: fixture("atmos-scene.thd"))
+        var count = 0
+        #expect(throws: CancellationError.self) {
+            try NetworkPlaybackCache.cancellingReads(when: { count += 1; return count == 32 }) {
+                try reader.open()
+            }
+        }
+        #expect(count >= 32 && !reader.isOpen)
+        try reader.open()
+        #expect(reader.length == 96_000)
+    }
+}
