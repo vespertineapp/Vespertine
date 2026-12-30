@@ -428,13 +428,14 @@ final class MP4DolbySource: DolbyFrameSource, @unchecked Sendable {
             // non-contiguous pieces, and reading `total` bytes from the first one would run past it.
             let total = CMBlockBufferGetDataLength(block)
             guard total > 0 else { continue }
+            guard total <= 4 << 20, (1...4096).contains(count) else { throw DTSError.decoding }
             var bytes = [UInt8](repeating: 0, count: total)
             guard bytes.withUnsafeMutableBytes({ CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: total, destination: $0.baseAddress!) })
                     == kCMBlockBufferNoErr else { continue }
             var offset = 0
             for i in 0..<count {
                 let size = CMSampleBufferGetSampleSize(sb, at: i)
-                guard size > 0, offset + size <= total else { break }
+                guard size > 0, size <= 65_536, size <= total - offset else { throw DTSError.decoding }
                 pending.append(Array(bytes[offset..<(offset + size)]))
                 offset += size
             }

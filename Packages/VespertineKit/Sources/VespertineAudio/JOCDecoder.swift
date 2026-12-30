@@ -6,14 +6,21 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
-final class JOCDecoder: NSObject, PCMDecoding {
+final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
     private let source: DolbyFrameSource
     private var handle: OpaquePointer?
     private var pending: DolbyFrames.Frame?
     private var drained = false
-    private var output: [Float]
+    private var recovery: SceneRecovery?
+    private var objects: [Float]
+    private var output: [Float] = []
+    var bedStart: Int64? {
+        let trim = (source as? MP4DolbySource)?.leadingTrim ?? 0
+        return recovery?.bedStart.map { max(0, $0 - trim) }
+    }
+    var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     let sceneLayout: ImmersiveLayout
     private let channels: Int
     private var cursor = 0
@@ -32,7 +39,7 @@ final class JOCDecoder: NSObject, PCMDecoding {
         self.sceneLayout = sceneLayout
         processingFormat = sceneLayout.format
         channels = sceneLayout.roles.count
-        output = [Float](repeating: 0, count: 4096 * channels)
+        objects = [Float](repeating: 0, count: 4096 * channels)
         self.url = url
         self.source = source
         self.stream = stream
@@ -46,7 +53,7 @@ final class JOCDecoder: NSObject, PCMDecoding {
         try reset()
         // Only select this path after the renderer has consumed OAMD and
         // produced an actual object block. Ordinary E-AC-3 keeps its decoder.
-        try prime()
+        do { try prime() } catch { try close(); throw error }
     }
 
     private func prime() throws {
@@ -62,6 +69,7 @@ final class JOCDecoder: NSObject, PCMDecoding {
 
     private func reset() throws {
         try close()
+        recovery = try SceneRecovery(trueHD: false, layout: sceneLayout)
         guard let session = vjoc_open_scene(sceneLayout.wide) else { throw DTSError.decoding }
         handle = session
         pending = nil
@@ -73,35 +81,43 @@ final class JOCDecoder: NSObject, PCMDecoding {
     func close() throws {
         if let handle { vjoc_close(handle) }
         handle = nil
+        recovery = nil
     }
 
-    private func packet() throws -> [UInt8]? {
+    private func packet() throws -> (bytes: [UInt8], frames: Int)? {
         guard let first = try pending ?? source.next() else { return nil }
-        guard first.startsAudio else { throw DTSError.decoding }
+        guard first.startsAudio, (1...6).contains(first.blocks), first.bytes.count <= 65_536 else { throw DTSError.decoding }
         var data = first.bytes
         pending = nil
         // MP4 samples already contain dependent frames. The raw and
         // demuxed readers return one syncframe at a time.
         while let frame = try source.next() {
             if frame.startsAudio { pending = frame; break }
-            guard data.count + frame.bytes.count <= 65_536 else { throw DTSError.decoding }
+            guard !frame.bytes.isEmpty, frame.bytes.count <= 65_536 - data.count else { throw DTSError.decoding }
             data += frame.bytes
         }
-        return data
+        return (data, first.blocks * 256)
     }
 
     private func refill() throws -> Bool {
-        guard let handle else { throw DTSError.decoding }
-        // Bound probe work even for streams with no object output.
+        guard let handle, let recovery else { throw DTSError.decoding }
         for _ in 0..<12 {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if drained { return false }
-            let data = try packet()
-            drained = data == nil
-            count = (data ?? []).withUnsafeBufferPointer {
-                Int(vjoc_push(handle, $0.baseAddress, Int32($0.count), &output, 4096))
+            let next = try packet()
+            drained = next == nil
+            if let next { try recovery.enqueue(next.bytes, frames: next.frames) }
+            let data = next?.bytes ?? []
+            var produced: Int?
+            if recovery.bedStart == nil, drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))) {
+                let result = data.withUnsafeBufferPointer {
+                    vjoc_push(handle, $0.baseAddress, Int32($0.count), &objects, 4096)
+                }
+                if result >= 0 { produced = Int(result) }
             }
+            output = try recovery.output(objects, frames: produced, end: drained)
             cursor = 0
-            guard count >= 0 else { throw DTSError.decoding }
+            count = output.count / channels
             if count > 0 { return true }
         }
         throw DTSError.decoding
@@ -111,23 +127,12 @@ final class JOCDecoder: NSObject, PCMDecoding {
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         if frame == length { position = frame; return }
-        // Reconstruct filter and spatial history before handing samples out.
-        // A random access packet can lack metadata. Retry from the beginning.
-        let start = max(0, frame - 64 * 1536)
-        do { try preroll(from: start, to: frame) }
-        catch {
-            if error is CancellationError || NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-            guard start > 0 else { throw error }
-            try preroll(from: 0, to: frame)
-        }
-    }
-
-    private func preroll(from start: Int64, to frame: Int64) throws {
-        let actual = try source.seek(toSample: start)
-        guard actual >= 0, actual <= frame else { throw DTSError.decoding }
+        // A preroll starting after a damaged update would silently re-enable
+        // objects and miss the level measured before the handoff.
+        guard try source.seek(toSample: 0) == 0 else { throw DTSError.decoding }
         try reset()
         try prime()
-        position = actual
+        position = 0
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
