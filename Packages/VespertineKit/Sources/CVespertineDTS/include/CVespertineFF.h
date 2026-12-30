@@ -18,6 +18,12 @@ NFFDecoder *_Nullable nff_open_cached(const char *_Nonnull path, void *_Nonnull 
 /// As above, for the container stream `stream` (an index in the file, not a count of audio streams) instead of the best one.
 /// NULL if that stream isn't audio or can't be decoded here.
 NFFDecoder *_Nullable nff_open_stream(const char *_Nonnull path, int stream, char *_Nullable error, int errorSize);
+/// Synchronous open only. The callback is never stored. A positive known length
+/// avoids repeating the raw duration scan on a restart of the same stream.
+typedef bool (*NFFCancelled)(void);
+NFFDecoder *_Nullable nff_open_stream_checked(const char *_Nonnull path, int stream, int64_t knownSamples,
+                                             NFFCancelled _Nullable cancelled, bool *_Nonnull interrupted,
+                                             char *_Nullable error, int errorSize);
 NFFDecoder *_Nullable nff_open_cached_stream(const char *_Nonnull path, int stream, void *_Nonnull opaque, int64_t size,
                                            NFFReadAt _Nonnull readAt, char *_Nullable error, int errorSize);
 void nff_close(NFFDecoder *_Nullable d);

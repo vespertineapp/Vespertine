@@ -239,7 +239,7 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
         unitsRead = 0
         if started {
             try decoder.close()
-            try decoder.open()
+            try decoder.open(knownSamples: totalSamples)
         }
         // Keep only the most recent random access interval, including the
         // unread portion of the packet containing the requested sample.

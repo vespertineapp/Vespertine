@@ -1534,8 +1534,17 @@ public final class PlaybackEngine: @unchecked Sendable {
         if carried != nil, carry == nil { carried = nil }
         if let carry { probed = carry.probed }
         else if let reuse = unusedProbe, reuse.item == item.id, reuse.probed.url == url, reuse.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects) { probed = reuse.probed }
-        else { probed = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
-                                               ac4Rates: rates, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout) }
+        else {
+            do {
+                probed = try NetworkPlaybackCache.cancellingReads(when: { [unowned self] in startSuperseded }) {
+                    try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
+                                           ac4Rates: rates, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout)
+                }
+            } catch {
+                if startSuperseded { throw Superseded() }
+                throw error
+            }
+        }
         unusedProbe = (item.id, probed)
         mark("probe")
         // Opening the file is the slow part on a busy share: if you've skipped on meanwhile, stop here,
