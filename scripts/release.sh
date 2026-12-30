@@ -260,3 +260,6 @@ if $install; then
   rm -rf "$prior_install"
   echo "Installed /Applications/Vespertine.app"
 fi
+
+# This copy stays out of Open With too; the installed app is not touched.
+scripts/unregister-build.sh "$app"

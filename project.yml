@@ -255,7 +255,15 @@ schemes:
     build:
       targets:
         Vespertine: all
+      # Xcode registers every build with Launch Services, which lists it in Finder's Open With menu.
+      postActions:
+        - &unregister
+          name: Keep this build out of Open With
+          settingsTarget: Vespertine
+          script: '"$SRCROOT/scripts/unregister-build.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"'
     test:
       targets: [VespertineAppTests]
       commandLineArguments:
         '-VespertineDataDirectory "/tmp/vespertine-test-host-library"': true
+      # Running the tests opens the app, which registers it again.
+      postActions: [*unregister]
