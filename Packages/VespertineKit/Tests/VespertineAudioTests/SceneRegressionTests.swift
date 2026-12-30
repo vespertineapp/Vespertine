@@ -101,6 +101,16 @@ struct SceneRegressionTests {
         bad = path
         bad.applied.physicalFormatKnown = false
         #expect(!bad.statusLine.hasPrefix("BITSTREAM"))
+        bad = path
+        bad.deviceProfile.canBeBitPerfect = false
+        #expect(!bad.statusLine.hasPrefix("BITSTREAM"))
+        bad = path
+        bad.plan.deviceSampleRate = 96_000
+        bad.applied.sampleRate = 96_000
+        #expect(!bad.statusLine.hasPrefix("BITSTREAM"))
+        bad = path
+        bad.foldedOnto = "stereo"
+        #expect(!bad.statusLine.hasPrefix("BITSTREAM"))
     }
 
     @Test("A superseding command cancels scene seeks", arguments: ["ajoc-move.ac4", "joc-714.ec3", "atmos-scene.thd"])
@@ -194,6 +204,9 @@ extension SceneRegressionTests {
                 #expect(slice.elementsEqual(UnsafeBufferPointer(start: b.floatChannelData![c], count: 1_001)), "sample \(start) plane \(c)")
             }
         }
+        try decoder.decode(into: b)
+        #expect(b.frameLength == 0)
+        #expect(decoder.length == 96_000)
         let packets = try FFmpegTrueHDSource(url: url, stream: 1)
         let units = TrueHDUnits.split(Array(try Data(contentsOf: fixture("atmos-scene.thd")))).units
         for i in units.indices where TrueHDUnits.hasMajorSync(units[i]) {
@@ -273,6 +286,27 @@ extension SceneRegressionTests {
         let original = try burst(bed)
         let rendered = try burst(scene)
         #expect(original.elementsEqual(rendered))
+        let plan = FormatPlanner.plan(source: scene.format, device: receiver, bitstream: true)
+        let container = try container()
+        defer { try? FileManager.default.removeItem(at: container) }
+        let selected = try SourceOpener.probe(container, audioStream: 1)
+        let left = try SourceOpener.decoder(for: bed, plan: plan, item: PlayableItem(url: url))
+        let right = try SourceOpener.decoder(for: selected, plan: plan, item: PlayableItem(url: container, audioStream: 1))
+        let a = try #require(AVAudioPCMBuffer(pcmFormat: left.processingFormat, frameCapacity: 12_701))
+        let b = try #require(AVAudioPCMBuffer(pcmFormat: right.processingFormat, frameCapacity: 12_701))
+        var compared = 0
+        repeat {
+            try left.decode(into: a)
+            try right.decode(into: b)
+            try #require(a.frameLength == b.frameLength)
+            let words = Int(a.frameLength) * 2
+            let reference = UnsafeBufferPointer(start: a.int16ChannelData![0], count: words)
+            #expect(reference.elementsEqual(UnsafeBufferPointer(start: b.int16ChannelData![0], count: words)))
+            compared += words
+        } while a.frameLength != 0
+        // FFmpeg writes 100 complete bursts. A 101st carries the remaining units.
+        #expect(compared == 101 * 30_720)
+        #expect(right.length == right.position)
     }
 
     @Test("Cancellation is polled while rebuilding a timeline")
