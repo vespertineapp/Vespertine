@@ -622,9 +622,16 @@ enum SourceOpener {
     private static func dolbyECarrier(ext: String, open: () throws -> GuardedDecoder, bits: Int?, channels: Int) throws -> DolbyECarrier? {
         guard ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(ext),
               [16, 20, 24].contains(bits ?? 0), (2...32).contains(channels) else { return nil }
-        let scan = try open()
-        defer { try? scan.close() }
-        return try DolbyECarrier.find(DolbyECarrier.read(scan, frames: 8192))
+        // This only looks: a file the scan can't read plays, or fails, exactly as it would without it.
+        do {
+            let scan = try open()
+            defer { try? scan.close() }
+            return try DolbyECarrier.find(DolbyECarrier.read(scan, frames: 8192))
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            return nil
+        }
     }
 
     /// RF64 / BW64 (EBU Tech 3306, ITU-R BS.2088) or Sony Wave64, by the file's first bytes.

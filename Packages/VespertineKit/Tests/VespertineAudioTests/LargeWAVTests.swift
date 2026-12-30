@@ -118,4 +118,24 @@ struct LargeWAVTests {
         for c in read.indices { for (f, v) in read[c].enumerated() where v != LargeWAVFiles.sample(frame: f, channel: c) { mismatches += 1 } }
         #expect(mismatches == 0)
     }
+
+    @Test("Dolby E in a 24-bit RF64 or Wave64 pair is found, not played as noise", arguments: [LargeWAVFiles.Container.rf64, .wave64], [0, 2, 4])
+    func findsDolbyE(container: LargeWAVFiles.Container, pair: Int) throws {
+        let url = tmp(container.pathExtension), channels = 6, frames = 4_800
+        defer { try? FileManager.default.removeItem(at: url) }
+        try LargeWAVFiles.write(container, channels: channels, frames: frames, to: url)
+        var data = try Data(contentsOf: url)
+        let start = try #require(data.range(of: Data(LargeWAVFiles.samples(channels: channels, frames: frames)))).lowerBound
+        for burst in [40, 1_960] {
+            for (frame, channel, word) in [(burst, pair, 0x96F872), (burst, pair + 1, 0xA54E1F), (burst + 1, pair, 0x001C00)] {
+                let at = start + (frame * channels + channel) * 3
+                for i in 0..<3 { data[at + i] = UInt8(truncatingIfNeeded: word >> (8 * i)) }
+            }
+        }
+        try data.write(to: url)
+        #expect { try SourceOpener.probe(url) } throws: { error in
+            if case SourceOpenerError.undecodable(.dolbyE, _) = error { return true }
+            return false
+        }
+    }
 }

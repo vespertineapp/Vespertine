@@ -50,6 +50,11 @@ struct DolbyECarrier: Equatable {
         let first = pair ?? 0, count = pair == nil ? channels : 2
         guard (2...32).contains(channels), first >= 0, first <= channels - count, (1...8192).contains(frames),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: UInt32(frames)) else { throw DolbyEError.damaged }
+        // Core Audio hands 24-bit RF64 and Wave64 over as interleaved three-byte integers, which AVAudioPCMBuffer has no typed view of.
+        let sample = format.streamDescription.pointee
+        let bigEndian = sample.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
+        let isPacked = sample.mFormatID == kAudioFormatLinearPCM && sample.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0
+            && sample.mBitsPerChannel == 24 && Int(sample.mBytesPerFrame) == 3 * channels
         var result = [[Int32]](repeating: [], count: count)
         while result[0].count < frames {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
@@ -57,6 +62,8 @@ struct DolbyECarrier: Equatable {
             let n = Int(buffer.frameLength)
             if n == 0 { break }
             guard n <= frames - result[0].count else { throw DolbyEError.damaged }
+            let raw = buffer.audioBufferList.pointee.mBuffers
+            let packed = isPacked && Int(raw.mDataByteSize) >= n * 3 * channels ? raw.mData?.assumingMemoryBound(to: UInt8.self) : nil
             for c in 0..<count {
                 let channel = c + first
                 let plane = format.isInterleaved ? 0 : channel
@@ -70,6 +77,12 @@ struct DolbyECarrier: Equatable {
                         let x = floats[plane][at(i)]
                         guard x.isFinite else { throw DolbyEError.damaged }
                         result[c].append(Int32(max(-8388608, min(8388607, (x * 8388608).rounded()))))
+                    }
+                } else if let bytes = packed {
+                    result[c] += (0..<n).map { i in
+                        let p = bytes + (i * channels + channel) * 3
+                        let high = Int32(bigEndian ? p[0] : p[2]), low = Int32(bigEndian ? p[2] : p[0])
+                        return Int32(Int8(truncatingIfNeeded: high)) << 16 | Int32(p[1]) << 8 | low
                     }
                 } else { throw DolbyEError.damaged }
             }
