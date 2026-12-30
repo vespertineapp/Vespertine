@@ -75,6 +75,8 @@ struct IAMFCodec {
     let little: Bool
     let cookie: Data
     private(set) var preSkip: Int?
+    /// Frames to decode before a seek target: the negated roll distance.
+    let preroll: Int
     var lossy: Bool { name == "Opus" || name == "AAC" }
 
     init(_ reader: inout IAMFReader) throws {
@@ -83,6 +85,7 @@ struct IAMFCodec {
         try requireIAMF(samples > 0, "Empty frame")
         let roll = try reader.signed()
         try requireIAMF(roll <= 0, "Positive roll distance")
+        preroll = -roll
         let config = try reader.take(reader.remaining)
         var r = IAMFReader(config)
         switch id {
@@ -191,14 +194,18 @@ struct IAMFUnit {
     let start: Int
     var trim = 0
     var tail = 0
-    var packets: [Int: Range<Int>] = [:]
+    /// Logical bytes from the first to the last audio frame OBU of this unit.
+    var span = 0..<0
     var params: [Int: [IAMFSegment]] = [:]
     var elapsed: [Int: Int] = [:]
 }
 
 struct IAMFProgram {
-    static let limit = 256 * 1024 * 1024
-    let data: Data
+    /// About 5.8 hours of 20 ms frames. The index costs well under 100 bytes per unit.
+    static let unitLimit = 1 << 20
+    static let obuLimit = 24 << 20
+    static let spanLimit = 16 << 20
+    let stream: IAMFStream
     private(set) var rate = 0
     private(set) var frames = 0
     private(set) var samples = 0
@@ -215,43 +222,105 @@ struct IAMFProgram {
     private var excluded: [Int: String] = [:]
     private var mixIDs: Set<Int> = []
 
-    init(_ input: Data) throws {
-        try requireIAMF(input.count <= Self.limit && input.count >= 8, "Empty or over 256 MiB")
+    init(_ input: Data) throws { try self.init(IAMFMemoryBytes(input)) }
+
+    init(_ bytes: IAMFBytes) throws {
+        try requireIAMF(bytes.count >= 8, "Empty file")
         var boundaries: [Int]?
         var movieTiming: IAMFMovie?
-        if input[input.startIndex] >> 3 == 31 {
-            data = input
+        if try bytes.read(0..<1)[0] >> 3 == 31 {
+            stream = try IAMFStream(bytes, extents: [(0, bytes.count)])
         } else {
-            let movie = try IAMFMovie(input)
-            data = movie.stream
+            let movie = try IAMFMovie(bytes)
+            stream = try IAMFStream(bytes, prefix: movie.prefix, extents: movie.extents)
             tags = movie.tags
             boundaries = movie.boundaries
             movieTiming = movie
         }
-        var r = IAMFReader(data)
+        let end = stream.count
+        var position = 0
         var unit = IAMFUnit(start: 0)
+        var seen = Set<Int>()
         var sequence = false
         var occurrences = [Int: Int]()
         var hasTiming = false
         var count = 0
-        while r.remaining > 0 {
-            let header = try r.byte()
-            let kind = header >> 3
-            let size = try r.leb(8 << 20)
-            var b = IAMFReader(try r.take(size))
+        while position < end {
+            let obu = try IAMFOBU(stream, at: position, limit: end)
+            position = obu.end
+            let kind = obu.kind, header = obu.header
             count += 1
-            try requireIAMF(count <= 1_000_000 && (sequence || kind == 31), "Invalid sequence or too many OBUs")
-            let trimmed = (5...23).contains(kind) && header & 2 != 0
-            let tail = trimmed ? try b.leb(8192) : 0
-            let trim = trimmed ? try b.leb(8192) : 0
-            if header & 1 != 0 { _ = try b.take(b.leb()) }
+            try requireIAMF(count <= Self.obuLimit && (sequence || kind == 31), "Invalid sequence or too many OBUs")
             if header & 4 != 0 {
                 try requireIAMF(kind <= 2 || kind == 31, "Redundant audio data")
                 continue
             }
             if kind <= 2 || kind == 31 {
-                try requireIAMF(units.isEmpty && unit.packets.isEmpty && size <= 65536, "Sequence change or oversized descriptor")
+                try requireIAMF(units.isEmpty && seen.isEmpty && obu.size <= 65536, "Sequence change or oversized descriptor")
             }
+            if obu.audio {
+                let frame = try obu.frame(stream)
+                let id = frame.id, trim = frame.trim, tail = frame.tail
+                if mixes.isEmpty { throw IAMFError(excluded.values.sorted().first ?? "No supported presentation") }
+                guard let substream = streams[id], !seen.contains(id) else {
+                    throw IAMFError("Missing, duplicate or unknown substream")
+                }
+                // Keep the packet boundary of excluded elements. Their codec,
+                // payload and timing can never supply samples to a selected mix.
+                let size = frame.packet.count
+                if substream.width > 0 {
+                    guard let codec = codecs[substream.codec] else { throw IAMFError("Missing packet codec") }
+                    try requireIAMF(trim + tail <= samples && size > 0, "Invalid audio trim or empty packet")
+                    if codec.name == "LPCM" {
+                        try requireIAMF(size == samples * substream.width * (codec.bits / 8), "PCM packet length")
+                    } else {
+                        try requireIAMF(size <= 131072, "Oversized compressed packet")
+                    }
+                    if hasTiming {
+                        try requireIAMF(trim == unit.trim && tail == unit.tail, "Inconsistent substream trims")
+                    }
+                    hasTiming = true
+                    unit.trim = trim
+                    unit.tail = tail
+                }
+                if seen.isEmpty { unit.span = obu.start..<obu.end }
+                unit.span = unit.span.lowerBound..<obu.end
+                try requireIAMF(unit.span.count <= Self.spanLimit, "Oversized temporal unit")
+                seen.insert(id)
+                if seen.count == streams.count {
+                    try requireIAMF(units.count < Self.unitLimit, "Too many temporal units")
+                    if let boundaries {
+                        try requireIAMF(units.count < boundaries.count && position <= boundaries[units.count], "MP4 temporal unit length")
+                        let sampleEnd = boundaries[units.count]
+                        while position < sampleEnd {
+                            let reserved = try IAMFOBU(stream, at: position, limit: end)
+                            try requireIAMF((24...30).contains(reserved.kind), "Extra MP4 audio data")
+                            position = reserved.end
+                        }
+                        try requireIAMF(position == sampleEnd, "Reserved OBU crosses MP4 sample")
+                    }
+                    units.append(unit)
+                    frames += samples - unit.trim - unit.tail
+                    hasTiming = false
+                    seen.removeAll(keepingCapacity: true)
+                    var following = IAMFUnit(start: frames)
+                    for (key, block) in unit.params {
+                        let elapsed = (unit.elapsed[key] ?? 0) + samples
+                        if let end = block.last?.range.upperBound, elapsed < end {
+                            segmentCount += block.count
+                            try requireIAMF(segmentCount <= 500_000, "Excessive parameter span")
+                            following.params[key] = block
+                            following.elapsed[key] = elapsed
+                        }
+                    }
+                    unit = following
+                }
+                continue
+            }
+            guard kind <= 4 || kind == 31 else { continue } // length-delimited metadata and reserved OBUs
+            try requireIAMF(obu.size <= 1 << 20, "Oversized parameter block")
+            var b = IAMFReader(try stream.peek(obu.payload..<obu.end))
+            if header & 1 != 0 { _ = try b.take(b.leb()) }
             switch kind {
             case 31:
                 try requireIAMF(try !sequence && b.fourCC() == "iamf", "Unsupported sequence profile")
@@ -279,66 +348,14 @@ struct IAMFProgram {
             case 3:
                 let id = try b.leb()
                 guard let definition = definitions[id] else { continue } // not used by these presentations
-                try requireIAMF(unit.params[id] == nil && unit.packets.isEmpty, "Repeated or late parameter")
+                try requireIAMF(unit.params[id] == nil && seen.isEmpty, "Repeated or late parameter")
                 occurrences[id, default: 0] += 1
                 let segments = try definition.block(&b, samples: samples, rate: rate)
                 segmentCount += segments.count
                 try requireIAMF(segmentCount <= 500_000, "Too many automation segments")
                 unit.params[id] = segments
-            case 4:
-                try requireIAMF(unit.packets.isEmpty && unit.params.count == unit.elapsed.count, "Incomplete temporal unit")
-            case 5...23:
-                let id = kind == 5 ? try b.leb() : kind - 6
-                if mixes.isEmpty { throw IAMFError(excluded.values.sorted().first ?? "No supported presentation") }
-                guard let stream = streams[id], unit.packets[id] == nil else {
-                    throw IAMFError("Missing, duplicate or unknown substream")
-                }
-                // Keep the packet boundary of excluded elements. Their codec,
-                // payload and timing can never supply samples to a selected mix.
-                if stream.width > 0 {
-                    guard let codec = codecs[stream.codec] else { throw IAMFError("Missing packet codec") }
-                    try requireIAMF(trim + tail <= samples && b.remaining > 0, "Invalid audio trim or empty packet")
-                    if codec.name == "LPCM" {
-                        try requireIAMF(b.remaining == samples * stream.width * (codec.bits / 8), "PCM packet length")
-                    } else {
-                        try requireIAMF(b.remaining <= 131072, "Oversized compressed packet")
-                    }
-                    if hasTiming {
-                        try requireIAMF(trim == unit.trim && tail == unit.tail, "Inconsistent substream trims")
-                    }
-                    hasTiming = true
-                    unit.trim = trim
-                    unit.tail = tail
-                }
-                unit.packets[id] = b.pos..<b.end
-                if unit.packets.count == streams.count {
-                    try requireIAMF(units.count < 300_000, "Too many temporal units")
-                    if let boundaries {
-                        try requireIAMF(units.count < boundaries.count && r.pos <= boundaries[units.count], "MP4 temporal unit length")
-                        let end = boundaries[units.count]
-                        while r.pos < end {
-                            let reserved = try r.byte() >> 3
-                            try requireIAMF((24...30).contains(reserved), "Extra MP4 audio data")
-                            _ = try r.take(r.leb(8 << 20))
-                        }
-                        try requireIAMF(r.pos == end, "Reserved OBU crosses MP4 sample")
-                    }
-                    units.append(unit)
-                    frames += samples - unit.trim - unit.tail
-                    hasTiming = false
-                    var following = IAMFUnit(start: frames)
-                    for (key, block) in unit.params {
-                        let elapsed = (unit.elapsed[key] ?? 0) + samples
-                        if let end = block.last?.range.upperBound, elapsed < end {
-                            segmentCount += block.count
-                            try requireIAMF(segmentCount <= 500_000, "Excessive parameter span")
-                            following.params[key] = block
-                            following.elapsed[key] = elapsed
-                        }
-                    }
-                    unit = following
-                }
-            default: continue // length-delimited metadata and reserved OBUs
+            default:
+                try requireIAMF(seen.isEmpty && unit.params.count == unit.elapsed.count, "Incomplete temporal unit")
             }
         }
         if let boundaries { try requireIAMF(units.count == boundaries.count, "Missing MP4 sample") }
@@ -362,7 +379,30 @@ struct IAMFProgram {
                 try requireIAMF(abs(expected - Double(duration)) < 1, "MP4 edit cuts audio")
             }
         }
-        try requireIAMF(frames > 0 && unit.packets.isEmpty && unit.params.isEmpty && !mixes.isEmpty, "Missing mix or incomplete audio")
+        try requireIAMF(frames > 0 && seen.isEmpty && unit.params.isEmpty && !mixes.isEmpty, "Missing mix or incomplete audio")
+    }
+
+    /// Re-read one unit's coded packets, checking them against the index.
+    func packets(_ unit: IAMFUnit) throws -> [Int: Data] {
+        let bytes = try stream.read(unit.span)
+        let local = try IAMFStream(IAMFMemoryBytes(bytes), extents: [(0, bytes.count)])
+        var result = [Int: Data]()
+        var position = 0
+        while position < bytes.count {
+            let obu = try IAMFOBU(local, at: position, limit: bytes.count)
+            position = obu.end
+            if !obu.audio || obu.header & 4 != 0 { continue }
+            let frame = try obu.frame(local)
+            guard let stream = streams[frame.id], result[frame.id] == nil else { throw IAMFError("File changed while playing") }
+            if stream.width > 0 {
+                try requireIAMF(frame.trim == unit.trim && frame.tail == unit.tail, "File changed while playing")
+                result[frame.id] = bytes.subdata(in: frame.packet)
+            } else {
+                result[frame.id] = Data()
+            }
+        }
+        try requireIAMF(result.count == streams.count, "File changed while playing")
+        return result
     }
 
     private mutating func definition(_ r: inout IAMFReader, type: Int, layers: [Int] = []) throws -> Int {

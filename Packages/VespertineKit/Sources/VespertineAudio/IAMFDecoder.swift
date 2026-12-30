@@ -57,6 +57,34 @@ enum IAMFOutput: Int, Sendable, CaseIterable {
     }
 }
 
+/// File bytes through the player's normal file access. A network copy blocks
+/// on missing ranges, and reads made inside `NetworkPlaybackCache.cancellingReads`
+/// give up when asked, for local files too, so a long index or seek can be skipped.
+final class IAMFFileBytes: IAMFBytes {
+    private let file: PlaybackFile
+    let count: Int
+    init(_ url: URL) throws {
+        file = try PlaybackFile(forReadingFrom: url)
+        let size = try file.seekToEnd()
+        try requireIAMF(size <= UInt64(Int.max / 2), "File too large")
+        count = Int(size)
+    }
+    deinit { try? file.close() }
+    func read(_ range: Range<Int>) throws -> Data {
+        try requireIAMF(range.lowerBound >= 0 && range.upperBound <= count && range.count <= IAMFStream.largestRead, "Read outside file")
+        if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+        try file.seek(toOffset: UInt64(range.lowerBound))
+        var result = Data()
+        while result.count < range.count {
+            guard let chunk = try file.read(upToCount: range.count - result.count), !chunk.isEmpty else {
+                throw IAMFError("File ended early")
+            }
+            result.append(chunk)
+        }
+        return result
+    }
+}
+
 final class IAMFDecoder: NSObject, PCMDecoding {
     private let url: URL
     private let renderer: IAMFRenderer
@@ -90,13 +118,8 @@ final class IAMFDecoder: NSObject, PCMDecoding {
     init(_ url: URL, output requested: IAMFOutput?, mixID: Int?) throws {
         self.url = url
         requestedMixID = mixID
-        let file = try PlaybackFile(forReadingFrom: url)
-        defer { try? file.close() }
-        let size = try file.seekToEnd()
-        try requireIAMF(size > 0 && size <= IAMFProgram.limit, "File is empty or exceeds 256 MiB")
-        try file.seek(toOffset: 0)
-        guard let bytes = try file.read(upToCount: Int(size)), bytes.count == size else { throw IAMFError("Incomplete file") }
-        let program = try IAMFProgram(bytes)
+        // Only the index stays in memory. Packets are read as they are decoded.
+        let program = try IAMFProgram(IAMFFileBytes(url))
         let declared = program.mixes.filter { mixID == nil || $0.id == mixID }
             .flatMap(\.submixes).flatMap(\.layouts).compactMap { IAMFOutput(rawValue: $0.system) }
         let selected = requested ?? declared.max { $0.roles.count < $1.roles.count } ?? .stereo

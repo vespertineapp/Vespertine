@@ -12,6 +12,23 @@ func boundedInput(_ url: URL, limit: Int) throws -> Data {
     return data
 }
 
+/// File bytes for the harness, read on demand like the player's.
+final class IAMFHandleBytes: IAMFBytes {
+    private let file: FileHandle
+    let count: Int
+    init(_ url: URL) throws {
+        file = try FileHandle(forReadingFrom: url)
+        count = Int(try file.seekToEnd())
+    }
+    deinit { try? file.close() }
+    func read(_ range: Range<Int>) throws -> Data {
+        try file.seek(toOffset: UInt64(range.lowerBound))
+        let data = try file.read(upToCount: range.count) ?? Data()
+        try check(data.count == range.count, "Short read")
+        return data
+    }
+}
+
 /// The supplied references are canonical PCM WAV files. Match the suite's
 /// per-channel peak, including the left-aligned 24-bit values read by scipy.
 private func compare(_ player: IAMFRenderer, _ url: URL) throws -> (Double, Double) {
@@ -77,7 +94,7 @@ func references(_ directory: URL, filter: String) throws {
         let limit = metadata.contains("codec_id: CODEC_ID_OPUS") || metadata.contains("codec_id: CODEC_ID_AAC") ? 30 : 80
         for suffix in [".iamf", "_s.mp4", "_f.mp4"] {
             let source = stem + suffix
-            let program = Result { try IAMFProgram(boundedInput(directory.appendingPathComponent(source), limit: IAMFProgram.limit)) }
+            let program = Result { try IAMFProgram(IAMFHandleBytes(directory.appendingPathComponent(source))) }
             for wave in waves {
                 if wave.hasSuffix("_binaural.wav") {
                     let reason: String

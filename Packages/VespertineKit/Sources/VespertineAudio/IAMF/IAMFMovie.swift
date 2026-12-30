@@ -3,8 +3,13 @@ import Foundation
 
 /// ISO BMFF demux for one self-contained IAMF track. Use sample offsets, never
 /// search mdat for sync bytes. IAMF carries its own trims even inside an edit.
+/// Only moov and moof boxes are read whole. Samples stay in the file as extents.
 struct IAMFMovie {
-    let stream: Data
+    static let sampleLimit = 1 << 20
+    static let boxLimit = 64 << 20
+    /// The configuration OBUs, then one extent per sample.
+    let prefix: Data
+    let extents: [(offset: Int, length: Int)]
     let tags: [String: String]
     let boundaries: [Int]
     let editStart: Int?
@@ -48,10 +53,34 @@ struct IAMFMovie {
         }
     }
 
-    init(_ data: Data) throws {
-        let file = Box(name: "", offset: data.startIndex, body: data)
-        let top = try file.children()
-        let moov = try file.child("moov")
+    init(_ data: Data) throws { try self.init(IAMFMemoryBytes(data)) }
+
+    init(_ bytes: IAMFBytes) throws {
+        // Top-level boxes by header only. mdat bodies are never read here.
+        var top = [Box](), media = [Range<Int>]()
+        var position = 0, held = 0, boxes = 0
+        let fileEnd = bytes.count
+        while position < fileEnd {
+            let head = try bytes.read(position..<min(fileEnd, position + 16))
+            var r = IAMFReader(head)
+            var size = try r.uint(4)
+            let name = String(data: try r.take(4), encoding: .isoLatin1) ?? ""
+            if size == 1 { size = try r.uint(8) } else if size == 0 { size = fileEnd - position }
+            let header = r.pos
+            boxes += 1
+            try requireIAMF(size >= header && size <= fileEnd - position && boxes <= 4 * Self.sampleLimit, "Invalid MP4 box")
+            if name == "mdat" {
+                media.append((position + header)..<(position + size))
+            } else if name == "moov" || name == "moof" {
+                held += size - header
+                try requireIAMF(held <= Self.boxLimit, "Oversized MP4 movie or fragment boxes")
+                top.append(Box(name: name, offset: position, body: try bytes.read((position + header)..<(position + size))))
+            }
+            position += size
+        }
+        let moovs = top.filter { $0.name == "moov" }
+        guard moovs.count == 1 else { throw IAMFError("Expected one MP4 moov") }
+        let moov = moovs[0]
         let track = try moov.child("trak")
         func scale(_ box: Box) throws -> Int {
             var r = try box.reader()
@@ -71,30 +100,32 @@ struct IAMFMovie {
         try requireIAMF(try config.byte() == 1, "Unknown iacb version")
         let length = try config.leb(1 << 20)
         try requireIAMF(length == config.remaining, "Invalid iacb descriptor length")
-        var result = Data(try config.take(length))
-        let media = top.filter { $0.name == "mdat" }.map { $0.body.startIndex..<$0.body.endIndex }
-        var last = data.startIndex
+        let descriptors = Data(try config.take(length))
+        var last = 0
         var region = 0
         var ends = [Int]()
+        var samples = [(offset: Int, length: Int)]()
+        var logical = descriptors.count
         func sample(_ offset: Int, _ bytes: Int) throws {
             while region < media.count && offset >= media[region].upperBound { region += 1 }
             try requireIAMF(region < media.count && offset >= last && offset >= media[region].lowerBound &&
-                            bytes > 0 && bytes <= media[region].upperBound - offset && ends.count < 300000,
+                            bytes > 0 && bytes <= media[region].upperBound - offset && ends.count < Self.sampleLimit,
                             "Sample outside media data or out of order")
             last = offset + bytes
-            result.append(data[offset..<last])
-            ends.append(result.count)
+            samples.append((offset, bytes))
+            logical += bytes
+            ends.append(logical)
         }
 
         try requireIAMF(try !table.children().contains { $0.name == "ctts" }, "Composition offsets in audio")
         var timing = try table.child("stts").reader(skip: 4)
         let timeRows = try timing.uint(4)
-        try requireIAMF(timeRows <= 300000 && timing.remaining == 8 * timeRows, "MP4 duration table")
+        try requireIAMF(timeRows <= Self.sampleLimit && timing.remaining == 8 * timeRows, "MP4 duration table")
         var ticks = [Int]()
         var timeline = 0
         for _ in 0..<timeRows {
             let number = try timing.uint(4), duration = try timing.uint(4)
-            try requireIAMF(number > 0 && number <= 300000 - ticks.count, "MP4 duration count")
+            try requireIAMF(number > 0 && number <= Self.sampleLimit - ticks.count, "MP4 duration count")
             ticks += repeatElement(duration, count: number)
             timeline += duration * number
         }
@@ -142,7 +173,7 @@ struct IAMFMovie {
                 let flags = try h.uint(4)
                 try requireIAMF(try h.uint(4) == trackID, "Fragment track ID")
                 let base = flags & 1 == 0 ? fragment.offset : try h.uint(8)
-                try requireIAMF(base >= 0 && base <= data.endIndex, "Fragment base offset")
+                try requireIAMF(base >= 0 && base <= fileEnd, "Fragment base offset")
                 if flags & 2 != 0 { try requireIAMF(try h.uint(4) == 1, "Fragment changes sample entry") }
                 if let box = try traf.children().first(where: { $0.name == "tfdt" }) {
                     var time = try box.reader()
@@ -159,7 +190,7 @@ struct IAMFMovie {
                 for box in try traf.children() where box.name == "trun" {
                     var run = try box.reader()
                     let options = try run.uint(4), count = try run.uint(4)
-                    try requireIAMF(count <= 300000 && options & 0x800 == 0, "Unsupported fragment timing")
+                    try requireIAMF(count <= Self.sampleLimit && options & 0x800 == 0, "Unsupported fragment timing")
                     if options & 1 != 0 { offset = base + Int(Int32(bitPattern: UInt32(try run.uint(4)))) }
                     if options & 4 != 0 { _ = try run.take(4) }
                     for _ in 0..<count {
@@ -190,7 +221,8 @@ struct IAMFMovie {
         try requireIAMF(origin == 0 || origin == editStart, "Unexpected fragment start")
         durations = ticks
         try requireIAMF(!ends.isEmpty, "Empty MP4")
-        stream = result
+        prefix = descriptors
+        extents = samples
         boundaries = ends
         var metadata = [String: String]()
         let names = ["©nam": "title", "©ART": "artist", "©alb": "album", "aART": "album_artist",

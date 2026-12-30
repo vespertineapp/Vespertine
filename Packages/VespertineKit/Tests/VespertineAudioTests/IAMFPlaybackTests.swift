@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import AVFAudio
 import Foundation
 import Testing
 @testable import VespertineAudio
@@ -48,6 +49,26 @@ struct IAMFPlaybackTests {
         #expect(session.frames == 26)
         let expected = (3...15).flatMap { [Float($0) / 32768, Float($0 * 2) / 32768] }
         #expect(session.words.map { Float(bitPattern: $0) } == expected + expected)
+    }
+
+    /// Opening and seeking read through the player's file access, so a skip or
+    /// stop on the engine thread ends a long index or seek. The decoder stays usable.
+    @Test func iamfReadsStopWhenCancelled() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".iamf")
+        try fixture().write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(throws: CancellationError.self) {
+            try NetworkPlaybackCache.cancellingReads(when: { true }) { _ = try IAMFDecoder(file, output: .stereo, mixID: nil) }
+        }
+        let decoder = try IAMFDecoder(file, output: .stereo, mixID: nil)
+        #expect(throws: CancellationError.self) {
+            try NetworkPlaybackCache.cancellingReads(when: { true }) { try decoder.seek(to: 7) }
+        }
+        try decoder.seek(to: 7)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 64))
+        try decoder.decode(into: buffer, length: 64)
+        #expect(buffer.frameLength == 6)
+        #expect(buffer.floatChannelData?[0][0] == 10.0 / 32768)
     }
 
     @Test func iamfOutputsAndMixSelection() throws {

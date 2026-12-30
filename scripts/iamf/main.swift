@@ -9,7 +9,7 @@ func check(_ condition: Bool, _ message: String) throws {
 
 func smoke(_ root: URL) throws {
     func input(_ name: String) throws -> Data {
-        try boundedInput(root.appendingPathComponent(name), limit: IAMFProgram.limit)
+        try boundedInput(root.appendingPathComponent(name), limit: 64 << 20)
     }
     var accepted: [String] = []
     for id in ["000000_3", "000007", "000014", "000016", "000022", "000025", "000027", "000028", "000040",
@@ -80,7 +80,7 @@ func smoke(_ root: URL) throws {
     try check(program.mixes.first?.id == 42 && program.mixes.first?.submixes.first?.layouts.first?.integrated == -13733, "loudness")
     for ext in ["_f.mp4", "_s.mp4"] {
         let wrapped = try IAMFProgram(input("test_000002" + ext))
-        try check(wrapped.data == raw && wrapped.frames == program.frames, ext)
+        try check(try wrapped.stream.read(0..<wrapped.stream.count) == raw && wrapped.frames == program.frames, ext)
     }
     let player = try IAMFRenderer(program, output: 0)
     let samples = try player.read(9000)
@@ -117,7 +117,8 @@ func smoke(_ root: URL) throws {
 
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
 do {
-    if CommandLine.arguments.count > 2 { try references(directory, filter: CommandLine.arguments[2]) }
+    if CommandLine.arguments.count > 2 && CommandLine.arguments[2] == "long" { try long(directory) }
+    else if CommandLine.arguments.count > 2 { try references(directory, filter: CommandLine.arguments[2]) }
     else { try smoke(directory) }
 }
 catch { print("FAIL", error); exit(1) }

@@ -115,6 +115,7 @@ final class IAMFRenderer {
 
     private func render(_ unit: IAMFUnit) throws -> [[Float]] {
         let n = program.samples
+        let coded = try program.packets(unit)
         var result = Array(repeating: [Float](repeating: 0, count: n), count: channels)
         for submix in mix.submixes {
             var part = Array(repeating: [Float](repeating: 0, count: n), count: channels)
@@ -122,8 +123,8 @@ final class IAMFRenderer {
                 guard let element = program.elements[track.id], var matrix = matrices[track.id] else { throw IAMFError("Missing element") }
                 var decoded = [[Float]]()
                 for id in element.ids {
-                    guard let bytes = unit.packets[id], let decoder = packets[id] else { throw IAMFError("Missing audio packet") }
-                    decoded += try decoder.decode(program.data[bytes])
+                    guard let bytes = coded[id], let decoder = packets[id] else { throw IAMFError("Missing audio packet") }
+                    decoded += try decoder.decode(bytes)
                 }
                 if speakers[track.id] != nil {
                     let overlap = program.codecs[element.codec]?.name == "AAC" ? 64 : 60
