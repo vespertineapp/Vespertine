@@ -67,6 +67,34 @@ struct TrueHDObjectTests {
         }
     }
 
+    @Test("A seek beyond the preroll recovers the moving scene across major syncs")
+    func longSeek() throws {
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".thd")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        let scene = try Data(contentsOf: url)
+        var joined = Data()
+        for _ in 0..<4 { joined.append(scene) }
+        try joined.write(to: copy)
+        let decoder = try SourceOpener.pcmDecoder(for: copy)
+        try #require(decoder is TrueHDObjectDecoder)
+        let b = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 997))
+        let target: Int64 = 3 * 96_000 + 24_000 - 123
+        while decoder.position < target {
+            let wanted = AVAudioFrameCount(min(997, target - decoder.position))
+            try decoder.decode(into: b, length: wanted)
+            try #require(b.frameLength == wanted)
+        }
+        try decoder.decode(into: b)
+        try #require(b.frameLength == 997)
+        let reference = (0..<12).map { Array(UnsafeBufferPointer(start: b.floatChannelData![$0], count: 997)) }
+        try decoder.seek(to: target)
+        try decoder.decode(into: b)
+        try #require(b.frameLength == 997)
+        for c in 0..<12 {
+            #expect(reference[c].elementsEqual(UnsafeBufferPointer(start: b.floatChannelData![c], count: 997)))
+        }
+    }
+
     @Test("The visualizer can request the bed and an eligible receiver gets original MAT")
     func original() throws {
         let bed = try SourceOpener.pcmDecoder(for: url, renderDolbyObjects: false)
