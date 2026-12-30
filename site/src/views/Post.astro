@@ -1,0 +1,63 @@
+---
+// /blog/playing-ac-4-and-dolby-atmos-on-a-mac/ (English only): one post, built like the guide pages, with no blog index.
+// Words: src/data/ac4-post.ts. Not translated, so it has no language menu and no hreflang beyond English.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import DownloadButton from '../components/DownloadButton.astro';
+import GitHubButton from '../components/GitHubButton.astro';
+import { SITE } from '../data/app';
+import { ac4Post as c } from '../data/ac4-post';
+import { guides } from '../data/guides';
+import { innerGraph } from '../lib/seo';
+import { sceneShots } from '../lib/shots';
+
+const updated = guides.find((g) => g.path === c.path)!.updated;
+const jsonLd = innerGraph({
+  lang: 'en',
+  path: c.path,
+  title: c.title,
+  crumb: c.crumb,
+  description: c.description,
+  type: 'Article',
+  dateModified: updated,
+  image: `${SITE}/og/home.jpg`,
+  screenshots: await sceneShots('en'),
+});
+---
+<Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="home" ogAlt={c.ogAlt} jsonLd={jsonLd}>
+<a class="skip" href="#main">Skip to content</a>
+<Nav lang="en" page="article" />
+<main id="main" tabindex="-1" data-placement="post-page">
+  <article data-post>
+    <header class="page-head">
+      <div class="grain" aria-hidden="true"></div>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="wrap">
+        <h1 class="page-title">{c.h1}</h1>
+        <p class="page-lede" set:html={c.byline} />
+        <div class="guide__cta" data-placement="post-hero">
+          <DownloadButton lang="en" />
+          <GitHubButton lang="en" />
+        </div>
+      </div>
+    </header>
+    <div class="wrap doc">
+      <div class="prose">
+        {c.intro.map((p) => <p set:html={p} />)}
+        {c.sections.map((s) => (
+          <section>
+            <h2>{s.title}</h2>
+            {s.blocks.map((b) => ('p' in b ? <p set:html={b.p} /> : <ul>{b.ul.map((li) => <li set:html={li} />)}</ul>))}
+          </section>
+        ))}
+        <p set:html={c.notice} />
+      </div>
+    </div>
+  </article>
+</main>
+<Footer lang="en" page="article" />
+<script>
+  import '../scripts/main';
+</script>
+</Base>
