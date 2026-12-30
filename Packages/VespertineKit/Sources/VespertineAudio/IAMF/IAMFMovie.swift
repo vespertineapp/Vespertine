@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import Foundation
+
+/// ISO BMFF demux for one self-contained IAMF track. Use sample offsets, never
+/// search mdat for sync bytes. IAMF carries its own trims even inside an edit.
+struct IAMFMovie {
+    let stream: Data
+    let tags: [String: String]
+    let boundaries: [Int]
+    let editStart: Int?
+
+    private struct Box {
+        let name: String
+        let offset: Int
+        let body: Data
+
+        func children(skip: Int = 0) throws -> [Box] {
+            var r = IAMFReader(body)
+            _ = try r.take(skip)
+            var boxes = [Box]()
+            while r.remaining > 0 {
+                let offset = r.pos
+                var size = try r.uint(4)
+                let name = String(data: try r.take(4), encoding: .isoLatin1) ?? ""
+                if size == 1 { size = try r.uint(8) }
+                else if size == 0 { size = r.end - offset }
+                let header = r.pos - offset
+                try requireIAMF(size >= header && boxes.count < 16384, "Invalid MP4 box")
+                boxes.append(Box(name: name, offset: offset, body: try r.take(size - header)))
+            }
+            return boxes
+        }
+
+        func child(_ name: String, skip: Int = 0) throws -> Box {
+            let matches = try children(skip: skip).filter { $0.name == name }
+            guard matches.count == 1 else { throw IAMFError("Expected one MP4 \(name)") }
+            return matches[0]
+        }
+
+        func reader(skip: Int = 0) throws -> IAMFReader {
+            var r = IAMFReader(body)
+            _ = try r.take(skip)
+            return r
+        }
+    }
+
+    init(_ data: Data) throws {
+        let file = Box(name: "", offset: data.startIndex, body: data)
+        let top = try file.children()
+        let moov = try file.child("moov")
+        let track = try moov.child("trak")
+        let table = try track.child("mdia").child("minf").child("stbl")
+        let entry = try table.child("stsd").children(skip: 8)
+        try requireIAMF(entry.count == 1 && entry[0].name == "iamf", "Requires one IAMF sample entry")
+        var config = try entry[0].child("iacb", skip: 28).reader()
+        try requireIAMF(try config.byte() == 1, "Unknown iacb version")
+        let length = try config.leb(1 << 20)
+        try requireIAMF(length == config.remaining, "Invalid iacb descriptor length")
+        var result = Data(try config.take(length))
+        let media = top.filter { $0.name == "mdat" }.map { $0.body.startIndex..<$0.body.endIndex }
+        var last = data.startIndex
+        var region = 0
+        var ends = [Int]()
+        func sample(_ offset: Int, _ bytes: Int) throws {
+            while region < media.count && offset >= media[region].upperBound { region += 1 }
+            try requireIAMF(region < media.count && offset >= last && offset >= media[region].lowerBound &&
+                            bytes > 0 && bytes <= media[region].upperBound - offset && ends.count < 300000,
+                            "Sample outside media data or out of order")
+            last = offset + bytes
+            result.append(data[offset..<last])
+            ends.append(result.count)
+        }
+
+        var sizes = try table.child("stsz").reader(skip: 4)
+        let fixed = try sizes.uint(4), n = try sizes.uint(4)
+        try requireIAMF(n <= 300000, "Too many MP4 samples")
+        if n > 0 {
+            var chunks = try table.child("stsc").reader(skip: 4)
+            let rows = try chunks.uint(4)
+            try requireIAMF(rows > 0 && rows <= n, "Invalid chunk table")
+            var runs = [(Int, Int)]()
+            for _ in 0..<rows {
+                let first = try chunks.uint(4), count = try chunks.uint(4)
+                try requireIAMF(try first > (runs.last?.0 ?? 0) && count > 0 && count <= n && chunks.uint(4) == 1, "Invalid chunk")
+                runs.append((first, count))
+            }
+            let wide = try table.children().contains { $0.name == "co64" }
+            var offsets = try table.child(wide ? "co64" : "stco").reader(skip: 4)
+            let total = try offsets.uint(4)
+            try requireIAMF(total > 0 && total <= n && runs[0].0 == 1, "Invalid chunk count")
+            var run = 0
+            for chunk in 1...total {
+                var offset = try offsets.uint(wide ? 8 : 4)
+                if run + 1 < rows && runs[run + 1].0 == chunk { run += 1 }
+                for _ in 0..<runs[run].1 {
+                    let bytes = fixed == 0 ? try sizes.uint(4) : fixed
+                    try sample(offset, bytes)
+                    offset = last
+                }
+            }
+            try requireIAMF(ends.count == n && sizes.remaining == 0, "MP4 sample count")
+        }
+
+        let fragments = top.filter { $0.name == "moof" }
+        if !fragments.isEmpty {
+            var defaults = try moov.child("mvex").child("trex").reader(skip: 4)
+            let trackID = try defaults.uint(4)
+            _ = try defaults.take(8)
+            let defaultSize = try defaults.uint(4)
+            for fragment in fragments {
+                let traf = try fragment.child("traf")
+                var h = try traf.child("tfhd").reader()
+                let flags = try h.uint(4)
+                try requireIAMF(try h.uint(4) == trackID, "Fragment track ID")
+                let base = flags & 1 == 0 ? fragment.offset : try h.uint(8)
+                try requireIAMF(base >= 0 && base <= data.endIndex, "Fragment base offset")
+                if flags & 2 != 0 { try requireIAMF(try h.uint(4) == 1, "Fragment changes sample entry") }
+                if flags & 8 != 0 { _ = try h.take(4) }
+                let size = flags & 16 == 0 ? defaultSize : try h.uint(4)
+                var offset = base
+                for box in try traf.children() where box.name == "trun" {
+                    var run = try box.reader()
+                    let options = try run.uint(4), count = try run.uint(4)
+                    try requireIAMF(count <= 300000 && options & 0x800 == 0, "Unsupported fragment timing")
+                    if options & 1 != 0 { offset = base + Int(Int32(bitPattern: UInt32(try run.uint(4)))) }
+                    if options & 4 != 0 { _ = try run.take(4) }
+                    for _ in 0..<count {
+                        if options & 256 != 0 { _ = try run.take(4) }
+                        let bytes = options & 512 == 0 ? size : try run.uint(4)
+                        if options & 1024 != 0 { _ = try run.take(4) }
+                        try sample(offset, bytes)
+                        offset = last
+                    }
+                    try requireIAMF(run.remaining == 0, "Fragment length")
+                }
+            }
+        }
+        if let edit = try track.children().first(where: { $0.name == "edts" }) {
+            var r = try edit.child("elst").reader()
+            let version = try r.uint(4)
+            try requireIAMF(try (version == 0 || version == 1 << 24) && r.uint(4) == 1, "Complex edit list")
+            _ = try r.take(version == 0 ? 4 : 8)
+            editStart = try r.uint(version == 0 ? 4 : 8)
+            try requireIAMF(try r.uint(4) == 65536, "Non-unit edit speed")
+        } else { editStart = nil }
+        try requireIAMF(!ends.isEmpty, "Empty MP4")
+        stream = result
+        boundaries = ends
+        var metadata = [String: String]()
+        let names = ["©nam": "title", "©ART": "artist", "©alb": "album", "aART": "albumartist",
+                     "©day": "date", "©gen": "genre", "©wrt": "composer", "©cmt": "comment"]
+        if let list = try? moov.child("udta").child("meta").child("ilst", skip: 4) {
+            for tag in try list.children() {
+                guard let key = names[tag.name], let value = try? tag.child("data").body,
+                      (8...4104).contains(value.count) else { continue }
+                metadata[key] = String(data: value.dropFirst(8), encoding: .utf8)
+            }
+        }
+        tags = metadata
+    }
+}

@@ -1,0 +1,423 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import Foundation
+
+struct IAMFError: LocalizedError, CustomStringConvertible {
+    let description: String
+    init(_ detail: String) { description = "Eclipsa Audio (IAMF) — " + detail }
+    var errorDescription: String? { description }
+}
+
+func requireIAMF(_ condition: Bool, _ detail: String) throws {
+    if !condition { throw IAMFError(detail) }
+}
+
+/// All offsets are relative to one immutable, bounded file snapshot. A child cannot
+/// read beyond its parent even when a length prefix is larger than the whole file.
+struct IAMFReader {
+    let data: Data
+    var pos: Int
+    let end: Int
+    var remaining: Int { end - pos }
+
+    init(_ data: Data) {
+        self.data = data
+        pos = data.startIndex
+        end = data.endIndex
+    }
+
+    mutating func take(_ n: Int) throws -> Data {
+        try requireIAMF(n >= 0 && n <= remaining, "Truncated field or invalid size")
+        defer { pos += n }
+        return data[pos..<(pos + n)]
+    }
+
+    mutating func byte() throws -> Int {
+        guard pos < end else { throw IAMFError("Truncated field") }
+        defer { pos += 1 }
+        return Int(data[pos])
+    }
+
+    mutating func uint(_ n: Int) throws -> Int {
+        try take(n).reduce(0) { $0 << 8 | Int($1) }
+    }
+
+    mutating func signed() throws -> Int {
+        Int(Int16(bitPattern: UInt16(try uint(2))))
+    }
+
+    mutating func leb(_ limit: Int = 0xffff_ffff) throws -> Int {
+        var value = 0
+        for i in 0..<8 {
+            let b = try byte()
+            value |= (b & 127) << (i * 7)
+            if b < 128 {
+                try requireIAMF(value <= limit, "Integer exceeds IAMF limit")
+                return value
+            }
+        }
+        throw IAMFError("Unterminated LEB128")
+    }
+
+    mutating func string() throws -> String {
+        let start = pos
+        while pos - start < 128 {
+            if try byte() == 0, let s = String(data: data[start..<(pos - 1)], encoding: .utf8) { return s }
+        }
+        throw IAMFError("Invalid label")
+    }
+
+    mutating func fourCC() throws -> String { String(decoding: try take(4), as: UTF8.self) }
+}
+
+struct IAMFCodec {
+    let name: String
+    let samples, rate, bits: Int
+    let little: Bool
+    let cookie: Data
+    var lossy: Bool { name == "Opus" || name == "AAC" }
+
+    init(_ reader: inout IAMFReader) throws {
+        let id = try reader.fourCC()
+        samples = try reader.leb(8192)
+        try requireIAMF(samples > 0, "Empty frame")
+        let roll = try reader.signed()
+        try requireIAMF(roll <= 0, "Positive roll distance")
+        let config = try reader.take(reader.remaining)
+        var r = IAMFReader(config)
+        switch id {
+        case "ipcm":
+            name = "LPCM"
+            let order = try r.byte()
+            little = order == 1
+            bits = try r.byte()
+            rate = try r.uint(4)
+            try requireIAMF(order < 2 && [16, 24, 32].contains(bits) && roll == 0, "Unsupported PCM format")
+            cookie = Data()
+        case "Opus":
+            name = "Opus"
+            little = false
+            bits = 0
+            rate = 48000
+            try requireIAMF(try r.byte() == 1 && r.byte() == 2, "Unsupported Opus config")
+            _ = try r.uint(2) // Informational pre-skip, already in OBU trims.
+            _ = try r.uint(4)
+            try requireIAMF(try r.uint(3) == 0 && [120, 240, 480, 960, 1920, 2880].contains(samples), "Unsupported Opus frame")
+            cookie = Data()
+        case "fLaC":
+            name = "FLAC"
+            little = false
+            try requireIAMF(try r.byte() & 127 == 0 && r.uint(3) == 34, "Missing FLAC STREAMINFO")
+            let info = try r.take(34)
+            var s = IAMFReader(info)
+            _ = try s.take(10)
+            let word = try s.uint(4)
+            rate = word >> 12
+            bits = ((word >> 4) & 31) + 1
+            try requireIAMF([16, 24, 32].contains(bits), "FLAC bit depth")
+            cookie = info
+        case "mp4a":
+            name = "AAC"
+            bits = 0
+            little = false
+            // ISO 14496-1 DecoderConfigDescriptor, AAC-LC AudioSpecificConfig.
+            func size(_ r: inout IAMFReader) throws -> Int {
+                var result = 0
+                for _ in 0..<4 {
+                    let b = try r.byte()
+                    result = result * 128 + (b & 127)
+                    if b < 128 { return result }
+                }
+                throw IAMFError("AAC descriptor size")
+            }
+            try requireIAMF(try r.byte() == 4 && size(&r) == r.remaining && r.byte() == 64 && r.byte() == 21, "AAC descriptor")
+            _ = try r.take(11)
+            try requireIAMF(try r.byte() == 5 && size(&r) == 2, "AAC config size")
+            let asc = try r.uint(2)
+            let rates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350]
+            let index = (asc >> 7) & 15
+            try requireIAMF(index < rates.count && asc >> 11 == 2 && asc & 127 == 16 && samples == 1024, "Requires AAC-LC")
+            rate = rates[index]
+            cookie = Data([UInt8(asc >> 8), UInt8(asc & 255)])
+        default: throw IAMFError("Unknown codec")
+        }
+        try requireIAMF((8000...192000).contains(rate) && r.remaining == 0, "Unsupported codec configuration")
+    }
+}
+
+struct IAMFLayer {
+    let layout, streams, pairs: Int
+    let recon: Bool
+    let flags, gain: Int
+}
+
+struct IAMFElement {
+    let codec: Int
+    let ids, widths: [Int]
+    var layers: [IAMFLayer] = []
+    var scene: [[Float]] = []
+    var demix: Int?
+    var recon: Int?
+    var mode = 0
+    var weight = 0
+}
+
+struct IAMFLoudness {
+    let system, integrated, peak: Int
+    let truePeak: Int?
+    let anchors: [Int: Int]
+}
+
+struct IAMFMix {
+    struct Submix {
+        let elements: [(id: Int, gain: IAMFGain)]
+        let output: IAMFGain
+        let layouts: [IAMFLoudness]
+    }
+    let id: Int
+    let labels: [String]
+    let submixes: [Submix]
+    let tags: [String: String]
+}
+
+struct IAMFUnit {
+    let start: Int
+    var trim = 0
+    var tail = 0
+    var packets: [Int: Range<Int>] = [:]
+    var params: [Int: [IAMFSegment]] = [:]
+}
+
+struct IAMFProgram {
+    static let limit = 256 * 1024 * 1024
+    let data: Data
+    private(set) var rate = 0
+    private(set) var frames = 0
+    private(set) var samples = 0
+    private(set) var codecs: [Int: IAMFCodec] = [:]
+    private(set) var elements: [Int: IAMFElement] = [:]
+    private(set) var mixes: [IAMFMix] = []
+    private(set) var units: [IAMFUnit] = []
+    private(set) var tags: [String: String] = [:]
+    private var definitions: [Int: IAMFDefinition] = [:]
+    private var streams: [Int: (codec: Int, width: Int)] = [:]
+    private var segmentCount = 0
+
+    init(_ input: Data) throws {
+        try requireIAMF(input.count <= Self.limit && input.count >= 8, "Empty or over 256 MiB")
+        var boundaries: [Int]?
+        var edit: Int?
+        if input[input.startIndex] >> 3 == 31 {
+            data = input
+        } else {
+            let movie = try IAMFMovie(input)
+            data = movie.stream
+            tags = movie.tags
+            boundaries = movie.boundaries
+            edit = movie.editStart
+        }
+        var r = IAMFReader(data)
+        var unit = IAMFUnit(start: 0)
+        var sequence = false
+        var count = 0
+        while r.remaining > 0 {
+            let header = try r.byte()
+            let kind = header >> 3
+            let size = try r.leb(8 << 20)
+            var b = IAMFReader(try r.take(size))
+            count += 1
+            try requireIAMF(count <= 1_000_000 && (sequence || kind == 31), "Invalid sequence or too many OBUs")
+            let tail = header & 2 == 0 ? 0 : try b.leb(8192)
+            let trim = header & 2 == 0 ? 0 : try b.leb(8192)
+            if header & 1 != 0 { _ = try b.take(b.leb()) }
+            if header & 4 != 0 {
+                try requireIAMF(kind <= 2 || kind == 31, "Redundant audio data")
+                continue
+            }
+            if kind <= 2 || kind == 31 {
+                try requireIAMF(units.isEmpty && unit.packets.isEmpty && size <= 65536, "Sequence change or oversized descriptor")
+            }
+            switch kind {
+            case 31:
+                try requireIAMF(try !sequence && b.fourCC() == "iamf" && b.byte() <= 5 && b.byte() <= 5, "Unsupported sequence profile")
+                sequence = true
+            case 0:
+                let id = try b.leb()
+                try requireIAMF(codecs.count < 16 && codecs[id] == nil, "Duplicate or excess codec")
+                let codec = try IAMFCodec(&b)
+                try requireIAMF(rate == 0 || (rate == codec.rate && samples == codec.samples), "Mixed sampling grids")
+                rate = codec.rate
+                samples = codec.samples
+                codecs[id] = codec
+            case 1: try element(&b)
+            case 2: try mix(&b)
+            case 3:
+                let id = try b.leb()
+                guard let definition = definitions[id], unit.params[id] == nil else { throw IAMFError("Unknown or repeated parameter") }
+                let segments = try definition.block(&b, samples: samples, rate: rate)
+                segmentCount += segments.count
+                try requireIAMF(segmentCount <= 500_000, "Too many automation segments")
+                unit.params[id] = segments
+            case 4:
+                try requireIAMF(unit.packets.isEmpty && unit.params.isEmpty, "Incomplete temporal unit")
+            case 5...23:
+                let id = kind == 5 ? try b.leb() : kind - 6
+                guard let stream = streams[id], let codec = codecs[stream.codec], unit.packets[id] == nil else {
+                    throw IAMFError("Missing, duplicate or unknown substream")
+                }
+                try requireIAMF(trim + tail <= samples && b.remaining > 0, "Invalid audio trim or empty packet")
+                if codec.name == "LPCM" {
+                    try requireIAMF(b.remaining == samples * stream.width * (codec.bits / 8), "PCM packet length")
+                } else {
+                    try requireIAMF(b.remaining <= 131072, "Oversized compressed packet")
+                }
+                if !unit.packets.isEmpty {
+                    try requireIAMF(trim == unit.trim && tail == unit.tail, "Inconsistent substream trims")
+                }
+                unit.trim = trim
+                unit.tail = tail
+                unit.packets[id] = b.pos..<b.end
+                if unit.packets.count == streams.count {
+                    try requireIAMF(units.count < 300_000, "Too many temporal units")
+                    if let boundaries {
+                        try requireIAMF(units.count < boundaries.count && boundaries[units.count] == r.pos, "MP4 temporal unit length")
+                    }
+                    units.append(unit)
+                    frames += samples - trim - tail
+                    unit = IAMFUnit(start: frames)
+                }
+            default: throw IAMFError("Unsupported OBU type \(kind)")
+            }
+        }
+        if let edit {
+            try requireIAMF(units.prefix(while: { $0.start == 0 }).reduce(0) { $0 + $1.trim } == edit, "MP4 edit differs from OBU trim")
+        }
+        try requireIAMF(frames > 0 && unit.packets.isEmpty && unit.params.isEmpty && !mixes.isEmpty, "Missing mix or incomplete audio")
+    }
+
+    private mutating func definition(_ r: inout IAMFReader, type: Int, layers: [Int] = []) throws -> Int {
+        let id = try r.leb()
+        let def = try IAMFDefinition(&r, type: type, layers: layers)
+        try requireIAMF(definitions.count < 256 && (definitions[id] == nil || definitions[id] == def), "Conflicting parameter definitions")
+        definitions[id] = def
+        return id
+    }
+
+    private mutating func element(_ r: inout IAMFReader) throws {
+        let id = try r.leb(), kind = try r.byte() >> 5, cid = try r.leb()
+        try requireIAMF(elements[id] == nil && elements.count < 16 && codecs[cid] != nil, "Invalid element or codec ID")
+        let count = try r.leb(32)
+        try requireIAMF(count > 0 && streams.count + count <= 64, "Substream limit")
+        let ids = try (0..<count).map { _ in try r.leb() }
+        var widths = [Int]()
+        var layers = [IAMFLayer]()
+        var scene = [[Float]]()
+        var demix: Int?, recon: Int?
+        var mode = 0, weight = 0
+        for _ in 0..<(try r.leb(2)) {
+            switch try r.leb() {
+            case 1:
+                demix = try definition(&r, type: 1)
+                mode = try r.byte() >> 5
+                weight = try r.byte() >> 4
+                try requireIAMF(mode & 3 != 3 && weight <= 10, "Invalid demixing mode")
+            case 2: recon = try definition(&r, type: 2)
+            default: throw IAMFError("Unsupported element parameter")
+            }
+        }
+        switch kind {
+        case 0:
+            let n = try r.byte() >> 5
+            try requireIAMF((1...6).contains(n), "Invalid layer count")
+            for index in 0..<n {
+                let flags = try r.byte(), m = try r.byte(), pairs = try r.byte()
+                let mask = flags & 8 == 0 ? 0 : try r.byte() >> 2
+                let gain = flags & 8 == 0 ? 0 : try r.signed()
+                var layout = flags >> 4
+                if layout == 15 && index == 0 { layout = 16 + (try r.byte()) }
+                try requireIAMF(m > 0 && pairs <= m && m <= count && (layout <= 8 || (16...28).contains(layout)), "Unsupported speaker layer \(layout)")
+                widths += (0..<m).map { $0 < pairs ? 2 : 1 }
+                layers.append(IAMFLayer(layout: layout, streams: m, pairs: pairs, recon: flags & 4 != 0, flags: mask, gain: gain))
+            }
+            if let recon { definitions[recon]?.layers = layers.indices.filter { layers[$0].recon } }
+        case 1:
+            let projection = try r.leb(1) == 1
+            let c = try r.byte(), n = try r.byte(), pairs = projection ? try r.byte() : 0
+            try requireIAMF(n == count && pairs <= n && n + pairs <= c && [1, 4, 9, 16, 25].contains(c), "Invalid ambisonics dimensions")
+            widths = (0..<n).map { $0 < pairs ? 2 : 1 }
+            scene = Array(repeating: [Float](repeating: 0, count: c), count: n + pairs)
+            if projection {
+                for i in scene.indices {
+                    for j in 0..<c { scene[i][j] = Float(try r.signed()) / 32768 }
+                }
+            } else {
+                for j in 0..<c {
+                    let i = try r.byte()
+                    if i == 255 { continue }
+                    try requireIAMF(i < n, "Ambisonics map index")
+                    scene[i][j] = 1
+                }
+            }
+        default: throw IAMFError("Object or reserved audio element")
+        }
+        try requireIAMF(widths.count == count && r.remaining == 0, "Element length or channel count")
+        for (i, stream) in ids.enumerated() {
+            try requireIAMF(streams[stream] == nil, "Duplicate substream ID")
+            streams[stream] = (cid, widths[i])
+        }
+        elements[id] = IAMFElement(codec: cid, ids: ids, widths: widths, layers: layers, scene: scene,
+                                   demix: demix, recon: recon, mode: mode, weight: weight)
+    }
+
+    private mutating func gain(_ r: inout IAMFReader) throws -> IAMFGain {
+        let id = try definition(&r, type: 0)
+        return IAMFGain(id: id, level: try r.signed())
+    }
+
+    private mutating func mix(_ r: inout IAMFReader) throws {
+        let id = try r.leb(), count = try r.leb(32)
+        try requireIAMF(mixes.count < 32 && !mixes.contains { $0.id == id }, "Duplicate or excess presentation")
+        for _ in 0..<count { _ = try r.string() }
+        let labels = try (0..<count).map { _ in try r.string() }
+        var subs = [IAMFMix.Submix]()
+        for _ in 0..<(try r.leb(16)) {
+            var tracks: [(Int, IAMFGain)] = []
+            for _ in 0..<(try r.leb(16)) {
+                let element = try r.leb()
+                try requireIAMF(elements[element] != nil && !tracks.contains { $0.0 == element }, "Unknown or repeated element")
+                for _ in 0..<count { _ = try r.string() }
+                _ = try r.byte()
+                try requireIAMF(try r.leb() == 0, "Extended rendering configuration")
+                tracks.append((element, try gain(&r)))
+            }
+            let output = try gain(&r)
+            var layouts = [IAMFLoudness]()
+            for _ in 0..<(try r.leb(32)) {
+                let flag = try r.byte(), info = try r.byte()
+                let system = flag >> 6 == 2 ? (flag >> 2) & 15 : -1
+                let level = try r.signed(), peak = try r.signed()
+                let truePeak = info & 1 == 0 ? nil : try r.signed()
+                var anchors: [Int: Int] = [:]
+                if info & 2 != 0 {
+                    for _ in 0..<(try r.byte()) {
+                        let key = try r.byte()
+                        anchors[key] = try r.signed()
+                    }
+                }
+                if info & 252 != 0 { _ = try r.take(r.leb()) }
+                layouts.append(IAMFLoudness(system: system, integrated: level, peak: peak, truePeak: truePeak, anchors: anchors))
+            }
+            try requireIAMF(!tracks.isEmpty && !layouts.isEmpty, "Empty submix")
+            subs.append(.init(elements: tracks, output: output, layouts: layouts))
+        }
+        try requireIAMF(!subs.isEmpty, "Empty mix")
+        var tags = [String: String]()
+        if r.remaining > 0 {
+            for _ in 0..<(try r.byte()) {
+                let key = try r.string()
+                tags[key.lowercased()] = try r.string()
+            }
+        }
+        try requireIAMF(r.remaining == 0, "Extended mix presentation")
+        mixes.append(.init(id: id, labels: labels, submixes: subs, tags: tags))
+    }
+}
