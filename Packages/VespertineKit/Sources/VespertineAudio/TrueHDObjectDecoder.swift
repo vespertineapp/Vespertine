@@ -17,6 +17,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
     var bedStart: Int64? { recovery?.bedStart }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     private var clock = TrueHDClock()
+    private var lastExtraBytes = 0
     private var measuredLength: Int64?
     private var samples: [Float] = []
     private var count = 0
@@ -58,6 +59,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         try close()
         atEnd = false
         clock = TrueHDClock()
+        lastExtraBytes = 0
         recovery = try SceneRecovery(trueHD: true, layout: Self.layout)
         let actual = try source.seek(toSample: 0)
         guard actual == 0, let session = vthd_open() else { throw DTSError.decoding }
@@ -82,7 +84,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
                 let gap = clock.advance(unit)
                 try recovery.enqueue(unit, frames: 40, gap: gap)
                 let ok = recovery.bedStart == nil && gap == 0 && source.damagedPackets == 0
-                    && Self.validObjectSubstream(unit)
+                    && validObjectSubstream(unit)
                     && vthd_push(handle, unit, Int32(unit.count), &objects, 40) == 40
                 samples = try recovery.output(objects, frames: ok ? 40 : nil)
             } else {
@@ -99,7 +101,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
 
     // Some object errors are only logged by the underlying decoders.
     // Check the fourth substream independently of its optional evolution data.
-    private static func validObjectSubstream(_ unit: [UInt8]) -> Bool {
+    private func validObjectSubstream(_ unit: [UInt8]) -> Bool {
         var header = 4
         if TrueHDUnits.hasMajorSync(unit) {
             guard unit.count >= 32, unit[20] >> 4 == 4 else { return false }
@@ -114,13 +116,24 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
             header += unit[header] & 128 == 0 ? 2 : 4
             guard start <= end, header + end <= unit.count else { return false }
         }
+        // An erased evolution field can look like an absent update to the
+        // renderer, leaving the old positions in use. Require the extent of
+        // a previously seen field so ordinary empty units remain valid.
+        let extra = unit[(header + end)...]
+        if extra.count >= 4 {
+            if extra.allSatisfy({ $0 == 0 }) {
+                if lastExtraBytes == extra.count { return false }
+            } else {
+                lastExtraBytes = extra.count
+            }
+        }
         guard checked else { return true }
         let bytes = unit[(header + start)..<(header + end)]
         guard bytes.count >= 3 else { return false }
         var parity: UInt8 = 0, crc: UInt8 = 0x3c
         for b in bytes.dropLast(3) {
             parity ^= b
-            crc = crcTable[Int(crc ^ b)]
+            crc = Self.crcTable[Int(crc ^ b)]
         }
         let last = bytes.endIndex - 1
         return parity ^ unit[last - 2] ^ unit[last - 1] == 0xa9 && crc ^ unit[last - 2] == unit[last]
@@ -133,9 +146,11 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
     }
 
     func seek(to frame: AVAudioFramePosition) throws {
-        guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
+        // A raw duration scan counts only the packets that survived. The
+        // restart clock can put missing samples back during this very seek.
+        guard isOpen, frame >= 0, measuredLength.map({ frame <= $0 }) ?? true else { throw DTSError.decoding }
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-        if frame == length { position = frame; cursor = count; atEnd = true; return }
+        if frame == measuredLength { position = frame; cursor = count; atEnd = true; return }
         // Trims persist across major syncs and can predate any fixed preroll.
         // A forward seek may continue the current verified timeline.
         if frame < position || needsRestart || atEnd { try restart() }
