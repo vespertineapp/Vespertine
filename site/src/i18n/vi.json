@@ -13,7 +13,7 @@
     "copyLabel": "Sao chép lệnh Homebrew",
     "copied": "Đã sao chép",
     "copyFailed": "Hãy tự chọn lệnh",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus và Dolby TrueHD là nhãn hiệu của Dolby Laboratories. DTS, DTS-HD Master Audio và DTS:X là nhãn hiệu của DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS và Âm thanh không gian là nhãn hiệu của Apple Inc. Vespertine nêu tên các nhãn hiệu này chỉ để mô tả những gì ứng dụng phát và phát trên thiết bị nào; Vespertine không được Dolby, DTS hay Apple chứng nhận, cấp phép hoặc bảo trợ.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus và Dolby TrueHD là nhãn hiệu của Dolby Laboratories. DTS, DTS-HD Master Audio và DTS:X là nhãn hiệu của DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS và Âm thanh không gian là nhãn hiệu của Apple Inc. TIDAL là nhãn hiệu của chủ sở hữu. Vespertine nêu tên các nhãn hiệu này chỉ để mô tả những gì ứng dụng phát và phát trên thiết bị nào; Vespertine không được Dolby, DTS, Apple hay TIDAL chứng nhận, cấp phép hoặc bảo trợ.",
     "trailerLabel": "Đoạn giới thiệu Vespertine, 55 giây",
     "untested": "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: phần mềm nghe nhạc hi-res và âm thanh vòm cho Mac",
-    "description": "Trình phát nhạc miễn phí, mã nguồn mở cho Mac: SACD ISO và DVD-Video, DSD, âm thanh vòm đa kênh DTS-HD MA, TrueHD và Dolby Atmos, hi-res bit-perfect, Âm thanh không gian trên AirPods và hiệu chỉnh phòng.",
+    "description": "Trình phát nhạc miễn phí, mã nguồn mở cho Mac: SACD ISO và DVD-Video, DSD, âm thanh vòm đa kênh DTS-HD MA, TrueHD, AC-4 và Dolby Atmos, hi-res bit-perfect, Âm thanh không gian trên AirPods và hiệu chỉnh phòng.",
     "ogAlt": "Vespertine: trình phát miễn phí, mã nguồn mở cho Mac dành cho nhạc âm thanh vòm và hi-res. Đường tín hiệu cho thấy một tệp FLAC 24 bit / 96 kHz đang phát bit-perfect trên Fosi Audio ZD3. Phiên bản {version}, macOS {minMacOS} trở lên.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "và hi-res,"
       ],
       "titleBrass": "ngay trên Mac của bạn.",
-      "lede": "Trình phát miễn phí, mã nguồn mở cho Mac dành cho bộ sưu tập nhạc âm thanh vòm và hi-res. Ảnh đĩa SACD và DVD-Video, DSD, đĩa DTS CD, các tệp DTS-HD MA, TrueHD và Atmos nằm chung một thư viện với các album stereo của bạn, kèm Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Hiệu chỉnh phòng đo căn phòng của bạn bằng micro USB và hiệu chỉnh từng loa; tính năng này luôn tắt cho đến khi bạn bật lên. Đường tín hiệu hiển thị từng bước từ tệp đến đầu ra. Có bằng tiếng Anh và {languages} ngôn ngữ khác.",
+      "lede": "Trình phát miễn phí, mã nguồn mở cho Mac dành cho bộ sưu tập nhạc âm thanh vòm và hi-res. Ảnh đĩa SACD và DVD-Video, DSD, đĩa DTS CD, các tệp DTS-HD MA, TrueHD, AC-4 và Atmos nằm chung một thư viện với các album stereo của bạn, kèm Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Hiệu chỉnh phòng đo căn phòng của bạn bằng micro USB và hiệu chỉnh từng loa; tính năng này luôn tắt cho đến khi bạn bật lên. Đường tín hiệu hiển thị từng bước từ tệp đến đầu ra. Có bằng tiếng Anh và {languages} ngôn ngữ khác.",
       "ask": "Bạn thấy thích?",
       "star": "Gắn sao trên GitHub",
       "discuss": "Tham gia thảo luận",
@@ -181,7 +181,7 @@
           "Ba mục tiêu: Warm (mặc định), Gentle tilt và Flat. Chỉ hiệu chỉnh âm trầm hoặc hiệu chỉnh toàn dải, và thiết kế lại bộ lọc sau này mà không cần đo lại.",
           "Nhập bộ lọc từ REW hoặc Equalizer APO, kèm độ trễ và mức của từng loa, và xuất văn bản Equalizer APO.",
           "Nhập đáp ứng xung (WAV, AIFF, CAF hoặc FLAC) và phát chúng bằng xử lý tích chập.",
-          "Stereo và 5.1 (5.1 được kiểm thử với phòng mô phỏng và hồ sơ nhập vào, chưa kiểm thử trong phòng 5.1 thật).",
+          "Stereo, 5.1 và nhóm loa, gồm cả loa siêu trầm (kiểm thử với phòng mô phỏng, hồ sơ nhập vào và thiết bị ảo; phòng 5.1 thật cùng nhiều DAC và loa siêu trầm thật hơn vẫn cần được kiểm tra).",
           "Chân dung căn phòng hiển thị các loa, chỗ ngồi của bạn và từng vị trí đặt micro khi vị trí đó được đo. Sau đó, hoạt ảnh chuyển đường cong biến đáp tuyến đo được thành đáp tuyến dự đoán, và một nút chuyển trước/sau giúp so sánh hai đường."
         ],
         "note": "Đường cong “sau” được dự đoán từ phép đo và các bộ lọc, không phải được đo thực tế. Để biết căn phòng thực sự tác động thế nào, hãy đo lại khi đã bật hiệu chỉnh.",
@@ -198,11 +198,11 @@
         "title": "Đĩa 5.1 của bạn, trong cùng thư viện.",
         "lede": "Nhạc đa kênh phát qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ), hoặc được downmix theo bố cục kênh trên DAC stereo.",
         "body": [
-          "Đĩa DTS CD được giải mã thành 5.1. Ảnh đĩa SACD, các bản nhạc SACD đã trích xuất, FLAC đa kênh, TrueHD và DTS-HD MA được kết xuất qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ) hoặc được downmix trên DAC stereo. Dolby Digital Plus kèm Atmos dùng bộ kết xuất đối tượng của macOS; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng. Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo."
+          "Đĩa DTS CD được giải mã thành 5.1. Ảnh đĩa SACD, các bản nhạc SACD đã trích xuất, FLAC đa kênh, TrueHD và DTS-HD MA được kết xuất qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ) hoặc được downmix trên DAC stereo. Dolby Digital Plus kèm Atmos dùng bộ kết xuất đối tượng của macOS; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz). Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo."
         ],
         "list": [
           "Phiên bản stereo và âm thanh vòm của một album chỉ được liệt kê một lần; Vespertine phát bản phù hợp với đầu ra, hoặc bản bạn đã ghim.",
-          "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo. Các bài kiểm tra sóng mang dùng bộ đọc S/PDIF của FFmpeg. Passthrough TrueHD và DTS-HD MA không được hỗ trợ trên macOS.",
+          "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo. Các bài kiểm tra tín hiệu mang dùng trình đọc S/PDIF của FFmpeg. Dolby TrueHD cũng có thể được gửi nguyên vẹn tới đầu thu HDMI khi macOS cung cấp định dạng này; chưa được xác nhận trên đầu thu AV. DTS-HD MA được giải mã sang PCM.",
           "Xuất cho Âm thanh không gian dưới dạng stereo binaural cho tai nghe hoặc ALAC đa kênh cho thiết bị Apple, kèm thẻ và ảnh bìa."
         ],
         "alt": "Goodbye Yellow Brick Road của Elton John, một album 5.1 24 bit / 88,2 kHz, đang phát dưới dạng Âm thanh không gian theo dõi chuyển động đầu trên AirPods Max, kèm đường tín hiệu và đồng hồ đo cho từng kênh.",
@@ -220,7 +220,7 @@
         "list": [
           "Ảnh đĩa SACD đã được kiểm thử bằng đĩa tổng hợp, gồm cả đĩa có vùng 5.0, chỉ có vùng đa kênh, hoặc từ DSD128 trở lên.",
           "DSF và DSDIFF từ DSD64 đến DSD512, kể cả DSDIFF nén DST, được xuất dưới dạng DoP tới những DAC nhận được tần số sóng mang (tới DSD256 trên các DAC đã thử), hoặc được chuyển đổi thành PCM tần số cao. DoP được báo cáo là hoạt động tới DSD256 trên Fosi Audio ZD3 và tới DSD128 trên FiiO K11 (báo cáo của nhà phát triển, không có bản ghi); DSD512 qua DoP chưa được kiểm tra trên phần cứng.",
-          "DVD-Video LPCM ở 16, 20 và 24 bit, 48 và 96 kHz, tối đa 8 kênh. DVD-Audio không được hỗ trợ, và đĩa mã hóa (CSS) cần một bản sao đã giải mã."
+          "DVD-Video LPCM ở 16, 20 và 24 bit, 48 và 96 kHz, tối đa 8 kênh. DVD-Audio MLP không mã hóa phát được từ thư mục AUDIO_TS hoặc ảnh đĩa, liệt kê theo chương trình, không có chương hay menu. LPCM của Blu-ray và các luồng truyền tải (.m2ts và tương tự) phát như từng tệp riêng, không có danh sách phát hay menu. Đĩa có mã hóa (CSS) cần một bản sao đã giải mã."
         ],
         "links": [
           "Chi tiết về DVD-Video"
@@ -274,7 +274,7 @@
           "Thư mục chia sẻ qua mạng SMB, NFS hoặc WebDAV, có bộ nhớ đệm, Giữ ngoại tuyến và cơ chế phát lại được thiết kế cho máy chủ chậm: các bài được nạp sẵn vào bộ đệm trên máy Mac trước khi phát, và trong lúc đó nút phát hiển thị một vòng tải.",
           "Tính năng Tìm nhạc quét mọi ổ đĩa để lọc ra nhạc thật của bạn và bỏ lại những thứ lộn xộn. Một bước thiết lập ngắn ở lần khởi chạy đầu tiên sẽ chọn đầu ra và giải thích truy cập độc quyền và ReplayGain có tác dụng gì.",
           "EQ tham số theo từng đầu ra, nhập được preset AutoEQ và Equalizer APO. Mặc định tắt; khi bật, đường tín hiệu hiển thị <span class=\"mono nowrap\">BỘ CHỈNH ÂM</span> thay vì <span class=\"mono nowrap\">BIT-PERFECT</span>.",
-          "Trình phát mini, tiện ích trên thanh menu, phím media, ReplayGain và cập nhật tự động có chữ ký.",
+          "Trình phát mini, tiện ích trên thanh menu, phím media, ReplayGain, scrobble tới ListenBrainz và Last.fm, và cập nhật tự động có chữ ký.",
           "Tùy chọn, và tắt cho đến khi bạn bật: đầu phát mạng (UPnP) và đầu thu AirPlay làm đầu ra, máy chủ OpenSubsonic của riêng bạn trong thanh bên, điều khiển từ xa cho điện thoại hoặc bất kỳ trình duyệt nào trong mạng của bạn, trình hiển thị, và chuyển tiếp giữa các bài hát."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16, 20 và 24 bit ở 48 và 96 kHz, từ 1 đến 8 kênh, khớp từng bit; mỗi tiêu đề là một album, mỗi chương là một bài. Không hỗ trợ DVD-Audio."
+          "text": "16, 20 và 24 bit ở 48 và 96 kHz, từ 1 đến 8 kênh, khớp từng bit; mỗi tiêu đề là một album, mỗi chương là một bài."
+        },
+        {
+          "name": "DVD-Audio, âm thanh Blu-ray",
+          "text": "DVD-Audio MLP không mã hóa phát được từ thư mục AUDIO_TS hoặc ảnh đĩa, liệt kê theo chương trình, không có chương hay menu. LPCM của Blu-ray và các luồng truyền tải (.m2ts và tương tự) phát như từng tệp riêng, không có danh sách phát hay menu."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus có Atmos, do bộ kết xuất đối tượng của macOS kết xuất, hoặc phát lớp kênh nền đã giải mã của nó."
+          "text": "Dolby Digital Plus có Atmos: bộ kết xuất đối tượng của macOS, kết xuất 7.1.4 riêng của Vespertine (OpenJOC, tệp 48 kHz) hoặc lớp kênh nền đã giải mã."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Thử nghiệm. Giải mã bằng MacinDecode. Bản phối A-JOC được kết xuất sang 7.1.4; IMS phát dưới dạng stereo tương thích, kèm ước tính 7.1.4 tùy chọn không thể khôi phục vị trí gốc. AC-4 qua HDMI chưa được xác nhận trên đầu thu AV."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Không tổn hao, có thể bit-perfect; TrueHD Atmos phát lớp kênh nền, các đối tượng của nó không được kết xuất."
+          "text": "Không tổn hao, có thể bit-perfect; TrueHD Atmos phát lớp kênh nền, các đối tượng của nó không được kết xuất. Dolby TrueHD cũng có thể được gửi nguyên vẹn tới đầu thu HDMI khi macOS cung cấp định dạng này; chưa được xác nhận trên đầu thu AV."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Có thật là miễn phí không?",
-          "a": "Có. Vespertine miễn phí và là mã nguồn mở theo giấy phép GPL-3.0. Không cần tài khoản, không thuê bao, không quảng cáo và không thu thập dữ liệu telemetry (<a href=\"{href.privacy}\">quyền riêng tư</a>). Ứng dụng chỉ kết nối mạng để kiểm tra cập nhật, và khi bạn yêu cầu thì mới truy cập MusicBrainz, Cover Art Archive hoặc ListenBrainz, hay tìm ảnh bìa cho trạng thái Discord của bạn."
+          "a": "Có. Vespertine miễn phí và là mã nguồn mở theo giấy phép GPL-3.0. Không cần tài khoản, không thuê bao, không quảng cáo và không thu thập dữ liệu telemetry (<a href=\"{href.privacy}\">quyền riêng tư</a>). Ứng dụng chỉ kết nối mạng để kiểm tra cập nhật, và khi bạn yêu cầu thì mới truy cập MusicBrainz, Cover Art Archive hoặc ListenBrainz, hay tìm ảnh bìa cho trạng thái Discord của bạn. Các tính năng tùy chọn TIDAL, Last.fm và LRCLIB cũng kết nối mạng, nhưng chỉ sau khi bạn bật chúng."
         },
         {
           "q": "Tôi cần những gì?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Có phát được đĩa SACD và DVD không?",
-          "a": "Phát được ảnh đĩa của chúng. Ảnh đĩa SACD <code>.iso</code>, stereo và đa kênh, nén DST hoặc không nén, cùng nhạc LPCM trên ảnh đĩa DVD-Video hoặc thư mục <code>VIDEO_TS</code> đều phát thẳng từ ảnh đĩa, không cần trích xuất thứ gì. Không hỗ trợ DVD-Audio, và DVD có mã hóa (CSS) cần một bản sao đã giải mã."
+          "a": "Phát được ảnh đĩa của chúng. Ảnh đĩa SACD <code>.iso</code>, stereo và đa kênh, nén DST hoặc không nén, cùng nhạc LPCM trên ảnh đĩa DVD-Video hoặc thư mục <code>VIDEO_TS</code> đều phát thẳng từ ảnh đĩa, không cần trích xuất thứ gì. DVD-Audio MLP không mã hóa phát được từ thư mục AUDIO_TS hoặc ảnh đĩa, liệt kê theo chương trình, không có chương hay menu. LPCM của Blu-ray và các luồng truyền tải (.m2ts và tương tự) phát như từng tệp riêng, không có danh sách phát hay menu. Đĩa có mã hóa (CSS) cần một bản sao đã giải mã."
         },
         {
           "q": "Có phát Dolby Atmos không?",
-          "a": "Dolby Digital Plus có Atmos được phát qua bộ kết xuất đối tượng của macOS, thành Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). TrueHD Atmos và DTS:X phát lớp kênh nền không tổn hao; các đối tượng của chúng không được kết xuất. Bitstream tới receiver AV đã được thử trên một receiver, chiếc Onkyo TX-NR717 qua HDMI."
+          "a": "Dolby Digital Plus có Atmos được phát qua bộ kết xuất đối tượng của macOS, thành Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). TrueHD Atmos và DTS:X phát lớp kênh nền không tổn hao; các đối tượng của chúng không được kết xuất. Bitstream tới receiver AV đã được thử trên một receiver, chiếc Onkyo TX-NR717 qua HDMI. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz). Dolby AC-4, kể cả A-JOC, phát ở mức thử nghiệm; TrueHD và AC-4 qua HDMI chưa được xác nhận trên đầu thu AV nào."
         },
         {
           "q": "Ứng dụng có thay đổi tệp của tôi không?",
@@ -614,8 +622,8 @@
     "ogAlt": "Bộ tài liệu báo chí Vespertine: bảng thông tin, logo, ảnh chủ đạo, ảnh chụp màn hình thật và đoạn giới thiệu, trên nền ba ảnh chụp màn hình thật của ứng dụng.",
     "eyebrow": "Tài liệu báo chí",
     "heading": "Mọi thứ bạn cần để viết bài về {name}.",
-    "lede": "Vespertine là trình phát miễn phí, mã nguồn mở trên Mac dành cho các bộ sưu tập nhạc âm thanh vòm và hi-res. Ảnh đĩa SACD và DVD-Video, các bản nhạc SACD 5.1 đã trích xuất, CD DTS, tệp DTS-HD MA, TrueHD và Atmos cùng nằm trong một thư viện, kèm Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Đường tín hiệu cho thấy từng bước từ tệp đến đầu ra, với các điều kiện và bài kiểm thử nằm trong mã nguồn GPL mà ai cũng có thể kiểm tra.",
-    "fine": "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo. Đối tượng Atmos trong Dolby Digital Plus do macOS kết xuất; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng.",
+    "lede": "Vespertine là trình phát miễn phí, mã nguồn mở trên Mac dành cho các bộ sưu tập nhạc âm thanh vòm và hi-res. Ảnh đĩa SACD và DVD-Video, các bản nhạc SACD 5.1 đã trích xuất, CD DTS, tệp DTS-HD MA, TrueHD, AC-4 và Atmos cùng nằm trong một thư viện, kèm Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Đường tín hiệu cho thấy từng bước từ tệp đến đầu ra, với các điều kiện và bài kiểm thử nằm trong mã nguồn GPL mà ai cũng có thể kiểm tra.",
+    "fine": "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo. Đối tượng Atmos trong Dolby Digital Plus do macOS kết xuất; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz).",
     "facts": {
       "eyebrow": "Bảng thông tin",
       "title": "Thông tin chính.",
@@ -720,18 +728,20 @@
     "eyebrow": "Quyền riêng tư",
     "heading": "Vespertine không thu thập",
     "headingBrass": "bất cứ thứ gì.",
-    "updated": "Có hiệu lực từ {effective} (bổ sung việc dùng micro của tính năng hiệu chỉnh phòng, cho phiên bản 0.14). Các thay đổi trước đó: trạng thái Discord tùy chọn, ngày {discordUpdated}; mục “Trang web này”, ngày {statsUpdated}, khi trang bắt đầu đếm lượt truy cập bằng công cụ thống kê tự lưu trữ, không dùng cookie. Vào ngày {langUpdated}, mục “Trang web này” cũng bắt đầu mô tả menu ngôn ngữ, vốn ghi nhớ lựa chọn của bạn ngay trên thiết bị của bạn.",
+    "updated": "Có hiệu lực từ {effective} (bổ sung các tính năng tùy chọn TIDAL và Last.fm, có trong ứng dụng từ các phiên bản 1.4 và 1.4.4). Các thay đổi trước đó: việc dùng micro của tính năng hiệu chỉnh phòng, cho phiên bản 0.14, ngày {roomUpdated}; trạng thái Discord tùy chọn, ngày {discordUpdated}; mục “Trang web này”, ngày {statsUpdated}, khi trang bắt đầu đếm lượt truy cập bằng công cụ thống kê tự lưu trữ, không dùng cookie. Vào ngày {langUpdated}, mục “Trang web này” cũng bắt đầu mô tả menu ngôn ngữ, vốn ghi nhớ lựa chọn của bạn ngay trên thiết bị của bạn.",
     "intro": "Vespertine là trình phát nhạc miễn phí, mã nguồn mở. Ứng dụng không có tài khoản, không có số liệu phân tích, không telemetry, không báo cáo sự cố và không quảng cáo. Nhà phát triển không nhận được bất kỳ thông tin nào về bạn hay âm nhạc của bạn. Vì mã nguồn công khai, bạn có thể tự kiểm chứng mọi điều trên trang này.",
     "staysTitle": "Những gì ở lại trên máy Mac của bạn",
-    "stays": "Cơ sở dữ liệu thư viện, danh sách phát, số lần phát, kết quả phân tích tệp, bộ nhớ đệm ảnh bìa và cài đặt của bạn được lưu trong thư mục Library của người dùng trên máy Mac. Mật khẩu cho các thư mục chia sẻ mạng và token ListenBrainz (nếu bạn thêm) được lưu trong Chuỗi khóa của macOS. Hiệu chỉnh phòng chỉ dùng micro đo của bạn trong lúc bạn tiến hành đo, và lưu các bản ghi âm trong thư mục Tài liệu của bạn. Không có gì trong số đó được tải lên bất cứ đâu.",
+    "stays": "Cơ sở dữ liệu thư viện, danh sách phát, số lần phát, kết quả phân tích tệp, bộ nhớ đệm ảnh bìa và cài đặt của bạn được lưu trong thư mục Library của người dùng trên máy Mac. Mật khẩu cho các thư mục chia sẻ mạng, và thông tin giữ bạn đăng nhập vào ListenBrainz, Last.fm và TIDAL (nếu bạn dùng) được lưu trong Chuỗi khóa của macOS. Hiệu chỉnh phòng chỉ dùng micro đo của bạn trong lúc bạn tiến hành đo, và lưu các bản ghi âm trong thư mục Tài liệu của bạn. Không có gì trong số đó được tải lên bất cứ đâu.",
     "onlineTitle": "Khi ứng dụng kết nối mạng",
     "online": [
       "<strong>Kiểm tra cập nhật.</strong> Vespertine lấy nguồn cập nhật của mình từ GitHub khoảng mỗi ngày một lần, và khi bạn chọn Kiểm tra cập nhật. GitHub thấy địa chỉ IP của bạn, như với bất kỳ lượt tải xuống nào. Bạn có thể tắt tự động kiểm tra trong Cài đặt.",
       "<strong>Danh sách DAC hỗ trợ DoP.</strong> Khoảng mỗi ngày một lần, Vespertine tải từ trang phát hành của mình trên GitHub một danh sách ngắn các DAC được biết là phát được DSD qua PCM (DoP), để các DAC mới được xác nhận cũng phát DSD gốc. Ứng dụng không gửi gì về bạn; GitHub thấy địa chỉ IP của bạn, như với bất kỳ lượt tải xuống nào. Bạn có thể tắt tính năng này trong Cài đặt › Cập nhật.",
       "<strong>MusicBrainz và Cover Art Archive.</strong> Chỉ khi bạn dùng Tra cứu trên MusicBrainz hoặc Bổ sung siêu dữ liệu (Tìm nhạc trên máy Mac này đề xuất Bổ sung siêu dữ liệu cho nhạc mà nó thêm vào, dưới dạng một ô đánh dấu bạn có thể bỏ chọn), Vespertine mới gửi tên album, nghệ sĩ và bài hát đang tìm tới musicbrainz.org. Khi bật “Tải ảnh bìa” trong Cài đặt, ứng dụng tải ảnh bìa từ coverartarchive.org, nơi phân phối chúng từ Internet Archive (archive.org). MusicBrainz và Cover Art Archive do MetaBrainz Foundation vận hành.",
       "<strong>ListenBrainz.</strong> Chỉ khi bạn bật scrobbling và nhập token, Vespertine mới gửi tới listenbrainz.org các bài hát bạn phát: tên bài, nghệ sĩ, album, thời lượng và ID MusicBrainz của chúng nếu tệp có. Ứng dụng gửi “đang phát” khi một bài bắt đầu, và một lượt nghe kèm thời điểm khi bạn đã nghe được một nửa bài hoặc bốn phút.",
+      "<strong>Last.fm.</strong> Chỉ khi bạn nhập khóa API Last.fm của riêng mình và kết nối tài khoản, Vespertine mới gửi tới Last.fm các bài hát bạn phát: nghệ sĩ, tên bài, album, nghệ sĩ album, số thứ tự bài, thời lượng và ID MusicBrainz của chúng nếu tệp có. Ứng dụng gửi “đang phát” khi một bài bắt đầu, và một lượt nghe kèm thời điểm khi bạn đã nghe được một nửa bài hoặc bốn phút. Bạn phê duyệt kết nối trên last.fm nên Vespertine không bao giờ thấy mật khẩu của bạn.",
       "<strong>Discord.</strong> Chỉ khi bạn bật trạng thái Discord trong Cài đặt, Vespertine mới cho ứng dụng Discord trên máy Mac biết bài đang phát, qua một kết nối không rời khỏi máy Mac của bạn: tên bài, nghệ sĩ, album, định dạng và tiến trình. Discord hiển thị thông tin đó làm trạng thái của bạn cho những người có thể xem hoạt động của bạn. Để hiển thị ảnh bìa album, Vespertine tra cứu ảnh theo tên, vì Discord chỉ hiển thị được hình ảnh từ web: trên coverartarchive.org khi tệp của bạn có ID bản phát hành MusicBrainz, nếu không thì trên iTunes Search của Apple (itunes.apple.com), dịch vụ này sẽ nhận tên nghệ sĩ và tên album. Sau đó Discord tải ảnh bìa từ đó. Bạn có thể tắt ảnh bìa, và tệp của bạn cùng ảnh bìa của chúng không bao giờ được tải lên.",
       "<strong>LRCLIB.</strong> Chỉ khi bạn bật “Lấy lời bài hát trực tuyến từ LRCLIB” trong Cài đặt (tùy chọn này tắt cho đến khi bạn bật), Vespertine mới gửi đến lrclib.net nghệ sĩ, tên bài, album và thời lượng của bài hát chưa có lời riêng, và không gửi gì khác.",
+      "<strong>TIDAL (không chính thức, beta).</strong> Chỉ khi bạn bật tính năng này và đăng nhập trên chính trang của TIDAL hoặc bằng mã, Vespertine mới kết nối tới TIDAL để hiển thị bộ sưu tập và danh sách phát của bạn, tìm kiếm trong danh mục của TIDAL và phát trực tuyến các bài hát bạn chọn. TIDAL thấy tài khoản và địa chỉ IP của bạn, những gì bạn tìm kiếm, mở và phát trực tuyến, cùng các thay đổi bạn thực hiện với bộ sưu tập. Không có gì về các tệp nhạc bạn sở hữu được gửi tới TIDAL.",
       "<strong>Thư mục chia sẻ mạng.</strong> Vespertine chỉ kết nối tới các máy chủ bạn thêm, ngoài ra không đâu khác, để đọc nhạc của bạn. Khi một thư mục chia sẻ đang kết nối, ứng dụng kiểm tra khoảng mỗi phút một lần xem máy chủ còn phản hồi không, và tìm nhạc mới mỗi nửa giờ (không bao giờ khi bạn đang phát nhạc từ đó)."
     ],
     "websiteTitle": "Trang web này",

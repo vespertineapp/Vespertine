@@ -13,7 +13,7 @@
     "copyLabel": "A Homebrew-parancs másolása",
     "copied": "Másolva",
     "copyFailed": "Jelölje ki",
-    "trademarks": "A Dolby, a Dolby Atmos, a Dolby Digital, a Dolby Digital Plus és a Dolby TrueHD a Dolby Laboratories védjegyei. A DTS, a DTS-HD Master Audio és a DTS:X a DTS, Inc. védjegyei. Az Apple, az AirPods, az AirPods Max, a Mac, a macOS és a Spatial Audio az Apple Inc. védjegyei. A Vespertine kizárólag annak leírására említi őket, hogy mit és milyen eszközön játszik le; a Vespertine-t a Dolby, a DTS és az Apple nem tanúsította, nem licencelte és nem hagyta jóvá.",
+    "trademarks": "A Dolby, a Dolby Atmos, a Dolby Digital, a Dolby Digital Plus és a Dolby TrueHD a Dolby Laboratories védjegyei. A DTS, a DTS-HD Master Audio és a DTS:X a DTS, Inc. védjegyei. Az Apple, az AirPods, az AirPods Max, a Mac, a macOS és a Spatial Audio az Apple Inc. védjegyei. A TIDAL a tulajdonosának védjegye. A Vespertine kizárólag annak leírására említi őket, hogy mit és milyen eszközön játszik le; a Vespertine-t a Dolby, a DTS, az Apple és a TIDAL nem tanúsította, nem licencelte és nem hagyta jóvá.",
     "trailerLabel": "A Vespertine előzetese, 55 másodperc",
     "untested": "A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: ingyenes hi-res és surround zenelejátszó Macre",
-    "description": "Ingyenes, nyílt forráskódú zenelejátszó Macre: SACD ISO és DVD-Video, DSD, többcsatornás surround DTS-HD MA, TrueHD és Dolby Atmos formátumban, bit-perfect hi-res, Térhatású hang AirPodson és szobakorrekció.",
+    "description": "Ingyenes, nyílt forráskódú zenelejátszó Macre: SACD ISO és DVD-Video, DSD, többcsatornás surround DTS-HD MA, TrueHD, AC-4 és Dolby Atmos formátumban, bit-perfect hi-res, Térhatású hang AirPodson és szobakorrekció.",
     "ogAlt": "Vespertine: ingyenes, nyílt forráskódú Mac-lejátszó surround és hi-res zenéhez. A jelút egy 24 bit / 96 kHz-es FLAC bit-perfect lejátszását mutatja egy Fosi Audio ZD3 eszközön. {version} verzió, macOS {minMacOS} vagy újabb.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "hi-res zene"
       ],
       "titleBrass": "a Macjén.",
-      "lede": "Ingyenes, nyílt forráskódú Mac-lejátszó surround és hi-res zenegyűjteményekhez. Az SACD- és DVD-Video-lemezképek, a DSD, a DTS CD-k, valamint a DTS-HD MA-, TrueHD- és Atmos-fájlok egy könyvtárban kapnak helyet a sztereó albumokkal, AirPodson pedig Térhatású hang szólal meg (fejkövetéssel, ahol a macOS biztosítja azt). A szobakorrekció USB-mikrofonnal méri be a szobát, és minden hangszórót külön korrigál; kikapcsolva marad, amíg Ön be nem kapcsolja. A jelút a fájltól a kimenetig minden lépést megmutat. Angolul és további {languages} nyelven.",
+      "lede": "Ingyenes, nyílt forráskódú Mac-lejátszó surround és hi-res zenegyűjteményekhez. Az SACD- és DVD-Video-lemezképek, a DSD, a DTS CD-k, valamint a DTS-HD MA-, TrueHD-, AC-4- és Atmos-fájlok egy könyvtárban kapnak helyet a sztereó albumokkal, AirPodson pedig Térhatású hang szólal meg (fejkövetéssel, ahol a macOS biztosítja azt). A szobakorrekció USB-mikrofonnal méri be a szobát, és minden hangszórót külön korrigál; kikapcsolva marad, amíg Ön be nem kapcsolja. A jelút a fájltól a kimenetig minden lépést megmutat. Angolul és további {languages} nyelven.",
       "ask": "Tetszik?",
       "star": "Adjon csillagot a GitHubon",
       "discuss": "Csatlakozzon a beszélgetéshez",
@@ -181,7 +181,7 @@
           "Három cél: Warm (az alapértelmezett), Gentle tilt és Flat. Korrigálhatja csak a basszust vagy a teljes tartományt, a szűrőket pedig később, új mérés nélkül is újratervezheti.",
           "Szűrőket importál REW-ből vagy Equalizer APO-ból, az egyes hangszórók késleltetésével és szintjével együtt, és Equalizer APO-szöveget exportál.",
           "Impulzusválaszokat importál (WAV, AIFF, CAF vagy FLAC), és lejátszáskor konvolúcióval alkalmazza őket.",
-          "Sztereó és 5.1 (az 5.1-et szimulált szobákkal és importált profilokkal tesztelték, valódi 5.1-es szobában még nem).",
+          "Sztereó, 5.1 és hangszórócsoportok, mélynyomóval együtt (szimulált szobákkal, importált profilokkal és virtuális eszközökkel tesztelve; egy valódi 5.1-es szobát és további valódi DAC-okat és mélynyomókat még ellenőrizni kell).",
           "A Szobaportré mutatja a hangszórókat, az Ön hallgatási helyét és az egyes mikrofonpontokat, ahogy sorra kerülnek a mérésben. Ezután a görbeanimáció a mért frekvenciaválaszt átalakítja az előre jelzetté, egy Előtte/utána kapcsolóval pedig összehasonlíthatja a kettőt."
         ],
         "note": "Az „utána” görbe a mérésből és a szűrőkből előre jelzett, nem mért. Ha látni szeretné, mit csinál valójában a szoba, mérjen újra bekapcsolt korrekcióval.",
@@ -198,11 +198,11 @@
         "title": "Az 5.1-es lemezei ugyanabban a könyvtárban.",
         "lede": "A többcsatornás zene AirPodson az Apple Térhatású hang renderelőjén keresztül szólal meg (fejkövetéssel, ahol a macOS biztosítja azt), sztereó DAC-on pedig a csatornakiosztásnak megfelelő sztereó lekeveréssel.",
         "body": [
-          "A DTS CD-ket 5.1-re dekódolja. Az SACD-lemezképek, az SACD-ről kinyert számok, a többcsatornás FLAC, a TrueHD és a DTS-HD MA AirPodson az Apple Térhatású hang renderelőjén keresztül szólalnak meg (fejkövetéssel, ahol a macOS biztosítja azt), sztereó DAC-on pedig sztereóra keverve. Az Atmos-tartalmú Dolby Digital Plus a macOS objektumalapú renderelőjét használja; a TrueHD Atmos és a DTS:X esetében a csatornaalapú hangréteg szólal meg. A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk."
+          "A DTS CD-ket 5.1-re dekódolja. Az SACD-lemezképek, az SACD-ről kinyert számok, a többcsatornás FLAC, a TrueHD és a DTS-HD MA AirPodson az Apple Térhatású hang renderelőjén keresztül szólalnak meg (fejkövetéssel, ahol a macOS biztosítja azt), sztereó DAC-on pedig sztereóra keverve. Az Atmos-tartalmú Dolby Digital Plus a macOS objektumalapú renderelőjét használja; a TrueHD Atmos és a DTS:X esetében a csatornaalapú hangréteg szólal meg. A Vespertine a Dolby Digital Plus Atmos tartalmat maga is renderelheti 7.1.4-re (OpenJOC, 48 kHz-es fájlok). A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk."
         ],
         "list": [
           "Egy album sztereó és surround változatai egyszer szerepelnek a listában; a Vespertine a kimenethez illőt játssza le, vagy azt, amelyiket Ön rögzíti.",
-          "A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk. A vivőjel tesztjei az FFmpeg S/PDIF-olvasóját használják. A TrueHD és a DTS-HD MA passthrough macOS-en nem támogatott.",
+          "A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk. A vivőjel tesztjei az FFmpeg S/PDIF-olvasóját használják. A Dolby TrueHD módosítatlanul is mehet HDMI-vevőre, ha a macOS felkínálja a formátumot; vevőn még nincs megerősítve. A DTS-HD MA PCM-be dekódolódik.",
           "Az Exportálás térhatású hanghoz funkció fejhallgatóhoz binaurális sztereó, Apple-eszközökhöz többcsatornás ALAC formátumban exportál, címkékkel és borítóval együtt."
         ],
         "alt": "Elton John Goodbye Yellow Brick Road című, 24 bit / 88,2 kHz-es, 5.1-es albuma fejkövetéses Térhatású hang formájában szól egy AirPods Maxon, a jelúttal és csatornánként egy szintmérővel.",
@@ -220,7 +220,7 @@
         "list": [
           "Az SACD-lemezképeket szintetizált lemezekkel teszteltük, köztük 5.0-s területtel, kizárólag többcsatornás területtel, illetve DSD128 vagy magasabb formátummal rendelkezőkkel.",
           "A DSF és DSDIFF DSD64-től DSD512-ig, a DST-tömörítésű DSDIFF-et is beleértve, DoP-ként jut a vivőjel mintavételi frekvenciáját fogadó DAC-okra (a kipróbált DAC-okon DSD256-ig), vagy magas mintavételi frekvenciájú PCM-mé alakul. A jelentések szerint a DoP egy Fosi Audio ZD3 eszközön DSD256-ig, egy FiiO K11 eszközön DSD128-ig működik (fejlesztői jelentések, felvétel nélkül); a DoP-n keresztüli DSD512-t hardveren nem teszteltük.",
-          "DVD-Video LPCM 16, 20 és 24 biten, 48 és 96 kHz-en, legfeljebb 8 csatornával. A DVD-Audio nem támogatott, a titkosított (CSS) lemezekhez pedig visszafejtett másolat szükséges."
+          "DVD-Video LPCM 16, 20 és 24 biten, 48 és 96 kHz-en, legfeljebb 8 csatornával. A titkosítatlan DVD-Audio MLP az AUDIO_TS mappából vagy lemezképből játszható le, programok szerint listázva, fejezetek és menük nélkül. A Blu-ray LPCM és a szállítási adatfolyamok (.m2ts és hasonlók) különálló fájlokként játszhatók le, lejátszási listák és menük nélkül. A titkosított (CSS) lemezekhez visszafejtett másolat szükséges."
         ],
         "links": [
           "A DVD-Video részletei"
@@ -274,7 +274,7 @@
           "SMB-, NFS- vagy WebDAV-hálózati megosztások, gyorsítótárazással, Megtartás offline funkcióval és lassú szerverekhez tervezett lejátszással: a számok lejátszás előtt pufferelődnek a Macen, és eközben töltésjelző gyűrű látszik a lejátszás gombon.",
           "A Zene keresése funkció minden meghajtón megkeresi a valódi zenéit, a felesleges fájlokat pedig kihagyja. Az első indítás rövid beállítása során kiválaszthatja a kimenetet, és megtudhatja, mire való a kizárólagos hozzáférés és a ReplayGain.",
           "Kimenetenkénti parametrikus hangszínszabályzó, amely AutoEQ- és Equalizer APO-beállításokat importál. Alapértelmezés szerint ki van kapcsolva; bekapcsolva a jelút <span class=\"mono nowrap\">HANGSZÍNSZABÁLYZÓ</span> feliratot mutat a <span class=\"mono nowrap\">BIT-PERFECT</span> helyett.",
-          "Minilejátszó, menüsoros kiegészítő, médiabillentyűk, ReplayGain és automatikus, aláírt frissítések.",
+          "Minilejátszó, menüsoros kiegészítő, médiabillentyűk, ReplayGain, scrobble-olás a ListenBrainz és a Last.fm felé, valamint automatikus, aláírt frissítések.",
           "Választható, és kikapcsolva marad, amíg be nem kapcsolja: hálózati lejátszók (UPnP) és AirPlay-vevők kimenetként, saját OpenSubsonic-szervere az oldalsávon, távirányító a telefonjára vagy a hálózat bármely böngészőjébe, vizualizáló és átmenetek a dalok között."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16, 20 és 24 bit, 48 és 96 kHz, 1–8 csatorna, bitről bitre; címenként egy album, fejezetenként egy sáv. A DVD-Audio nem támogatott."
+          "text": "16, 20 és 24 bit, 48 és 96 kHz, 1–8 csatorna, bitről bitre; címenként egy album, fejezetenként egy sáv."
+        },
+        {
+          "name": "DVD-Audio, Blu-ray hang",
+          "text": "A titkosítatlan DVD-Audio MLP az AUDIO_TS mappából vagy lemezképből játszható le, programok szerint listázva, fejezetek és menük nélkül. A Blu-ray LPCM és a szállítási adatfolyamok (.m2ts és hasonlók) különálló fájlokként játszhatók le, lejátszási listák és menük nélkül."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus Atmosszal, a macOS objektumrenderelőjével renderelve, vagy annak dekódolt csatornaalapú rétege."
+          "text": "Dolby Digital Plus Atmosszal: a macOS objektumrenderelője, a Vespertine saját 7.1.4-es renderelése (OpenJOC, 48 kHz-es fájlok) vagy a dekódolt csatornaalap."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Kísérleti. A dekódolást a MacinDecode végzi. Az A-JOC keverékek 7.1.4-re renderelődnek; az IMS kompatibilis sztereóként szól, választható 7.1.4-es becsléssel, amely nem tudja visszaállítani az eredeti pozíciókat. Az AC-4 HDMI-n át egyetlen vevőn sincs megerősítve."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Veszteségmentes, lehet bit-perfect; a TrueHD Atmosnak a csatornaalapú rétege szól, objektumait nem rendereli."
+          "text": "Veszteségmentes, lehet bit-perfect; a TrueHD Atmosnak a csatornaalapú rétege szól, objektumait nem rendereli. A Dolby TrueHD módosítatlanul is mehet HDMI-vevőre, ha a macOS felkínálja a formátumot; vevőn még nincs megerősítve."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Tényleg ingyenes?",
-          "a": "Igen. A Vespertine ingyenes és nyílt forráskódú, GPL-3.0 licenc alatt. Nincs fiók, előfizetés, reklám és telemetria (<a href=\"{href.privacy}\">adatvédelem</a>). Csak akkor csatlakozik az internethez, amikor frissítéseket keres, illetve ha Ön kéri: a MusicBrainz, a Cover Art Archive vagy a ListenBrainz eléréséhez, vagy borítók kereséséhez a Discord-állapotához."
+          "a": "Igen. A Vespertine ingyenes és nyílt forráskódú, GPL-3.0 licenc alatt. Nincs fiók, előfizetés, reklám és telemetria (<a href=\"{href.privacy}\">adatvédelem</a>). Csak akkor csatlakozik az internethez, amikor frissítéseket keres, illetve ha Ön kéri: a MusicBrainz, a Cover Art Archive vagy a ListenBrainz eléréséhez, vagy borítók kereséséhez a Discord-állapotához. A választható TIDAL-, Last.fm- és LRCLIB-funkciók is kapcsolódnak az internethez, de csak akkor, ha Ön bekapcsolja őket."
         },
         {
           "q": "Mire van szükségem?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Lejátssza az SACD- és DVD-lemezeket?",
-          "a": "A lemezképeiket játssza le. Az SACD <code>.iso</code> lemezképek – sztereó és többcsatornás, DST-tömörített vagy tömörítetlen –, valamint a DVD-Video lemezképeken vagy <code>VIDEO_TS</code> mappákban lévő LPCM-zene közvetlenül a lemezképből szól, semmit sem kell kibontani. A DVD-Audio nem támogatott, a titkosított (CSS) DVD-khez pedig visszafejtett másolat kell."
+          "a": "A lemezképeiket játssza le. Az SACD <code>.iso</code> lemezképek – sztereó és többcsatornás, DST-tömörített vagy tömörítetlen –, valamint a DVD-Video lemezképeken vagy <code>VIDEO_TS</code> mappákban lévő LPCM-zene közvetlenül a lemezképből szól, semmit sem kell kibontani. A titkosítatlan DVD-Audio MLP az AUDIO_TS mappából vagy lemezképből játszható le, programok szerint listázva, fejezetek és menük nélkül. A Blu-ray LPCM és a szállítási adatfolyamok (.m2ts és hasonlók) különálló fájlokként játszhatók le, lejátszási listák és menük nélkül. A titkosított (CSS) lemezekhez visszafejtett másolat szükséges."
         },
         {
           "q": "Lejátssza a Dolby Atmost?",
-          "a": "Az Atmosszal kiegészített Dolby Digital Plus a macOS objektumrenderelőjén keresztül szól, AirPodson Térhatású hangként (fejkövetéssel, ahol a macOS biztosítja azt). A TrueHD Atmosnak és a DTS:X-nek a veszteségmentes csatornaalapú rétege szól; objektumaikat nem rendereli. Az AV-erősítőre küldött bitstreamet egy erősítőn teszteltük, egy HDMI-n csatlakozó Onkyo TX-NR717-en."
+          "a": "Az Atmosszal kiegészített Dolby Digital Plus a macOS objektumrenderelőjén keresztül szól, AirPodson Térhatású hangként (fejkövetéssel, ahol a macOS biztosítja azt). A TrueHD Atmosnak és a DTS:X-nek a veszteségmentes csatornaalapú rétege szól; objektumaikat nem rendereli. Az AV-erősítőre küldött bitstreamet egy erősítőn teszteltük, egy HDMI-n csatlakozó Onkyo TX-NR717-en. A Vespertine a Dolby Digital Plus Atmos tartalmat maga is renderelheti 7.1.4-re (OpenJOC, 48 kHz-es fájlok). A Dolby AC-4, az A-JOC-ot is beleértve, kísérleti jelleggel játszható le; a TrueHD és az AC-4 HDMI-n át egyetlen vevőn sincs megerősítve."
         },
         {
           "q": "Módosítja a fájljaimat?",
@@ -614,8 +622,8 @@
     "ogAlt": "A Vespertine sajtócsomagja: adatlap, logók, kulcsgrafikák, valódi képernyőképek és az előzetes, az alkalmazás három valódi képernyőképe fölött.",
     "eyebrow": "Sajtócsomag",
     "heading": "Minden, ami egy {name}-ről szóló cikkhez kell.",
-    "lede": "A Vespertine ingyenes, nyílt forráskódú Mac-lejátszó surround és hi-res zenegyűjteményekhez. Az SACD- és DVD-Video-lemezképek, a kinyert SACD 5.1-es sávok, a DTS CD-k, valamint a DTS-HD MA-, TrueHD- és Atmos-fájlok egyetlen könyvtárban férnek meg, AirPodson Térhatású hanggal (fejkövetéssel, ahol a macOS biztosítja azt). A jelút a fájltól a kimenetig minden lépést megmutat; a feltételek és a tesztek a GPL-forráskódban vannak, amelyet bárki ellenőrizhet.",
-    "fine": "A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk. A Dolby Digital Plus Atmos objektumait a macOS rendereli; a TrueHD Atmosnak és a DTS:X-nek a csatornaalapú rétege szól.",
+    "lede": "A Vespertine ingyenes, nyílt forráskódú Mac-lejátszó surround és hi-res zenegyűjteményekhez. Az SACD- és DVD-Video-lemezképek, a kinyert SACD 5.1-es sávok, a DTS CD-k, valamint a DTS-HD MA-, TrueHD-, AC-4- és Atmos-fájlok egyetlen könyvtárban férnek meg, AirPodson Térhatású hanggal (fejkövetéssel, ahol a macOS biztosítja azt). A jelút a fájltól a kimenetig minden lépést megmutat; a feltételek és a tesztek a GPL-forráskódban vannak, amelyet bárki ellenőrizhet.",
+    "fine": "A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk. A Dolby Digital Plus Atmos objektumait a macOS rendereli; a TrueHD Atmosnak és a DTS:X-nek a csatornaalapú rétege szól. A Vespertine a Dolby Digital Plus Atmos tartalmat maga is renderelheti 7.1.4-re (OpenJOC, 48 kHz-es fájlok).",
     "facts": {
       "eyebrow": "Adatlap",
       "title": "Tények.",
@@ -720,18 +728,20 @@
     "eyebrow": "Adatvédelem",
     "heading": "A Vespertine",
     "headingBrass": "semmit sem gyűjt.",
-    "updated": "Hatályos: {effective} (kiegészítve a szobakorrekció mikrofonhasználatával, a 0.14-es verzióhoz). Korábbi változások: a nem kötelező Discord-állapot, {discordUpdated}; az „Ez a weboldal” szakasz, {statsUpdated}, amikor a webhely saját üzemeltetésű, sütik nélküli statisztikával kezdte számolni a látogatásokat. {langUpdated} dátummal az „Ez a weboldal” szakasz a nyelvválasztó menüt is elkezdte ismertetni, amely az Ön eszközén megjegyzi a választását.",
+    "updated": "Hatályos: {effective} (kiegészítve a nem kötelező TIDAL- és Last.fm-funkciókkal, amelyek az 1.4-es és az 1.4.4-es verzió óta vannak az alkalmazásban). Korábbi változások: a szobakorrekció mikrofonhasználata, a 0.14-es verzióhoz, {roomUpdated}; a nem kötelező Discord-állapot, {discordUpdated}; az „Ez a weboldal” szakasz, {statsUpdated}, amikor a webhely saját üzemeltetésű, sütik nélküli statisztikával kezdte számolni a látogatásokat. {langUpdated} dátummal az „Ez a weboldal” szakasz a nyelvválasztó menüt is elkezdte ismertetni, amely az Ön eszközén megjegyzi a választását.",
     "intro": "A Vespertine ingyenes, nyílt forráskódú zenelejátszó. Az alkalmazásban nincs fiók, analitika, telemetria, összeomlás-jelentés és reklám. A fejlesztő semmilyen információt nem kap Önről vagy a zenéiről. Mivel a forráskód nyilvános, az oldal minden állítását ellenőrizheti.",
     "staysTitle": "Ami a Macen marad",
-    "stays": "A könyvtár adatbázisa, a lejátszási listák, a lejátszásszámlálók, a fájlelemzések eredményei, a borítók gyorsítótára és a beállítások a Macen, az Ön felhasználói Könyvtár mappájában tárolódnak. A hálózati megosztások jelszavai és a ListenBrainz-tokenje, ha megad egyet, a macOS Kulcskarikájában tárolódnak. A szobakorrekció csak mérés közben használja az Ön mérőmikrofonját, a felvételeket pedig az Ön Dokumentumok mappájában tárolja. Ezekből semmi sem töltődik fel sehová.",
+    "stays": "A könyvtár adatbázisa, a lejátszási listák, a lejátszásszámlálók, a fájlelemzések eredményei, a borítók gyorsítótára és a beállítások a Macen, az Ön felhasználói Könyvtár mappájában tárolódnak. A hálózati megosztások jelszavai, valamint az, ami a ListenBrainzbe, a Last.fm-be és a TIDAL-ba bejelentkezve tartja Önt, ha használja őket, a macOS Kulcskarikájában tárolódnak. A szobakorrekció csak mérés közben használja az Ön mérőmikrofonját, a felvételeket pedig az Ön Dokumentumok mappájában tárolja. Ezekből semmi sem töltődik fel sehová.",
     "onlineTitle": "Amikor az alkalmazás az internethez kapcsolódik",
     "online": [
       "<strong>Frissítés-ellenőrzés.</strong> A Vespertine nagyjából naponta egyszer, valamint amikor a Frissítések keresése parancsot választja, lekéri a frissítési hírcsatornáját a GitHubtól. A GitHub – mint bármely letöltésnél – látja az IP-címét. Az automatikus ellenőrzést a Beállításokban kikapcsolhatja.",
       "<strong>DoP DAC-lista.</strong> A Vespertine nagyjából naponta egyszer letölti a GitHubon közzétett kiadásaiból azoknak a DAC-oknak a rövid listáját, amelyekről ismert, hogy lejátsszák a DSD over PCM (DoP) jelet, így az újonnan megerősített DAC-okon is natívan szól a DSD. Önről semmit sem küld; a GitHub – mint bármely letöltésnél – látja az IP-címét. Ezt a Beállítások › Frissítések alatt kapcsolhatja ki.",
       "<strong>MusicBrainz és Cover Art Archive.</strong> Csak amikor a Keresés a MusicBrainzen vagy a Metaadatok kiegészítése funkciót használja (a Zene keresése ezen a Macen a hozzáadott zenéhez felajánlja a kiegészítést egy jelölőnégyzettel, amelyből kiveheti a pipát), a Vespertine elküldi a musicbrainz.org-nak a keresett album, előadó és sáv nevét. Ha a Beállításokban be van kapcsolva a „Borítók letöltése”, a borítókat a coverartarchive.org-ról tölti le, amely azokat az Internet Archive-ból (archive.org) szolgálja ki. A MusicBrainzt és a Cover Art Archive-ot a MetaBrainz Foundation üzemelteti.",
       "<strong>ListenBrainz.</strong> Csak ha bekapcsolja a scrobblingot és megadja a tokenjét, a Vespertine elküldi a listenbrainz.org-nak a lejátszott dalokat: a címet, az előadót, az albumot, az időtartamot, valamint a MusicBrainz-azonosítókat, ha a fájljai tartalmazzák őket. Egy dal indulásakor „most szól” jelzést küld, majd amikor a dal felét vagy négy percét meghallgatta, egy meghallgatást az időpontjával együtt.",
+      "<strong>Last.fm.</strong> Csak ha megadja a saját Last.fm API-kulcsát, és összekapcsolja a fiókját, a Vespertine elküldi a Last.fm-nek a lejátszott dalokat: az előadót, a címet, az albumot, az album előadóját, a sorszámot, az időtartamot, valamint a MusicBrainz-azonosítókat, ha a fájljai tartalmazzák őket. Egy dal indulásakor „most szól” jelzést küld, majd amikor a dal felét vagy négy percét meghallgatta, egy meghallgatást az időpontjával együtt. A kapcsolatot a last.fm oldalon hagyja jóvá, így a Vespertine soha nem látja a jelszavát.",
       "<strong>Discord.</strong> Csak ha a Beállításokban bekapcsolja a Discord-állapotot, a Vespertine egy a Macen belül maradó kapcsolaton keresztül közli a Macen futó Discord-alkalmazással, mi szól: a címet, az előadót, az albumot, a formátumot és a lejátszás állását. A Discord ezt állapotként mutatja azoknak, akik láthatják a tevékenységét. Az album borítójának megjelenítéséhez a Vespertine név alapján megkeresi a borítót, mert a Discord csak a webről tud képeket megjeleníteni: a coverartarchive.org-on, ha a fájljai MusicBrainz-kiadásazonosítót tartalmaznak, egyébként az Apple iTunes Search szolgáltatásában (itunes.apple.com), amely megkapja az előadó és az album nevét. Ezután a Discord onnan tölti le a borítót. A borítókat kikapcsolhatja, a fájljai és a borítóik pedig soha nem töltődnek fel.",
       "<strong>LRCLIB.</strong> Csak ha a Beállításokban bekapcsolja a „Dalszövegek letöltése online az LRCLIB-ről” lehetőséget (amíg nem teszi, ki van kapcsolva), a Vespertine elküldi a lrclib.net-nek a saját dalszöveg nélküli dal előadóját, címét, albumát és hosszát, mást nem.",
+      "<strong>TIDAL (nem hivatalos, béta).</strong> Csak ha bekapcsolja, és a TIDAL saját oldalán vagy kóddal bejelentkezik, a Vespertine kapcsolódik a TIDAL-hoz, hogy megjelenítse a gyűjteményét és a lejátszási listáit, keressen a katalógusában, és streamelje a kiválasztott dalokat. A TIDAL látja a fiókját és az IP-címét, hogy mire keres rá, mit nyit meg és streamel, valamint a gyűjteményén végzett módosításait. A birtokában lévő zenefájlokról semmit sem küld neki.",
       "<strong>Hálózati megosztások.</strong> A Vespertine csak az Ön által hozzáadott szerverekhez kapcsolódik – máshová nem –, hogy beolvassa a zenéit. Amíg egy megosztás csatlakoztatva van, nagyjából percenként ellenőrzi, hogy a szerver még válaszol-e, és félóránként új zenék után néz (de soha, amíg éppen onnan játszik le)."
     ],
     "websiteTitle": "Ez a weboldal",

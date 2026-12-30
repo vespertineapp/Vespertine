@@ -13,7 +13,7 @@
     "copyLabel": "Nakili amri ya Homebrew",
     "copied": "Imenakiliwa",
     "copyFailed": "Ichague",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus na Dolby TrueHD ni alama za biashara za Dolby Laboratories. DTS, DTS-HD Master Audio na DTS:X ni alama za biashara za DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS na Spatial Audio ni alama za biashara za Apple Inc. Vespertine inazitaja tu ili kueleza inachocheza na inapocheza; haina cheti, leseni wala uidhinishaji kutoka kwa Dolby, DTS au Apple.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus na Dolby TrueHD ni alama za biashara za Dolby Laboratories. DTS, DTS-HD Master Audio na DTS:X ni alama za biashara za DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS na Spatial Audio ni alama za biashara za Apple Inc. TIDAL ni alama ya biashara ya mmiliki wake. Vespertine inazitaja tu ili kueleza inachocheza na inapocheza; haina cheti, leseni wala uidhinishaji kutoka kwa Dolby, DTS, Apple au TIDAL.",
     "trailerLabel": "Trela ya Vespertine, sekunde 55",
     "untested": "Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: kicheza muziki wa sauti ya kuzunguka na hi-res kwa Mac",
-    "description": "Kicheza muziki cha Mac, bila malipo na programu huria: SACD ISO na DVD-Video, DSD, sauti ya kuzunguka ya chaneli nyingi katika DTS-HD MA, TrueHD na Dolby Atmos, hi-res ya bit-perfect, Spatial Audio kwenye AirPods na urekebishaji wa chumba.",
+    "description": "Kicheza muziki cha Mac, bila malipo na programu huria: SACD ISO na DVD-Video, DSD, sauti ya kuzunguka ya chaneli nyingi katika DTS-HD MA, TrueHD, AC-4 na Dolby Atmos, hi-res ya bit-perfect, Spatial Audio kwenye AirPods na urekebishaji wa chumba.",
     "ogAlt": "Vespertine: kicheza muziki cha Mac, bila malipo na programu huria, kwa muziki wa sauti ya kuzunguka na hi-res. Njia yake ya mawimbi inaonyesha FLAC ya biti 24 / 96 kHz ikicheza bit-perfect kwenye Fosi Audio ZD3. Toleo {version}, macOS {minMacOS} au mpya zaidi.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "ya kuzunguka na hi-res,"
       ],
       "titleBrass": "kwenye Mac yako.",
-      "lede": "Kicheza muziki cha Mac, bila malipo na programu huria, kwa mikusanyiko ya muziki wa sauti ya kuzunguka na hi-res. Nakala za diski za SACD na DVD-Video, DSD, CD za DTS, na faili za DTS-HD MA, TrueHD na Atmos hukaa kwenye maktaba moja pamoja na albamu zako za stereo, na Spatial Audio kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa). Urekebishaji wa chumba hupima chumba chako kwa maikrofoni ya USB na kurekebisha kila spika; umezimwa hadi utakapouwasha. Njia ya mawimbi huonyesha kila hatua kutoka kwenye faili hadi kwenye kifaa cha kutoa sauti. Kwa Kiingereza na lugha nyingine {languages}.",
+      "lede": "Kicheza muziki cha Mac, bila malipo na programu huria, kwa mikusanyiko ya muziki wa sauti ya kuzunguka na hi-res. Nakala za diski za SACD na DVD-Video, DSD, CD za DTS, na faili za DTS-HD MA, TrueHD, AC-4 na Atmos hukaa kwenye maktaba moja pamoja na albamu zako za stereo, na Spatial Audio kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa). Urekebishaji wa chumba hupima chumba chako kwa maikrofoni ya USB na kurekebisha kila spika; umezimwa hadi utakapouwasha. Njia ya mawimbi huonyesha kila hatua kutoka kwenye faili hadi kwenye kifaa cha kutoa sauti. Kwa Kiingereza na lugha nyingine {languages}.",
       "ask": "Umeipenda?",
       "star": "Ipe nyota kwenye GitHub",
       "discuss": "Jiunge na majadiliano",
@@ -181,7 +181,7 @@
           "Malengo matatu: Warm (chaguo-msingi), Gentle tilt na Flat. Rekebisha besi pekee au masafa kamili, na ubuni upya vichujio baadaye bila kupima tena.",
           "Huingiza vichujio kutoka REW au Equalizer APO, pamoja na ucheleweshaji na kiwango cha kila spika, na hutoa maandishi ya Equalizer APO.",
           "Huingiza miitikio ya msukumo (WAV, AIFF, CAF au FLAC) na kuicheza kwa convolution.",
-          "Stereo na 5.1 (5.1 imejaribiwa kwa vyumba vya kuigwa na wasifu ulioingizwa, bado haijajaribiwa katika chumba halisi cha 5.1).",
+          "Stereo, 5.1 na vikundi vya spika, pamoja na subwoofer (imejaribiwa kwa vyumba vya kuigwa, wasifu ulioingizwa na vifaa pepe; chumba halisi cha 5.1 na DAC na subwoofer halisi zaidi bado vinahitaji kukaguliwa).",
           "Picha ya Chumba huonyesha spika, kiti chako na kila sehemu ya maikrofoni inapopimwa. Kisha Ufunuo wa Mkunjo hubadilisha mwitikio uliopimwa kuwa ule uliotabiriwa, na swichi ya kabla/baada huilinganisha."
         ],
         "note": "Mkunjo wa “baada” umetabiriwa kutokana na kipimo na vichujio, haujapimwa. Ili kuona kile chumba kinachofanya kwa kweli, pima tena urekebishaji ukiwa umewashwa.",
@@ -198,11 +198,11 @@
         "title": "Diski zako za 5.1, katika maktaba ileile.",
         "lede": "Muziki wa chaneli nyingi hucheza kupitia kichakataji cha Spatial Audio cha Apple kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa), au hupunguzwa kuwa stereo (downmix) kulingana na mpangilio wa chaneli kwenye DAC ya stereo.",
         "body": [
-          "CD za DTS husimbuliwa kuwa 5.1. Nakala za SACD, nyimbo zilizotolewa kutoka SACD, FLAC ya chaneli nyingi, TrueHD na DTS-HD MA huchezwa kupitia kichakataji cha Spatial Audio cha Apple kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa) au hupunguzwa kuwa stereo kwenye DAC ya stereo. Dolby Digital Plus yenye Atmos hutumia kichakataji cha macOS cha vitu vya sauti; TrueHD Atmos na DTS:X hucheza chaneli zao za msingi. Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika."
+          "CD za DTS husimbuliwa kuwa 5.1. Nakala za SACD, nyimbo zilizotolewa kutoka SACD, FLAC ya chaneli nyingi, TrueHD na DTS-HD MA huchezwa kupitia kichakataji cha Spatial Audio cha Apple kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa) au hupunguzwa kuwa stereo kwenye DAC ya stereo. Dolby Digital Plus yenye Atmos hutumia kichakataji cha macOS cha vitu vya sauti; TrueHD Atmos na DTS:X hucheza chaneli zao za msingi. Vespertine pia inaweza kuonyesha yenyewe Dolby Digital Plus yenye Atmos kuwa 7.1.4 (OpenJOC, faili za 48 kHz). Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika."
         ],
         "list": [
           "Matoleo ya stereo na ya kuzunguka ya albamu huorodheshwa mara moja; Vespertine hucheza lile linalofaa kifaa cha kutoa sauti, au lile ulilolibandika.",
-          "Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika. Majaribio ya carrier hutumia kisomaji cha S/PDIF cha FFmpeg. Passthrough ya TrueHD na DTS-HD MA haitumiki kwenye macOS.",
+          "Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika. Majaribio ya mawimbi ya kubeba hutumia kisomaji cha S/PDIF cha FFmpeg. Dolby TrueHD pia inaweza kutumwa bila mabadiliko kwa kipokezi cha HDMI macOS inapotoa umbizo hilo; bado haijathibitishwa kwenye kipokezi. DTS-HD MA husimbuliwa kuwa PCM.",
           "Hamisha kwa ajili ya Spatial Audio kama stereo ya binaural kwa vipokea sauti vya kichwani au ALAC ya chaneli nyingi kwa vifaa vya Apple, pamoja na tagi na picha za albamu."
         ],
         "alt": "Goodbye Yellow Brick Road ya Elton John, albamu ya 5.1 ya biti 24 / 88.2 kHz, ikicheza kama Spatial Audio yenye ufuatiliaji wa kichwa kwenye AirPods Max, pamoja na njia ya mawimbi na mita kwa kila chaneli.",
@@ -220,7 +220,7 @@
         "list": [
           "Nakala za SACD zimejaribiwa kwa diski zilizotengenezwa kisintetiki, ikiwemo zenye eneo la 5.0, zenye eneo la chaneli nyingi pekee, au DSD128 na zaidi.",
           "DSF na DSDIFF kuanzia DSD64 hadi DSD512, ikiwemo DSDIFF iliyobanwa kwa DST, hutoka kama DoP kwa DAC zinazopokea kiwango cha carrier (hadi DSD256 kwenye DAC zilizojaribiwa), au hugeuzwa kuwa PCM ya kiwango cha juu cha sampuli. Inaripotiwa kuwa DoP hufanya kazi hadi DSD256 kwenye Fosi Audio ZD3 na hadi DSD128 kwenye FiiO K11 (ripoti za msanidi, bila rekodi); DSD512 kupitia DoP haijajaribiwa kwenye maunzi.",
-          "DVD-Video LPCM ya biti 16, 20 na 24, 48 na 96 kHz, hadi chaneli 8. DVD-Audio haitumiki, na diski zilizosimbwa kwa njia fiche (CSS) zinahitaji nakala iliyoondolewa usimbaji fiche."
+          "DVD-Video LPCM ya biti 16, 20 na 24, 48 na 96 kHz, hadi chaneli 8. DVD-Audio MLP isiyosimbwa hucheza kutoka folda ya AUDIO_TS au nakala ya diski, ikiorodheshwa kwa programu, bila sura wala menyu. Blu-ray LPCM na mitiririko ya usafirishaji (.m2ts na kadhalika) hucheza kama faili moja moja, bila orodha za kucheza wala menyu. Diski zilizosimbwa kwa njia fiche (CSS) zinahitaji nakala iliyoondolewa usimbaji fiche."
         ],
         "links": [
           "Maelezo ya DVD-Video"
@@ -274,7 +274,7 @@
           "Folda za mtandao kupitia SMB, NFS au WebDAV, zenye akiba ya faili, Hifadhi Nje ya Mtandao na uchezaji ulioundwa kwa ajili ya seva za polepole: nyimbo huhifadhiwa kwa muda kwenye Mac yako kabla ya kuchezwa, huku pete ya upakiaji ikionekana kwenye kitufe cha kucheza wakati huo.",
           "Tafuta Muziki hutafuta kila diski ili kupata muziki wako halisi na huacha takataka nyuma. Mipangilio mifupi wakati wa kufungua kwa mara ya kwanza huchagua kifaa chako cha kutoa sauti na hueleza ufikiaji wa kipekee na ReplayGain hufanya nini.",
           "EQ ya parametric kwa kila kifaa cha kutoa sauti, inayoingiza mipangilio iliyoandaliwa tayari ya AutoEQ na Equalizer APO. Imezimwa kwa chaguo-msingi; ikiwashwa, njia ya mawimbi husema <span class=\"mono nowrap\">KISAWAZISHI</span> badala ya <span class=\"mono nowrap\">BIT-PERFECT</span>.",
-          "Kicheza Kidogo, kipengele cha upau wa menyu, vitufe vya media, ReplayGain na masasisho ya kiotomatiki yaliyotiwa sahihi.",
+          "Kicheza Kidogo, kipengele cha upau wa menyu, vitufe vya media, ReplayGain, kutuma historia ya usikilizaji kwa ListenBrainz na Last.fm, na masasisho ya kiotomatiki yaliyotiwa sahihi.",
           "Vya hiari, na huwa vimezimwa hadi uviwashe: vichezaji vya mtandao (UPnP) na vipokezi vya AirPlay kama pato, seva yako mwenyewe ya OpenSubsonic kwenye upau wa pembeni, rimoti kwa simu yako au kivinjari chochote kwenye mtandao wako, kionyeshi, na mipito kati ya nyimbo."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "Biti 16, 20 na 24 kwa 48 na 96 kHz, chaneli 1 hadi 8, biti kwa biti; albamu moja kwa kila kichwa cha DVD, wimbo mmoja kwa kila sura yake. DVD-Audio haitumiki."
+          "text": "Biti 16, 20 na 24 kwa 48 na 96 kHz, chaneli 1 hadi 8, biti kwa biti; albamu moja kwa kila kichwa cha DVD, wimbo mmoja kwa kila sura yake."
+        },
+        {
+          "name": "DVD-Audio, sauti ya Blu-ray",
+          "text": "DVD-Audio MLP isiyosimbwa hucheza kutoka folda ya AUDIO_TS au nakala ya diski, ikiorodheshwa kwa programu, bila sura wala menyu. Blu-ray LPCM na mitiririko ya usafirishaji (.m2ts na kadhalika) hucheza kama faili moja moja, bila orodha za kucheza wala menyu."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus yenye Atmos, ikichakatwa na kichakataji cha macOS cha vitu vya sauti, au channel bed yake iliyosimbuliwa."
+          "text": "Dolby Digital Plus yenye Atmos: kionyeshi cha vitu cha macOS, uonyeshaji wa 7.1.4 wa Vespertine wenyewe (OpenJOC, faili za 48 kHz) au msingi wake wa chaneli uliosimbuliwa."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Ya majaribio. Husimbuliwa kwa MacinDecode. Mchanganyiko wa A-JOC huonyeshwa kuwa 7.1.4; IMS huchezwa kama stereo inayooana, pamoja na makadirio ya hiari ya 7.1.4 ambayo hayawezi kurejesha nafasi asili. AC-4 kupitia HDMI haijathibitishwa kwenye kipokezi chochote."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Bila upotevu, inaweza kuwa bit-perfect; TrueHD Atmos hucheza channel bed yake, vitu vyake havichakatwi."
+          "text": "Bila upotevu, inaweza kuwa bit-perfect; TrueHD Atmos hucheza channel bed yake, vitu vyake havichakatwi. Dolby TrueHD pia inaweza kutumwa bila mabadiliko kwa kipokezi cha HDMI macOS inapotoa umbizo hilo; bado haijathibitishwa kwenye kipokezi."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Je, ni bure kweli?",
-          "a": "Ndiyo. Vespertine ni bila malipo na programu huria chini ya GPL-3.0. Hakuna akaunti, hakuna usajili wa malipo, hakuna matangazo wala telemetry (<a href=\"{href.privacy}\">faragha</a>). Huingia mtandaoni tu ili kuangalia masasisho, na kufikia MusicBrainz, Cover Art Archive au ListenBrainz, au kutafuta majalada ya hali yako ya Discord, pale unapoiomba."
+          "a": "Ndiyo. Vespertine ni bila malipo na programu huria chini ya GPL-3.0. Hakuna akaunti, hakuna usajili wa malipo, hakuna matangazo wala telemetry (<a href=\"{href.privacy}\">faragha</a>). Huingia mtandaoni tu ili kuangalia masasisho, na kufikia MusicBrainz, Cover Art Archive au ListenBrainz, au kutafuta majalada ya hali yako ya Discord, pale unapoiomba. Vipengele vya hiari vya TIDAL, Last.fm na LRCLIB pia huingia mtandaoni, lakini tu baada ya kuviwasha."
         },
         {
           "q": "Ninahitaji nini?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Je, inaweza kucheza diski za SACD na DVD?",
-          "a": "Hucheza nakala zake. Nakala za SACD <code>.iso</code>, stereo na chaneli nyingi, zilizobanwa kwa DST au za kawaida, pamoja na muziki wa LPCM kwenye nakala za DVD-Video au folda za <code>VIDEO_TS</code>, hucheza moja kwa moja kutoka kwenye nakala, bila kutoa chochote nje. DVD-Audio haitumiki, na DVD zilizosimbwa kwa njia fiche (CSS) zinahitaji nakala iliyoondolewa usimbaji fiche."
+          "a": "Hucheza nakala zake. Nakala za SACD <code>.iso</code>, stereo na chaneli nyingi, zilizobanwa kwa DST au za kawaida, pamoja na muziki wa LPCM kwenye nakala za DVD-Video au folda za <code>VIDEO_TS</code>, hucheza moja kwa moja kutoka kwenye nakala, bila kutoa chochote nje. DVD-Audio MLP isiyosimbwa hucheza kutoka folda ya AUDIO_TS au nakala ya diski, ikiorodheshwa kwa programu, bila sura wala menyu. Blu-ray LPCM na mitiririko ya usafirishaji (.m2ts na kadhalika) hucheza kama faili moja moja, bila orodha za kucheza wala menyu. Diski zilizosimbwa kwa njia fiche (CSS) zinahitaji nakala iliyoondolewa usimbaji fiche."
         },
         {
           "q": "Je, inacheza Dolby Atmos?",
-          "a": "Dolby Digital Plus yenye Atmos hucheza kupitia kichakataji cha macOS cha vitu vya sauti, kama Spatial Audio kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa). TrueHD Atmos na DTS:X hucheza channel bed yao isiyo na upotevu; vitu vyao havichakatwi. Bitstream kwenda kwa kipokezi cha AV imejaribiwa kwenye kipokezi kimoja, Onkyo TX-NR717 kupitia HDMI."
+          "a": "Dolby Digital Plus yenye Atmos hucheza kupitia kichakataji cha macOS cha vitu vya sauti, kama Spatial Audio kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa). TrueHD Atmos na DTS:X hucheza channel bed yao isiyo na upotevu; vitu vyao havichakatwi. Bitstream kwenda kwa kipokezi cha AV imejaribiwa kwenye kipokezi kimoja, Onkyo TX-NR717 kupitia HDMI. Vespertine pia inaweza kuonyesha yenyewe Dolby Digital Plus yenye Atmos kuwa 7.1.4 (OpenJOC, faili za 48 kHz). Dolby AC-4, pamoja na A-JOC, huchezwa kwa majaribio; TrueHD na AC-4 kupitia HDMI hazijathibitishwa kwenye kipokezi chochote."
         },
         {
           "q": "Je, itabadilisha faili zangu?",
@@ -614,8 +622,8 @@
     "ogAlt": "Vifaa vya wanahabari vya Vespertine: karatasi ya taarifa, nembo, picha kuu, picha halisi za skrini na trela, juu ya picha tatu halisi za skrini za programu.",
     "eyebrow": "Vifaa vya wanahabari",
     "heading": "Kila kitu unachohitaji ili kuandika kuhusu {name}.",
-    "lede": "Vespertine ni kicheza muziki cha Mac kisicho na malipo na huria, kwa mikusanyiko ya muziki wa sauti ya kuzunguka na hi-res. Nakala za diski za SACD na DVD-Video, nyimbo za SACD 5.1 zilizotolewa kwenye diski, CD za DTS, na faili za DTS-HD MA, TrueHD na Atmos zinakaa katika maktaba moja, pamoja na Spatial Audio kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa). Njia ya Mawimbi huonyesha kila hatua kutoka kwenye faili hadi kwenye kifaa cha kutoa sauti, huku masharti na majaribio yakiwa katika msimbo chanzo wa GPL ambao mtu yeyote anaweza kuukagua.",
-    "fine": "Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika. Vitu vya Dolby Digital Plus Atmos huchakatwa na macOS; TrueHD Atmos na DTS:X hucheza chaneli zao za msingi.",
+    "lede": "Vespertine ni kicheza muziki cha Mac kisicho na malipo na huria, kwa mikusanyiko ya muziki wa sauti ya kuzunguka na hi-res. Nakala za diski za SACD na DVD-Video, nyimbo za SACD 5.1 zilizotolewa kwenye diski, CD za DTS, na faili za DTS-HD MA, TrueHD, AC-4 na Atmos zinakaa katika maktaba moja, pamoja na Spatial Audio kwenye AirPods (kwa ufuatiliaji wa kichwa pale macOS inapoutoa). Njia ya Mawimbi huonyesha kila hatua kutoka kwenye faili hadi kwenye kifaa cha kutoa sauti, huku masharti na majaribio yakiwa katika msimbo chanzo wa GPL ambao mtu yeyote anaweza kuukagua.",
+    "fine": "Utoaji wa surround na bitstream vimejaribiwa kwenye kipokezi kimoja cha AV, Onkyo TX-NR717 kupitia HDMI, na kwenye TV moja ya Sony, lakini bado havijajaribiwa kwenye DAC za USB za chaneli nyingi (tazama docs/DEVICES.md); ripoti zinahitajika. Vitu vya Dolby Digital Plus Atmos huchakatwa na macOS; TrueHD Atmos na DTS:X hucheza chaneli zao za msingi. Vespertine pia inaweza kuonyesha yenyewe Dolby Digital Plus yenye Atmos kuwa 7.1.4 (OpenJOC, faili za 48 kHz).",
     "facts": {
       "eyebrow": "Karatasi ya taarifa",
       "title": "Taarifa muhimu.",
@@ -720,18 +728,20 @@
     "eyebrow": "Faragha",
     "heading": "Vespertine haikusanyi",
     "headingBrass": "chochote.",
-    "updated": "Inatumika kuanzia {effective} (inaongeza matumizi ya maikrofoni katika urekebishaji wa chumba, kwa toleo la 0.14). Mabadiliko ya awali: hali ya Discord, ambayo si lazima, {discordUpdated}; sehemu ya “Tovuti hii”, {statsUpdated}, tovuti ilipoanza kuhesabu ziara kwa takwimu zisizotumia vidakuzi, zinazopangishwa na sisi wenyewe. Mnamo {langUpdated}, sehemu ya “Tovuti hii” pia ilianza kueleza menyu ya lugha, ambayo hukumbuka chaguo lako kwenye kifaa chako.",
+    "updated": "Inatumika kuanzia {effective} (inaongeza vipengele vya hiari vya TIDAL na Last.fm, vilivyomo kwenye programu tangu matoleo ya 1.4 na 1.4.4). Mabadiliko ya awali: matumizi ya maikrofoni katika urekebishaji wa chumba, kwa toleo la 0.14, {roomUpdated}; hali ya Discord, ambayo si lazima, {discordUpdated}; sehemu ya “Tovuti hii”, {statsUpdated}, tovuti ilipoanza kuhesabu ziara kwa takwimu zisizotumia vidakuzi, zinazopangishwa na sisi wenyewe. Mnamo {langUpdated}, sehemu ya “Tovuti hii” pia ilianza kueleza menyu ya lugha, ambayo hukumbuka chaguo lako kwenye kifaa chako.",
     "intro": "Vespertine ni kicheza muziki kisicho na malipo na huria. Programu haina akaunti, takwimu za matumizi, telemetry, ripoti za kuanguka kwa programu wala matangazo. Msanidi hapokei taarifa yoyote kukuhusu wewe au muziki wako. Kwa kuwa msimbo wa chanzo uko wazi kwa umma, unaweza kukagua kila kauli kwenye ukurasa huu.",
     "staysTitle": "Kinachobaki kwenye Mac yako",
-    "stays": "Hifadhidata ya maktaba yako, orodha za nyimbo, idadi ya mara nyimbo zilizochezwa, matokeo ya uchambuzi wa faili, akiba ya majalada na mipangilio huhifadhiwa kwenye folda ya Library ya mtumiaji wako kwenye Mac yako. Nenosiri za folda za mtandao zinazoshirikiwa na tokeni yako ya ListenBrainz, ukiiongeza, huhifadhiwa kwenye Keychain ya macOS. Urekebishaji wa chumba hutumia maikrofoni yako ya kupimia wakati tu unapofanya kipimo, na huhifadhi rekodi kwenye folda yako ya Documents. Hakuna kati ya hivi kinachopakiwa popote.",
+    "stays": "Hifadhidata ya maktaba yako, orodha za nyimbo, idadi ya mara nyimbo zilizochezwa, matokeo ya uchambuzi wa faili, akiba ya majalada na mipangilio huhifadhiwa kwenye folda ya Library ya mtumiaji wako kwenye Mac yako. Nenosiri za folda za mtandao zinazoshirikiwa, na kinachokuweka umeingia kwenye ListenBrainz, Last.fm na TIDAL ikiwa unazitumia, huhifadhiwa kwenye Keychain ya macOS. Urekebishaji wa chumba hutumia maikrofoni yako ya kupimia wakati tu unapofanya kipimo, na huhifadhi rekodi kwenye folda yako ya Documents. Hakuna kati ya hivi kinachopakiwa popote.",
     "onlineTitle": "Programu inapounganishwa na mtandao",
     "online": [
       "<strong>Ukaguzi wa masasisho.</strong> Vespertine huiomba GitHub mlisho wake wa masasisho takriban mara moja kwa siku, na unapochagua Angalia Masasisho. GitHub huona anwani yako ya IP, kama ilivyo kwa upakuaji wowote. Unaweza kuzima ukaguzi wa kiotomatiki kwenye Mipangilio.",
       "<strong>Orodha ya DAC za DoP.</strong> Takriban mara moja kwa siku, Vespertine hupakua kutoka kwenye matoleo yake ya GitHub orodha fupi ya DAC zinazojulikana kucheza DSD kupitia PCM (DoP), ili DAC mpya zilizothibitishwa zicheze DSD asilia. Haitumi chochote kukuhusu; GitHub huona anwani yako ya IP, kama ilivyo kwa upakuaji wowote. Unaweza kuzima hili kwenye Mipangilio › Masasisho.",
       "<strong>MusicBrainz na Cover Art Archive.</strong> Pale tu unapotumia Tafuta kwenye MusicBrainz au Boresha Metadata (Tafuta Muziki kwenye Mac Hii hutoa Boresha kwa muziki inaouongeza, kama kisanduku cha kuteua unachoweza kukiondolea tiki), Vespertine hutuma kwa musicbrainz.org majina ya albamu, msanii na nyimbo inazozitafuta. “Leta majalada” ikiwa imewashwa kwenye Mipangilio, hupakua majalada kutoka coverartarchive.org, ambayo huyatoa kutoka Internet Archive (archive.org). MusicBrainz na Cover Art Archive huendeshwa na MetaBrainz Foundation.",
       "<strong>ListenBrainz.</strong> Ikiwa tu utawasha scrobbling na kuweka tokeni yako, Vespertine hutuma kwa listenbrainz.org nyimbo unazocheza: jina la wimbo, msanii, albamu, muda na vitambulisho vya MusicBrainz vya nyimbo hizo pale faili zako zinapokuwa navyo. Hutuma “inacheza sasa” wimbo unapoanza, na usikilizaji pamoja na wakati wake mara tu unapokuwa umesikiliza nusu yake au dakika nne.",
+      "<strong>Last.fm.</strong> Ikiwa tu utaweka ufunguo wako mwenyewe wa API wa Last.fm na kuunganisha akaunti yako, Vespertine hutuma kwa Last.fm nyimbo unazocheza: msanii, jina la wimbo, albamu, msanii wa albamu, nambari ya wimbo, muda na vitambulisho vya MusicBrainz vya nyimbo hizo pale faili zako zinapokuwa navyo. Hutuma “inacheza sasa” wimbo unapoanza, na usikilizaji pamoja na wakati wake mara tu unapokuwa umesikiliza nusu yake au dakika nne. Unaidhinisha muunganisho kwenye last.fm, kwa hiyo Vespertine haioni nenosiri lako kamwe.",
       "<strong>Discord.</strong> Ikiwa tu utawasha hali ya Discord kwenye Mipangilio, Vespertine huiambia programu ya Discord kwenye Mac yako, kupitia muunganisho unaobaki ndani ya Mac yako, kinachocheza: jina la wimbo, msanii, albamu, fomati na maendeleo ya uchezaji. Discord huionyesha kama hali yako kwa watu wanaoweza kuona shughuli zako. Ili kuonyesha jalada la albamu, Vespertine hulitafuta kwa jina, kwa sababu Discord inaweza kuonyesha picha za kutoka mtandaoni pekee: kwenye coverartarchive.org pale faili zako zinapobeba kitambulisho cha toleo la MusicBrainz, vinginevyo kwenye iTunes Search ya Apple (itunes.apple.com), ambayo hupokea majina ya msanii na albamu. Kisha Discord hupakua jalada kutoka hapo. Unaweza kuzima majalada, na faili zako pamoja na majalada yake hazipakiwi kamwe.",
       "<strong>LRCLIB.</strong> Ikiwa tu utawasha “Leta maneno ya nyimbo mtandaoni kutoka LRCLIB” kwenye Mipangilio (imezimwa hadi uiwashe), Vespertine hutuma kwa lrclib.net msanii, jina, albamu na muda wa wimbo usio na maneno yake yenyewe, na hakuna kingine.",
+      "<strong>TIDAL (isiyo rasmi, beta).</strong> Ikiwa tu utaiwasha na kuingia kwenye ukurasa wa TIDAL wenyewe au kwa msimbo, Vespertine huunganishwa na TIDAL ili kuonyesha mkusanyiko wako na orodha zako za nyimbo, kutafuta kwenye katalogi yake na kutiririsha nyimbo unazochagua. TIDAL huona akaunti yako na anwani yako ya IP, unachotafuta, kufungua na kutiririsha, na mabadiliko unayofanya kwenye mkusanyiko wako. Hakuna chochote kuhusu faili za muziki unazomiliki kinachotumwa kwake.",
       "<strong>Folda za mtandao.</strong> Vespertine huunganishwa na seva unazoongeza, na si kwingine popote, ili kusoma muziki wako. Folda inayoshirikiwa ikiwa imeunganishwa, huhakikisha takriban kila dakika kwamba seva bado inajibu, na hutafuta muziki mpya kila nusu saa (kamwe si wakati unacheza kutoka kwake)."
     ],
     "websiteTitle": "Tovuti hii",

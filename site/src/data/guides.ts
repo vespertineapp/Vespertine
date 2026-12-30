@@ -9,7 +9,7 @@ import { rivals } from './compare';
 export const guides: Guide[] = [
   {
     path: '/hi-res-audio-player-for-mac/',
-    updated: '2026-12-08',
+    updated: '2026-12-30',
     linkText: 'Hi-res audio player for Mac',
     summary: 'what hi-res playback takes on a Mac, the formats Vespertine plays, how to check playback is bit-perfect, and install',
   },
@@ -21,7 +21,7 @@ export const guides: Guide[] = [
   },
   ...rivals.map((r) => ({
     path: `/compare/${r.slug}/`,
-    updated: '2026-11-03',
+    updated: ['roon', 'apple-music'].includes(r.slug) ? '2026-12-30' : '2026-11-03',
     linkText: `Vespertine compared with ${r.name}`,
     summary: r.description,
     footer: false,

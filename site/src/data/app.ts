@@ -87,4 +87,4 @@ export const requirement = `macOS ${app.minMacOS} or later · ${app.arch}`;
 export const releaseSummary = (r: Release) => (r.body.match(/^\*\*(.+?)\*\*/s)?.[1] ?? r.name).trim();
 
 export const trademarks =
-  'Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus and Dolby TrueHD are trademarks of Dolby Laboratories. DTS, DTS-HD Master Audio and DTS:X are trademarks of DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS and Spatial Audio are trademarks of Apple Inc. Vespertine names them only to describe what it plays and where; it isn’t certified, licensed or endorsed by Dolby, DTS or Apple.';
+  'Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus and Dolby TrueHD are trademarks of Dolby Laboratories. DTS, DTS-HD Master Audio and DTS:X are trademarks of DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS and Spatial Audio are trademarks of Apple Inc. TIDAL is a trademark of its owner. Vespertine names them only to describe what it plays and where; it isn’t certified, licensed or endorsed by Dolby, DTS, Apple or TIDAL.';

@@ -43,7 +43,7 @@ export function llmsTxt() {
 
 ${plain(hero.lede).replace(app.tagline, '').trim()} ${hero.fine}
 
-Vespertine plays music you own (local drives and SMB, NFS or WebDAV shares). It does not stream from Qobuz, TIDAL or Apple Music, and it cannot play DRM-protected files. It was called ${app.formerName} until version 0.6.0. Developer: ${app.author.name} (${app.author.url}).
+Vespertine plays music you own (local drives and SMB, NFS or WebDAV shares). Its only streaming service is TIDAL, as an optional, unofficial beta that plays your own subscription; it does not stream from Qobuz or Apple Music, and it cannot play DRM-protected files. It was called ${app.formerName} until version 0.6.0. Developer: ${app.author.name} (${app.author.url}).
 
 ## Install
 
@@ -128,7 +128,7 @@ All releases: ${links.releases}
 
 ## Privacy, in short
 
-The Vespertine app has no accounts, analytics, telemetry, crash reporting or advertising, and the developer receives no information about you or your music. It goes online only to check GitHub for updates (about once a day, can be turned off), and, when you ask it to, to look up MusicBrainz and the Cover Art Archive, scrobble to ListenBrainz, or find album covers for the optional Discord status; it also connects to the network shares you add. The website counts visits with self-hosted, cookieless statistics (no cookies, no IP address kept; the app never contacts them). The full policy: ${SITE}/privacy.html
+The Vespertine app has no accounts, analytics, telemetry, crash reporting or advertising, and the developer receives no information about you or your music. It goes online only to check GitHub for updates (about once a day, can be turned off), and, when you ask it to, to look up MusicBrainz and the Cover Art Archive, scrobble to ListenBrainz or Last.fm, fetch lyrics from LRCLIB, sign in to TIDAL, or find album covers for the optional Discord status; it also connects to the network shares you add. The website counts visits with self-hosted, cookieless statistics (no cookies, no IP address kept; the app never contacts them). The full policy: ${SITE}/privacy.html
 
 ## Tested hardware
 
@@ -142,6 +142,6 @@ ${features}
 
 ## Trademarks
 
-Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus and Dolby TrueHD are trademarks of Dolby Laboratories. DTS, DTS-HD Master Audio and DTS:X are trademarks of DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS and Spatial Audio are trademarks of Apple Inc. Vespertine names them only to describe what it plays and where; it isn't certified, licensed or endorsed by Dolby, DTS or Apple.
+Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus and Dolby TrueHD are trademarks of Dolby Laboratories. DTS, DTS-HD Master Audio and DTS:X are trademarks of DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS and Spatial Audio are trademarks of Apple Inc. TIDAL is a trademark of its owner. Vespertine names them only to describe what it plays and where; it isn't certified, licensed or endorsed by Dolby, DTS, Apple or TIDAL.
 `;
 }

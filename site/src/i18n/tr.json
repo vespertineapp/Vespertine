@@ -13,7 +13,7 @@
     "copyLabel": "Homebrew komutunu kopyala",
     "copied": "Kopyalandı",
     "copyFailed": "Elle seçin",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus ve Dolby TrueHD, Dolby Laboratories’in ticari markalarıdır. DTS, DTS-HD Master Audio ve DTS:X, DTS, Inc.’in ticari markalarıdır. Apple, AirPods, AirPods Max, Mac, macOS ve Uzamsal Ses, Apple Inc.’in ticari markalarıdır. Vespertine bu adları yalnızca neyi ve nerede çaldığını tanımlamak için kullanır; Dolby, DTS veya Apple tarafından sertifikalandırılmamış, lisanslanmamış ya da onaylanmamıştır.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus ve Dolby TrueHD, Dolby Laboratories’in ticari markalarıdır. DTS, DTS-HD Master Audio ve DTS:X, DTS, Inc.’in ticari markalarıdır. Apple, AirPods, AirPods Max, Mac, macOS ve Uzamsal Ses, Apple Inc.’in ticari markalarıdır. TIDAL, sahibinin ticari markasıdır. Vespertine bu adları yalnızca neyi ve nerede çaldığını tanımlamak için kullanır; Dolby, DTS, Apple veya TIDAL tarafından sertifikalandırılmamış, lisanslanmamış ya da onaylanmamıştır.",
     "trailerLabel": "Vespertine fragmanı, 55 saniye",
     "untested": "Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md). Raporlarınızı bekliyoruz."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: Mac için ücretsiz hi-res ve surround müzik çalar",
-    "description": "Mac için ücretsiz, açık kaynak müzik oynatıcısı: SACD ISO ve DVD-Video, DSD, DTS-HD MA, TrueHD ve Dolby Atmos ile çok kanallı surround, bit-perfect hi-res, AirPods’ta Uzamsal Ses ve oda düzeltmesi.",
+    "description": "Mac için ücretsiz, açık kaynak müzik oynatıcısı: SACD ISO ve DVD-Video, DSD, DTS-HD MA, TrueHD, AC-4 ve Dolby Atmos ile çok kanallı surround, bit-perfect hi-res, AirPods’ta Uzamsal Ses ve oda düzeltmesi.",
     "ogAlt": "Vespertine: surround ve hi-res müzik için ücretsiz, açık kaynak Mac oynatıcısı. Sinyal yolu, bir Fosi Audio ZD3 üzerinde bit-perfect çalan 24 bit / 96 kHz bir FLAC dosyasını gösteriyor. Sürüm {version}, macOS {minMacOS} veya üstü.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "hi-res müzik,"
       ],
       "titleBrass": "Mac’inizde.",
-      "lede": "Surround ve hi-res müzik koleksiyonları için ücretsiz, açık kaynak Mac oynatıcısı. SACD ve DVD-Video disk görüntüleri, DSD, DTS CD’leri, DTS-HD MA, TrueHD ve Atmos dosyaları, stereo albümlerinizle aynı arşivde buluşur ve AirPods’ta Uzamsal Ses ile (macOS’in sağladığı yerlerde baş takipli) dinlenebilir. Oda düzeltmesi, odanızı bir USB mikrofonla ölçer ve her hoparlörü ayrı ayrı düzeltir; siz açana kadar kapalı kalır. Sinyal yolu, dosyadan çıkışa kadar her adımı gösterir. İngilizce ve diğer {languages} dilde.",
+      "lede": "Surround ve hi-res müzik koleksiyonları için ücretsiz, açık kaynak Mac oynatıcısı. SACD ve DVD-Video disk görüntüleri, DSD, DTS CD’leri, DTS-HD MA, TrueHD, AC-4 ve Atmos dosyaları, stereo albümlerinizle aynı arşivde buluşur ve AirPods’ta Uzamsal Ses ile (macOS’in sağladığı yerlerde baş takipli) dinlenebilir. Oda düzeltmesi, odanızı bir USB mikrofonla ölçer ve her hoparlörü ayrı ayrı düzeltir; siz açana kadar kapalı kalır. Sinyal yolu, dosyadan çıkışa kadar her adımı gösterir. İngilizce ve diğer {languages} dilde.",
       "ask": "Beğendiniz mi?",
       "star": "GitHub’da yıldız verin",
       "discuss": "Tartışmaya katılın",
@@ -181,7 +181,7 @@
           "Üç hedef: Warm (varsayılan), Gentle tilt ve Flat. Yalnızca bas bölgesini ya da tam aralığı düzeltin; filtreleri sonradan, ölçümü tekrarlamadan yeniden tasarlayın.",
           "REW veya Equalizer APO filtrelerini, her hoparlörün gecikmesi ve seviyesiyle birlikte içe aktarır; Equalizer APO metni olarak dışa aktarır.",
           "Dürtü yanıtlarını (WAV, AIFF, CAF veya FLAC) içe aktarır ve konvolüsyonla çalar.",
-          "Stereo ve 5.1 (5.1, simüle edilmiş odalarda ve içe aktarılan profillerle test edildi; henüz gerçek bir 5.1 odasında test edilmedi).",
+          "Stereo, 5.1 ve hoparlör grupları, subwoofer dahil (simüle edilmiş odalarda, içe aktarılan profillerle ve sanal aygıtlarla test edildi; gerçek bir 5.1 odasının ve daha fazla gerçek DAC ile subwoofer’ın hâlâ denetlenmesi gerekiyor).",
           "Oda Portresi, hoparlörleri, koltuğunuzu ve ölçüldükçe her mikrofon noktasını gösterir. Ardından eğri dönüşümü animasyonu, ölçülen yanıtı öngörülen yanıta çevirir; önce/sonra anahtarı ise ikisini karşılaştırır."
         ],
         "note": "“Sonra” eğrisi ölçülmez; ölçümden ve filtrelerden öngörülür. Odanın gerçekte ne yaptığını görmek için düzeltme açıkken yeniden ölçün.",
@@ -198,11 +198,11 @@
         "title": "5.1 diskleriniz aynı arşivde.",
         "lede": "Çok kanallı müzik, AirPods’ta Apple’ın Uzamsal Ses işleyicisi üzerinden çalar (macOS’in sağladığı yerlerde baş takipli) ya da stereo bir DAC’ta kanal düzenine göre stereoya indirgenir.",
         "body": [
-          "DTS CD’leri 5.1 olarak çözülür. SACD görüntüleri, çıkarılmış SACD parçaları, çok kanallı FLAC, TrueHD ve DTS-HD MA, AirPods’ta Apple’ın Uzamsal Ses işleyicisi üzerinden işlenir (macOS’in sağladığı yerlerde baş takipli) ya da stereo bir DAC’ta stereoya indirgenir. Atmos içeren Dolby Digital Plus, macOS’in nesne işleyicisini kullanır; TrueHD Atmos ve DTS:X kendi temel kanal katmanını çalar. Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md). Raporlarınızı bekliyoruz."
+          "DTS CD’leri 5.1 olarak çözülür. SACD görüntüleri, çıkarılmış SACD parçaları, çok kanallı FLAC, TrueHD ve DTS-HD MA, AirPods’ta Apple’ın Uzamsal Ses işleyicisi üzerinden işlenir (macOS’in sağladığı yerlerde baş takipli) ya da stereo bir DAC’ta stereoya indirgenir. Atmos içeren Dolby Digital Plus, macOS’in nesne işleyicisini kullanır; TrueHD Atmos ve DTS:X kendi temel kanal katmanını çalar. Vespertine, Atmos’lu Dolby Digital Plus’ı kendisi de 7.1.4’e işleyebilir (OpenJOC, 48 kHz dosyalar). Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md). Raporlarınızı bekliyoruz."
         ],
         "list": [
           "Bir albümün stereo ve surround sürümleri bir kez listelenir; Vespertine çıkışa hangisi uygunsa onu ya da sizin sabitlediğinizi çalar.",
-          "Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md). Raporlarınızı bekliyoruz. Taşıyıcı testlerinde FFmpeg’in S/PDIF okuyucusu kullanılır. TrueHD ve DTS-HD MA passthrough macOS’te desteklenmez.",
+          "Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md). Raporlarınızı bekliyoruz. Taşıyıcı testleri FFmpeg’in S/PDIF okuyucusunu kullanır. Dolby TrueHD, macOS biçimi sunduğunda HDMI alıcıya değiştirilmeden de gidebilir; henüz bir alıcıda doğrulanmadı. DTS-HD MA, PCM’e çözülür.",
           "Uzamsal Ses İçin Dışa Aktar: kulaklıklar için binaural stereo ya da Apple aygıtları için çok kanallı ALAC olarak, etiketler ve kapak görseliyle."
         ],
         "alt": "Elton John’un 24 bit / 88,2 kHz 5.1 albümü Goodbye Yellow Brick Road, AirPods Max’te baş takipli Uzamsal Ses olarak çalıyor; sinyal yolu ve her kanal için bir seviye göstergesiyle.",
@@ -220,7 +220,7 @@
         "list": [
           "SACD görüntüleri, 5.0 alanı olan, yalnızca çok kanallı alanı olan ya da DSD128 ve üzeri olanlar dâhil, sentezlenmiş disklerle test edilir.",
           "DSD64’ten DSD512’ye kadar DSF ve DSDIFF, DST sıkıştırmalı DSDIFF dâhil, taşıyıcı hızını kabul eden DAC’lara (denenen DAC’larda DSD256’ya kadar) DoP olarak gider ya da yüksek hızlı PCM’e dönüştürülür. DoP’un bir Fosi Audio ZD3 üzerinde DSD256’ya, bir FiiO K11 üzerinde ise DSD128’e kadar çalıştığı bildiriliyor (geliştirici raporları, kayıt yok); DoP üzerinden DSD512 donanımda test edilmedi.",
-          "16, 20 ve 24 bit, 48 ve 96 kHz, 8 kanala kadar DVD-Video LPCM. DVD-Audio desteklenmez; şifreli (CSS) diskler için şifresi çözülmüş bir kopya gerekir."
+          "16, 20 ve 24 bit, 48 ve 96 kHz, 8 kanala kadar DVD-Video LPCM. Şifrelenmemiş DVD-Audio MLP, AUDIO_TS klasöründen veya disk görüntüsünden çalınır, programa göre listelenir; bölüm ya da menü yoktur. Blu-ray LPCM ve aktarım akışları (.m2ts ve benzerleri) tek tek dosyalar olarak çalınır; çalma listesi ya da menü yoktur. Şifreli (CSS) diskler için şifresi çözülmüş bir kopya gerekir."
         ],
         "links": [
           "DVD-Video ayrıntıları"
@@ -274,7 +274,7 @@
           "SMB, NFS veya WebDAV üzerinden ağ paylaşımları; önbellekleme, Çevrimdışı Tut ve yavaş sunucular için tasarlanmış oynatma: parçalar çalmadan önce Mac’inizde arabelleğe alınır, bu sırada oynatma düğmesinde bir yükleme halkası görünür.",
           "“Bu Mac’teki Müzikleri Bul”, gerçek müziğinizi bulmak için her sürücüyü tarar ve karmaşayı geride bırakır. İlk açılıştaki kısa kurulum çıkışınızı seçer ve özel erişimin ve ReplayGain’in ne işe yaradığını açıklar.",
           "Çıkış başına parametrik EQ; AutoEQ ve Equalizer APO ön ayarlarını içe aktarır. Varsayılan olarak kapalıdır; açıkken sinyal yolunda <span class=\"mono nowrap\">EKOLAYZIR</span> yerine <span class=\"mono nowrap\">BIT-PERFECT</span> yazar.",
-          "Mini Oynatıcı, menü çubuğu öğesi, medya tuşları, ReplayGain ve otomatik, imzalı güncellemeler.",
+          "Mini Oynatıcı, menü çubuğu öğesi, medya tuşları, ReplayGain, ListenBrainz ve Last.fm’e scrobble gönderme, ayrıca otomatik, imzalı güncellemeler.",
           "İsteğe bağlı ve siz açana kadar kapalı: çıkış olarak ağ oynatıcıları (UPnP) ve AirPlay alıcıları, kenar çubuğunda kendi OpenSubsonic sunucunuz, telefonunuz veya ağınızdaki herhangi bir tarayıcı için uzaktan kumanda, bir görselleştirici ve şarkılar arası geçişler."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "48 ve 96 kHz’de 16, 20 ve 24 bit, 1 ila 8 kanal, bit bit birebir; her başlık bir albüm, her bölüm bir parça. DVD-Audio desteklenmez."
+          "text": "48 ve 96 kHz’de 16, 20 ve 24 bit, 1 ila 8 kanal, bit bit birebir; her başlık bir albüm, her bölüm bir parça."
+        },
+        {
+          "name": "DVD-Audio, Blu-ray sesi",
+          "text": "Şifrelenmemiş DVD-Audio MLP, AUDIO_TS klasöründen veya disk görüntüsünden çalınır, programa göre listelenir; bölüm ya da menü yoktur. Blu-ray LPCM ve aktarım akışları (.m2ts ve benzerleri) tek tek dosyalar olarak çalınır; çalma listesi ya da menü yoktur."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Atmos’lu Dolby Digital Plus: macOS’in nesne işleyicisiyle işlenir ya da kodu çözülmüş kanal tabanı çalınır."
+          "text": "Atmos’lu Dolby Digital Plus: macOS’un nesne oluşturucusu, Vespertine’in kendi 7.1.4 oluşturması (OpenJOC, 48 kHz dosyalar) ya da kodu çözülmüş kanal yatağı."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Deneysel. Kod çözme MacinDecode ile yapılır. A-JOC miksleri 7.1.4’e işlenir; IMS uyumlu stereo olarak çalar, özgün konumları geri getiremeyen isteğe bağlı bir 7.1.4 tahminiyle. HDMI üzerinden AC-4 bir alıcıda doğrulanmadı."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Kayıpsız, bit-perfect olabilir; TrueHD Atmos’ta kanal tabanı çalınır, nesneleri işlenmez."
+          "text": "Kayıpsız, bit-perfect olabilir; TrueHD Atmos’ta kanal tabanı çalınır, nesneleri işlenmez. Dolby TrueHD, macOS biçimi sunduğunda HDMI alıcıya değiştirilmeden de gidebilir; henüz bir alıcıda doğrulanmadı."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Gerçekten ücretsiz mi?",
-          "a": "Evet. Vespertine, GPL-3.0 kapsamında ücretsiz ve açık kaynaklıdır. Hesap, abonelik, reklam ve telemetri yoktur (<a href=\"{href.privacy}\">gizlilik</a>). İnternete yalnızca güncellemeleri denetlemek için ve siz istediğinizde MusicBrainz’e, Cover Art Archive’a veya ListenBrainz’e erişmek ya da Discord durumunuz için kapak bulmak amacıyla bağlanır."
+          "a": "Evet. Vespertine, GPL-3.0 kapsamında ücretsiz ve açık kaynaklıdır. Hesap, abonelik, reklam ve telemetri yoktur (<a href=\"{href.privacy}\">gizlilik</a>). İnternete yalnızca güncellemeleri denetlemek için ve siz istediğinizde MusicBrainz’e, Cover Art Archive’a veya ListenBrainz’e erişmek ya da Discord durumunuz için kapak bulmak amacıyla bağlanır. İsteğe bağlı TIDAL, Last.fm ve LRCLIB özellikleri de internete bağlanır, ama yalnızca siz açtığınızda."
         },
         {
           "q": "Neye ihtiyacım var?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "SACD ve DVD disklerini çalabilir mi?",
-          "a": "Disk görüntülerini çalar. Stereo ve çok kanallı, DST sıkıştırmalı veya sıkıştırmasız SACD <code>.iso</code> görüntüleri ile DVD-Video görüntülerindeki ya da <code>VIDEO_TS</code> klasörlerindeki LPCM müzik, hiçbir şey çıkarılmadan doğrudan görüntüden çalınır. DVD-Audio desteklenmez; şifreli (CSS) DVD’ler için şifresi çözülmüş bir kopya gerekir."
+          "a": "Disk görüntülerini çalar. Stereo ve çok kanallı, DST sıkıştırmalı veya sıkıştırmasız SACD <code>.iso</code> görüntüleri ile DVD-Video görüntülerindeki ya da <code>VIDEO_TS</code> klasörlerindeki LPCM müzik, hiçbir şey çıkarılmadan doğrudan görüntüden çalınır. Şifrelenmemiş DVD-Audio MLP, AUDIO_TS klasöründen veya disk görüntüsünden çalınır, programa göre listelenir; bölüm ya da menü yoktur. Blu-ray LPCM ve aktarım akışları (.m2ts ve benzerleri) tek tek dosyalar olarak çalınır; çalma listesi ya da menü yoktur. Şifreli (CSS) diskler için şifresi çözülmüş bir kopya gerekir."
         },
         {
           "q": "Dolby Atmos çalıyor mu?",
-          "a": "Atmos’lu Dolby Digital Plus, macOS’in nesne işleyicisi üzerinden, AirPods’ta Uzamsal Ses olarak çalar (macOS’in sağladığı yerlerde baş takipli). TrueHD Atmos ve DTS:X kayıpsız kanal tabanlarını çalar; nesneleri işlenmez. AV alıcısına bitstream bir alıcıda, HDMI üzerinden bir Onkyo TX-NR717’de test edildi."
+          "a": "Atmos’lu Dolby Digital Plus, macOS’in nesne işleyicisi üzerinden, AirPods’ta Uzamsal Ses olarak çalar (macOS’in sağladığı yerlerde baş takipli). TrueHD Atmos ve DTS:X kayıpsız kanal tabanlarını çalar; nesneleri işlenmez. AV alıcısına bitstream bir alıcıda, HDMI üzerinden bir Onkyo TX-NR717’de test edildi. Vespertine, Atmos’lu Dolby Digital Plus’ı kendisi de 7.1.4’e işleyebilir (OpenJOC, 48 kHz dosyalar). A-JOC dahil Dolby AC-4 deneysel olarak çalar; HDMI üzerinden TrueHD ve AC-4 hiçbir alıcıda doğrulanmadı."
         },
         {
           "q": "Dosyalarımı değiştirir mi?",
@@ -614,8 +622,8 @@
     "ogAlt": "Vespertine basın kiti: bilgi sayfası, logolar, tanıtım görselleri, gerçek ekran görüntüleri ve fragman; arka planda uygulamanın üç gerçek ekran görüntüsü.",
     "eyebrow": "Basın kiti",
     "heading": "{name} hakkında yazmak için ihtiyacınız olan her şey.",
-    "lede": "Vespertine, surround ve hi-res müzik koleksiyonları için ücretsiz, açık kaynak Mac oynatıcısıdır. SACD ve DVD-Video disk görüntüleri, çıkarılmış SACD 5.1 parçaları, DTS CD’ler, DTS-HD MA, TrueHD ve Atmos dosyaları tek bir arşivde bir araya gelir; AirPods’ta Uzamsal Ses de var (macOS’in sağladığı yerlerde baş takipli). Sinyal yolu, dosyadan çıkışa kadar her adımı gösterir; koşullar ve testler, herkesin denetleyebileceği GPL kaynak kodunda yer alır.",
-    "fine": "Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md); raporlarınızı bekliyoruz. Dolby Digital Plus Atmos nesnelerini macOS işler; TrueHD Atmos ve DTS:X kendi temel kanal katmanlarını çalar.",
+    "lede": "Vespertine, surround ve hi-res müzik koleksiyonları için ücretsiz, açık kaynak Mac oynatıcısıdır. SACD ve DVD-Video disk görüntüleri, çıkarılmış SACD 5.1 parçaları, DTS CD’ler, DTS-HD MA, TrueHD, AC-4 ve Atmos dosyaları tek bir arşivde bir araya gelir; AirPods’ta Uzamsal Ses de var (macOS’in sağladığı yerlerde baş takipli). Sinyal yolu, dosyadan çıkışa kadar her adımı gösterir; koşullar ve testler, herkesin denetleyebileceği GPL kaynak kodunda yer alır.",
+    "fine": "Surround çıkışı ve bitstream bir AV alıcısında (HDMI üzerinden bir Onkyo TX-NR717) ve bir Sony TV’de test edildi, çok kanallı USB DAC’lerde henüz test edilmedi (bkz. docs/DEVICES.md); raporlarınızı bekliyoruz. Dolby Digital Plus Atmos nesnelerini macOS işler; TrueHD Atmos ve DTS:X kendi temel kanal katmanlarını çalar. Vespertine, Atmos’lu Dolby Digital Plus’ı kendisi de 7.1.4’e işleyebilir (OpenJOC, 48 kHz dosyalar).",
     "facts": {
       "eyebrow": "Bilgi sayfası",
       "title": "Temel bilgiler.",
@@ -720,18 +728,20 @@
     "eyebrow": "Gizlilik",
     "heading": "Vespertine",
     "headingBrass": "hiçbir şey toplamaz.",
-    "updated": "Yürürlük tarihi: {effective} (0.14 sürümü için oda düzeltmesinin mikrofon kullanımı eklendi). Önceki değişiklikler: isteğe bağlı Discord durumu, {discordUpdated}; “Bu web sitesi” bölümü, {statsUpdated} (site, ziyaretleri kendi barındırdığımız, çerezsiz istatistiklerle saymaya başladığında). {langUpdated} tarihinde “Bu web sitesi” bölümü, seçiminizi aygıtınızda hatırlayan dil menüsünü de açıklamaya başladı.",
+    "updated": "Yürürlük tarihi: {effective} (isteğe bağlı TIDAL ve Last.fm özellikleri eklendi; bunlar uygulamada sırasıyla 1.4 ve 1.4.4 sürümlerinden beri var). Önceki değişiklikler: 0.14 sürümü için oda düzeltmesinin mikrofon kullanımı, {roomUpdated}; isteğe bağlı Discord durumu, {discordUpdated}; “Bu web sitesi” bölümü, {statsUpdated} (site, ziyaretleri kendi barındırdığımız, çerezsiz istatistiklerle saymaya başladığında). {langUpdated} tarihinde “Bu web sitesi” bölümü, seçiminizi aygıtınızda hatırlayan dil menüsünü de açıklamaya başladı.",
     "intro": "Vespertine ücretsiz, açık kaynak bir müzik oynatıcısıdır. Uygulamada hesap, analitik, telemetri, çökme raporu ve reklam yoktur. Geliştiriciye sizin veya müziğiniz hakkında hiçbir bilgi ulaşmaz. Kaynak kod herkese açık olduğundan bu sayfadaki her ifadeyi kendiniz doğrulayabilirsiniz.",
     "staysTitle": "Mac’inizde kalanlar",
-    "stays": "Arşiv veritabanınız, çalma listeleriniz, çalma sayılarınız, dosya analizi sonuçlarınız, kapak görseli önbelleğiniz ve ayarlarınız Mac’inizdeki kullanıcı Kitaplık klasörünüzde saklanır. Ağ paylaşımlarının parolaları ve eklediyseniz ListenBrainz erişim belirteciniz macOS Anahtar Zinciri’nde saklanır. Oda düzeltmesi, ölçüm mikrofonunuzu yalnızca siz ölçüm yaparken kullanır ve kayıtları Belgeler klasörünüzde saklar. Bunların hiçbiri hiçbir yere yüklenmez.",
+    "stays": "Arşiv veritabanınız, çalma listeleriniz, çalma sayılarınız, dosya analizi sonuçlarınız, kapak görseli önbelleğiniz ve ayarlarınız Mac’inizdeki kullanıcı Kitaplık klasörünüzde saklanır. Ağ paylaşımlarının parolaları ve kullanıyorsanız ListenBrainz, Last.fm ve TIDAL’da oturumunuzu açık tutan bilgiler macOS Anahtar Zinciri’nde saklanır. Oda düzeltmesi, ölçüm mikrofonunuzu yalnızca siz ölçüm yaparken kullanır ve kayıtları Belgeler klasörünüzde saklar. Bunların hiçbiri hiçbir yere yüklenmez.",
     "onlineTitle": "Uygulama ne zaman internete bağlanır",
     "online": [
       "<strong>Güncelleme denetimleri.</strong> Vespertine güncelleme akışını yaklaşık günde bir kez ve siz Güncellemeleri Denetle’yi seçtiğinizde GitHub’dan ister. Her indirmede olduğu gibi GitHub IP adresinizi görür. Otomatik denetimleri Ayarlar’dan kapatabilirsiniz.",
       "<strong>DoP DAC listesi.</strong> Vespertine, DSD’yi PCM üzerinden (DoP) çaldığı bilinen DAC’ların kısa bir listesini yaklaşık günde bir kez GitHub sürümlerinden indirir; böylece yeni doğrulanan DAC’larda da DSD yerel olarak çalar. Sizinle ilgili hiçbir şey göndermez; her indirmede olduğu gibi GitHub IP adresinizi görür. Bunu Ayarlar › Güncellemeler bölümünden kapatabilirsiniz.",
       "<strong>MusicBrainz ve Cover Art Archive.</strong> Yalnızca “MusicBrainz’de ara” veya “Meta Verileri Zenginleştir” özelliğini kullandığınızda (Bu Mac’teki Müzikleri Bul, eklediği müzikler için Zenginleştir’i, işaretini kaldırabileceğiniz bir onay kutusu olarak sunar), Vespertine aradığı albüm, sanatçı ve parça adlarını musicbrainz.org’a gönderir. Ayarlar’da “Kapak görselini getir” açıksa kapakları coverartarchive.org’dan indirir; bu site onları Internet Archive (archive.org) üzerinden sunar. MusicBrainz ve Cover Art Archive, MetaBrainz Foundation tarafından işletilir.",
       "<strong>ListenBrainz.</strong> Yalnızca scrobbling’i açıp belirtecinizi girerseniz Vespertine çaldığınız şarkıları listenbrainz.org’a gönderir: başlık, sanatçı, albüm, süre ve dosyalarınızda varsa MusicBrainz kimlikleri. Bir şarkı başladığında “şimdi çalıyor” bilgisini, şarkının yarısını veya dört dakikasını dinlediğinizde de zamanıyla birlikte bir dinleme kaydı gönderir.",
+      "<strong>Last.fm.</strong> Yalnızca kendi Last.fm API anahtarınızı girip hesabınızı bağlarsanız Vespertine çaldığınız şarkıları Last.fm’e gönderir: sanatçı, başlık, albüm, albüm sanatçısı, parça numarası, süre ve dosyalarınızda varsa MusicBrainz kimlikleri. Bir şarkı başladığında “şimdi çalıyor” bilgisini, şarkının yarısını veya dört dakikasını dinlediğinizde de zamanıyla birlikte bir dinleme kaydı gönderir. Bağlantıyı last.fm üzerinde siz onaylarsınız; bu yüzden Vespertine parolanızı hiçbir zaman görmez.",
       "<strong>Discord.</strong> Yalnızca Ayarlar’da Discord durumunu açarsanız Vespertine, Mac’inizden dışarı çıkmayan bir bağlantı üzerinden Mac’inizdeki Discord uygulamasına neyin çaldığını bildirir: başlık, sanatçı, albüm, biçim ve ilerleme. Discord bunu, etkinliğinizi görebilen kişilere durumunuz olarak gösterir. Albüm kapağını göstermek için Vespertine kapağı adıyla arar, çünkü Discord yalnızca web’deki görselleri gösterebilir: dosyalarınızda bir MusicBrainz yayın kimliği varsa coverartarchive.org’da, yoksa sanatçı ve albüm adlarını alan Apple’ın iTunes Search hizmetinde (itunes.apple.com). Discord da kapağı oradan indirir. Kapakları kapatabilirsiniz; dosyalarınız ve kapakları hiçbir zaman yüklenmez.",
       "<strong>LRCLIB.</strong> Yalnızca Ayarlar’da “Şarkı sözlerini LRCLIB’den çevrimiçi al” seçeneğini açarsanız (siz açmadıkça kapalıdır) Vespertine, kendi şarkı sözü olmayan bir şarkının sanatçısını, adını, albümünü ve süresini lrclib.net’e gönderir, başka hiçbir şey göndermez.",
+      "<strong>TIDAL (resmî olmayan, beta).</strong> Yalnızca bunu açıp TIDAL’ın kendi sayfasında ya da bir kodla oturum açarsanız Vespertine; koleksiyonunuzu ve çalma listelerinizi göstermek, kataloğunda arama yapmak ve seçtiğiniz şarkıları akış olarak çalmak için TIDAL’a bağlanır. TIDAL hesabınızı ve IP adresinizi, neyi aradığınızı, açtığınızı ve akışla çaldığınızı, ayrıca koleksiyonunuzda yaptığınız değişiklikleri görür. Sahip olduğunuz müzik dosyalarıyla ilgili hiçbir şey ona gönderilmez.",
       "<strong>Ağ paylaşımları.</strong> Vespertine müziğinizi okumak için yalnızca eklediğiniz sunuculara bağlanır, başka hiçbir yere değil. Bir paylaşım bağlıyken sunucunun hâlâ yanıt verdiğini yaklaşık dakikada bir denetler ve yarım saatte bir yeni müzik arar (o paylaşımdan çalarken asla)."
     ],
     "websiteTitle": "Bu web sitesi",

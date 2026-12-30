@@ -55,7 +55,7 @@ export const rivals: Rival[] = [
     description: 'A feature-by-feature comparison of Vespertine, a free open-source Mac player for local files, with Roon, from Roon’s own documentation.',
     summary: 'Both play FLAC and DSD files with automatic rate switching, exclusive mode and local surround. Roon integrates streaming services and documents convolution filters; Vespertine is open source, plays SACD ISO images, and documents Apple Spatial Audio for local surround.',
     chooseThem: [
-      'You want streaming-service integration: Roon has it, and Vespertine plays only music you own.',
+      'You want streaming-service integration: Roon has it, and Vespertine’s only streaming service is TIDAL, an optional unofficial beta.',
       'You want convolution filters in a general DSP engine. Vespertine’s convolution is for room correction.',
     ],
     chooseUs: [
@@ -139,7 +139,7 @@ export const rivals: Rival[] = [
     description: 'What Apple Music on the Mac does and doesn’t do for bit-perfect playback, FLAC and DSD, compared with Vespertine, from Apple’s documentation and third-party loopback tests.',
     summary: 'Apple Music plays its own catalog and ALAC; it does not play FLAC or DSD files, and on macOS 27 third-party loopback tests found 16/24-bit playback bit-exact. Vespertine plays your own files, including FLAC, DSD and surround, and switches the DAC rate automatically.',
     chooseThem: [
-      'You want the Apple Music streaming catalog: Vespertine plays only music you own and cannot play DRM-protected Apple Music downloads.',
+      'You want the Apple Music streaming catalog: Vespertine plays your own music (and TIDAL, as an optional unofficial beta) and cannot play DRM-protected Apple Music downloads.',
       'You want Spatial Audio for Dolby Atmos tracks in the Apple Music catalog, with head tracking on AirPods.',
     ],
     chooseUs: [

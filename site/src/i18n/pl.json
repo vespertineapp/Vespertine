@@ -13,7 +13,7 @@
     "copyLabel": "Kopiuj polecenie Homebrew",
     "copied": "Skopiowano",
     "copyFailed": "Zaznacz je",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus i Dolby TrueHD są znakami towarowymi Dolby Laboratories. DTS, DTS-HD Master Audio i DTS:X są znakami towarowymi DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS i Spatial Audio (Dźwięk przestrzenny) są znakami towarowymi Apple Inc. Vespertine wymienia je wyłącznie po to, by opisać, co i gdzie odtwarza; nie jest certyfikowany, licencjonowany ani rekomendowany przez Dolby, DTS ani Apple.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus i Dolby TrueHD są znakami towarowymi Dolby Laboratories. DTS, DTS-HD Master Audio i DTS:X są znakami towarowymi DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS i Spatial Audio (Dźwięk przestrzenny) są znakami towarowymi Apple Inc. TIDAL jest znakiem towarowym swojego właściciela. Vespertine wymienia je wyłącznie po to, by opisać, co i gdzie odtwarza; nie jest certyfikowany, licencjonowany ani rekomendowany przez Dolby, DTS, Apple ani TIDAL.",
     "trailerLabel": "Zwiastun Vespertine, 55 sekund",
     "untested": "Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: darmowy odtwarzacz muzyki hi-res i surround na Maca",
-    "description": "Darmowy, otwartoźródłowy odtwarzacz muzyki na Maca: SACD ISO i DVD-Video, DSD, wielokanałowy surround w DTS-HD MA, TrueHD i Dolby Atmos, hi-res bit-perfect, Dźwięk przestrzenny na AirPods i korekcja pomieszczenia.",
+    "description": "Darmowy, otwartoźródłowy odtwarzacz muzyki na Maca: SACD ISO i DVD-Video, DSD, wielokanałowy surround w DTS-HD MA, TrueHD, AC-4 i Dolby Atmos, hi-res bit-perfect, Dźwięk przestrzenny na AirPods i korekcja pomieszczenia.",
     "ogAlt": "Vespertine: darmowy, otwartoźródłowy odtwarzacz muzyki surround i hi-res na Maca. Ścieżka sygnału pokazuje plik FLAC 24-bit / 96 kHz odtwarzany w trybie bit-perfect na Fosi Audio ZD3. Wersja {version}, macOS {minMacOS} lub nowszy.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "i hi-res"
       ],
       "titleBrass": "na twoim Macu.",
-      "lede": "Darmowy, otwartoźródłowy odtwarzacz na Maca do kolekcji muzyki surround i hi-res. Obrazy płyt SACD i DVD-Video, DSD, płyty DTS CD oraz pliki DTS-HD MA, TrueHD i Atmos dzielą jedną bibliotekę z twoimi albumami stereo, a na AirPods grają jako Dźwięk przestrzenny (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Korekcja pomieszczenia mierzy twoje pomieszczenie mikrofonem USB i koryguje każdy głośnik; pozostaje wyłączona, dopóki jej nie włączysz. Ścieżka sygnału pokazuje każdy etap od pliku do wyjścia. Po angielsku i w {languages} innych językach.",
+      "lede": "Darmowy, otwartoźródłowy odtwarzacz na Maca do kolekcji muzyki surround i hi-res. Obrazy płyt SACD i DVD-Video, DSD, płyty DTS CD oraz pliki DTS-HD MA, TrueHD, AC-4 i Atmos dzielą jedną bibliotekę z twoimi albumami stereo, a na AirPods grają jako Dźwięk przestrzenny (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Korekcja pomieszczenia mierzy twoje pomieszczenie mikrofonem USB i koryguje każdy głośnik; pozostaje wyłączona, dopóki jej nie włączysz. Ścieżka sygnału pokazuje każdy etap od pliku do wyjścia. Po angielsku i w {languages} innych językach.",
       "ask": "Podoba ci się?",
       "star": "Daj gwiazdkę na GitHubie",
       "discuss": "Dołącz do dyskusji",
@@ -181,7 +181,7 @@
           "Trzy krzywe docelowe: Warm (domyślna), Gentle tilt i Flat. Koryguj tylko bas albo pełne pasmo, a filtry możesz później zaprojektować na nowo bez ponownego pomiaru.",
           "Importuje filtry z REW lub Equalizer APO wraz z opóźnieniem i poziomem każdego głośnika, a eksportuje filtry w formacie tekstowym Equalizer APO.",
           "Importuje odpowiedzi impulsowe (WAV, AIFF, CAF lub FLAC) i odtwarza je przez konwolucję.",
-          "Stereo i 5.1 (5.1 testowano na symulowanych pomieszczeniach i zaimportowanych profilach, jeszcze nie w prawdziwym pomieszczeniu 5.1).",
+          "Stereo, 5.1 i grupy głośników, także z subwooferem (testowano na symulowanych pomieszczeniach, zaimportowanych profilach i urządzeniach wirtualnych; prawdziwe pomieszczenie 5.1 oraz więcej prawdziwych urządzeń DAC i subwooferów wciąż wymaga sprawdzenia).",
           "Portret pomieszczenia pokazuje głośniki, twoje miejsce i każdy punkt mikrofonu w trakcie jego pomiaru. Następnie animacja krzywej przekształca zmierzoną charakterystykę w przewidywaną, a przełącznik przed/po pozwala je porównać."
         ],
         "note": "Krzywa „po” jest przewidywana na podstawie pomiaru i filtrów, a nie zmierzona. Aby zobaczyć, co naprawdę dzieje się w pomieszczeniu, zmierz je ponownie z włączoną korekcją.",
@@ -198,11 +198,11 @@
         "title": "Twoje płyty 5.1 w tej samej bibliotece.",
         "lede": "Muzyka wielokanałowa gra na AirPods przez renderer Dźwięku przestrzennego Apple (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia), a na DAC-u stereo jest downmiksowana według układu kanałów.",
         "body": [
-          "Płyty DTS CD są dekodowane do 5.1. Obrazy SACD, wyodrębnione ścieżki SACD, wielokanałowy FLAC, TrueHD i DTS-HD MA są renderowane na AirPods przez renderer Dźwięku przestrzennego Apple (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia) lub downmiksowane na DAC-u stereo. Dolby Digital Plus z Atmos korzysta z renderera obiektowego macOS; TrueHD Atmos i DTS:X odtwarzają swoją podstawową warstwę kanałową. Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia."
+          "Płyty DTS CD są dekodowane do 5.1. Obrazy SACD, wyodrębnione ścieżki SACD, wielokanałowy FLAC, TrueHD i DTS-HD MA są renderowane na AirPods przez renderer Dźwięku przestrzennego Apple (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia) lub downmiksowane na DAC-u stereo. Dolby Digital Plus z Atmos korzysta z renderera obiektowego macOS; TrueHD Atmos i DTS:X odtwarzają swoją podstawową warstwę kanałową. Vespertine potrafi też sam renderować Dolby Digital Plus z Atmos do 7.1.4 (OpenJOC, pliki 48 kHz). Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia."
         ],
         "list": [
           "Wersje stereo i surround albumu widnieją na liście raz; Vespertine odtwarza tę, która pasuje do wyjścia, albo tę, którą przypniesz.",
-          "Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia. Testy strumienia nośnego korzystają z czytnika S/PDIF z FFmpeg. Passthrough TrueHD i DTS-HD MA nie jest obsługiwany w macOS.",
+          "Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia. Testy sygnału nośnego korzystają z czytnika S/PDIF z FFmpeg. Dolby TrueHD może też wychodzić bez zmian do amplitunera HDMI, gdy macOS oferuje ten format; jeszcze niepotwierdzone na amplitunerze. DTS-HD MA jest dekodowane do PCM.",
           "Eksport dla dźwięku przestrzennego jako binauralne stereo na słuchawki lub wielokanałowy ALAC dla urządzeń Apple, z tagami i okładkami."
         ],
         "alt": "Elton John, Goodbye Yellow Brick Road, album 5.1 w 24-bit / 88,2 kHz, odtwarzany na AirPods Max jako dźwięk przestrzenny ze śledzeniem ruchów głowy, ze ścieżką sygnału i miernikiem dla każdego kanału.",
@@ -220,7 +220,7 @@
         "list": [
           "Obrazy SACD przetestowano na syntetycznych płytach, w tym na płytach z obszarem 5.0, tylko z obszarem wielokanałowym lub w DSD128 i wyżej.",
           "DSF i DSDIFF od DSD64 do DSD512, w tym DSDIFF skompresowany DST, trafiają przez DoP do DAC-ów obsługujących częstotliwość nośnej (do DSD256 na sprawdzonych DAC-ach) albo są konwertowane do PCM o wysokiej częstotliwości. według zgłoszeń DoP działa do DSD256 na Fosi Audio ZD3 i do DSD128 na FiiO K11 (zgłoszenia dewelopera, bez nagrania); DSD512 przez DoP nie zostało przetestowane na sprzęcie.",
-          "DVD-Video LPCM w rozdzielczości 16, 20 i 24 bitów, 48 i 96 kHz, do 8 kanałów. DVD-Audio nie jest obsługiwane, a płyty szyfrowane (CSS) wymagają odszyfrowanej kopii."
+          "DVD-Video LPCM w rozdzielczości 16, 20 i 24 bitów, 48 i 96 kHz, do 8 kanałów. Niezaszyfrowane DVD-Audio MLP jest odtwarzane z folderu AUDIO_TS lub obrazu dysku i wyświetlane według programów, bez rozdziałów i menu. Blu-ray LPCM i strumienie transportowe (.m2ts i podobne) są odtwarzane jako pojedyncze pliki, bez list odtwarzania i menu. Zaszyfrowane (CSS) płyty wymagają odszyfrowanej kopii."
         ],
         "links": [
           "Szczegóły DVD-Video"
@@ -274,7 +274,7 @@
           "Zasoby sieciowe przez SMB, NFS lub WebDAV, z buforowaniem, opcją Zachowaj offline i odtwarzaniem przystosowanym do wolnych serwerów: utwory są buforowane na Macu, zanim zaczną grać, a w tym czasie na przycisku odtwarzania widać pierścień ładowania.",
           "Funkcja Znajdź muzykę przeszukuje wszystkie dyski w poszukiwaniu twojej prawdziwej muzyki i pomija zbędne pliki. Krótka konfiguracja przy pierwszym uruchomieniu wybiera wyjście i wyjaśnia, do czego służą wyłączny dostęp i ReplayGain.",
           "Parametryczny korektor dla każdego wyjścia, importujący presety AutoEQ i Equalizer APO. Domyślnie wyłączony; gdy jest włączony, ścieżka sygnału pokazuje <span class=\"mono nowrap\">KOREKTOR</span> zamiast <span class=\"mono nowrap\">BIT-PERFECT</span>.",
-          "Miniodtwarzacz, ikona na pasku menu, klawisze multimedialne, ReplayGain oraz automatyczne, podpisane uaktualnienia.",
+          "Miniodtwarzacz, ikona na pasku menu, klawisze multimedialne, ReplayGain, scrobblowanie do ListenBrainz i Last.fm oraz automatyczne, podpisane uaktualnienia.",
           "Opcjonalne i wyłączone, dopóki ich nie włączysz: odtwarzacze sieciowe (UPnP) i odbiorniki AirPlay jako wyjścia, własny serwer OpenSubsonic na pasku bocznym, pilot na telefon lub dowolną przeglądarkę w twojej sieci, wizualizator i przejścia między utworami."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16, 20 i 24 bity przy 48 i 96 kHz, od 1 do 8 kanałów, bit w bit; jeden album na tytuł, jeden utwór na rozdział. DVD-Audio nie jest obsługiwane."
+          "text": "16, 20 i 24 bity przy 48 i 96 kHz, od 1 do 8 kanałów, bit w bit; jeden album na tytuł, jeden utwór na rozdział."
+        },
+        {
+          "name": "DVD-Audio, dźwięk z Blu-ray",
+          "text": "Niezaszyfrowane DVD-Audio MLP jest odtwarzane z folderu AUDIO_TS lub obrazu dysku i wyświetlane według programów, bez rozdziałów i menu. Blu-ray LPCM i strumienie transportowe (.m2ts i podobne) są odtwarzane jako pojedyncze pliki, bez list odtwarzania i menu."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus z Atmos, renderowany przez renderer obiektów macOS, albo jego zdekodowana warstwa kanałowa."
+          "text": "Dolby Digital Plus z Atmos: renderer obiektów macOS, własne renderowanie 7.1.4 w Vespertine (OpenJOC, pliki 48 kHz) albo zdekodowane kanały podstawowe."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Eksperymentalne. Dekodowane przez MacinDecode. Miksy A-JOC są renderowane do 7.1.4; IMS gra jako zgodne stereo, z opcjonalnym oszacowaniem 7.1.4, które nie odtworzy pierwotnych pozycji. AC-4 przez HDMI nie zostało potwierdzone na żadnym amplitunerze."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Bezstratne, odtwarzanie może być bit-perfect; TrueHD Atmos odtwarza swoją warstwę kanałową, obiekty nie są renderowane."
+          "text": "Bezstratne, odtwarzanie może być bit-perfect; TrueHD Atmos odtwarza swoją warstwę kanałową, obiekty nie są renderowane. Dolby TrueHD może też wychodzić bez zmian do amplitunera HDMI, gdy macOS oferuje ten format; jeszcze niepotwierdzone na amplitunerze."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Czy naprawdę jest darmowy?",
-          "a": "Tak. Vespertine jest darmowy i otwartoźródłowy, na licencji GPL-3.0. Nie ma konta, subskrypcji, reklam ani telemetrii (<a href=\"{href.privacy}\">prywatność</a>). Łączy się z internetem tylko po to, by sprawdzić uaktualnienia, oraz – gdy o to poprosisz – by połączyć się z MusicBrainz, Cover Art Archive lub ListenBrainz albo znaleźć okładki do twojego statusu na Discordzie."
+          "a": "Tak. Vespertine jest darmowy i otwartoźródłowy, na licencji GPL-3.0. Nie ma konta, subskrypcji, reklam ani telemetrii (<a href=\"{href.privacy}\">prywatność</a>). Łączy się z internetem tylko po to, by sprawdzić uaktualnienia, oraz – gdy o to poprosisz – by połączyć się z MusicBrainz, Cover Art Archive lub ListenBrainz albo znaleźć okładki do twojego statusu na Discordzie. Opcjonalne funkcje TIDAL, Last.fm i LRCLIB także łączą się z internetem, ale dopiero po ich włączeniu."
         },
         {
           "q": "Czego potrzebuję?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Czy odtwarza płyty SACD i DVD?",
-          "a": "Odtwarza ich obrazy. Obrazy SACD <code>.iso</code>, stereo i wielokanałowe, z kompresją DST lub bez, a także muzyka LPCM z obrazów DVD-Video lub folderów <code>VIDEO_TS</code> są odtwarzane prosto z obrazu, bez wypakowywania czegokolwiek. DVD-Audio nie jest obsługiwane, a zaszyfrowane (CSS) płyty DVD wymagają odszyfrowanej kopii."
+          "a": "Odtwarza ich obrazy. Obrazy SACD <code>.iso</code>, stereo i wielokanałowe, z kompresją DST lub bez, a także muzyka LPCM z obrazów DVD-Video lub folderów <code>VIDEO_TS</code> są odtwarzane prosto z obrazu, bez wypakowywania czegokolwiek. Niezaszyfrowane DVD-Audio MLP jest odtwarzane z folderu AUDIO_TS lub obrazu dysku i wyświetlane według programów, bez rozdziałów i menu. Blu-ray LPCM i strumienie transportowe (.m2ts i podobne) są odtwarzane jako pojedyncze pliki, bez list odtwarzania i menu. Zaszyfrowane (CSS) płyty wymagają odszyfrowanej kopii."
         },
         {
           "q": "Czy odtwarza Dolby Atmos?",
-          "a": "Dolby Digital Plus z Atmos jest odtwarzany przez renderer obiektów macOS, jako Dźwięk przestrzenny na AirPods (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). TrueHD Atmos i DTS:X odtwarzają swoją bezstratną warstwę kanałową; ich obiekty nie są renderowane. Bitstream do amplitunera AV przetestowano na jednym amplitunerze, Onkyo TX-NR717 przez HDMI."
+          "a": "Dolby Digital Plus z Atmos jest odtwarzany przez renderer obiektów macOS, jako Dźwięk przestrzenny na AirPods (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). TrueHD Atmos i DTS:X odtwarzają swoją bezstratną warstwę kanałową; ich obiekty nie są renderowane. Bitstream do amplitunera AV przetestowano na jednym amplitunerze, Onkyo TX-NR717 przez HDMI. Vespertine potrafi też sam renderować Dolby Digital Plus z Atmos do 7.1.4 (OpenJOC, pliki 48 kHz). Dolby AC-4, także z A-JOC, odtwarza się eksperymentalnie; TrueHD i AC-4 przez HDMI nie zostały potwierdzone na żadnym amplitunerze."
         },
         {
           "q": "Czy zmieni moje pliki?",
@@ -614,8 +622,8 @@
     "ogAlt": "Materiały prasowe Vespertine: karta informacyjna, logotypy, grafiki promocyjne, prawdziwe zrzuty ekranu i zwiastun, na tle trzech prawdziwych zrzutów ekranu aplikacji.",
     "eyebrow": "Materiały prasowe",
     "heading": "Wszystko, czego potrzeba do artykułu o {name}.",
-    "lede": "Vespertine to darmowy, otwartoźródłowy odtwarzacz na Maca dla kolekcji muzyki surround i hi-res. Obrazy płyt SACD i DVD-Video, wyodrębnione ścieżki SACD 5.1, płyty DTS CD oraz pliki DTS-HD MA, TrueHD i Atmos trafiają do jednej biblioteki, a na AirPods działa Dźwięk przestrzenny (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Ścieżka sygnału pokazuje każdy etap od pliku do wyjścia, a warunki i testy są w kodzie źródłowym na licencji GPL, który każdy może zweryfikować.",
-    "fine": "Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia. Obiekty Dolby Digital Plus Atmos renderuje macOS; TrueHD Atmos i DTS:X odtwarzają swoją podstawową warstwę kanałową.",
+    "lede": "Vespertine to darmowy, otwartoźródłowy odtwarzacz na Maca dla kolekcji muzyki surround i hi-res. Obrazy płyt SACD i DVD-Video, wyodrębnione ścieżki SACD 5.1, płyty DTS CD oraz pliki DTS-HD MA, TrueHD, AC-4 i Atmos trafiają do jednej biblioteki, a na AirPods działa Dźwięk przestrzenny (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Ścieżka sygnału pokazuje każdy etap od pliku do wyjścia, a warunki i testy są w kodzie źródłowym na licencji GPL, który każdy może zweryfikować.",
+    "fine": "Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia. Obiekty Dolby Digital Plus Atmos renderuje macOS; TrueHD Atmos i DTS:X odtwarzają swoją podstawową warstwę kanałową. Vespertine potrafi też sam renderować Dolby Digital Plus z Atmos do 7.1.4 (OpenJOC, pliki 48 kHz).",
     "facts": {
       "eyebrow": "Karta informacyjna",
       "title": "Fakty.",
@@ -720,18 +728,20 @@
     "eyebrow": "Prywatność",
     "heading": "Vespertine nie zbiera",
     "headingBrass": "niczego.",
-    "updated": "Obowiązuje od {effective} (uwzględnia korzystanie z mikrofonu przez korekcję pomieszczenia w wersji 0.14). Wcześniejsze zmiany: opcjonalny status w Discordzie, {discordUpdated}; sekcja „Ta strona”, {statsUpdated}, gdy strona zaczęła liczyć odwiedziny za pomocą hostowanych samodzielnie statystyk bez plików cookie. Dnia {langUpdated} sekcja „Ta strona” zaczęła też opisywać menu języka, które zapamiętuje twój wybór na twoim urządzeniu.",
+    "updated": "Obowiązuje od {effective} (dodaje opcjonalne funkcje TIDAL i Last.fm, które są w aplikacji od wersji 1.4 i 1.4.4). Wcześniejsze zmiany: korzystanie z mikrofonu przez korekcję pomieszczenia w wersji 0.14, {roomUpdated}; opcjonalny status w Discordzie, {discordUpdated}; sekcja „Ta strona”, {statsUpdated}, gdy strona zaczęła liczyć odwiedziny za pomocą hostowanych samodzielnie statystyk bez plików cookie. Dnia {langUpdated} sekcja „Ta strona” zaczęła też opisywać menu języka, które zapamiętuje twój wybór na twoim urządzeniu.",
     "intro": "Vespertine to darmowy, otwartoźródłowy odtwarzacz muzyki. Aplikacja nie ma kont, analityki, telemetrii, raportowania awarii ani reklam. Twórca nie otrzymuje żadnych informacji o tobie ani o twojej muzyce. Ponieważ kod źródłowy jest publiczny, możesz sprawdzić każde stwierdzenie na tej stronie.",
     "staysTitle": "Co zostaje na twoim Macu",
-    "stays": "Baza danych biblioteki, playlisty, liczniki odtworzeń, wyniki analizy plików, pamięć podręczna okładek i ustawienia są przechowywane w folderze Biblioteki twojego konta użytkownika na Macu. Hasła do zasobów sieciowych i token ListenBrainz, jeśli go dodasz, są przechowywane w pęku kluczy macOS. Korekcja pomieszczenia korzysta z mikrofonu pomiarowego tylko podczas wykonywania pomiaru, a nagrania przechowuje w folderze Dokumenty. Nic z tego nie jest nigdzie wysyłane.",
+    "stays": "Baza danych biblioteki, playlisty, liczniki odtworzeń, wyniki analizy plików, pamięć podręczna okładek i ustawienia są przechowywane w folderze Biblioteki twojego konta użytkownika na Macu. Hasła do zasobów sieciowych oraz to, co utrzymuje twoje zalogowanie w ListenBrainz, Last.fm i TIDAL, jeśli z nich korzystasz, są przechowywane w pęku kluczy macOS. Korekcja pomieszczenia korzysta z mikrofonu pomiarowego tylko podczas wykonywania pomiaru, a nagrania przechowuje w folderze Dokumenty. Nic z tego nie jest nigdzie wysyłane.",
     "onlineTitle": "Kiedy aplikacja łączy się z internetem",
     "online": [
       "<strong>Sprawdzanie uaktualnień.</strong> Vespertine pobiera z GitHuba kanał uaktualnień mniej więcej raz dziennie oraz wtedy, gdy wybierzesz Sprawdź uaktualnienia. GitHub widzi twój adres IP, jak przy każdym pobieraniu. Automatyczne sprawdzanie możesz wyłączyć w Ustawieniach.",
       "<strong>Lista DAC-ów obsługujących DoP.</strong> Mniej więcej raz dziennie Vespertine pobiera z wydań aplikacji na GitHubie krótką listę DAC-ów, o których wiadomo, że odtwarzają DSD przez PCM (DoP), dzięki czemu na nowo potwierdzonych DAC-ach DSD jest odtwarzane natywnie. Nie wysyła żadnych informacji o tobie; GitHub widzi twój adres IP, jak przy każdym pobieraniu. Możesz to wyłączyć w Ustawieniach › Uaktualnienia.",
       "<strong>MusicBrainz i Cover Art Archive.</strong> Tylko gdy używasz funkcji Wyszukaj w MusicBrainz lub Uzupełnij metadane (Znajdź muzykę na tym Macu proponuje uzupełnienie metadanych dodawanej muzyki w postaci pola wyboru, które możesz odznaczyć), Vespertine wysyła do musicbrainz.org nazwy albumów, wykonawców i utworów, których szuka. Gdy w Ustawieniach włączona jest opcja „Pobieraj okładki”, pobiera okładki z coverartarchive.org, który udostępnia je z Internet Archive (archive.org). MusicBrainz i Cover Art Archive prowadzi MetaBrainz Foundation.",
       "<strong>ListenBrainz.</strong> Tylko jeśli włączysz scrobbling i wpiszesz swój token, Vespertine wysyła do listenbrainz.org odtwarzane utwory: tytuł, wykonawcę, album, czas trwania oraz ich identyfikatory MusicBrainz, jeśli twoje pliki je zawierają. Wysyła „odtwarzane teraz”, gdy utwór się zaczyna, a odsłuch wraz z jego czasem po wysłuchaniu połowy utworu lub czterech minut.",
+      "<strong>Last.fm.</strong> Tylko jeśli wpiszesz własny klucz API Last.fm i połączysz swoje konto, Vespertine wysyła do Last.fm odtwarzane utwory: wykonawcę, tytuł, album, wykonawcę albumu, numer ścieżki, czas trwania oraz ich identyfikatory MusicBrainz, jeśli twoje pliki je zawierają. Wysyła „odtwarzane teraz”, gdy utwór się zaczyna, a odsłuch wraz z jego czasem po wysłuchaniu połowy utworu lub czterech minut. Połączenie zatwierdzasz na last.fm, więc Vespertine nigdy nie widzi twojego hasła.",
       "<strong>Discord.</strong> Tylko jeśli włączysz status w Discordzie w Ustawieniach, Vespertine przekazuje aplikacji Discord na twoim Macu, przez połączenie, które nie opuszcza twojego Maca, co jest odtwarzane: tytuł, wykonawcę, album, format i postęp. Discord pokazuje to jako twój status osobom, które widzą twoją aktywność. Aby pokazać okładkę albumu, Vespertine wyszukuje ją po nazwie, bo Discord potrafi wyświetlać tylko obrazy z sieci: w coverartarchive.org, gdy twoje pliki zawierają identyfikator wydania MusicBrainz, a w przeciwnym razie w usłudze iTunes Search firmy Apple (itunes.apple.com), która otrzymuje nazwy wykonawcy i albumu. Discord pobiera potem okładkę stamtąd. Okładki możesz wyłączyć, a twoje pliki i ich okładki nigdy nie są nigdzie przesyłane.",
       "<strong>LRCLIB.</strong> Tylko jeśli włączysz w Ustawieniach „Pobieraj teksty online z LRCLIB” (bez tego jest wyłączone), Vespertine wysyła do lrclib.net wykonawcę, tytuł, album i długość utworu, który nie ma własnego tekstu, i nic więcej.",
+      "<strong>TIDAL (nieoficjalny, beta).</strong> Tylko jeśli go włączysz i zalogujesz się na własnej stronie TIDAL lub za pomocą kodu, Vespertine łączy się z TIDAL, aby pokazać twoją kolekcję i playlisty, przeszukiwać jego katalog i strumieniować wybrane przez ciebie utwory. TIDAL widzi twoje konto i adres IP, czego szukasz, co otwierasz i strumieniujesz oraz zmiany, które wprowadzasz w swojej kolekcji. Nic o posiadanych przez ciebie plikach muzycznych nie jest tam wysyłane.",
       "<strong>Zasoby sieciowe.</strong> Vespertine łączy się z serwerami, które dodasz, i nigdzie indziej, aby odczytywać twoją muzykę. Gdy zasób jest podłączony, mniej więcej co minutę sprawdza, czy serwer nadal odpowiada, i co pół godziny szuka nowej muzyki (nigdy podczas odtwarzania z tego zasobu)."
     ],
     "websiteTitle": "Ta strona",
