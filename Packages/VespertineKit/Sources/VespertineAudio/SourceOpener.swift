@@ -503,7 +503,8 @@ enum SourceOpener {
             guard length > 0 else {
                 throw SourceOpenerError.invalidRegion(item.url, start: sourceStart, length: item.regionFrameLength, available: total)
             }
-            let region = try AudioRegionDecoder(decoder: decoder, startFrame: start, frameLength: length)
+            // A decoder that ends a few frames before its stated length ends the region there (RegionEndDecoder).
+            let region = try AudioRegionDecoder(decoder: RegionEndDecoder(decoder, end: start + length), startFrame: start, frameLength: length)
             try region.open()
             decoder = region
         }

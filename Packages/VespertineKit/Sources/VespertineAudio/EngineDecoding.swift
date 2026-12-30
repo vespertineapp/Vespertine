@@ -114,7 +114,9 @@ final class Decoding {
         input = inBuffer
         // Compared by layout tag: AVAudioFormat's equality takes an unknown layout as equal to any. The buffer list is shared at
         // full length, so the second buffer's capacity is the first's (it takes its capacity from the list's byte sizes).
-        if converter.inputFormat.channelLayout?.layoutTag == decoder.processingFormat.channelLayout?.layoutTag {
+        // A layout of named channels keeps its tag when only names change (the rear heights of a 7.1.4 WAV): compared by name too.
+        if converter.inputFormat.channelLayout?.layoutTag == decoder.processingFormat.channelLayout?.layoutTag,
+           converter.inputFormat.channelLayout?.channelLabels == decoder.processingFormat.channelLayout?.channelLabels {
             named = nil
         } else {
             inBuffer.frameLength = inBuffer.frameCapacity
