@@ -149,6 +149,9 @@ final class DolbyEDecoder: NSObject, PCMDecoding {
         self.programme = programme
         try reader.seek(to: Int64(carrier.offset))
         let first = try carrier.burst(DolbyECarrier.read(reader, frames: 2000, pair: carrier.pair))
+        // Allow a guard interval, never discard a complete video frame
+        // to restart at a later preamble after damage at the beginning.
+        guard carrier.offset < first.period else { throw DolbyEError.damaged }
         configuration = first.configuration
         period = first.period
         channels = first.channels
