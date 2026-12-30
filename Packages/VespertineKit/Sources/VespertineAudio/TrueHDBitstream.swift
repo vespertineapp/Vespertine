@@ -182,9 +182,11 @@ protocol TrueHDUnitSource: AnyObject {
 final class FFmpegTrueHDSource: TrueHDUnitSource {
     private let decoder: FFmpegDecoder
     private var pending: [[UInt8]] = []
+    private var started = false
     private var packet = [UInt8](repeating: 0, count: 65_536)
     let sampleRate: Double
-    let totalSamples: Int64
+    private(set) var totalSamples: Int64
+    private var unitsRead: Int64 = 0
     private(set) var damagedPackets = 0
     private let samplesPerUnit: Int
 
@@ -200,17 +202,29 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     /// Reads one packet into `pending`; returns its time in samples (-1 unknown), or nil at the end.
     private func readPacket() throws -> Int64? {
         guard let handle = decoder.rawHandle else { return nil }
+        started = true
         while true {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             var sample: Int64 = -1
             let size = Int(nff_read_packet(handle, &packet, Int32(packet.count), &sample))
-            if size == 0 { return nil }
+            if size == 0 {
+                // A container duration can include a track offset or a longer neighbouring track.
+                // Only count demuxed units, never a second delivery of the seek history.
+                if damagedPackets == 0 { totalSamples = unitsRead * Int64(samplesPerUnit) }
+                return nil
+            }
             if size == -1 { throw SourceOpenerError.unsupported(decoder.url) }
             if size < 0 { packet = [UInt8](repeating: 0, count: -size); continue }
-            let (units, damaged) = TrueHDUnits.split(Array(packet[0..<size]))
-            if damaged { damagedPackets += 1 }
-            pending += units
+            enqueue(Array(packet[0..<size]))
             return sample
         }
+    }
+
+    func enqueue(_ bytes: [UInt8]) {
+        let (units, damaged) = TrueHDUnits.split(bytes)
+        if damaged { damagedPackets += 1 }
+        unitsRead += Int64(units.count)
+        pending += units
     }
 
     func next() throws -> [UInt8]? {
@@ -219,21 +233,33 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     }
 
     func seek(toSample sample: Int64) throws -> Int64 {
-        guard let handle = decoder.rawHandle, nff_seek_packets(handle, max(0, sample)) else { throw SourceOpenerError.unsupported(decoder.url) }
-        pending.removeAll()
-        // On from the first unit a receiver can start decoding at. A container's entry points are such units already.
-        while let time = try readPacket() {
-            var position = time
-            while let unit = pending.first, !TrueHDUnits.hasMajorSync(unit) {
-                pending.removeFirst()
-                if position >= 0 { position += Int64(samplesPerUnit) }
+        if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+        pending.removeAll(keepingCapacity: true)
+        damagedPackets = 0
+        unitsRead = 0
+        if started {
+            try decoder.close()
+            try decoder.open(knownSamples: totalSamples)
+        }
+        // Keep only the most recent random access interval, including the
+        // unread portion of the packet containing the requested sample.
+        var history: [[UInt8]] = []
+        let step = Int64(samplesPerUnit)
+        var anchor: Int64 = 0, ordinal: Int64 = 0
+        while let unit = try next() {
+            if TrueHDUnits.hasMajorSync(unit) {
+                history.removeAll(keepingCapacity: true)
+                anchor = ordinal
+            } else if history.isEmpty {
+                throw DTSError.decoding
             }
-            if !pending.isEmpty {
-                // Whole access units: the carrier's time is counted in them. The nearest one, as a container's times
-                // are rounded (Matroska's to a millisecond, longer than a unit).
-                let unit = Int64(samplesPerUnit)
-                return (max(0, position) + unit / 2) / unit * unit
+            guard history.count < 4096 else { throw DTSError.decoding }
+            history.append(unit)
+            if ordinal >= max(0, sample) / step {
+                pending = history + pending
+                return anchor * step
             }
+            ordinal += 1
         }
         return totalSamples
     }
@@ -250,6 +276,8 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     private var pendingSamples: [Int16] = []    // carrier words not yet delivered
     private var position_: AVAudioFramePosition = 0
     private var done = false
+    private var fromStart = true
+    private var measuredLength: AVAudioFramePosition?
     /// Words per carrier frame (2 or 8), and carrier frames per stream sample.
     private let channels: Int
     private let framesPerUnit: Int64
@@ -297,6 +325,7 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     var position: AVAudioFramePosition { position_ }
     /// Whole bursts: the last MAT frame is sent in full, so the stream runs up to 20 ms past its last sample.
     var length: AVAudioFramePosition {
+        if let measuredLength { return measuredLength }
         let units = (source.totalSamples + samplesPerUnit - 1) / samplesPerUnit
         let perBurst = Int64(MATFramer.unitsPerFrame)
         return (units + perBurst - 1) / perBurst * perBurst * framesPerUnit
@@ -327,13 +356,16 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     func seek(to frame: AVAudioFramePosition) throws {
         let sample = max(0, frame) / framesPerUnit * samplesPerUnit
         let start = try source.seek(toSample: sample)
-        pendingSamples.removeAll(); framer.reset(); done = false
+        pendingSamples.removeAll(); framer.reset(); done = false; refused = 0
+        fromStart = start == 0
         position_ = start / samplesPerUnit * framesPerUnit
     }
 
     private func refill() throws {
         guard let unit = try source.next() else {
             if let last = framer.finish() { append(last) }
+            // Unit timing can leave a partial burst after the nominal duration.
+            if fromStart { measuredLength = position_ + Int64(pendingSamples.count / channels) }
             done = true
             return
         }

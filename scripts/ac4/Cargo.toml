@@ -8,6 +8,11 @@ license = "GPL-3.0-or-later"
 crate-type = ["staticlib"]
 
 [dependencies]
+rustfft = "=6.4.1"
+oadec-emdf = { path = "oadec/crates/oadec-emdf" }
+oadec-render = { path = "oadec/crates/oadec-render" }
+oadec-spatial = { path = "oadec/crates/oadec-spatial" }
+oadec-truehd = { path = "oadec/crates/oadec-truehd" }
 openjoc-api = { version = "=0.23.0", default-features = false }
 macindecode-ac4-scene = { path = "core/crates/macindecode-ac4-scene", features = ["audio-decode"] }
 macindecode-ac4-mp4 = { path = "core/crates/macindecode-ac4-mp4", features = ["std"] }

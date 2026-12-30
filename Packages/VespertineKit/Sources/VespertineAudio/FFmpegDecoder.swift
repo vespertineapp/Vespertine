@@ -10,6 +10,8 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
+private let cancelDurationScan: NFFCancelled = { NetworkPlaybackCache.readsCancelled }
+
 final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     // These containers can hold several independent mixes. Keep the stream index through
     // library selection, PCM decode, metering and receiver output.
@@ -157,8 +159,11 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         audioObjects = DVDSectorReader(extents: objects)
     }
 
-    func open() throws {
+    func open() throws { try open(knownSamples: 0) }
+
+    func open(knownSamples: Int64) throws {
         guard !isOpen else { return }
+        if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         var error = [CChar](repeating: 0, count: 256)
         if let stream, stream < 0 || Int32(exactly: stream) == nil { throw SourceOpenerError.unsupported(url) }
         cacheEntry = NetworkPlaybackCache.lookup(url)
@@ -191,7 +196,11 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
                 } catch { return -1 }
             }, &error, Int32(error.count))
         } else {
-            opened = nff_open_stream(url.path, Int32(stream ?? -1), &error, Int32(error.count))
+            var interrupted = false
+            let check = NetworkPlaybackCache.readCancellation == nil ? nil : cancelDurationScan
+            opened = nff_open_stream_checked(url.path, Int32(stream ?? -1), knownSamples, check, &interrupted,
+                                             &error, Int32(error.count))
+            if interrupted { throw CancellationError() }
         }
         guard let h = opened else {
             throw DTSError.unsupported(String(decoding: error.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self))

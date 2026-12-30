@@ -596,7 +596,11 @@ public final class NetworkPlaybackCache: @unchecked Sendable {
     /// the copy's condition lock, and the engine's check takes the engine's lock: the engine thread, the only one that installs a
     /// check, never takes a copy's condition while holding its own lock, so the order is always condition, then engine.
     static var readsCancelled: Bool {
-        (Thread.current.threadDictionary[readCancellationKey] as? ReadCancellation)?.check() ?? false
+        readCancellation?() ?? false
+    }
+    /// Available only while the initiating thread waits for a synchronous decoder command.
+    static var readCancellation: (() -> Bool)? {
+        (Thread.current.threadDictionary[readCancellationKey] as? ReadCancellation)?.check
     }
     private static let readCancellationKey = "org.szeremeta.vespertine.read-cancellation"
     private final class ReadCancellation {

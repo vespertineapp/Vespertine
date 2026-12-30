@@ -245,10 +245,38 @@ public struct SignalPath: Sendable, Hashable {
         return source.channels > 2 && plan.channels > source.channels && !plan.upmix && foldedOnto == nil
     }
 
+    // The carrier transports encoded words. Its width says nothing about the
+    // number of speakers a local object renderer would have produced.
+    private var verifiedCarrier: Bool {
+        guard plan.mode == .bitstream, renderer == nil, group == nil, !convertedByServer,
+              deviceProfile.canBeBitPerfect, foldedOnto == nil,
+              applied.exclusive, applied.physicalFormatKnown, !modifiesSamples,
+              !faderRamping, transition?.audible != true, concealedFrames == 0,
+              plan.spatial == .off, !plan.upmix, applied.virtualChannels == plan.deviceChannels,
+              abs(applied.sampleRate - plan.deviceSampleRate) < 0.5 else { return false }
+        if let id = plan.encodedFormatID {
+            // OutputSession.carries has checked the physical and virtual formats.
+            guard applied.physicalBitDepth == 16 else { return false }
+            if id == DolbyAC4.formatID {
+                return plan.deviceChannels == 2 && source.ac4CarrierRate == plan.deviceSampleRate
+                    && (source.sampleRate == plan.deviceSampleRate || source.sampleRate * 4 == plan.deviceSampleRate)
+                    && (DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName)
+            }
+            let linkRate = BitstreamFormat.truehd.carrierRate(for: source.sampleRate)
+            return BitstreamFormat.trueHDFormatIDs.contains(id) && BitstreamFormat(codec: source.codec) == .truehd
+                && ((plan.deviceChannels == 2 && plan.deviceSampleRate == linkRate)
+                    || (plan.deviceChannels == 8 && plan.deviceSampleRate == linkRate / 4))
+        }
+        guard let kind = BitstreamFormat(codec: source.codec), kind != .truehd else { return false }
+        return plan.deviceChannels == 2 && applied.physicalIsInteger && applied.physicalBitDepth >= 16
+            && abs(kind.carrierRate(for: source.sampleRate) - plan.deviceSampleRate) < 0.5
+    }
+
     /// True only when every sample reaches the DAC unaltered.
     public var isBitPerfect: Bool {
         if renderer != nil || convertedByServer { return false }
         if let group { return groupIsBitPerfect(group) }
+        if plan.mode == .bitstream { return verifiedCarrier }
         guard transition?.audible != true, !faderRamping, foldedOnto == nil, deviceProfile.canBeBitPerfect, applied.physicalFormatKnown, applied.exclusive || !otherAppsPlaying, !modifiesSamples,
               plan.spatial == .off, concealedFrames == 0, channelsUnmixed, applied.virtualChannels >= source.channels
         else { return false }
@@ -256,7 +284,7 @@ public struct SignalPath: Sendable, Hashable {
         case .dop:
             return applied.physicalBitDepth >= 24 && abs(applied.sampleRate - plan.deviceSampleRate) < 0.5
         case .bitstream:
-            return applied.physicalIsInteger && applied.physicalBitDepth >= 16 && abs(applied.sampleRate - plan.deviceSampleRate) < 0.5
+            return verifiedCarrier
         case .pcm:
             guard source.encoding == .pcm, !plan.dsdConvertedToPCM, !isResampling else { return false }
             guard abs(applied.sampleRate - source.sampleRate) < 0.5 else { return false }
@@ -288,18 +316,11 @@ public struct SignalPath: Sendable, Hashable {
             if faderRamping || modifiesSamples, group.stage == .none { return String(localized: "DIGITAL GAIN", comment: "Status badge (short, uppercase).") }
             return group.badges.first { $0 != "BIT-PERFECT" && $0 != "SPEAKER GROUP" } ?? "SPEAKER GROUP"
         }
-        // This describes the link, not the receiver's eventual speaker count or decoder quality.
-        if plan.mode == .bitstream, plan.encodedFormatID == DolbyAC4.formatID, applied.exclusive,
-           applied.physicalFormatKnown, applied.virtualChannels == 2, applied.physicalBitDepth == 16,
-           abs(applied.sampleRate - plan.deviceSampleRate) < 0.5, concealedFrames == 0, !modifiesSamples {
-            let codec = DolbyAC4.codecName.uppercased()
-            return String(localized: "BITSTREAM · \(codec)", comment: "Status badge (short, uppercase), then the codec, e.g. DOLBY DIGITAL.")
-        }
         if isBitPerfect {
             switch plan.mode {
             case .dop: return String(localized: "NATIVE DSD · DoP", comment: "Status badge (short, uppercase).")
             case .bitstream:
-                let codec = (BitstreamFormat(codec: source.codec)?.name ?? source.codec).uppercased()
+                let codec = (plan.encodedFormatID == DolbyAC4.formatID ? DolbyAC4.codecName : BitstreamFormat(codec: source.codec)?.name ?? source.codec).uppercased()
                 return String(localized: "BITSTREAM · \(codec)", comment: "Status badge (short, uppercase), then the codec, e.g. DOLBY DIGITAL.")
             case .pcm: return String(localized: "BIT-PERFECT", comment: "Status badge (short, uppercase).")
             }

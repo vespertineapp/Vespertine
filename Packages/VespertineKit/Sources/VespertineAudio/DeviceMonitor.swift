@@ -204,6 +204,7 @@ public final class DeviceMonitor: @unchecked Sendable {
     static let formatAddresses: [AudioObjectPropertyAddress] = [
         .global(kAudioDevicePropertyNominalSampleRate),
         .output(kAudioDevicePropertyStreamConfiguration),
+        .output(kAudioDevicePropertyPreferredChannelLayout),
     ]
 
     private func unwatchVolume() {

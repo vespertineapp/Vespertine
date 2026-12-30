@@ -162,10 +162,14 @@ public struct RouteForecast: Sendable, Hashable {
         case .dop:
             return RouteForecast(sent: String(localized: "\(source.dsdName ?? "DSD") as DSD (DoP), untouched", comment: "Output list: a DSD song goes to the DAC as DSD. %@ is DSD64, DSD128…"), notes: notes)
         case .bitstream:
+            if isAtmos(source) || DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName {
+                let codec = DolbyAC4.decoded(source.codec) ? DolbyAC4.codecName : source.codec
+                return RouteForecast(sent: String(localized: "\(codec), sent untouched for the receiver to decode"), notes: notes)
+            }
             return RouteForecast(sent: String(localized: "\(source.codec) \(layout(source.channels)), sent untouched for the receiver to decode", comment: "Output list: Dolby or DTS frames go to an AV receiver as they are. %1$@ is the codec, %2$@ the layout (5.1)."), notes: notes)
         case .pcm: break
         }
-        if isAtmos(source), atmosBySystem, link == .wired {
+        if source.canUseSystemAtmos, atmosBySystem, link == .wired {
             notes.append(String(localized: "Dolby Atmos: macOS renders the objects for this output, as it does for Apple Music."))
             return RouteForecast(sent: String(localized: "Dolby Atmos, rendered by macOS", comment: "Output list: a Dolby Atmos song is handed to macOS's own renderer."), notes: notes)
         }
@@ -179,8 +183,13 @@ public struct RouteForecast: Sendable, Hashable {
             } else {
                 notes.append(String(localized: "Surround is folded to \(layout(outputs)): this output has \(outputs) channels.", comment: "%1$@ is a layout (stereo), %2$lld a channel count."))
             }
-            if source.codec == DolbyAtmos.codecName, source.channels == 12 { notes.append("OpenJOC · 7.1.4") }
-            else if isAtmos(source) { notes.append(String(localized: "Dolby Atmos objects aren't rendered here: the song's 5.1 bed plays.")) }
+            if source.codec == DolbyAtmos.codecName, [12, 16].contains(source.channels) {
+                notes.append(source.channels == 16 ? "OpenJOC · 9.1.6" : "OpenJOC · 7.1.4")
+            } else if source.codec == "Dolby Atmos (TrueHD)", source.channels == 12 {
+                notes.append("oadec · 7.1.4")
+            } else if isAtmos(source) {
+                notes.append(String(localized: "Dolby Atmos objects aren't rendered here: the song's \(layout(source.channels)) bed plays."))
+            }
         }
         let changed = plan.resamples || plan.dsdConvertedToPCM || (source.channels > 2 && outputs < source.channels) || plan.spatial != .off
             || (source.bitDepth ?? 0) > plan.physicalBitDepth && plan.physicalBitDepth > 0 || link != .wired

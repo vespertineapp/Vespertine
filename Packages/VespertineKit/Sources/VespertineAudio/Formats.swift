@@ -26,6 +26,33 @@ public struct SourceFormat: Sendable, Hashable, Codable {
     public internal(set) var ac4CodecParameter: String?
     /// Only filled by the engine after a complete IEC 61937-14 preflight on this file.
     var ac4CarrierRate: Double?
+    /// The container or the selected stream can rule out the system renderer.
+    var systemAtmosAllowed: Bool?
+    public var canUseSystemAtmos: Bool { codec == DolbyAtmos.codecName && systemAtmosAllowed != false }
+    /// Count before a supported object presentation was rendered locally.
+    public internal(set) var bedChannels: Int?
+    var estimatedIMS: Bool?
+
+    /// Re-evaluate scene width for the destination without opening a decoder
+    /// or querying HAL from an output picker.
+    public func forecastSource(on device: OutputDevice, settings: EngineSettings) -> SourceFormat {
+        var copy = self
+        let group = settings.group(forOutputUID: device.uid)
+        let scene = ImmersiveLayout.resolve(on: device, group: group)
+        if codec == "Dolby Atmos (TrueHD)", !settings.trueHDObjects, let bedChannels {
+            copy.channels = bedChannels
+            copy.channelLabels = nil
+        } else if estimatedIMS == true && !settings.spatializesStereo(for: device) {
+            copy.channels = 2
+            copy.channelLabels = nil
+            copy.estimatedIMS = false
+        } else if codec == DolbyAC4.objectCodec || estimatedIMS == true ||
+                  (codec == DolbyAtmos.codecName && (channels == 12 || channels == 16)) {
+            copy.channels = scene.roles.count
+            copy.channelLabels = scene.roles.map(\.channelLabel)
+        }
+        return copy
+    }
 
     public init(encoding: Encoding, codec: String, sampleRate: Double, bitDepth: Int?, channels: Int, channelLabels: [UInt32]? = nil) {
         self.encoding = encoding
@@ -102,6 +129,8 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
     /// Channels in the device's configured speaker layout (Audio MIDI Setup → Configure Speakers),
     /// when those channels carry real speaker positions. nil when unconfigured or just numbered.
     public var speakerLayoutChannels: Int?
+    /// Ordered positions from the same preferred-layout read as the count.
+    public var speakerLabels: [UInt32]?
     /// Each output stream's own formats, in stream order, when the device has more than one stream (an 8-channel DAC as
     /// four stereo streams). `physicalFormats` merges them. nil for a single stream, or when not known.
     public var streamFormats: [[PhysicalFormat]]?
@@ -184,6 +213,8 @@ public struct OutputPlan: Sendable, Hashable {
     /// A discrete multichannel output with no speaker setup: the speaker each output carries (see
     /// `ChannelLayouts.discreteLabels`); the converter sends each source channel to one output, unmixed. nil otherwise.
     public var routeLabels: [UInt32]? = nil
+    /// Configured speakers, distinct from the source-driven order used for unnamed outputs.
+    public var destinationLabels: [UInt32]? = nil
     /// Spatialize stereo: a stereo or mono source upmixed to 5.1 (`StereoUpmixer`) before the rest of the path (Spatial
     /// Audio's 5.1 bed, the outputs in standard order, or the speaker setup). `channels` is then the upmixed stream's.
     public var upmix = false
@@ -205,6 +236,7 @@ public struct OutputPlan: Sendable, Hashable {
             && physicalBitDepth == other.physicalBitDepth && channels == other.channels
             && deviceChannels == other.deviceChannels && spatial == other.spatial && spatialBed == other.spatialBed && upmix == other.upmix
             && encodedFormatID == other.encodedFormatID
+            && destinationLabels == other.destinationLabels
     }
 }
 

@@ -161,6 +161,7 @@ public enum ChannelLayouts {
         case kAudioChannelLabel_LeftWide: [[kAudioChannelLabel_Left]]
         case kAudioChannelLabel_RightWide: [[kAudioChannelLabel_Right]]
         case kAudioChannelLabel_Center: [[kAudioChannelLabel_Left, kAudioChannelLabel_Right]]
+        case kAudioChannelLabel_LFEScreen: [[kAudioChannelLabel_LFE2], [kAudioChannelLabel_LFE3]]
         case kAudioChannelLabel_LFE2, kAudioChannelLabel_LFE3: [[kAudioChannelLabel_LFEScreen]]
         case kAudioChannelLabel_VerticalHeightLeft: [[kAudioChannelLabel_LeftTopMiddle], [kAudioChannelLabel_Left]]
         case kAudioChannelLabel_VerticalHeightRight: [[kAudioChannelLabel_RightTopMiddle], [kAudioChannelLabel_Right]]

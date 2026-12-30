@@ -223,6 +223,8 @@ struct MultichannelDeviceTests {
         let device = Self.device(channels: 8)
         let output = try GoldenRender.render([PlayableItem(url: a), PlayableItem(url: b)], device: device)
         let session = try #require(output.sessions.first)
+        #expect(output.sessions.count == 1, "sessions \(output.sessions.map { ($0.frames, $0.plan.channels) })")
+        try #require(session.frames == 9600 && session.words.count == 9600 * 8, "frames \(session.frames), words \(session.words.count)")
         let samples = session.words.map { Float(bitPattern: $0) }
         let first = ChannelID.identify(Array(samples.prefix(4800 * 8)), stride: 8, frames: 4800, firstFrame: 0)
         let second = ChannelID.identify(Array(samples.dropFirst(4800 * 8)), stride: 8, frames: 4800, firstFrame: 0)

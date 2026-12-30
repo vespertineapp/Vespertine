@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Full A-JOC scene to a labelled 7.1.4 bus. All mixing is on the decode worker.
+// Full A-JOC scene to a labelled 7.1.4 or 9.1.6 bus. All mixing is on the decode worker.
 use macindecode_ac4_scene::*;
 use std::collections::HashMap;
 
-// WAVE mask order: L R C LFE BL BR SL SR TFL TFR TBL TBR.
-pub const MASK: u32 = 0x2d63f;
-const N: usize = 12;
+// L R C LFE BL BR SL SR TFL TFR TBL TBR, then WL WR TML TMR on 9.1.6.
+const N: usize = 16;
 type Gains = [f32; N];
 const ZERO: Gains = [0.; N];
 
@@ -15,7 +14,16 @@ fn split(p: f32) -> (f32, f32) {
 
 // Separable constant-power panning on the normalized room cube. Keep the centre
 // speaker on the screen and low frequencies on the separate LFE element.
-fn pan(x: f32, y: f32, z: f32, size: [f32; 3], zone: u8, snap: bool, gain: f32) -> Option<Gains> {
+fn pan(
+    x: f32,
+    y: f32,
+    z: f32,
+    size: [f32; 3],
+    zone: u8,
+    snap: bool,
+    gain: f32,
+    wide: bool,
+) -> Option<Gains> {
     if ![x, y, z, gain, size[0], size[1], size[2]]
         .iter()
         .all(|v| v.is_finite())
@@ -40,6 +48,10 @@ fn pan(x: f32, y: f32, z: f32, size: [f32; 3], zone: u8, snap: bool, gain: f32) 
         r * front * top,
         l * back * top,
         r * back * top,
+        0.,
+        0.,
+        0.,
+        0.,
     ];
     // Spread along the requested axes without sending signal to the LFE.
     for (a, b, s) in [
@@ -92,7 +104,7 @@ fn pan(x: f32, y: f32, z: f32, size: [f32; 3], zone: u8, snap: bool, gain: f32) 
         tr,
         tr,
     ];
-    for i in 0..N {
+    for i in 0..allowed.len() {
         weights[i] *= allowed[i];
     }
     if weights.iter().sum::<f32>() == 0. {
@@ -112,6 +124,16 @@ fn pan(x: f32, y: f32, z: f32, size: [f32; 3], zone: u8, snap: bool, gain: f32) 
             }
         }
     }
+    // A wide or top-middle speaker lies between two anchors. Transfer
+    // only the power they share, before snapping or ramp interpolation.
+    if wide {
+        for (a, b, mid) in [(0, 6, 12), (1, 7, 13), (8, 10, 14), (9, 11, 15)] {
+            let shared = weights[a].min(weights[b]).max(0.);
+            weights[a] -= shared;
+            weights[b] -= shared;
+            weights[mid] = 2. * shared;
+        }
+    }
     if snap {
         let mut best = 0;
         for i in 1..N {
@@ -126,7 +148,7 @@ fn pan(x: f32, y: f32, z: f32, size: [f32; 3], zone: u8, snap: bool, gain: f32) 
     Some(weights.map(|v| (v.max(0.) / sum).sqrt() * gain))
 }
 
-fn target(state: Option<SceneObjectState>, lfe: bool) -> Option<Gains> {
+fn target(state: Option<SceneObjectState>, lfe: bool, wide: bool) -> Option<Gains> {
     let Some(state) = state else {
         // The LFE has a fixed destination. Its filter can produce samples in
         // the preroll frame before the first object metadata arrives.
@@ -167,6 +189,7 @@ fn target(state: Option<SceneObjectState>, lfe: bool) -> Option<Gains> {
         zone.map_or(0, |z| z.mask()),
         zone.is_some_and(|z| z.snap()),
         gain,
+        wide,
     )
 }
 
@@ -209,7 +232,12 @@ pub struct Renderer {
     ramps: HashMap<SceneElementId, Ramp>,
 }
 impl Renderer {
-    pub fn render(&mut self, frame: Ac4SceneFrame<'_>, out: &mut Vec<f32>) -> Option<()> {
+    pub fn render(
+        &mut self,
+        frame: Ac4SceneFrame<'_>,
+        wide: bool,
+        out: &mut Vec<f32>,
+    ) -> Option<()> {
         let count = frame.timeline().duration_samples() as usize;
         if !(1..=16384).contains(&count) || frame.objects().is_empty() {
             return None;
@@ -217,8 +245,9 @@ impl Renderer {
         if frame.diagnostics().configuration_changed() || frame.diagnostics().discontinuity() {
             self.ramps.clear();
         }
+        let channels = if wide { 16 } else { 12 };
         let base = out.len();
-        out.resize(base + count * N, 0.);
+        out.resize(base + count * channels, 0.);
         let dst = &mut out[base..];
         let mut next = HashMap::new();
         let mut mix = |id: SceneElementId,
@@ -230,7 +259,7 @@ impl Renderer {
                 return None;
             }
             let mut ramp = self.ramps.remove(&id).unwrap_or_default();
-            let start = target(initial, lfe)?;
+            let start = target(initial, lfe, wide)?;
             if ramp.end != start {
                 ramp.set(start, 0);
             }
@@ -242,7 +271,7 @@ impl Renderer {
             let mut known = lfe || initial.is_some();
             for (i, &s) in mono.iter().enumerate() {
                 while let Some(update) = changes.next_if(|u| u.offset_samples() as usize == i) {
-                    let end = target(Some(update.state()), lfe)?;
+                    let end = target(Some(update.state()), lfe, wide)?;
                     if end != ramp.end {
                         ramp.set(end, update.ramp_duration_samples());
                     }
@@ -253,7 +282,7 @@ impl Renderer {
                     return None;
                 }
                 let g = ramp.step();
-                for (v, w) in dst[i * N..(i + 1) * N].iter_mut().zip(g) {
+                for (v, w) in dst[i * channels..(i + 1) * channels].iter_mut().zip(g) {
                     *v += s * w;
                 }
             }
@@ -308,26 +337,26 @@ mod tests {
             (1., -1., 1., 11),
             (-1., 1., 1., 8),
         ] {
-            let gains = pan(x, y, z, [0.; 3], 0, false, 1.).unwrap();
+            let gains = pan(x, y, z, [0.; 3], 0, false, 1., false).unwrap();
             assert_eq!(gains[ch], 1.);
         }
         for zone in 0..=6 {
             for snap in [false, true] {
                 for i in -10..=10 {
                     let p = i as f32 / 10.;
-                    let g = pan(p, -p, p.abs(), [0.3, 0.5, 0.2], zone, snap, 0.75).unwrap();
+                    let g = pan(p, -p, p.abs(), [0.3, 0.5, 0.2], zone, snap, 0.75, false).unwrap();
                     assert_eq!(g[3], 0.);
                     assert!((g.iter().map(|v| v * v).sum::<f32>() - 0.5625).abs() < 1e-5);
                     if snap {
                         assert_eq!(g.iter().filter(|&&v| v != 0.).count(), 1);
                     }
                     if zone == 4 {
-                        assert_eq!(&g[3..], &[0.; 9]);
+                        assert_eq!(&g[3..], &[0.; N - 3]);
                     }
                 }
             }
         }
-        assert!(pan(f32::NAN, 0., 0., [0.; 3], 0, false, 1.).is_none());
+        assert!(pan(f32::NAN, 0., 0., [0.; 3], 0, false, 1., false).is_none());
     }
     #[test]
     fn ramp_retarget() {
@@ -339,5 +368,26 @@ mod tests {
         assert!((r.step()[0] - 0.5).abs() < 1e-6);
         assert_eq!(r.step()[0], 0.);
         assert_eq!(r.step()[0], 0.);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn wide_and_top_middle_anchors() {
+    for (p, index) in [
+        ([-1., 0.5, 0.], 12),
+        ([1., 0.5, 0.], 13),
+        ([-1., 0., 1.], 14),
+        ([1., 0., 1.], 15),
+    ] {
+        let [x, y, z] = p;
+        let g = pan(x, y, z, [0.; 3], 0, false, 1., true).unwrap();
+        assert_eq!(g[index], 1.);
+        assert_eq!(g.iter().sum::<f32>(), 1.);
+        for zone in 0..=6 {
+            let g = pan(x, y, z, [0.3, 0.2, 0.4], zone, false, 1., true).unwrap();
+            assert!((g.iter().map(|v| v * v).sum::<f32>() - 1.).abs() < 1e-5);
+            assert_eq!(g[3], 0.);
+        }
     }
 }

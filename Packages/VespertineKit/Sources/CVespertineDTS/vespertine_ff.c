@@ -63,7 +63,8 @@ static int64_t cache_seek(void *opaque, int64_t offset, int whence) {
     return d->cacheOffset;
 }
 
-static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64_t size, NFFReadAt readAt, char *error, int errorSize) {
+static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64_t size, NFFReadAt readAt,
+                               int64_t knownSamples, NFFCancelled cancelled, bool *interrupted, char *error, int errorSize) {
     NFFDecoder *d = calloc(1, sizeof *d);
     if (!d) return NULL;
     if (readAt) {
@@ -134,14 +135,21 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
     snprintf(d->profile, sizeof d->profile, "%s", profile ? profile : "");
     int64_t duration = st->duration != AV_NOPTS_VALUE ? av_rescale_q(st->duration, st->time_base, (AVRational){1, d->rate})
                      : (d->fmt->duration != AV_NOPTS_VALUE ? av_rescale(d->fmt->duration, d->rate, AV_TIME_BASE) : 0);
-    d->length = duration > 0 ? duration : 0;
+    d->length = duration > 0 ? duration : (knownSamples > 0 ? knownSamples : 0);
     if (d->length == 0) {
         // Some RealAudio muxers write zero for every timestamp. A time-based
         // rewind lands on the last packet. Keep the start recorded by the demuxer.
         d->unclockedRM = !strcmp(d->fmt->iformat->name, "rm") && d->dataStart >= 0;
         // Raw streams (.thd, .mlp) don't say how long they are: add up the packets (no decoding), then rewind.
         int64_t total = 0;
-        while (av_read_frame(d->fmt, d->packet) >= 0) {
+        unsigned packets = 0;
+        for (;;) {
+            if (cancelled && (packets++ & 31u) == 0 && cancelled()) {
+                *interrupted = true;
+                nff_close(d);
+                return NULL;
+            }
+            if (av_read_frame(d->fmt, d->packet) < 0) break;
             if (d->packet->stream_index == d->stream && d->packet->duration > 0) total = av_sat_add64(total, d->packet->duration);
             av_packet_unref(d->packet);
         }
@@ -157,19 +165,25 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
 }
 
 NFFDecoder *nff_open(const char *path, char *error, int errorSize) {
-    return open_source(path, -1, NULL, 0, NULL, error, errorSize);
+    return open_source(path, -1, NULL, 0, NULL, 0, NULL, NULL, error, errorSize);
 }
 
 NFFDecoder *nff_open_cached(const char *path, void *opaque, int64_t size, NFFReadAt readAt, char *error, int errorSize) {
-    return open_source(path, -1, opaque, size, readAt, error, errorSize);
+    return open_source(path, -1, opaque, size, readAt, 0, NULL, NULL, error, errorSize);
 }
 
 NFFDecoder *nff_open_stream(const char *path, int stream, char *error, int errorSize) {
-    return open_source(path, stream, NULL, 0, NULL, error, errorSize);
+    return open_source(path, stream, NULL, 0, NULL, 0, NULL, NULL, error, errorSize);
+}
+
+NFFDecoder *nff_open_stream_checked(const char *path, int stream, int64_t knownSamples, NFFCancelled cancelled,
+                                    bool *interrupted, char *error, int errorSize) {
+    *interrupted = false;
+    return open_source(path, stream, NULL, 0, NULL, knownSamples, cancelled, interrupted, error, errorSize);
 }
 
 NFFDecoder *nff_open_cached_stream(const char *path, int stream, void *opaque, int64_t size, NFFReadAt readAt, char *error, int errorSize) {
-    return open_source(path, stream, opaque, size, readAt, error, errorSize);
+    return open_source(path, stream, opaque, size, readAt, 0, NULL, NULL, error, errorSize);
 }
 
 void nff_close(NFFDecoder *d) {

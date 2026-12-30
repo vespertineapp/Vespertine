@@ -5,13 +5,15 @@
 
 typedef struct VAC4Decoder VAC4Decoder;
 // ims = 0 ordinary, 1 IMS, 2 IMS from Atmos, 3 estimated spatial mix.
-typedef struct { uint64_t length; uint32_t rate, mask, objects, ims; } VAC4Format;
+typedef struct { uint64_t length; uint32_t rate, mask, objects, ims, sceneChannels; } VAC4Format;
 // Caller owns the context until close. No overlapping calls on the same instance.
 typedef int32_t (*VAC4ReadAt)(void * _Nonnull, uint64_t, uint8_t * _Nonnull, int32_t);
-VAC4Decoder * _Nullable vac4_open(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw, bool estimateIMS, VAC4Format * _Nonnull);
+VAC4Decoder * _Nullable vac4_open_scene(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw, bool estimateIMS, bool wide, VAC4Format * _Nonnull);
 void vac4_close(VAC4Decoder * _Nonnull);
 bool vac4_seek(VAC4Decoder * _Nonnull, uint64_t frame);
-// Interleaved Float32 in ascending WAVE speaker-mask order. Returns frames, 0 at EOF, -1 on error.
+// Interleaved Float32. Channel presentations use ascending WAVE speaker-mask order.
+// Rendered scenes have mask 0, sceneChannels 12 or 16 and use L R C LFE BL BR
+// SL SR TFL TFR TBL TBR followed on wide outputs by WL WR TML TMR. Returns frames, 0 at EOF, -1 on error.
 int32_t vac4_read(VAC4Decoder * _Nonnull, float * _Nonnull, int32_t capacityFrames);
 
 typedef struct VAC4Carrier VAC4Carrier;
@@ -24,9 +26,17 @@ int64_t vac4_carrier_seek(VAC4Carrier * _Nonnull, uint64_t frame);
 void vac4_carrier_close(VAC4Carrier * _Nonnull);
 
 typedef struct VJOCDecoder VJOCDecoder;
-VJOCDecoder * _Nullable vjoc_open(void);
+VJOCDecoder * _Nullable vjoc_open_scene(bool wide);
 // One complete E-AC-3 access unit, or size zero once to drain. Interleaved
-// 48 kHz Float32, 12 channels in WAVE order. Negative on error.
+// 48 kHz Float32, 12 or 16 channels in scene order. Negative on error.
 int32_t vjoc_push(VJOCDecoder * _Nonnull, const uint8_t * _Nullable packet, int32_t size,
                   float * _Nonnull, int32_t capacityFrames);
 void vjoc_close(VJOCDecoder * _Nonnull);
+
+typedef struct VTrueHDRenderer VTrueHDRenderer;
+VTrueHDRenderer * _Nullable vthd_open(void);
+// One complete 48 kHz TrueHD unit. Writes 40 interleaved 7.1.4 frames
+// in WAVE order or returns -1 for an unsupported or damaged presentation.
+int32_t vthd_push(VTrueHDRenderer * _Nonnull, const uint8_t * _Nonnull packet, int32_t size,
+                  float * _Nonnull, int32_t capacityFrames);
+void vthd_close(VTrueHDRenderer * _Nonnull);

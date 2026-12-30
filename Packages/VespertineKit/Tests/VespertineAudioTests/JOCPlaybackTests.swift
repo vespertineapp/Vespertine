@@ -8,32 +8,48 @@ import Testing
 struct JOCPlaybackTests {
     let url = Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats")!
 
-    @Test("Centre, top front left, top back right, rear left, side right and bass retain their own destinations")
-    func speakers() throws {
-        let source = try SourceOpener.probe(url)
+    @Test("Centre, top front left, top back right, rear left, side right and bass retain their own destinations", arguments: [ImmersiveLayout.surround714, .surround916])
+    func speakers(layout: ImmersiveLayout) throws {
+        try verify(url, layout: layout, destinations: [[2], [8], [11], [4], [7], [3]])
+    }
+
+    @Test("Wides and top middles play independently on 9.1.6 and split across neighbours on 7.1.4",
+          arguments: [ImmersiveLayout.surround714, .surround916])
+    func wides(layout: ImmersiveLayout) throws {
+        let wide = try #require(Bundle.module.url(forResource: "joc-916.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let targets = layout.wide ? [[12], [13], [14], [15], [9], [10]] : [[0, 6], [1, 7], [8, 10], [9, 11], [9], [10]]
+        try verify(wide, layout: layout, destinations: targets)
+    }
+
+    private func verify(_ url: URL, layout: ImmersiveLayout, destinations: [[Int]]) throws {
+        let channels = layout.roles.count
+        let source = try SourceOpener.probe(url, sceneLayout: layout)
         try #require(source.format.codec == DolbyAtmos.codecName)
-        #expect(source.format.channelLabels?.count == 12)
+        #expect(source.format.channelLabels == layout.roles.map(\.channelLabel))
+        #expect(!source.matchesScene(layout.wide ? .surround714 : .surround916, estimateIMS: false))
+        let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000,
+                              physicalBitDepth: 32, channels: channels, dsdConvertedToPCM: false, reason: "")
         #expect(source.decoderName.contains("OpenJOC"))
-        let decoder = try SourceOpener.pcmDecoder(for: url)
-        try #require(decoder.processingFormat.channelCount == 12)
+        let decoder = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: url))
+        try #require(decoder.processingFormat.channelCount == channels)
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 997))
-        var samples = [[Float]](repeating: [], count: 12)
+        var samples = [[Float]](repeating: [], count: channels)
         repeat {
             try decoder.decode(into: buffer)
-            for c in 0..<12 {
+            for c in 0..<channels {
                 samples[c] += UnsafeBufferPointer(start: buffer.floatChannelData![c], count: Int(buffer.frameLength))
             }
         } while buffer.frameLength > 0
         try #require(samples.allSatisfy { $0.count == 25 * 1536 && $0.allSatisfy(\.isFinite) })
-        for (i, channel) in [2, 8, 11, 4, 7, 3].enumerated() {
+        for (i, targets) in destinations.enumerated() {
             let start = i * 6144 + 2048
-            for c in 0..<12 {
+            for c in 0..<channels {
                 let energy = samples[c][start..<(start + 2048)].reduce(Float.zero) { $0 + $1 * $1 }
-                #expect(c == channel ? energy > 1 : energy < 0.1)
+                #expect(targets.contains(c) ? energy > 1 : energy < 0.1)
             }
             try decoder.seek(to: Int64(start))
             try decoder.decode(into: buffer)
-            for c in 0..<12 {
+            for c in 0..<channels {
                 #expect(samples[c][start..<(start + 997)].elementsEqual(UnsafeBufferPointer(start: buffer.floatChannelData![c], count: 997)))
             }
         }

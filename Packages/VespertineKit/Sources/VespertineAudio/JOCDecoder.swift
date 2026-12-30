@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Local 7.1.4 render of E-AC-3 with Joint Object Coding. The bitstream path
+// Local 7.1.4 or 9.1.6 render of E-AC-3 with Joint Object Coding. The bitstream path
 // opens its own packet reader. No object work runs in the output callback.
 import AVFAudio
 import CVespertineDTS
@@ -13,10 +13,12 @@ final class JOCDecoder: NSObject, PCMDecoding {
     private var handle: OpaquePointer?
     private var pending: DolbyFrames.Frame?
     private var drained = false
-    private var output = [Float](repeating: 0, count: 4096 * 12)
+    private var output: [Float]
+    let sceneLayout: ImmersiveLayout
+    private let channels: Int
     private var cursor = 0
     private var count = 0
-    let processingFormat = DTSDecoder.format(rate: 48_000, channels: 12, mask: 0x2d63f)
+    let processingFormat: AVAudioFormat
     var sourceFormat: AVAudioFormat { processingFormat }
     var inputSource: InputSource { (try? InputSource(for: url)) ?? InputSource(data: Data()) }
     var isOpen: Bool { handle != nil }
@@ -26,7 +28,11 @@ final class JOCDecoder: NSObject, PCMDecoding {
     var length: AVAudioFramePosition { source.totalSamples }
     private(set) var position: AVAudioFramePosition = 0
 
-    init(url: URL, source: DolbyFrameSource, stream: Int?) {
+    init(url: URL, source: DolbyFrameSource, stream: Int?, sceneLayout: ImmersiveLayout = .surround714) {
+        self.sceneLayout = sceneLayout
+        processingFormat = sceneLayout.format
+        channels = sceneLayout.roles.count
+        output = [Float](repeating: 0, count: 4096 * channels)
         self.url = url
         self.source = source
         self.stream = stream
@@ -56,7 +62,7 @@ final class JOCDecoder: NSObject, PCMDecoding {
 
     private func reset() throws {
         try close()
-        guard let session = vjoc_open() else { throw DTSError.decoding }
+        guard let session = vjoc_open_scene(sceneLayout.wide) else { throw DTSError.decoding }
         handle = session
         pending = nil
         drained = false
@@ -103,12 +109,14 @@ final class JOCDecoder: NSObject, PCMDecoding {
 
     func seek(to frame: AVAudioFramePosition) throws {
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
+        if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         if frame == length { position = frame; return }
         // Reconstruct filter and spatial history before handing samples out.
         // A random access packet can lack metadata. Retry from the beginning.
         let start = max(0, frame - 64 * 1536)
         do { try preroll(from: start, to: frame) }
         catch {
+            if error is CancellationError || NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             guard start > 0 else { throw error }
             try preroll(from: 0, to: frame)
         }
@@ -121,6 +129,7 @@ final class JOCDecoder: NSObject, PCMDecoding {
         try prime()
         position = actual
         while position < frame {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
             let step = min(frame - position, Int64(count - cursor))
             cursor += Int(step)
@@ -141,8 +150,8 @@ final class JOCDecoder: NSObject, PCMDecoding {
         while done < want {
             if cursor == count, try !refill() { break }
             let n = min(want - done, count - cursor)
-            for c in 0..<12 {
-                for i in 0..<n { planes[c][done + i] = output[12 * (cursor + i) + c] }
+            for c in 0..<channels {
+                for i in 0..<n { planes[c][done + i] = output[channels * (cursor + i) + c] }
             }
             done += n
             cursor += n

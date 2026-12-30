@@ -534,7 +534,7 @@ final class SystemBedDecoder: @unchecked Sendable {
     /// `item`: the song played, so a track of a CUE-split file is read from its own stretch, not from the file's start.
     convenience init(decodingWith url: URL, item: PlayableItem? = nil) {
         self.init(makeReader: { seconds in
-            try PCMBedReader(decoder: try SourceOpener.pcmDecoder(for: url, item: item, renderJOC: false), seconds: seconds)
+            try PCMBedReader(decoder: try SourceOpener.pcmDecoder(for: url, item: item, renderDolbyObjects: false), seconds: seconds)
         })
     }
 
