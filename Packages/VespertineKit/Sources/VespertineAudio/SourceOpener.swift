@@ -85,7 +85,8 @@ final class ProbedSource: @unchecked Sendable {
     let ac4Carrier: AC4CarrierDecoder?
     private let trueHDRequested: Bool
     private let carrierRates: Set<Double>
-    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true) -> Bool {
+    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true, decodeDolbyE: Bool = false) -> Bool {
+        if format.codec == "Dolby E", !decodeDolbyE { return false }
         if format.codec == "Dolby Atmos (TrueHD)", trueHDRequested != renderTrueHDObjects { return false }
         // Keep failed preflights and carrier-only probes tied to the original link choices too.
         if pcm is AC4Decoder || ac4Carrier != nil, carrierRates != Set(ac4Rates) { return false }
@@ -211,7 +212,7 @@ enum SourceOpener {
     /// `area` picks an SACD image's area (stereo when nil), `dvd` a DVD-Video's LPCM run (its first track's when
     /// nil), `audioStream` a Matroska or WebM file's audio stream (the best one when nil); other files ignore them.
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
-                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
+                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714, decodeDolbyE: Bool = false) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
         let waveFile = ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext)
         if waveFile {
