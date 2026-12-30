@@ -231,15 +231,21 @@ enum BitstreamPacker {
 struct EAC3Grouper {
     private var frames: [DolbyFrames.Frame] = []
     private var blocks = 0
+    private var bytes = 0
+    /// What one burst can carry. Frames past it (a stream that never starts audio again) are let go as a group the
+    /// framer refuses, instead of being collected until the end of the file.
+    static let limit = IEC61937.room(period: 6144)
 
     /// Adds a frame; returns a finished burst's frames when this frame starts the next one.
     mutating func add(_ frame: DolbyFrames.Frame) -> [DolbyFrames.Frame]? {
         var done: [DolbyFrames.Frame]?
         if frame.startsAudio {
-            if blocks >= 6 { done = frames; frames = []; blocks = 0 }
+            if blocks >= 6 { done = frames; frames = []; blocks = 0; bytes = 0 }
             blocks += frame.blocks
         }
         frames.append(frame)
+        bytes += frame.bytes.count
+        if done == nil, bytes > Self.limit { done = frames; frames = []; blocks = 0; bytes = 0 }
         return done
     }
 
@@ -249,7 +255,7 @@ struct EAC3Grouper {
         return frames.isEmpty ? nil : frames
     }
 
-    mutating func reset() { frames = []; blocks = 0 }
+    mutating func reset() { frames = []; blocks = 0; bytes = 0 }
 }
 
 /// Checks that every independent frame of a Dolby Digital Plus burst brings the same set of dependent and other
@@ -575,12 +581,18 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     /// sample) if the framer refuses it. A short last group is expected at the end of a stream and not counted.
     private func eac3Carrier(_ group: [DolbyFrames.Frame], last: Bool) -> [Int16] {
         let blocks = group.filter(\.startsAudio).reduce(0) { $0 + $1.blocks }
-        guard eac3Sets.accepts(group) else {
+        // The stream's set changes only with a burst that goes out.
+        var sets = eac3Sets
+        guard sets.accepts(group) else {
+            eac3Sets = sets
             concealedFrames += 1
             return IEC61937.silence(frames: blocks * 256 * Int(ratio))
         }
-        do throws(BurstError) { return try IEC61937.eac3Burst(group.map(\.bytes)) }
-        catch {
+        do throws(BurstError) {
+            let burst = try IEC61937.eac3Burst(group.map(\.bytes))
+            eac3Sets = sets
+            return burst
+        } catch {
             if !(last && error == .blocks(blocks) && blocks < 6) { concealedFrames += 1 }
             return IEC61937.silence(frames: blocks * 256 * Int(ratio))
         }

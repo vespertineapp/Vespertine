@@ -274,6 +274,31 @@ struct BitstreamTests {
         #expect(decoder.concealedFrames == 1)
     }
 
+    @Test("A stream that never starts audio again is not collected without end: a group stops at what a burst can carry")
+    func runawayGroup() throws {
+        let independent = try #require(DolbyFrames.frame(in: eac3Frame(bytes: 200, blocks: 6, tag: 0), at: 0))
+        let dependent = try #require(DolbyFrames.frame(in: eac3Frame(bytes: 4000, blocks: 6, dependent: true, tag: 1), at: 0))
+        var grouper = EAC3Grouper()
+        #expect(grouper.add(independent) == nil)
+        var released = 0
+        for _ in 0..<100 {
+            if grouper.add(dependent) != nil { released += 1 }
+        }
+        // 400 kB of dependent frames, no independent one: let go in groups no bigger than one burst plus a frame.
+        #expect(released >= 14)
+
+        var stream = eac3Frame(bytes: 200, blocks: 6, tag: 0)
+        for _ in 0..<100 { stream += eac3Frame(bytes: 4000, blocks: 6, dependent: true, tag: 1) }
+        stream += eac3Frame(bytes: 200, blocks: 6, tag: 2)
+        let url = try temporaryFile(stream)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let out = try Self.carrier(decoder)
+        #expect(unpack(out, lengthInBytes: true).isEmpty)
+        #expect(out.count <= 2 * 6144 * 2 && out.allSatisfy { $0 == 0 })
+        #expect(decoder.concealedFrames >= 2)
+    }
+
     // MARK: The framers check their input (blind-agent findings B-01 to B-03, docs/VERIFICATION-BLIND.md)
 
     /// A synthetic AC-3 syncframe: 48 kHz, frmsizecod 16 (256 words), bsid 8, `bsmod`.
