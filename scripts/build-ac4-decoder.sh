@@ -3,9 +3,9 @@
 # rustup target add aarch64-apple-darwin x86_64-apple-darwin). No Rust dependency at app build time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-revision=09199847d32f754917f538a57d70c0128a928e5b
-# Upstream rewrote its history on 30 December 2026; this revision is no longer on GitHub. Point
-# VESPERTINE_AC4_CORE_URL at a copy that holds it (tree ef40ae787f01401ec89b0484333dd9e0e58a08b2).
+# MacinDecode-AC4-Core v0.3.0 (tag v0.3.0, tree 023e1e4e86de7eb516515a9b9faf3871d5e171d0).
+revision=adc69b032d9aa9d6f19b96d3564e6d7df4288c7c
+# VESPERTINE_AC4_CORE_URL: any git remote that serves this revision, such as a local clone.
 core_url=${VESPERTINE_AC4_CORE_URL:-https://github.com/SakuzyPeng/MacinDecode-AC4-Core.git}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

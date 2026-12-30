@@ -21,7 +21,7 @@ Vespertine source is GPL-3.0-or-later (see [LICENSE](LICENSE)). The combined Mac
 | LAME | LGPL-2.0 | MP3, from SFBAudioEngine's bundled libraries | https://lame.sourceforge.io |
 | TTA | LGPL-3.0 | True Audio | https://sourceforge.net/projects/tta/ |
 | DUMB (CDUMB 2.0.3) | DUMB license (zlib-like) | Tracker formats | https://github.com/kode54/dumb |
-| MacinDecode-AC4-Core | MIT | AC-4 channel PCM, IMS metadata and A-JOC scenes | [Pinned source](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) |
+| MacinDecode-AC4-Core 0.3.0 | MIT | AC-4 channel PCM, IMS metadata and A-JOC scenes | [Source (v0.3.0)](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/v0.3.0) |
 | oadec 0.22.0 (blast1see) | GPL-3.0-only | TrueHD object decoding and speaker rendering | [Pinned source](https://github.com/blast1see/oadec/tree/8f47ba17708561dd12dd1b47a92db77ca38af2b2), [notice](App/Licenses/oadec.txt) |
 | OpenJOC 0.23.0 | Apache-2.0 | E-AC-3 JOC reconstruction and speaker rendering, without embedded HRTFs | [Source](https://github.com/chyinan/OpenJOC/tree/af2eb28cb87f0e953ad248b0053b21ba3cb0ce4b) |
 | Rust standard library and libm 0.2.16 (decoder dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
@@ -35,7 +35,7 @@ The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded i
 
 ## TrueHD objects
 
-The [TrueHD adapter](scripts/ac4/src/truehd.rs) links six oadec crates under GPL-3.0-only. The project contributor agreement does not change upstream rights. The universal archive is built in one pass from the locked [manifest](scripts/ac4/Cargo.toml) by [build-ac4-decoder.sh](scripts/build-ac4-decoder.sh), which fetches oadec and MacinDecode at pinned revisions. A binary release must offer the corresponding source under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html): this repository at the release tag, the two pinned upstream revisions and the crate sources named in [Cargo.lock](scripts/ac4/Cargo.lock). MacinDecode rewrote its public history on 30 December 2026, so its pinned revision (tree `ef40ae787f01401ec89b0484333dd9e0e58a08b2`) can no longer be fetched from GitHub. Until a copy is hosted with this repository, a release has to supply that source itself. `VESPERTINE_AC4_CORE_URL` points the build at such a copy. The ETSI table inputs are ETSI copyright and not included; the build downloads them from ETSI and checks their SHA-256.
+The [TrueHD adapter](scripts/ac4/src/truehd.rs) links six oadec crates under GPL-3.0-only. The project contributor agreement does not change upstream rights. The universal archive is built in one pass from the locked [manifest](scripts/ac4/Cargo.toml) by [build-ac4-decoder.sh](scripts/build-ac4-decoder.sh), which fetches oadec and MacinDecode at pinned revisions. A binary release must offer the corresponding source under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html): this repository at the release tag, the two pinned upstream revisions and the crate sources named in [Cargo.lock](scripts/ac4/Cargo.lock). The ETSI table inputs are ETSI copyright and not included; the build downloads them from ETSI and checks their SHA-256.
 
 oadec's synthetic Atmos scene is not in this repository. It was encoded with Dolby Encoding Engine and has no redistribution terms of its own. [fetch-truehd-scene.sh](scripts/fetch-truehd-scene.sh) downloads it from the pinned revision for the optional object tests.
 
