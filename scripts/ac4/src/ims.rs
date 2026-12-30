@@ -322,6 +322,55 @@ mod tests {
     }
 
     #[test]
+    fn dependent_ims_markers_outlive_the_codec_preroll() {
+        use crate::{Format, Unit, preroll_start};
+
+        // Every audio unit can be decoded independently. Only the first
+        // spatial control is independent, well over a second before the seek.
+        let units: Vec<_> = (0..64)
+            .map(|i| Unit {
+                offset: i,
+                size: 1,
+                start: i * 2048,
+                sync: true,
+            })
+            .collect();
+        let target = 51 * 2048 + 123;
+        let format = Format {
+            rate: 48000,
+            ims: 3,
+            scene_channels: 16,
+            ..Format::default()
+        };
+        let pcm = test_signal(units.len() * 2048);
+        let history = |first: usize| {
+            let mut estimate = Estimate::new(true);
+            let mut out = Vec::new();
+            for (index, unit) in units.iter().enumerate().skip(first) {
+                estimate.control(unit.start as i64, index == 0);
+                let pair = &pcm[index * 4096..(index + 1) * 4096];
+                estimate.render(unit.start as i64, pair, &mut out).unwrap();
+            }
+            estimate.finish(&mut out).unwrap();
+            let offset = (target - units[first].start) as usize * 16;
+            out[offset..offset + 512 * 16].to_vec()
+        };
+        let first = preroll_start(&units, format, true, target);
+        let reference = history(0);
+        assert!(reference.chunks_exact(16).any(|d| d[6].abs() > 0.001));
+        assert_eq!(history(first), reference);
+        let compatible = Format {
+            ims: 2,
+            mask: 3,
+            scene_channels: 0,
+            ..format
+        };
+        let sync = preroll_start(&units, compatible, false, target);
+        assert!(sync > 0);
+        assert_ne!(history(sync), reference);
+    }
+
+    #[test]
     fn independent_anchor_recovery() {
         let mut e = Estimate::new(true);
         for (t, key) in [
