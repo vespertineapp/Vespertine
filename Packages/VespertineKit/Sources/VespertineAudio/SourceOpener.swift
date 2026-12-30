@@ -193,7 +193,7 @@ enum SourceOpener {
 
     static var supportedExtensions: Set<String> {
         AudioDecoder.supportedPathExtensions.union(DSDDecoder.supportedPathExtensions).union(dolbyExtensions)
-            .union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(sacdExtensions).union(dvdFolderExtensions).union(undecodableExtensions).union(["amb"])
+            .union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(sacdExtensions).union(dvdFolderExtensions).union(undecodableExtensions).union(["amb", "bw64", "bwf", "rf64"])
     }
 
     /// Disc images: SACD, or DVD-Video (read in place).
@@ -213,12 +213,14 @@ enum SourceOpener {
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
                       estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
-        if ["wav", "wave", "bwf", "amb"].contains(ext) {
-            if let decoder = try BFormatDecoder.probe(url) {
+        if ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext) {
+            if let decoder = try SpatialWaveDecoder.probe(url) {
                 let pcm = decoder.processingFormat
-                let format = SourceFormat(encoding: .pcm, codec: "Ambisonics B-Format", sampleRate: pcm.sampleRate,
-                                          bitDepth: nil, channels: Int(pcm.channelCount))
-                return ProbedSource(url: url, format: format, decoderName: "FuMa · first-order speaker render", pcm: decoder, dsd: nil)
+                let codec = decoder.directSpeakers ? "ADM DirectSpeakers" : "Ambisonics B-Format"
+                let name = decoder.directSpeakers ? "PCM · ADM DirectSpeakers (CHNA)" : "FuMa · first-order speaker render"
+                let format = SourceFormat(encoding: .pcm, codec: codec, sampleRate: pcm.sampleRate,
+                                          bitDepth: decoder.bitDepth, channels: Int(pcm.channelCount))
+                return ProbedSource(url: url, format: format, decoderName: name, pcm: decoder, dsd: nil)
             }
             if ext == "amb" { throw SourceOpenerError.unsupported(url) }
         }
@@ -651,7 +653,7 @@ enum SourceOpener {
         }
         switch ext {
         case "flac", "oga": return "FLAC"
-        case "wav", "wave", "w64", "rf64", "bwf": return "WAV"
+        case "wav", "wave", "w64", "rf64", "bw64", "bwf": return "WAV"
         case "aif", "aiff", "aifc": return "AIFF"
         case "caf": return "CAF"
         case "ape": return "APE"
@@ -697,7 +699,7 @@ public enum SourceInspector {
     public static var supportedExtensions: Set<String> { SourceOpener.supportedExtensions }
     public static var containerExtensions: Set<String> { FFmpegDecoder.containers }
     /// Formats with no tag container of their own (read from the decoder and the file name).
-    public static var untaggedExtensions: Set<String> { SourceOpener.dolbyExtensions.union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(SourceOpener.undecodableExtensions).union(["amb"]) }
+    public static var untaggedExtensions: Set<String> { SourceOpener.dolbyExtensions.union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(SourceOpener.undecodableExtensions).union(["amb", "bw64", "bwf", "rf64"]) }
 
     /// A recognized format to report if a decoder could not open the file.
     public static func undecodable(_ url: URL) -> UndecodedFormat? {
