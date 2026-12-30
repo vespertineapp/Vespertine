@@ -17,7 +17,6 @@ private final class SlowLink: @unchecked Sendable {
     private var log: [(kind: Kind, at: Date)] = []
     private var order: [Kind] = []
     private var held: DispatchSemaphore?
-    private var arrived = DispatchSemaphore(value: 0)
     private var onPlayback: ((Int) -> Void)?
     private var songStart: (position: Int, scansInFlight: Int)?
 
@@ -30,15 +29,14 @@ private final class SlowLink: @unchecked Sendable {
         return hold
     }
 
-    /// Blocks until the held scan request has reached the point of waiting.
-    func waitUntilHeld() { arrived.wait() }
+    /// The scan takes the hold under the lock before it waits on the I/O queue.
+    var waitingForNextScan: Bool { lock.withLock { held != nil } }
 
     /// Runs `body` with the number of song requests that have gone over the link, after each one.
     func afterEachPlayback(_ body: @escaping (Int) -> Void) { lock.withLock { onPlayback = body } }
 
     func request(_ kind: Kind) {
         if kind == .scan, let hold = lock.withLock({ () -> DispatchSemaphore? in defer { held = nil }; return held }) {
-            arrived.signal()
             hold.wait()
         }
         wire.sync {
@@ -208,8 +206,14 @@ struct NetworkPriorityTests {
         let hold = link.holdNextScan()
         link.afterEachPlayback { if $0 == 1 { hold.signal() } }
         let scan = ScanLoad(link: link, gate: gate, width: 1)
-        defer { Task { await scan.stop() } }
-        link.waitUntilHeld()
+        defer {
+            hold.signal()   // Also release the I/O queue if setup or the copy throws.
+            Task { await scan.stop() }
+        }
+        // ScanLoad starts a detached task. Blocking the last cooperative worker here
+        // can keep that task from ever submitting the scan to the I/O queue.
+        let admitted = await waitFor(patience: 300) { !link.waitingForNextScan }
+        try #require(admitted, "the scan never reached the hold before the wire")
         #expect(gate.running == 1)
 
         let pressed = link.position
