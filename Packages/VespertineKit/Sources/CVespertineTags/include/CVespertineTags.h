@@ -17,7 +17,8 @@ typedef struct NVTMultiValued NVTMultiValued;
 NVTMultiValued *_Nullable nvt_multivalued_read(const char *_Nonnull path);
 /// How many fields the set holds.
 int nvt_multivalued_count(const NVTMultiValued *_Nonnull set);
-/// Puts back every field of `set` that the file now holds with only its first value, or not at all, except the
+/// Puts back every field of `set` that the file now holds with only its first value, or its values joined into one
+/// (" / " or ", ", as the tag reader passes them on), or not at all, except the
 /// `skipCount` property names in `skip` (fields that were edited on purpose). Returns how many fields it
 /// restored, or -1 if the file couldn't be read or saved.
 int nvt_multivalued_restore(const NVTMultiValued *_Nonnull set, const char *_Nonnull path,

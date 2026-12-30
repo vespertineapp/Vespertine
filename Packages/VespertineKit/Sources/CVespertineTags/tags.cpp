@@ -46,9 +46,15 @@ int nvt_multivalued_restore(const NVTMultiValued *set, const char *path, const c
     TagLib::PropertyMap restore;
     for (const auto &[key, values] : set->fields) {
         if (skipped.count(key.upper())) continue;
-        // Only a field the save cut down to its first value (or dropped): anything else was changed on purpose.
+        // Only a field the save cut down to its first value, or to its values joined into one the way the tag reader
+        // passes them on (" / " for ID3v2 and APE, ", " for MP4), or dropped: anything else was changed on purpose.
         auto it = now.find(key);
-        if (it != now.end() && !(it->second.size() == 1 && it->second.front() == values.front())) continue;
+        if (it != now.end()) {
+            const TagLib::StringList &saved = it->second;
+            const bool cut = saved.size() == 1 && (saved.front() == values.front() || saved.front() == values.toString(" / ")
+                                                   || saved.front() == values.toString(", "));
+            if (!cut) continue;
+        }
         now.replace(key, values);
         restore.replace(key, values);
     }
