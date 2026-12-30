@@ -18,6 +18,8 @@ struct SurroundFormatTests {
         let source = try SourceOpener.probe(url, audioStream: stream)
         try #require(source.format.codec == "DTS")
         #expect(SourceInspector.canBitstream(url, codec: source.format.codec))
+        #expect(!source.canBitstream(PlayableItem(url: url, regionStartFrame: 1, regionFrameLength: 500)))
+        #expect(source.canBitstream(PlayableItem(url: url, audioStream: stream)))
         let plan = FormatPlanner.plan(source: source.format, device: TrueHDOutputTests.receiver(nil), bitstream: true)
         try #require(plan.mode == .bitstream)
         let decoder = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: url))
@@ -105,5 +107,56 @@ struct SurroundFormatTests {
             try input.write(to: url)
             #expect(throws: (any Error).self) { try SourceOpener.probe(url) }
         }
+    }
+
+    @Test("Core framing requires an exact size, sync, packing and matching clock")
+    func dtsPacking() throws {
+        let url = try fixture("core-51.dts")
+        let raw = try Data(contentsOf: url)
+        let be = Array(raw.prefix(1024))
+        var le = be
+        for i in stride(from: 0, to: le.count, by: 2) { le.swapAt(i, i + 1) }
+        let reference = try DTSCoreCarrierDecoder.wrap(be, rate: 48_000)
+        #expect(try DTSCoreCarrierDecoder.wrap(le, rate: 48_000) == reference)
+        #expect(throws: (any Error).self) { try DTSCoreCarrierDecoder.wrap(be, rate: 44_100) }
+        for invalid in [Array(be.dropLast()), be + [0x64, 0x58, 0x20, 0x25], [0x1f, 0xff, 0xe8, 0] + Array(be.dropFirst(4))] {
+            #expect(throws: (any Error).self) { try DTSCoreCarrierDecoder.wrap(invalid, rate: 48_000) }
+        }
+        let bad = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".dts")
+        defer { try? FileManager.default.removeItem(at: bad) }
+        try (raw + Data([0x7f, 0xfe, 0x80])).write(to: bad)
+        #expect(throws: (any Error).self) { try DTSCoreCarrierDecoder(url: bad, stream: nil, rate: 48_000) }
+        #expect(throws: (any Error).self) {
+            try NetworkPlaybackCache.cancellingReads(when: { true }) {
+                try DTSCoreCarrierDecoder(url: url, stream: nil, rate: 48_000)
+            }
+        }
+    }
+
+    @Test("Horizontal FuMa preserves signed 24-bit samples and accepts odd data padding")
+    func horizontal() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".amb")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var padded = wave(3, 1, 24, Data([0, 0, 0, 0, 0, 0x80, 0, 0, 0]))
+        padded.append(0)
+        padded[4] += 1
+        try padded.write(to: url)
+        let decoder = try SourceOpener.pcmDecoder(for: url)
+        try #require(decoder.processingFormat.channelCount == 4)
+        let b = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 8))
+        try decoder.decode(into: b)
+        #expect((0..<4).map { b.floatChannelData![$0][0] } == [-0.25, -0.25, 0.25, 0.25])
+        #expect(throws: (any Error).self) { try decoder.seek(to: 2) }
+    }
+
+    @Test("Nonfinite sound-field components are rejected before reaching the mixer")
+    func nonfinite() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try wave(4, 3, 32, Data([0, 0, 0x80, 0x7f]) + Data(count: 12)).write(to: url)
+        let decoder = try SourceOpener.pcmDecoder(for: url)
+        let b = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 8))
+        #expect(throws: (any Error).self) { try decoder.decode(into: b) }
+        #expect(b.frameLength == 0)
     }
 }

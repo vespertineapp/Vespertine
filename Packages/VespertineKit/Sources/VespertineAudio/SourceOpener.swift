@@ -97,6 +97,19 @@ final class ProbedSource: @unchecked Sendable {
     var systemAtmos: Bool { format.canUseSystemAtmos }
     fileprivate var selectedStream: Int? { (pcm as? FFmpegDecoder)?.stream ?? (pcm as? JOCDecoder)?.stream ?? (pcm as? TrueHDObjectDecoder)?.stream }
 
+    // Owned by the engine's decoder thread. Preflight only on a requested receiver route,
+    // before opening the device. The original PCM decoder is still at the start on failure.
+    fileprivate var dtsCore: DTSCoreCarrierDecoder?
+    func canBitstream(_ item: PlayableItem) -> Bool {
+        guard SourceInspector.canBitstream(url, codec: format.codec) else { return false }
+        guard format.codec == "DTS", !(pcm is DTSDecoder) else { return true }
+        guard pcm is FFmpegDecoder, item.regionStartFrame == nil, item.regionFrameLength == nil else { return false }
+        if dtsCore == nil {
+            dtsCore = try? DTSCoreCarrierDecoder(url: url, stream: selectedStream, rate: format.sampleRate)
+        }
+        return dtsCore != nil
+    }
+
     fileprivate init(url: URL, format: SourceFormat, decoderName: String, pcm: PCMDecoding?, dsd: DSDDecoding?, sacd: SACDImage.Area? = nil, dstDSDIFF: DSTDSDIFFInfo? = nil,
                      wavPackDSD: Bool = false, ac4Carrier: AC4CarrierDecoder? = nil, ac4Rates: [Double] = [], trueHDRequested: Bool = true) {
         self.trueHDRequested = trueHDRequested
@@ -489,6 +502,12 @@ enum SourceOpener {
             } else if let dts = probed.pcm as? DTSDecoder {
                 decoder = dts.carrier
                 try decoder.seek(to: 0)
+            } else if probed.format.codec == "DTS" {
+                guard probed.canBitstream(item), let core = probed.dtsCore,
+                      core.processingFormat.sampleRate == plan.deviceSampleRate, plan.channels == 2
+                else { throw SourceOpenerError.unsupported(probed.url) }
+                try core.seek(to: 0)
+                return core
             } else if BitstreamFormat(codec: probed.format.codec) == .truehd {
                 // Dolby TrueHD: its access units in MAT frames, on the stream of the file that was picked.
                 decoder = try TrueHDBitstreamDecoder.open(url: probed.url, stream: probed.selectedStream, channels: plan.channels)
@@ -690,11 +709,12 @@ public enum SourceInspector {
     public static var dvdFolderExtensions: Set<String> { SourceOpener.dvdFolderExtensions }
 
     /// Whether this file can go to a receiver untouched: Dolby streams (Dolby TrueHD only where the output has a format
-    /// for it, which the planner checks), and DTS CDs (the stored bitstream).
+    /// for it, which the planner checks), DTS CDs and candidate DTS cores subject to packet validation.
     public static func canBitstream(_ url: URL, codec: String) -> Bool {
         if DolbyAC4.decoded(codec) || codec == DolbyAC4.codecName { return true }
         guard let kind = BitstreamFormat(codec: codec) else { return false }
-        return kind != .dts || !FFmpegDecoder.extensions.contains(url.pathExtension.lowercased())
+        let ext = url.pathExtension.lowercased()
+        return kind != .dts || !FFmpegDecoder.extensions.contains(ext) || DTSCoreCarrierDecoder.extensions.contains(ext)
     }
 
     package static func dvdAudioTitles(_ url: URL) -> [(ref: DVDStreamRef, format: SourceFormat, duration: Double)] {
