@@ -9,7 +9,7 @@ func check(_ condition: Bool, _ message: String) throws {
 
 func smoke(_ root: URL) throws {
     func input(_ name: String) throws -> Data {
-        try Data(contentsOf: root.appendingPathComponent(name))
+        try boundedInput(root.appendingPathComponent(name), limit: IAMFProgram.limit)
     }
     var accepted: [String] = []
     for id in ["000000_3", "000007", "000014", "000016", "000022", "000025", "000027", "000028", "000040",
@@ -27,6 +27,26 @@ func smoke(_ root: URL) throws {
         var bad = file
         bad.replaceSubrange(0..<16, with: [0,0,0,1,109,111,111,118] + Array(repeating: UInt8.max, count: 8))
         try check((try? IAMFProgram(bad)) == nil, "Overflowing MP4 box")
+    }
+    for id in ["000026", "000119", "000120", "000122", "000129", "000130"] {
+        let valid = try IAMFProgram(input("test_\(id).iamf"))
+        try check(try IAMFRenderer(valid, output: 0).mix.id == 42, "Presentation fallback \(id)")
+        try check((try? IAMFRenderer(valid, output: 0, mixID: 68)) == nil, "Excluded presentation \(id)")
+    }
+    var invalidTiming = [String]()
+    for (file, atom, offset) in [(movie, "stts", 16), (fragmented, "trun", 16), (fragmented, "tfdt", 8)] {
+        guard let box = file.range(of: Data(atom.utf8)) else { throw CheckFailure(reason: atom) }
+        var bad = file
+        bad[box.lowerBound + offset + 3] ^= 1
+        if (try? IAMFProgram(bad)) != nil { invalidTiming.append(atom) }
+    }
+    try check(invalidTiming.isEmpty, "Mismatched sample durations accepted: \(invalidTiming)")
+    for id in ["000013", "000017", "000023"] {
+        let source = try IAMFProgram(input("test_\(id).iamf"))
+        for suffix in ["_s.mp4", "_f.mp4"] {
+            let wrapped = try IAMFProgram(input("test_\(id)" + suffix))
+            try check(source.frames == wrapped.frames, "Initial timestamp or fully trimmed frame \(id)")
+        }
     }
     let raw = try input("test_000002.iamf")
     let program = try IAMFProgram(raw)

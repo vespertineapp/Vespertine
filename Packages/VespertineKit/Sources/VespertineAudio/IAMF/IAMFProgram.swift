@@ -99,7 +99,8 @@ struct IAMFCodec {
             little = false
             bits = 0
             rate = 48000
-            try requireIAMF(try r.byte() == 1 && r.byte() == 2, "Unsupported Opus config")
+            try requireIAMF(try r.byte() == 1, "Unsupported Opus version")
+            _ = try r.byte() // The element's coupling determines the actual channel count.
             preSkip = try r.uint(2)
             try requireIAMF(roll == -((3840 + samples - 1) / samples) && preSkip != 0, "Opus roll distance or pre-skip")
             _ = try r.uint(4)
@@ -207,11 +208,14 @@ struct IAMFProgram {
     private var streams: [Int: (codec: Int, width: Int)] = [:]
     private var segmentCount = 0
     private var profile = 0
+    private var unknownCodecs: Set<Int> = []
+    private var excluded: [Int: String] = [:]
+    private var mixIDs: Set<Int> = []
 
     init(_ input: Data) throws {
         try requireIAMF(input.count <= Self.limit && input.count >= 8, "Empty or over 256 MiB")
         var boundaries: [Int]?
-        var edit: Int?
+        var movieTiming: IAMFMovie?
         if input[input.startIndex] >> 3 == 31 {
             data = input
         } else {
@@ -219,12 +223,13 @@ struct IAMFProgram {
             data = movie.stream
             tags = movie.tags
             boundaries = movie.boundaries
-            edit = movie.editStart
+            movieTiming = movie
         }
         var r = IAMFReader(data)
         var unit = IAMFUnit(start: 0)
         var sequence = false
         var occurrences = [Int: Int]()
+        var hasTiming = false
         var count = 0
         while r.remaining > 0 {
             let header = try r.byte()
@@ -254,7 +259,13 @@ struct IAMFProgram {
                 sequence = true
             case 0:
                 let id = try b.leb()
-                try requireIAMF(codecs.count < 16 && codecs[id] == nil, "Duplicate or excess codec")
+                try requireIAMF(codecs.count + unknownCodecs.count < 16 && codecs[id] == nil && !unknownCodecs.contains(id),
+                                "Duplicate or excess codec")
+                var check = b
+                if !["ipcm", "fLaC", "Opus", "mp4a"].contains(try check.fourCC()) {
+                    unknownCodecs.insert(id)
+                    continue
+                }
                 let codec = try IAMFCodec(&b)
                 try requireIAMF(rate == 0 || (rate == codec.rate && samples == codec.samples), "Mixed sampling grids")
                 rate = codec.rate
@@ -275,20 +286,27 @@ struct IAMFProgram {
                 try requireIAMF(unit.packets.isEmpty && unit.params.count == unit.elapsed.count, "Incomplete temporal unit")
             case 5...23:
                 let id = kind == 5 ? try b.leb() : kind - 6
-                guard let stream = streams[id], let codec = codecs[stream.codec], unit.packets[id] == nil else {
+                if mixes.isEmpty { throw IAMFError(excluded.values.sorted().first ?? "No supported presentation") }
+                guard let stream = streams[id], unit.packets[id] == nil else {
                     throw IAMFError("Missing, duplicate or unknown substream")
                 }
-                try requireIAMF(trim + tail <= samples && b.remaining > 0, "Invalid audio trim or empty packet")
-                if codec.name == "LPCM" {
-                    try requireIAMF(b.remaining == samples * stream.width * (codec.bits / 8), "PCM packet length")
-                } else {
-                    try requireIAMF(b.remaining <= 131072, "Oversized compressed packet")
+                // Keep the packet boundary of excluded elements. Their codec,
+                // payload and timing can never supply samples to a selected mix.
+                if stream.width > 0 {
+                    guard let codec = codecs[stream.codec] else { throw IAMFError("Missing packet codec") }
+                    try requireIAMF(trim + tail <= samples && b.remaining > 0, "Invalid audio trim or empty packet")
+                    if codec.name == "LPCM" {
+                        try requireIAMF(b.remaining == samples * stream.width * (codec.bits / 8), "PCM packet length")
+                    } else {
+                        try requireIAMF(b.remaining <= 131072, "Oversized compressed packet")
+                    }
+                    if hasTiming {
+                        try requireIAMF(trim == unit.trim && tail == unit.tail, "Inconsistent substream trims")
+                    }
+                    hasTiming = true
+                    unit.trim = trim
+                    unit.tail = tail
                 }
-                if !unit.packets.isEmpty {
-                    try requireIAMF(trim == unit.trim && tail == unit.tail, "Inconsistent substream trims")
-                }
-                unit.trim = trim
-                unit.tail = tail
                 unit.packets[id] = b.pos..<b.end
                 if unit.packets.count == streams.count {
                     try requireIAMF(units.count < 300_000, "Too many temporal units")
@@ -303,7 +321,8 @@ struct IAMFProgram {
                         try requireIAMF(r.pos == end, "Reserved OBU crosses MP4 sample")
                     }
                     units.append(unit)
-                    frames += samples - trim - tail
+                    frames += samples - unit.trim - unit.tail
+                    hasTiming = false
                     var following = IAMFUnit(start: frames)
                     for (key, block) in unit.params {
                         let elapsed = (unit.elapsed[key] ?? 0) + samples
@@ -327,8 +346,18 @@ struct IAMFProgram {
         for codec in codecs.values {
             if let skip = codec.preSkip { try requireIAMF(skip == initial, "Opus pre-skip differs from OBU trim") }
         }
-        if let edit {
-            try requireIAMF(initial == edit, "MP4 edit differs from OBU trim")
+        if let movie = movieTiming {
+            try requireIAMF(movie.timescale == rate && movie.durations.count == units.count, "IAMF media timescale or sample count")
+            for (duration, unit) in zip(movie.durations, units) {
+                // A fully discarded last packet may retain its nominal duration.
+                let discarded = unit.tail == samples && unit.start == frames && duration == samples
+                try requireIAMF(discarded || duration == samples - unit.tail, "MP4 duration differs from OBU trim")
+            }
+            if let edit = movie.editStart { try requireIAMF(initial == edit, "MP4 edit differs from OBU trim") }
+            if let duration = movie.editDuration {
+                let expected = Double(frames) * Double(movie.movieScale) / Double(rate)
+                try requireIAMF(abs(expected - Double(duration)) < 1, "MP4 edit cuts audio")
+            }
         }
         try requireIAMF(frames > 0 && unit.packets.isEmpty && unit.params.isEmpty && !mixes.isEmpty, "Missing mix or incomplete audio")
     }
@@ -343,10 +372,17 @@ struct IAMFProgram {
 
     private mutating func element(_ r: inout IAMFReader) throws {
         let id = try r.leb(), kind = try r.byte() >> 5, cid = try r.leb()
-        try requireIAMF(elements[id] == nil && elements.count < 32 && codecs[cid] != nil, "Invalid element or codec ID")
+        try requireIAMF(elements[id] == nil && excluded[id] == nil && elements.count + excluded.count < 32 &&
+                        (codecs[cid] != nil || unknownCodecs.contains(cid)), "Invalid element or codec ID")
         let count = try r.leb(32)
         try requireIAMF(count > 0 && streams.count + count <= 64, "Substream limit")
         let ids = try (0..<count).map { _ in try r.leb() }
+        for stream in ids {
+            try requireIAMF(streams[stream] == nil, "Duplicate substream ID")
+            streams[stream] = (cid, 0)
+        }
+        if unknownCodecs.contains(cid) { excluded[id] = "Unknown element codec"; return }
+        if kind > 1 { excluded[id] = "Object or reserved audio element"; return }
         var widths = [Int]()
         var layers = [IAMFLayer]()
         var scene = [[Float]]()
@@ -375,13 +411,19 @@ struct IAMFProgram {
                 let gain = flags & 8 == 0 ? 0 : try r.signed()
                 var layout = flags >> 4
                 if layout == 15 && index == 0 { layout = 16 + (try r.byte()) }
-                try requireIAMF(m > 0 && pairs <= m && m <= count && (layout <= 8 || (16...35).contains(layout)), "Unsupported speaker layer \(layout)")
+                if !(layout <= 8 || (16...35).contains(layout)) {
+                    excluded[id] = "Unsupported speaker layer \(layout)"
+                    return
+                }
+                try requireIAMF(m > 0 && pairs <= m && m <= count, "Channel group dimensions")
                 widths += (0..<m).map { $0 < pairs ? 2 : 1 }
                 layers.append(IAMFLayer(layout: layout, streams: m, pairs: pairs, recon: flags & 4 != 0, flags: mask, gain: gain))
             }
             if let recon { definitions[recon]?.layers = layers.indices.filter { layers[$0].recon } }
         case 1:
-            let projection = try r.leb(1) == 1
+            let coding = try r.leb()
+            if coding > 1 { excluded[id] = "Unknown ambisonics mode"; return }
+            let projection = coding == 1
             let c = try r.byte(), n = try r.byte(), pairs = projection ? try r.byte() : 0
             try requireIAMF(n == count && pairs <= n && n + pairs <= c && [1, 4, 9, 16, 25].contains(c), "Invalid ambisonics dimensions")
             widths = (0..<n).map { $0 < pairs ? 2 : 1 }
@@ -402,7 +444,6 @@ struct IAMFProgram {
         }
         try requireIAMF(widths.count == count && r.remaining == 0, "Element length or channel count")
         for (i, stream) in ids.enumerated() {
-            try requireIAMF(streams[stream] == nil, "Duplicate substream ID")
             streams[stream] = (cid, widths[i])
         }
         elements[id] = IAMFElement(codec: cid, ids: ids, widths: widths, layers: layers, scene: scene,
@@ -416,7 +457,7 @@ struct IAMFProgram {
 
     private mutating func mix(_ r: inout IAMFReader, optional: Bool) throws {
         let id = try r.leb(), count = try r.leb(32)
-        try requireIAMF(mixes.count < 32 && !mixes.contains { $0.id == id }, "Duplicate or excess presentation")
+        try requireIAMF(mixIDs.count < 32 && mixIDs.insert(id).inserted, "Duplicate or excess presentation")
         for _ in 0..<count { _ = try r.string() }
         let labels = try (0..<count).map { _ in try r.string() }
         var subs = [IAMFMix.Submix]()
@@ -426,6 +467,7 @@ struct IAMFProgram {
             var tracks: [(Int, IAMFGain)] = []
             for _ in 0..<(try r.leb(32)) {
                 let element = try r.leb()
+                if excluded[element] != nil { return }
                 try requireIAMF(elements[element] != nil && !tracks.contains { $0.0 == element }, "Unknown or repeated element")
                 for _ in 0..<count { _ = try r.string() }
                 let rendering = try r.byte()

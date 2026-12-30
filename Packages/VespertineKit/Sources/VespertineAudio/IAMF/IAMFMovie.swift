@@ -8,6 +8,10 @@ struct IAMFMovie {
     let tags: [String: String]
     let boundaries: [Int]
     let editStart: Int?
+    let durations: [Int]
+    let timescale: Int
+    let editDuration: Int?
+    let movieScale: Int
 
     private struct Box {
         let name: String
@@ -49,6 +53,17 @@ struct IAMFMovie {
         let top = try file.children()
         let moov = try file.child("moov")
         let track = try moov.child("trak")
+        func scale(_ box: Box) throws -> Int {
+            var r = try box.reader()
+            let version = try r.byte()
+            try requireIAMF(version <= 1, "Unknown time header version")
+            _ = try r.take(version == 1 ? 19 : 11)
+            let value = try r.uint(4)
+            try requireIAMF((1...1_000_000_000).contains(value), "Invalid MP4 timescale")
+            return value
+        }
+        movieScale = try scale(moov.child("mvhd"))
+        timescale = try scale(track.child("mdia").child("mdhd"))
         let table = try track.child("mdia").child("minf").child("stbl")
         let entry = try table.child("stsd").children(skip: 8)
         try requireIAMF(entry.count == 1 && entry[0].name == "iamf", "Requires one IAMF sample entry")
@@ -71,9 +86,21 @@ struct IAMFMovie {
             ends.append(result.count)
         }
 
+        try requireIAMF(try !table.children().contains { $0.name == "ctts" }, "Composition offsets in audio")
+        var timing = try table.child("stts").reader(skip: 4)
+        let timeRows = try timing.uint(4)
+        try requireIAMF(timeRows <= 300000 && timing.remaining == 8 * timeRows, "MP4 duration table")
+        var ticks = [Int]()
+        var timeline = 0
+        for _ in 0..<timeRows {
+            let number = try timing.uint(4), duration = try timing.uint(4)
+            try requireIAMF(number > 0 && number <= 300000 - ticks.count, "MP4 duration count")
+            ticks += repeatElement(duration, count: number)
+            timeline += duration * number
+        }
         var sizes = try table.child("stsz").reader(skip: 4)
         let fixed = try sizes.uint(4), n = try sizes.uint(4)
-        try requireIAMF(n <= 300000, "Too many MP4 samples")
+        try requireIAMF(n == ticks.count, "MP4 duration and sample counts differ")
         if n > 0 {
             var chunks = try table.child("stsc").reader(skip: 4)
             let rows = try chunks.uint(4)
@@ -101,11 +128,13 @@ struct IAMFMovie {
             try requireIAMF(ends.count == n && sizes.remaining == 0, "MP4 sample count")
         }
 
+        var origin = 0
         let fragments = top.filter { $0.name == "moof" }
         if !fragments.isEmpty {
             var defaults = try moov.child("mvex").child("trex").reader(skip: 4)
             let trackID = try defaults.uint(4)
-            _ = try defaults.take(8)
+            _ = try defaults.take(4)
+            let defaultDuration = try defaults.uint(4)
             let defaultSize = try defaults.uint(4)
             for fragment in fragments {
                 let traf = try fragment.child("traf")
@@ -115,7 +144,16 @@ struct IAMFMovie {
                 let base = flags & 1 == 0 ? fragment.offset : try h.uint(8)
                 try requireIAMF(base >= 0 && base <= data.endIndex, "Fragment base offset")
                 if flags & 2 != 0 { try requireIAMF(try h.uint(4) == 1, "Fragment changes sample entry") }
-                if flags & 8 != 0 { _ = try h.take(4) }
+                if let box = try traf.children().first(where: { $0.name == "tfdt" }) {
+                    var time = try box.reader()
+                    let version = try time.uint(4)
+                    try requireIAMF(version == 0 || version == 1 << 24, "Fragment time version")
+                    let stamp = try time.uint(version == 0 ? 4 : 8)
+                    if ends.isEmpty { origin = stamp }
+                    try requireIAMF(stamp >= origin && origin >= 0 && stamp - origin == timeline,
+                                    "Discontinuous fragment timeline")
+                }
+                let duration = flags & 8 == 0 ? defaultDuration : try h.uint(4)
                 let size = flags & 16 == 0 ? defaultSize : try h.uint(4)
                 var offset = base
                 for box in try traf.children() where box.name == "trun" {
@@ -125,7 +163,9 @@ struct IAMFMovie {
                     if options & 1 != 0 { offset = base + Int(Int32(bitPattern: UInt32(try run.uint(4)))) }
                     if options & 4 != 0 { _ = try run.take(4) }
                     for _ in 0..<count {
-                        if options & 256 != 0 { _ = try run.take(4) }
+                        let span = options & 256 == 0 ? duration : try run.uint(4)
+                        ticks.append(span)
+                        timeline += span
                         let bytes = options & 512 == 0 ? size : try run.uint(4)
                         if options & 1024 != 0 { _ = try run.take(4) }
                         try sample(offset, bytes)
@@ -139,10 +179,16 @@ struct IAMFMovie {
             var r = try edit.child("elst").reader()
             let version = try r.uint(4)
             try requireIAMF(try (version == 0 || version == 1 << 24) && r.uint(4) == 1, "Complex edit list")
-            _ = try r.take(version == 0 ? 4 : 8)
+            let duration = try r.uint(version == 0 ? 4 : 8)
+            try requireIAMF(duration >= 0, "MP4 edit duration")
+            editDuration = duration == 0 ? nil : duration
             editStart = try r.uint(version == 0 ? 4 : 8)
             try requireIAMF(try r.uint(4) == 65536, "Non-unit edit speed")
-        } else { editStart = nil }
+        } else { editStart = nil; editDuration = nil }
+        // Some muxers put the edit offset in the first decode timestamp too.
+        // It is still the same initial trim and must only be applied once.
+        try requireIAMF(origin == 0 || origin == editStart, "Unexpected fragment start")
+        durations = ticks
         try requireIAMF(!ends.isEmpty, "Empty MP4")
         stream = result
         boundaries = ends

@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
+func boundedInput(_ url: URL, limit: Int) throws -> Data {
+    let file = try FileHandle(forReadingFrom: url)
+    defer { try? file.close() }
+    let length = try file.seekToEnd()
+    try check(length > 0 && length <= limit, "Input size")
+    try file.seek(toOffset: 0)
+    let data = try file.read(upToCount: Int(length)) ?? Data()
+    try check(data.count == length, "Incomplete read")
+    return data
+}
+
 /// The supplied references are canonical PCM WAV files. Match the suite's
 /// per-channel peak, including the left-aligned 24-bit values read by scipy.
 private func compare(_ player: IAMFRenderer, _ url: URL) throws -> (Double, Double) {
@@ -61,11 +72,11 @@ func references(_ directory: URL, filter: String) throws {
     for name in names where name.hasSuffix(".iamf") && name.hasPrefix(filter) {
         let stem = String(name.dropLast(5))
         let waves = names.filter { $0.hasPrefix(stem + "_rendered_") && $0.hasSuffix(".wav") }
-        let metadata = try String(contentsOf: directory.appendingPathComponent(stem + ".textproto"), encoding: .utf8)
+        let metadata = String(decoding: try boundedInput(directory.appendingPathComponent(stem + ".textproto"), limit: 4 << 20), as: UTF8.self)
         let limit = metadata.contains("codec_id: CODEC_ID_OPUS") || metadata.contains("codec_id: CODEC_ID_AAC") ? 30 : 80
         for suffix in [".iamf", "_s.mp4", "_f.mp4"] {
             let source = stem + suffix
-            let program = Result { try IAMFProgram(Data(contentsOf: directory.appendingPathComponent(source))) }
+            let program = Result { try IAMFProgram(boundedInput(directory.appendingPathComponent(source), limit: IAMFProgram.limit)) }
             for wave in waves {
                 if wave.hasSuffix("_binaural.wav") {
                     let reason = (try? program.get()) == nil ? "Unsupported descriptors" : "Binaural reference"
