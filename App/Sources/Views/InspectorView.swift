@@ -787,15 +787,28 @@ struct IdleDevicePanel: View {
 }
 
 /// Live spectrum of exactly what the DAC receives.
+///
+/// Whether music is playing is read here, and the moving bars are a view of their own that reads nothing observable: a
+/// body drawn again by its own state registers everything it reads again, and macOS 14 keeps every one of those
+/// registrations. At 30 a second that was about 1 MB a minute for as long as the Inspector was open.
 struct SpectrumView: View {
     @Environment(AppModel.self) private var model
+
+    var body: some View {
+        SpectrumBars(player: model.player, playing: model.player.isPlaying)
+    }
+}
+
+struct SpectrumBars: View {
+    let player: PlayerController
+    let playing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var bands = [Float](repeating: 0, count: 32)
     @State private var buffer = [Float](repeating: 0, count: 4096)
     private let analyzer = SpectrumAnalyzer(size: 4096)
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 / 4 : 1 / 30, paused: !model.player.isPlaying)) { context in
+        TimelineView(.animation(minimumInterval: reduceMotion ? 1 / 4 : 1 / 30, paused: !playing)) { context in
             Canvas { ctx, size in
                 let n = bands.count
                 let gap: CGFloat = 2
@@ -815,14 +828,14 @@ struct SpectrumView: View {
 
     private func update() {
         // macOS-rendered Atmos and bitstreams have no samples of their own to read: the bed decoded beside them.
-        let beside = model.player.bedMeters != nil
-        guard beside || model.player.signalPath.map({ $0.plan.mode != .bitstream }) == true,
-              let rate = model.player.engine.copyTap(into: &buffer) else {
+        let beside = player.bedMeters != nil
+        guard beside || player.signalPath.map({ $0.plan.mode != .bitstream }) == true,
+              let rate = player.engine.copyTap(into: &buffer) else {
             bands = bands.map { $0 * 0.85 }
             return
         }
         // DoP levels come from the DSD bits: past 20 kHz they're mostly the modulator's noise, not music.
-        let fresh = analyzer.bands(buffer, sampleRate: rate, count: bands.count, highHz: min(rate / 2, !beside && model.player.signalPath?.plan.mode == .dop ? 20_000 : 40_000))
+        let fresh = analyzer.bands(buffer, sampleRate: rate, count: bands.count, highHz: min(rate / 2, !beside && player.signalPath?.plan.mode == .dop ? 20_000 : 40_000))
         bands = zip(bands, fresh).map { old, new in new > old ? new : old * 0.82 + new * 0.18 }
     }
 }
