@@ -303,7 +303,8 @@ enum SourceOpener {
             let d = decoder.describe
             let format = SourceFormat(encoding: d.lossless ? .pcm : .lossy, codec: d.codec, sampleRate: d.sampleRate,
                                       bitDepth: d.bits, channels: d.channels)
-            if d.codec == "Dolby Digital Plus", let objects = objectRender() { return objects }
+            if d.codec == "Dolby Digital Plus", !["ec3", "eac3"].contains(ext),
+               let objects = objectRender() { return objects }
             if renderDolbyObjects, renderTrueHDObjects, d.codec == "Dolby Atmos (TrueHD)", d.sampleRate == 48_000,
                NetworkPlaybackCache.lookup(url)?.isComplete != false,
                let objects = try? TrueHDObjectDecoder(url: url, stream: audioStream),
@@ -371,6 +372,13 @@ enum SourceOpener {
         var raw: AudioDecoder, decoder: GuardedDecoder
         do { (raw, decoder) = try openDecoder() }
         catch {
+            // Some systems expose the container but cannot open a raw AC-3 or E-AC-3
+            // decoder. Keep the original native error for unrelated or malformed input.
+            if dolbyExtensions.contains(ext), !NetworkPlaybackCache.readsCancelled,
+               let source = try? openFFmpeg(),
+               ["Dolby Digital", "Dolby Digital Plus", DolbyAtmos.codecName].contains(source.format.codec) {
+                return source
+            }
             if FFmpegDecoder.fallbackExtensions.contains(ext), let source = try? openFFmpeg() { return source }
             throw error
         }
