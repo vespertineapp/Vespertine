@@ -6,15 +6,22 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
-final class TrueHDObjectDecoder: NSObject, PCMDecoding {
+final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
     private let source: FFmpegTrueHDSource
     private var handle: OpaquePointer?
     private static let layout = ImmersiveLayout.surround714
     private static let channels = layout.roles.count
-    private var samples = [Float](repeating: 0, count: 40 * TrueHDObjectDecoder.channels)
-    private var cursor = 40
+    private var recovery: SceneRecovery?
+    var bedStart: Int64? { recovery?.bedStart }
+    var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
+    private var clock = TrueHDClock()
+    private var measuredLength: Int64?
+    private var samples: [Float] = []
+    private var count = 0
+    private var objects = [Float](repeating: 0, count: 40 * TrueHDObjectDecoder.channels)
+    private var cursor = 0
     private var needsRestart = false
     private var atEnd = false
     let processingFormat = TrueHDObjectDecoder.layout.format
@@ -24,7 +31,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     var decodingIsLossless: Bool { false }  // The speaker mix is processed.
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
-    var length: AVAudioFramePosition { source.totalSamples }
+    var length: AVAudioFramePosition { measuredLength ?? source.totalSamples + clock.missing }
     private(set) var position: AVAudioFramePosition = 0
 
     init(url: URL, stream: Int?) throws {
@@ -44,11 +51,14 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     func close() throws {
         if let handle { vthd_close(handle) }
         handle = nil
+        recovery = nil
     }
 
     private func restart() throws {
         try close()
         atEnd = false
+        clock = TrueHDClock()
+        recovery = try SceneRecovery(trueHD: true, layout: Self.layout)
         let actual = try source.seek(toSample: 0)
         guard actual == 0, let session = vthd_open() else { throw DTSError.decoding }
         handle = session
@@ -64,30 +74,75 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
     }
 
     private func refill() throws -> Bool {
-        guard let handle else { throw DTSError.decoding }
+        guard let handle, let recovery else { throw DTSError.decoding }
         needsRestart = true
-        let unit = try source.next()
-        guard source.damagedPackets == 0 else { throw DTSError.decoding }
-        guard let unit else { return false }
-        guard !unit.isEmpty, unit.withUnsafeBufferPointer({
-            vthd_push(handle, $0.baseAddress!, Int32($0.count), &samples, 40)
-        }) == 40 else { throw DTSError.decoding }
+        repeat {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+            if let unit = try source.next() {
+                let gap = clock.advance(unit)
+                try recovery.enqueue(unit, frames: 40, gap: gap)
+                let ok = recovery.bedStart == nil && gap == 0 && source.damagedPackets == 0
+                    && Self.validObjectSubstream(unit)
+                    && vthd_push(handle, unit, Int32(unit.count), &objects, 40) == 40
+                samples = try recovery.output(objects, frames: ok ? 40 : nil)
+            } else {
+                samples = try recovery.output([], frames: 0, end: true)
+                measuredLength = clock.samples
+                if samples.isEmpty { return false }
+            }
+        } while samples.isEmpty
+        count = samples.count / Self.channels
         cursor = 0
         needsRestart = false
         return true
     }
 
+    // Some object errors are only logged by the underlying decoders.
+    // Check the fourth substream independently of its optional evolution data.
+    private static func validObjectSubstream(_ unit: [UInt8]) -> Bool {
+        var header = 4
+        if TrueHDUnits.hasMajorSync(unit) {
+            guard unit.count >= 32, unit[20] >> 4 == 4 else { return false }
+            header = 32 + (unit[29] & 1 == 0 ? 0 : 2 + 2 * Int(unit[30] >> 4))
+        }
+        var start = 0, end = 0, checked = false
+        for _ in 0..<4 {
+            guard header + 2 <= unit.count else { return false }
+            start = end
+            end = 2 * (Int(unit[header] & 15) * 256 + Int(unit[header + 1]))
+            checked = unit[header] & 32 != 0
+            header += unit[header] & 128 == 0 ? 2 : 4
+            guard start <= end, header + end <= unit.count else { return false }
+        }
+        guard checked else { return true }
+        let bytes = unit[(header + start)..<(header + end)]
+        guard bytes.count >= 3 else { return false }
+        var parity: UInt8 = 0, crc: UInt8 = 0x3c
+        for b in bytes.dropLast(3) {
+            parity ^= b
+            crc = crcTable[Int(crc ^ b)]
+        }
+        let last = bytes.endIndex - 1
+        return parity ^ unit[last - 2] ^ unit[last - 1] == 0xa9 && crc ^ unit[last - 2] == unit[last]
+    }
+
+    private static let crcTable: [UInt8] = (0...255).map {
+        var value = UInt8($0)
+        for _ in 0..<8 { value = (value << 1) ^ (value & 128 == 0 ? 0 : 0x63) }
+        return value
+    }
+
     func seek(to frame: AVAudioFramePosition) throws {
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-        if frame == length { position = frame; cursor = 40; atEnd = true; return }
+        if frame == length { position = frame; cursor = count; atEnd = true; return }
         // Trims persist across major syncs and can predate any fixed preroll.
         // A forward seek may continue the current verified timeline.
         if frame < position || needsRestart || atEnd { try restart() }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-            if cursor == 40, try !refill() { throw DTSError.decoding }
-            let n = min(Int(frame - position), 40 - cursor)
+            if cursor == count, try !refill() { throw DTSError.decoding }
+            let n = min(Int(frame - position), count - cursor)
             cursor += n
             position += Int64(n)
         }
@@ -107,8 +162,8 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
         let want = min(Int(length), Int(buffer.frameCapacity))
         var done = 0
         while done < want {
-            if cursor == 40, try !refill() { atEnd = true; break }
-            let n = min(want - done, 40 - cursor)
+            if cursor == count, try !refill() { atEnd = true; break }
+            let n = min(want - done, count - cursor)
             for c in 0..<Self.channels {
                 for i in 0..<n { planes[c][done + i] = samples[Self.channels * (cursor + i) + c] }
             }
@@ -117,5 +172,43 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding {
         }
         position += Int64(done)
         buffer.frameLength = AVAudioFrameCount(done)
+    }
+}
+
+/// The input timing word describes delivery to a receiver and varies even on
+/// intact tracks. The restart header carries the output sample modulo 65536.
+/// Only bridge short, whole-unit forward jumps. A splice can reset the clock.
+private struct TrueHDClock {
+    private var next: UInt16?
+    private(set) var missing: Int64 = 0
+    private(set) var samples: Int64 = 0
+
+    mutating func advance(_ unit: [UInt8]) -> Int {
+        var gap = 0
+        if let stamp = Self.restart(unit) {
+            if let next {
+                let delta = Int(stamp &- next)
+                if delta <= 12_000, delta.isMultiple(of: 40) { gap = delta }
+            }
+            next = stamp
+        }
+        if let value = next { next = value &+ 40 }
+        missing += Int64(gap)
+        samples += Int64(gap + 40)
+        return gap
+    }
+
+    private static func restart(_ unit: [UInt8]) -> UInt16? {
+        guard TrueHDUnits.hasMajorSync(unit), unit.count >= 32 else { return nil }
+        let count = Int(unit[20] >> 4)
+        guard (1...4).contains(count) else { return nil }
+        var start = 32
+        if unit[29] & 1 != 0 { start += 2 + 2 * Int(unit[30] >> 4) }
+        for _ in 0..<count {
+            guard start < unit.count else { return nil }
+            start += unit[start] & 128 == 0 ? 2 : 4
+        }
+        guard start + 4 <= unit.count, unit[start] == 0xf1, unit[start + 1] == 0xea else { return nil }
+        return UInt16(unit[start + 2]) << 8 | UInt16(unit[start + 3])
     }
 }
