@@ -350,6 +350,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         /// Transitions: where it becomes the song that's playing (Now Playing, scrobbles), the middle of the crossfade
         /// into it. nil: where it starts.
         var switchRingFrame: UInt64? = nil
+        var bedStart: Int64? = nil
         var audibleFrom: UInt64 { switchRingFrame ?? startRingFrame }
     }
 
@@ -2293,11 +2294,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             emptyTransitions = 0
             _ = nrt_ring_write(session.ring, data, frames)
         }
-        // Damaged frames played as silence (SACD images): the track's signal path stops claiming bit-perfect.
-        if let concealing = decoding.decoder as? ConcealingDecoder, concealing.concealedFrames > 0,
-           let index = segments.lastIndex(where: { $0.item.id == decoding.item.id }) {
-            segments[index].path.concealedFrames = concealing.concealedFrames
-        }
+        updateDecoderStatus(decoding)
         if chunk.ended {
             decoding.finished = true
             if let error = chunk.error {
@@ -2335,10 +2332,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 _ = nrt_ring_write(session.ring, data, frames)
             }
         }
-        if let concealing = decoding.decoder as? ConcealingDecoder, concealing.concealedFrames > 0,
-           let index = segments.lastIndex(where: { $0.item.id == decoding.item.id }) {
-            segments[index].path.concealedFrames = concealing.concealedFrames
-        }
+        updateDecoderStatus(decoding)
         if chunk.ended {
             decoding.finished = true
             if let error = chunk.error { emitFailure(decoding.item, error) }
@@ -2976,12 +2970,25 @@ public final class PlaybackEngine: @unchecked Sendable {
                                           transitionsFirst: settings.transitions.avoidsUnmixableModes)
     }
 
+    private func updateDecoderStatus(_ decoding: Decoding) {
+        guard let index = segments.lastIndex(where: { $0.item.id == decoding.item.id }) else { return }
+        if let concealing = decoding.decoder as? ConcealingDecoder {
+            segments[index].path.concealedFrames = concealing.concealedFrames
+        }
+        if let scene = decoding.decoder as? SceneRecoveryReporting {
+            segments[index].bedStart = scene.bedStart
+        }
+    }
+
     private func publishSnapshot() {
         // One reading of the output's position for the song shown and its playhead.
         let read = session?.totalRead ?? 0
         let segment = audibleSegment(read: read)
         let position = position(in: segment, read: read)
         var path = segment?.path
+        if let start = segment?.bedStart, position >= Double(start) / 48_000 {
+            path?.decoderName = String(localized: "Object audio was interrupted. Playing the channel bed.")
+        }
         if path?.plan.mode == .pcm {
             if let db = settings.digitalVolume(for: sessionDevice) { path?.volume = .digital(dB: db) }
             else { path?.volume = sessionDevice?.hasHardwareVolume == true ? .hardware : .fixed }
