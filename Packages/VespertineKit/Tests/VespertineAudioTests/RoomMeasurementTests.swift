@@ -40,6 +40,7 @@ struct TestRoom: Sendable {
     var delay: [Int: Double] = [0: 0.0081, 1: 0.0094]
     var clipAt: Double?
     var dropReferences = false
+    var subwooferChannel: Int?
     var noise = 0.0
 
     func record(_ request: RoomCaptureRequest, noiseSeed: UInt64 = 7) -> [Float] {
@@ -48,6 +49,14 @@ struct TestRoom: Sendable {
         var heard = [Double](repeating: 0, count: layout.recordingFrames)
         for track in request.stimulus().tracks {
             var stimulus = track.samples
+            if track.channel == subwooferChannel {
+                // Two cascaded 90 Hz low passes. No usable timing chirps get through.
+                let alpha = Float(1 - exp(-2 * Double.pi * 90 / layout.sampleRate))
+                for _ in 0..<2 {
+                    var y: Float = 0
+                    for i in stimulus.indices { y += alpha * (stimulus[i] - y); stimulus[i] = y }
+                }
+            }
             if dropReferences {
                 for n in 0..<layout.reference.samples.count {
                     stimulus[layout.firstReferenceStart + n] = 0
@@ -107,6 +116,33 @@ struct RoomMeasurementTests {
     }
 
     private func isSweep(_ r: RoomCaptureRequest, _ s: RoomMeasurementSettings) -> Bool { r.layout.sweep.duration == s.sweepSeconds }
+
+    @Test("A low-passed sub uses a main for timing and never turns down the mains to its midrange noise floor",
+          arguments: [true, false])
+    func bassOnly(connected: Bool) async throws {
+        let dir = try folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        var session = newSession()
+        session.layout = .custom([.left, .right, .lfe])
+        session.channelMap = .standard(session.layout)
+        let room = TestRoom(gain: [0: 0.05, 1: 0.04, 2: connected ? 0.05 : 0],
+                            delay: [0: 0.0081, 1: 0.0094, 2: 0.010], subwooferChannel: 2)
+        let mic = ScriptedCapturer { request, _ in room.record(request) }
+        let run = controller(mic, settings: settings(), session: session, in: dir)
+        let end = await run.run()
+        let sub = mic.requests.filter { $0.outputChannel == 2 }
+        #expect(!sub.isEmpty && sub.allSatisfy { $0.referenceChannel == 0 })
+        if !connected {
+            guard case .needsAttention(.routeCheck(.lfe), _) = end else { Issue.record("Silent sub passed its check: \(end)"); return }
+            return
+        }
+        try #require(end == .completed, "\(end)")
+        let result = try RoomMeasurementResult.make(recordings: run.acceptedRecordings, session: run.session,
+                                                    calibration: nil, name: "Bass", micSerial: "test")
+        #expect(result.profile.alignment(for: .left).levelDB > -3)
+        #expect(result.profile.alignment(for: .right).levelDB == 0)
+        #expect(result.profile.alignment(for: .lfe).levelDB == 0)
+    }
 
     // MARK: Quality assessment
 

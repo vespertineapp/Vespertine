@@ -231,7 +231,13 @@ enum DeviceQuery {
         // Formats for compressed streams (an HDMI output's): only a single stream's, which is where they are set.
         let all = outputStreams(device)
         if all.count == 1 {
-            let encoded = physicalFormats(all[0]).filter { $0.mFormat.mFormatID != kAudioFormatLinearPCM }.map {
+            let transport = try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))
+            let encoded = physicalFormats(all[0]).filter {
+                if $0.mFormat.mFormatID == DolbyAC4.formatID {
+                    return transport == kAudioDeviceTransportTypeHDMI && OutputSession.ac4Words($0.mFormat)
+                }
+                return $0.mFormat.mFormatID != kAudioFormatLinearPCM
+            }.map {
                 EncodedFormat(formatID: $0.mFormat.mFormatID, minRate: $0.mSampleRateRange.mMinimum, maxRate: $0.mSampleRateRange.mMaximum,
                               channels: Int($0.mFormat.mChannelsPerFrame))
             }

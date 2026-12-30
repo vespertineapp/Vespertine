@@ -35,9 +35,14 @@ public enum DeviceRestore {
         guard let uid = HAL.getString(device, .global(kAudioDevicePropertyDeviceUID)) else { return }
         lock.lock(); defer { lock.unlock() }
         guard originals[uid] == nil else { return }
+        originals[uid] = snapshot(device)
+    }
+
+    /// Measurement has its own lifetime. Leave the app's quit-time snapshot intact.
+    static func snapshot(_ device: AudioObjectID) -> Original {
         let streams = DeviceQuery.outputStreams(device)
         let first = streams.count == 1 ? streams.first : nil
-        originals[uid] = Original(
+        return Original(
             rate: (try? HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0,
             physical: first.flatMap { try? HAL.get($0, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()) },
             virtual: first.flatMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) })
@@ -101,7 +106,7 @@ public enum DeviceRestore {
         return rest
     }
 
-    private static func restore(_ device: AudioObjectID, to original: Original) {
+    static func restore(_ device: AudioObjectID, to original: Original) {
         let streams = DeviceQuery.outputStreams(device)
         if streams.count == 1, let stream = streams.first {
             putBack(physical: original.physical, virtual: original.virtual, io: .hal(stream))

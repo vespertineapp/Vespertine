@@ -298,7 +298,7 @@ public final class RoomMeasurementController: @unchecked Sendable {
 
     private func execute() async -> RoomMeasurementState {
         let speakers = session.channelMap.entries.sorted { $0.output < $1.output }.map(\.speaker)
-        guard let first = speakers.first else { return .failed(.levelCheck, [.other(RoomCorrectionError.emptyMap.errorDescription ?? "")]) }
+        guard let first = speakers.first(where: { $0 != .lfe }) else { return .failed(.levelCheck, [.other(RoomCorrectionError.emptyMap.errorDescription ?? "")]) }
         do { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
         catch { return .failed(.levelCheck, [.other(error.localizedDescription)]) }
 
@@ -333,7 +333,7 @@ public final class RoomMeasurementController: @unchecked Sendable {
     /// The speaker that plays the timing references during the sweeps: the one the settings name, else the left one (else the first
     /// in the map).
     var referenceSpeaker: RoomSpeaker? {
-        let entries = session.channelMap.entries
+        let entries = session.channelMap.entries.filter { $0.speaker != .lfe }
         if let wanted = settings.referenceSpeaker, entries.contains(where: { $0.speaker == wanted }) { return wanted }
         return entries.first(where: { $0.speaker == .left })?.speaker ?? entries.min(by: { $0.output < $1.output })?.speaker
     }
@@ -343,7 +343,9 @@ public final class RoomMeasurementController: @unchecked Sendable {
     private func request(for speaker: RoomSpeaker, seconds: Double, level: Double, timed: Bool) throws -> RoomCaptureRequest {
         let entries = session.channelMap.entries
         guard let entry = entries.first(where: { $0.speaker == speaker }) else { throw RoomCorrectionError.speakerNotInMap(speaker) }
-        let reference = timed && settings.timeAgainstReference ? entries.first(where: { $0.speaker == referenceSpeaker })?.output : nil
+        // A low-passed sub cannot reproduce the 1–12 kHz timing chirps. Even its
+        // route check needs a full-range reference, independent of the sweep.
+        let reference = (speaker == .lfe || (timed && settings.timeAgainstReference)) ? entries.first(where: { $0.speaker == referenceSpeaker })?.output : nil
         let layout = try RoomCaptureLayout(sampleRate: settings.sampleRate, sweepDuration: seconds, level: level)
         return RoomCaptureRequest(inputDevice: settings.inputDevice, outputDevice: settings.outputDevice, inputChannel: settings.inputChannel,
                                   outputChannel: entry.output, referenceChannel: reference, layout: layout)
@@ -458,9 +460,9 @@ public final class RoomMeasurementController: @unchecked Sendable {
             guard assessment.accepted else {
                 return fail(step, assessment.rejections.map { .quality($0) }, file: file, level: level, metrics: assessment.metrics)
             }
-            if settings.requireDistinctRoutes {
+            if settings.requireDistinctRoutes, speaker != .lfe {
                 let others = inner.withLock { $0.routes }
-                for (other, route) in others where other != speaker {
+                for (other, route) in others where other != speaker && other != .lfe {
                     if let a = route.arrival, let b = assessment.metrics.arrivalSamples,
                        abs(a - b) <= settings.distinctSamples, abs(route.rms - assessment.metrics.rmsDBFS) <= settings.distinctDB {
                         let pair = all.filter { $0 == other || $0 == speaker }

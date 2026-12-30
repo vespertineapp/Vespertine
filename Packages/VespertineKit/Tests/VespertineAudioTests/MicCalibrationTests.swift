@@ -80,6 +80,15 @@ struct MicCalibrationTests {
         #expect(cal.points == [.init(hz: 100, db: 0.5), .init(hz: 200, db: 1.5)])
     }
 
+    @Test("REW magnitude and phase data with a BOM, comments and comma-space delimiters")
+    func phaseFile() throws {
+        let cal = try parse("\u{FEFF}SPL Meter Calibration data\r\n# mic\r\n20, -4, 78\r\n1000, 0, -25.5\r\n")
+        #expect(cal.compensationDB(at: 20) == 4)
+        #expect(cal.gainDB(at: 1000) == 0)
+        #expect(throws: MicCalibrationError.notFinite(line: 2)) { try parse("20 1 5\n50 2 nan") }
+        #expect(throws: MicCalibrationError.malformedRow(line: 2)) { try parse("20 1 5\n50 2 bad") }
+    }
+
     @Test("Rows given out of order are sorted")
     func unsorted() throws {
         #expect(try parse("200\t1\n100\t0\n").points.map(\.hz) == [100, 200])

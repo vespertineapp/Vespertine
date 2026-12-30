@@ -301,7 +301,7 @@ extension RoomProfile {
         }
         var preamp = (filters.preampDB * s * 100).rounded() / 100 + 0
         let peak = p.filters.channels.values.map { bands in
-            bands.isEmpty ? 0 : RoomFilterDesigner.checkRates.map { EQPreset(name: "", bands: bands).peakDB(sampleRate: $0) }.max() ?? 0
+            bands.isEmpty ? 0 : RoomFilterDesigner.checkRates.map { EQPreset(name: "", bands: bands).peakDB(sampleRate: $0, limit: RoomCorrectionPlayback.maxBandsPerChannel) }.max() ?? 0
         }.max() ?? 0
         if peak + preamp > 0 { preamp = -((peak + RoomFilterDesigner.headroomMarginDB) * 10).rounded(.up) / 10 }
         p.filters.preampDB = max(preamp, EQPreset.preampRange.lowerBound)

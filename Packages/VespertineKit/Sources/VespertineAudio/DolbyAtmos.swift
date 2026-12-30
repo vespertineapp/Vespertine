@@ -4,7 +4,7 @@
 //
 // macOS decodes Dolby Digital Plus to its 5.1/7.1 channel bed for any app, but renders the Atmos
 // objects only inside its own playback path (as Apple Music does). Vespertine recognizes Atmos streams
-// so it can hand them to that renderer, or play the bed through its own engine.
+// so it can hand them to that renderer, or render supported JOC through its own engine.
 //
 
 import AudioToolbox

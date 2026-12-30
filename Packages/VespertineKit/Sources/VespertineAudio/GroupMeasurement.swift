@@ -46,7 +46,7 @@ public enum GroupMeasurement {
     public static func setup(for group: SpeakerGroup) -> Result<Setup, Problem> {
         guard let fit = RoomLayout.layout(for: group) else { return .failure(.noSpeakers) }
         let wired = group.aggregateChannels
-        let onLeader = group.speakers.filter { $0.deviceUID == group.clockLeaderUID && wired[$0.role] != nil }
+        let onLeader = group.speakers.filter { $0.role != .lfe && $0.deviceUID == group.clockLeaderUID && wired[$0.role] != nil }
         let leaderRooms = onLeader.compactMap { fit.speakers[$0.role] }
         guard !leaderRooms.isEmpty else { return .failure(.noSpeakerOnLeader) }
         let ordered = fit.channelMap.entries.sorted { $0.output < $1.output }

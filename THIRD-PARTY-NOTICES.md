@@ -21,7 +21,10 @@ Vespertine is free software under the GPL-3.0-or-later (see [LICENSE](LICENSE)).
 | LAME | LGPL-2.0 | MP3, from SFBAudioEngine's bundled libraries | https://lame.sourceforge.io |
 | TTA | LGPL-3.0 | True Audio | https://sourceforge.net/projects/tta/ |
 | DUMB (CDUMB 2.0.3) | DUMB license (zlib-like) | Tracker formats | https://github.com/kode54/dumb |
-| FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | DTS, DTS-HD, TrueHD/MLP, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
+| MacinDecode-AC4-Core | MIT | AC-4 channel PCM, IMS metadata and A-JOC scenes | [Pinned source](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) |
+| OpenJOC 0.23.0 | Apache-2.0 | E-AC-3 JOC reconstruction and speaker rendering, without embedded HRTFs | [Source](https://github.com/chyinan/OpenJOC/tree/af2eb28cb87f0e953ad248b0053b21ba3cb0ce4b) |
+| Rust standard library and libm 0.2.16 (build dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
+| FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | Disc and transport audio, Windows Media, ATRAC, RealAudio, DTS, DTS-HD, TrueHD/MLP, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
 | MAT framing for Dolby TrueHD, after FFmpeg's `libavformat/spdifenc.c` (Copyright (c) 2009 Bartlomiej Wolowiec, Copyright (c) 2010, 2020 Anssi Hannula, Copyright (c) 2010 Carl Eugen Hoyos) | LGPL-2.1-or-later | Dolby TrueHD sent to a receiver untouched | [`Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift`](Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift) |
 | DST decoder, from FFmpeg's `libavcodec/dstdec.c` (Copyright (c) 2014 Peter Ross) | LGPL-2.1-or-later | DST-compressed SACD audio | [`Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c`](Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c) |
 
@@ -29,16 +32,15 @@ Versions are the ones in the app's lockfile, [`App/Package.resolved`](App/Packag
 
 The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded in `Contents/Frameworks`. Each is signed with Vespertine's identity.
 
+## AC-4 and E-AC-3 JOC
+
+The [JOC adapter](scripts/ac4/src/joc.rs) uses the OpenJOC packet API. Cargo verifies the crate checksums in [Cargo.lock](scripts/ac4/Cargo.lock). The app includes the [Rust dependency and license list](App/Licenses/OpenJOC.txt). [JOCForge](https://github.com/chyinan/JOCForge) 1.3.0 generated the synthetic test signal from [this script](scripts/make-joc-fixture.py) and is not included in the app.
+
+The Mac build links a static universal library built by [build-ac4-decoder.sh](scripts/build-ac4-decoder.sh). The [adapter](scripts/ac4/src/lib.rs) uses MacinDecode's bounded media reader and scene API. The upstream build generates tables from its checksum-pinned ETSI TS 103 190 inputs. The upstream MIT notice, Rust library notices and libm license are in `App/Licenses`. This is an independent experimental decoder. Review redistribution and patent licensing before publishing binaries.
+
 ## FFmpeg
 
-Vespertine links a small, static build of FFmpeg 9.0.2, made from FFmpeg's unmodified release tarball (SHA-256 `8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e`) by [`scripts/build-dts-decoder.sh`](scripts/build-dts-decoder.sh), which verifies the checksum. The build uses `--disable-everything` and enables only these pieces:
-
-- decoders: `dca`, `truehd`, `mlp`, `ac3`, `eac3`, `dsd_lsbf`, `dsd_msbf`, `dsd_lsbf_planar`, `dsd_msbf_planar`, `tak`, `flac`, `alac`, `aac`, `mp3float`, `vorbis`, `opus`, `wavpack`, `tta`, `ape`, `pcm_u8`, `pcm_s16le`, `pcm_s16be`, `pcm_s24le`, `pcm_s24be`, `pcm_s32le`, `pcm_s32be`, `pcm_f32le`, `pcm_f32be`, `pcm_f64le`, `pcm_f64be`
-- parsers: `dca`, `mlp`, `ac3`, `tak`, `flac`, `aac`, `aac_latm`, `mpegaudio`, `opus`, `vorbis`
-- demuxers: `dts`, `dtshd`, `truehd`, `mlp`, `ac3`, `eac3`, `matroska` (which also reads WebM), `dsf`, `iff`, `tak`
-- libraries: `libswresample`, which FFmpeg's Opus decoder needs
-- the xHE-AAC (USAC) support is part of FFmpeg's `aac` decoder; macOS plays xHE-AAC itself
-- protocol: `file`
+Vespertine links a small, static build of FFmpeg 9.0.2, made from FFmpeg's unmodified release tarball (SHA-256 `8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e`) by [`scripts/build-dts-decoder.sh`](scripts/build-dts-decoder.sh), which verifies the checksum. The build starts with `--disable-everything`. The [build manifest](Packages/VespertineKit/Vendor/FFmpegDCA.xcframework/VERSION.txt) lists the decoders, parsers and demuxers. The only protocol is `file`. FFmpeg's Opus decoder uses `libswresample`.
 
 It is built without `--enable-gpl` or `--enable-nonfree`, so it stays LGPL. To use your own FFmpeg build, run the script and it regenerates `Packages/VespertineKit/Vendor/FFmpegDCA.xcframework`; then rebuild Vespertine as described in the README.
 

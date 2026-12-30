@@ -500,6 +500,17 @@ public final class LibraryDatabase: Sendable {
             try db.execute(sql: "ALTER TABLE track ADD COLUMN albumKey TEXT GENERATED ALWAYS AS (\(Self.albumKeySQL)) VIRTUAL")
             try db.create(index: "track_albumKey", on: "track", columns: ["albumKey"])
         }
+        m.registerMigration("v28-ac4-and-dvd-audio") { db in
+            // Previously every AC-4 track was marked unplayable, and hybrid DVDs skipped MLP. Reprobe once on the
+            // next scan, without changing its identity, history, or the file on disk.
+            try db.execute(sql: """
+                UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
+                WHERE isMissing = 0 AND (
+                    (codec = 'Dolby AC-4' AND location = filePath)
+                    OR (filePath LIKE '%.iso' AND location LIKE '%#dvd-%')
+                )
+                """)
+        }
         return m
     }
 }

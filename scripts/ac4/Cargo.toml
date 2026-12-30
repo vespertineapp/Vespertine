@@ -1,0 +1,20 @@
+[package]
+name = "vespertine_ac4"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+openjoc-api = { version = "=0.23.0", default-features = false }
+macindecode-ac4-scene = { path = "core/crates/macindecode-ac4-scene", features = ["audio-decode"] }
+macindecode-ac4-mp4 = { path = "core/crates/macindecode-ac4-mp4", features = ["std"] }
+macindecode-ac4-bitstream = { path = "core/crates/macindecode-ac4-bitstream" }
+macindecode-ac4-decode = { path = "core/crates/macindecode-ac4-decode", features = ["audio-decode"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"

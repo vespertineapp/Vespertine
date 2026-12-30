@@ -37,11 +37,15 @@ cd Packages/VespertineAnalysis && swift test
 
 The golden PCM tests (`GoldenPCMTests.swift`) render a fixed set of files (gapless pairs, 44.1/48/96 kHz, mono to 5.1, 16/24/32-bit and float, DoP, Dolby and DTS bitstream, a CUE sheet, a silent tail) through the engine's decode, convert, ring and render steps with no device, and compare SHA-256 hashes of the exact output with `Tests/VespertineAudioTests/Fixtures/golden-pcm.json`. A change that is meant to alter the output is re-recorded with `VESPERTINE_GOLDEN_RECORD=1 swift test --filter GoldenPCM`, and the pull request says why.
 
-The FFmpeg decoders for DTS, TrueHD, DSD, TAK and Matroska/WebM audio ship prebuilt in `Packages/VespertineKit/Vendor/FFmpegDCA.xcframework`. To rebuild them from FFmpeg's release tarball (checksum-verified, only those decoders enabled):
+The FFmpeg decoders for disc and transport streams, Windows Media, DTS, TrueHD, DSD, TAK and Matroska/WebM audio ship prebuilt in `Packages/VespertineKit/Vendor/FFmpegDCA.xcframework`. To rebuild them from FFmpeg's release tarball (checksum-verified, only those decoders enabled):
 
 ```bash
 scripts/build-dts-decoder.sh
 ```
+
+The AC-4 static library ships in `Vendor/VespertineAC4.xcframework`. Rebuild with `scripts/build-ac4-decoder.sh` from the repository root using Xcode, Python 3.12+ and Rust 1.101 with both Apple desktop targets. The script pins MacinDecode and verifies its ETSI table inputs. Normal Swift builds need no Rust installation.
+
+From `Packages/VespertineKit`, run `swift test --filter 'ExpandedPlaybackTests|ContainerLibraryTests|ac4Renderer|AC4DeliveryTests'`. Set `VESPERTINE_AC4_DIR` to a local directory of playable raw or MP4 AC-4 files for full-track decode, level, seek and network metadata checks. Keep listening material outside the repo. The transport fixtures use 120 ms of 500/1500 Hz test tones at 96 kHz (Blu-ray LPCM) and the first 320 ms of the existing Dolby Digital and Digital Plus test signals remuxed into separate MPEG-TS streams.
 
 The WavPack with DSD support (SFBAudioEngine's has none) ships prebuilt in `Vendor/WavPackDSD.xcframework`; `scripts/build-wavpack-dsd.sh` rebuilds it from WavPack's release tarball the same way. The new-format fixtures in `Tests/VespertineAudioTests/Fixtures/Formats` are described in the README beside them and made by the scripts in `docs/fixtures`.
 
@@ -137,3 +141,20 @@ scripts/shoot-ios.sh <UDID> build/ios-shots                    # every screen, f
 ## Website
 
 The website (vespertineapp.com) is an Astro site in `site/`: `cd site && npm ci && npm run dev`. Its version, download link and "What's new" come from the GitHub releases at build time, and publishing a release rebuilds it, so a release needs no website edit. Feature, format and FAQ wording lives in `site/src/data/content.ts`; keep it in step with this folder's docs. [site/README.md](../site/README.md) has the rest.
+
+
+### Native AC-4 file delivery
+
+Set `VESPERTINE_AC4_NETWORK_FILE` to an unprotected AC-4 M4A or MP4 to compare its bytes through the loopback UPnP player. The checked-in MP4 stub verifies only delivery, including the case where the local decoder cannot open a presentation. The player must advertise `audio/mp4;codecs=ac-4` or an exact first-presentation codec string, parsed from the `dac4` box following [ETSI TS 103 190-2 Annex E](https://www.etsi.org/deliver/etsi_ts/103100_103199/10319002/01.03.01_60/ts_10319002v010301p.pdf). Raw streams require a matching raw audio type. A generic MP4 declaration or wildcard does not enable AC-4. Receiver limits and requested processing still apply. This path serves files over HTTP. It does not send IEC 61937 bursts to Mac audio devices.
+
+### AC-4 rendering and HDMI
+
+Run `swift test --package-path Packages/VespertineKit --filter 'AC4OutputTests|AC4DeliveryTests'`. The synthetic A-JOC stream has eight independently positioned tones and one LFE. Its centre object moves to top rear right. Tests cover the timed move, seeking, the decoded 7.1.4 mask, FLAC delivery in stereo, 5.1 and 7.1, the original file over UPnP and both carrier rates through the output converter. The decoder rebuild also runs the Rust tests.
+
+**Local playback.** The [pinned scene decoder](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) reconstructs the first supported A-JOC presentation at index zero. The speaker renderer uses normalized Cartesian positions, equal-power distribution, gain, object size, snap, elevation and zone constraints. Updates apply at their sample offsets and ramps retain their state across frames. The LFE is routed separately. The labelled 7.1.4 mix then follows the existing speaker or spatial output path. The speaker model is experimental. It has no Dolby reference match. Screen and depth compensation, per-object binaural metadata, direct objects, mixed presentations and some A-JOC modes including static downmix remain unsupported. IMS stays compatible stereo. This renderer does not process TrueHD or E-AC-3 objects.
+
+**Receiver mode.** Only a whole file on a single HDMI stream explicitly enabled for receiver output can use this path. The experimental driver contract is a fixed-width `ac-4` stream with two interleaved 16-bit little-endian words per frame, both physical and virtual, with exclusive access and confirmed rate. There is no known compatible Mac driver in the test set. An MP4 codec identifier, a generic IEC format or a PCM-capable display alone cannot enable it. If the driver declines the format, a supported presentation plays locally. A file that needs the receiver fails explicitly.
+
+**Framing.** The reader checks timing, frame sizes, sync and any CRC before choosing a rate. It keeps raw sync frames or wraps MP4 access units in AC40 headers. The payload includes the sync frame. Normal mode uses the base rate and Pd in bits. HBR4 uses four times the rate and Pd in bytes. The data types are 0x18 and 0x38 with the frame rate code in Pc. Fractional rates round burst boundaries to the nearest carrier frame, using the sequence counter for phase and continuing it across resets. See [IEC 61937-14](https://standards.iteh.ai/catalog/standards/iec/a8aa949a-77a7-4a7f-98ac-b122ddee5928/iec-61937-14-2017), [ETSI TS 103 190-2](https://www.etsi.org/deliver/etsi_ts/103100_103199/10319002/01.03.01_60/ts_10319002v010301p.pdf) and [ICL Forge's notes on the two interpretations](https://iainchesworthlabs.github.io/iclforge/verification/). HBR16 and low-delay modes are outside this implementation. Seeking starts at an independent frame. The carrier preserves complete frames, so it may include a final fraction of a millisecond rounded away in the movie timeline.
+
+**Hardware verification remains open.** Check the advertised formats first. Use an isolated HDMI analyser before monitoring with speakers. Confirm the non-audio flag, payload, receiver lock, sample clock, channel identification, seek and recovery after a cable change. Keep ordinary PCM outputs out of this test. A byte match alone cannot demonstrate a physical link or a particular receiver's object rendering.

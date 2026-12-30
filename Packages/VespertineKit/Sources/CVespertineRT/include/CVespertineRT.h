@@ -308,7 +308,10 @@ uint64_t nrt_capture_overflow(const NRTCapture *_Nonnull capture);
 
 /// How samples sit in an input buffer; the capture converts each to Float32. Float32 unless set.
 enum { NRT_SAMPLE_FLOAT32 = 0, NRT_SAMPLE_FLOAT64 = 1, NRT_SAMPLE_INT16 = 2, NRT_SAMPLE_INT24 = 3, NRT_SAMPLE_INT32 = 4 };
-#define NRT_CAPTURE_MAX_BUFFERS 32u
+#define NRT_CAPTURE_MAX_BUFFERS 64u
+
+/// Start the ring at this zero-based input channel. Set before starting the IOProc.
+void nrt_capture_set_first_channel(NRTCapture *_Nonnull capture, uint32_t channel);
 
 /// Sets how the samples of input buffer `index` (in the IOProc's buffer list) are read. Call before the IOProc starts.
 void nrt_capture_set_kind(NRTCapture *_Nonnull capture, uint32_t index, int32_t kind);

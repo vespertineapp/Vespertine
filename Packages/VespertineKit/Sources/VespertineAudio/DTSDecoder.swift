@@ -253,6 +253,9 @@ final class DTSDecoder: NSObject, PCMDecoding {
             (3, kAudioChannelLabel_LFEScreen), (4, kAudioChannelLabel_RearSurroundLeft), (5, kAudioChannelLabel_RearSurroundRight),
             (6, kAudioChannelLabel_LeftCenter), (7, kAudioChannelLabel_RightCenter), (8, kAudioChannelLabel_CenterSurround),
             (9, kAudioChannelLabel_LeftSurround), (10, kAudioChannelLabel_RightSurround),
+            (11, kAudioChannelLabel_TopCenterSurround), (12, kAudioChannelLabel_VerticalHeightLeft),
+            (13, kAudioChannelLabel_VerticalHeightCenter), (14, kAudioChannelLabel_VerticalHeightRight),
+            (15, kAudioChannelLabel_LeftTopRear), (16, kAudioChannelLabel_TopBackCenter), (17, kAudioChannelLabel_RightTopRear),
         ]
         var present = labels.filter { mask & (1 << UInt64($0.bit)) != 0 }
         // 5.1 "back" (no side pair): its back pair are the surrounds.

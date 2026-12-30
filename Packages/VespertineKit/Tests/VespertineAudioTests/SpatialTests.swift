@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import AudioToolbox
 import AVFAudio
 import Foundation
 import Testing
@@ -9,6 +10,44 @@ import Testing
 
 @Suite("Spatial Audio")
 struct SpatialTests {
+    @Test("Fixed mode accepts a read-only tracking switch only when it is already off")
+    func readOnlyHeadTracking() throws {
+        let readOnly: (UInt32) -> OSStatus = { _ in kAudioUnitErr_PropertyNotWritable }
+        try SpatialRenderer.configureHeadTracking(enabled: false, write: readOnly, read: { 0 })
+        for state: UInt32? in [1, nil] {
+            #expect(throws: SpatialError.self) {
+                try SpatialRenderer.configureHeadTracking(enabled: false, write: readOnly, read: { state })
+            }
+        }
+        #expect(throws: SpatialError.self) {
+            try SpatialRenderer.configureHeadTracking(enabled: true, write: readOnly, read: { 0 })
+        }
+        #expect(throws: SpatialError.self) {
+            try SpatialRenderer.configureHeadTracking(enabled: false, write: { _ in kAudio_ParamError }, read: { 0 })
+        }
+        for enabled in [true, false] {
+            try SpatialRenderer.configureHeadTracking(enabled: enabled, write: { requested in
+                #expect(requested == (enabled ? 1 : 0))
+                return noErr
+            }, read: {
+                Issue.record("A successful write should not need a read")
+                return nil
+            })
+        }
+    }
+
+    @Test("Incomplete frames never reach the spatial mixer")
+    func shortInput() throws {
+        let layout = try #require(ChannelLayouts.layout(channels: 6))
+        #expect(throws: SpatialError.self) {
+            try SpatialRenderer(inputLayout: layout, channels: 2, sampleRate: 48_000, maxFrames: 128, mode: .fixed)
+        }
+        let renderer = try SpatialRenderer(inputLayout: layout, channels: 6, sampleRate: 48_000, maxFrames: 128, mode: .fixed)
+        #expect(renderer.render(interleaved: [], frames: 0).isEmpty)
+        #expect(renderer.render(interleaved: [0, 1], frames: 1).isEmpty)
+        #expect(renderer.render(interleaved: [], frames: Int.max).isEmpty)
+    }
+
     /// 5.1 bed (L R C LFE Ls Rs) with a tone in one channel, rendered binaurally.
     func render(channel: Int, mode: SpatialMode = .fixed) throws -> (left: Double, right: Double) {
         let rate = 48_000.0, frames = 48_000

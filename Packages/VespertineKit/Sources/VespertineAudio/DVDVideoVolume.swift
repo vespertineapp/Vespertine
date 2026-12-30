@@ -11,7 +11,7 @@ import Foundation
 public enum DVDVideoError: Error, LocalizedError, Equatable {
     /// No VIDEO_TS (or no readable VIDEO_TS.IFO) on the volume.
     case notDVDVideo
-    /// A DVD-Audio disc (AUDIO_TS with audio, no DVD-Video title with LPCM): MLP and DVD-Audio PCM aren't supported.
+    /// A DVD-Audio disc (AUDIO_TS with audio, no DVD-Video title with LPCM): the LPCM reader has no tracks.
     case dvdAudioOnly
     /// A part of the disc couldn't be read or doesn't follow the DVD-Video layout.
     case damaged(String)
@@ -21,7 +21,7 @@ public enum DVDVideoError: Error, LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .notDVDVideo: String(localized: "This isn't a DVD-Video disc or VIDEO_TS folder.")
-        case .dvdAudioOnly: String(localized: "This is a DVD-Audio disc. Vespertine plays DVD-Video LPCM, not DVD-Audio (MLP or DVD-Audio PCM).")
+        case .dvdAudioOnly: String(localized: "This DVD-Audio disc has no playable DVD-Video LPCM tracks.")
         case .damaged(let what): String(localized: "This DVD-Video is damaged (\(what)).", comment: "The damaged part, e.g. “audio packet”.")
         case .unsupportedAudio(let what): String(localized: "This DVD-Video's audio can't be played (\(what)).", comment: "Why, e.g. “AC-3 audio”.")
         }
@@ -42,7 +42,7 @@ public struct DVDVideoVolume: Sendable {
     public let isImage: Bool
     /// VIDEO_TS file names (upper case, "VTS_01_1.VOB") → where their bytes are.
     public let files: [String: [Extent]]
-    /// The volume also has an AUDIO_TS folder with DVD-Audio files (*.AOB / AUDIO_TS.IFO): reported, never played.
+    /// The volume also has an AUDIO_TS folder with DVD-Audio files (*.AOB / AUDIO_TS.IFO).
     public let hasDVDAudio: Bool
 
     public static let sectorSize = 2048
@@ -52,6 +52,7 @@ public struct DVDVideoVolume: Sendable {
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { throw DVDVideoError.notDVDVideo }
         if !isDir.boolValue && url.pathExtension.lowercased() == "iso" { return try openImage(url) }
+        if audioSet(url) != nil { return try openAudioFolder(url) }
         let folder: URL
         if isDir.boolValue {
             folder = url.lastPathComponent.uppercased() == "VIDEO_TS" ? url
@@ -93,9 +94,9 @@ public struct DVDVideoVolume: Sendable {
         let image = DiscImage(handle: handle, size: size)
         // UDF is what a DVD player reads; the ISO 9660 bridge is the fallback for images without (or with damaged) UDF.
         let listing = (try? UDFReader(image).listVideoAndAudioTS()) ?? (try? ISO9660Reader(image).listVideoAndAudioTS())
-        guard let listing, listing.video["VIDEO_TS.IFO"] != nil else { throw DVDVideoError.notDVDVideo }
+        guard let listing, listing.video["VIDEO_TS.IFO"] != nil || listing.audio.keys.contains(where: { $0.hasSuffix(".AOB") }) else { throw DVDVideoError.notDVDVideo }
         var files: [String: [Extent]] = [:]
-        for (name, extents) in listing.video {
+        for (name, extents) in listing.video.merging(listing.audio.filter { $0.key.hasSuffix(".AOB") || $0.key.hasPrefix("ATS_") && $0.key.hasSuffix(".IFO") }, uniquingKeysWith: { video, _ in video }) {
             files[name] = extents.map { Extent(url: url, offset: $0.offset, length: $0.length) }
             // A file that runs past the end of the image is a truncated image.
             for e in extents where e.offset + e.length > size {
@@ -103,7 +104,7 @@ public struct DVDVideoVolume: Sendable {
             }
         }
         return DVDVideoVolume(url: url, isImage: true, files: files,
-                              hasDVDAudio: listing.audio.contains { $0.hasSuffix(".AOB") || $0 == "AUDIO_TS.IFO" })
+                              hasDVDAudio: listing.audio.keys.contains { $0.hasSuffix(".AOB") || $0 == "AUDIO_TS.IFO" })
     }
 
     /// The whole of a (small) file: an IFO.
@@ -121,6 +122,20 @@ public struct DVDVideoVolume: Sendable {
             out.append(contentsOf: data)
         }
         return out
+    }
+
+    /// A DVD-Audio title set is a single program stream split at sector boundaries.
+    /// Leave menus (part zero) out. Never bridge a missing part.
+    func audioObjects(_ set: Int) -> [Extent] {
+        guard hasDVDAudio, (1...99).contains(set) else { return [] }
+        var result: [Extent] = []
+        var ended = false
+        for part in 1...9 {
+            guard let spans = files[String(format: "ATS_%02d_%d.AOB", set, part)] else { ended = true; continue }
+            guard !ended, !spans.isEmpty, spans.allSatisfy({ $0.length > 0 && $0.length % 2048 == 0 }) else { return [] }
+            result += spans
+        }
+        return result
     }
 
     /// A title set's title VOBs (VTS_nn_1.VOB … VTS_nn_9.VOB), one sector address space, in order.
@@ -157,7 +172,7 @@ struct DiscImage {
 struct DiscListing {
     struct Extent: Hashable { var offset: UInt64; var length: UInt64 }
     var video: [String: [Extent]] = [:]
-    var audio: [String] = []
+    var audio: [String: [Extent]] = [:]
 }
 
 private func le16(_ d: [UInt8], _ o: Int) -> Int { o + 2 <= d.count ? Int(d[o]) | Int(d[o + 1]) << 8 : 0 }
@@ -191,7 +206,9 @@ struct ISO9660Reader {
             }
         }
         if let a = top.first(where: { $0.name == "AUDIO_TS" && $0.isDirectory }) {
-            listing.audio = try directory(lba: a.lba, size: a.size).filter { !$0.isDirectory }.map(\.name)
+            for f in try directory(lba: a.lba, size: a.size) where !f.isDirectory {
+                listing.audio[f.name, default: []].append(.init(offset: f.lba * 2048, length: f.size))
+            }
         }
         return listing
     }
@@ -261,7 +278,11 @@ struct UDFReader {
             }
         }
         if let a = root.first(where: { $0.name == "AUDIO_TS" && $0.isDirectory }) {
-            listing.audio = try entries(ofDirectoryAt: a.icb, partitionStart: partitionStart).filter { !$0.isDirectory }.map(\.name)
+            for f in try entries(ofDirectoryAt: a.icb, partitionStart: partitionStart) where !f.isDirectory {
+                guard f.name.hasSuffix(".AOB") || f.name.hasSuffix(".IFO") else { listing.audio[f.name] = []; continue }
+                let entry = try fileEntry(at: f.icb, partitionStart: partitionStart)
+                listing.audio[f.name] = entry.extents.map { .init(offset: $0.offset, length: $0.length) }
+            }
         }
         return listing
     }

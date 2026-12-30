@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import VespertineAudio
 
 public enum RemoteMetadata {
     static let firstRead = 256 * 1024
@@ -146,6 +147,7 @@ public enum RemoteMetadata {
             if size == 1, h.count >= 16 { size = Int64(bitPattern: be64(h, at: 8)) }
             if size == 0 { size = src.size - o }
             guard size >= 8 else { return }
+            if type == "mdat" { try src.ensure(o, Int(min(size, 64 * 1024))) }
             if type != "mdat" && type != "free" && type != "skip" && type != "wide" {
                 try src.ensure(o, Int(min(size, 64 * 1024 * 1024)))
             }
@@ -186,6 +188,12 @@ public enum RemoteMetadata {
     /// Reads tags for a file on a network share via a sparse local shadow, then points the
     /// record back at the real file. Falls back to reading the file directly.
     public static func readTrack(url: URL, size: Int64, modified: Date, artwork: ArtworkStore?, folderArt: FolderArtCache?) throws -> Track {
+        // Multiplexed audio can lie anywhere between video packets. Never ask a decoder
+        // to probe zero-filled holes, or to read an entire raw AC-4 index out of a sparse copy.
+        let ext = url.pathExtension.lowercased()
+        if SourceInspector.containerExtensions.contains(ext) || ext == "ac4" {
+            return try MetadataReader.read(url: url, artwork: artwork, folderArt: folderArt)
+        }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("vespertine-shadow-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }

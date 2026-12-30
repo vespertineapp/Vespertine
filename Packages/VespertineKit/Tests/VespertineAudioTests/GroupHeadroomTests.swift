@@ -35,6 +35,26 @@ struct GroupHeadroomTests {
         #expect(rounded.preampDB == -3.1)
     }
 
+    @Test("Room prediction and headroom include the last four sections, unlike the 20-band EQ")
+    func fullRoomBank() {
+        let cuts = (0..<20).map { _ in EQBand(frequency: 60, gainDB: -1, q: 5) }
+        let bands = cuts + (0..<4).map { _ in EQBand(frequency: 12_345, gainDB: 3, q: 30) }
+        let room = RoomCorrectionPlayback(profileID: UUID(), name: "24 bands", preampDB: 0, bands: [bands])
+        #expect(room.renderChannels(sampleRate: 48_000, channelCount: 1)[0].count == 24)
+        #expect(room.responseDB(channel: 0, at: [12_345], sampleRate: 48_000)[0] > 11.99)
+        #expect(room.withHeadroom().preampDB <= -12)
+        #expect(RoomFilterDesigner.preamp(for: bands) <= -12)
+        #expect(EQPreset(name: "", bands: bands).peakDB() < 0.01)
+    }
+
+    @Test("A stack beyond the preamp limit still reports its remaining peak")
+    func insufficientHeadroom() {
+        let bands = (0..<4).map { _ in EQBand(frequency: 1_000, gainDB: 10, q: 1) }
+        let room = RoomCorrectionPlayback(profileID: UUID(), name: "High gain", preampDB: 0, bands: [bands]).withHeadroom()
+        #expect(room.preampDB == -30)
+        #expect(abs(room.estimatedPeakDB - 10) < 0.01)
+    }
+
     @Test("Cuts and zero trims need no headroom: the preamp stays 0 and the chain is as before")
     func cutsAlone() throws {
         let chain = try #require(GroupDelay.composing(nil, delaysMs: [0, 0, 0, 0], levelsDB: [0, -3, -6, 0], name: "x"))

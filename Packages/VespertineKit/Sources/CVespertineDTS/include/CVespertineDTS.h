@@ -40,3 +40,4 @@ uint64_t ndts_channel_mask(const NDTSDecoder *_Nonnull d);
 int ndts_frames_found(const NDTSDecoder *_Nonnull d);
 #include "CVespertineFF.h"
 #include "CVespertineDST.h"
+#include "VespertineAC4.h"

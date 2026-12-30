@@ -340,6 +340,10 @@ final class MP4DolbySource: DolbyFrameSource, @unchecked Sendable {
     private var reader: AVAssetReader?
     private var output: AVAssetReaderTrackOutput?
     private var pending: [[UInt8]] = []
+    // AVAssetReader can return priming packets even for a sample-aligned
+    // range. Local object rendering needs those packets to warm up the QMF.
+    private(set) var leadingTrim: Int64?
+
     /// Audio blocks in the last sample that parsed: a damaged sample is assumed to hold as many.
     private var lastBlocks = 6
     let sampleRate: Double
@@ -361,6 +365,16 @@ final class MP4DolbySource: DolbyFrameSource, @unchecked Sendable {
         while pending.isEmpty {
             guard let sb = output?.copyNextSampleBuffer() else { return nil }
             guard let block = CMSampleBufferGetDataBuffer(sb) else { continue }
+            if leadingTrim == nil {
+                leadingTrim = 0
+                if let value = CMGetAttachment(sb, key: kCMSampleBufferAttachmentKey_TrimDurationAtStart, attachmentModeOut: nil),
+                   CFGetTypeID(value) == CFDictionaryGetTypeID() {
+                    let trim = CMTimeMakeFromDictionary(value as! CFDictionary)
+                    if trim.isNumeric {
+                        leadingTrim = CMTimeConvertScale(trim, timescale: CMTimeScale(sampleRate), method: .default).value
+                    }
+                }
+            }
             let count = CMSampleBufferGetNumSamples(sb)
             // Copied out rather than read through the first block's pointer: a block buffer can be several
             // non-contiguous pieces, and reading `total` bytes from the first one would run past it.
@@ -391,6 +405,7 @@ final class MP4DolbySource: DolbyFrameSource, @unchecked Sendable {
 
     func seek(toSample sample: Int64) throws -> Int64 {
         reader?.cancelReading()
+        leadingTrim = nil
         pending.removeAll()
         let frame = max(0, sample) / 1536 * 1536
         let reader = try AVAssetReader(asset: asset)
@@ -429,9 +444,17 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: format.carrierRate(for: source.sampleRate), channels: 2, interleaved: true)!
     }
 
-    static func open(url: URL) throws -> BitstreamDecoder {
+    static func frameSource(url: URL, stream: Int?) throws -> DolbyFrameSource {
         let ext = url.pathExtension.lowercased()
-        let source: DolbyFrameSource = SourceOpener.dolbyExtensions.contains(ext) ? try ElementaryDolbySource(url: url) : try MP4DolbySource(url: url)
+        let source: DolbyFrameSource
+        if SourceOpener.dolbyExtensions.contains(ext) { source = try ElementaryDolbySource(url: url) }
+        else if FFmpegDecoder.extensions.contains(ext) { source = try ContainerDolbySource(url: url, stream: stream) }
+        else { source = try MP4DolbySource(url: url) }
+        return source
+    }
+
+    static func open(url: URL, stream: Int? = nil) throws -> BitstreamDecoder {
+        let source = try frameSource(url: url, stream: stream)
         let d = BitstreamDecoder(url: url, source: source)
         try d.open()
         return d
@@ -474,9 +497,18 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         // Land on the exact carrier frame (bursts are silent after their payload, so this is safe).
         let skip = Int(frame - position_)
         if skip > 0 {
-            while pendingSamples.count < skip * 2, !done { try refill() }
-            let n = min(skip, pendingSamples.count / 2)
-            pendingSamples.removeFirst(n * 2); position_ += AVAudioFramePosition(n)
+            // A sparse container index can land far before the target. Discard a burst at a time.
+            var remaining = skip
+            while remaining > 0 {
+                if pendingSamples.isEmpty {
+                    if done { break }
+                    try refill()
+                }
+                let n = min(remaining, pendingSamples.count / 2)
+                pendingSamples.removeFirst(n * 2)
+                position_ += AVAudioFramePosition(n)
+                remaining -= n
+            }
         }
     }
 

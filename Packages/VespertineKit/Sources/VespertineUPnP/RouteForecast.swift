@@ -76,7 +76,7 @@ public struct RouteForecast: Sendable, Hashable {
                                 limits: StreamLimits?, homeTheater: Bool = false) -> RouteForecast {
         var notes: [String] = []
         if let limits, source.channels > limits.maxChannels {
-            notes.append(isAtmos(source)
+            notes.append(isAtmos(source) && source.channels <= 8
                 ? String(localized: "Dolby Atmos can't be sent to \(limits.playerKind) from a computer: the song's 5.1 bed is folded to stereo.", comment: "%@ is a kind of network player (Sonos).")
                 : String(localized: "Surround can't be sent to \(limits.playerKind) from a computer: the song is folded to stereo.", comment: "%@ is a kind of network player (Sonos)."))
         }
@@ -91,8 +91,9 @@ public struct RouteForecast: Sendable, Hashable {
             // What the player says it doesn't take is named, as the signal path names it once the song plays.
             // (A player that lists nothing is left to refuse what it can't play, as `decide` leaves it: nothing to name.)
             if !capabilities.entries.isEmpty { notes += capabilities.warnings(for: source, sending: mime).map(\.message) }
+            let sentCodec = DolbyAC4.decoded(source.codec) ? DolbyAC4.codecName : source.codec
             let own = source.dsdName ?? format(rate: source.sampleRate, bits: source.bitDepth)
-            return RouteForecast(sent: String(localized: "\(own) \(source.codec), \(layout(source.channels)), the file as it is", comment: "Output list: a network player is sent the original file. %1$@ is a format (24-bit / 96 kHz), %2$@ a codec (FLAC), %3$@ a layout (stereo)."),
+            return RouteForecast(sent: String(localized: "\(own) \(sentCodec), \(layout(source.channels)), the file as it is", comment: "Output list: a network player is sent the original file. %1$@ is a format (24-bit / 96 kHz), %2$@ a codec (FLAC), %3$@ a layout (stereo)."),
                                  notes: notes)
         case .processed(let reasons):
             // The stream playback makes: to the player's limits when it has them (`NetworkRender.Target(_:limits:)`), else
@@ -101,7 +102,7 @@ public struct RouteForecast: Sendable, Hashable {
             let whole = item.regionStartFrame == nil && item.regionFrameLength == nil && item.sacdArea == nil && item.dvd == nil
                 && item.audioStream == nil && url.isFileURL
             if let limits {
-                let fitted = StreamNegotiation.plan(source: source, mime: whole ? MediaType.mime(forExtension: url.pathExtension) : nil, limits: limits)
+                let fitted = StreamNegotiation.plan(source: source, mime: whole ? MediaType.originalMime(url: url, source: source, capabilities: capabilities) : nil, limits: limits)
                 rate = fitted.sampleRate
                 bits = fitted.original ? limits.maxBitDepth : fitted.bitDepth ?? limits.maxBitDepth
                 channels = fitted.channels
@@ -109,8 +110,8 @@ public struct RouteForecast: Sendable, Hashable {
             } else {
                 rate = source.encoding == .dsd ? source.sampleRate / 8 : source.sampleRate
                 bits = 24
-                channels = source.channels
-                fitChanges = source.encoding == .dsd
+                channels = RendererMode.flacFold(source, capabilities: capabilities) ?? source.channels
+                fitChanges = source.encoding == .dsd || channels != source.channels
             }
             let listeners: [SignalPath.RendererStage.Processing] = [.roomCorrection, .equalizer, .volume, .replayGain]
             let changed = fitChanges || reasons.contains { listeners.contains($0) } || (source.bitDepth ?? 0) > bits
@@ -129,7 +130,7 @@ public struct RouteForecast: Sendable, Hashable {
             && (source.bitDepth ?? 99) <= bits
         var notes: [String] = []
         if source.channels > 2 {
-            notes.append(isAtmos(source)
+            notes.append(isAtmos(source) && source.channels <= 8
                 ? String(localized: "AirPlay from Vespertine carries two channels: no Dolby Atmos; the song's 5.1 bed is folded to stereo.")
                 : String(localized: "AirPlay from Vespertine carries two channels: the song is folded to stereo."))
         }
@@ -178,7 +179,8 @@ public struct RouteForecast: Sendable, Hashable {
             } else {
                 notes.append(String(localized: "Surround is folded to \(layout(outputs)): this output has \(outputs) channels.", comment: "%1$@ is a layout (stereo), %2$lld a channel count."))
             }
-            if isAtmos(source) { notes.append(String(localized: "Dolby Atmos objects aren't rendered here: the song's 5.1 bed plays.")) }
+            if source.codec == DolbyAtmos.codecName, source.channels == 12 { notes.append("OpenJOC · 7.1.4") }
+            else if isAtmos(source) { notes.append(String(localized: "Dolby Atmos objects aren't rendered here: the song's 5.1 bed plays.")) }
         }
         let changed = plan.resamples || plan.dsdConvertedToPCM || (source.channels > 2 && outputs < source.channels) || plan.spatial != .off
             || (source.bitDepth ?? 0) > plan.physicalBitDepth && plan.physicalBitDepth > 0 || link != .wired
