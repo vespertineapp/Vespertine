@@ -260,7 +260,7 @@ schemes:
         - &unregister
           name: Keep this build out of Open With
           settingsTarget: Vespertine
-          script: '"$SRCROOT/scripts/unregister-build.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME"'
+          script: '"$SRCROOT/scripts/unregister-build.sh" "$TARGET_BUILD_DIR/$WRAPPER_NAME" 2>/dev/null || true'
     test:
       targets: [VespertineAppTests]
       commandLineArguments:

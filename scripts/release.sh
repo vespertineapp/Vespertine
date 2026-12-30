@@ -262,4 +262,4 @@ if $install; then
 fi
 
 # This copy stays out of Open With too; the installed app is not touched.
-scripts/unregister-build.sh "$app"
+scripts/unregister-build.sh "$app" 2>/dev/null || true
