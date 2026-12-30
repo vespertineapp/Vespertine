@@ -1,0 +1,95 @@
+//
+// Vespertine: the transport's hardware volume, with a serial queue in place of Core Audio.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+
+import Foundation
+import os
+import Testing
+@testable import Vespertine
+
+@Suite("Hardware volume during a drag") @MainActor
+struct HardwareVolumeTests {
+    private func waitUntil(_ done: () -> Bool) async throws {
+        for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(10)) }
+        try #require(done())
+    }
+
+    @Test("A read already on its way and per-channel notifications cannot rewind a drag")
+    func staleRead() async throws {
+        let hal = DispatchQueue(label: "test.volume.read")
+        let reads = OSAllocatedUnfairLock(initialState: 0)
+        let volume = HardwareVolume(id: 1, hal: hal, read: { _ in
+            reads.withLock { count in
+                count += 1
+                return count == 1 ? 0.1 : 0.31
+            }
+        }, write: { _, _ in })
+
+        volume.refresh()
+        hal.sync {} // The old reading is now waiting for the main queue.
+        volume.set(0.314)
+        for _ in 0..<100 { volume.refresh() }
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+        #expect(volume.level == 0.314)
+        try await waitUntil { volume.level == 0.31 }
+        #expect(reads.withLock { $0 } == 2)
+    }
+
+    @Test("A blocked HAL skips superseded levels, then the knob works again")
+    func blockedQueue() async throws {
+        let hal = DispatchQueue(label: "test.volume.blocked")
+        let writes = OSAllocatedUnfairLock(initialState: [Float]())
+        let device = OSAllocatedUnfairLock(initialState: Float(0.2))
+        let volume = HardwareVolume(id: 1, hal: hal, read: { _ in device.withLock { $0 } },
+                                    write: { _, level in writes.withLock { $0.append(level) } })
+        hal.suspend()
+        for i in 0...200 {
+            let requested = Float(100 - abs(i - 100)) / 100
+            volume.set(requested)
+            volume.refresh()
+            #expect(volume.level == requested)
+        }
+        hal.resume()
+        // A device that ignored the last write and sent no notification still gets read back.
+        try await waitUntil { volume.level == 0.2 }
+        #expect(writes.withLock { $0 } == [0])
+        device.withLock { $0 = 0.42 }
+        volume.refresh()
+        try await waitUntil { volume.level == 0.42 }
+    }
+
+    @Test("A change during a write reaches the device, even when the last request is mute")
+    func inFlight() async throws {
+        let hal = DispatchQueue(label: "test.volume.write")
+        let writes = OSAllocatedUnfairLock(initialState: [Float]())
+        let volume = HardwareVolume(id: 1, hal: hal, read: { _ in 0 },
+                                    write: { _, level in writes.withLock { $0.append(level) } })
+        volume.set(0.3)
+        hal.sync {} // The first write has run but its completion has not.
+        volume.set(0.4)
+        volume.set(0)
+        try await waitUntil { writes.withLock { $0.count == 2 } }
+        #expect(writes.withLock { $0 } == [0.3, 0])
+        #expect(volume.level == 0)
+    }
+
+    @Test("Switching outputs drops a queued write, even if the device ID is reused")
+    func switchedOutput() async throws {
+        let hal = DispatchQueue(label: "test.volume.switch")
+        let writes = OSAllocatedUnfairLock(initialState: [Float]())
+        hal.suspend()
+        var volume = HardwareVolume(id: 1, hal: hal, read: { _ in 0.3 },
+                                    write: { _, level in writes.withLock { $0.append(level) } })
+        volume.set(0.7)
+        volume = HardwareVolume(id: 1, hal: hal, read: { _ in 0.2 },
+                                write: { _, level in writes.withLock { $0.append(level) } })
+        #expect(volume.level == nil)
+        volume.refresh()
+        hal.resume()
+        try await waitUntil { volume.level == 0.2 }
+        #expect(writes.withLock { $0.isEmpty })
+    }
+}

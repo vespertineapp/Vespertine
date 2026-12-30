@@ -523,9 +523,11 @@ struct VolumeControl: View {
             } else if let renderer = model.chosenRenderer {
                 if renderer.isSonos { SonosVolumeControl(renderer: renderer) }
                 RendererVolumeControl(renderer: renderer)
-            } else if device?.hasHardwareVolume == true, let v = model.devices.hardwareVolume {
-                BrassSlider(value: Binding(get: { Double(v) }, set: { model.devices.setHardwareVolume(Float($0)) }),
-                            tint: Palette.text2, showsThumb: false, accessibilityName: String(localized: "Hardware volume"))
+            } else if let device, device.hasHardwareVolume, let v = model.devices.hardwareVolume {
+                BrassSlider(value: Binding(get: { Double(model.devices.hardwareVolume ?? v) },
+                                           set: { model.devices.setHardwareVolume(Float($0), for: device.id) }),
+                            tint: Palette.text2, showsThumb: false, followsPointer: true, accessibilityName: String(localized: "Hardware volume"))
+                    .id(device.id)
                     .frame(width: 72)
                 Text("HW", comment: "Short label: hardware volume").font(Typeface.mono(9.5)).fixedSize().foregroundStyle(Palette.text3).help("Hardware volume on the device; samples are untouched").accessibilityHidden(true)
             } else if let device, settings.usesAppVolume(device.uid) {
