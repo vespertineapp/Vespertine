@@ -686,3 +686,59 @@ bool nff_bed_push(NFFBed *bed, const uint8_t *bytes, int size, int frames,
     av_frame_unref(f);
     return ok;
 }
+
+// MARK: - Dolby E carried in a validated PCM pair
+
+struct NFFDolbyE {
+    AVCodecContext *context;
+    AVFrame *frame;
+    AVPacket *packet;
+};
+
+void nff_dolby_e_close(NFFDolbyE *decoder) {
+    if (!decoder) return;
+    avcodec_free_context(&decoder->context);
+    av_frame_free(&decoder->frame);
+    av_packet_free(&decoder->packet);
+    free(decoder);
+}
+
+NFFDolbyE *nff_dolby_e_open(void) {
+    const AVCodec *codec = avcodec_find_decoder(AV_CODEC_ID_DOLBY_E);
+    NFFDolbyE *d = codec ? calloc(1, sizeof *d) : NULL;
+    if (!d) return NULL;
+    d->context = avcodec_alloc_context3(codec);
+    d->packet = av_packet_alloc();
+    d->frame = av_frame_alloc();
+    if (!d->context || !d->packet || !d->frame) { nff_dolby_e_close(d); return NULL; }
+    // An invalid audio segment must fail instead of turning into a muted channel.
+    d->context->err_recognition = AV_EF_EXPLODE | AV_EF_CRCCHECK;
+    if (avcodec_open2(d->context, codec, NULL) < 0) { nff_dolby_e_close(d); return NULL; }
+    return d;
+}
+
+bool nff_dolby_e_decode(NFFDolbyE *d, const uint8_t *data, int size,
+                        int channels, int rate, float *output, int capacity) {
+    if (size < 4 || size > 3648 * 3 || (channels != 6 && channels != 8) ||
+        capacity < channels * 1792 || (rate != 44800 && rate != 43008)) return false;
+    if (av_new_packet(d->packet, size) < 0) return false;
+    memcpy(d->packet->data, data, size);
+    int r = avcodec_send_packet(d->context, d->packet);
+    av_packet_unref(d->packet);
+    AVFrame *f = d->frame;
+    if (r < 0 || avcodec_receive_frame(d->context, f) < 0) return false;
+    bool ok = f->nb_samples == 1792 && f->format == AV_SAMPLE_FMT_FLTP &&
+              f->sample_rate == rate && f->ch_layout.nb_channels == channels &&
+              !(f->flags & AV_FRAME_FLAG_CORRUPT) && !f->decode_error_flags;
+    if (ok) {
+        for (int c = 0; c < channels; ++c) {
+            const float *plane = (const float *)f->extended_data[c];
+            for (int i = 0; i < 1792; ++i) {
+                if (!isfinite(plane[i])) ok = false;
+                output[i * channels + c] = plane[i];
+            }
+        }
+    }
+    av_frame_unref(f);
+    return ok;
+}

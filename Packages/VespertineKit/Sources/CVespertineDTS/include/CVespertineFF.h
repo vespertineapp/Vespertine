@@ -113,3 +113,11 @@ void nff_bed_close(NFFBed *_Nullable bed);
 bool nff_bed_push(NFFBed *_Nonnull bed, const uint8_t *_Nonnull bytes, int size, int frames,
                   float *_Nonnull output, int capacity, uint64_t *_Nonnull mask);
 bool nff_eac3_crc(const uint8_t *_Nonnull bytes, int size);
+
+/// One big-endian Dolby E payload. A successful call returns exactly 1792
+/// frames in interleaved FFmpeg order. Capacity is in floats.
+typedef struct NFFDolbyE NFFDolbyE;
+NFFDolbyE *_Nullable nff_dolby_e_open(void);
+void nff_dolby_e_close(NFFDolbyE *_Nullable decoder);
+bool nff_dolby_e_decode(NFFDolbyE *_Nonnull decoder, const uint8_t *_Nonnull data, int size,
+                        int channels, int rate, float *_Nonnull output, int capacity);
