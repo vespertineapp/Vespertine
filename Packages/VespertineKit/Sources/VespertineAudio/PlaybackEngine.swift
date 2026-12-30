@@ -821,6 +821,12 @@ public final class PlaybackEngine: @unchecked Sendable {
         .resolve(on: device, group: routingGroup(for: device))
     }
 
+    private func canBitstream(_ probed: ProbedSource, item: PlayableItem) -> Bool {
+        NetworkPlaybackCache.cancellingReads(when: { [unowned self] in startSuperseded }) {
+            probed.canBitstream(item)
+        }
+    }
+
     private func ac4Rates(_ item: PlayableItem, _ device: OutputDevice) -> [Double] {
         guard device.transport == .hdmi, settings.bitstreamDeviceUIDs.contains(device.uid),
               !GroupOutput.isGroupOutput(device),
@@ -1551,7 +1557,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         // before the output is reconfigured for a song that won't play.
         if startSuperseded { throw Superseded() }
         let isGroup = GroupOutput.isGroupOutput(device)
-        let bitstream = !isGroup && settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
+        let bitstream = !isGroup && settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: item)
         if probed.systemAtmos, settings.atmosBySystem, !bitstream, !isGroup {
             try beginSystemRendering(item, url: resolve(item), device: device, at: seconds)
             return
@@ -1641,8 +1647,8 @@ public final class PlaybackEngine: @unchecked Sendable {
                     let bounded = min(seconds * decoder.processingFormat.sampleRate, Double(max(0, decoder.length - 1)))
                     let frame = AVAudioFramePosition(bounded)
                     try decoder.seek(to: frame)
-                    // An AC-4 seek lands at an independent access unit.
-                    startFrame = decoder is AC4CarrierDecoder ? decoder.position : frame
+                    // Receiver streams can land on an earlier burst boundary.
+                    startFrame = plan.mode == .bitstream ? decoder.position : frame
                     actualOffset = Double(startFrame) / decoder.processingFormat.sampleRate
                 }
                 Self.alignDoPMarkers(decoder, at: session.totalWritten)
@@ -2407,7 +2413,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         do {
             let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device))
-            let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
+            let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
             var formatB = BoundaryFormat.systemRenderer
             var planB: OutputPlan?
             if !(probed.systemAtmos && settings.atmosBySystem && !bitstream) {
@@ -2494,7 +2500,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                                     session: OutputSession) -> OutputPlan? {
         guard settings.transitions.avoidsUnmixableModes, plan.mode == .pcm, session.plan.mode == .pcm,
               plan.deviceSampleRate != session.plan.deviceSampleRate else { return nil }
-        let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
+        let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: item)
         var resampled = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: .fixed(session.plan.deviceSampleRate),
                                            spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
                                            dsdToPCMForRoom: settings.convertsDSDForRoom(device), dsdToPCMForTransitions: true,
@@ -2568,7 +2574,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let rate = session.plan.deviceSampleRate
         do {
             let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device))
-            let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
+            let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
             guard !(probed.systemAtmos && settings.atmosBySystem && !bitstream) else { return skipFades(session) }
             var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
                                           spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
@@ -2747,7 +2753,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                     }
                 }
                 let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device))
-                let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && SourceInspector.canBitstream(probed.url, codec: probed.format.codec)
+                let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
                 if probed.systemAtmos, settings.atmosBySystem, !bitstream {
                     // macOS renders Atmos: let this track play out, then hand the next one over.
                     pendingSystem = next

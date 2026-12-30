@@ -162,6 +162,9 @@ public struct RouteForecast: Sendable, Hashable {
         case .dop:
             return RouteForecast(sent: String(localized: "\(source.dsdName ?? "DSD") as DSD (DoP), untouched", comment: "Output list: a DSD song goes to the DAC as DSD. %@ is DSD64, DSD128…"), notes: notes)
         case .bitstream:
+            if source.codec == "DTS" {
+                return RouteForecast(sent: String(localized: "DTS to the receiver if the stream fits, otherwise decoded here"), notes: notes)
+            }
             if isAtmos(source) || DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName {
                 let codec = DolbyAC4.decoded(source.codec) ? DolbyAC4.codecName : source.codec
                 return RouteForecast(sent: String(localized: "\(codec), sent untouched for the receiver to decode"), notes: notes)
