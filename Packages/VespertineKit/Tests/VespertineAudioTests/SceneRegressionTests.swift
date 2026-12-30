@@ -129,7 +129,7 @@ struct SceneRegressionTests {
 extension SceneRegressionTests {
     // Two TrueHD tracks at millisecond resolution. Offsetting the entire cluster
     // keeps presentation time distinct from the decoded sample ordinal.
-    private func container(damaged: Bool = false) throws -> URL {
+    private func container() throws -> URL {
         func element(_ id: [UInt8], _ data: [UInt8]) -> [UInt8] {
             let n = data.count
             let size: [UInt8] = [0x10, UInt8(n >> 16), UInt8(truncatingIfNeeded: n >> 8), UInt8(truncatingIfNeeded: n)]
@@ -152,7 +152,7 @@ extension SceneRegressionTests {
             let time = (i * 40 + 24) / 48
             let flags: UInt8 = TrueHDUnits.hasMajorSync(unit) ? 128 : 0
             for id: UInt8 in [0x81, 0x82] {
-                let bytes = (id == 0x81 || damaged) && i == 1900 ? unit + [0] : unit
+                let bytes = id == 0x81 && i == 1900 ? units[1899] : unit
                 let prefix: [UInt8] = [id, UInt8(time >> 8), UInt8(truncatingIfNeeded: time), flags]
                 blocks += element([0xa3], prefix + bytes)
             }
@@ -165,10 +165,10 @@ extension SceneRegressionTests {
 
     @Test("Damage from a later packet cannot poison a clean restart")
     func seekClearsDamage() throws {
-        let url = try container(damaged: true)
-        defer { try? FileManager.default.removeItem(at: url) }
-        let packets = try FFmpegTrueHDSource(url: url, stream: 1)
-        while try packets.next() != nil {}
+        let packets = try FFmpegTrueHDSource(url: fixture("atmos-scene.thd"))
+        _ = try packets.next()
+        // Feed the packet boundary directly. A demuxer may drop partial tails.
+        packets.enqueue([0, 12, 0])
         try #require(packets.damagedPackets > 0)
         _ = try packets.seek(toSample: 0)
         #expect(packets.damagedPackets == 0)
@@ -191,7 +191,7 @@ extension SceneRegressionTests {
             try #require(b.frameLength == 1_001)
             for c in 0..<12 {
                 let slice = UnsafeBufferPointer(start: all.floatChannelData![c] + start, count: 1_001)
-                #expect(slice.elementsEqual(UnsafeBufferPointer(start: b.floatChannelData![c], count: 1_001)))
+                #expect(slice.elementsEqual(UnsafeBufferPointer(start: b.floatChannelData![c], count: 1_001)), "sample \(start) plane \(c)")
             }
         }
         let packets = try FFmpegTrueHDSource(url: url, stream: 1)
