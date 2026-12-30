@@ -8,6 +8,8 @@
 #include <libavutil/channel_layout.h>
 #include <libavutil/frame.h>
 #include <libavutil/mem.h>
+#include <libavutil/crc.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -593,4 +595,87 @@ bool nff_seek_packets(NFFDecoder *d, int64_t frame) {
         && av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_BYTE) < 0) return false;
     d->eof = false;
     return true;
+}
+
+// MARK: - The compatible channel presentation of an object packet
+
+struct NFFBed {
+    AVCodecContext *context;
+    AVPacket *packet;
+    AVFrame *frame;
+};
+
+void nff_bed_close(NFFBed *bed) {
+    if (!bed) return;
+    avcodec_free_context(&bed->context);
+    av_packet_free(&bed->packet);
+    av_frame_free(&bed->frame);
+    free(bed);
+}
+
+NFFBed *nff_bed_open(bool trueHD) {
+    const AVCodec *codec = avcodec_find_decoder(trueHD ? AV_CODEC_ID_TRUEHD : AV_CODEC_ID_EAC3);
+    NFFBed *bed = codec ? calloc(1, sizeof *bed) : NULL;
+    if (!bed) return NULL;
+    bed->context = avcodec_alloc_context3(codec);
+    bed->packet = av_packet_alloc();
+    bed->frame = av_frame_alloc();
+    if (!bed->context || !bed->packet || !bed->frame) { nff_bed_close(bed); return NULL; }
+    AVDictionary *options = NULL;
+    if (!trueHD) av_dict_set(&options, "drc_scale", "0", 0);
+    int result = avcodec_open2(bed->context, codec, &options);
+    av_dict_free(&options);
+    if (result < 0) { nff_bed_close(bed); return NULL; }
+    return bed;
+}
+
+bool nff_eac3_crc(const uint8_t *bytes, int size) {
+    if (size < 8 || size > 65536) return false;
+    const AVCRC *table = av_crc_get_table(AV_CRC_16_ANSI);
+    while (size) {
+        if (size < 8 || bytes[0] != 11 || bytes[1] != 119) return false;
+        int n = 2 * (1 + ((bytes[2] & 7) << 8) + bytes[3]);
+        if (n < 8 || n > size || av_crc(table, 0, bytes + 2, n - 2)) return false;
+        bytes += n;
+        size -= n;
+    }
+    return true;
+}
+
+bool nff_bed_push(NFFBed *bed, const uint8_t *bytes, int size, int frames,
+                  float *output, int capacity, uint64_t *mask) {
+    bool hd = bed->context->codec_id == AV_CODEC_ID_TRUEHD;
+    if (frames < 1 || frames > 1536 || capacity < frames || size < 8 || size > 65536 || (size & 1)) return false;
+    if (hd && (frames != 40 || size != 2 * (((bytes[0] & 15) << 8) + bytes[1]))) return false;
+    if (!hd && size < 2 * (1 + ((bytes[2] & 7) << 8) + bytes[3])) return false;
+    AVPacket *p = bed->packet;
+    AVFrame *f = bed->frame;
+    if (av_new_packet(p, size) < 0) return false;
+    memcpy(p->data, bytes, size);
+    int result = avcodec_send_packet(bed->context, p);
+    av_packet_unref(p);
+    if (result < 0 || avcodec_receive_frame(bed->context, f) < 0) {
+        avcodec_flush_buffers(bed->context);
+        return false;
+    }
+    int channels = f->ch_layout.nb_channels;
+    bool ok = f->nb_samples == frames && f->sample_rate == 48000 && channels > 0 && channels <= 16 &&
+              f->ch_layout.order == AV_CHANNEL_ORDER_NATIVE && channels * frames <= capacity &&
+              !(f->flags & AV_FRAME_FLAG_CORRUPT) && !f->decode_error_flags &&
+              (f->format == AV_SAMPLE_FMT_FLTP || f->format == AV_SAMPLE_FMT_S32 || f->format == AV_SAMPLE_FMT_S32P);
+    if (ok) {
+        *mask = f->ch_layout.u.mask;
+        for (int i = 0; i < frames; ++i) {
+            for (int c = 0; c < channels; ++c) {
+                int index = i * channels + c;
+                float x = f->format == AV_SAMPLE_FMT_FLTP ? ((float *)f->extended_data[c])[i]
+                        : f->format == AV_SAMPLE_FMT_S32P ? ((int32_t *)f->extended_data[c])[i] / 2147483648.f
+                        : ((int32_t *)f->extended_data[0])[index] / 2147483648.f;
+                if (!isfinite(x)) ok = false;
+                output[index] = x;
+            }
+        }
+    }
+    av_frame_unref(f);
+    return ok;
 }

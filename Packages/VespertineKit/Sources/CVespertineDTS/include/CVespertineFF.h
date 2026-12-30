@@ -104,3 +104,12 @@ int nff_dsd_convert(NFFDSDConverter *_Nonnull c, const uint8_t *_Nonnull interle
 int nff_read_packet(NFFDecoder *_Nonnull d, uint8_t *_Nonnull out, int capacity, int64_t *_Nonnull sample);
 /// Positions packet reading at the container's nearest entry point at or before `frame` (a sample position).
 bool nff_seek_packets(NFFDecoder *_Nonnull d, int64_t frame);
+
+/// One packet, one bed on the same clock as the object decoder. A bad packet
+/// never consumes a later packet. Capacity is in floats, mask in WAVE order.
+typedef struct NFFBed NFFBed;
+NFFBed *_Nullable nff_bed_open(bool trueHD);
+void nff_bed_close(NFFBed *_Nullable bed);
+bool nff_bed_push(NFFBed *_Nonnull bed, const uint8_t *_Nonnull bytes, int size, int frames,
+                  float *_Nonnull output, int capacity, uint64_t *_Nonnull mask);
+bool nff_eac3_crc(const uint8_t *_Nonnull bytes, int size);
