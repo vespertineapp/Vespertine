@@ -7,13 +7,18 @@ cd "$(dirname "$0")/.."
 revision=adc69b032d9aa9d6f19b96d3564e6d7df4288c7c
 # VESPERTINE_AC4_CORE_URL: any git remote that serves this revision, such as a local clone.
 core_url=${VESPERTINE_AC4_CORE_URL:-https://github.com/SakuzyPeng/MacinDecode-AC4-Core.git}
+oadec_revision=8f47ba17708561dd12dd1b47a92db77ca38af2b2
+# SHA-256 of GitHub's source archives (archive/<revision>.tar.gz) for both revisions. scripts/publish.sh checks
+# them and attaches the archives, with the OpenJOC crates from Cargo.lock, to every release.
+core_archive_sha256=a468ebc5fef8e11f679bd05f4f1f313d01dbd5d8bca1698a0a6d5d21b228d6d3
+oadec_archive_sha256=31979ec5fc9bd2cde6b4ff2bc18ff3ddd71fd33a4e5b20f530963ed269687d12
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp -R scripts/ac4/{Cargo.toml,Cargo.lock,src,examples} "$work/"
 (
   cd "$work"
   git init -q oadec
-  git -C oadec fetch -q --depth 1 https://github.com/blast1see/oadec.git 8f47ba17708561dd12dd1b47a92db77ca38af2b2
+  git -C oadec fetch -q --depth 1 https://github.com/blast1see/oadec.git "$oadec_revision"
   git -C oadec checkout -q --detach FETCH_HEAD
   git init -q core
   git -C core fetch -q --depth 1 "$core_url" "$revision"
