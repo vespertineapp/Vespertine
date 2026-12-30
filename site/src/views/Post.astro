@@ -34,7 +34,7 @@ const jsonLd = innerGraph({
       <div class="grain" aria-hidden="true"></div>
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="wrap">
-        <h1 class="page-title">{c.h1}</h1>
+        <h1 class="page-title" set:html={c.h1.replace('AC-4', '<span class="nowrap">AC-4</span>')} />
         <p class="page-lede" set:html={c.byline} />
         <div class="guide__cta" data-placement="post-hero">
           <DownloadButton lang="en" />
