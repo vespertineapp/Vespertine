@@ -67,6 +67,21 @@ func smoke(_ root: URL) throws {
         if (try? IAMFProgram(bad)) != nil { invalidTiming.append(atom) }
     }
     try check(invalidTiming.isEmpty, "Mismatched sample durations accepted: \(invalidTiming)")
+    // Random damage anywhere in a movie: refused or played, never a crash.
+    for original in [movie, fragmented] {
+        var state: UInt64 = 7
+        for _ in 0..<1024 {
+            var bad = original
+            for _ in 0...(Int(state >> 60) & 3) {
+                state = state &* 6364136223846793005 &+ 1442695040888963407
+                bad[Int((state >> 33) % UInt64(bad.count))] = UInt8(truncatingIfNeeded: state >> 17)
+            }
+            if let parsed = try? IAMFProgram(bad), let player = try? IAMFRenderer(parsed, output: 0) {
+                _ = try? player.read(513)
+                _ = try? player.seek(parsed.frames / 2)
+            }
+        }
+    }
     for id in ["000013", "000017", "000023"] {
         let source = try IAMFProgram(input("test_\(id).iamf"))
         for suffix in ["_s.mp4", "_f.mp4"] {
