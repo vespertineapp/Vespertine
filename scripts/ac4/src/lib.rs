@@ -92,17 +92,55 @@ fn raw_payload(bytes: &[u8]) -> Option<&[u8]> {
     Some(frame.raw_frame)
 }
 
+/// Skips an ID3v2 tag at the current position (ID3v2.4 section 3.1). Leaves the position
+/// unchanged when there is none.
+fn skip_id3(input: &mut Input) -> Option<()> {
+    let mut header = [0u8; 10];
+    let mut got = 0;
+    while got < header.len() {
+        match input.read(&mut header[got..]).ok()? {
+            0 => break,
+            n => got += n,
+        }
+    }
+    let size = &header[6..];
+    if got < 10 || &header[..3] != b"ID3" || size.iter().any(|&b| b >= 0x80) {
+        return input.seek_relative(-(got as i64)).ok();
+    }
+    let size = size.iter().fold(0i64, |n, &b| n << 7 | i64::from(b));
+    let footer = if header[5] & 0x10 != 0 { 10 } else { 0 };
+    input.seek_relative(size + footer).ok()
+}
+
 fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Format, u64)> {
     let mut units = Vec::new();
     let mut format = Format::default();
     if raw {
         let mut bytes = Vec::new();
-        let mut offset = 0;
-        while read_sync_frame(input, &mut bytes).ok()? {
+        loop {
+            // HLS packed audio puts an ID3 tag (the segment's timestamp) before each segment.
+            skip_id3(input)?;
+            let offset = input.stream_position().ok()?;
+            match read_sync_frame(input, &mut bytes) {
+                Ok(true) => {}
+                Ok(false) => break,
+                // A stream cut off inside its last frame, as a capture or a partial copy can be:
+                // play the whole frames before it.
+                Err(MediaReadError::Io(e))
+                    if e.kind() == io::ErrorKind::UnexpectedEof && !units.is_empty() =>
+                {
+                    break;
+                }
+                Err(_) => return None,
+            }
             if units.len() >= MAX_UNITS {
                 return None;
             }
             let toc = Ac4Toc::parse(raw_payload(&bytes)?).ok()?;
+            // A capture can start inside a group of frames: play from its first I-frame.
+            if units.is_empty() && !toc.iframe_global {
+                continue;
+            }
             let rate = toc.base_sampling_frequency_hz()?;
             if format.rate != 0 && rate != format.rate {
                 return None;
@@ -121,9 +159,8 @@ fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Form
                     OutputRate::from_toc(&toc)?.frame_samples(toc.codec_frame_len_base(1)?)?,
                 );
             }
-            offset += bytes.len() as u64;
         }
-        return Some((units, format, 0));
+        return (!units.is_empty()).then_some((units, format, 0));
     }
     let bytes = read_mp4_metadata(input, MAX_METADATA_BYTES).ok()?;
     let media = bytes.metadata().ok()?;
@@ -737,6 +774,64 @@ mod tests {
         let starts: Vec<u64> = units.iter().map(|u| u.start).collect();
         assert_eq!(starts, [0, 1920, 3840]);
         assert_eq!(format.length, 3 * 1920);
+    }
+
+    // A raw frame: sync word, size, a TOC for 2048 samples at 48 kHz, filler.
+    fn raw_frame(fill: u8) -> Vec<u8> {
+        vec![0xac, 0x40, 0, 5, 0x80, 0x07, 0x70, fill, fill]
+    }
+
+    fn id3(body: usize) -> Vec<u8> {
+        let mut tag = b"ID3\x04\x00\x00".to_vec();
+        tag.extend([0, 0, (body >> 7) as u8 & 0x7f, body as u8 & 0x7f]);
+        tag.extend(vec![0x50; body]);
+        tag
+    }
+
+    fn raw_index(file: &Vec<u8>) -> Option<(Vec<Unit>, Format, u64)> {
+        let source = Source {
+            context: file as *const _ as *mut c_void,
+            read_at: read_vec,
+            len: file.len() as u64,
+            pos: 0,
+        };
+        index(&mut BufReader::new(source), true, false)
+    }
+
+    #[test]
+    fn hls_packed_audio_skips_its_id3_tags() {
+        let (a, b, c) = (raw_frame(1), raw_frame(2), raw_frame(3));
+        let file = [id3(63), a.clone(), b.clone(), id3(200), c.clone()].concat();
+        let (units, format, _) = raw_index(&file).expect("ID3 tags are skipped");
+        let offsets: Vec<u64> = units.iter().map(|u| u.offset).collect();
+        assert_eq!(offsets, [73, 82, 301]);
+        assert_eq!(format.length, 3 * 2048);
+        for (u, frame) in units.iter().zip([a, b, c]) {
+            assert_eq!(&file[u.offset as usize..][..u.size as usize], &frame[..]);
+        }
+    }
+
+    #[test]
+    fn a_raw_stream_cut_inside_its_last_frame_plays_the_whole_frames() {
+        let mut file = [raw_frame(1), raw_frame(2), raw_frame(3)].concat();
+        file.truncate(file.len() - 2);
+        let (units, format, _) = raw_index(&file).expect("the whole frames play");
+        assert_eq!(units.len(), 2);
+        assert_eq!(format.length, 2 * 2048);
+        // Not a frame at all, or nothing whole: refused.
+        assert!(raw_index(&raw_frame(1)[..7].to_vec()).is_none());
+        assert!(raw_index(&[raw_frame(1), vec![0x12, 0x34, 0, 0]].concat()).is_none());
+    }
+
+    #[test]
+    fn a_capture_starting_between_i_frames_plays_from_the_first_one() {
+        let mut dependent = raw_frame(1);
+        dependent[6] = 0x50;
+        let file = [dependent.clone(), dependent.clone(), raw_frame(2), dependent].concat();
+        let (units, format, _) = raw_index(&file).expect("played from the I-frame");
+        let offsets: Vec<u64> = units.iter().map(|u| u.offset).collect();
+        assert_eq!(offsets, [18, 27]);
+        assert_eq!(format.length, 2 * 2048);
     }
 
     #[test]

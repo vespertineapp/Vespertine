@@ -37,6 +37,29 @@ struct AC4ContainerTests {
         }
     }
 
+    @Test("HLS packed audio (raw AC-4 with an ID3 tag per segment), cut inside its last frame, plays its whole frames")
+    func packedAudio() throws {
+        let units = try MP4Writer.units(Data(contentsOf: Self.raw))
+        try #require(units.count == 15)
+        // An ID3v2.4 tag with one 53-byte PRIV frame, as an HLS packager writes the segment's timestamp.
+        let id3 = Data("ID3".utf8) + Data([4, 0, 0, 0, 0, 0, 63]) + Data("PRIV".utf8) + Data([0, 0, 0, 53, 0, 0]) + Data(count: 53)
+        var file = Data()
+        for (i, unit) in units.enumerated() {
+            if i % 5 == 0 { file += id3 }
+            file += Data([0xAC, 0x40, UInt8(unit.count >> 8), UInt8(unit.count & 0xFF)]) + unit
+        }
+        file += Data([0xAC, 0x40, UInt8(units[0].count >> 8), UInt8(units[0].count & 0xFF)]) + units[0].prefix(20)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ac4")
+        try file.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(UndecodedFormat.undecodable(at: url) == .ac4)
+        #expect(DolbyAC4.frameRateIndex(at: url) == 13)
+        let expected = try Self.decode(Self.raw)
+        let got = try Self.decode(url)
+        #expect(got.count == expected.count && got.indices.allSatisfy { got[$0] == expected[$0] })
+        #expect(try SourceOpener.pcmDecoder(for: url).length == 30_720)
+    }
+
     /// Every channel of a whole file, planar.
     static func decode(_ url: URL) throws -> [[Float]] {
         let pcm = try SourceOpener.pcmDecoder(for: url)

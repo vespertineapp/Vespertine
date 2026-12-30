@@ -76,10 +76,27 @@ public enum DolbyAC4 {
             guard let dsi = MP4.audioDescription(url, configuration: true)?.dac4, dsi.count >= 2 else { return nil }
             return Int(dsi[dsi.startIndex + 1] >> 1) & 15
         }
-        guard url.pathExtension.lowercased() == "ac4", let file = try? PlaybackFile(forReadingFrom: url) else { return nil }
+        guard url.pathExtension.lowercased() == "ac4", let head = rawHead(url, 16) else { return nil }
+        return tocFrameRateIndex(head)
+    }
+
+    /// Up to `count` bytes from the start of a raw AC-4 stream, after any ID3v2 tags: HLS packed audio starts each
+    /// segment with one. Fewer when the file is shorter.
+    static func rawHead(_ url: URL, _ count: Int) -> [UInt8]? {
+        guard let file = try? PlaybackFile(forReadingFrom: url) else { return nil }
         defer { try? file.close() }
-        guard let head = try? file.read(upToCount: 16) else { return nil }
-        return tocFrameRateIndex([UInt8](head))
+        var offset: UInt64 = 0
+        for _ in 0..<16 {
+            guard (try? file.seek(toOffset: offset)) != nil, let data = try? file.read(upToCount: max(count, 10)) else { return nil }
+            let b = [UInt8](data)
+            // "ID3", version, flags, a 28-bit size in four 7-bit bytes, then a 10-byte footer when flagged.
+            guard b.count >= 10, b[0] == 0x49, b[1] == 0x44, b[2] == 0x33, b[6..<10].allSatisfy({ $0 < 0x80 }) else {
+                return b.isEmpty ? nil : Array(b.prefix(count))
+            }
+            let size = b[6..<10].reduce(UInt64(0)) { $0 << 7 | UInt64($1) }
+            offset += 10 + size + (b[5] & 0x10 != 0 ? 10 : 0)
+        }
+        return nil
     }
 
     /// `frame_rate_index` from a raw sync frame's TOC (ETSI TS 103 190-1 4.2.1 and 4.3.3).

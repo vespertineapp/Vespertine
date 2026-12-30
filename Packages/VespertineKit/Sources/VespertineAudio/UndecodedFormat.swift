@@ -62,8 +62,8 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     public static func undecodable(at url: URL) -> UndecodedFormat? {
         switch url.pathExtension.lowercased() {
         case "ac4":
-            // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present).
-            guard let head = bytes(url, 2) else { return nil }
+            // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present), after any ID3 tags (HLS packed audio).
+            guard let head = DolbyAC4.rawHead(url, 2) else { return nil }
             return head == [0xAC, 0x40] || head == [0xAC, 0x41] ? .ac4 : nil
         case "mhas":
             // An MPEG-H audio stream (MHAS) starts with a sync packet: 0xC0 0x01 0xA5.
