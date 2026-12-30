@@ -13,7 +13,7 @@
     "copyLabel": "Salin perintah Homebrew",
     "copied": "Disalin",
     "copyFailed": "Pilih teksnya",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus, dan Dolby TrueHD adalah merek dagang Dolby Laboratories. DTS, DTS-HD Master Audio, dan DTS:X adalah merek dagang DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS, dan Spatial Audio adalah merek dagang Apple Inc. Vespertine menyebut nama-nama tersebut hanya untuk menjelaskan apa yang diputarnya dan di mana; Vespertine tidak disertifikasi, dilisensikan, atau didukung oleh Dolby, DTS, maupun Apple.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus, dan Dolby TrueHD adalah merek dagang Dolby Laboratories. DTS, DTS-HD Master Audio, dan DTS:X adalah merek dagang DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS, dan Spatial Audio adalah merek dagang Apple Inc. TIDAL adalah merek dagang pemiliknya. Vespertine menyebut nama-nama tersebut hanya untuk menjelaskan apa yang diputarnya dan di mana; Vespertine tidak disertifikasi, dilisensikan, atau didukung oleh Dolby, DTS, Apple, maupun TIDAL.",
     "trailerLabel": "Trailer Vespertine, 55 detik",
     "untested": "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: pemutar musik hi-res dan surround gratis untuk Mac",
-    "description": "Pemutar musik gratis dan open source untuk Mac: SACD ISO dan DVD-Video, DSD, surround multikanal DTS-HD MA, TrueHD, dan Dolby Atmos, hi-res bit-perfect, Audio Spasial di AirPods, serta koreksi ruangan.",
+    "description": "Pemutar musik gratis dan open source untuk Mac: SACD ISO dan DVD-Video, DSD, surround multikanal DTS-HD MA, TrueHD, AC-4, dan Dolby Atmos, hi-res bit-perfect, Audio Spasial di AirPods, serta koreksi ruangan.",
     "ogAlt": "Vespertine: pemutar Mac gratis dan open source untuk musik surround dan hi-res. Jalur sinyalnya menunjukkan FLAC 24-bit / 96 kHz yang diputar secara bit-perfect di Fosi Audio ZD3. Versi {version}, macOS {minMacOS} atau yang lebih baru.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "dan hi-res,"
       ],
       "titleBrass": "di Mac Anda.",
-      "lede": "Pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, DSD, CD DTS, serta file DTS-HD MA, TrueHD, dan Atmos berada dalam satu perpustakaan bersama album stereo Anda, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Koreksi ruangan mengukur ruangan Anda dengan mikrofon USB dan mengoreksi setiap speaker; fitur ini nonaktif hingga Anda mengaktifkannya. Jalur sinyal menampilkan setiap tahap dari file hingga output. Tersedia dalam bahasa Inggris dan {languages} bahasa lainnya.",
+      "lede": "Pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, DSD, CD DTS, serta file DTS-HD MA, TrueHD, AC-4, dan Atmos berada dalam satu perpustakaan bersama album stereo Anda, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Koreksi ruangan mengukur ruangan Anda dengan mikrofon USB dan mengoreksi setiap speaker; fitur ini nonaktif hingga Anda mengaktifkannya. Jalur sinyal menampilkan setiap tahap dari file hingga output. Tersedia dalam bahasa Inggris dan {languages} bahasa lainnya.",
       "ask": "Menyukainya?",
       "star": "Beri bintang di GitHub",
       "discuss": "Ikut berdiskusi",
@@ -181,7 +181,7 @@
           "Tiga target: Warm (default), Gentle tilt, dan Flat. Koreksi bass saja atau rentang penuh, dan rancang ulang filter nanti tanpa perlu mengukur lagi.",
           "Mengimpor filter dari REW atau Equalizer APO, beserta waktu tunda dan level setiap speaker, serta mengekspor teks Equalizer APO.",
           "Mengimpor respons impuls (WAV, AIFF, CAF, atau FLAC) dan memutarnya melalui konvolusi.",
-          "Stereo dan 5.1 (5.1 diuji dengan ruangan simulasi dan profil impor, belum di ruangan 5.1 sungguhan).",
+          "Stereo, 5.1, dan grup speaker, termasuk subwoofer (diuji dengan ruangan simulasi, profil impor, dan perangkat virtual; ruangan 5.1 sungguhan serta lebih banyak DAC dan subwoofer sungguhan masih perlu diperiksa).",
           "Potret Ruangan menampilkan speaker, tempat duduk Anda, dan setiap titik mikrofon saat diukur. Setelah itu, animasi Transisi Kurva mengubah respons terukur menjadi respons yang diprediksi, dan tombol sebelum/sesudah membandingkan keduanya."
         ],
         "note": "Kurva “sesudah” diprediksi dari hasil pengukuran dan filter, bukan diukur. Untuk melihat apa yang sebenarnya terjadi di ruangan, ukur lagi dengan koreksi aktif.",
@@ -198,11 +198,11 @@
         "title": "Disk 5.1 Anda, di perpustakaan yang sama.",
         "lede": "Musik multisaluran diputar melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS), atau di-downmix sesuai tata letak salurannya di DAC stereo.",
         "body": [
-          "CD DTS didekode menjadi 5.1. Image SACD, trek SACD hasil ekstraksi, FLAC multisaluran, TrueHD, dan DTS-HD MA dirender melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS) atau di-downmix di DAC stereo. Dolby Digital Plus dengan Atmos menggunakan perender objek macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya. Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda."
+          "CD DTS didekode menjadi 5.1. Image SACD, trek SACD hasil ekstraksi, FLAC multisaluran, TrueHD, dan DTS-HD MA dirender melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS) atau di-downmix di DAC stereo. Dolby Digital Plus dengan Atmos menggunakan perender objek macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz). Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda."
         ],
         "list": [
           "Versi stereo dan surround dari sebuah album ditampilkan sekali; Vespertine memutar versi yang sesuai dengan output, atau versi yang Anda sematkan.",
-          "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda. Tes carrier menggunakan pembaca S/PDIF dari FFmpeg. Passthrough TrueHD dan DTS-HD MA tidak didukung di macOS.",
+          "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda. Pengujian sinyal pembawa memakai pembaca S/PDIF milik FFmpeg. Dolby TrueHD juga dapat dikirim tanpa diubah ke receiver HDMI jika macOS menawarkan formatnya; belum dikonfirmasi pada receiver. DTS-HD MA didekode ke PCM.",
           "Ekspor untuk Audio Spasial sebagai stereo binaural untuk headphone atau ALAC multisaluran untuk perangkat Apple, lengkap dengan tag dan sampul."
         ],
         "alt": "Goodbye Yellow Brick Road karya Elton John, album 5.1 24-bit / 88,2 kHz, diputar sebagai Audio Spasial berpelacakan kepala di AirPods Max, dengan jalur sinyal dan meter untuk setiap saluran.",
@@ -220,7 +220,7 @@
         "list": [
           "Image SACD diuji dengan disk sintetis, termasuk yang memiliki area 5.0, hanya area multisaluran, atau DSD128 ke atas.",
           "DSF dan DSDIFF dari DSD64 hingga DSD512, termasuk DSDIFF terkompresi DST, dikirim sebagai DoP ke DAC yang menerima laju carrier-nya (hingga DSD256 pada DAC yang dicoba), atau dikonversi ke PCM laju tinggi. DoP dilaporkan berfungsi hingga DSD256 pada Fosi Audio ZD3 dan hingga DSD128 pada FiiO K11 (laporan pengembang, tanpa rekaman); DSD512 melalui DoP belum diuji pada perangkat keras.",
-          "DVD-Video LPCM pada 16, 20, dan 24 bit, 48 dan 96 kHz, hingga 8 saluran. DVD-Audio tidak didukung, dan disk terenkripsi (CSS) memerlukan salinan yang sudah didekripsi."
+          "DVD-Video LPCM pada 16, 20, dan 24 bit, 48 dan 96 kHz, hingga 8 saluran. DVD-Audio MLP yang tidak terenkripsi diputar dari folder AUDIO_TS atau image disk, ditampilkan per program, tanpa chapter atau menu. Blu-ray LPCM dan transport stream (.m2ts dan sejenisnya) diputar sebagai file tunggal, tanpa playlist atau menu. Disk terenkripsi (CSS) memerlukan salinan yang sudah didekripsi."
         ],
         "links": [
           "Detail DVD-Video"
@@ -274,7 +274,7 @@
           "Share jaringan melalui SMB, NFS, atau WebDAV, dengan caching, Simpan Offline, dan pemutaran yang dirancang untuk server lambat: trek di-buffer di Mac Anda sebelum diputar, dengan cincin pemuatan pada tombol putar selama proses itu berlangsung.",
           "Temukan Musik menelusuri setiap drive untuk menemukan musik Anda yang sebenarnya dan mengabaikan file yang tidak perlu. Pengaturan singkat saat pertama kali dibuka memilih output Anda dan menjelaskan fungsi akses eksklusif dan ReplayGain.",
           "EQ parametrik per output yang dapat mengimpor preset AutoEQ dan Equalizer APO. Mati secara default; saat aktif, jalur sinyal menampilkan <span class=\"mono nowrap\">EKUALISER</span>, bukan <span class=\"mono nowrap\">BIT-PERFECT</span>.",
-          "Pemutar Mini, ikon di bar menu, tombol media, ReplayGain, serta pembaruan otomatis yang ditandatangani.",
+          "Pemutar Mini, ikon di bar menu, tombol media, ReplayGain, scrobbling ke ListenBrainz dan Last.fm, serta pembaruan otomatis yang ditandatangani.",
           "Opsional, dan nonaktif sampai Anda menyalakannya: pemutar jaringan (UPnP) dan penerima AirPlay sebagai output, server OpenSubsonic Anda sendiri di bar samping, kendali jauh untuk ponsel atau browser apa pun di jaringan Anda, visualizer, dan transisi antarlagu."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16, 20, dan 24-bit pada 48 dan 96 kHz, 1 hingga 8 saluran, bit demi bit. Satu album per judul, satu trek per chapter. DVD-Audio tidak didukung."
+          "text": "16, 20, dan 24-bit pada 48 dan 96 kHz, 1 hingga 8 saluran, bit demi bit. Satu album per judul, satu trek per chapter."
+        },
+        {
+          "name": "DVD-Audio, audio Blu-ray",
+          "text": "DVD-Audio MLP yang tidak terenkripsi diputar dari folder AUDIO_TS atau image disk, ditampilkan per program, tanpa chapter atau menu. Blu-ray LPCM dan transport stream (.m2ts dan sejenisnya) diputar sebagai file tunggal, tanpa playlist atau menu."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus dengan Atmos, dirender oleh perender objek macOS, atau sebagai channel bed hasil dekodenya."
+          "text": "Dolby Digital Plus dengan Atmos: perender objek macOS, render 7.1.4 milik Vespertine sendiri (OpenJOC, file 48 kHz), atau dasar salurannya yang didekode."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Eksperimental. Didekode dengan MacinDecode. Mix A-JOC dirender ke 7.1.4; IMS diputar sebagai stereo kompatibel, dengan perkiraan 7.1.4 opsional yang tidak dapat memulihkan posisi aslinya. AC-4 lewat HDMI belum dikonfirmasi pada receiver."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Lossless, bisa bit-perfect. TrueHD Atmos memutar channel bed-nya; objeknya tidak dirender."
+          "text": "Lossless, bisa bit-perfect. TrueHD Atmos memutar channel bed-nya; objeknya tidak dirender. Dolby TrueHD juga dapat dikirim tanpa diubah ke receiver HDMI jika macOS menawarkan formatnya; belum dikonfirmasi pada receiver."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Benarkah gratis?",
-          "a": "Ya. Vespertine gratis dan open source di bawah lisensi GPL-3.0. Tidak ada akun, langganan, iklan, maupun telemetri (<a href=\"{href.privacy}\">privasi</a>). Aplikasi ini hanya terhubung ke internet untuk memeriksa pembaruan, dan jika Anda memintanya, untuk mengakses MusicBrainz, Cover Art Archive, atau ListenBrainz, atau mencari sampul untuk status Discord Anda."
+          "a": "Ya. Vespertine gratis dan open source di bawah lisensi GPL-3.0. Tidak ada akun, langganan, iklan, maupun telemetri (<a href=\"{href.privacy}\">privasi</a>). Aplikasi ini hanya terhubung ke internet untuk memeriksa pembaruan, dan jika Anda memintanya, untuk mengakses MusicBrainz, Cover Art Archive, atau ListenBrainz, atau mencari sampul untuk status Discord Anda. Fitur opsional TIDAL, Last.fm, dan LRCLIB juga terhubung ke internet, tetapi hanya setelah Anda mengaktifkannya."
         },
         {
           "q": "Apa yang saya butuhkan?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Bisakah memutar disk SACD dan DVD?",
-          "a": "Vespertine memutar image-nya. Image SACD <code>.iso</code>, stereo maupun multisaluran, terkompresi DST maupun tidak, serta musik LPCM pada image DVD-Video atau folder <code>VIDEO_TS</code> diputar langsung dari image, tanpa ada yang diekstrak. DVD-Audio tidak didukung, dan DVD terenkripsi (CSS) memerlukan salinan yang sudah didekripsi."
+          "a": "Vespertine memutar image-nya. Image SACD <code>.iso</code>, stereo maupun multisaluran, terkompresi DST maupun tidak, serta musik LPCM pada image DVD-Video atau folder <code>VIDEO_TS</code> diputar langsung dari image, tanpa ada yang diekstrak. DVD-Audio MLP yang tidak terenkripsi diputar dari folder AUDIO_TS atau image disk, ditampilkan per program, tanpa chapter atau menu. Blu-ray LPCM dan transport stream (.m2ts dan sejenisnya) diputar sebagai file tunggal, tanpa playlist atau menu. Disk terenkripsi (CSS) memerlukan salinan yang sudah didekripsi."
         },
         {
           "q": "Apakah bisa memutar Dolby Atmos?",
-          "a": "Dolby Digital Plus dengan Atmos diputar melalui perender objek macOS, sebagai Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). TrueHD Atmos dan DTS:X memutar channel bed lossless-nya; objeknya tidak dirender. Bitstream ke receiver AV telah diuji pada satu receiver, Onkyo TX-NR717 melalui HDMI."
+          "a": "Dolby Digital Plus dengan Atmos diputar melalui perender objek macOS, sebagai Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). TrueHD Atmos dan DTS:X memutar channel bed lossless-nya; objeknya tidak dirender. Bitstream ke receiver AV telah diuji pada satu receiver, Onkyo TX-NR717 melalui HDMI. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz). Dolby AC-4, termasuk A-JOC, diputar secara eksperimental; TrueHD dan AC-4 lewat HDMI belum dikonfirmasi pada receiver mana pun."
         },
         {
           "q": "Apakah file saya akan diubah?",
@@ -614,8 +622,8 @@
     "ogAlt": "Kit pers Vespertine: lembar fakta, logo, key art, tangkapan layar asli, dan trailer, di atas tiga tangkapan layar asli aplikasi.",
     "eyebrow": "Kit pers",
     "heading": "Semua bahan untuk tulisan Anda tentang {name}.",
-    "lede": "Vespertine adalah pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, trek SACD 5.1 hasil ekstraksi, CD DTS, serta file DTS-HD MA, TrueHD, dan Atmos berkumpul dalam satu perpustakaan, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Jalur sinyal menampilkan setiap tahap dari file hingga output, dengan kondisi dan pengujian dalam kode sumber GPL yang dapat diaudit siapa saja.",
-    "fine": "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda. Objek Dolby Digital Plus Atmos dirender oleh macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya.",
+    "lede": "Vespertine adalah pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, trek SACD 5.1 hasil ekstraksi, CD DTS, serta file DTS-HD MA, TrueHD, AC-4, dan Atmos berkumpul dalam satu perpustakaan, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Jalur sinyal menampilkan setiap tahap dari file hingga output, dengan kondisi dan pengujian dalam kode sumber GPL yang dapat diaudit siapa saja.",
+    "fine": "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda. Objek Dolby Digital Plus Atmos dirender oleh macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz).",
     "facts": {
       "eyebrow": "Lembar fakta",
       "title": "Faktanya.",
@@ -720,18 +728,20 @@
     "eyebrow": "Privasi",
     "heading": "Vespertine tidak mengumpulkan",
     "headingBrass": "apa pun.",
-    "updated": "Berlaku sejak {effective} (menambahkan penggunaan mikrofon oleh koreksi ruangan, untuk versi 0.14). Perubahan sebelumnya: status Discord opsional, {discordUpdated}; bagian “Situs web ini”, {statsUpdated}, saat situs mulai menghitung kunjungan dengan statistik tanpa cookie yang di-host sendiri. Pada {langUpdated}, bagian “Situs web ini” juga mulai menjelaskan menu bahasa, yang mengingat pilihan Anda di perangkat Anda.",
+    "updated": "Berlaku sejak {effective} (menambahkan fitur opsional TIDAL dan Last.fm, yang ada di aplikasi sejak versi 1.4 dan 1.4.4). Perubahan sebelumnya: penggunaan mikrofon oleh koreksi ruangan, untuk versi 0.14, {roomUpdated}; status Discord opsional, {discordUpdated}; bagian “Situs web ini”, {statsUpdated}, saat situs mulai menghitung kunjungan dengan statistik tanpa cookie yang di-host sendiri. Pada {langUpdated}, bagian “Situs web ini” juga mulai menjelaskan menu bahasa, yang mengingat pilihan Anda di perangkat Anda.",
     "intro": "Vespertine adalah pemutar musik gratis dan open source. Aplikasi ini tidak memiliki akun, analitik, telemetri, pelaporan crash, maupun iklan. Pengembang tidak menerima informasi apa pun tentang Anda atau musik Anda. Karena kode sumbernya publik, Anda dapat memeriksa setiap pernyataan di halaman ini.",
     "staysTitle": "Apa yang tetap di Mac Anda",
-    "stays": "Database perpustakaan, daftar putar, jumlah putar, hasil analisis file, cache sampul album, dan pengaturan Anda disimpan di folder Library pengguna di Mac Anda. Kata sandi untuk share jaringan dan token ListenBrainz Anda, jika Anda menambahkannya, disimpan di Keychain macOS. Koreksi ruangan hanya menggunakan mikrofon pengukuran Anda selama Anda menjalankan pengukuran, dan menyimpan rekamannya di folder Dokumen Anda. Tidak ada satu pun yang diunggah ke mana pun.",
+    "stays": "Database perpustakaan, daftar putar, jumlah putar, hasil analisis file, cache sampul album, dan pengaturan Anda disimpan di folder Library pengguna di Mac Anda. Kata sandi untuk share jaringan, dan hal yang menjaga Anda tetap masuk ke ListenBrainz, Last.fm, dan TIDAL jika Anda menggunakannya, disimpan di Keychain macOS. Koreksi ruangan hanya menggunakan mikrofon pengukuran Anda selama Anda menjalankan pengukuran, dan menyimpan rekamannya di folder Dokumen Anda. Tidak ada satu pun yang diunggah ke mana pun.",
     "onlineTitle": "Saat aplikasi terhubung ke internet",
     "online": [
       "<strong>Pemeriksaan pembaruan.</strong> Vespertine meminta feed pembaruannya ke GitHub sekitar sekali sehari, dan saat Anda memilih Periksa Pembaruan. GitHub melihat alamat IP Anda, seperti pada unduhan apa pun. Anda dapat mematikan pemeriksaan otomatis di Pengaturan.",
       "<strong>Daftar DAC DoP.</strong> Sekitar sekali sehari, Vespertine mengunduh daftar singkat DAC yang diketahui dapat memutar DSD over PCM (DoP) dari rilisnya di GitHub, sehingga DSD diputar secara native pada DAC yang baru dikonfirmasi. Vespertine tidak mengirim apa pun tentang Anda; GitHub melihat alamat IP Anda, seperti pada unduhan apa pun. Anda dapat mematikannya di Pengaturan › Pembaruan.",
       "<strong>MusicBrainz dan Cover Art Archive.</strong> Hanya saat Anda menggunakan Cari di MusicBrainz atau Perkaya Metadata (Temukan Musik di Mac Ini menawarkan Perkaya untuk musik yang ditambahkannya, berupa kotak centang yang dapat Anda kosongkan), Vespertine mengirimkan nama album, artis, dan trek yang dicarinya ke musicbrainz.org. Jika “Ambil sampul album” aktif di Pengaturan, Vespertine mengunduh sampul dari coverartarchive.org, yang menyajikannya dari Internet Archive (archive.org). MusicBrainz dan Cover Art Archive dikelola oleh MetaBrainz Foundation.",
       "<strong>ListenBrainz.</strong> Hanya jika Anda mengaktifkan scrobbling dan memasukkan token Anda, Vespertine mengirimkan lagu yang Anda putar ke listenbrainz.org: judul, artis, album, durasi, dan ID MusicBrainz-nya jika file Anda memilikinya. Vespertine mengirimkan “sedang diputar” saat lagu dimulai, dan satu catatan dengar beserta waktunya setelah Anda mendengarkan separuh lagu atau empat menit.",
+      "<strong>Last.fm.</strong> Hanya jika Anda memasukkan kunci API Last.fm milik Anda sendiri dan menghubungkan akun Anda, Vespertine mengirimkan lagu yang Anda putar ke Last.fm: artis, judul, album, artis album, nomor trek, durasi, dan ID MusicBrainz-nya jika file Anda memilikinya. Vespertine mengirimkan “sedang diputar” saat lagu dimulai, dan satu catatan dengar beserta waktunya setelah Anda mendengarkan separuh lagu atau empat menit. Anda menyetujui koneksi di last.fm, sehingga Vespertine tidak pernah melihat kata sandi Anda.",
       "<strong>Discord.</strong> Hanya jika Anda mengaktifkan status Discord di Pengaturan, Vespertine memberi tahu aplikasi Discord di Mac Anda, melalui koneksi yang tetap berada di Mac Anda, apa yang sedang diputar: judul, artis, album, format, dan progres. Discord menampilkannya sebagai status Anda kepada orang-orang yang dapat melihat aktivitas Anda. Untuk menampilkan sampul album, Vespertine mencarinya berdasarkan nama, karena Discord hanya dapat menampilkan gambar dari web: di coverartarchive.org jika file Anda memuat ID rilis MusicBrainz, atau jika tidak, di iTunes Search milik Apple (itunes.apple.com), yang menerima nama artis dan album. Discord lalu mengunduh sampul dari sana. Anda dapat mematikan sampul, dan file Anda beserta sampulnya tidak pernah diunggah.",
       "<strong>LRCLIB.</strong> Hanya jika Anda mengaktifkan “Ambil lirik online dari LRCLIB” di Pengaturan (nonaktif kecuali Anda mengaktifkannya), Vespertine mengirim artis, judul, album, dan durasi lagu yang tidak memiliki lirik sendiri ke lrclib.net, dan tidak ada yang lain.",
+      "<strong>TIDAL (tidak resmi, beta).</strong> Hanya jika Anda mengaktifkannya dan masuk di halaman TIDAL sendiri atau dengan kode, Vespertine terhubung ke TIDAL untuk menampilkan koleksi dan daftar putar Anda, mencari di katalognya, dan mengalirkan lagu yang Anda pilih. TIDAL melihat akun dan alamat IP Anda, apa yang Anda cari, buka, dan alirkan, serta perubahan yang Anda buat pada koleksi Anda. Tidak ada apa pun tentang file musik milik Anda yang dikirim ke sana.",
       "<strong>Share jaringan.</strong> Vespertine terhubung ke server yang Anda tambahkan, dan tidak ke tempat lain, untuk membaca musik Anda. Selama share terhubung, Vespertine memeriksa kira-kira setiap menit apakah server masih merespons, dan mencari musik baru setiap setengah jam (tidak pernah saat Anda sedang memutar musik darinya)."
     ],
     "websiteTitle": "Situs web ini",

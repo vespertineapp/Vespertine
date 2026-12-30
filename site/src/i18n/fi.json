@@ -13,7 +13,7 @@
     "copyLabel": "Kopioi Homebrew-komento",
     "copied": "Kopioitu",
     "copyFailed": "Valitse teksti",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus ja Dolby TrueHD ovat Dolby Laboratoriesin tavaramerkkejä. DTS, DTS-HD Master Audio ja DTS:X ovat DTS, Inc:n tavaramerkkejä. Apple, AirPods, AirPods Max, Mac, macOS ja Tilaääni (Spatial Audio) ovat Apple Inc:n tavaramerkkejä. Vespertine mainitsee ne vain kertoakseen, mitä se toistaa ja missä; Dolby, DTS tai Apple ei ole sertifioinut, lisensoinut eikä hyväksynyt sitä.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus ja Dolby TrueHD ovat Dolby Laboratoriesin tavaramerkkejä. DTS, DTS-HD Master Audio ja DTS:X ovat DTS, Inc:n tavaramerkkejä. Apple, AirPods, AirPods Max, Mac, macOS ja Tilaääni (Spatial Audio) ovat Apple Inc:n tavaramerkkejä. TIDAL on omistajansa tavaramerkki. Vespertine mainitsee ne vain kertoakseen, mitä se toistaa ja missä; Dolby, DTS, Apple tai TIDAL ei ole sertifioinut, lisensoinut eikä hyväksynyt sitä.",
     "trailerLabel": "Vespertine-traileri, 55 sekuntia",
     "untested": "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: ilmainen hi-res- ja surround-musiikkisoitin Macille",
-    "description": "Ilmainen, avoimen lähdekoodin musiikkisoitin Macille: SACD ISO ja DVD-Video, DSD, monikanavainen surround DTS-HD MA-, TrueHD- ja Dolby Atmos -muodoissa, bittitarkka hi-res, tilaääni AirPodsilla ja huonekorjaus.",
+    "description": "Ilmainen, avoimen lähdekoodin musiikkisoitin Macille: SACD ISO ja DVD-Video, DSD, monikanavainen surround DTS-HD MA-, TrueHD-, AC-4- ja Dolby Atmos -muodoissa, bittitarkka hi-res, tilaääni AirPodsilla ja huonekorjaus.",
     "ogAlt": "Vespertine: ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikille. Signaalipolku näyttää 24-bit / 96 kHz FLAC -tiedoston soivan bittitarkasti Fosi Audio ZD3:lla. Versio {version}, macOS {minMacOS} tai uudempi.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "hi-res-musiikkia"
       ],
       "titleBrass": "Macillasi.",
-      "lede": "Ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikkikokoelmille. SACD- ja DVD-Video-levykuvat, DSD, DTS CD -levyt sekä DTS-HD MA -, TrueHD- ja Atmos-tiedostot ovat samassa kirjastossa stereoalbumiesi kanssa, ja AirPods-kuulokkeilla ne soivat tilaäänenä (pään seurannalla, jos macOS tarjoaa sen). Huonekorjaus mittaa huoneesi USB-mikrofonilla ja korjaa jokaisen kaiuttimen. Se on pois päältä, kunnes otat sen käyttöön. Signaalipolku näyttää jokaisen vaiheen tiedostosta ulostuloon. Englanniksi ja {languages} muulla kielellä.",
+      "lede": "Ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikkikokoelmille. SACD- ja DVD-Video-levykuvat, DSD, DTS CD -levyt sekä DTS-HD MA -, TrueHD-, AC-4- ja Atmos-tiedostot ovat samassa kirjastossa stereoalbumiesi kanssa, ja AirPods-kuulokkeilla ne soivat tilaäänenä (pään seurannalla, jos macOS tarjoaa sen). Huonekorjaus mittaa huoneesi USB-mikrofonilla ja korjaa jokaisen kaiuttimen. Se on pois päältä, kunnes otat sen käyttöön. Signaalipolku näyttää jokaisen vaiheen tiedostosta ulostuloon. Englanniksi ja {languages} muulla kielellä.",
       "ask": "Pidätkö siitä?",
       "star": "Anna tähti GitHubissa",
       "discuss": "Liity keskusteluun",
@@ -181,7 +181,7 @@
           "Kolme tavoitetta: Warm (oletus), Gentle tilt ja Flat. Korjaa vain basso tai koko alue, ja suunnittele suodattimet myöhemmin uudelleen ilman uutta mittausta.",
           "Tuo suodattimet REW:stä tai Equalizer APO:sta kunkin kaiuttimen viiveineen ja tasoineen ja vie suodattimia Equalizer APO -tekstimuodossa.",
           "Tuo impulssivasteita (WAV, AIFF, CAF tai FLAC) ja toistaa ne konvoluutiolla.",
-          "Stereo ja 5.1 (5.1 on testattu simuloiduilla huoneilla ja tuoduilla profiileilla, ei vielä oikeassa 5.1-huoneessa).",
+          "Stereo, 5.1 ja kaiutinryhmät, subwoofer mukaan lukien (testattu simuloiduilla huoneilla, tuoduilla profiileilla ja virtuaalilaitteilla; oikea 5.1-huone sekä useammat oikeat DAC-laitteet ja subwooferit vaativat vielä tarkistusta).",
           "Huonekuva näyttää kaiuttimet, kuuntelupaikkasi ja kunkin mikrofonikohdan sitä mukaa kuin niitä mitataan. Sen jälkeen käyräsiirtymä muuttaa mitatun vasteen ennustetuksi, ja ennen/jälkeen-kytkimellä voit verrata niitä."
         ],
         "note": "”Jälkeen”-käyrä on ennustettu mittauksen ja suodattimien perusteella, ei mitattu. Jos haluat nähdä, mitä huone todella tekee, mittaa uudelleen korjauksen ollessa päällä.",
@@ -198,11 +198,11 @@
         "title": "5.1-levysi samassa kirjastossa.",
         "lede": "Monikanavainen musiikki soi AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen) tai miksataan stereo-DAC:lle stereoksi kanavakokoonpanon mukaan.",
         "body": [
-          "DTS CD -levyt dekoodataan 5.1-ääneksi. SACD-levykuvat, puretut SACD-raidat, monikanavainen FLAC, TrueHD ja DTS-HD MA renderöidään AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen) tai miksataan stereoksi stereo-DAC:lle. Atmosia sisältävä Dolby Digital Plus käyttää macOS:n objektirenderöijää; TrueHD Atmos ja DTS:X toistavat kanavapohjaisen pohjakerroksensa. Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan."
+          "DTS CD -levyt dekoodataan 5.1-ääneksi. SACD-levykuvat, puretut SACD-raidat, monikanavainen FLAC, TrueHD ja DTS-HD MA renderöidään AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen) tai miksataan stereoksi stereo-DAC:lle. Atmosia sisältävä Dolby Digital Plus käyttää macOS:n objektirenderöijää; TrueHD Atmos ja DTS:X toistavat kanavapohjaisen pohjakerroksensa. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot). Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan."
         ],
         "list": [
           "Albumin stereo- ja surround-versiot näkyvät listassa kerran; Vespertine toistaa sen, joka sopii ulostuloon, tai sen, jonka kiinnität.",
-          "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan. Kantoaaltotestit käyttävät FFmpegin S/PDIF-lukijaa. TrueHD:n ja DTS-HD MA:n muuttamatonta läpivientiä vastaanottimelle ei tueta macOS:ssä.",
+          "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan. Kantosignaalin testeissä käytetään FFmpegin S/PDIF-lukijaa. Dolby TrueHD voi myös lähteä muuttumattomana HDMI-vastaanottimelle, kun macOS tarjoaa muodon; ei vielä vahvistettu vastaanottimella. DTS-HD MA dekoodataan PCM:ksi.",
           "Vie tilaääntä varten binauraalisena stereona kuulokkeille tai monikanavaisena ALAC-tiedostona Apple-laitteille, tagien ja kansikuvien kanssa."
         ],
         "alt": "Elton Johnin Goodbye Yellow Brick Road, 24-bit / 88,2 kHz 5.1-albumi, soi tilaäänenä pään seurannalla AirPods Max -kuulokkeilla; näkyvissä signaalipolku ja mittari jokaiselle kanavalle.",
@@ -220,7 +220,7 @@
         "list": [
           "SACD-levykuvat on testattu synteettisillä levyillä, myös sellaisilla, joilla on 5.0-alue, pelkkä monikanava-alue tai DSD128 tai sitä korkeampi.",
           "DSF ja DSDIFF DSD64:stä DSD512:een, myös DST-pakattu DSDIFF, lähtevät DoP:nä DAC-laitteille, jotka tukevat kantoaaltotaajuutta (DSD256:een asti kokeilluilla DAC-laitteilla), tai muunnetaan korkean näytteenottotaajuuden PCM:ksi. DoP:n raportoidaan toimivan Fosi Audio ZD3:lla DSD256:een asti ja FiiO K11:llä DSD128:aan asti (kehittäjän raportit, ei tallennetta). DSD512:ta DoP:n kautta ei ole testattu laitteistolla.",
-          "DVD-Video LPCM 16, 20 ja 24 bitillä, 48 ja 96 kHz:llä, enintään 8 kanavaa. DVD-Audiota ei tueta, ja salatuista (CSS) levyistä tarvitaan salauksesta purettu kopio."
+          "DVD-Video LPCM 16, 20 ja 24 bitillä, 48 ja 96 kHz:llä, enintään 8 kanavaa. Salaamaton DVD-Audio MLP toistuu AUDIO_TS-kansiosta tai levykuvasta ohjelmittain listattuna, ilman lukuja tai valikoita. Blu-rayn LPCM ja siirtovirrat (.m2ts ja vastaavat) toistuvat yksittäisinä tiedostoina, ilman soittolistoja tai valikoita. Salatuista (CSS) levyistä tarvitaan salauksesta purettu kopio."
         ],
         "links": [
           "Lisätietoa DVD-Videosta"
@@ -274,7 +274,7 @@
           "Verkkojaot SMB:n, NFS:n tai WebDAVin kautta, välimuistilla, Pidä offline-tilassa -toiminnolla ja hitaille palvelimille suunnitellulla toistolla: kappaleet puskuroidaan Macillesi ennen toistoa, ja sillä aikaa toistopainikkeessa näkyy latausrengas.",
           "Etsi musiikkia käy läpi kaikki asemat, löytää todellisen musiikkisi ja jättää sotkun pois. Lyhyt käyttöönotto ensimmäisellä käynnistyskerralla valitsee ulostulosi ja kertoo, mitä yksinomainen käyttö ja ReplayGain tekevät.",
           "Ulostulokohtainen parametrinen EQ, joka tuo AutoEQ- ja Equalizer APO -esiasetuksia. Oletuksena pois päältä; kun se on päällä, signaalipolussa lukee <span class=\"mono nowrap\">TAAJUUSKORJAIN</span> eikä <span class=\"mono nowrap\">BITTITARKKA</span>.",
-          "Minisoitin, valikkorivin lisäke, medianäppäimet, ReplayGain sekä automaattiset, allekirjoitetut päivitykset.",
+          "Minisoitin, valikkorivin lisäke, medianäppäimet, ReplayGain, scrobblaus ListenBrainziin ja Last.fm:ään sekä automaattiset, allekirjoitetut päivitykset.",
           "Valinnaisia ja pois päältä, kunnes otat ne käyttöön: verkkosoittimet (UPnP) ja AirPlay-vastaanottimet lähtöinä, oma OpenSubsonic-palvelimesi sivupalkissa, kaukosäädin puhelimelle tai mille tahansa verkkosi selaimelle, visualisoija ja kappaleiden väliset siirtymät."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16-, 20- ja 24-bit, 48 ja 96 kHz, 1–8 kanavaa, bitti bitiltä. Yksi albumi nimikettä kohden ja yksi raita kutakin lukua kohden. DVD-Audiota ei tueta."
+          "text": "16-, 20- ja 24-bit, 48 ja 96 kHz, 1–8 kanavaa, bitti bitiltä. Yksi albumi nimikettä kohden ja yksi raita kutakin lukua kohden."
+        },
+        {
+          "name": "DVD-Audio, Blu-ray-ääni",
+          "text": "Salaamaton DVD-Audio MLP toistuu AUDIO_TS-kansiosta tai levykuvasta ohjelmittain listattuna, ilman lukuja tai valikoita. Blu-rayn LPCM ja siirtovirrat (.m2ts ja vastaavat) toistuvat yksittäisinä tiedostoina, ilman soittolistoja tai valikoita."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus Atmosilla: sen renderöi macOS:n objektirenderöijä, tai toistetaan sen dekoodattu kanavapohja."
+          "text": "Dolby Digital Plus ja Atmos: macOS:n objektirenderöinti, Vespertinen oma 7.1.4-renderöinti (OpenJOC, 48 kHz:n tiedostot) tai sen dekoodattu kanavapohja."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Kokeellinen. Dekoodataan MacinDecodella. A-JOC-miksaukset renderöidään 7.1.4:ään; IMS toistetaan yhteensopivana stereona, ja valinnainen 7.1.4-arvio ei pysty palauttamaan alkuperäisiä sijainteja. AC-4:ää HDMI:n kautta ei ole vahvistettu vastaanottimella."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Häviötön, voi olla bittitarkka. TrueHD Atmosista toistetaan kanavapohja, objekteja ei renderöidä."
+          "text": "Häviötön, voi olla bittitarkka. TrueHD Atmosista toistetaan kanavapohja, objekteja ei renderöidä. Dolby TrueHD voi myös lähteä muuttumattomana HDMI-vastaanottimelle, kun macOS tarjoaa muodon; ei vielä vahvistettu vastaanottimella."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Onko se todella ilmainen?",
-          "a": "On. Vespertine on ilmainen ja avointa lähdekoodia GPL-3.0-lisenssillä. Ei tiliä, tilausta, mainoksia eikä telemetriaa (<a href=\"{href.privacy}\">tietosuoja</a>). Se käyttää verkkoa vain päivitysten tarkistamiseen sekä, kun itse pyydät, yhteydenottoon MusicBrainziin, Cover Art Archiveen tai ListenBrainziin tai kansikuvien hakemiseen Discord-tilaasi varten."
+          "a": "On. Vespertine on ilmainen ja avointa lähdekoodia GPL-3.0-lisenssillä. Ei tiliä, tilausta, mainoksia eikä telemetriaa (<a href=\"{href.privacy}\">tietosuoja</a>). Se käyttää verkkoa vain päivitysten tarkistamiseen sekä, kun itse pyydät, yhteydenottoon MusicBrainziin, Cover Art Archiveen tai ListenBrainziin tai kansikuvien hakemiseen Discord-tilaasi varten. Valinnaiset TIDAL-, Last.fm- ja LRCLIB-toiminnot käyttävät myös verkkoa, mutta vasta kun otat ne käyttöön."
         },
         {
           "q": "Mitä tarvitsen?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Toistaako se SACD- ja DVD-levyjä?",
-          "a": "Se toistaa niiden levykuvia. SACD-levykuvat (<code>.iso</code>) toistuvat suoraan levykuvasta mitään purkamatta, sekä stereo että monikanava ja DST-pakattuina tai pakkaamattomina. Samoin toistuu DVD-Video-levykuvien tai <code>VIDEO_TS</code>-kansioiden LPCM-musiikki. DVD-Audiota ei tueta, ja salatuista (CSS) DVD-levyistä tarvitaan salaukseton kopio."
+          "a": "Se toistaa niiden levykuvia. SACD-levykuvat (<code>.iso</code>) toistuvat suoraan levykuvasta mitään purkamatta, sekä stereo että monikanava ja DST-pakattuina tai pakkaamattomina. Samoin toistuu DVD-Video-levykuvien tai <code>VIDEO_TS</code>-kansioiden LPCM-musiikki. Salaamaton DVD-Audio MLP toistuu AUDIO_TS-kansiosta tai levykuvasta ohjelmittain listattuna, ilman lukuja tai valikoita. Blu-rayn LPCM ja siirtovirrat (.m2ts ja vastaavat) toistuvat yksittäisinä tiedostoina, ilman soittolistoja tai valikoita. Salatuista (CSS) levyistä tarvitaan salauksesta purettu kopio."
         },
         {
           "q": "Toistaako se Dolby Atmosia?",
-          "a": "Dolby Digital Plus Atmosilla toistuu macOS:n objektirenderöijän kautta, AirPodseilla Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). TrueHD Atmos- ja DTS:X-raidoista toistetaan häviötön kanavapohja, mutta niiden objekteja ei renderöidä. Bittivirta AV-vahvistimelle on testattu yhdellä vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta."
+          "a": "Dolby Digital Plus Atmosilla toistuu macOS:n objektirenderöijän kautta, AirPodseilla Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). TrueHD Atmos- ja DTS:X-raidoista toistetaan häviötön kanavapohja, mutta niiden objekteja ei renderöidä. Bittivirta AV-vahvistimelle on testattu yhdellä vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot). Dolby AC-4 A-JOC mukaan lukien toistuu kokeellisesti; TrueHD:tä ja AC-4:ää HDMI:n kautta ei ole vahvistettu millään vastaanottimella."
         },
         {
           "q": "Muuttaako se tiedostojani?",
@@ -614,8 +622,8 @@
     "ogAlt": "Vespertinen lehdistöpaketti: tietolehti, logot, mainoskuvat, aidot kuvakaappaukset ja traileri kolmen sovelluksesta otetun aidon kuvakaappauksen päällä.",
     "eyebrow": "Lehdistöpaketti",
     "heading": "Kaikki, mitä tarvitset kirjoittaaksesi {name}-sovelluksesta.",
-    "lede": "Vespertine on ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikkikokoelmille. SACD- ja DVD-Video-levykuvat, puretut SACD-levyjen 5.1-raidat, DTS CD:t sekä DTS-HD MA -, TrueHD- ja Atmos-tiedostot ovat samassa kirjastossa, ja AirPodeilla ne soivat Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). Signaalipolku näyttää jokaisen vaiheen tiedostosta ulostuloon, ja ehdot ja testit ovat GPL-lähdekoodissa, jonka kuka tahansa voi tarkastaa.",
-    "fine": "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan. Dolby Digital Plus Atmosin objektit renderöi macOS; TrueHD Atmosista ja DTS:X:stä toistetaan niiden kanavapohja.",
+    "lede": "Vespertine on ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikkikokoelmille. SACD- ja DVD-Video-levykuvat, puretut SACD-levyjen 5.1-raidat, DTS CD:t sekä DTS-HD MA -, TrueHD-, AC-4- ja Atmos-tiedostot ovat samassa kirjastossa, ja AirPodeilla ne soivat Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). Signaalipolku näyttää jokaisen vaiheen tiedostosta ulostuloon, ja ehdot ja testit ovat GPL-lähdekoodissa, jonka kuka tahansa voi tarkastaa.",
+    "fine": "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan. Dolby Digital Plus Atmosin objektit renderöi macOS; TrueHD Atmosista ja DTS:X:stä toistetaan niiden kanavapohja. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot).",
     "facts": {
       "eyebrow": "Tietolehti",
       "title": "Faktat.",
@@ -720,18 +728,20 @@
     "eyebrow": "Tietosuoja",
     "heading": "Vespertine ei kerää",
     "headingBrass": "mitään.",
-    "updated": "Voimassa {effective} alkaen (lisätty kuvaus huonekorjauksen mikrofonin käytöstä, koskee versiota 0.14). Aiemmat muutokset: valinnainen Discord-tila {discordUpdated}. ”Tämä verkkosivusto” -osio päivitettiin {statsUpdated}, kun sivusto alkoi laskea käyntejä itse ylläpidetyllä, evästeettömällä tilastoinnilla. ”Tämä verkkosivusto” -osioon lisättiin {langUpdated} myös kuvaus kielivalikosta, joka muistaa valintasi laitteellasi.",
+    "updated": "Voimassa {effective} alkaen (lisätty valinnaiset TIDAL- ja Last.fm-toiminnot, jotka ovat olleet sovelluksessa versioista 1.4 ja 1.4.4 lähtien). Aiemmat muutokset: huonekorjauksen mikrofonin käyttö (versio 0.14) {roomUpdated}; valinnainen Discord-tila {discordUpdated}. ”Tämä verkkosivusto” -osio päivitettiin {statsUpdated}, kun sivusto alkoi laskea käyntejä itse ylläpidetyllä, evästeettömällä tilastoinnilla. ”Tämä verkkosivusto” -osioon lisättiin {langUpdated} myös kuvaus kielivalikosta, joka muistaa valintasi laitteellasi.",
     "intro": "Vespertine on ilmainen, avoimen lähdekoodin musiikkisoitin. Sovelluksessa ei ole tilejä, analytiikkaa, telemetriaa, kaatumisraportointia eikä mainontaa. Kehittäjä ei saa mitään tietoja sinusta tai musiikistasi. Koska lähdekoodi on julkinen, voit tarkistaa jokaisen tämän sivun väitteen.",
     "staysTitle": "Mikä pysyy Macillasi",
-    "stays": "Kirjastotietokantasi, soittolistasi, soittokertasi, tiedostoanalyysien tulokset, kansikuvien välimuisti ja asetukset tallennetaan Macisi käyttäjäkohtaiseen Kirjasto-kansioon. Verkkojakojen salasanat ja ListenBrainz-käyttöoikeustunnuksesi, jos lisäät sellaisen, tallennetaan macOS:n Avainnippuun. Huonekorjaus käyttää mittausmikrofoniasi vain mittauksen aikana ja säilyttää tallenteet Dokumentit-kansiossasi. Mitään niistä ei lähetetä minnekään.",
+    "stays": "Kirjastotietokantasi, soittolistasi, soittokertasi, tiedostoanalyysien tulokset, kansikuvien välimuisti ja asetukset tallennetaan Macisi käyttäjäkohtaiseen Kirjasto-kansioon. Verkkojakojen salasanat sekä se, mikä pitää sinut kirjautuneena ListenBrainziin, Last.fm:ään ja TIDALiin, jos käytät niitä, tallennetaan macOS:n Avainnippuun. Huonekorjaus käyttää mittausmikrofoniasi vain mittauksen aikana ja säilyttää tallenteet Dokumentit-kansiossasi. Mitään niistä ei lähetetä minnekään.",
     "onlineTitle": "Milloin sovellus käyttää verkkoa",
     "online": [
       "<strong>Päivitysten tarkistus.</strong> Vespertine pyytää GitHubilta päivityssyötettään noin kerran päivässä sekä silloin, kun valitset Tarkista päivitykset. GitHub näkee IP-osoitteesi, kuten minkä tahansa latauksen yhteydessä. Voit poistaa automaattiset tarkistukset käytöstä Asetuksissa.",
       "<strong>DoP-DAC-luettelo.</strong> Vespertine lataa noin kerran päivässä julkaisuistaan GitHubista lyhyen luettelon DAC-laitteista, joiden tiedetään toistavan DSD:tä PCM:n kautta (DoP), jotta DSD toistuu natiivisti myös äskettäin vahvistetuilla DAC-laitteilla. Se ei lähetä sinusta mitään; GitHub näkee IP-osoitteesi, kuten minkä tahansa latauksen yhteydessä. Voit poistaa tämän käytöstä kohdassa Asetukset › Päivitykset.",
       "<strong>MusicBrainz ja Cover Art Archive.</strong> Vain kun käytät toimintoa Hae MusicBrainzista tai Täydennä metatietoja (Etsi musiikkia tältä Macilta tarjoaa Täydennä-toimintoa lisäämälleen musiikille valintaruutuna, jonka voit poistaa valinnasta), Vespertine lähettää etsimänsä albumin, artistin ja kappaleiden nimet osoitteeseen musicbrainz.org. Kun ”Hae kansikuvat” on päällä Asetuksissa, se lataa kansikuvia osoitteesta coverartarchive.org, joka jakelee ne Internet Archivesta (archive.org). MusicBrainzia ja Cover Art Archivea ylläpitää MetaBrainz Foundation.",
       "<strong>ListenBrainz.</strong> Vain jos otat scrobblauksen käyttöön ja syötät tunnuksesi, Vespertine lähettää osoitteeseen listenbrainz.org soittamasi kappaleet: nimen, artistin, albumin, keston sekä niiden MusicBrainz-tunnisteet, jos tiedostoissasi on ne. Se lähettää ”soi nyt” -tiedon kappaleen alkaessa ja kuuntelukerran ajankohtineen, kun olet kuullut kappaleesta puolet tai neljä minuuttia.",
+      "<strong>Last.fm.</strong> Vain jos syötät oman Last.fm API -avaimesi ja yhdistät tilisi, Vespertine lähettää Last.fm:ään soittamasi kappaleet: esittäjän, nimen, albumin, albumin esittäjän, kappaleen numeron, keston sekä niiden MusicBrainz-tunnisteet, jos tiedostoissasi on ne. Se lähettää ”soi nyt” -tiedon kappaleen alkaessa ja kuuntelukerran ajankohtineen, kun olet kuullut kappaleesta puolet tai neljä minuuttia. Hyväksyt yhteyden last.fm-sivustolla, joten Vespertine ei koskaan näe salasanaasi.",
       "<strong>Discord.</strong> Vain jos otat Discord-tilan käyttöön Asetuksissa, Vespertine kertoo Macisi Discord-sovellukselle Macin sisällä pysyvän yhteyden kautta, mitä soi: nimen, artistin, albumin, muodon ja toiston edistymisen. Discord näyttää sen tilanasi niille, jotka näkevät toimintasi. Näyttääkseen albumin kansikuvan Vespertine hakee sen nimen perusteella, koska Discord voi näyttää vain verkossa olevia kuvia: osoitteesta coverartarchive.org, kun tiedostoissasi on MusicBrainz-julkaisun tunniste, muuten Applen iTunes Searchista (itunes.apple.com), joka saa artistin ja albumin nimet. Discord lataa kansikuvan sitten sieltä. Voit poistaa kansikuvat käytöstä, eikä tiedostojasi tai niiden kansikuvia koskaan lähetetä verkkoon.",
       "<strong>LRCLIB.</strong> Vain jos otat ”Hae sanoitukset verkosta LRCLIBistä” käyttöön Asetuksissa (se on pois päältä, ellet tee niin), Vespertine lähettää lrclib.netiin sellaisen kappaleen esittäjän, nimen, albumin ja keston, jolla ei ole omia sanoituksia, eikä mitään muuta.",
+      "<strong>TIDAL (epävirallinen, beeta).</strong> Vain jos otat sen käyttöön ja kirjaudut TIDALin omalla sivulla tai koodilla, Vespertine yhdistää TIDALiin näyttääkseen kokoelmasi ja soittolistasi, hakeakseen sen valikoimasta ja suoratoistaakseen valitsemasi kappaleet. TIDAL näkee tilisi ja IP-osoitteesi, hakusi, avaamasi ja suoratoistamasi kohteet sekä kokoelmaasi tekemäsi muutokset. Sille ei lähetetä mitään omistamistasi musiikkitiedostoista.",
       "<strong>Verkkojaot.</strong> Vespertine muodostaa yhteyden lisäämiisi palvelimiin, eikä minnekään muualle, lukeakseen musiikkiasi. Kun jako on yhdistetty, se tarkistaa noin minuutin välein, että palvelin vastaa yhä, ja etsii uutta musiikkia puolen tunnin välein (ei koskaan, kun toistat musiikkia siitä)."
     ],
     "websiteTitle": "Tämä verkkosivusto",

@@ -13,7 +13,7 @@
     "copyLabel": "拷貝 Homebrew 指令",
     "copied": "已拷貝",
     "copyFailed": "請手動選取",
-    "trademarks": "Dolby、Dolby Atmos、Dolby Digital、Dolby Digital Plus 與 Dolby TrueHD 是 Dolby Laboratories 的商標。DTS、DTS-HD Master Audio 與 DTS:X 是 DTS, Inc. 的商標。Apple、AirPods、AirPods Max、Mac、macOS 與空間音訊（Spatial Audio）是 Apple Inc. 的商標。Vespertine 提及這些名稱，僅為說明它能播放什麼、在哪裡播放；Vespertine 未獲 Dolby、DTS 或 Apple 認證、授權或背書。",
+    "trademarks": "Dolby、Dolby Atmos、Dolby Digital、Dolby Digital Plus 與 Dolby TrueHD 是 Dolby Laboratories 的商標。DTS、DTS-HD Master Audio 與 DTS:X 是 DTS, Inc. 的商標。Apple、AirPods、AirPods Max、Mac、macOS 與空間音訊（Spatial Audio）是 Apple Inc. 的商標。TIDAL 是其擁有者的商標。Vespertine 提及這些名稱，僅為說明它能播放什麼、在哪裡播放；Vespertine 未獲 Dolby、DTS、Apple 或 TIDAL 認證、授權或背書。",
     "trailerLabel": "Vespertine 預告片，55 秒",
     "untested": "環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報測試結果。"
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine：Mac 無損音樂播放器，支援高解析度、DSD 與多聲道環繞聲",
-    "description": "免費、開放原始碼的 Mac 音樂播放器：播放 SACD ISO 與 DVD-Video、DSD，以及 DTS-HD MA、TrueHD 和 Dolby Atmos 多聲道環繞聲，位元完美的高解析度無損播放，支援 AirPods 空間音訊與房間校正。",
+    "description": "免費、開放原始碼的 Mac 音樂播放器：播放 SACD ISO 與 DVD-Video、DSD，以及 DTS-HD MA、TrueHD、AC-4 和 Dolby Atmos 多聲道環繞聲，位元完美的高解析度無損播放，支援 AirPods 空間音訊與房間校正。",
     "ogAlt": "Vespertine：免費、開放原始碼的 Mac 環繞聲與高解析度音樂播放器。訊號路徑顯示一首 24 位元 / 96 kHz FLAC 正在 Fosi Audio ZD3 上以位元完美播放。版本 {version}，需要 macOS {minMacOS} 或以上版本。",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "高解析度音樂，"
       ],
       "titleBrass": "就在你的 Mac 上。",
-      "lede": "免費、開放原始碼的 Mac 播放器，專為環繞聲與高解析度音樂收藏打造。SACD 與 DVD-Video 光碟映像檔、DSD、DTS CD、DTS-HD MA、TrueHD 與 Atmos 檔案，都和你的立體聲專輯共用同一個資料庫，在 AirPods 上還能以空間音訊播放（macOS 支援時具頭部追蹤）。房間校正會以 USB 麥克風量測你的房間，並校正每個揚聲器；在你開啟之前都保持關閉。訊號路徑會顯示從檔案到輸出的每一個步驟。介面提供英文及其他 {languages} 種語言。",
+      "lede": "免費、開放原始碼的 Mac 播放器，專為環繞聲與高解析度音樂收藏打造。SACD 與 DVD-Video 光碟映像檔、DSD、DTS CD、DTS-HD MA、TrueHD、AC-4 與 Atmos 檔案，都和你的立體聲專輯共用同一個資料庫，在 AirPods 上還能以空間音訊播放（macOS 支援時具頭部追蹤）。房間校正會以 USB 麥克風量測你的房間，並校正每個揚聲器；在你開啟之前都保持關閉。訊號路徑會顯示從檔案到輸出的每一個步驟。介面提供英文及其他 {languages} 種語言。",
       "ask": "喜歡嗎？",
       "star": "在 GitHub 上加星號",
       "discuss": "加入討論",
@@ -181,7 +181,7 @@
           "三種目標：Warm（預設）、Gentle tilt 與 Flat。可以只校正低頻，也可以校正全頻段；之後還能重新設計濾波器，無須重新量測。",
           "可輸入 REW 或 Equalizer APO 的濾波器，連同每個揚聲器的延遲與電平，也能輸出 Equalizer APO 文字格式。",
           "可輸入脈衝響應（WAV、AIFF、CAF 或 FLAC），並以卷積方式播放。",
-          "支援立體聲與 5.1（5.1 已以模擬房間與匯入的設定檔測試，尚未在真實的 5.1 房間中測試）。",
+          "支援立體聲、5.1 與喇叭群組，包括重低音喇叭（已以模擬房間、匯入的設定檔與虛擬裝置測試；真實的 5.1 房間以及更多真實的 DAC 與重低音喇叭仍有待檢驗）。",
           "量測時，房間畫像會顯示揚聲器、你的座位，以及每個麥克風位置。接著，曲線轉換動畫會把量測響應轉變為預測響應，並可用校正前／校正後切換來比較兩者。"
         ],
         "note": "「校正後」曲線是根據量測結果與濾波器預測而得，並非實際量測。若要了解房間的真實表現，請在開啟校正的情況下再量測一次。",
@@ -198,11 +198,11 @@
         "title": "你的 5.1 光碟，也在同一個資料庫。",
         "lede": "多聲道音樂可透過 Apple 的空間音訊渲染器在 AirPods 上播放（macOS 支援時具頭部追蹤），或在立體聲 DAC 上依聲道配置降混。",
         "body": [
-          "DTS CD 會解碼為 5.1。SACD 映像檔、擷取出的 SACD 曲目、多聲道 FLAC、TrueHD 與 DTS-HD MA，可透過 Apple 的空間音訊渲染器在 AirPods 上呈現（macOS 支援時具頭部追蹤），或在立體聲 DAC 上降混。含 Atmos 的 Dolby Digital Plus 使用 macOS 的物件渲染器；TrueHD Atmos 與 DTS:X 則播放其中的基礎聲道層。環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報測試結果。"
+          "DTS CD 會解碼為 5.1。SACD 映像檔、擷取出的 SACD 曲目、多聲道 FLAC、TrueHD 與 DTS-HD MA，可透過 Apple 的空間音訊渲染器在 AirPods 上呈現（macOS 支援時具頭部追蹤），或在立體聲 DAC 上降混。含 Atmos 的 Dolby Digital Plus 使用 macOS 的物件渲染器；TrueHD Atmos 與 DTS:X 則播放其中的基礎聲道層。Vespertine 也可以自行把含 Atmos 的 Dolby Digital Plus 轉譯為 7.1.4（OpenJOC，48 kHz 檔案）。環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報測試結果。"
         ],
         "list": [
           "專輯的立體聲與環繞聲版本只列出一次；Vespertine 會播放適合當前輸出的版本，或你指定的版本。",
-          "環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報測試結果。載波測試使用 FFmpeg 的 S/PDIF 讀取器。macOS 不支援以直通方式輸出 TrueHD 與 DTS-HD MA。",
+          "環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報測試結果。載波測試使用 FFmpeg 的 S/PDIF 讀取器。當 macOS 提供該格式時，Dolby TrueHD 也可以原樣輸出到 HDMI 接收器；尚未在接收器上獲得確認。DTS-HD MA 解碼為 PCM。",
           "使用「輸出為空間音訊」，可輸出為耳機用的雙耳立體聲，或 Apple 裝置用的多聲道 ALAC，並附上標籤與封面圖片。"
         ],
         "alt": "Elton John 的《Goodbye Yellow Brick Road》，一張 24 位元 / 88.2 kHz 的 5.1 專輯，正在 AirPods Max 上以頭部追蹤空間音訊播放，畫面顯示訊號路徑與各聲道的電平表。",
@@ -220,7 +220,7 @@
         "list": [
           "SACD 映像檔已以合成光碟測試，包括具有 5.0 區段、只有多聲道區段，或 DSD128 以上的光碟。",
           "DSD64 至 DSD512 的 DSF 與 DSDIFF（包括 DST 壓縮的 DSDIFF），可透過 DoP 送往支援該載波取樣率的 DAC（在試用過的 DAC 上最高至 DSD256），或轉換為高取樣率 PCM。據回報，DoP 在 Fosi Audio ZD3 上可用至 DSD256，在 FiiO K11 上可用至 DSD128（開發者回報，沒有擷取記錄）；透過 DoP 播放 DSD512 尚未在硬體上測試。",
-          "DVD-Video LPCM 支援 16、20 與 24 位元、48 與 96 kHz，最多 8 聲道。不支援 DVD-Audio，加密（CSS）光碟需要使用已解密的拷貝。"
+          "DVD-Video LPCM 支援 16、20 與 24 位元、48 與 96 kHz，最多 8 聲道。未加密的 DVD-Audio MLP 可從 AUDIO_TS 檔案夾或光碟映像檔播放，依節目列出，沒有章節或選單。Blu-ray LPCM 與傳輸串流（.m2ts 等）會以單一檔案播放，沒有播放清單或選單。加密（CSS）光碟需要使用已解密的拷貝。"
         ],
         "links": [
           "DVD-Video 詳細資訊"
@@ -274,7 +274,7 @@
           "支援透過 SMB、NFS 或 WebDAV 的網路共享，具備快取、「保留離線拷貝」，以及專為慢速伺服器設計的播放機制：曲目會先在你的 Mac 上緩衝再播放，緩衝期間播放按鈕上會顯示載入圓環。",
           "「在這部 Mac 上尋找音樂」會搜尋每個磁碟，找出你真正的音樂，略過雜亂檔案。首次啟動時的簡短設定會帶你選擇輸出裝置，並說明獨佔存取與 ReplayGain 的作用。",
           "可依輸出裝置設定的參數式 EQ，能匯入 AutoEQ 與 Equalizer APO 預設組。預設為關閉；開啟時，訊號路徑會顯示 <span class=\"mono nowrap\">等化器</span>，而非 <span class=\"mono nowrap\">位元完美</span>。",
-          "迷你播放器、選單列附加項目、媒體鍵、ReplayGain，以及自動、經簽署的更新。",
+          "迷你播放器、選單列附加項目、媒體鍵、ReplayGain、向 ListenBrainz 與 Last.fm 提交收聽記錄，以及自動、經簽署的更新。",
           "選用功能，開啟前皆為關閉：作為輸出的網路播放器（UPnP）與 AirPlay 接收器、側邊欄中你自己的 OpenSubsonic 伺服器、可在手機或網路中任何瀏覽器上使用的遙控、視覺效果，以及歌曲之間的轉場。"
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16、20 與 24 位元，48 與 96 kHz，1 至 8 聲道，逐位元原樣播放；每個標題為一張專輯，每個章節為一首曲目。不支援 DVD-Audio。"
+          "text": "16、20 與 24 位元，48 與 96 kHz，1 至 8 聲道，逐位元原樣播放；每個標題為一張專輯，每個章節為一首曲目。"
+        },
+        {
+          "name": "DVD-Audio、Blu-ray 音訊",
+          "text": "未加密的 DVD-Audio MLP 可從 AUDIO_TS 檔案夾或光碟映像檔播放，依節目列出，沒有章節或選單。Blu-ray LPCM 與傳輸串流（.m2ts 等）會以單一檔案播放，沒有播放清單或選單。"
         },
         {
           "name": "Dolby Atmos",
-          "text": "含 Atmos 的 Dolby Digital Plus，由 macOS 的物件渲染器渲染，或播放其解碼後的聲道床。"
+          "text": "含 Atmos 的 Dolby Digital Plus：由 macOS 的物件轉譯器轉譯、由 Vespertine 自己的 7.1.4 轉譯（OpenJOC，48 kHz 檔案），或使用解碼後的聲道床。"
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "實驗性功能。解碼使用 MacinDecode。A-JOC 混音轉譯為 7.1.4；IMS 以相容立體聲播放，另有可選的 7.1.4 估算，無法還原原始位置。HDMI 上的 AC-4 尚未在接收器上獲得確認。"
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "無損，可達位元完美；TrueHD Atmos 播放其聲道床，不渲染其物件。"
+          "text": "無損，可達位元完美；TrueHD Atmos 播放其聲道床，不渲染其物件。當 macOS 提供該格式時，Dolby TrueHD 也可以原樣輸出到 HDMI 接收器；尚未在接收器上獲得確認。"
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "真的免費嗎？",
-          "a": "是的。Vespertine 免費且開放原始碼，採用 GPL-3.0 授權。不需要帳號，沒有訂閱、沒有廣告，也沒有遙測（<a href=\"{href.privacy}\">隱私權</a>）。它只會在檢查更新時連線，以及在你要求時連上 MusicBrainz、Cover Art Archive 或 ListenBrainz，或為你的 Discord 狀態尋找封面。"
+          "a": "是的。Vespertine 免費且開放原始碼，採用 GPL-3.0 授權。不需要帳號，沒有訂閱、沒有廣告，也沒有遙測（<a href=\"{href.privacy}\">隱私權</a>）。它只會在檢查更新時連線，以及在你要求時連上 MusicBrainz、Cover Art Archive 或 ListenBrainz，或為你的 Discord 狀態尋找封面。選用的 TIDAL、Last.fm 與 LRCLIB 功能同樣會連線，但只有在你開啟之後才會。"
         },
         {
           "q": "需要什麼條件？",
@@ -550,11 +558,11 @@
         },
         {
           "q": "可以播放 SACD 和 DVD 光碟嗎？",
-          "a": "可以播放它們的映像檔。SACD <code>.iso</code> 映像檔（立體聲與多聲道，DST 壓縮或未壓縮），以及 DVD-Video 映像檔或 <code>VIDEO_TS</code> 檔案夾中的 LPCM 音樂，都能直接從映像檔播放，無須擷取任何內容。不支援 DVD-Audio，加密（CSS）的 DVD 需要解密後的副本。"
+          "a": "可以播放它們的映像檔。SACD <code>.iso</code> 映像檔（立體聲與多聲道，DST 壓縮或未壓縮），以及 DVD-Video 映像檔或 <code>VIDEO_TS</code> 檔案夾中的 LPCM 音樂，都能直接從映像檔播放，無須擷取任何內容。未加密的 DVD-Audio MLP 可從 AUDIO_TS 檔案夾或光碟映像檔播放，依節目列出，沒有章節或選單。Blu-ray LPCM 與傳輸串流（.m2ts 等）會以單一檔案播放，沒有播放清單或選單。加密（CSS）光碟需要使用已解密的拷貝。"
         },
         {
           "q": "支援 Dolby Atmos 嗎？",
-          "a": "含 Atmos 的 Dolby Digital Plus 會透過 macOS 的物件渲染器播放，在 AirPods 上呈現為空間音訊（macOS 支援時具頭部追蹤）。TrueHD Atmos 與 DTS:X 會播放其無損聲道床，不渲染其物件。傳送到 AV 擴大機的位元流已在一台擴大機（透過 HDMI 連接的 Onkyo TX-NR717）上測試過。"
+          "a": "含 Atmos 的 Dolby Digital Plus 會透過 macOS 的物件渲染器播放，在 AirPods 上呈現為空間音訊（macOS 支援時具頭部追蹤）。TrueHD Atmos 與 DTS:X 會播放其無損聲道床，不渲染其物件。傳送到 AV 擴大機的位元流已在一台擴大機（透過 HDMI 連接的 Onkyo TX-NR717）上測試過。Vespertine 也可以自行把含 Atmos 的 Dolby Digital Plus 轉譯為 7.1.4（OpenJOC，48 kHz 檔案）。包含 A-JOC 在內的 Dolby AC-4 以實驗性方式播放；HDMI 上的 TrueHD 和 AC-4 尚未在任何接收器上獲得確認。"
         },
         {
           "q": "會更動我的檔案嗎？",
@@ -614,8 +622,8 @@
     "ogAlt": "Vespertine 媒體資料：資料表、標誌、主視覺、實機截圖與預告片，背景為三張 App 實機截圖。",
     "eyebrow": "媒體資料",
     "heading": "撰寫 {name} 相關報導所需的一切。",
-    "lede": "Vespertine 是免費、開放原始碼的 Mac 播放器，專為環繞聲與高解析度音樂收藏打造。SACD 與 DVD-Video 光碟映像檔、抽取出的 SACD 5.1 音軌、DTS CD、DTS-HD MA、TrueHD 與 Atmos 檔案，全都收在同一個資料庫，還能在 AirPods 上以空間音訊播放（macOS 支援時具頭部追蹤）。訊號路徑會顯示從檔案到輸出的每個步驟，相關條件與測試都寫在任何人都能稽核的 GPL 原始碼中。",
-    "fine": "環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報。Dolby Digital Plus Atmos 的物件由 macOS 渲染；TrueHD Atmos 與 DTS:X 則播放其聲道床。",
+    "lede": "Vespertine 是免費、開放原始碼的 Mac 播放器，專為環繞聲與高解析度音樂收藏打造。SACD 與 DVD-Video 光碟映像檔、抽取出的 SACD 5.1 音軌、DTS CD、DTS-HD MA、TrueHD、AC-4 與 Atmos 檔案，全都收在同一個資料庫，還能在 AirPods 上以空間音訊播放（macOS 支援時具頭部追蹤）。訊號路徑會顯示從檔案到輸出的每個步驟，相關條件與測試都寫在任何人都能稽核的 GPL 原始碼中。",
+    "fine": "環繞聲輸出和位元流已在一台 AV 擴大機（透過 HDMI 連接的 Onkyo TX-NR717）和一台 Sony 電視上測試過，尚未在多聲道 USB DAC 上測試（請參閱 docs/DEVICES.md）；歡迎回報。Dolby Digital Plus Atmos 的物件由 macOS 渲染；TrueHD Atmos 與 DTS:X 則播放其聲道床。Vespertine 也可以自行把含 Atmos 的 Dolby Digital Plus 轉譯為 7.1.4（OpenJOC，48 kHz 檔案）。",
     "facts": {
       "eyebrow": "資料表",
       "title": "基本資料",
@@ -720,18 +728,20 @@
     "eyebrow": "隱私權",
     "heading": "Vespertine 什麼都",
     "headingBrass": "不收集。",
-    "updated": "自 {effective} 起生效（新增房間校正對麥克風的使用，適用於 0.14 版）。先前的變更：{discordUpdated} 新增選用的 Discord 狀態；{statsUpdated} 更新「本網站」一節，當時網站開始以自行架設、不使用 Cookie 的統計工具計算瀏覽次數。{langUpdated}，「本網站」一節也開始說明語言選單，該選單會在你的裝置上記住你的選擇。",
+    "updated": "自 {effective} 起生效（新增選用的 TIDAL 與 Last.fm 功能，應用程式中分別自 1.4 版與 1.4.4 版起提供）。先前的變更：{roomUpdated} 新增房間校正對麥克風使用的說明（適用於 0.14 版）；{discordUpdated} 新增選用的 Discord 狀態；{statsUpdated} 更新「本網站」一節，當時網站開始以自行架設、不使用 Cookie 的統計工具計算瀏覽次數。{langUpdated}，「本網站」一節也開始說明語言選單，該選單會在你的裝置上記住你的選擇。",
     "intro": "Vespertine 是免費、開放原始碼的音樂播放器。App 沒有帳號、沒有分析、沒有遙測、沒有當機回報，也沒有廣告。開發者不會收到任何關於你或你的音樂的資訊。由於原始碼公開，你可以查證本頁的每一項說明。",
     "staysTitle": "留在你 Mac 上的資料",
-    "stays": "你的資料庫、播放列表、播放次數、檔案分析結果、插圖快取與設定，都儲存在你 Mac 上的使用者「資源庫」中。網路共享的密碼，以及你的 ListenBrainz 權杖（若有加入），則儲存在 macOS 鑰匙圈中。房間校正只會在你進行量測時使用你的量測麥克風，並將錄音保存在你的「文件」檔案夾中。這些資料都不會上傳到任何地方。",
+    "stays": "你的資料庫、播放列表、播放次數、檔案分析結果、插圖快取與設定，都儲存在你 Mac 上的使用者「資源庫」中。網路共享的密碼，以及讓你保持登入 ListenBrainz、Last.fm 與 TIDAL 的資料（若有使用），則儲存在 macOS 鑰匙圈中。房間校正只會在你進行量測時使用你的量測麥克風，並將錄音保存在你的「文件」檔案夾中。這些資料都不會上傳到任何地方。",
     "onlineTitle": "App 何時會連上網路",
     "online": [
       "<strong>檢查更新。</strong>Vespertine 大約每天一次，以及在你選擇「檢查更新」時，向 GitHub 取得更新資訊。如同任何下載，GitHub 會看到你的 IP 位址。你可以在「設定」中關閉自動檢查。",
       "<strong>DoP DAC 清單。</strong>Vespertine 大約每天一次從其 GitHub 發行頁面下載一份簡短清單，列出已知可透過 PCM 傳送 DSD（DoP）的 DAC，讓新確認的 DAC 也能播放原生 DSD。它不會傳送任何關於你的資訊；如同任何下載，GitHub 會看到你的 IP 位址。你可以在「設定」›「更新」中關閉此功能。",
       "<strong>MusicBrainz 與 Cover Art Archive。</strong>只有在你使用「在 MusicBrainz 上查詢」或「補齊後設資料」時（「在這部 Mac 上尋找音樂」會為加入的音樂提供「補齊」選項，以可取消勾選的核取方塊呈現），Vespertine 才會將要查詢的專輯、藝人與曲目名稱傳送到 musicbrainz.org。若在「設定」中開啟「取得封面圖片」，則會從 coverartarchive.org 下載封面，這些封面由 Internet Archive（archive.org）提供。MusicBrainz 與 Cover Art Archive 均由 MetaBrainz Foundation 營運。",
       "<strong>ListenBrainz。</strong>只有在你開啟播放紀錄上傳功能並輸入權杖後，Vespertine 才會將你播放的歌曲傳送到 listenbrainz.org：標題、藝人、專輯、長度，以及檔案中若有的 MusicBrainz ID。歌曲開始時會傳送「正在播放」，當你聽完一半或聽滿四分鐘後，則傳送一筆附有時間的收聽紀錄。",
+      "<strong>Last.fm。</strong>只有在你輸入自己的 Last.fm API 金鑰並連結帳號後，Vespertine 才會將你播放的歌曲傳送到 Last.fm：藝人、標題、專輯、專輯藝人、曲目編號、長度，以及檔案中若有的 MusicBrainz ID。歌曲開始時會傳送「正在播放」，當你聽完一半或聽滿四分鐘後，則傳送一筆附有時間的收聽紀錄。你在 last.fm 上核准連結，因此 Vespertine 永遠不會看到你的密碼。",
       "<strong>Discord。</strong>只有在你於「設定」中開啟 Discord 狀態後，Vespertine 才會透過只在你 Mac 上進行的連線，告訴你 Mac 上的 Discord App 正在播放什麼：標題、藝人、專輯、格式與播放進度。Discord 會將它顯示為你的狀態，讓能看到你活動的人看見。為了顯示專輯封面，Vespertine 會依名稱查詢封面，因為 Discord 只能顯示來自網路的圖片：若你的檔案帶有 MusicBrainz 發行版本 ID，會在 coverartarchive.org 上查詢；否則會使用 Apple 的 iTunes Search（itunes.apple.com），它會收到藝人與專輯名稱。接著 Discord 會從該處下載封面。你可以關閉封面，而且你的檔案及其封面都不會被上傳。",
       "<strong>LRCLIB。</strong>只有在你於「設定」中開啟「從 LRCLIB 線上取得歌詞」後（你未開啟前一直是關閉的），Vespertine 才會把沒有內建歌詞的歌曲的藝人、標題、專輯與長度傳送到 lrclib.net，除此之外什麼也不傳送。",
+      "<strong>TIDAL（非官方，測試版）。</strong>只有在你開啟此功能，並在 TIDAL 本身的頁面或以代碼登入後，Vespertine 才會連線到 TIDAL，以顯示你的收藏與播放列表、搜尋其目錄，以及串流你所選的歌曲。TIDAL 會看到你的帳號與 IP 位址、你搜尋、開啟與串流的內容，以及你對收藏所做的變更。你所擁有的音樂檔案的任何資料都不會傳送給它。",
       "<strong>網路共享。</strong>Vespertine 只會連線到你加入的伺服器來讀取音樂，不會連到其他地方。共享連線期間，它大約每分鐘確認一次伺服器是否仍有回應，並每半小時尋找一次新音樂（從該共享播放時則不會）。"
     ],
     "websiteTitle": "本網站",

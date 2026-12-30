@@ -13,7 +13,7 @@
     "copyLabel": "Kopier Homebrew-kommandoen",
     "copied": "Kopiert",
     "copyFailed": "Marker den",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus og Dolby TrueHD er varemerker for Dolby Laboratories. DTS, DTS-HD Master Audio og DTS:X er varemerker for DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS og Spatial Audio er varemerker for Apple Inc. Vespertine nevner dem bare for å beskrive hva appen spiller av og hvor; den er ikke sertifisert, lisensiert eller godkjent av Dolby, DTS eller Apple.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus og Dolby TrueHD er varemerker for Dolby Laboratories. DTS, DTS-HD Master Audio og DTS:X er varemerker for DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS og Spatial Audio er varemerker for Apple Inc. TIDAL er et varemerke for eieren. Vespertine nevner dem bare for å beskrive hva appen spiller av og hvor; den er ikke sertifisert, lisensiert eller godkjent av Dolby, DTS, Apple eller TIDAL.",
     "trailerLabel": "Vespertine-trailer, 55 sekunder",
     "untested": "Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: gratis musikkspiller for hi-res og surround på Mac",
-    "description": "Gratis musikkspiller med åpen kildekode for Mac: SACD ISO og DVD-Video, DSD, flerkanals surround i DTS-HD MA, TrueHD og Dolby Atmos, bitperfekt hi-res, romlig lyd på AirPods og romkorrigering.",
+    "description": "Gratis musikkspiller med åpen kildekode for Mac: SACD ISO og DVD-Video, DSD, flerkanals surround i DTS-HD MA, TrueHD, AC-4 og Dolby Atmos, bitperfekt hi-res, romlig lyd på AirPods og romkorrigering.",
     "ogAlt": "Vespertine: den gratis Mac-spilleren med åpen kildekode for surround- og hi-res-musikk. Signalveien viser en 24-bit / 96 kHz FLAC som spilles bitperfekt på en Fosi Audio ZD3. Versjon {version}, macOS {minMacOS} eller nyere.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "hi-res-musikk,"
       ],
       "titleBrass": "på Macen din.",
-      "lede": "Den gratis Mac-spilleren med åpen kildekode for surround- og hi-res-musikksamlinger. SACD- og DVD-Video-platebilder, DSD, DTS-CD-er og DTS-HD MA-, TrueHD- og Atmos-filer deler ett bibliotek med stereoalbumene dine, med romlig lyd på AirPods (hodesporet der macOS støtter det). Romkorrigering måler rommet ditt med en USB-mikrofon og korrigerer hver høyttaler; den er av til du slår den på. En signalvei viser hvert steg fra fil til utgang. På engelsk og {languages} andre språk.",
+      "lede": "Den gratis Mac-spilleren med åpen kildekode for surround- og hi-res-musikksamlinger. SACD- og DVD-Video-platebilder, DSD, DTS-CD-er og DTS-HD MA-, TrueHD-, AC-4- og Atmos-filer deler ett bibliotek med stereoalbumene dine, med romlig lyd på AirPods (hodesporet der macOS støtter det). Romkorrigering måler rommet ditt med en USB-mikrofon og korrigerer hver høyttaler; den er av til du slår den på. En signalvei viser hvert steg fra fil til utgang. På engelsk og {languages} andre språk.",
       "ask": "Liker du den?",
       "star": "Gi den en stjerne på GitHub",
       "discuss": "Bli med i diskusjonen",
@@ -181,7 +181,7 @@
           "Tre målkurver: Warm (standard), Gentle tilt og Flat. Korriger bare bassen eller fullt register, og utform filtrene på nytt senere uten å måle igjen.",
           "Importerer filtre fra REW eller Equalizer APO, med forsinkelse og nivå for hver høyttaler, og eksporterer tekst for Equalizer APO.",
           "Importerer impulsresponser (WAV, AIFF, CAF eller FLAC) og bruker dem i avspillingen via konvolusjon.",
-          "Stereo og 5.1 (5.1 er testet med simulerte rom og importerte profiler, ennå ikke i et ekte 5.1-rom).",
+          "Stereo, 5.1 og høyttalergrupper, subwoofer inkludert (testet med simulerte rom, importerte profiler og virtuelle enheter; et ekte 5.1-rom og flere ekte DAC-er og subwoofere må fortsatt sjekkes).",
           "Romportrettet viser høyttalerne, lytteplassen din og hvert mikrofonpunkt etter hvert som det måles. Kurveovergangen gjør deretter den målte responsen om til den forutsagte, og en før/etter-bryter sammenligner dem."
         ],
         "note": "«Etter»-kurven er forutsagt ut fra målingen og filtrene, ikke målt. For å se hva rommet faktisk gjør, må du måle på nytt med korrigeringen slått på.",
@@ -198,11 +198,11 @@
         "title": "5.1-platene dine, i samme bibliotek.",
         "lede": "Flerkanalsmusikk spilles gjennom Apples renderer for romlig lyd på AirPods (hodesporet der macOS støtter det), eller mikses ned etter kanaloppsett på en stereo-DAC.",
         "body": [
-          "DTS-CD-er dekodes til 5.1. SACD-platebilder, utpakkede SACD-spor, flerkanals FLAC, TrueHD og DTS-HD MA gjengis gjennom Apples renderer for romlig lyd på AirPods (hodesporet der macOS støtter det) eller mikses ned på en stereo-DAC. Dolby Digital Plus med Atmos bruker objektrendereren i macOS; TrueHD Atmos og DTS:X spiller av kanalbedet sitt. Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes."
+          "DTS-CD-er dekodes til 5.1. SACD-platebilder, utpakkede SACD-spor, flerkanals FLAC, TrueHD og DTS-HD MA gjengis gjennom Apples renderer for romlig lyd på AirPods (hodesporet der macOS støtter det) eller mikses ned på en stereo-DAC. Dolby Digital Plus med Atmos bruker objektrendereren i macOS; TrueHD Atmos og DTS:X spiller av kanalbedet sitt. Vespertine kan også rendre Dolby Digital Plus med Atmos selv, til 7.1.4 (OpenJOC, filer på 48 kHz). Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes."
         ],
         "list": [
           "Stereo- og surroundversjoner av et album vises én gang; Vespertine spiller den som passer utgangen, eller den du har festet.",
-          "Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes. Testene av bærersignalet bruker S/PDIF-leseren i FFmpeg. Passthrough av TrueHD og DTS-HD MA støttes ikke på macOS.",
+          "Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes. Testene av bærersignalet bruker FFmpegs S/PDIF-leser. Dolby TrueHD kan også sendes uendret til en HDMI-mottaker der macOS tilbyr formatet; ennå ikke bekreftet på en mottaker. DTS-HD MA dekodes til PCM.",
           "Eksporter for romlig lyd som binaural stereo for hodetelefoner eller flerkanals ALAC for Apple-enheter, med tagger og omslagsbilder."
         ],
         "alt": "Elton Johns Goodbye Yellow Brick Road, et 24-bit / 88,2 kHz 5.1-album, spilles som hodesporet romlig lyd på AirPods Max, med signalveien og en måler for hver kanal.",
@@ -220,7 +220,7 @@
         "list": [
           "SACD-platebilder er testet med syntetiske plater, blant annet plater med et 5.0-område, bare et flerkanalsområde eller DSD128 og høyere.",
           "DSF og DSDIFF fra DSD64 til DSD512, inkludert DST-komprimert DSDIFF, sendes som DoP til DAC-er som tar imot bærefrekvensen (opptil DSD256 på DAC-ene som er prøvd), eller konverteres til PCM med høy samplingsfrekvens. DoP skal fungere opptil DSD256 på en Fosi Audio ZD3 og opptil DSD128 på en FiiO K11 (rapporter fra utvikleren, ingen opptak); DSD512 over DoP er ikke testet på maskinvare.",
-          "DVD-Video LPCM med 16, 20 og 24 bit, 48 og 96 kHz, opptil 8 kanaler. DVD-Audio støttes ikke, og krypterte plater (CSS) krever en dekryptert kopi."
+          "DVD-Video LPCM med 16, 20 og 24 bit, 48 og 96 kHz, opptil 8 kanaler. Ukryptert DVD-Audio MLP spilles av fra en AUDIO_TS-mappe eller et platebilde, oppført per program, uten kapitler eller menyer. Blu-ray LPCM og transportstrømmer (.m2ts og lignende) spilles av som enkeltfiler, uten spillelister eller menyer. Krypterte (CSS) plater krever en dekryptert kopi."
         ],
         "links": [
           "Detaljer om DVD-Video"
@@ -274,7 +274,7 @@
           "Nettverksdelinger over SMB, NFS eller WebDAV, med hurtigbuffer, Behold frakoblet og avspilling laget for trege servere: spor bufres på Macen før de spilles av, og imens vises en innlastingsring på avspillingsknappen.",
           "Finn musikk søker gjennom alle disker etter den ekte musikken din og lar rotet ligge. Et kort oppsett ved første oppstart velger utgangen din og forklarer hva eksklusiv tilgang og ReplayGain gjør.",
           "Parametrisk EQ per utgang som importerer forhåndsinnstillinger fra AutoEQ og Equalizer APO. Av som standard; når den er på, viser signalveien <span class=\"mono nowrap\">EQUALIZER</span> i stedet for <span class=\"mono nowrap\">BITPERFEKT</span>.",
-          "Minispiller, menylinjeobjekt, medietaster, ReplayGain og automatiske, signerte oppdateringer.",
+          "Minispiller, menylinjeobjekt, medietaster, ReplayGain, scrobbling til ListenBrainz og Last.fm og automatiske, signerte oppdateringer.",
           "Valgfritt, og av til du slår det på: nettverksspillere (UPnP) og AirPlay-mottakere som utganger, din egen OpenSubsonic-tjener i sidepanelet, en fjernkontroll for telefonen eller en hvilken som helst nettleser i nettverket ditt, en visualisering og overganger mellom sanger."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16-, 20- og 24-bit ved 48 og 96 kHz, 1 til 8 kanaler, bit for bit; ett album per tittel, ett spor per kapittel. DVD-Audio støttes ikke."
+          "text": "16-, 20- og 24-bit ved 48 og 96 kHz, 1 til 8 kanaler, bit for bit; ett album per tittel, ett spor per kapittel."
+        },
+        {
+          "name": "DVD-Audio, Blu-ray-lyd",
+          "text": "Ukryptert DVD-Audio MLP spilles av fra en AUDIO_TS-mappe eller et platebilde, oppført per program, uten kapitler eller menyer. Blu-ray LPCM og transportstrømmer (.m2ts og lignende) spilles av som enkeltfiler, uten spillelister eller menyer."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus med Atmos, gjengitt av objektrendereren i macOS, eller det dekodede kanalbedet."
+          "text": "Dolby Digital Plus med Atmos: macOS’ objektrenderer, Vespertines egen 7.1.4-rendering (OpenJOC, filer på 48 kHz) eller den dekodede kanalbedden."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Eksperimentelt. Dekodet med MacinDecode. A-JOC-miks rendres til 7.1.4; IMS spilles som kompatibel stereo, med et valgfritt 7.1.4-estimat som ikke kan gjenskape de opprinnelige posisjonene. AC-4 over HDMI er ikke bekreftet på en mottaker."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Tapsfri, kan være bitperfekt; TrueHD Atmos spiller kanalbedet, objektene gjengis ikke."
+          "text": "Tapsfri, kan være bitperfekt; TrueHD Atmos spiller kanalbedet, objektene gjengis ikke. Dolby TrueHD kan også sendes uendret til en HDMI-mottaker der macOS tilbyr formatet; ennå ikke bekreftet på en mottaker."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Er den virkelig gratis?",
-          "a": "Ja. Vespertine er gratis og åpen kildekode under GPL-3.0. Ingen konto, ingen abonnement, ingen reklame og ingen telemetri (<a href=\"{href.privacy}\">personvern</a>). Den går bare på nett for å se etter oppdateringer, og for å nå MusicBrainz, Cover Art Archive eller ListenBrainz, eller for å finne omslag til Discord-statusen din, når du ber om det."
+          "a": "Ja. Vespertine er gratis og åpen kildekode under GPL-3.0. Ingen konto, ingen abonnement, ingen reklame og ingen telemetri (<a href=\"{href.privacy}\">personvern</a>). Den går bare på nett for å se etter oppdateringer, og for å nå MusicBrainz, Cover Art Archive eller ListenBrainz, eller for å finne omslag til Discord-statusen din, når du ber om det. De valgfrie funksjonene TIDAL, Last.fm og LRCLIB går også på nett, men først når du slår dem på."
         },
         {
           "q": "Hva trenger jeg?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Kan den spille SACD- og DVD-plater?",
-          "a": "Den spiller platebildene deres. SACD-platebilder i <code>.iso</code>, stereo og flerkanal, DST-komprimert eller ukomprimert, og LPCM-musikken på DVD-Video-platebilder eller i <code>VIDEO_TS</code>-mapper spilles rett fra platebildet, uten at noe pakkes ut. DVD-Audio støttes ikke, og krypterte (CSS) DVD-er krever en dekryptert kopi."
+          "a": "Den spiller platebildene deres. SACD-platebilder i <code>.iso</code>, stereo og flerkanal, DST-komprimert eller ukomprimert, og LPCM-musikken på DVD-Video-platebilder eller i <code>VIDEO_TS</code>-mapper spilles rett fra platebildet, uten at noe pakkes ut. Ukryptert DVD-Audio MLP spilles av fra en AUDIO_TS-mappe eller et platebilde, oppført per program, uten kapitler eller menyer. Blu-ray LPCM og transportstrømmer (.m2ts og lignende) spilles av som enkeltfiler, uten spillelister eller menyer. Krypterte (CSS) plater krever en dekryptert kopi."
         },
         {
           "q": "Spiller den Dolby Atmos?",
-          "a": "Dolby Digital Plus med Atmos spilles gjennom objektrendereren i macOS, som romlig lyd på AirPods (hodesporet der macOS støtter det). TrueHD Atmos og DTS:X spiller det tapsfrie kanalbedet; objektene gjengis ikke. Bitstream til en AV-receiver er testet på én receiver, en Onkyo TX-NR717 via HDMI."
+          "a": "Dolby Digital Plus med Atmos spilles gjennom objektrendereren i macOS, som romlig lyd på AirPods (hodesporet der macOS støtter det). TrueHD Atmos og DTS:X spiller det tapsfrie kanalbedet; objektene gjengis ikke. Bitstream til en AV-receiver er testet på én receiver, en Onkyo TX-NR717 via HDMI. Vespertine kan også rendre Dolby Digital Plus med Atmos selv, til 7.1.4 (OpenJOC, filer på 48 kHz). Dolby AC-4, også med A-JOC, spilles eksperimentelt; TrueHD og AC-4 over HDMI er ikke bekreftet på noen mottaker."
         },
         {
           "q": "Endrer den filene mine?",
@@ -614,8 +622,8 @@
     "ogAlt": "Pressesett for Vespertine: faktaark, logoer, nøkkelbilder, ekte skjermbilder og traileren, over tre ekte skjermbilder av appen.",
     "eyebrow": "Pressesett",
     "heading": "Alt du trenger for å skrive om {name}.",
-    "lede": "Vespertine er den gratis Mac-spilleren med åpen kildekode for samlinger med surround- og hi-res-musikk. SACD- og DVD-Video-platebilder, utpakkede SACD-spor i 5.1, DTS-CD-er og DTS-HD MA-, TrueHD- og Atmos-filer deler ett bibliotek, med romlig lyd på AirPods (hodesporet der macOS støtter det). Signalveien viser hvert steg fra fil til utgang, med betingelser og tester i GPL-kildekode som alle kan granske.",
-    "fine": "Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes. Atmos-objekter i Dolby Digital Plus gjengis av macOS; TrueHD Atmos og DTS:X spiller av kanalbedet sitt.",
+    "lede": "Vespertine er den gratis Mac-spilleren med åpen kildekode for samlinger med surround- og hi-res-musikk. SACD- og DVD-Video-platebilder, utpakkede SACD-spor i 5.1, DTS-CD-er og DTS-HD MA-, TrueHD-, AC-4- og Atmos-filer deler ett bibliotek, med romlig lyd på AirPods (hodesporet der macOS støtter det). Signalveien viser hvert steg fra fil til utgang, med betingelser og tester i GPL-kildekode som alle kan granske.",
+    "fine": "Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes. Atmos-objekter i Dolby Digital Plus gjengis av macOS; TrueHD Atmos og DTS:X spiller av kanalbedet sitt. Vespertine kan også rendre Dolby Digital Plus med Atmos selv, til 7.1.4 (OpenJOC, filer på 48 kHz).",
     "facts": {
       "eyebrow": "Faktaark",
       "title": "Fakta.",
@@ -720,18 +728,20 @@
     "eyebrow": "Personvern",
     "heading": "Vespertine samler inn",
     "headingBrass": "ingenting.",
-    "updated": "Gjelder fra {effective} (legger til mikrofonbruken i romkorrigering, for versjon 0.14). Tidligere endringer: den valgfrie Discord-statusen, {discordUpdated}; delen «Dette nettstedet», {statsUpdated}, da nettstedet begynte å telle besøk med egendriftet statistikk uten informasjonskapsler. {langUpdated} begynte delen «Dette nettstedet» også å beskrive språkmenyen, som husker valget ditt på enheten din.",
+    "updated": "Gjelder fra {effective} (legger til de valgfrie funksjonene TIDAL og Last.fm, som har vært i appen siden versjon 1.4 og 1.4.4). Tidligere endringer: mikrofonbruken i romkorrigering, for versjon 0.14, {roomUpdated}; den valgfrie Discord-statusen, {discordUpdated}; delen «Dette nettstedet», {statsUpdated}, da nettstedet begynte å telle besøk med egendriftet statistikk uten informasjonskapsler. {langUpdated} begynte delen «Dette nettstedet» også å beskrive språkmenyen, som husker valget ditt på enheten din.",
     "intro": "Vespertine er en gratis musikkspiller med åpen kildekode. Appen har ingen kontoer, ingen analyse, ingen telemetri, ingen krasjrapportering og ingen reklame. Utvikleren mottar ingen informasjon om deg eller musikken din. Fordi kildekoden er offentlig, kan du kontrollere hver eneste påstand på denne siden.",
     "staysTitle": "Dette blir på Macen din",
-    "stays": "Bibliotekdatabasen, spillelistene, avspillingstellerne, resultatene fra filanalysen, bufferen for omslagsbilder og innstillingene dine lagres i Bibliotek-mappen til brukeren din på Macen. Passord for nettverksdelinger og ListenBrainz-tokenet ditt, hvis du legger inn et, lagres i nøkkelringen i macOS. Romkorrigering bruker målemikrofonen din bare mens du kjører en måling, og lagrer opptakene i Dokumenter-mappen din. Ingenting av det lastes opp noe sted.",
+    "stays": "Bibliotekdatabasen, spillelistene, avspillingstellerne, resultatene fra filanalysen, bufferen for omslagsbilder og innstillingene dine lagres i Bibliotek-mappen til brukeren din på Macen. Passord for nettverksdelinger og det som holder deg innlogget på ListenBrainz, Last.fm og TIDAL, hvis du bruker dem, lagres i nøkkelringen i macOS. Romkorrigering bruker målemikrofonen din bare mens du kjører en måling, og lagrer opptakene i Dokumenter-mappen din. Ingenting av det lastes opp noe sted.",
     "onlineTitle": "Når appen kobler seg til nettet",
     "online": [
       "<strong>Oppdateringssjekker.</strong> Vespertine ber GitHub om oppdateringsfeeden sin omtrent én gang om dagen, og når du velger Se etter oppdateringer. GitHub ser IP-adressen din, som ved enhver nedlasting. Du kan slå av automatiske sjekker i Innstillinger.",
       "<strong>DoP-DAC-liste.</strong> Omtrent én gang om dagen laster Vespertine ned en kort liste over DAC-er som er kjent for å spille DSD over PCM (DoP), fra utgivelsene sine på GitHub, slik at nylig bekreftede DAC-er får nativ DSD. Den sender ingenting om deg; GitHub ser IP-adressen din, som ved enhver nedlasting. Du kan slå dette av i Innstillinger › Oppdateringer.",
       "<strong>MusicBrainz og Cover Art Archive.</strong> Bare når du bruker Slå opp på MusicBrainz eller Berik metadata (Finn musikk på denne Macen tilbyr Berik for musikken den legger til, som en avkrysningsrute du kan fjerne haken fra), sender Vespertine album-, artist- og spornavnene den leter etter, til musicbrainz.org. Med «Hent albumomslag» slått på i Innstillinger laster den ned omslag fra coverartarchive.org, som leverer dem fra Internet Archive (archive.org). MusicBrainz og Cover Art Archive drives av MetaBrainz Foundation.",
       "<strong>ListenBrainz.</strong> Bare hvis du slår på scrobbling og legger inn tokenet ditt, sender Vespertine sangene du spiller, til listenbrainz.org: tittel, artist, album, varighet og MusicBrainz-ID-ene deres når filene dine har dem. Den sender «spilles nå» når en sang starter, og en lytting med tidspunkt når du har hørt halvparten av sangen eller fire minutter.",
+      "<strong>Last.fm.</strong> Bare hvis du legger inn din egen Last.fm API-nøkkel og kobler til kontoen din, sender Vespertine sangene du spiller, til Last.fm: artist, tittel, album, albumartist, spornummer, varighet og MusicBrainz-ID-ene deres når filene dine har dem. Den sender «spilles nå» når en sang starter, og en lytting med tidspunkt når du har hørt halvparten av sangen eller fire minutter. Du godkjenner tilkoblingen på last.fm, så Vespertine ser aldri passordet ditt.",
       "<strong>Discord.</strong> Bare hvis du slår på Discord-statusen i Innstillinger, forteller Vespertine Discord-appen på Macen din, over en tilkobling som ikke forlater Macen, hva som spilles: tittel, artist, album, format og fremdrift. Discord viser det som statusen din for dem som kan se aktiviteten din. For å vise albumomslaget slår Vespertine det opp etter navn, fordi Discord bare kan vise bilder fra nettet: på coverartarchive.org når filene dine har en MusicBrainz-utgivelses-ID, ellers i Apples iTunes Search (itunes.apple.com), som mottar artist- og albumnavnene. Discord laster deretter ned omslaget derfra. Du kan slå av omslag, og filene dine og omslagene deres lastes aldri opp.",
       "<strong>LRCLIB.</strong> Bare hvis du slår på «Hent sangtekster på nettet fra LRCLIB» i Innstillinger (det er av til du gjør det), sender Vespertine artist, tittel, album og lengde for en sang uten egen sangtekst til lrclib.net, og ingenting annet.",
+      "<strong>TIDAL (uoffisiell, beta).</strong> Bare hvis du slår det på og logger inn på TIDALs egen side eller med en kode, kobler Vespertine seg til TIDAL for å vise samlingen og spillelistene dine, søke i katalogen og streame sangene du velger. TIDAL ser kontoen og IP-adressen din, hva du søker etter, åpner og streamer, og endringene du gjør i samlingen din. Ingenting om musikkfilene du eier, sendes dit.",
       "<strong>Nettverksdelinger.</strong> Vespertine kobler seg til serverne du legger til, og ingen andre steder, for å lese musikken din. Mens en deling er tilkoblet, sjekker den omtrent hvert minutt at serveren fortsatt svarer, og ser etter ny musikk hver halvtime (aldri mens du spiller av fra den)."
     ],
     "websiteTitle": "Dette nettstedet",

@@ -13,7 +13,7 @@
     "copyLabel": "Zkopírovat příkaz pro Homebrew",
     "copied": "Zkopírováno",
     "copyFailed": "Označte ho",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus a Dolby TrueHD jsou ochranné známky společnosti Dolby Laboratories. DTS, DTS-HD Master Audio a DTS:X jsou ochranné známky společnosti DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS a Spatial Audio (prostorový zvuk) jsou ochranné známky společnosti Apple Inc. Vespertine je uvádí jen proto, aby popsal, co a kde přehrává; není certifikován, licencován ani schválen společnostmi Dolby, DTS ani Apple.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus a Dolby TrueHD jsou ochranné známky společnosti Dolby Laboratories. DTS, DTS-HD Master Audio a DTS:X jsou ochranné známky společnosti DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS a Spatial Audio (prostorový zvuk) jsou ochranné známky společnosti Apple Inc. TIDAL je ochranná známka svého vlastníka. Vespertine je uvádí jen proto, aby popsal, co a kde přehrává; není certifikován, licencován ani schválen společnostmi Dolby, DTS, Apple ani TIDAL.",
     "trailerLabel": "Upoutávka na Vespertine, 55 sekund",
     "untested": "Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: bezplatný přehrávač hi-res a surround hudby pro Mac",
-    "description": "Bezplatný open-source přehrávač hudby pro Mac: SACD ISO a DVD-Video, DSD, vícekanálový surround v DTS-HD MA, TrueHD a Dolby Atmos, bit-perfect hi-res, prostorový zvuk na AirPods a korekce místnosti.",
+    "description": "Bezplatný open-source přehrávač hudby pro Mac: SACD ISO a DVD-Video, DSD, vícekanálový surround v DTS-HD MA, TrueHD, AC-4 a Dolby Atmos, bit-perfect hi-res, prostorový zvuk na AirPods a korekce místnosti.",
     "ogAlt": "Vespertine: bezplatný open-source přehrávač surround a hi-res hudby pro Mac. Jeho signálová cesta ukazuje FLAC 24 bitů / 96 kHz přehrávaný bit-perfect na Fosi Audio ZD3. Verze {version}, macOS {minMacOS} nebo novější.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "hi-res hudba"
       ],
       "titleBrass": "na vašem Macu.",
-      "lede": "Bezplatný open-source přehrávač sbírek surround a hi-res hudby pro Mac. Obrazy disků SACD a DVD-Video, DSD, DTS CD a soubory DTS-HD MA, TrueHD a Atmos sdílejí jednu knihovnu s vašimi stereo alby a na AirPods hrají jako prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). Korekce místnosti změří vaši místnost USB mikrofonem a koriguje každý reproduktor; dokud ji nezapnete, je vypnutá. Signálová cesta ukazuje každý krok od souboru po výstup. V angličtině a ve {languages} dalších jazycích.",
+      "lede": "Bezplatný open-source přehrávač sbírek surround a hi-res hudby pro Mac. Obrazy disků SACD a DVD-Video, DSD, DTS CD a soubory DTS-HD MA, TrueHD, AC-4 a Atmos sdílejí jednu knihovnu s vašimi stereo alby a na AirPods hrají jako prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). Korekce místnosti změří vaši místnost USB mikrofonem a koriguje každý reproduktor; dokud ji nezapnete, je vypnutá. Signálová cesta ukazuje každý krok od souboru po výstup. V angličtině a ve {languages} dalších jazycích.",
       "ask": "Líbí se vám?",
       "star": "Dejte mu hvězdičku na GitHubu",
       "discuss": "Zapojte se do diskuze",
@@ -181,7 +181,7 @@
           "Tři cíle: Warm (výchozí), Gentle tilt a Flat. Korigujte jen basy, nebo celé pásmo, a filtry později navrhněte znovu bez nového měření.",
           "Importuje filtry z REW nebo Equalizer APO včetně zpoždění a úrovně každého reproduktoru a exportuje text pro Equalizer APO.",
           "Importuje impulzní odezvy (WAV, AIFF, CAF nebo FLAC) a přehrává je konvolucí.",
-          "Stereo a 5.1 (5.1 je testováno se simulovanými místnostmi a importovanými profily, zatím ne ve skutečné místnosti 5.1).",
+          "Stereo, 5.1 a skupiny reproduktorů včetně subwooferu (testováno se simulovanými místnostmi, importovanými profily a virtuálními zařízeními; skutečnou místnost 5.1 a další skutečné DAC a subwoofery je ještě třeba ověřit).",
           "Portrét místnosti ukazuje reproduktory, vaše místo a postupně každý bod mikrofonu, jak se měří. Animace proměny křivky pak převede naměřenou odezvu na předpovídanou a přepínač předtím/potom je porovná."
         ],
         "note": "Křivka „potom“ je předpovězená z měření a filtrů, ne naměřená. Chcete-li vidět, co místnost skutečně dělá, změřte ji znovu se zapnutou korekcí.",
@@ -198,11 +198,11 @@
         "title": "Vaše disky 5.1 ve stejné knihovně.",
         "lede": "Vícekanálová hudba hraje na AirPods přes renderer prostorového zvuku od Apple (se sledováním hlavy tam, kde ho macOS nabízí), nebo se na stereo DAC provede downmix podle rozložení kanálů.",
         "body": [
-          "DTS CD se dekódují do 5.1. Obrazy SACD, extrahované stopy SACD, vícekanálový FLAC, TrueHD a DTS-HD MA se na AirPods vykreslí přes renderer prostorového zvuku od Apple (se sledováním hlavy tam, kde ho macOS nabízí), nebo se na stereo DAC downmixují. Dolby Digital Plus s Atmosem využívá objektový renderer macOS; TrueHD Atmos a DTS:X přehrávají svou základní kanálovou vrstvu. Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení."
+          "DTS CD se dekódují do 5.1. Obrazy SACD, extrahované stopy SACD, vícekanálový FLAC, TrueHD a DTS-HD MA se na AirPods vykreslí přes renderer prostorového zvuku od Apple (se sledováním hlavy tam, kde ho macOS nabízí), nebo se na stereo DAC downmixují. Dolby Digital Plus s Atmosem využívá objektový renderer macOS; TrueHD Atmos a DTS:X přehrávají svou základní kanálovou vrstvu. Vespertine umí také sám renderovat Dolby Digital Plus s Atmos do 7.1.4 (OpenJOC, soubory 48 kHz). Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení."
         ],
         "list": [
           "Stereo a surround verze alba jsou uvedeny jednou; Vespertine přehraje tu, která se hodí k výstupu, nebo tu, kterou si připnete.",
-          "Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení. Testy nosného signálu používají čtečku S/PDIF z FFmpeg. Passthrough TrueHD a DTS-HD MA není v macOS podporován.",
+          "Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení. Testy nosného signálu používají čtečku S/PDIF z FFmpegu. Dolby TrueHD může také odcházet beze změny do HDMI receiveru, když macOS formát nabízí; na receiveru zatím nepotvrzeno. DTS-HD MA se dekóduje do PCM.",
           "Funkce Exportovat pro prostorový zvuk vytvoří binaurální stereo pro sluchátka nebo vícekanálový ALAC pro zařízení Apple, včetně tagů a obalů."
         ],
         "alt": "Album Goodbye Yellow Brick Road (Elton John) v 5.1, 24 bitů / 88,2 kHz, hraje jako prostorový zvuk se sledováním hlavy na AirPods Max, se signálovou cestou a měřičem pro každý kanál.",
@@ -220,7 +220,7 @@
         "list": [
           "Obrazy SACD jsou testovány se syntetickými disky, včetně disků s oblastí 5.0, pouze s vícekanálovou oblastí nebo s DSD128 a výše.",
           "DSF a DSDIFF od DSD64 po DSD512, včetně DSDIFF s kompresí DST, jdou jako DoP do DAC, které přijímají frekvenci nosného signálu (až DSD256 u vyzkoušených DAC), nebo se převedou na PCM s vysokou vzorkovací frekvencí. DoP podle hlášení funguje až do DSD256 na Fosi Audio ZD3 a až do DSD128 na FiiO K11 (hlášení vývojáře, bez záznamu); DSD512 přes DoP nebylo na hardwaru otestováno.",
-          "DVD-Video LPCM v 16, 20 a 24 bitech, při 48 a 96 kHz, až 8 kanálů. DVD-Audio podporováno není a šifrované disky (CSS) vyžadují dešifrovanou kopii."
+          "DVD-Video LPCM v 16, 20 a 24 bitech, při 48 a 96 kHz, až 8 kanálů. Nešifrované DVD-Audio MLP se přehrává ze složky AUDIO_TS nebo z obrazu disku, je rozdělené podle programů a nemá kapitoly ani nabídky. Blu-ray LPCM a transportní streamy (.m2ts a podobné) se přehrávají jako jednotlivé soubory, bez playlistů a nabídek. Šifrované disky (CSS) vyžadují dešifrovanou kopii."
         ],
         "links": [
           "Podrobnosti o DVD-Video"
@@ -274,7 +274,7 @@
           "Síťová sdílení přes SMB, NFS nebo WebDAV, s mezipamětí, volbou Ponechat offline a přehráváním uzpůsobeným pomalým serverům: skladby se před přehráním uloží do vyrovnávací paměti ve vašem Macu a tlačítko přehrávání mezitím ukazuje kroužek načítání.",
           "Funkce Najít hudbu prohledá všechny disky, najde vaši skutečnou hudbu a nepořádek nechá stranou. Krátké nastavení při prvním spuštění vybere váš výstup a vysvětlí, co dělají výhradní přístup a ReplayGain.",
           "Parametrický EQ pro každý výstup, který importuje předvolby AutoEQ a Equalizer APO. Ve výchozím stavu vypnutý; když je zapnutý, signálová cesta ukazuje <span class=\"mono nowrap\">EKVALIZÉR</span> místo <span class=\"mono nowrap\">BIT-PERFECT</span>.",
-          "Minipřehrávač, položka na řádku nabídek, mediální klávesy, ReplayGain a automatické podepsané aktualizace.",
+          "Minipřehrávač, položka na řádku nabídek, mediální klávesy, ReplayGain, scrobblování na ListenBrainz a Last.fm a automatické podepsané aktualizace.",
           "Volitelné a vypnuté, dokud je nezapnete: síťové přehrávače (UPnP) a přijímače AirPlay jako výstupy, váš vlastní server OpenSubsonic v bočním panelu, dálkové ovládání pro telefon nebo jakýkoli prohlížeč ve vaší síti, vizualizér a přechody mezi skladbami."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "16, 20 a 24 bitů při 48 a 96 kHz, 1 až 8 kanálů, bit po bitu; jedno album na titul, jedna stopa na kapitolu. DVD-Audio není podporováno."
+          "text": "16, 20 a 24 bitů při 48 a 96 kHz, 1 až 8 kanálů, bit po bitu; jedno album na titul, jedna stopa na kapitolu."
+        },
+        {
+          "name": "DVD-Audio, zvuk z Blu-ray",
+          "text": "Nešifrované DVD-Audio MLP se přehrává ze složky AUDIO_TS nebo z obrazu disku, je rozdělené podle programů a nemá kapitoly ani nabídky. Blu-ray LPCM a transportní streamy (.m2ts a podobné) se přehrávají jako jednotlivé soubory, bez playlistů a nabídek."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Dolby Digital Plus s Atmosem, vykreslený objektovým rendererem macOS, nebo jeho dekódovaná kanálová vrstva."
+          "text": "Dolby Digital Plus s Atmos: objektový renderer macOS, vlastní renderování 7.1.4 ve Vespertine (OpenJOC, soubory 48 kHz) nebo jeho dekódované základní kanály."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "Experimentální. Dekóduje se pomocí MacinDecode. Mixy A-JOC se renderují do 7.1.4; IMS se přehrává jako kompatibilní stereo, s volitelným odhadem 7.1.4, který nemůže obnovit původní pozice. AC-4 přes HDMI nebylo na receiveru potvrzeno."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Bezeztrátové, může být bit-perfect; u TrueHD Atmos hraje kanálová vrstva, objekty se nevykreslují."
+          "text": "Bezeztrátové, může být bit-perfect; u TrueHD Atmos hraje kanálová vrstva, objekty se nevykreslují. Dolby TrueHD může také odcházet beze změny do HDMI receiveru, když macOS formát nabízí; na receiveru zatím nepotvrzeno."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "Je opravdu zdarma?",
-          "a": "Ano. Vespertine je zdarma a open source pod licencí GPL-3.0. Žádný účet, žádné předplatné, žádné reklamy a žádná telemetrie (<a href=\"{href.privacy}\">soukromí</a>). Na internet se připojuje jen kvůli kontrole aktualizací a dále, když o to požádáte, k MusicBrainz, Cover Art Archive nebo ListenBrainz nebo k vyhledání obalů pro váš status na Discordu."
+          "a": "Ano. Vespertine je zdarma a open source pod licencí GPL-3.0. Žádný účet, žádné předplatné, žádné reklamy a žádná telemetrie (<a href=\"{href.privacy}\">soukromí</a>). Na internet se připojuje jen kvůli kontrole aktualizací a dále, když o to požádáte, k MusicBrainz, Cover Art Archive nebo ListenBrainz nebo k vyhledání obalů pro váš status na Discordu. Volitelné funkce TIDAL, Last.fm a LRCLIB se také připojují k internetu, ale až když je zapnete."
         },
         {
           "q": "Co potřebuji?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "Přehraje disky SACD a DVD?",
-          "a": "Přehrává jejich obrazy. Obrazy SACD <code>.iso</code>, stereo i vícekanálové, komprimované DST i bez komprese, a hudba LPCM na obrazech DVD-Video nebo ve složkách <code>VIDEO_TS</code> se přehrávají přímo z obrazu, nic se neextrahuje. DVD-Audio není podporováno a šifrovaná DVD (CSS) vyžadují dešifrovanou kopii."
+          "a": "Přehrává jejich obrazy. Obrazy SACD <code>.iso</code>, stereo i vícekanálové, komprimované DST i bez komprese, a hudba LPCM na obrazech DVD-Video nebo ve složkách <code>VIDEO_TS</code> se přehrávají přímo z obrazu, nic se neextrahuje. Nešifrované DVD-Audio MLP se přehrává ze složky AUDIO_TS nebo z obrazu disku, je rozdělené podle programů a nemá kapitoly ani nabídky. Blu-ray LPCM a transportní streamy (.m2ts a podobné) se přehrávají jako jednotlivé soubory, bez playlistů a nabídek. Šifrované disky (CSS) vyžadují dešifrovanou kopii."
         },
         {
           "q": "Přehraje Dolby Atmos?",
-          "a": "Dolby Digital Plus s Atmosem se přehrává přes objektový renderer macOS, na AirPods jako prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). TrueHD Atmos a DTS:X přehrávají svou bezeztrátovou kanálovou vrstvu; jejich objekty se nevykreslují. Bitstream do AV receiveru byl otestován na jednom receiveru, Onkyo TX-NR717 přes HDMI."
+          "a": "Dolby Digital Plus s Atmosem se přehrává přes objektový renderer macOS, na AirPods jako prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). TrueHD Atmos a DTS:X přehrávají svou bezeztrátovou kanálovou vrstvu; jejich objekty se nevykreslují. Bitstream do AV receiveru byl otestován na jednom receiveru, Onkyo TX-NR717 přes HDMI. Vespertine umí také sám renderovat Dolby Digital Plus s Atmos do 7.1.4 (OpenJOC, soubory 48 kHz). Dolby AC-4, včetně A-JOC, se přehrává experimentálně; TrueHD a AC-4 přes HDMI nejsou potvrzeny na žádném receiveru."
         },
         {
           "q": "Změní mé soubory?",
@@ -614,8 +622,8 @@
     "ogAlt": "Tiskové materiály Vespertine: přehled faktů, loga, klíčové vizuály, skutečné snímky obrazovky a trailer, na pozadí tří skutečných snímků aplikace.",
     "eyebrow": "Tiskové materiály",
     "heading": "Vše, co potřebujete k psaní o {name}.",
-    "lede": "Vespertine je bezplatný open-source přehrávač pro Mac určený pro sbírky surround a hi-res hudby. Obrazy disků SACD a DVD-Video, extrahované skladby SACD v 5.1, DTS CD a soubory DTS-HD MA, TrueHD a Atmos sdílejí jednu knihovnu a ve sluchátkách AirPods hrají jako Prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). Signálová cesta ukazuje každý krok od souboru až po výstup, s podmínkami a testy ve zdrojovém kódu pod GPL, který si může kdokoli prověřit.",
-    "fine": "Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení. Objekty Dolby Digital Plus Atmos renderuje macOS; TrueHD Atmos a DTS:X přehrávají svou základní kanálovou vrstvu.",
+    "lede": "Vespertine je bezplatný open-source přehrávač pro Mac určený pro sbírky surround a hi-res hudby. Obrazy disků SACD a DVD-Video, extrahované skladby SACD v 5.1, DTS CD a soubory DTS-HD MA, TrueHD, AC-4 a Atmos sdílejí jednu knihovnu a ve sluchátkách AirPods hrají jako Prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). Signálová cesta ukazuje každý krok od souboru až po výstup, s podmínkami a testy ve zdrojovém kódu pod GPL, který si může kdokoli prověřit.",
+    "fine": "Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme vaše hlášení. Objekty Dolby Digital Plus Atmos renderuje macOS; TrueHD Atmos a DTS:X přehrávají svou základní kanálovou vrstvu. Vespertine umí také sám renderovat Dolby Digital Plus s Atmos do 7.1.4 (OpenJOC, soubory 48 kHz).",
     "facts": {
       "eyebrow": "Přehled faktů",
       "title": "Fakta.",
@@ -720,18 +728,20 @@
     "eyebrow": "Soukromí",
     "heading": "Vespertine neshromažďuje",
     "headingBrass": "nic.",
-    "updated": "Platné od {effective} (doplňuje informace o tom, jak korekce místnosti používá mikrofon; pro verzi 0.14). Dřívější změny: volitelný stav na Discordu, {discordUpdated}; sekce „Tento web“, {statsUpdated}, kdy web začal počítat návštěvy pomocí statistik bez cookies hostovaných na vlastním serveru. Od {langUpdated} sekce „Tento web“ popisuje také nabídku jazyků, která si pamatuje vaši volbu ve vašem zařízení.",
+    "updated": "Platné od {effective} (doplňuje volitelné funkce TIDAL a Last.fm, které jsou v aplikaci od verzí 1.4 a 1.4.4). Dřívější změny: informace o tom, jak korekce místnosti používá mikrofon, pro verzi 0.14, {roomUpdated}; volitelný stav na Discordu, {discordUpdated}; sekce „Tento web“, {statsUpdated}, kdy web začal počítat návštěvy pomocí statistik bez cookies hostovaných na vlastním serveru. Od {langUpdated} sekce „Tento web“ popisuje také nabídku jazyků, která si pamatuje vaši volbu ve vašem zařízení.",
     "intro": "Vespertine je bezplatný open-source hudební přehrávač. Aplikace nemá žádné účty, analytiku, telemetrii, hlášení pádů ani reklamy. Vývojář o vás ani o vaší hudbě nedostává žádné informace. Protože je zdrojový kód veřejný, můžete si každé tvrzení na této stránce ověřit.",
     "staysTitle": "Co zůstává ve vašem Macu",
-    "stays": "Databáze knihovny, playlisty, počty přehrání, výsledky analýzy souborů, mezipaměť obalů a nastavení se ukládají do vaší uživatelské složky Knihovna ve vašem Macu. Hesla k síťovým sdílením a váš token ListenBrainz, pokud ho přidáte, se ukládají do Klíčenky macOS. Korekce místnosti používá váš měřicí mikrofon jen během měření, které sami spustíte, a nahrávky ukládá do vaší složky Dokumenty. Nic z toho se nikam nenahrává.",
+    "stays": "Databáze knihovny, playlisty, počty přehrání, výsledky analýzy souborů, mezipaměť obalů a nastavení se ukládají do vaší uživatelské složky Knihovna ve vašem Macu. Hesla k síťovým sdílením a to, co vás udržuje přihlášené k ListenBrainz, Last.fm a TIDAL, pokud je používáte, se ukládají do Klíčenky macOS. Korekce místnosti používá váš měřicí mikrofon jen během měření, které sami spustíte, a nahrávky ukládá do vaší složky Dokumenty. Nic z toho se nikam nenahrává.",
     "onlineTitle": "Kdy se aplikace připojuje k internetu",
     "online": [
       "<strong>Kontrola aktualizací.</strong> Vespertine zhruba jednou denně, a také když zvolíte Vyhledat aktualizace, požádá GitHub o svůj kanál aktualizací. GitHub přitom vidí vaši IP adresu, stejně jako při každém stahování. Automatické kontroly můžete vypnout v Nastavení.",
       "<strong>Seznam DAC s podporou DoP.</strong> Vespertine zhruba jednou denně stáhne ze svých vydání na GitHubu krátký seznam DAC, o kterých je známo, že přehrávají DSD přes PCM (DoP), aby se DSD přehrávalo nativně i na nově ověřených DAC. Neodesílá nic o vás; GitHub přitom vidí vaši IP adresu, stejně jako při každém stahování. Můžete to vypnout v Nastavení › Aktualizace.",
       "<strong>MusicBrainz a Cover Art Archive.</strong> Jen když použijete Vyhledat v MusicBrainz nebo Doplnit metadata (Najít hudbu v tomto Macu nabízí Doplnit pro hudbu, kterou přidává, jako zaškrtávací políčko, které můžete zrušit), odešle Vespertine na musicbrainz.org názvy alb, interpretů a skladeb, které hledá. Když je v Nastavení zapnuté „Stahovat obaly alb“, stahuje obaly z coverartarchive.org, který je poskytuje z Internet Archive (archive.org). MusicBrainz a Cover Art Archive provozuje MetaBrainz Foundation.",
       "<strong>ListenBrainz.</strong> Jen pokud zapnete scrobblování a zadáte svůj token, posílá Vespertine na listenbrainz.org skladby, které přehráváte: název, interpreta, album, délku a jejich ID MusicBrainz, pokud je vaše soubory obsahují. Když skladba začne, pošle „právě hraje“, a jakmile uslyšíte její polovinu nebo čtyři minuty, pošle poslech i s jeho časem.",
+      "<strong>Last.fm.</strong> Jen pokud zadáte vlastní klíč API služby Last.fm a propojíte svůj účet, posílá Vespertine na Last.fm skladby, které přehráváte: interpreta, název, album, interpreta alba, číslo skladby, délku a jejich ID MusicBrainz, pokud je vaše soubory obsahují. Když skladba začne, pošle „právě hraje“, a jakmile uslyšíte její polovinu nebo čtyři minuty, pošle poslech i s jeho časem. Propojení schvalujete na last.fm, takže Vespertine nikdy nevidí vaše heslo.",
       "<strong>Discord.</strong> Jen pokud v Nastavení zapnete stav v Discordu, sdělí Vespertine aplikaci Discord ve vašem Macu – přes spojení, které váš Mac neopouští –, co hraje: název, interpreta, album, formát a průběh. Discord to zobrazí jako váš stav lidem, kteří vidí vaši aktivitu. Aby mohl zobrazit obal alba, vyhledá ho Vespertine podle názvu, protože Discord umí zobrazovat jen obrázky z webu: na coverartarchive.org, pokud vaše soubory nesou ID vydání MusicBrainz, jinak ve službě iTunes Search od Applu (itunes.apple.com), která obdrží jméno interpreta a název alba. Discord pak obal stáhne odtud. Obaly můžete vypnout a vaše soubory ani jejich obaly se nikdy nenahrávají.",
       "<strong>LRCLIB.</strong> Jen pokud v Nastavení zapnete „Stahovat texty online z LRCLIB“ (bez vás je to vypnuté), pošle Vespertine na lrclib.net interpreta, název, album a délku skladby, která nemá vlastní text, a nic dalšího.",
+      "<strong>TIDAL (neoficiální, beta).</strong> Jen pokud to zapnete a přihlásíte se na vlastní stránce TIDAL nebo pomocí kódu, připojí se Vespertine k TIDAL, aby zobrazil vaši sbírku a playlisty, vyhledával v jeho katalogu a streamoval skladby, které si vyberete. TIDAL vidí váš účet a adresu IP, co hledáte, otevíráte a streamujete a změny, které ve své sbírce provedete. Nic o hudebních souborech, které vlastníte, se do něj neposílá.",
       "<strong>Síťová sdílení.</strong> Vespertine se kvůli čtení vaší hudby připojuje k serverům, které přidáte, a nikam jinam. Dokud je sdílení připojené, zhruba každou minutu ověřuje, že server stále odpovídá, a každou půlhodinu hledá novou hudbu (nikdy, když z něj přehráváte)."
     ],
     "websiteTitle": "Tento web",

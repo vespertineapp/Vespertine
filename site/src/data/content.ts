@@ -44,8 +44,8 @@ const sceneData: { id: string; shot: string; links?: string[]; float?: string; w
   { id: 'languages', shot: 'languages', wall: true },
 ];
 
-export const marquee = ['FLAC', 'DSD', 'SACD ISO', 'Dolby Atmos', 'DVD-Video', 'TrueHD', 'DTS-HD MA', 'ALAC', 'DTS CD', 'WavPack'];
-const exts = ['.flac .m4a .wav .aiff .cue', '.dsf .dff', '.iso', '.iso VIDEO_TS', '.ec3 .m4a .mp4', '.thd .mlp .mka', '.dts .dtshd .mka', '.ac3 .ec3', '.wav .flac .cue', '.ape .wv .tta', '.opus .ogg .mpc .mp3 .m4a'];
+export const marquee = ['FLAC', 'DSD', 'SACD ISO', 'Dolby Atmos', 'DVD-Video', 'TrueHD', 'AC-4', 'DTS-HD MA', 'ALAC', 'DTS CD', 'WavPack'];
+const exts = ['.flac .m4a .wav .aiff .cue', '.dsf .dff', '.iso', '.iso VIDEO_TS', '.iso AUDIO_TS .m2ts .mts .ts', '.ec3 .m4a .mp4', '.ac4 .m4a .mp4', '.thd .mlp .mka', '.dts .dtshd .mka', '.ac3 .ec3', '.wav .flac .cue', '.ape .wv .tta', '.opus .ogg .mpc .mp3 .m4a'];
 const players = ['Vespertine', 'Apple Music (Mac)', 'Audirvana Studio / Origin', 'Roon', 'VeraVox', 'Colibri', 'Cog', 'foobar2000 for Mac'];
 
 /** Values for the {placeholders} in the locale strings. */
