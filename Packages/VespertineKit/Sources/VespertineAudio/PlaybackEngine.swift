@@ -564,10 +564,13 @@ public final class PlaybackEngine: @unchecked Sendable {
         self.deviceWait = deviceWait
         self.reconnectGrace = reconnectGrace
         let thread = Thread { [weak self] in
-            self?.noteConnectedOutputs()
+            autoreleasepool { self?.noteConnectedOutputs() }
             while !Thread.current.isCancelled {
                 guard let self else { return }
-                self.runIteration()
+                // A thread has one autorelease pool, drained when the thread ends: this one lives as long as the engine, so
+                // what each pass of the loop autoreleases (Cocoa's strings, data and blocks, SFBAudioEngine's decoder
+                // probes) would pile up for good. Every pass drains its own.
+                autoreleasepool { self.runIteration() }
             }
         }
         thread.name = "Vespertine Engine"

@@ -9,7 +9,7 @@ import { rivals } from './compare';
 export const guides: Guide[] = [
   {
     path: '/hi-res-audio-player-for-mac/',
-    updated: '2026-12-08',
+    updated: '2026-12-30',
     linkText: 'Hi-res audio player for Mac',
     summary: 'what hi-res playback takes on a Mac, the formats Vespertine plays, how to check playback is bit-perfect, and install',
   },
@@ -19,9 +19,17 @@ export const guides: Guide[] = [
     linkText: 'Vespertine compared with other Mac players',
     summary: 'one page per player (Audirvana, Roon, Colibri, Cog, foobar2000, Apple Music), each from the vendor\'s own documentation',
   },
+  {
+    // The post's publish date (the sitemap's lastmod and the page's JSON-LD dateModified both read it).
+    path: '/blog/playing-ac-4-and-dolby-atmos-on-a-mac/',
+    updated: '2026-12-30',
+    linkText: 'Playing AC-4 and Dolby Atmos on a Mac',
+    summary: 'a post on how Vespertine plays Dolby AC-4 and Atmos music: what works, what is only an estimate, and what has not been tested yet',
+    footer: false,
+  },
   ...rivals.map((r) => ({
     path: `/compare/${r.slug}/`,
-    updated: '2026-11-03',
+    updated: ['roon', 'apple-music'].includes(r.slug) ? '2026-12-30' : '2026-11-03',
     linkText: `Vespertine compared with ${r.name}`,
     summary: r.description,
     footer: false,

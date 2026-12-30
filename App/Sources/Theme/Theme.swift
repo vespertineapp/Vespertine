@@ -271,6 +271,9 @@ struct BrassSlider: View {
     @Binding var value: Double          // 0…1
     var tint: Color = Palette.brass
     var showsThumb = true
+    /// A hardware control may report a rounded value while the pointer is held still.
+    var followsPointer = false
+    @GestureState private var pointer: Double?
     /// What VoiceOver calls it ("Position", "Volume"), how it reads the value, and how far one swipe moves it.
     var accessibilityName = ""
     var accessibilityValueText: (Double) -> String = { String(localized: "\(Int((max(0, min(1, $0)) * 100).rounded())) percent") }
@@ -283,7 +286,7 @@ struct BrassSlider: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let x = max(0, min(1, value)) * w
+            let x = max(0, min(1, pointer ?? value)) * w
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.text.opacity(0.10)).frame(height: 3)
                 Capsule().fill(tint).frame(width: x, height: 3)
@@ -304,6 +307,9 @@ struct BrassSlider: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
+                .updating($pointer) { g, position, _ in
+                    if followsPointer { position = g.location.x / w }
+                }
                 .onChanged { g in
                     if !dragging { dragging = true; onEditingChanged(true) }
                     value = max(0, min(1, g.location.x / w))

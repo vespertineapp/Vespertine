@@ -369,27 +369,35 @@ struct VisualizerTapTests {
         while destroyedWith.value == nil, Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
         #expect(destroyedWith.value == 0, "the context and ring were freed while a thread was still using them")
     }
+}
 
-    /// Holds the calling thread until `gate` is signalled (a blocking call, which `Task` bodies can't make directly).
-    private static func hold(_ gate: DispatchSemaphore, counting held: Locked<Int>) {
-        held.withLock { $0 += 1 }
-        gate.wait()
-    }
+// The one test here that takes every thread of Swift's cooperative pool. It holds them until its race is over, so it runs in
+// a `swift test` of its own (the suite's name is what the CI step filters on), never beside the other tests, which would
+// wait for a thread meanwhile: on a busy Mac that wait was 50 s, and other tests' clocks ran out with nothing wrong.
+extension VisualizerTapTests {
+    @Suite("Visualizer tap, with every thread of Swift's pool held (own run)")
+    struct PoolHolding {
+        /// Holds the calling thread until `gate` is signalled (a blocking call, which `Task` bodies can't make directly).
+        private static func hold(_ gate: DispatchSemaphore, counting held: Locked<Int>) {
+            held.withLock { $0 += 1 }
+            gate.wait()
+        }
 
-    @Test("The same race finishes while every thread of the cooperative pool is held by blocked tasks")
-    func notStarvedByABusyPool() {
-        let rig = Rig()
-        nrt_context_set_viz(rig.ctx, true)
-        // More blockers than the pool has threads, held until the race is over: what blocking tests of a loaded suite do.
-        let gate = DispatchSemaphore(value: 0)
-        let blockers = ProcessInfo.processInfo.activeProcessorCount + 2
-        let held = Locked(0)
-        for _ in 0..<blockers { Task.detached { Self.hold(gate, counting: held) } }
-        let deadline = Date().addingTimeInterval(10)
-        while held.value < min(blockers, ProcessInfo.processInfo.activeProcessorCount - 1), Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
-        let result = Self.race(rig, slices: 2000, slice: 512)
-        for _ in 0..<blockers { gate.signal() }
-        Self.expectRace(result)
+        @Test("The same race finishes while every thread of the cooperative pool is held by blocked tasks")
+        func notStarvedByABusyPool() {
+            let rig = Rig()
+            nrt_context_set_viz(rig.ctx, true)
+            // More blockers than the pool has threads, held until the race is over: what blocking tests of a loaded suite do.
+            let gate = DispatchSemaphore(value: 0)
+            let blockers = ProcessInfo.processInfo.activeProcessorCount + 2
+            let held = Locked(0)
+            for _ in 0..<blockers { Task.detached { Self.hold(gate, counting: held) } }
+            let deadline = Date().addingTimeInterval(10)
+            while held.value < min(blockers, ProcessInfo.processInfo.activeProcessorCount - 1), Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
+            let result = VisualizerTapTests.race(rig, slices: 2000, slice: 512)
+            for _ in 0..<blockers { gate.signal() }
+            VisualizerTapTests.expectRace(result)
+        }
     }
 }
 

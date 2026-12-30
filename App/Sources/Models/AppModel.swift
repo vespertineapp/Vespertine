@@ -75,7 +75,7 @@ enum QueueTab: String, CaseIterable, Identifiable {
 @MainActor
 final class DeviceStore {
     private(set) var devices: [OutputDevice] = []
-    private(set) var hardwareVolume: Float?
+    var hardwareVolume: Float? { volume?.level }
     private var monitor: DeviceMonitor?
     /// Called on the main thread once a changed device list has been read.
     var onDevicesChanged: (() -> Void)?
@@ -84,7 +84,7 @@ final class DeviceStore {
     nonisolated private let hal = DispatchQueue(label: "org.szeremeta.vespertine.device-store", qos: .userInitiated)
     private var refreshQueued = false
     private var refreshAgain = false
-    private var volumeDevice: AudioObjectID?
+    private var volume: HardwareVolume?
 
     init() {
         devices = OutputDevices.list() // at launch, before anything plays: the HAL is idle
@@ -92,7 +92,7 @@ final class DeviceStore {
             Task { @MainActor in
                 switch change {
                 case .devices: self?.refresh(notify: true)
-                case .volume: self?.readVolume()
+                case .volume: self?.volume?.refresh()
                 // The output's rate or channels moved (a headset into or out of call mode): read the list again, nothing more.
                 case .format: self?.refresh()
                 }
@@ -138,32 +138,19 @@ final class DeviceStore {
 
     func watchVolume(of device: OutputDevice?) {
         let id = device?.id
-        guard id != volumeDevice || monitor == nil else { return }
-        volumeDevice = id
+        guard id != volume?.id || monitor == nil else { return }
+        volume = id.map { HardwareVolume(id: $0, hal: hal) }
         hardwareRestore = nil
         let monitor = self.monitor
         hal.async { monitor?.watchVolume(of: id) }
-        readVolume()
+        volume?.refresh()
     }
 
-    private func readVolume() {
-        guard let id = volumeDevice else { hardwareVolume = nil; return }
-        hal.async { [weak self] in
-            let value = DeviceControl.hardwareVolume(id)
-            Task { @MainActor in
-                guard let self, self.volumeDevice == id else { return }
-                self.hardwareVolume = value
-            }
-        }
-    }
-
-    /// Shows the new value at once; the device is set in order on the HAL queue.
-    func setHardwareVolume(_ value: Float) {
-        guard let id = volumeDevice else { return }
-        hardwareVolume = value
+    func setHardwareVolume(_ value: Float, for device: AudioObjectID? = nil) {
+        guard let volume, device == nil || device == volume.id else { return }
+        volume.set(value)
         // A level set by hand ends a mute: what Mute remembered is out of date.
         if value > 0 { hardwareRestore = nil }
-        hal.async { DeviceControl.setHardwareVolume(id, value) }
     }
 
     /// The level Mute brings back while the device is muted from the Controls menu (kept for this run only).
@@ -175,7 +162,7 @@ final class DeviceStore {
     /// Volume Up, Volume Down or Mute on the device's own volume. False when its level isn't known.
     @discardableResult
     func applyHardwareVolume(_ action: VolumeControls.Action) -> Bool {
-        guard volumeDevice != nil, let level = hardwareVolume else { return false }
+        guard let level = hardwareVolume else { return false }
         let next = VolumeControls.apply(action, to: VolumeControls.State(level: Double(level), restoreLevel: hardwareRestore.map(Double.init)))
         setHardwareVolume(Float(next.level))
         hardwareRestore = next.restoreLevel.map(Float.init)

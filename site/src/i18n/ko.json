@@ -13,7 +13,7 @@
     "copyLabel": "Homebrew 명령 복사",
     "copied": "복사됨",
     "copyFailed": "직접 선택하십시오",
-    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus 및 Dolby TrueHD는 Dolby Laboratories의 상표입니다. DTS, DTS-HD Master Audio 및 DTS:X는 DTS, Inc.의 상표입니다. Apple, AirPods, AirPods Max, Mac, macOS 및 공간 음향은 Apple Inc.의 상표입니다. Vespertine은 무엇을 어디에서 재생하는지 설명하기 위해서만 이 이름들을 사용하며, Dolby, DTS 또는 Apple의 인증, 라이선스 또는 보증을 받지 않았습니다.",
+    "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus 및 Dolby TrueHD는 Dolby Laboratories의 상표입니다. DTS, DTS-HD Master Audio 및 DTS:X는 DTS, Inc.의 상표입니다. Apple, AirPods, AirPods Max, Mac, macOS 및 공간 음향은 Apple Inc.의 상표입니다. TIDAL은 해당 소유자의 상표입니다. Vespertine은 무엇을 어디에서 재생하는지 설명하기 위해서만 이 이름들을 사용하며, Dolby, DTS, Apple 또는 TIDAL의 인증, 라이선스 또는 보증을 받지 않았습니다.",
     "trailerLabel": "Vespertine 트레일러, 55초",
     "untested": "서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 보고를 기다립니다."
   },
@@ -55,7 +55,7 @@
   },
   "home": {
     "title": "Vespertine: Mac용 무료 하이레즈·서라운드 음악 플레이어",
-    "description": "Mac용 무료 오픈 소스 음악 플레이어. SACD ISO와 DVD-Video, DSD, DTS-HD MA·TrueHD·Dolby Atmos 멀티채널 서라운드, 비트 퍼펙트 하이레즈 고음질 재생, AirPods 공간 음향, 룸 보정까지.",
+    "description": "Mac용 무료 오픈 소스 음악 플레이어. SACD ISO와 DVD-Video, DSD, DTS-HD MA·TrueHD·AC-4·Dolby Atmos 멀티채널 서라운드, 비트 퍼펙트 하이레즈 고음질 재생, AirPods 공간 음향, 룸 보정까지.",
     "ogAlt": "Vespertine: 서라운드 및 하이레즈 음악을 위한 무료 오픈 소스 Mac 플레이어. 신호 경로에 24비트 / 96 kHz FLAC이 Fosi Audio ZD3에서 비트 퍼펙트로 재생되는 모습이 표시되어 있습니다. 버전 {version}, macOS {minMacOS} 이상.",
     "hero": {
       "eyebrow": [
@@ -69,7 +69,7 @@
         "하이레즈 음악을,"
       ],
       "titleBrass": "내 Mac에서.",
-      "lede": "서라운드 및 하이레즈 음악 컬렉션을 위한 무료 오픈 소스 Mac 플레이어입니다. SACD 및 DVD-Video 디스크 이미지, DSD, DTS CD, DTS-HD MA, TrueHD 및 Atmos 파일이 스테레오 앨범과 함께 하나의 보관함에 모이며, AirPods에서는 공간 음향을 지원하며, macOS가 지원하는 경우 머리 추적이 적용됩니다. 룸 보정은 USB 마이크로 방을 측정해 스피커마다 보정하며, 직접 켜기 전까지는 꺼져 있습니다. 신호 경로는 파일에서 출력까지의 각 단계를 보여 줍니다. 영어와 그 밖의 {languages}개 언어로 제공됩니다.",
+      "lede": "서라운드 및 하이레즈 음악 컬렉션을 위한 무료 오픈 소스 Mac 플레이어입니다. SACD 및 DVD-Video 디스크 이미지, DSD, DTS CD, DTS-HD MA, TrueHD, AC-4 및 Atmos 파일이 스테레오 앨범과 함께 하나의 보관함에 모이며, AirPods에서는 공간 음향을 지원하며, macOS가 지원하는 경우 머리 추적이 적용됩니다. 룸 보정은 USB 마이크로 방을 측정해 스피커마다 보정하며, 직접 켜기 전까지는 꺼져 있습니다. 신호 경로는 파일에서 출력까지의 각 단계를 보여 줍니다. 영어와 그 밖의 {languages}개 언어로 제공됩니다.",
       "ask": "마음에 드셨나요?",
       "star": "GitHub에서 스타 주기",
       "discuss": "토론에 참여하기",
@@ -181,7 +181,7 @@
           "목표는 Warm(기본값), Gentle tilt, Flat 세 가지입니다. 저음만 보정하거나 전 대역을 보정할 수 있으며, 다시 측정하지 않고도 나중에 필터를 새로 설계할 수 있습니다.",
           "REW 또는 Equalizer APO의 필터를 스피커별 지연 및 레벨과 함께 가져오고, Equalizer APO 텍스트로 내보낼 수 있습니다.",
           "임펄스 응답(WAV, AIFF, CAF 또는 FLAC)을 가져와 컨볼루션으로 재생합니다.",
-          "스테레오 및 5.1(5.1은 시뮬레이션한 방과 가져온 프로필로 테스트했으며, 아직 실제 5.1 방에서는 테스트하지 않았습니다).",
+          "스테레오, 5.1, 스피커 그룹(서브우퍼 포함)을 지원합니다(시뮬레이션한 방, 가져온 프로필, 가상 장치로 테스트했으며, 실제 5.1 방과 더 많은 실제 DAC 및 서브우퍼에서는 아직 확인이 필요합니다).",
           "룸 포트레이트는 스피커와 청취 위치, 그리고 측정이 진행되는 대로 각 마이크 지점을 보여 줍니다. 이어서 곡선 전환 애니메이션이 측정 응답을 예측 응답으로 바꿔 보여 주며, 보정 전/보정 후 스위치로 둘을 비교할 수 있습니다."
         ],
         "note": "‘보정 후’ 곡선은 측정 결과와 필터로부터 예측한 것이며, 실제로 측정한 것이 아닙니다. 방에서 실제로 어떤 결과가 나오는지 확인하려면 보정을 켠 상태로 다시 측정하세요.",
@@ -198,11 +198,11 @@
         "title": "5.1 디스크도 같은 보관함에.",
         "lede": "멀티채널 음악은 AirPods에서 Apple의 공간 음향 렌더러를 통해 재생되며(macOS가 지원하는 경우 머리 추적 적용), 스테레오 DAC에서는 채널 레이아웃에 맞춰 다운믹스됩니다.",
         "body": [
-          "DTS CD는 5.1로 디코딩됩니다. SACD 이미지, 추출한 SACD 트랙, 멀티채널 FLAC, TrueHD, DTS-HD MA는 AirPods에서 Apple의 공간 음향 렌더러를 통해 렌더링되거나(macOS가 지원하는 경우 머리 추적 적용) 스테레오 DAC에서 다운믹스됩니다. Atmos가 포함된 Dolby Digital Plus는 macOS의 오브젝트 렌더러를 사용하며, TrueHD Atmos와 DTS:X는 채널 베드를 재생합니다. 서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 보고를 기다립니다."
+          "DTS CD는 5.1로 디코딩됩니다. SACD 이미지, 추출한 SACD 트랙, 멀티채널 FLAC, TrueHD, DTS-HD MA는 AirPods에서 Apple의 공간 음향 렌더러를 통해 렌더링되거나(macOS가 지원하는 경우 머리 추적 적용) 스테레오 DAC에서 다운믹스됩니다. Atmos가 포함된 Dolby Digital Plus는 macOS의 오브젝트 렌더러를 사용하며, TrueHD Atmos와 DTS:X는 채널 베드를 재생합니다. Vespertine은 Atmos가 있는 Dolby Digital Plus를 직접 7.1.4로 렌더링할 수도 있습니다(OpenJOC, 48 kHz 파일). 서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 보고를 기다립니다."
         ],
         "list": [
           "앨범의 스테레오 및 서라운드 버전은 한 번만 표시되며, Vespertine이 출력에 맞는 버전이나 사용자가 고정한 버전을 재생합니다.",
-          "서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 보고를 기다립니다. 캐리어 테스트에는 FFmpeg의 S/PDIF 리더를 사용합니다. TrueHD 및 DTS-HD MA 패스스루는 macOS에서 지원되지 않습니다.",
+          "서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 보고를 기다립니다. 캐리어 테스트에는 FFmpeg의 S/PDIF 리더를 사용합니다. macOS가 해당 형식을 제공하면 Dolby TrueHD를 HDMI 리시버로 그대로 내보낼 수도 있습니다. 리시버에서는 아직 확인되지 않았습니다. DTS-HD MA는 PCM으로 디코딩됩니다.",
           "공간 음향용으로 내보내기: 헤드폰용 바이노럴 스테레오 또는 Apple 기기용 멀티채널 ALAC으로, 태그와 아트워크를 포함해 내보냅니다."
         ],
         "alt": "Elton John의 Goodbye Yellow Brick Road(24비트 / 88.2 kHz 5.1 앨범)가 AirPods Max에서 머리 추적 공간 음향으로 재생되는 모습. 신호 경로와 채널별 미터가 표시되어 있습니다.",
@@ -220,7 +220,7 @@
         "list": [
           "SACD 이미지는 합성한 디스크로 테스트되었으며, 5.0 영역이 있는 디스크, 멀티채널 영역만 있는 디스크, DSD128 이상의 디스크도 포함합니다.",
           "DSD64부터 DSD512까지의 DSF 및 DSDIFF(DST 압축 DSDIFF 포함)는 캐리어 레이트를 지원하는 DAC(시험한 DAC에서는 DSD256까지)에 DoP로 출력되거나 고레이트 PCM으로 변환됩니다. DoP는 Fosi Audio ZD3에서 DSD256까지, FiiO K11에서 DSD128까지 작동하는 것으로 보고되었으며(개발자 보고, 캡처 없음), DoP를 통한 DSD512는 하드웨어에서 테스트되지 않았습니다.",
-          "DVD-Video LPCM은 16, 20, 24비트, 48 및 96 kHz, 최대 8채널을 지원합니다. DVD-Audio는 지원하지 않으며, 암호화된(CSS) 디스크는 복호화된 사본이 필요합니다."
+          "DVD-Video LPCM은 16, 20, 24비트, 48 및 96 kHz, 최대 8채널을 지원합니다. 암호화되지 않은 DVD-Audio MLP는 AUDIO_TS 폴더나 디스크 이미지에서 재생되며, 프로그램별로 나열되고 챕터나 메뉴는 없습니다. Blu-ray LPCM과 트랜스포트 스트림(.m2ts 등)은 단일 파일로 재생되며, 재생 목록이나 메뉴는 없습니다. 암호화된(CSS) 디스크는 복호화된 사본이 필요합니다."
         ],
         "links": [
           "DVD-Video 상세 정보"
@@ -274,7 +274,7 @@
           "SMB, NFS 또는 WebDAV를 통한 네트워크 공유를 지원하며, 캐시 기능과 ‘오프라인으로 유지’ 기능, 느린 서버에 맞춘 재생 기능을 제공합니다. 트랙은 재생되기 전에 Mac에 버퍼링되며, 그동안 재생 버튼에 로딩 링이 표시됩니다.",
           "이 Mac에서 음악 찾기는 모든 드라이브에서 실제 음악만 찾아내고 잡다한 파일은 남겨 둡니다. 처음 실행할 때 짧은 설정 과정에서 출력을 고르고 독점 접근과 ReplayGain의 역할을 설명합니다.",
           "출력별 파라메트릭 EQ로, AutoEQ 및 Equalizer APO 프리셋을 가져올 수 있습니다. 기본값은 끔이며, 켜면 신호 경로에 <span class=\"mono nowrap\">이퀄라이저</span> 대신 <span class=\"mono nowrap\">비트 퍼펙트</span>가 표시됩니다.",
-          "미니 플레이어, 메뉴 막대 항목, 미디어 키, ReplayGain, 서명된 자동 업데이트.",
+          "미니 플레이어, 메뉴 막대 항목, 미디어 키, ReplayGain, ListenBrainz 및 Last.fm 스크로블, 서명된 자동 업데이트.",
           "선택 사항이며, 직접 켜기 전까지는 꺼져 있습니다. 출력으로 쓰는 네트워크 플레이어(UPnP)와 AirPlay 수신기, 사이드바에 표시되는 내 OpenSubsonic 서버, 휴대폰이나 네트워크의 모든 브라우저에서 쓰는 리모트, 비주얼라이저, 곡 사이의 전환."
         ],
         "links": [
@@ -327,15 +327,23 @@
         },
         {
           "name": "DVD-Video LPCM",
-          "text": "48 kHz와 96 kHz의 16, 20, 24비트, 1~8채널을 비트 단위 그대로 재생합니다. 타이틀 하나가 앨범 하나, 챕터 하나가 트랙 하나입니다. DVD-Audio는 지원하지 않습니다."
+          "text": "48 kHz와 96 kHz의 16, 20, 24비트, 1~8채널을 비트 단위 그대로 재생합니다. 타이틀 하나가 앨범 하나, 챕터 하나가 트랙 하나입니다."
+        },
+        {
+          "name": "DVD-Audio, Blu-ray 오디오",
+          "text": "암호화되지 않은 DVD-Audio MLP는 AUDIO_TS 폴더나 디스크 이미지에서 재생되며, 프로그램별로 나열되고 챕터나 메뉴는 없습니다. Blu-ray LPCM과 트랜스포트 스트림(.m2ts 등)은 단일 파일로 재생되며, 재생 목록이나 메뉴는 없습니다."
         },
         {
           "name": "Dolby Atmos",
-          "text": "Atmos가 포함된 Dolby Digital Plus를 macOS의 오브젝트 렌더러로 렌더링하거나, 디코딩된 채널 베드로 재생합니다."
+          "text": "Atmos가 있는 Dolby Digital Plus: macOS의 오브젝트 렌더러, Vespertine 자체 7.1.4 렌더링(OpenJOC, 48 kHz 파일) 또는 디코딩한 채널 베드."
+        },
+        {
+          "name": "Dolby AC-4",
+          "text": "실험적 기능입니다. 디코딩은 MacinDecode로 합니다. A-JOC 믹스는 7.1.4로 렌더링되고, IMS는 호환 스테레오로 재생되며, 원래 위치를 복원할 수 없는 7.1.4 추정을 선택적으로 쓸 수 있습니다. HDMI를 통한 AC-4는 리시버에서 확인되지 않았습니다."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "무손실이며 비트 퍼펙트 재생이 가능합니다. TrueHD Atmos는 채널 베드를 재생하며, 오브젝트는 렌더링되지 않습니다."
+          "text": "무손실이며 비트 퍼펙트 재생이 가능합니다. TrueHD Atmos는 채널 베드를 재생하며, 오브젝트는 렌더링되지 않습니다. macOS가 해당 형식을 제공하면 Dolby TrueHD를 HDMI 리시버로 그대로 내보낼 수도 있습니다. 리시버에서는 아직 확인되지 않았습니다."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
@@ -526,7 +534,7 @@
       "items": [
         {
           "q": "정말 무료인가요?",
-          "a": "네. Vespertine은 GPL-3.0에 따른 무료 오픈 소스 소프트웨어입니다. 계정, 구독, 광고, 원격 측정이 없습니다(<a href=\"{href.privacy}\">개인정보 보호</a>). 온라인에 접속하는 것은 업데이트를 확인할 때, 그리고 사용자가 요청할 때 MusicBrainz, Cover Art Archive 또는 ListenBrainz에 접속하거나 Discord 상태에 쓸 커버를 찾을 때뿐입니다."
+          "a": "네. Vespertine은 GPL-3.0에 따른 무료 오픈 소스 소프트웨어입니다. 계정, 구독, 광고, 원격 측정이 없습니다(<a href=\"{href.privacy}\">개인정보 보호</a>). 온라인에 접속하는 것은 업데이트를 확인할 때, 그리고 사용자가 요청할 때 MusicBrainz, Cover Art Archive 또는 ListenBrainz에 접속하거나 Discord 상태에 쓸 커버를 찾을 때뿐입니다. 선택 기능인 TIDAL, Last.fm, LRCLIB도 사용자가 켠 뒤에만 온라인에 접속합니다."
         },
         {
           "q": "무엇이 필요한가요?",
@@ -550,11 +558,11 @@
         },
         {
           "q": "SACD와 DVD 디스크를 재생할 수 있나요?",
-          "a": "디스크 이미지를 재생합니다. 스테레오와 멀티채널, DST 압축 또는 비압축 SACD <code>.iso</code> 이미지, 그리고 DVD-Video 이미지나 <code>VIDEO_TS</code> 폴더의 LPCM 음악을 아무것도 추출하지 않고 이미지에서 바로 재생합니다. DVD-Audio는 지원하지 않으며, 암호화된(CSS) DVD는 복호화된 사본이 필요합니다."
+          "a": "디스크 이미지를 재생합니다. 스테레오와 멀티채널, DST 압축 또는 비압축 SACD <code>.iso</code> 이미지, 그리고 DVD-Video 이미지나 <code>VIDEO_TS</code> 폴더의 LPCM 음악을 아무것도 추출하지 않고 이미지에서 바로 재생합니다. 암호화되지 않은 DVD-Audio MLP는 AUDIO_TS 폴더나 디스크 이미지에서 재생되며, 프로그램별로 나열되고 챕터나 메뉴는 없습니다. Blu-ray LPCM과 트랜스포트 스트림(.m2ts 등)은 단일 파일로 재생되며, 재생 목록이나 메뉴는 없습니다. 암호화된(CSS) 디스크는 복호화된 사본이 필요합니다."
         },
         {
           "q": "Dolby Atmos를 재생할 수 있나요?",
-          "a": "Atmos가 포함된 Dolby Digital Plus는 macOS의 오브젝트 렌더러를 통해 재생되며, AirPods에서는 공간 음향으로 들리며, macOS가 지원하는 경우 머리 추적이 적용됩니다. TrueHD Atmos와 DTS:X는 무손실 채널 베드를 재생하며, 오브젝트는 렌더링되지 않습니다. AV 리시버로 보내는 비트스트림은 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)에서 테스트했습니다."
+          "a": "Atmos가 포함된 Dolby Digital Plus는 macOS의 오브젝트 렌더러를 통해 재생되며, AirPods에서는 공간 음향으로 들리며, macOS가 지원하는 경우 머리 추적이 적용됩니다. TrueHD Atmos와 DTS:X는 무손실 채널 베드를 재생하며, 오브젝트는 렌더링되지 않습니다. AV 리시버로 보내는 비트스트림은 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)에서 테스트했습니다. Vespertine은 Atmos가 있는 Dolby Digital Plus를 직접 7.1.4로 렌더링할 수도 있습니다(OpenJOC, 48 kHz 파일). A-JOC를 포함한 Dolby AC-4는 실험적으로 재생됩니다. HDMI를 통한 TrueHD와 AC-4는 어떤 리시버에서도 확인되지 않았습니다."
         },
         {
           "q": "제 파일을 변경하나요?",
@@ -614,8 +622,8 @@
     "ogAlt": "Vespertine 프레스 키트: 팩트 시트, 로고, 키 아트, 실제 스크린샷과 트레일러. 앱의 실제 스크린샷 세 장을 배경으로 표시됩니다.",
     "eyebrow": "프레스 키트",
     "heading": "{name}에 관한 기사에 필요한 모든 것.",
-    "lede": "Vespertine은 서라운드와 하이레즈 음악 컬렉션을 위한 무료 오픈 소스 Mac 플레이어입니다. SACD 및 DVD-Video 디스크 이미지, 추출한 SACD 5.1 트랙, DTS CD, DTS-HD MA, TrueHD, Atmos 파일을 하나의 보관함에서 함께 관리하며, AirPods에서는 공간 음향으로 들을 수 있으며, macOS가 지원하는 경우 머리 추적이 적용됩니다. 신호 경로에는 파일에서 출력까지의 각 단계가 표시되며, 관련 조건과 테스트는 누구나 검토할 수 있는 GPL 소스 코드에 공개되어 있습니다.",
-    "fine": "서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 사용 보고를 기다립니다. Dolby Digital Plus Atmos 오브젝트는 macOS가 렌더링하며, TrueHD Atmos와 DTS:X는 채널 베드를 재생합니다.",
+    "lede": "Vespertine은 서라운드와 하이레즈 음악 컬렉션을 위한 무료 오픈 소스 Mac 플레이어입니다. SACD 및 DVD-Video 디스크 이미지, 추출한 SACD 5.1 트랙, DTS CD, DTS-HD MA, TrueHD, AC-4, Atmos 파일을 하나의 보관함에서 함께 관리하며, AirPods에서는 공간 음향으로 들을 수 있으며, macOS가 지원하는 경우 머리 추적이 적용됩니다. 신호 경로에는 파일에서 출력까지의 각 단계가 표시되며, 관련 조건과 테스트는 누구나 검토할 수 있는 GPL 소스 코드에 공개되어 있습니다.",
+    "fine": "서라운드 출력과 비트스트림은 AV 리시버 1대(HDMI로 연결한 Onkyo TX-NR717)와 Sony TV 1대에서 테스트했으며, 멀티채널 USB DAC에서는 아직 테스트하지 않았습니다(docs/DEVICES.md 참고). 사용 보고를 기다립니다. Dolby Digital Plus Atmos 오브젝트는 macOS가 렌더링하며, TrueHD Atmos와 DTS:X는 채널 베드를 재생합니다. Vespertine은 Atmos가 있는 Dolby Digital Plus를 직접 7.1.4로 렌더링할 수도 있습니다(OpenJOC, 48 kHz 파일).",
     "facts": {
       "eyebrow": "팩트 시트",
       "title": "핵심 정보.",
@@ -720,18 +728,20 @@
     "eyebrow": "개인정보 보호",
     "heading": "Vespertine이 수집하는 정보는",
     "headingBrass": "없습니다.",
-    "updated": "시행일 {effective}(버전 0.14의 룸 보정 기능이 마이크를 사용하는 내용 추가). 이전 변경 사항: 선택 사항인 Discord 상태 표시, {discordUpdated}. “이 웹사이트” 항목, {statsUpdated}(이 사이트가 직접 호스팅하는 쿠키 없는 통계로 방문 수를 집계하기 시작한 날). {langUpdated}에는 “이 웹사이트” 항목에 언어 메뉴에 대한 설명도 추가되었습니다. 언어 메뉴는 사용자의 기기에 선택한 언어를 기억합니다.",
+    "updated": "시행일 {effective}(선택 사항인 TIDAL 및 Last.fm 기능 추가, 앱에는 각각 버전 1.4와 1.4.4부터 있음). 이전 변경 사항: 버전 0.14의 룸 보정 기능이 마이크를 사용하는 내용, {roomUpdated}. 선택 사항인 Discord 상태 표시, {discordUpdated}. “이 웹사이트” 항목, {statsUpdated}(이 사이트가 직접 호스팅하는 쿠키 없는 통계로 방문 수를 집계하기 시작한 날). {langUpdated}에는 “이 웹사이트” 항목에 언어 메뉴에 대한 설명도 추가되었습니다. 언어 메뉴는 사용자의 기기에 선택한 언어를 기억합니다.",
     "intro": "Vespertine은 무료 오픈 소스 음악 플레이어입니다. 앱에는 계정, 분석, 원격 측정, 충돌 보고, 광고가 전혀 없습니다. 개발자는 사용자나 사용자의 음악에 관한 어떤 정보도 받지 않습니다. 소스 코드가 공개되어 있으므로 이 페이지의 모든 내용을 직접 확인할 수 있습니다.",
     "staysTitle": "Mac에 남는 것",
-    "stays": "보관함 데이터베이스, 플레이리스트, 재생 횟수, 파일 분석 결과, 아트워크 캐시, 설정은 Mac의 사용자 라이브러리 폴더에 저장됩니다. 네트워크 공유 폴더의 암호와 ListenBrainz 토큰(추가한 경우)은 macOS 키체인에 저장됩니다. 룸 보정은 측정을 실행하는 동안에만 측정용 마이크를 사용하며, 녹음 파일은 문서 폴더에 보관합니다. 이 중 어떤 것도 어디에도 업로드되지 않습니다.",
+    "stays": "보관함 데이터베이스, 플레이리스트, 재생 횟수, 파일 분석 결과, 아트워크 캐시, 설정은 Mac의 사용자 라이브러리 폴더에 저장됩니다. 네트워크 공유 폴더의 암호와, 사용하는 경우 ListenBrainz, Last.fm, TIDAL에 로그인된 상태를 유지해 주는 정보는 macOS 키체인에 저장됩니다. 룸 보정은 측정을 실행하는 동안에만 측정용 마이크를 사용하며, 녹음 파일은 문서 폴더에 보관합니다. 이 중 어떤 것도 어디에도 업로드되지 않습니다.",
     "onlineTitle": "앱이 온라인에 연결하는 경우",
     "online": [
       "<strong>업데이트 확인.</strong> Vespertine은 하루에 한 번 정도, 그리고 업데이트 확인을 선택할 때 GitHub에 업데이트 피드를 요청합니다. 여느 다운로드와 마찬가지로 GitHub는 사용자의 IP 주소를 알 수 있습니다. 자동 확인은 설정에서 끌 수 있습니다.",
       "<strong>DoP DAC 목록.</strong> Vespertine은 하루에 한 번 정도 DSD over PCM(DoP) 재생이 확인된 DAC의 짧은 목록을 GitHub 릴리스에서 다운로드하여, 새로 확인된 DAC에서도 DSD를 네이티브로 재생할 수 있게 합니다. 사용자에 관한 정보는 전혀 보내지 않으며, 여느 다운로드와 마찬가지로 GitHub는 사용자의 IP 주소를 알 수 있습니다. 이 기능은 설정 › 업데이트에서 끌 수 있습니다.",
       "<strong>MusicBrainz 및 Cover Art Archive.</strong> MusicBrainz에서 찾기나 메타데이터 보완을 사용할 때에만(이 Mac에서 음악 찾기는 추가하는 음악에 대해 보완을 체크 상자로 제공하며, 선택을 해제할 수 있습니다) Vespertine은 조회하려는 앨범, 아티스트, 트랙 이름을 musicbrainz.org로 보냅니다. 설정에서 “커버 아트 가져오기”를 켜 두면 coverartarchive.org에서 커버를 다운로드하며, 이 커버는 Internet Archive(archive.org)에서 제공됩니다. MusicBrainz와 Cover Art Archive는 MetaBrainz Foundation이 운영합니다.",
       "<strong>ListenBrainz.</strong> 스크로블링을 켜고 토큰을 입력한 경우에만 Vespertine은 재생하는 노래의 제목, 아티스트, 앨범, 길이와 파일에 있는 경우 MusicBrainz ID를 listenbrainz.org로 보냅니다. 노래가 시작되면 “지금 재생 중”을 보내고, 노래의 절반 또는 4분을 들으면 재생 시각과 함께 청취 기록을 보냅니다.",
+      "<strong>Last.fm.</strong> 본인의 Last.fm API 키를 입력하고 계정을 연결한 경우에만 Vespertine은 재생하는 노래의 아티스트, 제목, 앨범, 앨범 아티스트, 트랙 번호, 길이와 파일에 있는 경우 MusicBrainz ID를 Last.fm으로 보냅니다. 노래가 시작되면 “지금 재생 중”을 보내고, 노래의 절반 또는 4분을 들으면 재생 시각과 함께 청취 기록을 보냅니다. 연결은 last.fm에서 직접 승인하므로 Vespertine은 암호를 볼 수 없습니다.",
       "<strong>Discord.</strong> 설정에서 Discord 상태를 켠 경우에만, Vespertine은 Mac 밖으로 나가지 않는 연결을 통해 Mac의 Discord 앱에 재생 중인 항목의 제목, 아티스트, 앨범, 포맷, 진행 상황을 알려 줍니다. Discord는 이를 사용자의 활동을 볼 수 있는 사람들에게 상태로 표시합니다. Discord는 웹에 있는 이미지만 표시할 수 있으므로, Vespertine은 앨범 커버를 표시하기 위해 이름으로 커버를 검색합니다. 파일에 MusicBrainz 릴리스 ID가 있으면 coverartarchive.org에서, 그렇지 않으면 Apple의 iTunes Search(itunes.apple.com)에서 검색하며, 이때 iTunes Search에는 아티스트와 앨범 이름이 전달됩니다. 그러면 Discord가 그곳에서 커버를 다운로드합니다. 커버 표시는 끌 수 있으며, 파일과 그 커버는 절대 업로드되지 않습니다.",
       "<strong>LRCLIB.</strong> 설정에서 “LRCLIB에서 온라인으로 가사 가져오기”를 켠 경우에만(켜기 전에는 꺼져 있습니다), Vespertine은 자체 가사가 없는 노래의 아티스트, 제목, 앨범, 길이를 lrclib.net에 보내며, 그 밖에는 아무것도 보내지 않습니다.",
+      "<strong>TIDAL(비공식, 베타).</strong> 이를 켜고 TIDAL의 자체 페이지 또는 코드로 로그인한 경우에만 Vespertine은 컬렉션과 플레이리스트를 보여 주고, 카탈로그를 검색하고, 선택한 노래를 스트리밍하기 위해 TIDAL에 연결합니다. TIDAL은 계정과 IP 주소, 검색하거나 열거나 스트리밍한 내용, 컬렉션에 가한 변경 사항을 볼 수 있습니다. 소유하고 있는 음악 파일에 관한 정보는 아무것도 TIDAL로 보내지 않습니다.",
       "<strong>네트워크 공유.</strong> Vespertine은 음악을 읽기 위해 사용자가 추가한 서버에만 연결하며, 그 밖의 곳에는 연결하지 않습니다. 공유가 연결되어 있는 동안에는 약 1분마다 서버가 여전히 응답하는지 확인하고, 30분마다 새 음악을 찾습니다(해당 공유에서 재생 중일 때는 찾지 않음)."
     ],
     "websiteTitle": "이 웹사이트",

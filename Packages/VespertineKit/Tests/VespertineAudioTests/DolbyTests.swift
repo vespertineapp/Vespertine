@@ -13,7 +13,7 @@ import Testing
 struct DolbyTests {
     private func fixture(_ name: String) -> URL { Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures")! }
 
-    private func decode(_ decoder: PCMDecoding, frames: Int) throws -> [[Float]] {
+    private static func decode(_ decoder: PCMDecoding, frames: Int) throws -> [[Float]] {
         let buffer = AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 4096)!
         let channels = Int(decoder.processingFormat.channelCount)
         var out = [[Float]](repeating: [], count: channels)
@@ -35,23 +35,31 @@ struct DolbyTests {
         ("dolby-digital-tones.ac3", "Dolby Digital"), ("dolby-digital-plus-tones.ec3", "Dolby Digital Plus"),
         ("dolby-digital-plus-tones.m4a", "Dolby Digital Plus"),
     ])
-    func decodes(name: String, codec: String) throws {
+    func decodes(name: String, codec: String) async throws {
         let url = fixture(name)
-        let probed = try SourceOpener.probe(url)
-        #expect(probed.format.codec == codec)
-        #expect(probed.format.encoding == .lossy)
-        #expect(probed.format.channels == 6)
-        #expect(probed.format.sampleRate == 48_000)
-        let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000, physicalBitDepth: 32,
-                              channels: 6, dsdConvertedToPCM: false, reason: "")
-        let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: PlayableItem(url: url))
-        let audio = try decode(decoder, frames: 72_000)
-        #expect(audio[0].count > 60_000)
+        // JOC probing can wait on AVFoundation, which needs a free cooperative
+        // worker. Use a playback thread as BitstreamTests.play does.
+        let (format, audio, layout): (SourceFormat, [[Float]], [AudioChannelLabel]) = try await withCheckedThrowingContinuation { done in
+            Thread {
+                done.resume(with: Result {
+                    let probed = try SourceOpener.probe(url)
+                    let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000, physicalBitDepth: 32,
+                                          channels: 6, dsdConvertedToPCM: false, reason: "")
+                    let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: PlayableItem(url: url))
+                    let audio = try Self.decode(decoder, frames: 72_000)
+                    return (probed.format, audio, decoder.processingFormat.channelLayout?.channelLabels ?? [])
+                })
+            }.start()
+        }
+        #expect(format.codec == codec)
+        #expect(format.encoding == .lossy)
+        #expect(format.channels == 6)
+        #expect(format.sampleRate == 48_000)
+        try #require(audio.count == 6 && audio.allSatisfy { $0.count > 60_000 })
         // Channels in Vespertine's order L R C LFE Ls Rs, whatever order the codec stores them in.
-        let layout = decoder.processingFormat.channelLayout?.channelLabels ?? []
         let tones: [AudioChannelLabel: Double] = [kAudioChannelLabel_Left: 440, kAudioChannelLabel_Right: 550, kAudioChannelLabel_Center: 660,
                                                   kAudioChannelLabel_LFEScreen: 60, kAudioChannelLabel_LeftSurround: 770, kAudioChannelLabel_RightSurround: 880]
-        #expect(layout.count == 6, "layout \(layout)")
+        try #require(layout.count == 6, "layout \(layout)")
         for (c, label) in layout.enumerated() {
             guard let expected = tones[label] else { Issue.record("unexpected channel label \(label)"); continue }
             let slice = audio[c][24_000..<28_096]

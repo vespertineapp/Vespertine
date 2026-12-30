@@ -101,6 +101,17 @@ struct NowPlayingRowTests {
         }
     }
 
+    @Test("The spectrum's moving bars register nothing: they are drawn 30 times a second, and macOS 14 keeps every registration")
+    func spectrumBarsObserveNothing() throws {
+        try fixture { player, album in
+            player.play(album, startAt: 0)
+            try report(.trackStarted(try #require(player.current).item), to: player)
+            let bars = SpectrumBars(player: player, playing: true)
+            #expect(!redrawn(by: { player.stop() }, reading: { _ = bars.body }))
+            #expect(player.isPlaying == false)
+        }
+    }
+
     @Test("The title cell redraws when the song changes")
     func titleCellFollowsTheSong() throws {
         try fixture { player, album in

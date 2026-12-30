@@ -177,8 +177,15 @@ jobs:
       # CI_BUILD_JOBS is set only by a runner that must leave room for other work: it caps the compile jobs.
       - name: Build VespertineKit and its tests (release)
         run: swift build --package-path Packages/VespertineKit --build-tests -c release -Xswiftc -enable-testing ${CI_BUILD_JOBS:+-j $CI_BUILD_JOBS}
+      # Not the suites named PoolHolding: their tests take every thread of Swift's cooperative pool on purpose (to see the
+      # engine and the visualizer carry on without one). Beside 1,500 other tests they waited for their own blockers to get a
+      # thread and held every other test's thread meanwhile: one took 50 s on a busy Mac, 12 s on a quiet one, and every
+      # test that needed a thread in that time reported the same 50 s (a song skipped to "started" 46 s late). Alone they take
+      # a tenth of a second each. A new test that takes the pool goes in a suite named PoolHolding, and runs in the step below.
       - name: VespertineKit tests (release)
-        run: scripts/run-with-watchdog.sh 900 swift test --package-path Packages/VespertineKit -c release --skip-build --skip VespertineUPnPTests --skip VespertineAirPlayTests
+        run: scripts/run-with-watchdog.sh 900 swift test --package-path Packages/VespertineKit -c release --skip-build --skip VespertineUPnPTests --skip VespertineAirPlayTests --skip PoolHolding
+      - name: VespertineKit tests that take every Swift worker thread (release)
+        run: scripts/run-with-watchdog.sh 300 swift test --package-path Packages/VespertineKit -c release --skip-build --filter PoolHolding
       # The network player and AirPlay tests play to a fake renderer and a fake receiver over the loopback, against the
       # deadlines the app really uses (a player that doesn't start, a receiver that goes quiet). Among the kit's other
       # 1,900 tests every test waits tens of seconds for a thread on a three-core runner, which those deadlines would

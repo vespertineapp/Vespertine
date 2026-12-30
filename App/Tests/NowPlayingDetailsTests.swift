@@ -361,7 +361,11 @@ struct NowPlayingDetailsTests {
                 try db.execute(sql: "UPDATE track SET isMissing = 1 WHERE id = 2")
             }
             #expect(await model.library.removeMissingSongs() == 1)
-            await drafts.pruning?.value
+            // The library's own change observer can bump the revision again, which replaces the task being awaited.
+            while let pruning = drafts.pruning {
+                await pruning.value
+                if drafts.pruning == pruning { break }
+            }
             #expect(drafts.draft(for: [1, 2]) !== batch)
             #expect(drafts.draft(for: [1]) === song)
         }

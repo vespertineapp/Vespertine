@@ -21,6 +21,15 @@ final class ControlledShare: PlaybackCacheReader, @unchecked Sendable {
     private var asked: Int64 = 0
     /// Bytes the share has been asked for so far, by every reader of it (a read that was given up on still crosses the link).
     var bytesAsked: Int64 { gate.lock(); defer { gate.unlock() }; return asked }
+    /// How long a read asked for now would wait behind everything already asked of the link, in seconds of its speed. A read that
+    /// has been sent can't be taken back, so this is what a song asked for next must wait before its own first byte, however
+    /// many reads of songs given up on are left on the link. It follows the bytes asked, so how late the test machine ran what it
+    /// was asked to do can only shorten it (the link works the queue off meanwhile), never lengthen it.
+    var queuedSeconds: Double {
+        gate.lock(); defer { gate.unlock() }
+        guard let start = started else { return 0 }
+        return max(0, start.addingTimeInterval(delivered / bytesPerSecond).timeIntervalSinceNow)
+    }
     var size: Int64 { Int64(bytes.count) }
     init(data: Data, bytesPerSecond: Double) { bytes = data; self.bytesPerSecond = bytesPerSecond }
     func read(at offset: Int64, count: Int) throws -> Data {
