@@ -39,6 +39,21 @@ func smoke(_ root: URL) throws {
         bad.replaceSubrange(0..<16, with: [0,0,0,1,109,111,111,118] + Array(repeating: UInt8.max, count: 8))
         try check((try? IAMFProgram(bad)) == nil, "Overflowing MP4 box")
     }
+    // A damaged track or disc number item loses that tag, never the file.
+    for (suffix, original) in [("_s.mp4", movie), ("_f.mp4", fragmented)] {
+        func word(_ value: Int) -> [UInt8] { (0..<4).map { UInt8(truncatingIfNeeded: value >> (24 - 8 * $0)) } }
+        func box(_ name: String, _ payload: [UInt8]) -> [UInt8] { word(payload.count + 8) + Array(name.utf8) + payload }
+        let items = box("trkn", box("data", word(0) + word(0) + [0, 0])) + box("disk", box("data", word(0) + word(0) + [0]))
+        let user = box("udta", box("meta", word(0) + box("ilst", items)))
+        var data = original
+        guard let header = data.range(of: Data("moov".utf8))?.lowerBound else { throw CheckFailure(reason: "moov") }
+        let start = header - 4
+        let length = data[start..<header].reduce(0) { $0 << 8 | Int($1) }
+        data.replaceSubrange(start..<header, with: word(length + user.count))
+        data.insert(contentsOf: user, at: start + length)
+        let tagged = try IAMFProgram(data)
+        try check(tagged.frames == 8000 && tagged.tags["track"] == nil, "Short track number tag refused the file \(suffix)")
+    }
     for id in ["000026", "000119", "000120", "000122", "000129", "000130"] {
         let valid = try IAMFProgram(input("test_\(id).iamf"))
         try check(try IAMFRenderer(valid, output: 0).mix.id == 42, "Presentation fallback \(id)")

@@ -199,9 +199,9 @@ struct IAMFMovie {
             for tag in try list.children() {
                 guard let value = try? tag.child("data").body, (8...4104).contains(value.count) else { continue }
                 if tag.name == "trkn" || tag.name == "disk" {
+                    // A damaged number item loses only that tag.
                     var numbers = IAMFReader(value.dropFirst(8))
-                    _ = try numbers.take(2)
-                    let id = try numbers.uint(2), total = try numbers.uint(2)
+                    guard (try? numbers.take(2)) != nil, let id = try? numbers.uint(2), let total = try? numbers.uint(2) else { continue }
                     if id > 0 { metadata[tag.name == "trkn" ? "track" : "disc"] = "\(id)/\(total)" }
                 } else if let key = names[tag.name] {
                     metadata[key] = String(data: value.dropFirst(8), encoding: .utf8)
