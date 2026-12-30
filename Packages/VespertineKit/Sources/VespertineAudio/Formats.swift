@@ -236,7 +236,7 @@ public struct OutputPlan: Sendable, Hashable {
             && physicalBitDepth == other.physicalBitDepth && channels == other.channels
             && deviceChannels == other.deviceChannels && spatial == other.spatial && spatialBed == other.spatialBed && upmix == other.upmix
             && encodedFormatID == other.encodedFormatID
-            && routeLabels == other.routeLabels && destinationLabels == other.destinationLabels
+            && destinationLabels == other.destinationLabels
     }
 }
 

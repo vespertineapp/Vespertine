@@ -52,14 +52,22 @@ struct SceneRegressionTests {
         #expect(reached(.bitstream, 192_000))
     }
 
-    @Test("A gapless boundary cannot reuse a converter across a centre/sub swap")
+    @Test("A configured centre/sub swap reopens the output; unnamed outputs join, each song routed by its own converter")
     func destinationOrder() {
         var plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000,
                               physicalBitDepth: 24, channels: 16, dsdConvertedToPCM: false, reason: "")
-        plan.routeLabels = ImmersiveLayout.surround916.roles.map(\.channelLabel)
+        plan.destinationLabels = ImmersiveLayout.surround916.roles.map(\.channelLabel)
         var swapped = plan
-        swapped.routeLabels?.swapAt(2, 3)
+        swapped.destinationLabels?.swapAt(2, 3)
         #expect(!plan.isDeviceCompatible(with: swapped))
+        // Unnamed outputs: every song gets its own converter, so a different source order joins gaplessly
+        // (MultichannelDeviceTests.sameCountDifferentLayout renders it).
+        var unnamed = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000,
+                                 physicalBitDepth: 24, channels: 16, dsdConvertedToPCM: false, reason: "")
+        unnamed.routeLabels = ImmersiveLayout.surround916.roles.map(\.channelLabel)
+        var reordered = unnamed
+        reordered.routeLabels?.swapAt(2, 3)
+        #expect(unnamed.isDeviceCompatible(with: reordered))
         #expect(DeviceMonitor.formatAddresses.contains {
             $0.mSelector == kAudioDevicePropertyPreferredChannelLayout && $0.mScope == kAudioObjectPropertyScopeOutput
         })
