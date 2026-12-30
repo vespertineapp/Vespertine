@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Rebuild the Mac AC-4 and JOC decoders. Requires Xcode, Python 3.12+ and Rust (tested with 1.101.0,
+# Rebuild the Mac AC-4, TrueHD Atmos and JOC decoders. Requires Xcode, Python 3.12+ and Rust (tested with 1.101.0,
 # rustup target add aarch64-apple-darwin x86_64-apple-darwin). No Rust dependency at app build time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -9,6 +9,9 @@ trap 'rm -rf "$work"' EXIT
 cp -R scripts/ac4/{Cargo.toml,Cargo.lock,src,examples} "$work/"
 (
   cd "$work"
+  git init -q oadec
+  git -C oadec fetch -q --depth 1 https://github.com/blast1see/oadec.git 8f47ba17708561dd12dd1b47a92db77ca38af2b2
+  git -C oadec checkout -q --detach FETCH_HEAD
   git init -q core
   git -C core fetch -q --depth 1 https://github.com/SakuzyPeng/MacinDecode-AC4-Core.git "$revision"
   git -C core checkout -q --detach "$revision"

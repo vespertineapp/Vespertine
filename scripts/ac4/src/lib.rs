@@ -4,6 +4,7 @@ mod carrier;
 mod ims;
 mod joc;
 mod render;
+mod truehd;
 use macindecode_ac4_bitstream::{Ac4Toc, SyncFrameIter};
 use macindecode_ac4_decode::native::resampler::OutputRate;
 use macindecode_ac4_mp4::reader::*;

@@ -30,3 +30,11 @@ VJOCDecoder * _Nullable vjoc_open(void);
 int32_t vjoc_push(VJOCDecoder * _Nonnull, const uint8_t * _Nullable packet, int32_t size,
                   float * _Nonnull, int32_t capacityFrames);
 void vjoc_close(VJOCDecoder * _Nonnull);
+
+typedef struct VTrueHDRenderer VTrueHDRenderer;
+VTrueHDRenderer * _Nullable vthd_open(void);
+// One complete 48 kHz TrueHD unit. Writes 40 interleaved 7.1.4 frames
+// in WAVE order or returns -1 for an unsupported or damaged presentation.
+int32_t vthd_push(VTrueHDRenderer * _Nonnull, const uint8_t * _Nonnull packet, int32_t size,
+                  float * _Nonnull, int32_t capacityFrames);
+void vthd_close(VTrueHDRenderer * _Nonnull);
