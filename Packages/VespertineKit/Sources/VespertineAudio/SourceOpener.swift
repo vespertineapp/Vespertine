@@ -180,7 +180,7 @@ enum SourceOpener {
 
     static var supportedExtensions: Set<String> {
         AudioDecoder.supportedPathExtensions.union(DSDDecoder.supportedPathExtensions).union(dolbyExtensions)
-            .union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(sacdExtensions).union(dvdFolderExtensions).union(undecodableExtensions)
+            .union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(sacdExtensions).union(dvdFolderExtensions).union(undecodableExtensions).union(["amb"])
     }
 
     /// Disc images: SACD, or DVD-Video (read in place).
@@ -200,6 +200,15 @@ enum SourceOpener {
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
                       estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
+        if ["wav", "wave", "bwf", "amb"].contains(ext) {
+            if let decoder = try BFormatDecoder.probe(url) {
+                let pcm = decoder.processingFormat
+                let format = SourceFormat(encoding: .pcm, codec: "Ambisonics B-Format", sampleRate: pcm.sampleRate,
+                                          bitDepth: nil, channels: Int(pcm.channelCount))
+                return ProbedSource(url: url, format: format, decoderName: "FuMa · first-order speaker render", pcm: decoder, dsd: nil)
+            }
+            if ext == "amb" { throw SourceOpenerError.unsupported(url) }
+        }
         if dvd != nil || dvdFolderExtensions.contains(ext) || (sacdExtensions.contains(ext) && !SACDImage.isSACD(url) && DVDVideoDisc.isDVDVideo(url)) {
             if let dvd, dvd.isAudioTitle {
                 return try dvdAudio(try DVDVideoVolume.open(url), ref: dvd)
@@ -669,7 +678,7 @@ public enum SourceInspector {
     public static var supportedExtensions: Set<String> { SourceOpener.supportedExtensions }
     public static var containerExtensions: Set<String> { FFmpegDecoder.containers }
     /// Formats with no tag container of their own (read from the decoder and the file name).
-    public static var untaggedExtensions: Set<String> { SourceOpener.dolbyExtensions.union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(SourceOpener.undecodableExtensions) }
+    public static var untaggedExtensions: Set<String> { SourceOpener.dolbyExtensions.union(FFmpegDecoder.extensions).union(FFmpegDecoder.fallbackExtensions).union(SourceOpener.undecodableExtensions).union(["amb"]) }
 
     /// A recognized format to report if a decoder could not open the file.
     public static func undecodable(_ url: URL) -> UndecodedFormat? {
