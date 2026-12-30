@@ -706,7 +706,7 @@ public final class RendererPlayback: @unchecked Sendable {
         case .passThrough(let type):
             mime = type
             resource = .file(url, mime: type)
-            if sent?.codec == DolbyAC4.channelCodec { sent?.codec = DolbyAC4.codecName }
+            if let codec = sent?.codec, DolbyAC4.decoded(codec) { sent?.codec = DolbyAC4.codecName }
         case .processed(let reasons):
             guard let processed else { throw RendererPlaybackError.unplayable(String(localized: "Processed streams aren't available.")) }
             processing = reasons
@@ -715,6 +715,9 @@ public final class RendererPlayback: @unchecked Sendable {
             // (a Sonos S1 takes 16 bits, whatever the reason the song is processed).
             let (growing, format) = if let fitted, let limits {
                 try processed.makeStream(item: item, url: url, settings: settings, startSeconds: seconds, target: .init(fitted, limits: limits))
+            } else if let source = described?.format, let width = RendererMode.flacFold(source, capabilities: renderer.capabilities) {
+                try processed.makeStream(item: item, url: url, settings: settings, startSeconds: seconds,
+                                         target: .fixed(sampleRate: source.sampleRate, channels: width))
             } else {
                 try processed.makeStream(item: item, url: url, settings: settings, startSeconds: seconds)
             }

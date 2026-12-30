@@ -24,6 +24,8 @@ public struct SourceFormat: Sendable, Hashable, Codable {
     public var channelLabels: [UInt32]?
     /// The first AC-4 presentation's MP4 codecs parameter, when explicitly signalled.
     public internal(set) var ac4CodecParameter: String?
+    /// Only filled by the engine after a complete IEC 61937-14 preflight on this file.
+    var ac4CarrierRate: Double?
 
     public init(encoding: Encoding, codec: String, sampleRate: Double, bitDepth: Int?, channels: Int, channelLabels: [UInt32]? = nil) {
         self.encoding = encoding

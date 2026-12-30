@@ -18,6 +18,7 @@ cp -R scripts/ac4/{Cargo.toml,Cargo.lock,src} "$work/"
   # The upstream manifest pins and verifies the ETSI inputs. Keep them out of the checkout.
   (cd core && python3 scripts/fetch_specs.py && python3 scripts/generate_spec_tables.py)
   export MACOSX_DEPLOYMENT_TARGET=14.0
+  cargo test --release --locked
   for cpu in aarch64 x86_64; do
     cargo build --release --locked --target "$cpu-apple-darwin"
   done

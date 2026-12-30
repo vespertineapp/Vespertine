@@ -1,5 +1,7 @@
-// Vespertine: bounded, seekable AC-4 channel PCM. No object-to-speaker guesses.
+// Vespertine: bounded, seekable AC-4 channel and object playback.
 // SPDX-License-Identifier: GPL-3.0-or-later
+mod carrier;
+mod render;
 use macindecode_ac4_bitstream::{Ac4Toc, SyncFrameIter};
 use macindecode_ac4_decode::native::resampler::OutputRate;
 use macindecode_ac4_mp4::reader::*;
@@ -52,6 +54,7 @@ pub struct Format {
     length: u64,
     rate: u32,
     mask: u32,
+    objects: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -67,7 +70,7 @@ type Input = BufReader<Source>;
 
 fn raw_payload(bytes: &[u8]) -> Option<&[u8]> {
     let frame = SyncFrameIter::new(bytes).next()?.ok()?;
-    if frame.verify_crc(bytes) == Some(false) {
+    if frame.total_size != bytes.len() || frame.verify_crc(bytes) == Some(false) {
         return None;
     }
     Some(frame.raw_frame)
@@ -178,6 +181,7 @@ pub struct Decoder {
     format: Format,
     priming: u64,
     session: Ac4DecoderSession,
+    renderer: render::Renderer,
     next: usize,
     packet: Vec<u8>,
     pcm: Vec<f32>,
@@ -199,6 +203,7 @@ impl Decoder {
             format,
             priming,
             session: session(),
+            renderer: Default::default(),
             next: 0,
             packet: vec![],
             pcm: vec![],
@@ -236,9 +241,19 @@ impl Decoder {
         self.pcm.clear();
         self.cursor = 0;
         for frame in result.frames() {
-            if frame.presentation().path() != ScenePath::ChannelBased
-                || frame.timeline().sample_rate() != self.format.rate
-            {
+            if frame.timeline().sample_rate() != self.format.rate {
+                return None;
+            }
+            if frame.presentation().path() == ScenePath::Ajoc {
+                if self.format.mask != 0 && self.format.objects == 0 {
+                    return None;
+                }
+                self.renderer.render(frame, &mut self.pcm)?;
+                self.format.mask = render::MASK;
+                self.format.objects = frame.objects().len() as u32;
+                continue;
+            }
+            if self.format.objects != 0 || frame.presentation().path() != ScenePath::ChannelBased {
                 return None;
             }
             let [bed] = frame.beds() else { return None };
@@ -313,6 +328,7 @@ impl Decoder {
 
     fn preroll(&mut self, first: usize, target: u64) -> Option<()> {
         self.session = session();
+        self.renderer = Default::default();
         self.next = first;
         let mut skip = target.checked_sub(self.units.get(first)?.start)?;
         loop {

@@ -20,7 +20,16 @@ public enum FormatPlanner {
                             trueHDRefused: Bool = false) -> OutputPlan {
         // Dolby TrueHD the receiver can't be sent: decoded here like any other file, and the path says why.
         var decodedBecause = ""
-        if bitstream, let kind = BitstreamFormat(codec: source.codec), kind == .truehd {
+        if bitstream, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName {
+            if let rate = source.ac4CarrierRate, rate == source.sampleRate || rate == source.sampleRate * 4,
+               ac4Rates(device: rawDevice).contains(rate) {
+                return OutputPlan(mode: .bitstream, deviceSampleRate: rate, decodedSampleRate: rate,
+                                  physicalBitDepth: 16, channels: 2, dsdConvertedToPCM: false,
+                                  reason: "Dolby AC-4 sent to the receiver (IEC 61937-14 at \(SampleRate.format(rate)) kHz)",
+                                  encodedFormatID: DolbyAC4.formatID)
+            }
+            decodedBecause = "No compatible AC-4 carrier for this file and output. "
+        } else if bitstream, let kind = BitstreamFormat(codec: source.codec), kind == .truehd {
             if trueHDRefused {
                 decodedBecause = "The output didn't take its Dolby TrueHD format, so TrueHD is decoded here. "
             } else if let carrier = trueHDCarrier(source: source, device: rawDevice) {
@@ -50,6 +59,12 @@ public enum FormatPlanner {
                                dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions)
         if !decodedBecause.isEmpty { plan.reason = decodedBecause + plan.reason }
         return plan
+    }
+
+    static func ac4Rates(device: DeviceCapabilities) -> [Double] {
+        [44_100.0, 48_000, 176_400, 192_000].filter { rate in
+            device.encodedFormats?.contains { $0.formatID == DolbyAC4.formatID && $0.channels == 2 && $0.supports(rate: rate) } == true
+        }
     }
 
     /// The device format Dolby TrueHD goes out on, nil when the device has none. macOS offers one ('mtc+') on HDMI to a

@@ -41,6 +41,54 @@ struct AC4DeliveryTests {
         try await send(Self.stub, type: "audio/mp4;codecs=ac-4.02.02.00")
     }
 
+    private var scene: URL {
+        Self.stub.deletingLastPathComponent().appendingPathComponent("Formats/ajoc-move.ac4")
+    }
+
+    @Test("A player with explicit AC-4 support gets the complete A-JOC scene")
+    func rawScene() async throws {
+        try await send(scene, type: "audio/ac4")
+    }
+
+    @Test("Render A-JOC into a FLAC width the player takes", arguments: [2, 6, 8])
+    func renderedScene(width: Int) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fake = try await FakeRenderer(kind: .av(setNext: true))
+        fake.sink = width == 2 ? "http-get:*:audio/flac:*" : "http-get:*:audio/flac;channels=\(width):*"
+        let media = MediaServer()
+        try await media.start()
+        defer { media.stop(); fake.stop() }
+        let device = try await RendererDevice.load(location: fake.location)
+        let playback = RendererPlayback(renderer: device, transport: try device.makeTransport(), media: media,
+                                        processed: ProcessedStreamMaker(directory: directory), pollInterval: 0.05)
+        defer { playback.shutdown() }
+        let events = EventLog()
+        playback.eventHandler = { events.add($0) }
+        playback.play(PlayableItem(url: scene))
+        try #require(await events.wait(for: "started"))
+        let uri = try #require(fake.currentURI)
+        let bytes = try #require(await fake.fetched(uri))
+        let file = directory.appendingPathComponent("received.flac")
+        try bytes.write(to: file)
+        let samples = try flacSamples(file)
+        #expect(samples.count == width * 30_720)
+        #expect(samples.contains { $0 != 0 })
+        let render = try NetworkRender(item: PlayableItem(url: scene), url: scene, equalizer: nil, roomCorrection: nil,
+                                       digitalVolumeDB: nil, target: .fixed(sampleRate: 48_000, channels: width))
+        let expected = renderAll(render)
+        try #require(expected.count == samples.count)
+        // FLAC puts the back pair before the side pair. The engine uses MPEG speaker order.
+        let order = width == 8 ? [0, 1, 2, 3, 6, 7, 4, 5] : Array(0..<width)
+        let matches = samples.indices.allSatisfy { i in
+            samples[i] == expected[i - i % width + order[i % width]]
+        }
+        #expect(matches)
+        let stage = try #require(playback.snapshot.signalPath?.renderer)
+        #expect(stage.sentCodec == "FLAC" && stage.sentBitDepth == 24)
+        #expect(stage.processing.contains(.downmix))
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["VESPERTINE_AC4_NETWORK_FILE"] != nil))
     func localFile() async throws {
         let file = URL(fileURLWithPath: ProcessInfo.processInfo.environment["VESPERTINE_AC4_NETWORK_FILE"]!)

@@ -175,6 +175,10 @@ final class OutputSession: @unchecked Sendable {
         self.plan = plan
 
         let hogged = exclusive && group == nil && !leavingFormatAlone ? DeviceControl.acquireHog(deviceID) : false
+        if plan.encodedFormatID == DolbyAC4.formatID, !hogged {
+            throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
+                                 String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
         if exclusive, !hogged, group == nil, !leavingFormatAlone {
             log.notice("Exclusive access unavailable (another process holds the device); continuing shared")
         }
@@ -400,10 +404,19 @@ final class OutputSession: @unchecked Sendable {
         return !virtuals.allSatisfy { Self.renders(into: $0, rate: rate, integer: applied.integerMode) }
     }
 
+    /// A compressed file format or a PCM stream at the carrier rate is insufficient.
+    /// Require an explicit, fixed-width AC-4 link on both sides of the HAL.
+    static func ac4Words(_ f: AudioStreamBasicDescription) -> Bool {
+        f.mFormatID == DolbyAC4.formatID && f.mChannelsPerFrame == 2 && f.mBitsPerChannel == 16
+            && f.mBytesPerFrame == 4 && f.mFramesPerPacket == 1 && f.mBytesPerPacket == 4
+            && f.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsFloat) == 0
+    }
+
     /// Whether a stream is set to the encoded format `id` the way the render context writes it: that format (physical, and
     /// the virtual format the IOProc's buffer is in), packed 16-bit words, `channels` of them to a frame, at `rate`.
     static func carries(_ id: UInt32, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription, rate: Double, channels: Int) -> Bool {
-        physical.mFormatID == id && virtual.mFormatID == id && abs(physical.mSampleRate - rate) < 0.5 && abs(virtual.mSampleRate - rate) < 0.5
+        if id == DolbyAC4.formatID, !ac4Words(virtual) || !ac4Words(physical) { return false }
+        return physical.mFormatID == id && virtual.mFormatID == id && abs(physical.mSampleRate - rate) < 0.5 && abs(virtual.mSampleRate - rate) < 0.5
             && virtual.mBitsPerChannel == 16 && Int(virtual.mChannelsPerFrame) == channels && Int(virtual.mBytesPerFrame) == 2 * channels
             && virtual.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
     }
@@ -614,6 +627,7 @@ public enum DeviceControl {
     static func encodedFormat(_ available: [AudioStreamRangedDescription], id: UInt32, rate: Double, channels: Int) -> AudioStreamBasicDescription? {
         guard var format = available.first(where: {
             $0.mFormat.mFormatID == id && Int($0.mFormat.mChannelsPerFrame) == channels
+                && (id != DolbyAC4.formatID || OutputSession.ac4Words($0.mFormat))
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
         })?.mFormat else { return nil }
         format.mSampleRate = rate
@@ -661,6 +675,13 @@ public enum DeviceControl {
         let rate = plan.deviceSampleRate
         let streams = DeviceQuery.outputStreams(device)
         if let encoded = plan.encodedFormatID {
+            if encoded == DolbyAC4.formatID {
+                let transport = try HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))
+                guard transport == kAudioDeviceTransportTypeHDMI else {
+                    throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
+                                         String(localized: "Bitstream requires exclusive, bit-transparent output"))
+                }
+            }
             try applyEncodedFormat(encoded, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels)
             return
         }

@@ -90,3 +90,8 @@ All four files in `Formats` use synthetic tones.
 - `bluray-lpcm.m2ts` contains 500 Hz and 1500 Hz stereo tones encoded as 24-bit 96 kHz Blu-ray LPCM with FFmpeg.
 - `mlp-stereo.aob` uses 0.3 s of 500 Hz and 1500 Hz stereo tones at 96 kHz. FFmpeg's experimental MLP encoder used planar 32-bit input. A test multiplexer placed whole access units into private stream 1 packets with substream ID 0xa1, 90 kHz timestamps and 2048-byte DVD sectors. The tests build the ISO files in memory.
 - `unclocked.ra` uses FFmpeg's RealMedia muxer and `real_144` encoder with a 687 Hz sine, 1.2 seconds, mono at 8 kHz. Its packet timestamps are all zero.
+
+`Formats/ajoc-move.ac4` contains eight synthetic test tones as AC-4 A-JOC objects
+and one LFE tone. One moves from centre to top rear right. Regenerate with
+`python3 scripts/make-ajoc-fixture.py Packages/VespertineKit/Tests/VespertineAudioTests/Fixtures/Formats/ajoc-move.ac4`
+using Python 3.14, NumPy and iclforge 0.14.0b1. No listening material is used.

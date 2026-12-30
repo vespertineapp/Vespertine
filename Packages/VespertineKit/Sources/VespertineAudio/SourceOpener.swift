@@ -82,9 +82,11 @@ final class ProbedSource: @unchecked Sendable {
     let dstDSDIFF: DSTDSDIFFInfo?
     /// A WavPack file's DSD, opened again per decoder by `SourceOpener.decoder`.
     let wavPackDSD: Bool
+    let ac4Carrier: AC4CarrierDecoder?
 
     fileprivate init(url: URL, format: SourceFormat, decoderName: String, pcm: PCMDecoding?, dsd: DSDDecoding?, sacd: SACDImage.Area? = nil, dstDSDIFF: DSTDSDIFFInfo? = nil,
-                     wavPackDSD: Bool = false) {
+                     wavPackDSD: Bool = false, ac4Carrier: AC4CarrierDecoder? = nil) {
+        self.ac4Carrier = ac4Carrier
         self.url = url
         cacheLease = NetworkPlaybackCache.lookup(url)
         var format = format
@@ -176,7 +178,7 @@ enum SourceOpener {
 
     /// `area` picks an SACD image's area (stereo when nil), `dvd` a DVD-Video's LPCM run (its first track's when
     /// nil), `audioStream` a Matroska or WebM file's audio stream (the best one when nil); other files ignore them.
-    static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil) throws -> ProbedSource {
+    static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = []) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
         if dvd != nil || dvdFolderExtensions.contains(ext) || (sacdExtensions.contains(ext) && !SACDImage.isSACD(url) && DVDVideoDisc.isDVDVideo(url)) {
             if let dvd, dvd.isAudioTitle {
@@ -213,13 +215,24 @@ enum SourceOpener {
         if let special = UndecodedFormat.undecodable(at: url) {
             guard special == .ac4 else { throw SourceOpenerError.undecodable(special, url) }
             let decoder = AC4Decoder(url: url)
-            try decoder.open()
+            let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
+            do { try decoder.open() } catch {
+                guard let carrier else { throw error }
+                var format = DolbyAC4.format(of: url) ?? SourceFormat(encoding: .lossy, codec: DolbyAC4.codecName,
+                    sampleRate: carrier.baseRate, bitDepth: nil, channels: 0)
+                format.sampleRate = carrier.baseRate
+                format.ac4CarrierRate = carrier.processingFormat.sampleRate
+                return ProbedSource(url: url, format: format, decoderName: DolbyAC4.codecName, pcm: nil, dsd: nil, ac4Carrier: carrier)
+            }
             let f = decoder.processingFormat
-            var format = SourceFormat(encoding: .lossy, codec: DolbyAC4.channelCodec, sampleRate: f.sampleRate,
-                                      bitDepth: nil, channels: Int(f.channelCount))
+            let objects = decoder.objects > 0
+            var format = SourceFormat(encoding: .lossy, codec: objects ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
+                                      sampleRate: f.sampleRate, bitDepth: nil, channels: Int(f.channelCount))
             format.ac4CodecParameter = DolbyAC4.codecParameter(at: url)
-            return ProbedSource(url: url, format: format, decoderName: "MacinDecode AC-4 · channel PCM",
-                                pcm: decoder, dsd: nil)
+            format.ac4CarrierRate = carrier?.processingFormat.sampleRate
+            return ProbedSource(url: url, format: format,
+                                decoderName: objects ? "A-JOC · 7.1.4 object render" : "MacinDecode AC-4 · channel PCM",
+                                pcm: decoder, dsd: nil, ac4Carrier: carrier)
         }
         if ext == "wv", let source = try WavPackDSDSource(url: url) {
             // DSD stored in WavPack: libwavpack hands over the bitstream, which goes out as DoP or converts like DSDIFF.
@@ -406,7 +419,12 @@ enum SourceOpener {
             decoder = plan.mode == .dop ? try RawDoPDecoder(source: source, channelLayout: layout) : try SACDPCMDecoder(source: source, channelLayout: layout)
         } else if plan.mode == .bitstream {
             // A receiver decodes: DTS CDs go out as stored; Dolby frames are wrapped in IEC 61937 bursts.
-            if let dts = probed.pcm as? DTSDecoder {
+            if plan.encodedFormatID == DolbyAC4.formatID {
+                guard let carrier = probed.ac4Carrier, carrier.processingFormat.sampleRate == plan.deviceSampleRate,
+                      item.regionStartFrame == nil, item.regionFrameLength == nil else { throw SourceOpenerError.unsupported(probed.url) }
+                try carrier.seek(to: 0)
+                return carrier
+            } else if let dts = probed.pcm as? DTSDecoder {
                 decoder = dts.carrier
                 try decoder.seek(to: 0)
             } else if BitstreamFormat(codec: probed.format.codec) == .truehd {
@@ -586,6 +604,7 @@ public enum SourceInspector {
     /// Whether this file can go to a receiver untouched: Dolby streams (Dolby TrueHD only where the output has a format
     /// for it, which the planner checks), and DTS CDs (the stored bitstream).
     public static func canBitstream(_ url: URL, codec: String) -> Bool {
+        if DolbyAC4.decoded(codec) || codec == DolbyAC4.codecName { return true }
         guard let kind = BitstreamFormat(codec: codec) else { return false }
         return kind != .dts || !FFmpegDecoder.extensions.contains(url.pathExtension.lowercased())
     }

@@ -91,7 +91,7 @@ public struct RouteForecast: Sendable, Hashable {
             // What the player says it doesn't take is named, as the signal path names it once the song plays.
             // (A player that lists nothing is left to refuse what it can't play, as `decide` leaves it: nothing to name.)
             if !capabilities.entries.isEmpty { notes += capabilities.warnings(for: source, sending: mime).map(\.message) }
-            let sentCodec = source.codec == DolbyAC4.channelCodec ? DolbyAC4.codecName : source.codec
+            let sentCodec = DolbyAC4.decoded(source.codec) ? DolbyAC4.codecName : source.codec
             let own = source.dsdName ?? format(rate: source.sampleRate, bits: source.bitDepth)
             return RouteForecast(sent: String(localized: "\(own) \(sentCodec), \(layout(source.channels)), the file as it is", comment: "Output list: a network player is sent the original file. %1$@ is a format (24-bit / 96 kHz), %2$@ a codec (FLAC), %3$@ a layout (stereo)."),
                                  notes: notes)
@@ -110,8 +110,8 @@ public struct RouteForecast: Sendable, Hashable {
             } else {
                 rate = source.encoding == .dsd ? source.sampleRate / 8 : source.sampleRate
                 bits = 24
-                channels = source.channels
-                fitChanges = source.encoding == .dsd
+                channels = RendererMode.flacFold(source, capabilities: capabilities) ?? source.channels
+                fitChanges = source.encoding == .dsd || channels != source.channels
             }
             let listeners: [SignalPath.RendererStage.Processing] = [.roomCorrection, .equalizer, .volume, .replayGain]
             let changed = fitChanges || reasons.contains { listeners.contains($0) } || (source.bitDepth ?? 0) > bits

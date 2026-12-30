@@ -45,7 +45,7 @@ public enum MediaType {
     /// specific HTTP representation the renderer lists, within that entry's limits.
     static func originalMime(url: URL, source: SourceFormat?, capabilities: RendererCapabilities) -> String? {
         let ext = url.pathExtension.lowercased()
-        guard let source, source.codec == DolbyAC4.channelCodec || source.codec == DolbyAC4.codecName else {
+        guard let source, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName else {
             return mime(forExtension: ext)
         }
         guard source.encoding == .lossy, source.channels > 0, source.sampleRate > 0 else { return nil }

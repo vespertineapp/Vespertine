@@ -101,7 +101,7 @@ public enum MetadataReader {
             sampleRate: format?.sampleRate ?? props?.sampleRate ?? 0,
             bitDepth: isDSD ? nil : (format?.bitDepth ?? (isLossless ? props?.bitDepth : nil)),
             channels: format?.channels ?? Int(props?.channelCount ?? 2),
-            duration: codec == DolbyAC4.channelCodec ? (inspected?.duration ?? 0) : (props?.duration ?? inspected?.duration ?? 0), bitrate: dtsInPCM ? nil : props?.bitrate,
+            duration: DolbyAC4.decoded(codec) ? (inspected?.duration ?? 0) : (props?.duration ?? inspected?.duration ?? 0), bitrate: dtsInPCM ? nil : props?.bitrate,
             cueStartFrame: nil, cueFrameLength: nil,
             title: title,
             artist: md.artist.flatMap(nonEmpty) ?? inferred?.artist,
