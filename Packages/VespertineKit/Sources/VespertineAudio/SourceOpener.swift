@@ -85,7 +85,8 @@ final class ProbedSource: @unchecked Sendable {
     let ac4Carrier: AC4CarrierDecoder?
     private let trueHDRequested: Bool
     private let carrierRates: Set<Double>
-    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true) -> Bool {
+    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true, decodeDolbyE: Bool = false) -> Bool {
+        if format.codec == "Dolby E", !decodeDolbyE { return false }
         if format.codec == "Dolby Atmos (TrueHD)", trueHDRequested != renderTrueHDObjects { return false }
         // Keep failed preflights and carrier-only probes tied to the original link choices too.
         if pcm is AC4Decoder || ac4Carrier != nil, carrierRates != Set(ac4Rates) { return false }
@@ -211,7 +212,7 @@ enum SourceOpener {
     /// `area` picks an SACD image's area (stereo when nil), `dvd` a DVD-Video's LPCM run (its first track's when
     /// nil), `audioStream` a Matroska or WebM file's audio stream (the best one when nil); other files ignore them.
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
-                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
+                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714, decodeDolbyE: Bool = false) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
         let waveFile = ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext)
         if waveFile {
@@ -461,8 +462,14 @@ enum SourceOpener {
                                   channels: Int(processing.mChannelsPerFrame))
         var name = decoderName(for: raw)
         // Dolby E in PCM would play as full-scale noise.
-        if lossless, dolbyECarried(ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
-            throw SourceOpenerError.undecodable(.dolbyE, url)
+        if lossless, let carrier = try dolbyECarrier(ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
+            guard decodeDolbyE else { throw SourceOpenerError.undecodable(.dolbyE, url) }
+            let player = try DolbyEDecoder(reader: decoder, carrier: carrier, programme: audioStream ?? 0)
+            let output = player.processingFormat
+            let programme = SourceFormat(encoding: .lossy, codec: "Dolby E", sampleRate: output.sampleRate,
+                                         bitDepth: nil, channels: Int(output.channelCount))
+            return ProbedSource(url: url, format: programme, decoderName: "FFmpeg Dolby E · Programme \(player.programme + 1)",
+                                pcm: player, dsd: nil)
         }
         // MQA and Auro-3D are ordinary PCM to everything here: it plays as that, and the signal path says so.
         if lossless, let carried = pcmCarriedFormat(url: url, ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
@@ -612,28 +619,19 @@ enum SourceOpener {
     }
 
     /// SMPTE 337M Dolby E in the first 8,192 frames of an uncompressed 16, 20 or 24-bit file, read through a decoder of its own.
-    static func dolbyECarried(ext: String, open: () throws -> GuardedDecoder, bits: Int?, channels: Int) -> Bool {
-        guard ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(ext), [16, 20, 24].contains(bits ?? 0),
-              (2...32).contains(channels), let scan = try? open() else { return false }
-        defer { try? scan.close() }
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: scan.processingFormat, frameCapacity: 4_096),
-              Int(scan.processingFormat.channelCount) == channels else { return false }
-        var samples = [[Int32]](repeating: [], count: channels)
-        let interleaved = buffer.format.isInterleaved, stride = buffer.stride
-        while samples[0].count < 8_192, (try? scan.decode(into: buffer, length: 4_096)) != nil, buffer.frameLength > 0 {
-            let n = Int(buffer.frameLength)
-            for c in 0..<channels {
-                // As 24-bit integers, whatever the decoder hands over: 16-bit words land in the top 16 bits.
-                let plane = interleaved ? 0 : c
-                func at(_ i: Int) -> Int { interleaved ? i * stride + c : i }
-                if let ints = buffer.int32ChannelData { samples[c] += (0..<n).map { ints[plane][at($0)] >> 8 } }
-                else if let shorts = buffer.int16ChannelData { samples[c] += (0..<n).map { Int32(shorts[plane][at($0)]) << 8 } }
-                else if let floats = buffer.floatChannelData {
-                    samples[c] += (0..<n).map { Int32(max(-8_388_608, min(8_388_607, (floats[plane][at($0)] * 8_388_608).rounded()))) }
-                } else { return false }
-            }
+    private static func dolbyECarrier(ext: String, open: () throws -> GuardedDecoder, bits: Int?, channels: Int) throws -> DolbyECarrier? {
+        guard ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(ext),
+              [16, 20, 24].contains(bits ?? 0), (2...32).contains(channels) else { return nil }
+        // This only looks: a file the scan can't read plays, or fails, exactly as it would without it.
+        do {
+            let scan = try open()
+            defer { try? scan.close() }
+            return try DolbyECarrier.find(DolbyECarrier.read(scan, frames: 8192))
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            return nil
         }
-        return UndecodedFormat.hasDolbyE(samples)
     }
 
     /// RF64 / BW64 (EBU Tech 3306, ITU-R BS.2088) or Sony Wave64, by the file's first bytes.

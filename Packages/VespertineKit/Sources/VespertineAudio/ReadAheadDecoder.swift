@@ -16,7 +16,7 @@ import SFBAudioEngine
 ///
 /// `decode(into:length:)` never waits. It hands over what has been decoded, and throws `Starved` when nothing
 /// has been yet (more is on its way, which isn't the end of the file). The output rebuffers meanwhile.
-final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder {
+final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRecoveryReporting {
     /// Nothing decoded yet, but more is on its way (not the end of the file).
     struct Starved: Error {}
     private struct NoBuffer: Error {}
@@ -64,6 +64,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         var busy = false
         var cancelled = false
         var concealed = 0
+        var bedStart: Int64?
         /// What `firstRead` said right after the first audio was decoded from where the decoder stands (nil: not yet).
         var firstAudioRead: Int64?
     }
@@ -116,6 +117,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder {
                 failure = NoBuffer()
             }
             let concealed = (inner as? ConcealingDecoder)?.concealedFrames
+            let bedStart = (inner as? SceneRecoveryReporting)?.bedStart
             // Asked before this decode is handed over (a seek in between can't happen: it waits while `busy`), and outside the
             // condition: `firstRead` may take a lock of its own.
             let decodedFirst = failure == nil && (buffer?.frameLength ?? 0) > 0
@@ -135,6 +137,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder {
                 s.error = failure
             }
             if let concealed { s.concealed = concealed }
+            s.bedStart = bedStart
             s.condition.broadcast()
             s.condition.unlock()
         }
@@ -174,6 +177,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         s.ended = false
         s.error = nil
         s.firstAudioRead = nil
+        s.bedStart = nil
         s.condition.unlock()
         defer {
             s.condition.lock()
@@ -189,6 +193,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     var processingFormat: AVAudioFormat { format }
     var isOpen: Bool { true }
     var concealedFrames: Int { shared.condition.withLock { shared.concealed } }
+    var bedStart: Int64? { shared.condition.withLock { shared.bedStart } }
 
     func open() throws {}
     func close() throws { stop() }

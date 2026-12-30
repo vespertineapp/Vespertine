@@ -37,7 +37,9 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     /// What a file that can't play says when played.
     public var failure: String {
         switch self {
-        case .ac4, .adm, .dolbyE:
+        case .dolbyE:
+            String(localized: "Dolby E playback is off. Enable experimental Dolby E in Surround formats to try this file.")
+        case .ac4, .adm:
             String(localized: "This file can't be played (\(name)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
         case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
@@ -106,20 +108,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     /// them: 16-bit 0xF872 0x4E1F, 20-bit 0x6F872 0x54E1F, 24-bit 0x96F872 0xA54E1F. `channels` are 24-bit integers, a
     /// 16-bit word in the top 16 bits. Two bursts are required: a programme repeats one every video frame.
     public static func hasDolbyE(_ channels: [[Int32]]) -> Bool {
-        guard channels.count >= 2 else { return false }
-        for pair in stride(from: 0, to: channels.count - 1, by: 1) {
-            let a = channels[pair], b = channels[pair + 1]
-            var found = 0
-            for i in 0..<max(0, min(a.count, b.count) - 1) {
-                let pa = UInt32(bitPattern: a[i]) & 0xFF_FFFF, pb = UInt32(bitPattern: b[i]) & 0xFF_FFFF
-                let sync = (pa == 0xF8_7200 && pb == 0x4E_1F00) || (pa & 0xFF_FFF0 == 0x6F_8720 && pb & 0xFF_FFF0 == 0x54_E1F0)
-                    || (pa == 0x96_F872 && pb == 0xA5_4E1F)
-                guard sync, (UInt32(bitPattern: a[i + 1]) >> 8) & 0x1F == 0x1C else { continue }
-                found += 1
-                if found == 2 { return true }
-            }
-        }
-        return false
+        DolbyECarrier.find(channels, repeated: true) != nil
     }
 
     /// Auro-3D PCM carries its height channels in the least significant bits of an ordinary 5.1 or 7.1 file, in a way only

@@ -20,7 +20,7 @@ out=Packages/VespertineKit/Vendor/FFmpegDCA.xcframework
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-decoders=dca,truehd,mlp,ac3,eac3,dsd_lsbf,dsd_msbf,dsd_lsbf_planar,dsd_msbf_planar,tak
+decoders=dca,truehd,mlp,ac3,eac3,dolby_e,dsd_lsbf,dsd_msbf,dsd_lsbf_planar,dsd_msbf_planar,tak
 decoders+=,flac,alac,aac,mp3float,vorbis,opus,wavpack,tta,ape
 decoders+=,pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_f64be
 # Disc and transport audio, Windows Media, ATRAC, RealAudio, QuickTime and alternate MP4 codecs.
@@ -28,9 +28,9 @@ decoders+=,pcm_bluray,pcm_dvd,mp1float,mp2float,aac_latm,als,wmav1,wmav2,wmapro,
 decoders+=,atrac1,atrac3,atrac3p,atrac3al,atrac3pal,atrac9,cook,ra_144,ra_288,ralf,sipro,qdm2,qdmc
 decoders+=,pcm_alaw,pcm_mulaw,adpcm_ima_wav,adpcm_ms,adpcm_ima_qt,speex,sbc,qoa
 parsers=dca,mlp,ac3,tak,flac,aac,aac_latm,mpegaudio,opus,vorbis
-parsers+=,sbc
+parsers+=,sbc,dolby_e
 demuxers=dts,dtshd,truehd,mlp,ac3,eac3,matroska,dsf,iff,tak
-demuxers+=,mpegts,mpegps,mov,ac4,asf,mp3,aac,loas,oma,rm,wav,w64,caf,avi,ogg,flv,sbc,qoa
+demuxers+=,s337m,mpegts,mpegps,mov,ac4,asf,mp3,aac,loas,oma,rm,wav,w64,caf,avi,ogg,flv,sbc,qoa
 
 tarball=${1:-}
 if [[ -z $tarball ]]; then
@@ -45,15 +45,15 @@ for arch in arm64 x86_64; do
   build="$work/build-$arch"
   mkdir -p "$build"
   (cd "$build" && "$src/configure" \
-    --prefix="$work/install-$arch" --arch=$arch --target-os=darwin --enable-cross-compile \
+    --prefix=/ --disable-debug --arch=$arch --target-os=darwin --enable-cross-compile \
     --cc="clang -arch $arch -mmacosx-version-min=14.0" \
     --enable-static --disable-shared --disable-programs --disable-doc --disable-network \
     --disable-autodetect --disable-everything --disable-avdevice --disable-avfilter \
     --disable-swscale --disable-x86asm \
     --enable-decoder=$decoders --enable-parser=$parsers \
     --enable-demuxer=$demuxers --enable-protocol=file >/dev/null)
-  make -C "$build" -j"$(sysctl -n hw.ncpu)" >/dev/null
-  make -C "$build" install >/dev/null
+  make -C "$build" -j"${JOBS:-4}" >/dev/null
+  make -C "$build" DESTDIR="$work/install-$arch" install >/dev/null
   libtool -static -o "$work/libffmpegdca-$arch.a" "$work/install-$arch/lib/libavformat.a" "$work/install-$arch/lib/libavcodec.a" \
     "$work/install-$arch/lib/libavutil.a" "$work/install-$arch/lib/libswresample.a" 2>/dev/null
 done
