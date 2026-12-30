@@ -213,6 +213,17 @@ pub struct Decoder {
     position: u64,
 }
 
+// An audio sync does not imply an independent IMS control. Until the first
+// presentation has been identified, keep the priming history as well.
+fn preroll_start(units: &[Unit], format: Format, estimate_ims: bool, target: u64) -> usize {
+    if format.ims == 3 || (estimate_ims && format.channels() == 0) {
+        return 0;
+    }
+    let before = target.saturating_sub(u64::from(format.rate));
+    let restart = units.partition_point(|u| u.start <= before);
+    units[..restart].iter().rposition(|u| u.sync).unwrap_or(0)
+}
+
 impl Decoder {
     fn open(source: Source, raw: bool, estimate_ims: bool, wide: bool) -> Option<Box<Self>> {
         let mut input = BufReader::with_capacity(65536, source);
@@ -390,12 +401,7 @@ impl Decoder {
         let target = position + self.priming;
         // Reconstruct overlap and filter history from an earlier independent frame. Some MP4s
         // omit stss, so a sample listed as sync can actually be dependent. Retry from the start.
-        let before = target.saturating_sub(u64::from(self.format.rate));
-        let restart = self.units.partition_point(|u| u.start <= before);
-        let first = self.units[..restart]
-            .iter()
-            .rposition(|u| u.sync)
-            .unwrap_or(0);
+        let first = preroll_start(&self.units, self.format, self.estimate_ims, target);
         if self.preroll(first, target).is_some() {
             return Some(());
         }
