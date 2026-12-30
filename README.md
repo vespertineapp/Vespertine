@@ -221,6 +221,7 @@ PCM playback has been tested up to 768 kHz and DSD256 on a Fosi Audio ZD3, and u
 ### Additional surround files on Mac
 
 - If macOS cannot open a raw Dolby Digital or Dolby Digital Plus file, Vespertine tries the AC-3 and E-AC-3 decoders in the bundled [FFmpeg](https://ffmpeg.org/) build. The receiver still gets the original compressed frames when bitstream output is selected and available.
+- A single static [ADM DirectSpeakers](https://www.itu.int/rec/R-REC-BS.2094/en) mix can play from RIFF, RF64 or BW64 with a CHNA track map and a supported common speaker pack. Object masters, alternative programmes and XML-dependent mixes need a separate renderer. Use a rendered speaker export for those files.
 - First-order [Ambisonic B-format](https://www.ambisonic.net/fileformats.html) with the explicit WAVE subtype plays through a square (WXY) or the four lower and four upper corners of a 7.1.4 layout (WXYZ). Vespertine uses its own fixed speaker matrix. Ordinary four-channel files keep their original meaning.
 - The existing FFmpeg demuxer and Vespertine's IEC 61937 framer can send a selected [DTS core](https://www.etsi.org/deliver/etsi_ts/102100_102199/102114/01.05.01_60/ts_102114v010501p.pdf) from a complete .dts, .mka or .mkv file up to 128 MiB. The receiver setting must be on. A preflight checks every packet for 16-bit packing, frame length, burst capacity and a matching 32, 44.1 or 48 kHz clock. Other files use local decoding. Receiver lock for this path remains unverified.
 
