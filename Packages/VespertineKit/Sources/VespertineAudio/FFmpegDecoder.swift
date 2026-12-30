@@ -11,12 +11,24 @@ import Foundation
 import SFBAudioEngine
 
 final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
-    static let extensions: Set<String> = ["dts", "dtshd", "thd", "mlp", "mka", "mkv", "webm", "tak"]
+    // These containers can hold several independent mixes. Keep the stream index through
+    // library selection, PCM decode, metering and receiver output.
+    static let containers: Set<String> = [
+        "mka", "mkv", "webm", "m2ts", "mts", "ts", "m2t", "vob", "aob", "mpg", "mpeg",
+        "asf", "wma", "wmv", "avi", "rm", "rmvb", "flv",
+    ]
+    static let extensions = containers.union([
+        "dts", "dtshd", "dtsma", "thd", "truehd", "mlp", "tak", "oma", "aa3", "at3", "at9",
+        "ra", "mp1", "mp2", "mpa", "latm", "loas", "sbc", "qoa", "adts", "3gp", "3g2",
+    ])
+    // Keep native decoding (including gapless AAC and Apple Spatial Audio) when it opens.
+    static let fallbackExtensions: Set<String> = ["mp4", "m4a", "m4b", "m4v", "mov", "aac", "caf", "oga", "ogg"]
 
     let url: URL
     /// The container stream to read (an index in the file), or nil for the best audio stream.
     let stream: Int?
     private var handle: OpaquePointer?
+    private var audioObjects: DVDSectorReader?
     private var cacheEntry: NetworkPlaybackCache.Entry?
     var rawHandle: OpaquePointer? { handle }
     private(set) var isOpen = false
@@ -73,6 +85,20 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         case "wavpack": (d.codec, d.lossless) = ("WavPack", true)
         case "ape": (d.codec, d.lossless) = ("APE", true)
         case "tta": (d.codec, d.lossless) = ("TTA", true)
+        case "wmav1", "wmav2": d.codec = "WMA"
+        case "wmavoice": d.codec = "WMA Voice"
+        case "wmapro": d.codec = "WMA Pro"
+        case "wmalossless": (d.codec, d.lossless) = ("WMA Lossless", true)
+        case "atrac3al", "atrac3pal": (d.codec, d.lossless) = ("ATRAC Advanced Lossless", true)
+        case "atrac3p": d.codec = "ATRAC3plus"
+        case "ralf": (d.codec, d.lossless) = ("RealAudio Lossless", true)
+        case "als": (d.codec, d.lossless) = ("MPEG-4 ALS", true)
+        case "mp1", "mp1float": d.codec = "MP1"
+        case "mp2", "mp2float": d.codec = "MP2"
+        case "aac_latm": d.codec = "AAC (LATM)"
+        case "pcm_bluray", "pcm_dvd": (d.codec, d.lossless) = ("LPCM", true)
+        case "pcm_alaw": d.codec = "G.711 A-law"
+        case "pcm_mulaw": d.codec = "G.711 µ-law"
         case "aac": d.codec = profile.hasPrefix("xHE-AAC") ? "xHE-AAC" : "AAC"
         case "mp3", "mp3float": d.codec = "MP3"
         case "vorbis": d.codec = "Vorbis"
@@ -88,7 +114,12 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     /// left out.
     static func audioStreams(in url: URL) -> [ContainerAudioStream] {
         let decoder = FFmpegDecoder(url: url)
-        guard (try? decoder.open()) != nil, let handle = decoder.handle else { return [] }
+        guard (try? decoder.open()) != nil else { return [] }
+        return decoder.streams()
+    }
+
+    func streams() -> [ContainerAudioStream] {
+        guard let handle else { return [] }
         let capacity = 64
         var infos = [NFFStreamInfo](repeating: NFFStreamInfo(), count: capacity)
         let count = min(Int(nff_audio_streams(handle, &infos, Int32(capacity))), capacity)
@@ -96,7 +127,7 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
             func text<T>(_ field: T) -> String {
                 withUnsafeBytes(of: field) { String(cString: $0.bindMemory(to: CChar.self).baseAddress!) }
             }
-            let d = describe(codec: text(info.codec), profile: text(info.profile), bits: Int(info.bits))
+            let d = Self.describe(codec: text(info.codec), profile: text(info.profile), bits: Int(info.bits))
             let title = text(info.title), language = text(info.language)
             return ContainerAudioStream(index: Int(info.index), codec: d.codec, channels: Int(info.channels), sampleRate: Double(info.sampleRate),
                                bits: d.bits, title: title.isEmpty ? nil : title, language: language.isEmpty ? nil : language,
@@ -121,12 +152,36 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     var concealedFrames: Int { handle.map { Int(nff_concealed($0)) } ?? 0 }
     var length: AVAudioFramePosition { handle.map { nff_length($0) } ?? 0 }
 
+    convenience init(image: URL, objects: [DVDVideoVolume.Extent]) {
+        self.init(url: image)
+        audioObjects = DVDSectorReader(extents: objects)
+    }
+
     func open() throws {
         guard !isOpen else { return }
         var error = [CChar](repeating: 0, count: 256)
+        if let stream, stream < 0 || Int32(exactly: stream) == nil { throw SourceOpenerError.unsupported(url) }
         cacheEntry = NetworkPlaybackCache.lookup(url)
         let opened: OpaquePointer?
-        if let entry = cacheEntry, !entry.isComplete {
+        if let reader = audioObjects {
+            // AVIO asks for arbitrary byte ranges, including unaligned seeks and reads
+            // spanning two files. Expose only sectors belonging to this title set.
+            let size = Int64(reader.sectorCount) * 2048
+            opened = nff_open_cached("title.aob", Unmanaged.passUnretained(reader).toOpaque(), size, { opaque, offset, buffer, count in
+                let reader = Unmanaged<DVDSectorReader>.fromOpaque(opaque).takeUnretainedValue()
+                var done = 0
+                do {
+                    while done < count {
+                        let pos = Int(offset) + done
+                        guard pos / 2048 < reader.sectorCount else { break }
+                        let bytes = try reader.sector(pos / 2048).dropFirst(pos % 2048).prefix(Int(count) - done)
+                        bytes.withUnsafeBytes { buffer.advanced(by: done).update(from: $0.bindMemory(to: UInt8.self).baseAddress!, count: $0.count) }
+                        done += bytes.count
+                    }
+                    return Int32(done)
+                } catch { return -1 }
+            }, &error, Int32(error.count))
+        } else if let entry = cacheEntry, !entry.isComplete {
             opened = nff_open_cached_stream(url.path, Int32(stream ?? -1), Unmanaged.passUnretained(entry).toOpaque(), entry.size, { opaque, offset, buffer, count in
                 let entry = Unmanaged<NetworkPlaybackCache.Entry>.fromOpaque(opaque).takeUnretainedValue()
                 do {
@@ -139,7 +194,7 @@ final class FFmpegDecoder: NSObject, PCMDecoding, ConcealingDecoder {
             opened = nff_open_stream(url.path, Int32(stream ?? -1), &error, Int32(error.count))
         }
         guard let h = opened else {
-            throw DTSError.unsupported(String(cString: error))
+            throw DTSError.unsupported(String(decoding: error.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self))
         }
         handle = h
         format = DTSDecoder.format(rate: Double(nff_sample_rate(h)), channels: Int(nff_channels(h)), mask: nff_channel_mask(h))

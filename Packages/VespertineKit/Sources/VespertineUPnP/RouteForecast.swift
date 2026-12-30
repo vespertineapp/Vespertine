@@ -101,7 +101,7 @@ public struct RouteForecast: Sendable, Hashable {
             let whole = item.regionStartFrame == nil && item.regionFrameLength == nil && item.sacdArea == nil && item.dvd == nil
                 && item.audioStream == nil && url.isFileURL
             if let limits {
-                let fitted = StreamNegotiation.plan(source: source, mime: whole ? MediaType.mime(forExtension: url.pathExtension) : nil, limits: limits)
+                let fitted = StreamNegotiation.plan(source: source, mime: whole ? MediaType.originalMime(url: url, source: source) : nil, limits: limits)
                 rate = fitted.sampleRate
                 bits = fitted.original ? limits.maxBitDepth : fitted.bitDepth ?? limits.maxBitDepth
                 channels = fitted.channels

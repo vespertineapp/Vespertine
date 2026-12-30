@@ -37,11 +37,15 @@ cd Packages/VespertineAnalysis && swift test
 
 The golden PCM tests (`GoldenPCMTests.swift`) render a fixed set of files (gapless pairs, 44.1/48/96 kHz, mono to 5.1, 16/24/32-bit and float, DoP, Dolby and DTS bitstream, a CUE sheet, a silent tail) through the engine's decode, convert, ring and render steps with no device, and compare SHA-256 hashes of the exact output with `Tests/VespertineAudioTests/Fixtures/golden-pcm.json`. A change that is meant to alter the output is re-recorded with `VESPERTINE_GOLDEN_RECORD=1 swift test --filter GoldenPCM`, and the pull request says why.
 
-The FFmpeg decoders for DTS, TrueHD, DSD, TAK and Matroska/WebM audio ship prebuilt in `Packages/VespertineKit/Vendor/FFmpegDCA.xcframework`. To rebuild them from FFmpeg's release tarball (checksum-verified, only those decoders enabled):
+The FFmpeg decoders for disc and transport streams, Windows Media, DTS, TrueHD, DSD, TAK and Matroska/WebM audio ship prebuilt in `Packages/VespertineKit/Vendor/FFmpegDCA.xcframework`. To rebuild them from FFmpeg's release tarball (checksum-verified, only those decoders enabled):
 
 ```bash
 scripts/build-dts-decoder.sh
 ```
+
+The AC-4 static library ships in `Vendor/VespertineAC4.xcframework`. Rebuild with `scripts/build-ac4-decoder.sh` from the repository root using Xcode, Python 3.12+ and Rust 1.101 with both Apple desktop targets. The script pins MacinDecode and verifies its ETSI table inputs. Normal Swift builds need no Rust installation.
+
+From `Packages/VespertineKit`, run `swift test --filter 'ExpandedPlaybackTests|ContainerLibraryTests|ac4Renderer'`. Set `VESPERTINE_AC4_DIR` to a local directory of playable raw or MP4 AC-4 files for full-track decode, level, seek and network metadata checks. Keep listening material outside the repo. The transport fixtures use 120 ms of 500/1500 Hz test tones at 96 kHz (Blu-ray LPCM) and the first 320 ms of the existing Dolby Digital and Digital Plus test signals remuxed into separate MPEG-TS streams.
 
 The WavPack with DSD support (SFBAudioEngine's has none) ships prebuilt in `Vendor/WavPackDSD.xcframework`; `scripts/build-wavpack-dsd.sh` rebuilds it from WavPack's release tarball the same way. The new-format fixtures in `Tests/VespertineAudioTests/Fixtures/Formats` are described in the README beside them and made by the scripts in `docs/fixtures`.
 

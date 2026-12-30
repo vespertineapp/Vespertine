@@ -25,9 +25,9 @@ struct NFFDecoder {
     int fifoFrames, fifoCapacity;
     int channels, rate, bits;
     uint64_t mask;
-    int64_t length, position;
+    int64_t length, position, origin;  // MPEG disc timestamps often start minutes into the program
     int64_t discard;          // frames to drop after a seek
-    bool eof, flushed;
+    bool eof, flushed, unclockedRM;
     bool layoutChanged;       // the stream's channel count changed for good: what follows can't play as this stream
     int badFrames;            // damaged frames in a row (skipped, up to NFF_MAX_BAD_FRAMES)
     int64_t concealed;        // damaged frames skipped since opening (never reset: the signal path reports them)
@@ -87,6 +87,12 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
     int r = avformat_open_input(&d->fmt, path, NULL, &options);
     av_dict_free(&options);
     if (r < 0) { fail(error, errorSize, "open", r); nff_close(d); return NULL; }
+    // Multiplexed discs may put several hundred KB of video before the second audio PID.
+    bool disc = !strcmp(d->fmt->iformat->name, "mpegts") || !strcmp(d->fmt->iformat->name, "mpeg");
+    if (disc) {
+        d->fmt->probesize = 4 << 20;
+        d->fmt->max_analyze_duration = 1000000;
+    }
     // The DSF and DSDIFF readers leave the file at the start of the audio data once the header is read.
     d->dataStart = d->fmt->pb ? avio_tell(d->fmt->pb) : -1;
     if ((r = avformat_find_stream_info(d->fmt, NULL)) < 0) { fail(error, errorSize, "read stream info", r); nff_close(d); return NULL; }
@@ -100,12 +106,15 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
     }
     if (d->stream < 0 || !codec) { fail(error, errorSize, "no audio stream FFmpeg can decode here", d->stream); nff_close(d); return NULL; }
     AVStream *st = d->fmt->streams[d->stream];
+    if (disc && st->start_time != AV_NOPTS_VALUE) d->origin = st->start_time;
     for (unsigned i = 0; i < d->fmt->nb_streams; i++) if ((int)i != d->stream) d->fmt->streams[i]->discard = AVDISCARD_ALL;
     d->ctx = avcodec_alloc_context3(codec);
     d->packet = av_packet_alloc();
     d->frame = av_frame_alloc();
     if (!d->ctx || !d->packet || !d->frame) { fail(error, errorSize, "allocate", 0); nff_close(d); return NULL; }
-    avcodec_parameters_to_context(d->ctx, st->codecpar);
+    if ((r = avcodec_parameters_to_context(d->ctx, st->codecpar)) < 0) {
+        fail(error, errorSize, "stream parameters", r); nff_close(d); return NULL;
+    }
     d->ctx->pkt_timebase = st->time_base;
     // Dolby Digital: FFmpeg applies the stream's dynamic range compression unless told not to. Full range, as mastered.
     AVDictionary *codecOptions = NULL;
@@ -117,23 +126,32 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
     d->rate = d->ctx->sample_rate;
     d->mask = d->ctx->ch_layout.order == AV_CHANNEL_ORDER_NATIVE ? d->ctx->ch_layout.u.mask : 0;
     d->bits = d->ctx->bits_per_raw_sample;
+    if (!d->bits) d->bits = av_get_bits_per_sample(codec->id);
     // A stream that still names no channels or no rate once opened (a damaged track header, audio FFmpeg couldn't read)
     // can't be played: a format with no channels can't even hold a buffer. Picked streams aren't screened for this.
-    if (d->channels <= 0 || d->rate <= 0) { fail(error, errorSize, "the stream has no channel count or sample rate", 0); nff_close(d); return NULL; }
+    if (d->channels <= 0 || d->channels > 64 || d->rate <= 0 || d->rate > 6144000) { fail(error, errorSize, "the stream has no channel count or sample rate", 0); nff_close(d); return NULL; }
     const char *profile = avcodec_profile_name(codec->id, st->codecpar->profile);
     snprintf(d->profile, sizeof d->profile, "%s", profile ? profile : "");
     int64_t duration = st->duration != AV_NOPTS_VALUE ? av_rescale_q(st->duration, st->time_base, (AVRational){1, d->rate})
                      : (d->fmt->duration != AV_NOPTS_VALUE ? av_rescale(d->fmt->duration, d->rate, AV_TIME_BASE) : 0);
     d->length = duration > 0 ? duration : 0;
     if (d->length == 0) {
+        // Some RealAudio muxers write zero for every timestamp. A time-based
+        // rewind lands on the last packet. Keep the start recorded by the demuxer.
+        d->unclockedRM = !strcmp(d->fmt->iformat->name, "rm") && d->dataStart >= 0;
         // Raw streams (.thd, .mlp) don't say how long they are: add up the packets (no decoding), then rewind.
         int64_t total = 0;
         while (av_read_frame(d->fmt, d->packet) >= 0) {
-            if (d->packet->stream_index == d->stream && d->packet->duration > 0) total += d->packet->duration;
+            if (d->packet->stream_index == d->stream && d->packet->duration > 0) total = av_sat_add64(total, d->packet->duration);
             av_packet_unref(d->packet);
         }
         d->length = av_rescale_q(total, st->time_base, (AVRational){1, d->rate});
-        if (av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD) < 0) av_seek_frame(d->fmt, -1, 0, AVSEEK_FLAG_BYTE);
+        if (d->unclockedRM) {
+            avformat_flush(d->fmt);
+            if (avio_seek(d->fmt->pb, d->dataStart, SEEK_SET) < 0) {
+                fail(error, errorSize, "rewind RealAudio", 0); nff_close(d); return NULL;
+            }
+        } else if (av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD) < 0) av_seek_frame(d->fmt, -1, 0, AVSEEK_FLAG_BYTE);
     }
     return d;
 }
@@ -194,8 +212,10 @@ int nff_audio_streams(const NFFDecoder *d, NFFStreamInfo *out, int max) {
             s->channels = st->codecpar->ch_layout.nb_channels;
             s->sampleRate = st->codecpar->sample_rate;
             s->bits = st->codecpar->bits_per_raw_sample;
+            if (!s->bits) s->bits = av_get_bits_per_sample(st->codecpar->codec_id);
             s->isDefault = (st->disposition & AV_DISPOSITION_DEFAULT) != 0;
-            s->decodable = avcodec_find_decoder(st->codecpar->codec_id) != NULL;
+            s->decodable = s->channels > 0 && s->channels <= 64 && s->sampleRate > 0 &&
+                           avcodec_find_decoder(st->codecpar->codec_id) != NULL;
             snprintf(s->codec, sizeof s->codec, "%s", avcodec_get_name(st->codecpar->codec_id));
             const char *profile = avcodec_profile_name(st->codecpar->codec_id, st->codecpar->profile);
             snprintf(s->profile, sizeof s->profile, "%s", profile ? profile : "");
@@ -351,7 +371,10 @@ bool nff_seek(NFFDecoder *d, int64_t target) {
     int64_t early = target - d->rate / 2; if (early < 0) early = 0;
     int64_t ts = av_rescale_q(early, (AVRational){1, d->rate}, st->time_base);
     index_dsd_position(d, ts);
-    if (av_seek_frame(d->fmt, d->stream, ts, AVSEEK_FLAG_BACKWARD) < 0 && av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_BYTE) < 0)
+    if (d->unclockedRM) {
+        avformat_flush(d->fmt);
+        if (avio_seek(d->fmt->pb, d->dataStart, SEEK_SET) < 0) return false;
+    } else if (av_seek_frame(d->fmt, d->stream, av_sat_add64(ts, d->origin), AVSEEK_FLAG_BACKWARD) < 0 && av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_BYTE) < 0)
         return false;
     avcodec_flush_buffers(d->ctx);
     d->fifoFrames = 0; d->eof = false; d->flushed = false; d->badFrames = 0; d->layoutChanged = false;
@@ -364,7 +387,7 @@ bool nff_seek(NFFDecoder *d, int64_t target) {
             if (mismatched(d, d->frame)) { if (!skip_mismatched(d)) return false; continue; }
             d->badFrames = 0;
             int64_t pts = d->frame->best_effort_timestamp;
-            start = pts == AV_NOPTS_VALUE ? 0 : av_rescale_q(pts, st->time_base, (AVRational){1, d->rate});
+            start = pts == AV_NOPTS_VALUE ? 0 : av_rescale_q(av_sat_sub64(pts, d->origin), st->time_base, (AVRational){1, d->rate});
             d->discard = target > start ? target - start : 0;
             bool ok = append(d, d->frame);
             av_frame_unref(d->frame);
@@ -453,7 +476,7 @@ bool nff_seek_dsd(NFFDecoder *d, int64_t offset) {
     AVStream *st = d->fmt->streams[d->stream];
     int64_t ts = av_rescale_q(offset, (AVRational){1, d->rate}, st->time_base);
     index_dsd_position(d, ts);
-    if (av_seek_frame(d->fmt, d->stream, ts, AVSEEK_FLAG_BACKWARD) < 0) return false;
+    if (av_seek_frame(d->fmt, d->stream, av_sat_add64(ts, d->origin), AVSEEK_FLAG_BACKWARD) < 0) return false;
     d->dsdBytes = 0; d->eof = false;
     // Find where the next packet starts, and drop up to the target.
     int r = av_read_frame(d->fmt, d->packet);
@@ -541,7 +564,7 @@ int nff_read_packet(NFFDecoder *d, uint8_t *out, int capacity, int64_t *sample) 
         memcpy(out, d->packet->data, (size_t)d->packet->size);
         int size = d->packet->size;
         int64_t ts = d->packet->pts != AV_NOPTS_VALUE ? d->packet->pts : d->packet->dts;
-        *sample = ts == AV_NOPTS_VALUE ? -1 : av_rescale_q(ts, st->time_base, (AVRational){1, d->rate});
+        *sample = ts == AV_NOPTS_VALUE ? -1 : av_rescale_q(av_sat_sub64(ts, d->origin), st->time_base, (AVRational){1, d->rate});
         av_packet_unref(d->packet);
         return size;
     }
@@ -552,7 +575,7 @@ bool nff_seek_packets(NFFDecoder *d, int64_t frame) {
     AVStream *st = d->fmt->streams[d->stream];
     av_packet_unref(d->packet);
     int64_t ts = av_rescale_q(frame, (AVRational){1, d->rate}, st->time_base);
-    if (av_seek_frame(d->fmt, d->stream, ts, AVSEEK_FLAG_BACKWARD) < 0
+    if (av_seek_frame(d->fmt, d->stream, av_sat_add64(ts, d->origin), AVSEEK_FLAG_BACKWARD) < 0
         && av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_BYTE) < 0) return false;
     d->eof = false;
     return true;

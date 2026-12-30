@@ -11,6 +11,13 @@ import Foundation
 /// Which LPCM run of a DVD-Video a library track plays, and its place in the library ("<disc>#dvd-1-0-0-92125-3").
 public struct DVDStreamRef: Sendable, Hashable, Codable {
     public var titleSet: Int
+    // Optional so existing encoded LPCM references remain readable.
+    private var audioTitle: Bool?
+    public var isAudioTitle: Bool { audioTitle == true }
+    public init(audioTitleSet: Int, sectors: ClosedRange<Int>) {
+        self.init(titleSet: audioTitleSet, stream: 0, firstSector: sectors.lowerBound, lastSector: sectors.upperBound)
+        audioTitle = true
+    }
     /// The LPCM stream (0–7).
     public var stream: Int
     public var firstSector: Int
@@ -26,13 +33,21 @@ public struct DVDStreamRef: Sendable, Hashable, Codable {
     /// "<path>#dvd-<title set>-<stream>-<first sector>-<last sector>-<track>": unique per track, and enough to
     /// reopen the run without reading the disc's navigation again.
     public func location(path: String, track: Int) -> String {
-        "\(path)#dvd-\(titleSet)-\(stream)-\(firstSector)-\(lastSector)-\(track)"
+        if isAudioTitle { return "\(path)#dvd-audio-\(titleSet)-\(firstSector)-\(lastSector)" }
+        return "\(path)#dvd-\(titleSet)-\(stream)-\(firstSector)-\(lastSector)-\(track)"
     }
 
     /// The run a library location names; nil for every other kind of track.
     public init?(location: String) {
         guard let hash = location.lastIndex(of: "#") else { return nil }
         let tag = location[location.index(after: hash)...]
+        if tag.hasPrefix("dvd-audio-") {
+            let fields = tag.dropFirst("dvd-audio-".count).split(separator: "-", omittingEmptySubsequences: false)
+            guard fields.count == 3, let set = Int(fields[0]), (1...99).contains(set),
+                  let first = Int(fields[1]), let last = Int(fields[2]), first >= 0, first <= last, last <= Int(UInt32.max) else { return nil }
+            self.init(audioTitleSet: set, sectors: first...last)
+            return
+        }
         guard tag.hasPrefix("dvd-") else { return nil }
         let parts = tag.dropFirst(4).split(separator: "-").map { Int($0) }
         guard parts.count == 5, let v = parts[0], let a = parts[1], let first = parts[2], let last = parts[3], parts[4] != nil,
@@ -98,6 +113,7 @@ public struct DVDVideoDisc: Sendable {
 
     public static func read(_ url: URL) throws -> DVDVideoDisc {
         let volume = try DVDVideoVolume.open(url)
+        if volume.hasDVDAudio && volume.files["VIDEO_TS.IFO"] == nil { throw DVDVideoError.dvdAudioOnly }
         let manager = try DVDVideoManager.parse(try volume.contents(of: "VIDEO_TS.IFO"))
         var albums: [Album] = []
         var excluded: [Exclusion] = []

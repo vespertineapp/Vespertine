@@ -1,5 +1,5 @@
 //
-// Vespertine: formats Vespertine can't decode, named plainly instead of failing with a vague error: Dolby AC-4 and
+// Vespertine: format identification and fallback messages for unsupported Dolby AC-4 presentations and
 // MPEG-H 3D Audio (no decoder in macOS or in the bundled FFmpeg), and MQA and Auro-3D, which are ordinary PCM to
 // Vespertine and play as exactly that. Text only: these are trademarks, and Vespertine names the file's format.
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -35,7 +35,9 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     /// What a file that can't play says when played.
     public var failure: String {
         switch self {
-        case .ac4, .mpegH:
+        case .ac4:
+            String(localized: "This Dolby AC-4 stream can't be played. It may be damaged or use an unsupported presentation.")
+        case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
                    comment: "Why a file can't be played, in “This file can't be played (…).” %@ is an audio format: Dolby AC-4, or MPEG-H 3D Audio (also used by Sony 360 Reality Audio).")
         case .mqa, .auro3D: note
@@ -60,7 +62,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
             // An MPEG-H audio stream (MHAS) starts with a sync packet: 0xC0 0x01 0xA5.
             guard let head = bytes(url, 3) else { return nil }
             return head == [0xC0, 0x01, 0xA5] ? .mpegH : nil
-        case "mp4", "m4a", "m4b", "mov":
+        case "mp4", "m4a", "m4b", "m4v", "mov":
             return MP4.audioSampleEntry(url).flatMap(Self.init(sampleEntry:))
         default:
             return nil
@@ -146,7 +148,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
 enum MP4 {
     /// The four-character code of the first sound track's sample description ("mp4a", "alac", "ec-3", "ac-4", "mhm1" …).
     static func audioSampleEntry(_ url: URL) -> String? {
-        guard let file = try? FileHandle(forReadingFrom: url), let size = try? file.seekToEnd() else { return nil }
+        guard let file = try? PlaybackFile(forReadingFrom: url), let size = try? file.seekToEnd() else { return nil }
         defer { try? file.close() }
 
         func box(at offset: UInt64, end: UInt64) -> (type: String, body: UInt64, end: UInt64)? {

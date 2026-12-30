@@ -133,3 +133,9 @@ If your measurement disagrees with what Vespertine shows, please open an issue w
 - the `vespertine-probe play` output,
 - your device,
 - the file's format.
+
+## Disc streams and AC-4 on Mac
+
+The automated transport stream fixtures check 24-bit 96 kHz stereo LPCM, channel order, seeking and the selected Dolby Digital or Dolby Digital Plus stream's carrier against the same elementary stream. In a separate local comparison, all 18 excerpts (six M2TS, five AOB and seven VOB) yielded identical interleaved Float32 samples to the FFmpeg CLI for the selected stream, with Dolby dynamic range compression disabled on both sides. This checks demuxing and sample conversion against the same decoder family. It cannot establish full-disc continuity or receiver lock.
+
+For AC-4, set `VESPERTINE_AC4_DIR` to a local folder of unprotected test tracks and run `swift test --filter 'ExpandedPlaybackTests|ContainerLibraryTests'` in `Packages/VespertineKit`. The opt-in checks cover library metadata, duration, level, end of stream and a midpoint seek compared with sequential playback. The IMS tracks tested played through as stereo PCM. This is a playback and seek check, without a Dolby reference decode or an immersive rendering comparison. AC-4 is lossy and the output does not qualify for the bit-perfect badge.

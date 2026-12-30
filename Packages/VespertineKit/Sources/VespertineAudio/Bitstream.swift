@@ -429,9 +429,12 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: format.carrierRate(for: source.sampleRate), channels: 2, interleaved: true)!
     }
 
-    static func open(url: URL) throws -> BitstreamDecoder {
+    static func open(url: URL, stream: Int? = nil) throws -> BitstreamDecoder {
         let ext = url.pathExtension.lowercased()
-        let source: DolbyFrameSource = SourceOpener.dolbyExtensions.contains(ext) ? try ElementaryDolbySource(url: url) : try MP4DolbySource(url: url)
+        let source: DolbyFrameSource
+        if SourceOpener.dolbyExtensions.contains(ext) { source = try ElementaryDolbySource(url: url) }
+        else if FFmpegDecoder.extensions.contains(ext) { source = try ContainerDolbySource(url: url, stream: stream) }
+        else { source = try MP4DolbySource(url: url) }
         let d = BitstreamDecoder(url: url, source: source)
         try d.open()
         return d
@@ -474,9 +477,18 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         // Land on the exact carrier frame (bursts are silent after their payload, so this is safe).
         let skip = Int(frame - position_)
         if skip > 0 {
-            while pendingSamples.count < skip * 2, !done { try refill() }
-            let n = min(skip, pendingSamples.count / 2)
-            pendingSamples.removeFirst(n * 2); position_ += AVAudioFramePosition(n)
+            // A sparse container index can land far before the target. Discard a burst at a time.
+            var remaining = skip
+            while remaining > 0 {
+                if pendingSamples.isEmpty {
+                    if done { break }
+                    try refill()
+                }
+                let n = min(remaining, pendingSamples.count / 2)
+                pendingSamples.removeFirst(n * 2)
+                position_ += AVAudioFramePosition(n)
+                remaining -= n
+            }
         }
     }
 

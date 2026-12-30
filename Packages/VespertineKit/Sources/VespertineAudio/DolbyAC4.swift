@@ -2,18 +2,14 @@
 // Vespertine: Dolby AC-4 (immersive stereo and Atmos Music masters in MP4).
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// AC-4 is Dolby's newer codec, used for its 2024 immersive-stereo masters ('ac-4' in an MP4 with the `dby1` brand).
-// macOS reads the container and names the codec, but ships no AC-4 decoder (AVURLAsset.isPlayable is false and Core
-// Audio's file readers return 'wht?'), and FFmpeg has none either. Vespertine can't play these files; it can say what
-// they are, so the library doesn't label them a lossless 16-bit "MP4" and the player doesn't call them unrecognized.
-//
-
+// AVFoundation can identify some tracks even when the channel decoder cannot open them.
 import AVFoundation
 import CoreMedia
 import Foundation
 
 public enum DolbyAC4 {
     public static let codecName = "Dolby AC-4"
+    public static let channelCodec = "Dolby AC-4 (channel PCM)"
     /// Core Audio's format ID: 'ac-4'.
     static let formatID: AudioFormatID = 0x6163_2D34
     static let containerExtensions: Set<String> = ["mp4", "m4a", "m4b", "m4v", "mov"]

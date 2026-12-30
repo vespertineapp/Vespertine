@@ -686,7 +686,7 @@ public final class RendererPlayback: @unchecked Sendable {
         let limits = renderer.limits
         let wholeFile = item.regionStartFrame == nil && item.regionFrameLength == nil && item.sacdArea == nil && item.dvd == nil
             && item.audioStream == nil && url.isFileURL
-        let fitted = limits.flatMap { limits in described.map { StreamNegotiation.plan(source: $0.format, mime: wholeFile ? MediaType.mime(forExtension: url.pathExtension) : nil, limits: limits) } }
+        let fitted = limits.flatMap { limits in described.map { StreamNegotiation.plan(source: $0.format, mime: wholeFile ? MediaType.originalMime(url: url, source: $0.format) : nil, limits: limits) } }
         let decision = RendererMode.decide(item: item, url: url, source: described?.format, settings: settings, capabilities: renderer.capabilities, limits: limits)
         let info = metadataProvider?(item) ?? RendererTrackInfo(title: url.deletingPathExtension().lastPathComponent)
         var processing: [SignalPath.RendererStage.Processing] = []

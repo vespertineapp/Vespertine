@@ -7,6 +7,14 @@ import VespertineLibrary
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Several supported audio containers are classified as movies or generic data by macOS.
+enum MusicImportTypes {
+    static let allowed: [UTType] = [.folder, .audio] + LibraryScanner.audioExtensions.sorted().compactMap { ext in
+        guard let type = UTType(filenameExtension: ext), !type.conforms(to: .audio) else { return nil }
+        return type
+    }
+}
+
 struct MainWindow: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
@@ -54,7 +62,7 @@ struct MainWindow: View {
             }
         }
         // SACD images (.iso) are disk images, not audio, to macOS.
-        .fileImporter(isPresented: $model.showImporter, allowedContentTypes: [.folder, .audio] + [UTType(filenameExtension: "iso")].compactMap { $0 },
+        .fileImporter(isPresented: $model.showImporter, allowedContentTypes: MusicImportTypes.allowed,
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { model.importFolders(urls) }
         }

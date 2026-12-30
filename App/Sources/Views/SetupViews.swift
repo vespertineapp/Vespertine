@@ -85,7 +85,7 @@ struct SetupFlow: View {
         .background { SetupBackdrop(step: step).ignoresSafeArea() }
         .toolbar(.hidden, for: .windowToolbar)
         .tint(Palette.brass)
-        .fileImporter(isPresented: $model.showImporter, allowedContentTypes: [.folder, .audio] + [UTType(filenameExtension: "iso")].compactMap { $0 },
+        .fileImporter(isPresented: $model.showImporter, allowedContentTypes: MusicImportTypes.allowed,
                       allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { model.importFolders(urls) }
         }

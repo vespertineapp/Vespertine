@@ -52,7 +52,7 @@ public enum RendererMode {
         let accepts: (String) -> Bool = { capabilities.entries.isEmpty || capabilities.accepts(mime: $0) }
         let wholeFile = item.regionStartFrame == nil && item.regionFrameLength == nil && item.sacdArea == nil && item.dvd == nil
             && item.audioStream == nil && url.isFileURL
-        let mime = MediaType.mime(forExtension: url.pathExtension)
+        let mime = MediaType.originalMime(url: url, source: source)
         // DSD is passed through only as a file the renderer lists; it can't be processed into FLAC without becoming PCM.
         let fitted: StreamPlan? = if let limits, let source { StreamNegotiation.plan(source: source, mime: wholeFile ? mime : nil, limits: limits) } else { nil }
         if reasons.isEmpty, wholeFile, let mime, accepts(mime), fitted?.original ?? true { return .passThrough(mime: mime) }

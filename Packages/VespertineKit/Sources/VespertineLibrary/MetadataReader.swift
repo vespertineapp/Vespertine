@@ -13,6 +13,11 @@ public enum MetadataReader {
     /// Reads one file. `artwork` receives the embedded (or folder) cover. `original` is the real
     /// file when `url` is a local stand-in for it (see RemoteMetadata); folder art is looked up there.
     public static func read(url: URL, artwork: ArtworkStore?, folderArt: FolderArtCache? = nil, original: URL? = nil) throws -> Track {
+        try read(url: url, artwork: artwork, folderArt: folderArt, original: original, container: nil)
+    }
+
+    static func read(url: URL, artwork: ArtworkStore?, folderArt: FolderArtCache?, original: URL? = nil,
+                     container: SourceInspector.ContainerInspection?) throws -> Track {
         let home = original ?? url
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         // Bare Dolby streams (.ac3/.ec3) have no tag format: take what the decoder knows and the file name.
@@ -30,14 +35,16 @@ public enum MetadataReader {
             }
         }
         let props = file?.properties
-        let md = file?.metadata ?? containerMetadata(url)
+        let md = file?.metadata ?? containerMetadata(container?.tags ?? SourceInspector.containerTags(url))
 
-        let inspected = try? SourceInspector.inspectWithDuration(url)
+        let inspected = container.map { (format: $0.format, duration: $0.duration) } ?? (try? SourceInspector.inspectWithDuration(url))
         // No decoder opened it, but the container may still say what it is (Dolby AC-4): better than the tag reader's guess,
         // whose "MP4" and the sample entry's stock 16 bits read as a lossless 16-bit file.
         let format = inspected?.format ?? SourceInspector.undecodableFormat(url)
         // A file nothing here decodes (AC-4, MPEG-H) is listed under its name rather than as a failed or unnamed file.
         let undecodable = inspected == nil ? SourceInspector.undecodable(url) : nil
+        // Video-only files and malformed streams must not become phantom lossless library entries.
+        if file == nil, inspected == nil, undecodable == nil { throw SourceOpenerError.unsupported(url) }
         let codec = undecodable?.name ?? format?.codec ?? (props?.formatName ?? url.pathExtension.uppercased())
         let isDSD = format?.encoding == .dsd
         let isLossless = undecodable == nil && (format.map { $0.encoding != .lossy } ?? !lossyCodecs.contains(codec))
@@ -94,7 +101,7 @@ public enum MetadataReader {
             sampleRate: format?.sampleRate ?? props?.sampleRate ?? 0,
             bitDepth: isDSD ? nil : (format?.bitDepth ?? (isLossless ? props?.bitDepth : nil)),
             channels: format?.channels ?? Int(props?.channelCount ?? 2),
-            duration: props?.duration ?? inspected?.duration ?? 0, bitrate: dtsInPCM ? nil : props?.bitrate,
+            duration: codec == DolbyAC4.channelCodec ? (inspected?.duration ?? 0) : (props?.duration ?? inspected?.duration ?? 0), bitrate: dtsInPCM ? nil : props?.bitrate,
             cueStartFrame: nil, cueFrameLength: nil,
             title: title,
             artist: md.artist.flatMap(nonEmpty) ?? inferred?.artist,
@@ -195,9 +202,8 @@ public enum MetadataReader {
     }
 
     /// Tags from containers the tag reader doesn't know (Matroska, via FFmpeg).
-    static func containerMetadata(_ url: URL) -> AudioMetadata {
+    static func containerMetadata(_ tags: [String: String]) -> AudioMetadata {
         let md = AudioMetadata()
-        let tags = SourceInspector.containerTags(url)
         md.title = tags["title"]
         md.artist = tags["artist"]
         md.albumArtist = tags["album_artist"]

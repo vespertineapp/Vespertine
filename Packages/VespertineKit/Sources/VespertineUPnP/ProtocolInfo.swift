@@ -41,6 +41,13 @@ public enum MediaType {
         return aliases.first { $0.contains(base) }?.first ?? base
     }
 
+    /// MP4 acceptance generally covers AAC and ALAC. A renderer needs a compatible
+    /// rendition of AC-4 even if it accepts the enclosing M4A file type.
+    static func originalMime(url: URL, source: SourceFormat?) -> String? {
+        if source?.codec == DolbyAC4.channelCodec || source?.codec == DolbyAC4.codecName { return nil }
+        return mime(forExtension: url.pathExtension)
+    }
+
     public static func mime(forExtension ext: String) -> String? {
         switch ext.lowercased() {
         case "flac": "audio/flac"
