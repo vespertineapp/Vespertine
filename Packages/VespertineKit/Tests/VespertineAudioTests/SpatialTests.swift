@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import AudioToolbox
 import AVFAudio
 import Foundation
 import Testing
@@ -9,6 +10,32 @@ import Testing
 
 @Suite("Spatial Audio")
 struct SpatialTests {
+    @Test("Fixed mode accepts a read-only tracking switch only when it is already off")
+    func readOnlyHeadTracking() throws {
+        let readOnly: (UInt32) -> OSStatus = { _ in kAudioUnitErr_PropertyNotWritable }
+        try SpatialRenderer.configureHeadTracking(enabled: false, write: readOnly, read: { 0 })
+        for state: UInt32? in [1, nil] {
+            #expect(throws: SpatialError.self) {
+                try SpatialRenderer.configureHeadTracking(enabled: false, write: readOnly, read: { state })
+            }
+        }
+        #expect(throws: SpatialError.self) {
+            try SpatialRenderer.configureHeadTracking(enabled: true, write: readOnly, read: { 0 })
+        }
+        #expect(throws: SpatialError.self) {
+            try SpatialRenderer.configureHeadTracking(enabled: false, write: { _ in kAudio_ParamError }, read: { 0 })
+        }
+        for enabled in [true, false] {
+            try SpatialRenderer.configureHeadTracking(enabled: enabled, write: { requested in
+                #expect(requested == (enabled ? 1 : 0))
+                return noErr
+            }, read: {
+                Issue.record("A successful write should not need a read")
+                return nil
+            })
+        }
+    }
+
     @Test("Incomplete frames never reach the spatial mixer")
     func shortInput() throws {
         let layout = try #require(ChannelLayouts.layout(channels: 6))

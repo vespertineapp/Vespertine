@@ -33,6 +33,16 @@ public final class SpatialRenderer: @unchecked Sendable {
     let unit: AudioUnit
     let bridge: OpaquePointer
 
+    // On Sonoma the mixer can report a read-only head-tracking switch that is already off.
+    // A fixed render is safe only if the mixer confirms that state. Never emulate a tracking request.
+    static func configureHeadTracking(enabled: Bool, write: (UInt32) -> OSStatus, read: () -> UInt32?) throws {
+        let status = write(enabled ? 1 : 0)
+        if status == noErr { return }
+        guard status == kAudioUnitErr_PropertyNotWritable, !enabled, read() == 0 else {
+            throw SpatialError.unavailable(status, "head tracking")
+        }
+    }
+
     public init(inputLayout: AVAudioChannelLayout, channels: Int, sampleRate: Double, maxFrames: UInt32, mode: SpatialMode) throws {
         guard mode != .off, channels > 0, channels == Int(inputLayout.channelCount),
               maxFrames > 0, sampleRate.isFinite, sampleRate > 0 else {
@@ -72,7 +82,16 @@ public final class SpatialRenderer: @unchecked Sendable {
             try set(kAudioUnitProperty_SpatialMixerOutputType, kAudioUnitScope_Global, 0, UInt32(1) /* kSpatialMixerOutputType_Headphones */, "output type")
             // Personalized Spatial Audio when the listener has a profile; the default HRTF otherwise.
             try? set(kAudioUnitProperty_SpatialMixerPersonalizedHRTFMode, kAudioUnitScope_Global, 0, AUSpatialMixerPersonalizedHRTFMode.auto.rawValue, "personalized HRTF")
-            try set(kAudioUnitProperty_SpatialMixerEnableHeadTracking, kAudioUnitScope_Global, 0, UInt32(mode == .headTracked ? 1 : 0), "head tracking")
+            let tracking = kAudioUnitProperty_SpatialMixerEnableHeadTracking
+            try Self.configureHeadTracking(enabled: mode == .headTracked, write: { requested in
+                var value = requested
+                return AudioUnitSetProperty(unit, tracking, kAudioUnitScope_Global, 0, &value, UInt32(MemoryLayout<UInt32>.size))
+            }, read: {
+                var value = UInt32.max
+                var size = UInt32(MemoryLayout<UInt32>.size)
+                let result = AudioUnitGetProperty(unit, tracking, kAudioUnitScope_Global, 0, &value, &size)
+                return result == noErr && size == UInt32(MemoryLayout<UInt32>.size) ? value : nil
+            })
             status = AudioUnitInitialize(unit)
             guard status == noErr else { throw SpatialError.unavailable(status, "initialize") }
             guard let bridge = nrt_spatial_create(unit, UInt32(channels), maxFrames) else { throw SpatialError.unavailable(-1, "bridge") }
