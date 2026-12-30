@@ -327,7 +327,7 @@ public struct RoomChannelDesign: Sendable {
 
     /// The correction alone (dB, no preamp) at each of `frequencies`.
     public func correctionDB(at frequencies: [Double]) -> [Double] {
-        EQPreset(name: "", bands: bands).responseDB(at: frequencies, sampleRate: RoomFilterDesigner.designRate)
+        EQPreset(name: "", bands: bands).responseDB(at: frequencies, sampleRate: RoomFilterDesigner.designRate, limit: RoomCorrectionPlayback.maxBandsPerChannel)
     }
 
     /// Smoothed measurement plus correction (no preamp): what the speaker should measure after correction.
@@ -385,20 +385,30 @@ public enum RoomFilterDesigner {
 
     public static func design(channels: [RoomSpeaker: RoomCurve], options: RoomFilterDesignOptions = .default) throws -> RoomCorrectionDesign {
         var out: [RoomSpeaker: RoomChannelDesign] = [:]
-        for speaker in RoomSpeaker.allCases { if let c = channels[speaker] { out[speaker] = try design(c, options: options) } }
+        for speaker in RoomSpeaker.allCases {
+            guard let c = channels[speaker] else { continue }
+            out[speaker] = try design(c, options: options, subwoofer: speaker == .lfe)
+        }
         return RoomCorrectionDesign(channels: out, options: options)
     }
 
-    public static func design(_ measurement: RoomCurve, options: RoomFilterDesignOptions = .default) throws -> RoomChannelDesign {
+    public static func design(_ measurement: RoomCurve, options: RoomFilterDesignOptions = .default, subwoofer: Bool = false) throws -> RoomChannelDesign {
+        var options = options
+        if subwoofer { options.maxBoostDB = 0 }
         let smooth = measurement.smoothed(octaves: options.smoothingOctaves)
         let broad = measurement.smoothed(octaves: 1.0 / 3)
-        let reference = smooth.meanDB(in: 200...2_000)
-        let rollOff = findRollOff(broad, reference: reference)
+        let reference = smooth.meanDB(in: subwoofer ? 35...80 : 200...2_000)
+        let rollOff = findRollOff(broad, reference: reference, startHz: subwoofer ? 50 : 200)
         let low = max(options.range.lowerBound, rollOff, measurement.frequencies[0])
-        let high = min(options.range.upperBound, measurement.frequencies[measurement.frequencies.count - 1])
+        let high = min(options.range.upperBound, measurement.frequencies[measurement.frequencies.count - 1], subwoofer ? 120 : .infinity)
+        let offset = targetOffset(smooth, options: options, subwoofer: subwoofer)
+        // A high-frequency-only refit leaves the sub untouched.
+        if subwoofer && high <= low * 1.1 {
+            return RoomChannelDesign(bands: [], preampDB: 0, rollOffHz: rollOff, fitBand: high...high, measured: smooth,
+                                     targetDB: smooth.frequencies.map { options.target.db(at: $0) + offset })
+        }
         guard high > low * 1.1 else { throw RoomFilterDesignError.nothingInRange }
 
-        let offset = targetOffset(smooth, options: options)
         func target(_ hz: Double) -> Double { options.target.db(at: hz) + offset }
 
         // Fit grid, and a check grid over everything for the boost limits.
@@ -412,7 +422,7 @@ public enum RoomFilterDesigner {
         let checkGrid: [Double] = lowCheck + highCheck
 
         var fitter = Fitter(grid: grid, error0: error0, checkGrid: checkGrid, rollOff: rollOff, options: options)
-        let maxBands = min(options.maxBands, EQPreset.maxBands)
+        let maxBands = min(options.maxBands, RoomCorrectionPlayback.maxBandsPerChannel)
         // Places where a band was tried and didn't help (a boost the limits forbid, say): not tried again.
         var excluded = Set<Int>()
         var attempts = 0
@@ -425,7 +435,7 @@ public enum RoomFilterDesigner {
                 if best == nil || e[i] > best!.score { best = (i, e[i], false) }
             }
             // … or a broad, shallow dip, counted at half weight (the fit is cut-dominant).
-            for i in grid.indices where -e[i] > options.toleranceDB && error0[i] > -nullDepthDB && broadError[i] < -options.toleranceDB
+            for i in grid.indices where options.maxBoostDB > 0 && -e[i] > options.toleranceDB && error0[i] > -nullDepthDB && broadError[i] < -options.toleranceDB
                 && !excluded.contains(i) {
                 let deficit = min(-e[i], -broadError[i] - fitter.correction(at: i))
                 if deficit > options.toleranceDB, best == nil || deficit * 0.5 > best!.score { best = (i, deficit * 0.5, true) }
@@ -472,23 +482,24 @@ public enum RoomFilterDesigner {
     }
 
     /// Target level: the (smoothed) measurement's mean from 200 Hz to 2 kHz equals the target's mean there.
-    static func targetOffset(_ smooth: RoomCurve, options: RoomFilterDesignOptions) -> Double {
-        let refBand = smooth.frequencies.filter { $0 >= 200 && $0 <= 2_000 }
+    static func targetOffset(_ smooth: RoomCurve, options: RoomFilterDesignOptions, subwoofer: Bool = false) -> Double {
+        let reference: ClosedRange<Double> = subwoofer ? 35...80 : 200...2_000
+        let refBand = smooth.frequencies.filter { reference.contains($0) }
         let targetMean = refBand.isEmpty ? 0 : refBand.map { options.target.db(at: $0) }.reduce(0, +) / Double(refBand.count)
-        return smooth.meanDB(in: 200...2_000) - targetMean
+        return smooth.meanDB(in: reference) - targetMean
     }
 
     /// The target on `smooth`'s frequencies, at its level.
-    public static func targetDB(for smooth: RoomCurve, options: RoomFilterDesignOptions) -> [Double] {
-        let offset = targetOffset(smooth, options: options)
+    public static func targetDB(for smooth: RoomCurve, options: RoomFilterDesignOptions, subwoofer: Bool = false) -> [Double] {
+        let offset = targetOffset(smooth, options: options, subwoofer: subwoofer)
         return smooth.frequencies.map { options.target.db(at: $0) + offset }
     }
 
     /// Going down from 200 Hz, where the (third-octave smoothed) response first falls more than 6 dB under the
     /// 200 Hz to 2 kHz level; the lowest measured frequency when it never does.
-    static func findRollOff(_ curve: RoomCurve, reference: Double) -> Double {
+    static func findRollOff(_ curve: RoomCurve, reference: Double, startHz: Double = 200) -> Double {
         let threshold = reference - rollOffDropDB
-        var i = curve.frequencies.lastIndex { $0 <= 200 } ?? 0
+        var i = curve.frequencies.lastIndex { $0 <= startHz } ?? 0
         while i > 0 {
             if curve.db[i - 1] < threshold {
                 // Interpolate the crossing between i-1 and i (log frequency).
@@ -517,7 +528,7 @@ public enum RoomFilterDesigner {
     static func enforceBoostLimit(_ bands: [EQBand], checkGrid: [Double], rollOff: Double, options: RoomFilterDesignOptions) -> [EQBand] {
         var bands = bands
         for _ in 0..<20 {
-            let c = EQPreset(name: "", bands: bands).responseDB(at: checkGrid, sampleRate: designRate)
+            let c = EQPreset(name: "", bands: bands).responseDB(at: checkGrid, sampleRate: designRate, limit: RoomCorrectionPlayback.maxBandsPerChannel)
             var excess = 0.0
             for (i, f) in checkGrid.enumerated() { excess = max(excess, c[i] - (f < rollOff ? 0.5 : options.maxBoostDB)) }
             guard excess > 0.001 else { break }
@@ -531,7 +542,7 @@ public enum RoomFilterDesigner {
     /// Minus the combined response's peak (plus a margin) when it rises above 0 dB at any common rate; else 0.
     static func preamp(for bands: [EQBand]) -> Double {
         guard !bands.isEmpty else { return 0 }
-        let peak = checkRates.map { EQPreset(name: "", bands: bands).peakDB(sampleRate: $0) }.max() ?? 0
+        let peak = checkRates.map { EQPreset(name: "", bands: bands).peakDB(sampleRate: $0, limit: RoomCorrectionPlayback.maxBandsPerChannel) }.max() ?? 0
         guard peak > 0.001 else { return 0 }
         return -((peak + headroomMarginDB) * 10).rounded(.up) / 10
     }
@@ -669,7 +680,7 @@ public enum RoomFilterDesigner {
 
         static func response(_ b: Band, _ frequencies: [Double]) -> [Double] {
             EQPreset(name: "", bands: [EQBand(kind: .peak, frequency: pow(2, b.logF), gainDB: b.gain, q: pow(2, b.logQ))])
-                .responseDB(at: frequencies, sampleRate: RoomFilterDesigner.designRate)
+                .responseDB(at: frequencies, sampleRate: RoomFilterDesigner.designRate, limit: RoomCorrectionPlayback.maxBandsPerChannel)
         }
     }
 }

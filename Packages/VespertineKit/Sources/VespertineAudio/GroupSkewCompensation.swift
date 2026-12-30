@@ -47,7 +47,7 @@ public enum GroupSkewCompensation {
     /// measured with the follower drift-corrected or not as `corrected` says.
     public static func apply(measuredFrames: Double, rate: Double, to group: SpeakerGroup, followerUID: String, leaderSpeaker: UUID, followerSpeaker: UUID,
                              corrected: Bool, rateTrimPPM: Double? = nil) -> Result? {
-        guard rate > 0, measuredFrames.isFinite, followerUID != group.clockLeaderUID,
+        guard rate.isFinite, rate > 0, measuredFrames.isFinite, followerUID != group.clockLeaderUID,
               let followerIndex = group.members.firstIndex(where: { $0.deviceUID == followerUID }),
               let leaderIndex = group.members.firstIndex(where: { $0.deviceUID == group.clockLeaderUID }) else { return nil }
         let measured = measuredFrames / rate * 1000
@@ -64,6 +64,8 @@ public enum GroupSkewCompensation {
         // would find it measured under other settings and drop it.
         out.members[leaderIndex].skewContext = SpeakerGroup.Member.SkewContext(driftCorrected: false, driftQuality: group.members[leaderIndex].driftQuality,
                                                                               sampleRate: rate)
+        // Do not certify a previous rate trim under a freshly measured clock context.
+        out.members[followerIndex].rateTrimPPM = 0
         if let rateTrimPPM, rateTrimPPM.isFinite { out.members[followerIndex].rateTrimPPM = min(max(rateTrimPPM, SpeakerGroup.Member.rateTrimRangePPM.lowerBound), SpeakerGroup.Member.rateTrimRangePPM.upperBound) }
         return Result(group: out, measuredMs: measured, acousticMs: acoustic, electronicMs: electronic)
     }

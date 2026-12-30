@@ -1,8 +1,8 @@
 # Room correction
 
-Vespertine can measure your speakers at your listening seat with a calibrated USB measurement microphone (miniDSP
-UMIK-1), line them up in time and level, and fit parametric filters that cut the room's bass peaks, separately for
-each speaker (stereo or 5.1; 5.1 is tested with simulated rooms and imported profiles, not yet in a real 5.1 room). It
+Vespertine can measure your speakers with a calibrated microphone, align arrivals, match the main speakers' levels
+and fit parametric filters for each speaker. A single output supports stereo or 5.1. A speaker group uses its own
+layout. Coverage of 5.1 includes simulated rooms and imported profiles. A physical 5.1 room still needs verification. It
 can also play filters made elsewhere: REW's Equalizer APO export (each speaker's delay, level and parametric filters)
 or impulse responses (convolution filters). It is off unless you turn it on, it is bound to the output it was measured
 on (or imported for), and while it is on the signal path says **ROOM CORRECTION** and playback is not bit-perfect.
@@ -15,8 +15,12 @@ on (or imported for), and while it is on the signal path says **ROOM CORRECTION*
 2. **Measure…** opens the wizard, with the **Room Portrait**: a top-down sketch of the room with the speakers, the seat
    and the microphone spots. The spot to measure glows with the microphone on it, the speaker playing sends its sound
    toward the seat, and measured spots fill in.
-   - **Set Up**: UMIK-1 on a stand at ear height at your seat, pointing straight up; choose its 90° calibration file
-     (miniDSP's download for your serial number). Choose **Stereo** or **5.1 surround** (on an output with six channels
+   - In **Set Up**, choose the exact microphone and, for an interface, the input channel. Refresh after connecting
+     hardware. The wizard preselects a UMIK only if exactly one is present. Place an omnidirectional measurement
+     mic on a stand at ear height at your seat. For an upward-pointing mic, choose its serial-specific 90° file.
+     Check the manufacturer's orientation and calibration, especially when swapping microphones on an XLR input.
+     The wizard remembers a valid path separately for each device and channel. Re-select a previously shared file
+     once to associate it with the correct input. Choose **Stereo** or **5.1 surround** (on an output with six channels
      or more) and how many spots to measure (five by default: the seat, then left, right, in front and behind, about
      a head's width out).
    - **Allow**: macOS asks once whether Vespertine may use the microphone. It listens only while a measurement runs.
@@ -36,18 +40,30 @@ on (or imported for), and while it is on the signal path says **ROOM CORRECTION*
      (L R C LFE Ls Rs); single-channel files go to the speaker their names point to ("…_L.wav", "Right.flac"), or else
      in order; one filter alone corrects both speakers. Up to 5.5 s at 48 kHz (262,144 taps at the playing rate).
    - **Vespertine Room Profile…**: a `room-profile.json` from a measurement folder or an export.
-4. **Export**: Equalizer APO text (which Import reads back; impulse responses are named in a comment, not exported),
-   or the Vespertine profile.
+4. **Export** writes Equalizer APO text or the Vespertine profile. Use JSON to preserve a custom speaker map,
+   height channels or impulse responses. APO import supports the stereo and 5.1 channel names above.
+5. **Use a simulated room** runs the wizard without playing or recording audio. It uses a flat simulated
+   calibration. You can inspect its files and graphs. Saving it as a live correction is disabled.
 
 The graph's **Before / After (predicted)** switch morphs the bold curve between the measurement and the measurement
-plus filters. "After" is **predicted**, not measured: to see what the room really does, measure again with correction
-on. Imported profiles have no measurement to compare against: the graph shows what their correction does to each
-speaker.
+plus the fitted EQ at the chosen strength. It predicts response shape. The wizard plays its stimulus directly, so repeating
+the wizard measures the untreated path again. To verify the result acoustically, play a known reference through
+corrected playback and measure it independently from the same position. Imported filters have a transfer curve.
 
-The output is measured at the sample rate it is set to and nothing on it is changed. The measurement itself runs at a rate
-the microphone supports (a UMIK-1 records at 48 kHz, some units at 44.1 kHz), not the output's: the stimulus is converted
-to the output's rate before it plays, and the microphone is recorded in whatever PCM format it offers and converted to
-Float32. The microphone's own rate is put back afterwards. Every measurement folder
+A single output keeps its current rate. Vespertine converts the stimulus for that output and records a separate
+microphone at a supported rate from 44.1 through 96 kHz. A duplex interface used for both keeps its current rate.
+A group temporarily opens its members at a rate they share with the microphone. On release Vespertine attempts
+to restore the previous formats. Check the readback in Audio MIDI Setup after a first run with a new driver.
+
+Calibration text uses positive frequencies in Hz and response levels in dB, separated by whitespace or comma and
+space. Use decimal points. A consistent third phase column is validated and ignored. This is magnitude calibration.
+The sensitivity entry is metadata. The result does not establish absolute sound pressure.
+
+A full-range speaker supplies timing for a subwoofer. LFE filters use a 35–80 Hz reference and only cut, with
+centres at or below 120 Hz. The subwoofer does not participate in the main speakers' level matching. Check its
+level and crossover independently. A speaker group needs a full-range speaker on its clock leader.
+
+Every measurement folder
 (`~/Documents/Vespertine Room Measurements/<date-time>/`) keeps the raw recordings, the session, the calibrated
 responses (CSV and plot), `room-profile.json` and `room-correction-predicted.png`.
 

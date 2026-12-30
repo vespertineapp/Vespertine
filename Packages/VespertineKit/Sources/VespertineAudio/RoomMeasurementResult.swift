@@ -41,7 +41,9 @@ public struct RoomMeasurementResult: Sendable {
             guard !measured.isEmpty else { continue }
             curves[speaker] = try RoomCurve.powerAverage(measured.map { try RoomCurve($0) })
             let power: Double = measured.map { pow(10, $0.levelDB / 10) }.reduce(0, +) / Double(measured.count)
-            levels[speaker] = 10 * log10(power)
+            // A subwoofer has no meaningful 200 Hz–2 kHz reference. Keep its calibrated
+            // playback trim and arrival, and match only the full-range speakers together.
+            if speaker != .lfe { levels[speaker] = 10 * log10(power) }
         }
         let design = try RoomFilterDesigner.design(channels: curves, options: options)
         var profile = design.profile(name: name, sessionID: session.id, deviceUID: session.deviceUID, channelMap: map, micSerial: micSerial,

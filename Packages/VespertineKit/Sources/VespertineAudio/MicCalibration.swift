@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // A file is an optional quoted header ("Sens Factor =-1.203dB, SERNO: 0000001"), optional comment lines, then one
-// frequency (Hz) and level (dB) pair per row. The levels are the microphone's own response, which measurements have to
+// frequency (Hz) and level (dB) pair per row, optionally followed by phase in degrees. The levels are the microphone's own response, which measurements have to
 // subtract (REW's convention for .cal files), so `compensationDB` is their negative. The sensitivity factor is only
 // recorded here: turning it into absolute SPL needs the input gain too, which this file doesn't know.
 //
@@ -60,21 +60,33 @@ public struct MicCalibration: Hashable, Sendable {
         guard let text = String(data: data, encoding: .utf8) else { throw MicCalibrationError.notText }
         var serial: String?, sensitivity: Double?
         var points: [Point] = []
-        for (index, raw) in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
+        var levels: [Double: Double] = [:]
+        var columns: Int?
+        let body = text.first == "\u{FEFF}" ? text.dropFirst() : text[...]
+        for (index, raw) in body.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
             let line = index + 1
             let trimmed = raw.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty || trimmed.hasPrefix("*") { continue }
+            if trimmed.isEmpty || trimmed.hasPrefix("*") || trimmed.hasPrefix("#") || trimmed.hasPrefix(";") { continue }
+            if points.isEmpty && trimmed.lowercased().hasSuffix("calibration data") { continue }
             if trimmed.hasPrefix("\"") {
                 if trimmed.contains("Sens Factor") || trimmed.contains("SERNO") { try header(trimmed, serial: &serial, sensitivity: &sensitivity) }
                 continue
             }
-            let fields = trimmed.split(whereSeparator: { $0 == "\t" || $0 == " " })
-            guard fields.count == 2, let hz = number(fields[0]), let db = number(fields[1]) else { throw MicCalibrationError.malformedRow(line: line) }
+            // REW uses comma-space as a delimiter. Never split a decimal comma into two values.
+            let fields = trimmed.replacingOccurrences(of: ", ", with: " ").split(whereSeparator: { $0 == "\t" || $0 == " " })
+            guard (2...3).contains(fields.count), columns == nil || columns == fields.count,
+                  let hz = number(fields[0]), let db = number(fields[1]) else { throw MicCalibrationError.malformedRow(line: line) }
+            columns = fields.count
+            if fields.count == 3 {
+                // The fitter corrects magnitude only. Validate the optional phase without applying it.
+                guard let phase = number(fields[2]) else { throw MicCalibrationError.malformedRow(line: line) }
+                guard phase.isFinite else { throw MicCalibrationError.notFinite(line: line) }
+            }
             guard hz.isFinite, db.isFinite else { throw MicCalibrationError.notFinite(line: line) }
             guard hz > 0 else { throw MicCalibrationError.invalidFrequency(line: line) }
             guard abs(db) <= maxAbsDB else { throw MicCalibrationError.outOfRange(line: line) }
-            if let same = points.first(where: { $0.hz == hz }) {
-                if same.db != db { throw MicCalibrationError.conflictingDuplicate(line: line, hz: hz) }
+            if let same = levels.updateValue(db, forKey: hz) {
+                if same != db { throw MicCalibrationError.conflictingDuplicate(line: line, hz: hz) }
                 continue
             }
             points.append(Point(hz: hz, db: db))
@@ -117,7 +129,7 @@ public struct MicCalibration: Hashable, Sendable {
             if points[mid].hz <= hz { lo = mid } else { hi = mid }
         }
         let a = points[lo], b = points[hi]
-        let t = Foundation.log(hz / a.hz) / Foundation.log(b.hz / a.hz)
+        let t = (Foundation.log(hz) - Foundation.log(a.hz)) / (Foundation.log(b.hz) - Foundation.log(a.hz))
         return a.db + (b.db - a.db) * t
     }
 

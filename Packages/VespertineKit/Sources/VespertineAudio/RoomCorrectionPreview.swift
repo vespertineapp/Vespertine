@@ -63,8 +63,8 @@ public struct RoomCorrectionPreview: Sendable {
             guard let raw = measured[speaker] else { return nil }
             let smooth = raw.smoothed(octaves: options.smoothingOctaves)
             let bands = profile.filters.channels[speaker] ?? []
-            let correction = EQPreset(name: "", bands: bands).responseDB(at: smooth.frequencies, sampleRate: RoomFilterDesigner.designRate)
-            let target = RoomFilterDesigner.targetDB(for: smooth, options: options)
+            let correction = EQPreset(name: "", bands: bands).responseDB(at: smooth.frequencies, sampleRate: RoomFilterDesigner.designRate, limit: RoomCorrectionPlayback.maxBandsPerChannel)
+            let target = RoomFilterDesigner.targetDB(for: smooth, options: options, subwoofer: speaker == .lfe)
             return Channel(speaker: speaker, frequencies: smooth.frequencies, measuredDB: smooth.db, targetDB: target,
                            predictedDB: zip(smooth.db, correction).map { $0 + $1 }, bands: bands,
                            rollOffHz: nil, fitBand: nil)
@@ -188,11 +188,11 @@ public struct RoomCorrectionCurves: Sendable {
 
     /// Reads measured filters from `impulseDirectory` (slow for long ones: build it off the main thread).
     public init(profile: RoomProfile, impulseDirectory: URL = RoomImpulse.defaultDirectory) {
-        let playback = RoomCorrectionPlayback(profile: profile, impulseDirectory: impulseDirectory)
+        let playback = RoomCorrectionPlayback(profile: profile, impulseDirectory: impulseDirectory).withHeadroom()
         let rate = RoomFilterDesigner.designRate
         let freqs = Self.frequencies
         channels = profile.channelMap.entries.sorted { $0.output < $1.output }.compactMap { entry in
-            guard entry.output < playback.channels.count else { return nil }
+            guard playback.channels.indices.contains(entry.output) else { return nil }
             var db = playback.responseDB(channel: entry.output, at: freqs, sampleRate: rate)
             if let impulse = playback.channels[entry.output].impulse, let filter = impulse.responseDB(at: freqs, in: impulseDirectory) {
                 db = zip(db, filter).map { $0 + $1 }

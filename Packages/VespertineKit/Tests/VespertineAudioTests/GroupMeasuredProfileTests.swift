@@ -46,6 +46,19 @@ struct GroupMeasuredProfileTests {
         return profile
     }
 
+    @Test("A group profile follows the whole output map, including unused ports, and bypasses rewiring or member loss")
+    func wiring() throws {
+        var group = quad()
+        group.members[1].channelCount = 4
+        let profile = try measuredProfile(group: group, clock: clockThen)
+        let room = RoomCorrectionPlayback(profile: profile, group: group)
+        #expect(room.applies(channels: 6) && !room.applies(channels: 2))
+        #expect(room.channels.last == RoomChannelPlayback())
+        group.speakers[0].channel = 1
+        group.speakers[1].channel = 0
+        #expect(!RoomCorrectionPlayback(profile: profile, group: group).applies(channels: 6))
+    }
+
     @Test("A profile measured on the group, which still runs as it did, holds the follower's 12.5 ms itself: the leader waits 12.5 ms, not 25")
     func measuredHoldsTheSkew() throws {
         let group = quad()

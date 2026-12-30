@@ -32,7 +32,7 @@ public enum GroupSkewMeasurement {
     public static func pairs(for group: SpeakerGroup) -> [Pair] {
         func wired(_ uid: String) -> [(speaker: SpeakerGroup.Speaker, channel: Int)] {
             guard let offset = group.channelOffset(ofMember: uid), let member = group.members.first(where: { $0.deviceUID == uid }) else { return [] }
-            return group.speakers.filter { $0.deviceUID == uid && $0.channel >= 0 && $0.channel < member.channelCount }
+            return group.speakers.filter { $0.role != .lfe && $0.deviceUID == uid && $0.channel >= 0 && $0.channel < member.channelCount }
                 .map { ($0, offset + $0.channel) }.sorted { $0.channel < $1.channel }
         }
         let leaders = wired(group.clockLeaderUID)
@@ -46,6 +46,7 @@ public enum GroupSkewMeasurement {
 
     public struct Outcome: Sendable {
         public var group: SpeakerGroup
+        public var followerUID: String
         public var followerName: String
         /// The skew the number was taken from, in output frames, at the start of the output (the creep since it started taken off).
         public var skewFrames: Double
@@ -78,14 +79,43 @@ public enum GroupSkewMeasurement {
         var current = group
         var outcomes: [Outcome] = [], failures: [String] = []
         for pair in pairs(for: group) {
+            if Task.isCancelled { return ([], []) }
             let name = group.members.first { $0.deviceUID == pair.followerUID }?.name ?? pair.followerUID
             do {
                 let outcome = try await measure(pair: pair, group: current, name: name, rate: rate, isCorrected: corrected.contains(pair.followerUID),
                                                 secondsSinceOutputStarted: secondsSinceOutputStarted, capture: capture, progress: progress)
+                if Task.isCancelled { return ([], []) }
                 current = outcome.group
                 outcomes.append(outcome)
             } catch {
                 failures.append(String(localized: "\(name): \((error as? LocalizedError)?.errorDescription ?? "\(error)")", comment: "Speaker group measurement: a follower DAC's name, then why it could not be timed."))
+            }
+        }
+        guard !Task.isCancelled else { return ([], []) }
+        // Every capture is relative to the same leader. Put *all* successful measurements on
+        // one nonnegative timeline. A pairwise update alone overwrites the leader on each pass.
+        if !outcomes.isEmpty {
+            var offsets = Dictionary(outcomes.map { ($0.followerUID, $0.result.electronicMs) }, uniquingKeysWith: { _, last in last })
+            // A missed follower can retain its previous timing only in the same clock
+            // context. Preserve its difference to the leader when the origin moves.
+            if let leader = group.members.first(where: { $0.deviceUID == group.clockLeaderUID }),
+               leader.skewContext?.holds(driftCorrected: false, driftQuality: leader.driftQuality, sampleRate: rate) == true {
+                for member in group.members where member.deviceUID != leader.deviceUID && offsets[member.deviceUID] == nil {
+                    if member.skewContext?.holds(driftCorrected: corrected.contains(member.deviceUID),
+                                                driftQuality: member.driftQuality, sampleRate: rate) == true {
+                        offsets[member.deviceUID] = member.skewMs - leader.skewMs
+                    }
+                }
+            }
+            let earliest = min(0, offsets.values.min() ?? 0)
+            for i in current.members.indices {
+                let uid = current.members[i].deviceUID
+                guard let offset = uid == group.clockLeaderUID ? 0 : offsets[uid] else { continue }
+                current.members[i].skewMs = min(((offset - earliest) * 1000).rounded() / 1000, SpeakerGroup.delayTrimRangeMs.upperBound)
+            }
+            for i in outcomes.indices {
+                outcomes[i].group = current
+                outcomes[i].result.group = current
             }
         }
         return (outcomes, failures)
@@ -118,6 +148,7 @@ public enum GroupSkewMeasurement {
 
         var good: [Double] = [], firstProblem: String?, warned = false
         for run in 0..<shortRuns {
+            try Task.checkCancellation()
             progress(String(localized: "Timing \(name) against the leader (\(run + 1) of \(shortRuns))…"))
             do {
                 let layout = try GroupSkew.layout(rate: rate, leadIn: 1.5, level: level)
@@ -134,6 +165,7 @@ public enum GroupSkewMeasurement {
                 firstProblem = firstProblem ?? ((error as? LocalizedError)?.errorDescription ?? "\(error)")
             }
         }
+        try Task.checkCancellation()
         // A pick 100 frames or more from the others is a later copy of the chirp, not a skew.
         let median = good.sorted().isEmpty ? 0 : good.sorted()[good.count / 2]
         let kept = good.filter { abs($0 - median) < GroupSkew.outlierFrames }
@@ -147,6 +179,6 @@ public enum GroupSkewMeasurement {
             throw Failure.tooFewGoodRuns(good: 0, of: shortRuns, firstProblem: String(localized: "the speakers could not be matched"))
         }
         if result.acousticMs == nil { notes.append(String(localized: "The drawing has no distance for one of the two speakers, so the whole \(result.measuredMs.formatted(.number.precision(.fractionLength(2)))) ms is kept, path difference included. Place both speakers in the drawing and measure again.")) }
-        return Outcome(group: result.group, followerName: name, skewFrames: skew, spreadFrames: stats.peakToPeak, goodRuns: kept.count, rateTrimPPM: rateTrim, result: result, notes: notes)
+        return Outcome(group: result.group, followerUID: pair.followerUID, followerName: name, skewFrames: skew, spreadFrames: stats.peakToPeak, goodRuns: kept.count, rateTrimPPM: rateTrim, result: result, notes: notes)
     }
 }

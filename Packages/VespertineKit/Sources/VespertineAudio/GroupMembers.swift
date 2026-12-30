@@ -126,7 +126,23 @@ public final class GroupMemberSession: @unchecked Sendable {
     private let lock = NSLock()
     private var released = false
 
+    private var measurementFormats: [AudioObjectID: DeviceRestore.Original] = [:]
+
     private init(members: [Member]) { self.members = members }
+
+    private static func putBack(_ member: Member, original: DeviceRestore.Original?, failed: Bool) {
+        let id = member.deviceID
+        guard HAL.getString(id, .global(kAudioDevicePropertyDeviceUID)) == member.uid else { return }
+        let rate = (try? HAL.get(id, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
+        // A different shared client may since have selected its own rate.
+        if failed || abs(rate - member.rate) < 0.5 {
+            if let original { DeviceRestore.restore(id, to: original) }
+            else if member.rateBefore > 0, abs(rate - member.rateBefore) > 0.5 {
+                try? DeviceControl.setNominalRate(member.rateBefore, on: id)
+            }
+        }
+        if member.exclusive { DeviceControl.releaseHog(id) }
+    }
 
     /// Takes exclusive access (if asked), sets the rate and reads it back, member by member in the group's order, each rate
     /// change settling before the next. If anything fails, what was taken is let go and the rates changed so far are put back.
@@ -134,7 +150,7 @@ public final class GroupMemberSession: @unchecked Sendable {
     /// leader can stay bit-perfect for 16, 24 and 32-bit songs alike, and a resampled follower isn't cut to 16 bits.
     static let memberBitDepth = 32
 
-    public static func begin(devices: [OutputDevice], rate: Double, exclusive: Bool) throws -> GroupMemberSession {
+    public static func begin(devices: [OutputDevice], rate: Double, exclusive: Bool, forMeasurement: Bool = false) throws -> GroupMemberSession {
         // Before changing anything: is someone else holding a member?
         if exclusive {
             let access = GroupMemberPlanner.access(owners: devices.map { DeviceControl.hogOwner($0.id) }, me: getpid())
@@ -143,10 +159,10 @@ public final class GroupMemberSession: @unchecked Sendable {
             }
         }
         var done: [Member] = []
+        var formats: [AudioObjectID: DeviceRestore.Original] = [:]
         func undo() {
             for member in done.reversed() {
-                if member.exclusive { DeviceControl.releaseHog(member.deviceID) }
-                if abs(member.rate - member.rateBefore) > 0.5, member.rateBefore > 0 { try? DeviceControl.setNominalRate(member.rateBefore, on: member.deviceID) }
+                putBack(member, original: formats[member.deviceID], failed: true)
             }
         }
         do {
@@ -154,7 +170,8 @@ public final class GroupMemberSession: @unchecked Sendable {
                 guard ((try? HAL.get(device.id, .global(kAudioDevicePropertyDeviceIsAlive), initial: UInt32(0))) ?? 0) != 0 else {
                     throw GroupMemberError.gone(device.name)
                 }
-                DeviceRestore.remember(device.id)
+                if forMeasurement { formats[device.id] = DeviceRestore.snapshot(device.id) }
+                else { DeviceRestore.remember(device.id) }
                 let before = (try? HAL.get(device.id, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
                 var held = false
                 if exclusive {
@@ -182,10 +199,12 @@ public final class GroupMemberSession: @unchecked Sendable {
             undo()
             throw error
         }
-        return GroupMemberSession(members: done)
+        let session = GroupMemberSession(members: done)
+        session.measurementFormats = formats
+        return session
     }
 
-    /// Lets go of the members that are held. Their rates stay as they are until Vespertine quits (`DeviceRestore`). Safe to call
+    /// Measurements restore immediately. Playback keeps its rates until the app quits. Safe to call
     /// twice.
     /// `keepHolding`: the next group session takes over the holds (a skip to another rate), so they are not let go and taken
     /// again, which reconfigures a device more than once in a row.
@@ -195,7 +214,11 @@ public final class GroupMemberSession: @unchecked Sendable {
         guard !released else { return }
         released = true
         guard !keepHolding else { return }
-        for member in members where member.exclusive { DeviceControl.releaseHog(member.deviceID) }
+        for member in members.reversed() {
+            if let original = measurementFormats[member.deviceID] {
+                Self.putBack(member, original: original, failed: false)
+            } else if member.exclusive { DeviceControl.releaseHog(member.deviceID) }
+        }
     }
 
     /// The members read again from the devices (rates and formats), in the group's order; for noticing a change.

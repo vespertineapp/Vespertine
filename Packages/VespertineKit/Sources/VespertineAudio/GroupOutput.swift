@@ -11,7 +11,7 @@ public enum GroupOutput {
     public enum Resolution: Equatable, Sendable {
         /// Every member is connected and usable: the output the group presents, and the members in the group's order.
         case ready(output: OutputDevice, members: [OutputDevice])
-        /// These members (by name, in the group's order) aren't connected, or have fewer channels than the group needs.
+        /// These members (by name, in the group's order) aren't connected, or have a different channel count than the group expects.
         case missing([String])
         /// A group that carries on with only its leader: that device, played as a single output.
         case single(OutputDevice)
@@ -29,7 +29,7 @@ public enum GroupOutput {
         let group = group.followingUSBPorts(among: devices) ?? group
         var members: [OutputDevice] = [], missing: [String] = []
         for member in group.members {
-            if let device = devices.first(where: { $0.uid == member.deviceUID }), device.capabilities.outputChannels >= member.channelCount {
+            if let device = devices.first(where: { $0.uid == member.deviceUID }), device.capabilities.outputChannels == member.channelCount {
                 members.append(device)
             } else {
                 missing.append(member.name)

@@ -9,6 +9,18 @@ import Testing
 
 @Suite("Spatial Audio")
 struct SpatialTests {
+    @Test("Incomplete frames never reach the spatial mixer")
+    func shortInput() throws {
+        let layout = try #require(ChannelLayouts.layout(channels: 6))
+        #expect(throws: SpatialError.self) {
+            try SpatialRenderer(inputLayout: layout, channels: 2, sampleRate: 48_000, maxFrames: 128, mode: .fixed)
+        }
+        let renderer = try SpatialRenderer(inputLayout: layout, channels: 6, sampleRate: 48_000, maxFrames: 128, mode: .fixed)
+        #expect(renderer.render(interleaved: [], frames: 0).isEmpty)
+        #expect(renderer.render(interleaved: [0, 1], frames: 1).isEmpty)
+        #expect(renderer.render(interleaved: [], frames: Int.max).isEmpty)
+    }
+
     /// 5.1 bed (L R C LFE Ls Rs) with a tone in one channel, rendered binaurally.
     func render(channel: Int, mode: SpatialMode = .fixed) throws -> (left: Double, right: Double) {
         let rate = 48_000.0, frames = 48_000

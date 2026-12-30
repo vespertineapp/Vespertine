@@ -100,6 +100,60 @@ struct GroupSkewMeasurementTests {
         #expect(outcome.notes.contains { $0.contains("later copy") })
     }
 
+    @Test("Earlier and later followers share one timeline, irrespective of order or identical names")
+    func multipleFollowers() async throws {
+        for reverse in [false, true] {
+            var g = group()
+            g.members.append(.init(deviceUID: "third", name: g.members[1].name, channelCount: 2))
+            g.members[1].rateTrimPPM = 19
+            g.speakers.append(.init(role: .center, deviceUID: "third", channel: 0, position: Point2D(x: 0, y: 2)))
+            if reverse { g.members.swapAt(1, 2) }
+            let early = try #require(g.channelOffset(ofMember: fiio))
+            let out = await GroupSkewMeasurement.run(group: g, rate: rate, corrected: []) { layout, _, follower, _ in
+                recording(layout, span: false, offset: follower == early ? 10 : 490)
+            }
+            #expect(out.failures.isEmpty && out.outcomes.count == 2)
+            let measured = try #require(out.outcomes.last?.group)
+            let waits = GroupDelay.perChannelMs(measured, resampled: [])
+            #expect(abs(waits[early] - 10) < 0.01)
+            #expect(abs(waits[0] - 9.633) < 0.01)
+            #expect(measured.members.allSatisfy { $0.rateTrimPPM == 0 })
+        }
+    }
+
+    @Test("A partial remeasurement preserves the old working follower relative to the leader")
+    func partialTiming() async throws {
+        var g = group()
+        g.members.append(.init(deviceUID: "third", name: "Third", channelCount: 2))
+        g.speakers.append(.init(role: .center, deviceUID: "third", channel: 0, position: Point2D(x: 0, y: 2)))
+        for i in g.members.indices {
+            g.members[i].skewContext = .init(driftCorrected: false, driftQuality: 127, sampleRate: rate)
+        }
+        g.members[0].skewMs = 3
+        let out = await GroupSkewMeasurement.run(group: g, rate: rate, corrected: []) { layout, _, follower, _ in
+            guard follower == 2 else { throw CocoaError(.fileReadUnknown) }
+            return recording(layout, span: false, offset: 490)
+        }
+        #expect(out.failures.count == 1 && out.outcomes.count == 1)
+        let members = try #require(out.outcomes.last?.group.members)
+        #expect(members[0].skewMs - members[2].skewMs == 3)
+        #expect(abs(members[1].skewMs - members[0].skewMs - 9.633) < 0.01)
+    }
+
+    @Test("Cancelling the long timing capture schedules no more chirps or saves")
+    func cancelTiming() async {
+        let count = Locked(0)
+        let task = Task {
+            await GroupSkewMeasurement.run(group: group(), rate: rate, corrected: [fiio]) { _, _, _, _ in
+                count.value += 1
+                withUnsafeCurrentTask { $0?.cancel() }
+                throw CancellationError()
+            }
+        }
+        let out = await task.value
+        #expect(count.value == 1 && out.outcomes.isEmpty && out.failures.isEmpty)
+    }
+
     @Test("Silence is a failure with a reason, and the group is left as it was")
     func silence() async {
         let out = await GroupSkewMeasurement.run(group: group(), rate: rate, corrected: []) { layout, _, _, _ in [Float](repeating: 0, count: layout.recordingFrames) }

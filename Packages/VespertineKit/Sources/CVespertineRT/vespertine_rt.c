@@ -1919,8 +1919,13 @@ struct NRTCapture {
     _Atomic uint64_t events[NRT_CAPTURE_MAX_EVENTS];
     double nextSampleTime;      // I/O thread only
     bool started;               // I/O thread only
+    uint32_t firstChannel;
     int32_t kinds[NRT_CAPTURE_MAX_BUFFERS];   // set before the IOProc starts
 };
+
+void nrt_capture_set_first_channel(NRTCapture *c, uint32_t channel) {
+    if (c) c->firstChannel = channel;
+}
 
 void nrt_capture_set_kind(NRTCapture *c, uint32_t index, int32_t kind) {
     if (c && index < NRT_CAPTURE_MAX_BUFFERS) c->kinds[index] = kind;
@@ -1988,9 +1993,16 @@ OSStatus nrt_capture_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow,
     (void)inDevice; (void)inNow; (void)outOutputData; (void)inOutputTime;
     NRTCapture *c = (NRTCapture *)inClientData;
     if (!c || !inInputData || inInputData->mNumberBuffers == 0) return noErr;
-    const AudioBuffer *first = &inInputData->mBuffers[0];
-    const uint32_t firstCh = first->mNumberChannels ? first->mNumberChannels : 1;
-    uint32_t frames = first->mDataByteSize / (nrt_sample_bytes(c->kinds[0]) * firstCh);
+    // An interface may leave earlier planes disabled. The selected stream owns
+    // the slice length, even if the first stream has no data or another stride.
+    uint32_t offset = c->firstChannel, frames = 0;
+    for (uint32_t i = 0; i < inInputData->mNumberBuffers && i < NRT_CAPTURE_MAX_BUFFERS; i++) {
+        const AudioBuffer *b = &inInputData->mBuffers[i];
+        const uint32_t columns = b->mNumberChannels ? b->mNumberChannels : 1;
+        if (offset >= columns) { offset -= columns; continue; }
+        frames = b->mDataByteSize / nrt_sample_bytes(c->kinds[i]) / columns;
+        break;
+    }
     if (frames > c->scratchFrames) frames = c->scratchFrames;
     if (frames == 0) return noErr;
     const uint64_t at = atomic_load_explicit(&c->frames, memory_order_relaxed);
@@ -2002,28 +2014,31 @@ OSStatus nrt_capture_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow,
         c->started = true;
     }
 
-    // Interleave the first channels across the input streams into the ring's layout.
+    // Record only the requested channels, especially for long multichannel measurements.
     const uint32_t ch = nrt_ring_channels(c->ring);
-    uint32_t deviceChannel = 0;
+    uint32_t skip = c->firstChannel, deviceChannel = 0;
     memset(c->scratch, 0, (size_t)frames * ch * sizeof(float));
     for (uint32_t bi = 0; bi < inInputData->mNumberBuffers && deviceChannel < ch; bi++) {
         const AudioBuffer *b = &inInputData->mBuffers[bi];
         const uint32_t bch = b->mNumberChannels ? b->mNumberChannels : 1;
+        if (skip >= bch) { skip -= bch; continue; }
+        const uint32_t start = skip;
+        skip = 0;
         const int32_t kind = bi < NRT_CAPTURE_MAX_BUFFERS ? c->kinds[bi] : NRT_SAMPLE_FLOAT32;
         const uint32_t width = nrt_sample_bytes(kind);
-        const uint32_t available = b->mDataByteSize / (width * bch);
+        const uint32_t available = b->mDataByteSize / width / bch;
         const uint8_t *in = (const uint8_t *)b->mData;
         if (in && kind == NRT_SAMPLE_FLOAT32) {
             const float *fin = (const float *)b->mData;
             for (uint32_t f = 0; f < frames && f < available; f++)
-                for (uint32_t k = 0; k < bch && deviceChannel + k < ch; k++)
-                    c->scratch[(size_t)f * ch + deviceChannel + k] = fin[(size_t)f * bch + k];
+                for (uint32_t k = 0; k < bch - start && deviceChannel + k < ch; k++)
+                    c->scratch[(size_t)f * ch + deviceChannel + k] = fin[(size_t)f * bch + start + k];
         } else if (in) {
             for (uint32_t f = 0; f < frames && f < available; f++)
-                for (uint32_t k = 0; k < bch && deviceChannel + k < ch; k++)
-                    c->scratch[(size_t)f * ch + deviceChannel + k] = nrt_sample_to_float(in + ((size_t)f * bch + k) * width, kind);
+                for (uint32_t k = 0; k < bch - start && deviceChannel + k < ch; k++)
+                    c->scratch[(size_t)f * ch + deviceChannel + k] = nrt_sample_to_float(in + ((size_t)f * bch + start + k) * width, kind);
         }
-        deviceChannel += bch;
+        deviceChannel += bch - start;
     }
     const uint32_t written = nrt_ring_write(c->ring, c->scratch, frames);
     if (written < frames) {

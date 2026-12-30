@@ -560,7 +560,11 @@ final class AppSettings {
         s.playbackSpeed = speedControl ? PlaybackSpeed.rounded(playbackSpeed) : PlaybackSpeed.normal
         s.equalizers = eqAssignments.compactMapValues { id in eqPresets.first { $0.id.uuidString == id } }
         s.roomCorrections = Dictionary(uniqueKeysWithValues: roomBook.assignments.keys.compactMap { uid in
-            roomProfile(for: uid).map { (uid, RoomCorrectionPlayback(profile: $0)) }
+            guard let profile = roomProfile(for: uid) else { return nil }
+            if let group = s.group(forOutputUID: uid) {
+                return (uid, RoomCorrectionPlayback(profile: profile, group: group).withHeadroom())
+            }
+            return (uid, RoomCorrectionPlayback(profile: profile).withHeadroom())
         })
         s.roomNativeDSDDeviceUIDs = roomNativeDSDDeviceUIDs
         // Transitions reach the engine only while their master switch is on: off, it gets the defaults whatever else is

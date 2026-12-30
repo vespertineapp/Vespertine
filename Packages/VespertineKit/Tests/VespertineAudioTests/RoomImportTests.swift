@@ -91,6 +91,17 @@ struct RoomImportTests {
         #expect(profile.filters.channels[.left] == profile.filters.channels[.right] && profile.alignment == nil)
     }
 
+    @Test("Windows APO files preserve fractional filters and reject attached sample units on the right line")
+    func windows() throws {
+        let profile = try apo("\u{FEFF}Channel: L\r\nDelay: 1.237ms\r\nFilter: ON PK Fc 42.7 Hz Gain -3.25 dB Q 1.234")
+        let back = try apo(RoomAPO.text(profile))
+        #expect(back.alignment(for: .left).delayMs == 1.237)
+        #expect(back.filters.channels[.left]?.first?.frequency == 42.7)
+        #expect(back.filters.channels[.left]?.first?.gainDB == -3.25)
+        #expect(back.filters.channels[.right]?.isEmpty == true)
+        #expect(throws: EQImportError.delayInSamples(line: 2)) { try apo("Channel: L\r\nDelay: 40samples") }
+    }
+
     @Test("Refuses what it can't apply instead of playing something else")
     func refusals() {
         #expect(throws: EQImportError.noFilters) { try apo("Preamp: -2 dB") }

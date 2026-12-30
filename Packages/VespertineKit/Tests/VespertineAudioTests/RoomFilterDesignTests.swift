@@ -32,6 +32,19 @@ private let rates = [44_100.0, 48_000, 88_200, 96_000, 176_400, 192_000]
 struct RoomFilterDesignTests {
     private let flatTarget = RoomFilterDesignOptions(target: .flat)
 
+    @Test("A low-passed subwoofer is fitted to its bass, with no boost through the crossover")
+    func subwoofer() throws {
+        let mode = peak(63, 10, 5)
+        let bass = try curve { f in mode(f) - 10 * log10(1 + pow(f / 90, 8)) }
+        let design = try RoomFilterDesigner.design(channels: [.lfe: bass], options: flatTarget)
+        let sub = try #require(design.channels[.lfe])
+        #expect(sub.fitBand.upperBound <= 120)
+        #expect(!sub.bands.isEmpty && sub.bands.allSatisfy { $0.frequency <= 120 && $0.gainDB < 0 })
+        #expect(abs(sub.targetDB[0]) < 5)
+        let treble = try RoomFilterDesigner.design(channels: [.lfe: bass], options: .init(range: 500...2_000))
+        #expect(treble.channels[.lfe]?.bands.isEmpty == true)
+    }
+
     @Test("A broad room mode is cut close to the target: the error shrinks by far more than 3 dB")
     func broadPeakIsCut() throws {
         let mode = peak(120, 15, 4)

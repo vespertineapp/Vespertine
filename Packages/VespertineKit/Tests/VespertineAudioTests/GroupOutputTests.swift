@@ -69,6 +69,13 @@ struct GroupOutputTests {
         #expect(GroupOutput.resolve(group(), among: [zd3, k11]) == .missing(["FiiO K11"]))
     }
 
+    @Test("A wider first device would shift every later speaker to a different output")
+    func widerDevice() {
+        let zd3 = device(fosi, "Fosi ZD3", id: 10, channels: 8)
+        let k11 = device(fiio, "FiiO K11", id: 11)
+        #expect(GroupOutput.resolve(group(), among: [zd3, k11]) == .missing(["Fosi ZD3"]))
+    }
+
     @Test("Members with no rate in common can't play together")
     func noCommonRate() {
         let zd3 = device(fosi, "Fosi ZD3", id: 10, rates: [44_100, 88_200])

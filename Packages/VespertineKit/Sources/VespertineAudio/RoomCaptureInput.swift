@@ -56,6 +56,22 @@ public struct CaptureStreamFormat: Equatable, Sendable {
                   interleaved: flags & kAudioFormatFlagIsNonInterleaved == 0, bigEndian: flags & kAudioFormatFlagIsBigEndian != 0,
                   alignedHigh: flags & kAudioFormatFlagIsAlignedHigh != 0, packed: flags & kAudioFormatFlagIsPacked != 0,
                   isLinearPCM: d.mFormatID == kAudioFormatLinearPCM)
+        // The HAL reports significant bits, not stride. Full-width PCM does not require
+        // either packing flag. High-aligned 24-in-32 scales exactly like signed Int32.
+        let columns = interleaved ? channels : 1
+        guard columns > 0, d.mBytesPerFrame > 0, Int(d.mBytesPerFrame) % columns == 0 else {
+            isLinearPCM = false
+            return
+        }
+        let width = Int(d.mBytesPerFrame) / columns * 8
+        if width == bits {
+            packed = true
+            alignedHigh = true
+        } else if !isFloat, bits == 24, width == 32, alignedHigh {
+            bits = 32
+        } else {
+            isLinearPCM = false
+        }
         // A float or a signed integer: unsigned integer audio doesn't occur in Core Audio's streams.
         if flags & kAudioFormatFlagIsFloat == 0, flags & kAudioFormatFlagIsSignedInteger == 0 { isLinearPCM = false }
     }
@@ -193,6 +209,17 @@ public enum CaptureInputPlanner {
             lastFormatFailure = rate
         }
         throw CaptureInputError.noUsableFormat(input.name, rate: lastFormatFailure ?? candidates[0])
+    }
+
+    /// The group plays timing chirps at the capture rate. Prefer a rate both sides can
+    /// actually use, even when the microphone is currently set to a different one.
+    public static func groupPlan(_ input: CaptureInputDescription, outputRates: [Double]) throws -> CaptureInputPlan {
+        var common = input
+        common.supportedRates = input.supportedRates.filter { rate in outputRates.contains { abs($0 - rate) < 0.5 } }
+        guard !common.supportedRates.isEmpty else {
+            throw CaptureInputError.noUsableRate(input.name, offered: input.supportedRates)
+        }
+        return try plan(common, outputRate: 48_000)
     }
 
     /// Each stream at `rate`: left as it is when it is already readable there, otherwise the best available format.
