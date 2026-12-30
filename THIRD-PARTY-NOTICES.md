@@ -22,6 +22,7 @@ Vespertine is free software under the GPL-3.0-or-later (see [LICENSE](LICENSE)).
 | TTA | LGPL-3.0 | True Audio | https://sourceforge.net/projects/tta/ |
 | DUMB (CDUMB 2.0.3) | DUMB license (zlib-like) | Tracker formats | https://github.com/kode54/dumb |
 | MacinDecode-AC4-Core | MIT | AC-4 channel PCM, IMS metadata and A-JOC scenes | [Pinned source](https://github.com/SakuzyPeng/MacinDecode-AC4-Core/tree/09199847d32f754917f538a57d70c0128a928e5b) |
+| oadec 0.22.0 (blast1see) | GPL-3.0-only | TrueHD object decoding and speaker rendering, synthetic test scene | [Pinned source](https://github.com/blast1see/oadec/tree/8f47ba17708561dd12dd1b47a92db77ca38af2b2), [notice](App/Licenses/oadec.txt) |
 | OpenJOC 0.23.0 | Apache-2.0 | E-AC-3 JOC reconstruction and speaker rendering, without embedded HRTFs | [Source](https://github.com/chyinan/OpenJOC/tree/af2eb28cb87f0e953ad248b0053b21ba3cb0ce4b) |
 | Rust standard library and libm 0.2.16 (build dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
 | FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | Disc and transport audio, Windows Media, ATRAC, RealAudio, DTS, DTS-HD, TrueHD/MLP, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |

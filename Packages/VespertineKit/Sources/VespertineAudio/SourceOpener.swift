@@ -93,7 +93,7 @@ final class ProbedSource: @unchecked Sendable {
         guard format.codec == DolbyAtmos.codecName else { return false }
         return !(pcm is JOCDecoder) || (!FFmpegDecoder.extensions.contains(url.pathExtension.lowercased()) && DolbyAtmos.hasObjects(url))
     }
-    fileprivate var selectedStream: Int? { (pcm as? FFmpegDecoder)?.stream ?? (pcm as? JOCDecoder)?.stream }
+    fileprivate var selectedStream: Int? { (pcm as? FFmpegDecoder)?.stream ?? (pcm as? JOCDecoder)?.stream ?? (pcm as? TrueHDObjectDecoder)?.stream }
 
     fileprivate init(url: URL, format: SourceFormat, decoderName: String, pcm: PCMDecoding?, dsd: DSDDecoding?, sacd: SACDImage.Area? = nil, dstDSDIFF: DSTDSDIFFInfo? = nil,
                      wavPackDSD: Bool = false, ac4Carrier: AC4CarrierDecoder? = nil) {
@@ -190,7 +190,7 @@ enum SourceOpener {
     /// `area` picks an SACD image's area (stereo when nil), `dvd` a DVD-Video's LPCM run (its first track's when
     /// nil), `audioStream` a Matroska or WebM file's audio stream (the best one when nil); other files ignore them.
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
-                      estimateIMS: Bool = false, renderJOC: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
+                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
         if dvd != nil || dvdFolderExtensions.contains(ext) || (sacdExtensions.contains(ext) && !SACDImage.isSACD(url) && DVDVideoDisc.isDVDVideo(url)) {
             if let dvd, dvd.isAudioTitle {
@@ -279,7 +279,7 @@ enum SourceOpener {
             return ProbedSource(url: url, format: format, decoderName: String(localized: "Native DSD reader", comment: "The decoder, in the signal path."), pcm: nil, dsd: decoder)
         }
         func objectRender() -> ProbedSource? {
-            guard renderJOC, NetworkPlaybackCache.lookup(url)?.isComplete != false,
+            guard renderDolbyObjects, NetworkPlaybackCache.lookup(url)?.isComplete != false,
                   let source = try? BitstreamDecoder.frameSource(url: url, stream: audioStream) else { return nil }
             let decoder = JOCDecoder(url: url, source: source, stream: audioStream, sceneLayout: sceneLayout)
             guard (try? decoder.open()) != nil else { return nil }
@@ -296,6 +296,13 @@ enum SourceOpener {
             let format = SourceFormat(encoding: d.lossless ? .pcm : .lossy, codec: d.codec, sampleRate: d.sampleRate,
                                       bitDepth: d.bits, channels: d.channels)
             if d.codec == "Dolby Digital Plus", let objects = objectRender() { return objects }
+            if renderDolbyObjects, d.codec == "Dolby Atmos (TrueHD)", d.sampleRate == 48_000,
+               NetworkPlaybackCache.lookup(url)?.isComplete != false,
+               let objects = try? TrueHDObjectDecoder(url: url, stream: audioStream),
+               (try? objects.open()) != nil {
+                let rendered = SourceFormat(encoding: .pcm, codec: d.codec, sampleRate: d.sampleRate, bitDepth: nil, channels: 12)
+                return ProbedSource(url: url, format: rendered, decoderName: "oadec · TrueHD · 7.1.4 object render", pcm: objects, dsd: nil)
+            }
             // FFmpeg decodes the channel bed of Atmos-in-TrueHD and DTS:X; say so rather than imply the objects.
             let name: String = switch d.codec {
             case "Dolby Atmos (TrueHD)":
@@ -601,8 +608,8 @@ extension SourceOpener {
     /// A new decoder on the file for reading it as PCM, as the engine would when not sending it untouched (the meters'
     /// own decode of a bitstream); throws for sources that aren't PCM.
     /// With an `item` that plays a region of the file (a CUE track), the decoder is limited to it, as the engine's is.
-    static func pcmDecoder(for url: URL, item: PlayableItem? = nil, renderJOC: Bool = true) throws -> PCMDecoding {
-        let probed = try probe(url, dvd: item?.dvd, audioStream: item?.audioStream, renderJOC: renderJOC)
+    static func pcmDecoder(for url: URL, item: PlayableItem? = nil, renderDolbyObjects: Bool = true) throws -> PCMDecoding {
+        let probed = try probe(url, dvd: item?.dvd, audioStream: item?.audioStream, renderDolbyObjects: renderDolbyObjects)
         guard let pcm = probed.pcm else { throw SourceOpenerError.unsupported(url) }
         guard let item else { return pcm }
         return try applyingRegion(of: item, to: pcm, probed: probed)
@@ -656,7 +663,7 @@ public enum SourceInspector {
         // A local object render still needs the original demuxer for track tags and stream selection.
         let decoder: FFmpegDecoder
         if let ff = source.pcm as? FFmpegDecoder { decoder = ff }
-        else if source.pcm is JOCDecoder {
+        else if source.pcm is JOCDecoder || source.pcm is TrueHDObjectDecoder {
             decoder = FFmpegDecoder(url: url, stream: source.selectedStream)
             try decoder.open()
         } else { throw SourceOpenerError.unsupported(url) }
