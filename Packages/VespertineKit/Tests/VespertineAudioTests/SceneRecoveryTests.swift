@@ -272,3 +272,67 @@ extension SceneRecoveryTests {
         for c in slice.indices { #expect(slice[c].elementsEqual(result[c][21_125..<22_016])) }
     }
 }
+
+extension SceneRecoveryTests {
+    @Test("A direct seek can reach the corrected tail before any sequential playback", .enabled(if: TrueHDScene.available))
+    func seekPastDeletion() throws {
+        var units = TrueHDUnits.split(Array(try Data(contentsOf: TrueHDScene.url!))).units
+        units.remove(at: 124)
+        let url = try copy(Data(units.joined()), ext: "thd")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let bed = try read(SourceOpener.pcmDecoder(for: TrueHDScene.url!, renderDolbyObjects: false), frames: 96_000)
+        let decoder = try SourceOpener.pcmDecoder(for: url)
+        try decoder.seek(to: 95_980)
+        let tail = try read(decoder, frames: 20)
+        #expect(tail[8...].allSatisfy { $0.allSatisfy { $0 == 0 } })
+        let start = 95_980
+        var energy = 0.0, cross = 0.0
+        for c in bed.indices {
+            for i in 0..<20 {
+                energy += Double(bed[c][start + i]) * Double(bed[c][start + i])
+                cross += Double(bed[c][start + i]) * Double(tail[c][i])
+            }
+        }
+        let gain = Float(cross / energy)
+        try #require(gain >= 0.5 && gain <= 2)
+        for c in bed.indices {
+            for i in 0..<20 { #expect(abs(tail[c][i] - gain * bed[c][start + i]) < 0.000001) }
+        }
+    }
+
+    @Test("An erased last raw JOC unit preserves the end time")
+    func erasedEnd() throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        var data = try Data(contentsOf: url)
+        data.resetBytes(in: (24 * 4096)..<(25 * 4096))
+        let file = try copy(data, ext: "ec3")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let decoder = try #require(SourceOpener.pcmDecoder(for: file) as? JOCDecoder)
+        let result = try read(decoder, frames: 38_400)
+        #expect(decoder.concealedFrames == 1536)
+        #expect(result.allSatisfy { $0.suffix(1536).allSatisfy { $0 == 0 } })
+        try decoder.seek(to: 38_390)
+        _ = try read(decoder, frames: 10)
+    }
+}
+
+extension SceneRecoveryTests {
+    @Test("A cleared evolution field must not leave stale objects playing", .enabled(if: TrueHDScene.available))
+    func clearedEvolution() throws {
+        let original = try Data(contentsOf: TrueHDScene.url!)
+        let units = TrueHDUnits.split(Array(original)).units
+        for packet in [38, 230, 537, 729] {
+            var data = original
+            let end = units.prefix(packet + 1).reduce(0) { $0 + $1.count }
+            try #require(data[(end - 64)..<(end - 62)].elementsEqual([0x10, 0x1f]))
+            data.resetBytes(in: (end - 64)..<end)
+            let file = try copy(data, ext: "thd")
+            defer { try? FileManager.default.removeItem(at: file) }
+            let decoder = try #require(SourceOpener.pcmDecoder(for: file) as? TrueHDObjectDecoder)
+            let result = try read(decoder, frames: 96_000)
+            #expect(decoder.bedStart == Int64(packet * 40))
+            #expect(decoder.concealedFrames == 0)
+            #expect(result[8...].allSatisfy { $0[(packet * 40)...].allSatisfy { $0 == 0 } })
+        }
+    }
+}

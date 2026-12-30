@@ -116,3 +116,83 @@ extension DolbyEProgrammeTests {
         }
     }
 }
+
+extension DolbyEProgrammeTests {
+    @Test("A damaged initial preamble cannot silently shorten the programme")
+    func missingPreamble() throws {
+        let file = try marker(coded: 0, channels: 6)
+        defer { try? FileManager.default.removeItem(at: file) }
+        var data = try Data(contentsOf: file)
+        data[44] ^= 1
+        try data.write(to: file)
+        #expect(throws: DolbyEError.self) { _ = try SourceOpener.probe(file, decodeDolbyE: true) }
+    }
+}
+
+extension DolbyEProgrammeTests {
+    /// Synthetic 16-bit Dolby E with one nonzero transform coefficient per
+    /// segment on one coded channel. Zero CRC placeholders. The expected
+    /// destinations come from the native pair order in the bundled decoder.
+    private func marker(coded: Int, channels: Int) throws -> URL {
+        let file = try fixture(bits: 16, configuration: channels == 6 ? 11 : 0)
+        var wav = try Data(contentsOf: file)
+        for frame in 0..<5 {
+            let base = 44 + frame * 1920 * 4 + 8
+            func field(_ bit: Int, _ width: Int, _ value: Int) {
+                for i in 0..<width where value & (1 << (width - 1 - i)) != 0 {
+                    let sample = (bit + i) / 16
+                    let b = 15 - (bit + i) % 16
+                    wav[base + sample * 2 + b / 8] |= 1 << (b % 8)
+                }
+            }
+            let programmes = channels == 6 ? 1 : 2
+            let sizes = 16 + 116
+            field(sizes + 10 * coded, 10, 768)
+            let gain = sizes + 10 * channels + 16 + 10 * programmes + 25 * coded + 5
+            field(gain, 10, 960)
+            field(gain + 10, 10, 960)
+            for half in 0...1 {
+                let start = (34 + (coded >= channels / 2 ? 1 : 0) + half * 770) * 16
+                let lfe = coded == (channels == 6 ? 4 : 5)
+                if !lfe { field(start + 2, 3, 7) }
+                let snr = start + (lfe ? 2 + 21 * 5 : 5 + 4 + 43 * 5) + 7
+                field(snr, 8, 255)
+                field(snr + 9, 16, half == 0 ? 0x2000 : 0x1000)
+            }
+        }
+        try wav.write(to: file)
+        return file
+    }
+
+    @Test("Each coded marker reaches only its own programme and survives a backwards seek", arguments: [6, 8])
+    func markers(_ channels: Int) throws {
+        for coded in 0..<channels {
+            let file = try marker(coded: coded, channels: channels)
+            defer { try? FileManager.default.removeItem(at: file) }
+            let target = (coded % (channels / 2)) * 2 + coded / (channels / 2)
+            for programme in 0..<(channels == 6 ? 1 : 2) {
+                let source = try SourceOpener.probe(file, audioStream: programme, decodeDolbyE: true)
+                let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 44_800,
+                                      physicalBitDepth: 32, channels: source.format.channels, dsdConvertedToPCM: false, reason: "")
+                let decoder = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: file))
+                let pcm = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 8960))
+                try decoder.decode(into: pcm)
+                try #require(pcm.frameLength == 8960)
+                var reference = [[Float]]()
+                for c in 0..<(programme == 0 ? 6 : 2) {
+                    let samples = UnsafeBufferPointer(start: pcm.floatChannelData![c], count: 8960)
+                    let peak = samples.reduce(Float.zero) { max($0, abs($1)) }
+                    let active = (programme * 6 + c) == target
+                    #expect(active ? (0.48...0.50).contains(peak) : peak == 0)
+                    reference.append(Array(samples[3581..<3861]))
+                }
+                try decoder.seek(to: 3581)
+                try decoder.decode(into: pcm, length: 280)
+                try #require(pcm.frameLength == 280)
+                for c in reference.indices {
+                    #expect(reference[c].elementsEqual(UnsafeBufferPointer(start: pcm.floatChannelData![c], count: 280)))
+                }
+            }
+        }
+    }
+}
