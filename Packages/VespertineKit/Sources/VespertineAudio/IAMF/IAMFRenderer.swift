@@ -15,6 +15,8 @@ final class IAMFRenderer {
     private var speakers = [Int: IAMFChannels]()
     private var matrices = [Int: [[Float]]]()
     private var stateful = false
+    private var endpoints = [Int: [[Float]]]()
+    private var previous = [Int: [[Float]]]()
 
     /// Prefer a declared layout match, breaking ties in author order. Explicit
     /// selections are strict, so a missing mix never silently changes language.
@@ -36,6 +38,8 @@ final class IAMFRenderer {
     private func reset() throws {
         packets.removeAll()
         speakers.removeAll()
+        endpoints.removeAll()
+        previous.removeAll()
         for track in mix.submixes.flatMap(\.elements) {
             guard let element = program.elements[track.id], let codec = program.codecs[element.codec] else {
                 throw IAMFError("Missing element or codec")
@@ -44,7 +48,13 @@ final class IAMFRenderer {
             for (i, id) in element.ids.enumerated() {
                 packets[id] = try IAMFPackets(codec, channels: element.widths[i])
             }
-            if let count = element.scene.first?.count {
+            if element.objects > 0 {
+                guard let positions = mix.positions[track.id], positions.count == element.objects else {
+                    throw IAMFError("Missing object positions")
+                }
+                stateful = true
+                matrices[track.id] = try positions.map { try $0.gains(output) }
+            } else if let count = element.scene.first?.count {
                 guard let order = [1, 4, 9, 16, 25].firstIndex(of: count) else { throw IAMFError("Ambisonics order") }
                 let matrix = try IAMFMatrices.matrix(from: 16 + order, to: output)
                 matrices[track.id] = try element.scene.map { row in
@@ -76,6 +86,33 @@ final class IAMFRenderer {
         return result
     }
 
+    /// The speaker renderer samples the position at the start of each frame.
+    /// For inter-linear motion that point is the previous endpoint. Interpolate
+    /// the speaker gains over the frame, including a return to defaults in gaps.
+    private func objects(_ id: Int, parameter: Int, unit: IAMFUnit, input: [[Float]],
+                         defaults: [[Float]], frames: Int) throws -> [[Float]] {
+        let segment = unit.params[parameter]?.first
+        let end = try segment?.positions.map { try $0.gains(output) } ?? defaults
+        let target = segment?.interpolate == true ? endpoints[id] ?? defaults : end
+        let begin = previous[id] ?? target
+        endpoints[id] = end
+        previous[id] = target
+        try requireIAMF(begin.count == input.count && target.count == input.count && end.count == input.count,
+                        "Object channels differ from positions")
+        if begin == target { return try Self.transform(input, with: target, frames: frames) }
+        var result = Array(repeating: [Float](repeating: 0, count: frames), count: channels)
+        for i in input.indices {
+            for j in 0..<channels {
+                let first = begin[i][j], last = target[i][j]
+                for k in 0..<frames {
+                    let t = Float(k) / Float(frames)
+                    result[j][k] += input[i][k] * (first * (1 - t) + last * t)
+                }
+            }
+        }
+        return result
+    }
+
     private func render(_ unit: IAMFUnit) throws -> [[Float]] {
         let n = program.samples
         var result = Array(repeating: [Float](repeating: 0, count: n), count: channels)
@@ -95,7 +132,12 @@ final class IAMFRenderer {
                 if element.demix != nil, let bed = speakers[track.id] {
                     matrix = bed.reduction(to: output, fallback: matrix)
                 }
-                let spatial = try Self.transform(decoded, with: matrix, frames: n)
+                let spatial: [[Float]]
+                if let parameter = mix.positionIDs[track.id] {
+                    spatial = try objects(track.id, parameter: parameter, unit: unit, input: decoded, defaults: matrix, frames: n)
+                } else {
+                    spatial = try Self.transform(decoded, with: matrix, frames: n)
+                }
                 let gain = track.gain.values(unit, count: n)
                 for c in part.indices {
                     for i in 0..<n { part[c][i] += spatial[c][i] * gain[i] }

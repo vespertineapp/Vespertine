@@ -24,6 +24,7 @@ struct IAMFDefinition: Equatable {
     }
 
     func block(_ r: inout IAMFReader, samples: Int, rate audioRate: Int) throws -> [IAMFSegment] {
+        try requireIAMF(samples > 0 && audioRate > 0, "Missing parameter clock")
         let ticks = duration == 0 ? try r.leb() : duration
         let stride = duration == 0 ? try r.leb() : step
         let count = stride > 0 ? (ticks + stride - 1) / stride : duration == 0 ? try r.leb(8192) : lengths.count
@@ -54,6 +55,12 @@ struct IAMFDefinition: Equatable {
             case 1:
                 segment.mode = try r.byte() >> 5
                 try requireIAMF(segment.mode & 3 != 3 && count == 1, "Unsupported demix mode")
+            case 3...8:
+                try requireIAMF(count == 1 && time * audioRate == samples * rate, "Object motion must span one frame")
+                let curve = try r.leb()
+                try requireIAMF(curve == 0 || curve == 3, "Unsupported object animation")
+                segment.interpolate = curve == 3
+                for _ in 0..<(type >= 6 ? 2 : 1) { segment.positions.append(try IAMFPosition(&r, type: type)) }
             default:
                 try requireIAMF(count == 1 && !layers.isEmpty, "Invalid reconstruction block")
                 for layer in layers {
@@ -75,6 +82,8 @@ struct IAMFSegment {
     var a = 0, b = 0, c = 0
     var control: Double?
     var mode = 0
+    var positions = [IAMFPosition]()
+    var interpolate = false
     var recon: [Int: Float] = [:]
 
     func amplitude(at sample: Int) -> Float {

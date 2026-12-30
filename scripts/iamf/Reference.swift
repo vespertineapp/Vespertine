@@ -72,6 +72,7 @@ func references(_ directory: URL, filter: String) throws {
     for name in names where name.hasSuffix(".iamf") && name.hasPrefix(filter) {
         let stem = String(name.dropLast(5))
         let waves = names.filter { $0.hasPrefix(stem + "_rendered_") && $0.hasSuffix(".wav") }
+        try check(!waves.isEmpty, "Missing rendered reference for \(stem)")
         let metadata = String(decoding: try boundedInput(directory.appendingPathComponent(stem + ".textproto"), limit: 4 << 20), as: UTF8.self)
         let limit = metadata.contains("codec_id: CODEC_ID_OPUS") || metadata.contains("codec_id: CODEC_ID_AAC") ? 30 : 80
         for suffix in [".iamf", "_s.mp4", "_f.mp4"] {
@@ -79,7 +80,11 @@ func references(_ directory: URL, filter: String) throws {
             let program = Result { try IAMFProgram(boundedInput(directory.appendingPathComponent(source), limit: IAMFProgram.limit)) }
             for wave in waves {
                 if wave.hasSuffix("_binaural.wav") {
-                    let reason = (try? program.get()) == nil ? "Unsupported descriptors" : "Binaural reference"
+                    let reason: String
+                    switch program {
+                    case .success: reason = "Binaural reference"
+                    case let .failure(error): reason = String(describing: error)
+                    }
                     print([source, "-", "-", "-", "-", "-", "-", "\(limit)", "-", "-", "unsupported", reason].joined(separator: "\t"))
                     continue
                 }
@@ -93,15 +98,18 @@ func references(_ directory: URL, filter: String) throws {
                     frames = "\(p.frames)"
                     codec = p.codecs.values.map(\.name).sorted().joined(separator: "+")
                     guard let mix = p.mixes.first(where: { $0.id == id }), mix.submixes.indices.contains(sub),
-                          mix.submixes[sub].layouts.indices.contains(index) else { throw IAMFError("Reference mix absent") }
+                          mix.submixes[sub].layouts.indices.contains(index) else { throw IAMFError("Reference mix or layout absent") }
                     let output = mix.submixes[sub].layouts[index].system
                     system = "\(output)"
+                    if output < 0 { throw IAMFError("Binaural or reserved layout") }
                     let player = try IAMFRenderer(p, output: output, mixID: id, submixIndex: sub)
                     status = "fail"
                     let score = try compare(player, directory.appendingPathComponent(wave))
                     average = String(format: "%.5f", score.0)
                     worst = String(format: "%.5f", score.1)
-                    if score.0 >= Double(limit) { status = "pass" } else { reason = "PSNR below limit" }
+                    if score.0 < Double(limit) { reason = "PSNR below limit" }
+                    else if score.1 < Double(limit) { reason = "At least one channel below limit" }
+                    else { status = "pass" }
                 } catch { reason = String(describing: error) }
                 print([source, "\(id)", "\(sub)", "\(index)", system, codec, frames, "\(limit)",
                        average, worst, status, reason].joined(separator: "\t"))

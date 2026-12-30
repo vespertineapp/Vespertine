@@ -160,6 +160,7 @@ struct IAMFElement {
     let ids, widths: [Int]
     var layers: [IAMFLayer] = []
     var scene: [[Float]] = []
+    var objects = 0
     var demix: Int?
     var recon: Int?
     var mode = 0
@@ -181,6 +182,8 @@ struct IAMFMix {
     let id: Int
     let labels: [String]
     let submixes: [Submix]
+    let positions: [Int: [IAMFPosition]]
+    let positionIDs: [Int: Int]
     let tags: [String: String]
 }
 
@@ -382,7 +385,7 @@ struct IAMFProgram {
             streams[stream] = (cid, 0)
         }
         if unknownCodecs.contains(cid) { excluded[id] = "Unknown element codec"; return }
-        if kind > 1 { excluded[id] = "Object or reserved audio element"; return }
+        if kind > 2 || (kind == 2 && profile < 3) { excluded[id] = "Reserved audio element"; return }
         var widths = [Int]()
         var layers = [IAMFLayer]()
         var scene = [[Float]]()
@@ -440,14 +443,20 @@ struct IAMFProgram {
                     scene[i][j] = 1
                 }
             }
-        default: throw IAMFError("Object or reserved audio element")
+        case 2:
+            try requireIAMF(profile >= 3 && count == 1 && demix == nil && recon == nil, "Object substream or profile")
+            var config = IAMFReader(try r.take(r.leb()))
+            let objects = try config.byte()
+            try requireIAMF(objects == 1 || objects == 2, "Unsupported object count")
+            widths = [objects]
+        default: throw IAMFError("Reserved audio element")
         }
         try requireIAMF(widths.count == count && r.remaining == 0, "Element length or channel count")
         for (i, stream) in ids.enumerated() {
             streams[stream] = (cid, widths[i])
         }
         elements[id] = IAMFElement(codec: cid, ids: ids, widths: widths, layers: layers, scene: scene,
-                                   demix: demix, recon: recon, mode: mode, weight: weight)
+                                   objects: kind == 2 ? widths[0] : 0, demix: demix, recon: recon, mode: mode, weight: weight)
     }
 
     private mutating func gain(_ r: inout IAMFReader) throws -> IAMFGain {
@@ -461,6 +470,8 @@ struct IAMFProgram {
         for _ in 0..<count { _ = try r.string() }
         let labels = try (0..<count).map { _ in try r.string() }
         var subs = [IAMFMix.Submix]()
+        var positions = [Int: [IAMFPosition]]()
+        var positionIDs = [Int: Int]()
         let subCount = try r.leb(16)
         if subCount == 0 { return }
         for _ in 0..<subCount {
@@ -475,8 +486,16 @@ struct IAMFProgram {
                 let size = try r.leb()
                 var extensionData = IAMFReader(try r.take(size))
                 var offset = 0
-                if profile >= 3 && size > 0 {
-                    try requireIAMF(try extensionData.leb() == 0, "Object rendering parameters")
+                let objects = elements[element]?.objects ?? 0
+                if profile >= 3 && (size > 0 || objects > 0) {
+                    let params = try extensionData.leb()
+                    try requireIAMF(params == (objects == 0 ? 0 : 1), "Object position definition count")
+                    if objects > 0 {
+                        let type = try extensionData.leb()
+                        try requireIAMF((objects == 1 ? 3...5 : 6...8).contains(type), "Unsupported object position type")
+                        positionIDs[element] = try definition(&extensionData, type: type)
+                        positions[element] = try (0..<objects).map { _ in try IAMFPosition(&extensionData, type: type) }
+                    }
                     if rendering & 32 != 0 {
                         let kind = try extensionData.byte()
                         offset = try extensionData.signed()
@@ -528,6 +547,6 @@ struct IAMFProgram {
             _ = try r.take(size)
         }
         try requireIAMF(r.remaining == 0, "Extended mix presentation")
-        mixes.append(.init(id: id, labels: labels, submixes: subs, tags: tags))
+        mixes.append(.init(id: id, labels: labels, submixes: subs, positions: positions, positionIDs: positionIDs, tags: tags))
     }
 }

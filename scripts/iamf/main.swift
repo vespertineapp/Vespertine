@@ -18,6 +18,17 @@ func smoke(_ root: URL) throws {
         if (try? IAMFProgram(data)) != nil { accepted.append(id) }
     }
     try check(accepted.isEmpty, "Invalid streams accepted: \(accepted)")
+    for id in ["000800", "000801", "000810", "000900", "000915", "000922"] {
+        let objects = try IAMFProgram(input("test_\(id).iamf"))
+        for system in [0, 1, 3, 8, 9, 13] {
+            let player = try IAMFRenderer(objects, output: system)
+            let group = try player.read(4096)
+            try check(group.count == IAMFMatrices.channels[system] && group.allSatisfy { $0.allSatisfy(\.isFinite) },
+                      "Object rendering \(id)")
+            try player.seek(138)
+            try check(try player.read(129) == group.map { Array($0[138..<267]) }, "Object seek \(id)")
+        }
+    }
     let movie = try input("test_000002_s.mp4")
     let fragmented = try input("test_000002_f.mp4")
     for file in [movie, fragmented] {
