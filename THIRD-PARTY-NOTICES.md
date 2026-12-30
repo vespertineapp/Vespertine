@@ -33,6 +33,10 @@ Versions are the ones in the app's lockfile, [`App/Package.resolved`](App/Packag
 
 The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded in `Contents/Frameworks`. Each is signed with Vespertine's identity.
 
+## Spatial file readers
+
+The WAVE parser, square and cube speaker matrices and DTS core preflight are Vespertine code (GPL-3.0-or-later). The format references are Martin Leese's [B-format WAVE description](https://www.ambisonic.net/fileformats.html) and [ETSI TS 102 114 V1.5.1](https://www.etsi.org/deliver/etsi_ts/102100_102199/102114/01.05.01_60/ts_102114v010501p.pdf). DTS demultiplexing uses the FFmpeg build credited above. The two core fixtures contain generated silence encoded with FFmpeg's DCA encoder.
+
 ## TrueHD objects
 
 The [TrueHD adapter](scripts/ac4/src/truehd.rs) links six oadec crates under GPL-3.0-only. The project contributor agreement does not change upstream rights. The universal archive is built in one pass from the locked [manifest](scripts/ac4/Cargo.toml) by [build-ac4-decoder.sh](scripts/build-ac4-decoder.sh), which fetches oadec and MacinDecode at pinned revisions. A binary release must offer the corresponding source under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html): this repository at the release tag, the two pinned upstream revisions and the crate sources named in [Cargo.lock](scripts/ac4/Cargo.lock). Every GitHub release attaches the MacinDecode and oadec source archives and the OpenJOC crate files it was built from, each checked against the SHA-256 pinned in the build script or Cargo.lock ([decoder-sources.sh](scripts/decoder-sources.sh)). The ETSI table inputs are ETSI copyright and not included; the build downloads them from ETSI and checks their SHA-256.

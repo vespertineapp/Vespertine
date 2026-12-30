@@ -156,3 +156,13 @@ The [IMS estimator](../scripts/ac4/src/ims.rs) measures phase and level across 2
 A backward seek in an object-rendered TrueHD track reconstructs persistent metadata from the start. The IMS estimate also starts from the presentation origin to retain independent control history. Long seeks can take time. Test interruption by a new seek or stop on a slow share. Matroska tests count access units on the selected stream, including a nonzero origin and millisecond timestamps. Channel impulses measure the converter, independently of the speaker hardware.
 
 For speaker tests, assign a 9.1.6 group, verify the signal path and repeat after removing one wide speaker. The second run should use 7.1.4 internally. Both layouts start with left, right, centre, LFE, rear pair, side pair, top front and top rear. The 16-channel layout adds the wide pair and top middle pair in that order. The device router maps these labels to physical outputs.
+
+### Sound fields and clear DTS cores
+
+Run `swift test --filter 'SurroundFormatTests|DTSTests|LargeWAVTests'` in `Packages/VespertineKit`. The FuMa tests write their own W, X, Y and Z impulses and check the output signs and silent subwoofer. The DTS tests compare every payload byte and every padding word with small output buffers. To regenerate the six-packet fixtures, run these commands in a scratch directory and copy the two files named `core-*` to the format fixtures.
+
+```sh
+ffmpeg -f lavfi -i anullsrc=r=48000:cl=5.1 -frames:a 6 -strict -2 -c:a dca -threads 1 -b:a 768k -f dts core-51.dts
+ffmpeg -f lavfi -i anullsrc=r=48000:cl=stereo -frames:a 6 -strict -2 -c:a dca -threads 1 -b:a 384k -f dts stereo.dts
+ffmpeg -f dts -i stereo.dts -f dts -i core-51.dts -map 0:a -map 1:a -c copy -fflags +bitexact -f matroska core-pair.mka
+```
