@@ -1,6 +1,7 @@
 // Vespertine: bounded, seekable AC-4 channel and object playback.
 // SPDX-License-Identifier: GPL-3.0-or-later
 mod carrier;
+mod fragments;
 mod ims;
 mod joc;
 mod render;
@@ -91,17 +92,55 @@ fn raw_payload(bytes: &[u8]) -> Option<&[u8]> {
     Some(frame.raw_frame)
 }
 
+/// Skips an ID3v2 tag at the current position (ID3v2.4 section 3.1). Leaves the position
+/// unchanged when there is none.
+fn skip_id3(input: &mut Input) -> Option<()> {
+    let mut header = [0u8; 10];
+    let mut got = 0;
+    while got < header.len() {
+        match input.read(&mut header[got..]).ok()? {
+            0 => break,
+            n => got += n,
+        }
+    }
+    let size = &header[6..];
+    if got < 10 || &header[..3] != b"ID3" || size.iter().any(|&b| b >= 0x80) {
+        return input.seek_relative(-(got as i64)).ok();
+    }
+    let size = size.iter().fold(0i64, |n, &b| n << 7 | i64::from(b));
+    let footer = if header[5] & 0x10 != 0 { 10 } else { 0 };
+    input.seek_relative(size + footer).ok()
+}
+
 fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Format, u64)> {
     let mut units = Vec::new();
     let mut format = Format::default();
     if raw {
         let mut bytes = Vec::new();
-        let mut offset = 0;
-        while read_sync_frame(input, &mut bytes).ok()? {
+        loop {
+            // HLS packed audio puts an ID3 tag (the segment's timestamp) before each segment.
+            skip_id3(input)?;
+            let offset = input.stream_position().ok()?;
+            match read_sync_frame(input, &mut bytes) {
+                Ok(true) => {}
+                Ok(false) => break,
+                // A stream cut off inside its last frame, as a capture or a partial copy can be:
+                // play the whole frames before it.
+                Err(MediaReadError::Io(e))
+                    if e.kind() == io::ErrorKind::UnexpectedEof && !units.is_empty() =>
+                {
+                    break;
+                }
+                Err(_) => return None,
+            }
             if units.len() >= MAX_UNITS {
                 return None;
             }
             let toc = Ac4Toc::parse(raw_payload(&bytes)?).ok()?;
+            // A capture can start inside a group of frames: play from its first I-frame.
+            if units.is_empty() && !toc.iframe_global {
+                continue;
+            }
             let rate = toc.base_sampling_frequency_hz()?;
             if format.rate != 0 && rate != format.rate {
                 return None;
@@ -120,9 +159,8 @@ fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Form
                     OutputRate::from_toc(&toc)?.frame_samples(toc.codec_frame_len_base(1)?)?,
                 );
             }
-            offset += bytes.len() as u64;
         }
-        return Some((units, format, 0));
+        return (!units.is_empty()).then_some((units, format, 0));
     }
     let bytes = read_mp4_metadata(input, MAX_METADATA_BYTES).ok()?;
     let media = bytes.metadata().ok()?;
@@ -136,19 +174,41 @@ fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Form
         return None;
     }
     let priming = timeline.priming_samples(rate).ok()?;
+    // HLS and DASH segments keep their samples in movie fragments: the init segment's tables are
+    // empty.
+    let fragments = if media.sample_count() == 0 {
+        let header = if bytes.bytes.get(..4)? == [0, 0, 0, 1] { 16 } else { 8 };
+        let moov = bytes.bytes.get(header..)?;
+        let trak = media.track().trak.payload;
+        fragments::samples(input, bytes.file_len, moov, trak, MAX_UNITS)?
+    } else {
+        Vec::new()
+    };
+    let samples = media
+        .sample_infos()
+        .map(|info| {
+            let s = info.ok()?;
+            Some(fragments::Sample {
+                offset: s.offset,
+                size: s.size,
+                time: s.composition_time,
+                duration: s.duration,
+                sync: s.is_sync,
+            })
+        })
+        .chain(fragments.into_iter().map(Some));
     let mut end = 0;
-    for info in media.sample_infos() {
-        let s = info.ok()?;
-        validate_sample_range(s, bytes.file_len).ok()?;
+    for s in samples {
+        let s = s?;
+        s.offset.checked_add(u64::from(s.size)).filter(|&e| e <= bytes.file_len)?;
         if s.size == 0 || s.size as usize > MAX_ACCESS_UNIT_BYTES {
             return None;
         }
-        let start =
-            u64::try_from(timeline.media_time_samples(s.composition_time, rate).ok()?).ok()?;
+        let start = u64::try_from(timeline.media_time_samples(s.time, rate).ok()?).ok()?;
         if start != end {
             return None;
         }
-        let next = s.composition_time.checked_add(i64::from(s.duration))?;
+        let next = s.time.checked_add(i64::from(s.duration))?;
         end = u64::try_from(timeline.media_time_samples(next, rate).ok()?).ok()?;
         if end <= start {
             return None;
@@ -157,14 +217,17 @@ fn index(input: &mut Input, raw: bool, carrier: bool) -> Option<(Vec<Unit>, Form
             offset: s.offset,
             size: s.size,
             start,
-            sync: s.is_sync,
+            sync: s.sync,
         });
     }
+    if units.is_empty() {
+        return None;
+    }
     // Movie timescale rounding can put the edit a fraction of a millisecond beyond the last sample.
-    format.length = timeline
-        .presentation_duration_samples(rate)
-        .ok()?
-        .min(end.checked_sub(priming)?);
+    // A fragmented movie may declare no duration at all.
+    let declared = timeline.presentation_duration_samples(rate).ok()?;
+    let available = end.checked_sub(priming)?;
+    format.length = if declared == 0 { available } else { declared.min(available) };
     format.rate = rate;
     Some((units, format, priming))
 }
@@ -215,13 +278,35 @@ pub struct Decoder {
 
 // An audio sync does not imply an independent IMS control. Until the first
 // presentation has been identified, keep the priming history as well.
-fn preroll_start(units: &[Unit], format: Format, estimate_ims: bool, target: u64) -> usize {
+// A container can list every sample as sync (no stss, or the trex defaults of many fragmented
+// MP4s): `independent` checks the frame's own TOC before a restart is chosen.
+fn preroll_start(
+    units: &[Unit],
+    format: Format,
+    estimate_ims: bool,
+    target: u64,
+    mut independent: impl FnMut(usize) -> Option<bool>,
+) -> Option<usize> {
     if format.ims == 3 || (estimate_ims && format.channels() == 0) {
-        return 0;
+        return Some(0);
     }
     let before = target.saturating_sub(u64::from(format.rate));
-    let restart = units.partition_point(|u| u.start <= before);
-    units[..restart].iter().rposition(|u| u.sync).unwrap_or(0)
+    let mut end = units.partition_point(|u| u.start <= before);
+    while let Some(i) = units[..end].iter().rposition(|u| u.sync) {
+        if i == 0 || independent(i)? {
+            return Some(i);
+        }
+        end = i;
+    }
+    Some(0)
+}
+
+fn independent(input: &mut Input, packet: &mut Vec<u8>, raw: bool, unit: Unit) -> Option<bool> {
+    input.seek(SeekFrom::Start(unit.offset)).ok()?;
+    packet.resize(unit.size as usize, 0);
+    input.read_exact(packet).ok()?;
+    let data = if raw { raw_payload(packet)? } else { &packet[..] };
+    Some(Ac4Toc::parse(data).ok()?.iframe_global)
 }
 
 impl Decoder {
@@ -399,9 +484,13 @@ impl Decoder {
             return Some(());
         }
         let target = position + self.priming;
-        // Reconstruct overlap and filter history from an earlier independent frame. Some MP4s
-        // omit stss, so a sample listed as sync can actually be dependent. Retry from the start.
-        let first = preroll_start(&self.units, self.format, self.estimate_ims, target);
+        // Reconstruct overlap and filter history from an earlier independent frame. If that
+        // still fails, retry from the start.
+        let (units, raw) = (&self.units, self.raw);
+        let (input, packet) = (&mut self.input, &mut self.packet);
+        let first = preroll_start(units, self.format, self.estimate_ims, target, |i| {
+            independent(input, packet, raw, units[i])
+        })?;
         if self.preroll(first, target).is_some() {
             return Some(());
         }
@@ -581,4 +670,235 @@ pub unsafe extern "C" fn vac4_close(handle: *mut Worker) {
     let worker = unsafe { Box::from_raw(handle) };
     drop(worker.commands);
     let _ = worker.thread.join();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mp4_box(kind: &[u8; 4], parts: &[&[u8]]) -> Vec<u8> {
+        let len: usize = parts.iter().map(|p| p.len()).sum();
+        let mut out = ((len + 8) as u32).to_be_bytes().to_vec();
+        out.extend_from_slice(kind);
+        parts.iter().for_each(|p| out.extend_from_slice(p));
+        out
+    }
+
+    fn words(values: &[u32]) -> Vec<u8> {
+        values.iter().flat_map(|v| v.to_be_bytes()).collect()
+    }
+
+    // The init segment of an HLS or DASH stream: empty sample tables, defaults in mvex/trex.
+    // DSI from scripts/make-ac4-fixture.py: version 1, one stereo presentation, 48 kHz.
+    fn init(timescale: u32) -> Vec<u8> {
+        let dac4 = [
+            0x20, 0xba, 0x02, 0x40, 0x00, 0x00, 0x00, 0x1f, 0xff, 0xff, 0xff, 0xe0, 0x02, 0x0f,
+            0xf8, 0x80, 0x00, 0x00, 0x42, 0x00, 0x00, 0x02, 0x50, 0x10, 0x00, 0x00, 0x03, 0x08,
+            0xc0, 0x01, 0x0f, 0xf8, 0x80, 0x00, 0x00, 0x42, 0x00, 0x00, 0x02, 0x50, 0x10, 0x00,
+            0x00, 0x03, 0x00, 0x80,
+        ];
+        // Audio sample entry: reserved, data reference 1, reserved, 2 channels, 16 bits, rate.
+        let mut entry = vec![0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0];
+        entry.extend([0, 2, 0, 16, 0, 0, 0, 0]);
+        entry.extend(words(&[48_000 << 16]));
+        let entry = mp4_box(b"ac-4", &[&entry, &mp4_box(b"dac4", &[&dac4])]);
+        let empty = words(&[0, 0]);
+        let stbl = mp4_box(
+            b"stbl",
+            &[
+                &mp4_box(b"stsd", &[&words(&[0, 1]), &entry]),
+                &mp4_box(b"stts", &[&empty]),
+                &mp4_box(b"stsc", &[&empty]),
+                &mp4_box(b"stsz", &[&words(&[0, 0, 0])]),
+                &mp4_box(b"stco", &[&empty]),
+            ],
+        );
+        let mdhd = mp4_box(b"mdhd", &[&words(&[0, 0, 0, timescale, 0, 0x55c4_0000])]);
+        let hdlr = mp4_box(b"hdlr", &[&words(&[0, 0]), b"soun", &[0; 13]]);
+        let mdia = mp4_box(b"mdia", &[&mdhd, &hdlr, &mp4_box(b"minf", &[&stbl])]);
+        let tkhd = mp4_box(b"tkhd", &[&words(&[7, 0, 0, 7, 0, 0]), &[0; 60]]);
+        let mut mvhd = words(&[0, 0, 0, 1000, 0, 0x10000, 0x100 << 16]);
+        mvhd.extend([0; 76]);
+        let trex = mp4_box(b"trex", &[&words(&[0, 7, 1, 2048, 0, 0x0101_0000])]);
+        let mvhd = mp4_box(b"mvhd", &[&mvhd]);
+        let trak = mp4_box(b"trak", &[&tkhd, &mdia]);
+        let moov = mp4_box(b"moov", &[&mvhd, &trak, &mp4_box(b"mvex", &[&trex])]);
+        [mp4_box(b"ftyp", &[b"iso6", &[0; 4], b"iso6"]), moov].concat()
+    }
+
+    // One moof + mdat: durations and sizes per sample. The first sample is flagged sync, the
+    // others take the trex default (not sync).
+    fn fragment(start: u64, durations: &[u32], sizes: &[u32], fill: u8) -> Vec<u8> {
+        let mut trun = words(&[0x0305, durations.len() as u32, 0, 0x0200_0000]);
+        for (d, s) in durations.iter().zip(sizes) {
+            trun.extend(words(&[*d, *s]));
+        }
+        let tfdt = [words(&[1 << 24]), start.to_be_bytes().to_vec()].concat();
+        let moof = |trun: &[u8]| {
+            let tfhd = mp4_box(b"tfhd", &[&words(&[0x02_0000, 7])]);
+            let tfdt = mp4_box(b"tfdt", &[&tfdt]);
+            let traf = mp4_box(b"traf", &[&tfhd, &tfdt, &mp4_box(b"trun", &[trun])]);
+            mp4_box(b"moof", &[&mp4_box(b"mfhd", &[&words(&[0, 1])]), &traf])
+        };
+        // The data offset counts from the moof (default-base-is-moof) to just past the mdat header.
+        let length = moof(&trun).len();
+        trun[8..12].copy_from_slice(&((length + 8) as u32).to_be_bytes());
+        let moof = moof(&trun);
+        let total: u32 = sizes.iter().sum();
+        let data = vec![fill; total as usize];
+        [moof, mp4_box(b"mdat", &[&data])].concat()
+    }
+
+    extern "C" fn read_vec(context: *mut c_void, offset: u64, out: *mut u8, count: i32) -> i32 {
+        let data = unsafe { &*(context as *const Vec<u8>) };
+        let start = (offset as usize).min(data.len());
+        let n = (count as usize).min(data.len() - start);
+        unsafe { ptr::copy_nonoverlapping(data[start..].as_ptr(), out, n) };
+        n as i32
+    }
+
+    fn index_of(file: &Vec<u8>) -> Option<(Vec<Unit>, Format, u64)> {
+        let source = Source {
+            context: file as *const _ as *mut c_void,
+            read_at: read_vec,
+            len: file.len() as u64,
+            pos: 0,
+        };
+        index(&mut BufReader::new(source), false, false)
+    }
+
+    #[test]
+    fn fragmented_mp4_lists_every_access_unit() {
+        let init = init(48_000);
+        let first = fragment(0, &[2048; 3], &[100, 90, 80], 1);
+        let second = fragment(3 * 2048, &[2048; 2], &[70, 60], 2);
+        let file = [init.clone(), first.clone(), second.clone()].concat();
+        let (units, format, priming) = index_of(&file).expect("fragmented MP4 is indexed");
+        assert_eq!(priming, 0);
+        assert_eq!(format.rate, 48_000);
+        assert_eq!(format.length, 5 * 2048);
+        let starts: Vec<u64> = units.iter().map(|u| u.start).collect();
+        assert_eq!(starts, [0, 2048, 4096, 6144, 8192]);
+        let sizes: Vec<u32> = units.iter().map(|u| u.size).collect();
+        assert_eq!(sizes, [100, 90, 80, 70, 60]);
+        let sync: Vec<bool> = units.iter().map(|u| u.sync).collect();
+        assert_eq!(sync, [true, false, false, true, false]);
+        // Each unit points at its own bytes in its own mdat.
+        for (u, fill) in units.iter().zip([1, 1, 1, 2, 2]) {
+            let bytes = &file[u.offset as usize..(u.offset + u64::from(u.size)) as usize];
+            assert!(bytes.iter().all(|&b| b == fill));
+        }
+        assert_eq!(units[3].offset as usize, init.len() + first.len() + second.len() - 130);
+    }
+
+    #[test]
+    fn a_segment_cut_from_a_longer_programme_starts_at_its_first_fragment() {
+        // HLS segments keep the programme clock: here the first fragment is at 10 s.
+        let first = fragment(480_000, &[1920; 2], &[10, 10], 1);
+        let file = [init(48_000), first, fragment(483_840, &[1920], &[10], 1)].concat();
+        let (units, format, _) = index_of(&file).expect("indexed from its first fragment");
+        let starts: Vec<u64> = units.iter().map(|u| u.start).collect();
+        assert_eq!(starts, [0, 1920, 3840]);
+        assert_eq!(format.length, 3 * 1920);
+    }
+
+    #[test]
+    fn a_seek_restarts_at_a_real_i_frame_when_every_sample_is_listed_as_sync() {
+        let units: Vec<Unit> = (0..100)
+            .map(|i| Unit { offset: 0, size: 1, start: i * 1920, sync: true })
+            .collect();
+        let format = Format { rate: 48_000, mask: 3, ..Default::default() };
+        let mut checked = vec![];
+        // I-frames every 25 units. A second before frame 60 is in unit 35: back to unit 25.
+        let first = preroll_start(&units, format, false, 60 * 1920, |i| {
+            checked.push(i);
+            Some(i % 25 == 0)
+        });
+        assert_eq!(first, Some(25));
+        assert_eq!(checked, (25..=35).rev().collect::<Vec<_>>());
+        // Sync flags that are right cost one check.
+        let marked: Vec<Unit> = units
+            .iter()
+            .map(|&u| Unit { sync: u.start % (25 * 1920) == 0, ..u })
+            .collect();
+        let mut count = 0;
+        let first = preroll_start(&marked, format, false, 60 * 1920, |i| {
+            count += 1;
+            Some(i % 25 == 0)
+        });
+        assert_eq!((first, count), (Some(25), 1));
+    }
+
+    // A raw frame: sync word, size, a TOC for 2048 samples at 48 kHz, filler.
+    fn raw_frame(fill: u8) -> Vec<u8> {
+        vec![0xac, 0x40, 0, 5, 0x80, 0x07, 0x70, fill, fill]
+    }
+
+    fn id3(body: usize) -> Vec<u8> {
+        let mut tag = b"ID3\x04\x00\x00".to_vec();
+        tag.extend([0, 0, (body >> 7) as u8 & 0x7f, body as u8 & 0x7f]);
+        tag.extend(vec![0x50; body]);
+        tag
+    }
+
+    fn raw_index(file: &Vec<u8>) -> Option<(Vec<Unit>, Format, u64)> {
+        let source = Source {
+            context: file as *const _ as *mut c_void,
+            read_at: read_vec,
+            len: file.len() as u64,
+            pos: 0,
+        };
+        index(&mut BufReader::new(source), true, false)
+    }
+
+    #[test]
+    fn hls_packed_audio_skips_its_id3_tags() {
+        let (a, b, c) = (raw_frame(1), raw_frame(2), raw_frame(3));
+        let file = [id3(63), a.clone(), b.clone(), id3(200), c.clone()].concat();
+        let (units, format, _) = raw_index(&file).expect("ID3 tags are skipped");
+        let offsets: Vec<u64> = units.iter().map(|u| u.offset).collect();
+        assert_eq!(offsets, [73, 82, 301]);
+        assert_eq!(format.length, 3 * 2048);
+        for (u, frame) in units.iter().zip([a, b, c]) {
+            assert_eq!(&file[u.offset as usize..][..u.size as usize], &frame[..]);
+        }
+    }
+
+    #[test]
+    fn a_raw_stream_cut_inside_its_last_frame_plays_the_whole_frames() {
+        let mut file = [raw_frame(1), raw_frame(2), raw_frame(3)].concat();
+        file.truncate(file.len() - 2);
+        let (units, format, _) = raw_index(&file).expect("the whole frames play");
+        assert_eq!(units.len(), 2);
+        assert_eq!(format.length, 2 * 2048);
+        // Not a frame at all, or nothing whole: refused.
+        assert!(raw_index(&raw_frame(1)[..7].to_vec()).is_none());
+        assert!(raw_index(&[raw_frame(1), vec![0x12, 0x34, 0, 0]].concat()).is_none());
+    }
+
+    #[test]
+    fn a_capture_starting_between_i_frames_plays_from_the_first_one() {
+        let mut dependent = raw_frame(1);
+        dependent[6] = 0x50;
+        let file = [dependent.clone(), dependent.clone(), raw_frame(2), dependent].concat();
+        let (units, format, _) = raw_index(&file).expect("played from the I-frame");
+        let offsets: Vec<u64> = units.iter().map(|u| u.offset).collect();
+        assert_eq!(offsets, [18, 27]);
+        assert_eq!(format.length, 2 * 2048);
+    }
+
+    #[test]
+    fn fragments_with_gaps_or_bad_ranges_are_refused() {
+        let init = init(48_000);
+        // A gap between fragments: the second starts one unit late.
+        let first = fragment(0, &[2048], &[10], 1);
+        let gap = [init.clone(), first, fragment(4096, &[2048], &[10], 1)].concat();
+        assert!(index_of(&gap).is_none());
+        // A sample running past the end of the file.
+        let mut cut = [init.clone(), fragment(0, &[2048; 2], &[10, 10], 1)].concat();
+        cut.truncate(cut.len() - 1);
+        assert!(index_of(&cut).is_none());
+        // An init segment alone has nothing to play.
+        assert!(index_of(&init).is_none());
+    }
 }

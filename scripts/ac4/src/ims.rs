@@ -355,7 +355,7 @@ mod tests {
             let offset = (target - units[first].start) as usize * 16;
             out[offset..offset + 512 * 16].to_vec()
         };
-        let first = preroll_start(&units, format, true, target);
+        let first = preroll_start(&units, format, true, target, |_| Some(true)).unwrap();
         let reference = history(0);
         assert!(reference.chunks_exact(16).any(|d| d[6].abs() > 0.001));
         assert_eq!(history(first), reference);
@@ -365,7 +365,7 @@ mod tests {
             scene_channels: 0,
             ..format
         };
-        let sync = preroll_start(&units, compatible, false, target);
+        let sync = preroll_start(&units, compatible, false, target, |_| Some(true)).unwrap();
         assert!(sync > 0);
         assert_ne!(history(sync), reference);
     }

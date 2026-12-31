@@ -56,7 +56,7 @@ public enum SourceOpenerError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .unsupported(let url): String(localized: "Unsupported file: \(url.lastPathComponent)")
-        case .undecodable(let format, _): format.failure
+        case .undecodable(let format, let url): format.failure(at: url)
         case .invalidRegion(let url, let start, let length?, let available):
             String(localized: "CUE track is outside \(url.lastPathComponent): start \(start), length \(length), file length \(available) frames",
                    comment: "Positions and lengths in audio frames.")

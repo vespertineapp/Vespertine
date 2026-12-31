@@ -21,6 +21,29 @@ struct DolbyAC4Tests {
         #expect(!message.contains("not recognized"), "\(message)")
     }
 
+    @Test("AC-4 at 29.97, 59.94 or 119.88 fps, which the decoder has no output clock for, is refused with the rate named")
+    func fractionalFrameRates() throws {
+        var mp4 = try Data(contentsOf: stub)
+        let dsi = try #require(mp4.range(of: Data("dac4".utf8))).upperBound
+        #expect(DolbyAC4.frameRateIndex(at: stub) == 13)
+        mp4[dsi + 1] = mp4[dsi + 1] & ~0x1E | 3 << 1
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+        try mp4.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let failure = #expect(throws: (any Error).self) { try SourceOpener.probe(url) }
+        #expect(failure?.localizedDescription == "This file can't be played (Dolby AC-4 · 29.97 fps).")
+        // A raw stream: the TOC after the sync word and size (bitstream_version 2, fs_index 1, frame_rate_index 8).
+        let raw = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ac4")
+        try Data([0xAC, 0x40, 0, 5, 0x80, 0x06, 0x30, 0xA5, 0xA5]).write(to: raw)
+        defer { try? FileManager.default.removeItem(at: raw) }
+        let rawFailure = #expect(throws: (any Error).self) { try SourceOpener.probe(raw) }
+        #expect(rawFailure?.localizedDescription == "This file can't be played (Dolby AC-4 · 59.94 fps).")
+        #expect(DolbyAC4.tocFrameRateIndex([0xAC, 0x41, 0xFF, 0xFF, 0, 0, 9, 0x80, 0x07, 0x70]) == 13)
+        // 25 fps, which the decoder takes: the stub's frames are refused for what they are, without a rate.
+        let other = #expect(throws: (any Error).self) { try SourceOpener.probe(stub) }
+        #expect(other?.localizedDescription == "This file can't be played (Dolby AC-4).")
+    }
+
     @Test("The first IMS presentation can be matched against a receiver codec declaration")
     func configuration() throws {
         #expect(DolbyAC4.codecParameter(at: stub) == "ac-4.02.02.00")

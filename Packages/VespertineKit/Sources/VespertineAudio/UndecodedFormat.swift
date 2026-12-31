@@ -48,6 +48,12 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         }
     }
 
+    /// What this file says when played: for AC-4 at a frame rate the decoder can't take, the rate is named.
+    public func failure(at url: URL) -> String {
+        guard self == .ac4, let rate = DolbyAC4.unsupportedFrameRate(at: url) else { return failure }
+        return String(localized: "This file can't be played (\(rate)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
+    }
+
     /// The decoder line of the signal path for a file that plays as PCM: the decoder, then this format's note.
     public func decoderName(_ decoder: String) -> String { "\(decoder) · \(name): \(note.lowercased())" }
 
@@ -64,8 +70,8 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
             catch { return nil }
             return nil
         case "ac4":
-            // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present).
-            guard let head = bytes(url, 2) else { return nil }
+            // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present), after any ID3 tags (HLS packed audio).
+            guard let head = DolbyAC4.rawHead(url, 2) else { return nil }
             return head == [0xAC, 0x40] || head == [0xAC, 0x41] ? .ac4 : nil
         case "mhas":
             // An MPEG-H audio stream (MHAS) starts with a sync packet: 0xC0 0x01 0xA5.
