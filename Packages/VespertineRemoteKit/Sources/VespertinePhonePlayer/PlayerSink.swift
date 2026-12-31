@@ -37,14 +37,24 @@ protocol PlayerSink: AnyObject, Sendable {
 final class NodeSink: PlayerSink, @unchecked Sendable {
     let node: AVAudioPlayerNode
     private let completion: AVAudioPlayerNodeCompletionCallbackType
+    /// Where `played` is called. AVFAudio calls a buffer's completion on its own queue (AVAudioPlayerNodeImpl.
+    /// CompletionHandlerQueue), and whatever the call holds can be let go of when it returns: the pump, when the player went
+    /// meanwhile, and with it the engine, which stops this node, which libdispatch traps on that queue
+    /// (dispatch_assert_queue_not). So the call leaves AVFAudio's queue first. One serial queue keeps AVFAudio's order.
+    private let callbacks = DispatchQueue(label: "org.szeremeta.vespertine.phone-played", qos: .userInitiated)
 
     init(node: AVAudioPlayerNode, completion: AVAudioPlayerNodeCompletionCallbackType) {
         self.node = node
         self.completion = completion
     }
 
+    /// `played` must hold its owner weakly: AVFAudio's queue lets go of the closure itself.
     func schedule(_ buffer: AVAudioPCMBuffer, played: @escaping @Sendable () -> Void) {
-        node.scheduleBuffer(buffer, completionCallbackType: completion) { _ in played() }
+        // The queue, not the sink: the block AVFAudio keeps must not be what keeps the node.
+        let callbacks = self.callbacks
+        node.scheduleBuffer(buffer, completionCallbackType: completion) { _ in
+            callbacks.async { played() }
+        }
     }
 
     func play() { node.play() }
@@ -175,8 +185,12 @@ final class RendererSink: PlayerSink, @unchecked Sendable {
             renderer.allowedAudioSpatializationFormats = .multichannel
         }
         synchronizer.addRenderer(renderer)
+        // Posted on a queue of AVFoundation's. Made strong there, this sink (and the player behind `onFlushed`) could be let
+        // go of there, as the node's completions could (see `NodeSink`): the call is handed to this sink's queue first.
+        let hop = queue
+        let flushed: @Sendable () -> Void = { [weak self] in self?.onFlushed?() }
         observers.append(NotificationCenter.default.addObserver(forName: .AVSampleBufferAudioRendererWasFlushedAutomatically, object: renderer,
-                                                                queue: nil) { [weak self] _ in self?.onFlushed?() })
+                                                                queue: nil) { _ in hop.async(execute: flushed) })
         observers.append(NotificationCenter.default.addObserver(forName: .AVSampleBufferAudioRendererOutputConfigurationDidChange,
                                                                 object: renderer, queue: nil) { _ in })
     }
