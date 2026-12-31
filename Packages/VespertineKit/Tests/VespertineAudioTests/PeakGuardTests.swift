@@ -136,8 +136,8 @@ struct PeakGuardTests {
             #expect(PeakGuardDecoder.guards(codec: codec, encoding: .lossy, mode: .pcm), "\(codec)")
             #expect(!PeakGuardDecoder.guards(codec: codec, encoding: .lossy, mode: .bitstream), "\(codec)")
         }
-        for codec in ["Dolby TrueHD", "Dolby Atmos (TrueHD)", "AAC", "MP3", "FLAC", "DTS"] {
-            #expect(!PeakGuardDecoder.guards(codec: codec, encoding: codec == "FLAC" ? .pcm : .lossy, mode: .pcm), "\(codec)")
+        for codec in ["Dolby TrueHD", "Dolby Atmos (TrueHD)", "Eclipsa Audio (IAMF) · Opus", "Eclipsa Audio (IAMF) · FLAC", "AAC", "MP3", "FLAC", "DTS"] {
+            #expect(!PeakGuardDecoder.guards(codec: codec, encoding: codec.hasSuffix("FLAC") ? .pcm : .lossy, mode: .pcm), "\(codec)")
         }
     }
 
