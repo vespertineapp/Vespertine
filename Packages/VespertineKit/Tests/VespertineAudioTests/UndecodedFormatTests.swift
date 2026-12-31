@@ -93,7 +93,8 @@ struct UndecodedFormatTests {
             catch let error as SourceOpenerError {
                 guard case .undecodable(let format, _) = error else { Issue.record("\(error)"); continue }
                 #expect(format == expected)
-                #expect(error.localizedDescription == expected.failure)
+                // The stub's TOC bytes read as 59.94 fps, which the AC-4 wording names as the reason.
+                #expect(error.localizedDescription == expected.failure(at: url))
                 #expect(error.localizedDescription.contains(expected.name) && error.localizedDescription.contains("can't be played"))
             }
         }
