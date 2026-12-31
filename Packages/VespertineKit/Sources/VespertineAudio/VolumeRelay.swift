@@ -28,6 +28,9 @@ public final class VolumeRelay: @unchecked Sendable {
     private var target: AudioObjectID?
     /// The sound output standing in for it, with its own volume and mute to give back.
     private var standIn: (id: AudioObjectID, volume: Float32?, muted: UInt32?)?
+    /// On the system object: the sound output and the device list. Kept while there is a device to follow.
+    private var systemListeners: [PropertyListener] = []
+    /// On the device followed: its hold, volume and mute.
     private var listeners: [PropertyListener] = []
     private var standInListeners: [PropertyListener] = []
     private var echoes: [AudioObjectID: Echoes] = [:]
@@ -129,6 +132,7 @@ public final class VolumeRelay: @unchecked Sendable {
     // MARK: On the relay queue
 
     private func retarget(_ device: AudioObjectID?) {
+        removeListeners(&systemListeners)
         removeListeners(&listeners)
         release()
         target = device
@@ -137,15 +141,20 @@ public final class VolumeRelay: @unchecked Sendable {
 
     private func attach() {
         guard let device = target else { return }
-        listen(&listeners, AudioObjectID(kAudioObjectSystemObject), .global(kAudioHardwarePropertyDefaultOutputDevice)) { [weak self] in self?.evaluate() }
-        // A device that leaves (AirPods Max taken off) loses its listeners and can come back under the same ID.
-        listen(&listeners, AudioObjectID(kAudioObjectSystemObject), deviceList) { [weak self] in self?.reattach() }
+        if systemListeners.isEmpty {
+            listen(&systemListeners, AudioObjectID(kAudioObjectSystemObject), .global(kAudioHardwarePropertyDefaultOutputDevice)) { [weak self] in
+                self?.evaluate()
+            }
+            listen(&systemListeners, AudioObjectID(kAudioObjectSystemObject), deviceList) { [weak self] in self?.reattach() }
+        }
         listen(&listeners, device, .global(kAudioDevicePropertyHogMode)) { [weak self] in self?.evaluate() }
         listen(&listeners, device, Self.volume) { [weak self] in self?.changed(on: device) }
         listen(&listeners, device, Self.mute) { [weak self] in self?.changed(on: device) }
         evaluate()
     }
 
+    /// A device that leaves (AirPods Max taken off) loses its listeners and can come back under the same ID: the ones on
+    /// the device are put back at each change of the device list. Those on the system object stay.
     private func reattach() {
         reattached += 1
         removeListeners(&listeners)
