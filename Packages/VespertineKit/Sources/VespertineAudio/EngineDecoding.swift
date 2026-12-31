@@ -160,6 +160,23 @@ final class Decoding {
         return Int64((Double(max(0, length - startSourceFrame)) * path.plan.deviceSampleRate / rate).rounded())
     }
 
+    /// Each source frame becomes one ring frame, with nothing held between chunks (no resampling, upmix, room render or
+    /// limiter): the ring position of a source frame is known, and decoding can start again at it.
+    var framesMatchRing: Bool {
+        upmixer == nil && renderer == nil && foldLimiter == nil && !path.applied.integerMode
+            && decoder.processingFormat.sampleRate == path.plan.deviceSampleRate
+    }
+
+    /// The decoder was moved back to the source frame that follows `produced` frames of this decoding.
+    func resume(afterProducing produced: UInt64) {
+        converter.reset()
+        input.frameLength = 0
+        framesProduced = produced
+        inputExhausted = false
+        finished = false
+        error = nil
+    }
+
     /// One converted chunk: what `fill` hands the ring.
     struct Chunk {
         var frames: AVAudioFrameCount

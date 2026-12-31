@@ -6,7 +6,7 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
-final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, ConcealingDecoder {
+final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
     private let source: DolbyFrameSource
@@ -15,11 +15,13 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
     private var drained = false
     private var lostAtEnd = 0
     private var recovery: SceneRecovery?
+    var canCompare: Bool { recovery?.canCompare == true }
+    let comparison: SceneComparison
     private var objects: [Float]
     private var output: [Float] = []
-    var bedStart: Int64? {
+    var handoffs: SceneHandoffs {
         let trim = (source as? MP4DolbySource)?.leadingTrim ?? 0
-        return recovery?.bedStart.map { max(0, $0 - trim) }
+        return (recovery?.handoffs ?? SceneHandoffs()).trimmed(by: trim)
     }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     let sceneLayout: ImmersiveLayout
@@ -38,6 +40,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
 
     init(url: URL, source: DolbyFrameSource, stream: Int?, sceneLayout: ImmersiveLayout = .surround714) {
         self.sceneLayout = sceneLayout
+        comparison = SceneComparison(layout: sceneLayout)
         processingFormat = sceneLayout.format
         channels = sceneLayout.roles.count
         objects = [Float](repeating: 0, count: 4096 * channels)
@@ -84,6 +87,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         if let handle { vjoc_close(handle) }
         handle = nil
         recovery = nil
+        comparison.reset()
     }
 
     private func packet() throws -> (bytes: [UInt8], frames: Int, gap: Int)? {
@@ -111,7 +115,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
     }
 
     private func refill() throws -> Bool {
-        guard let handle, let recovery else { throw DTSError.decoding }
+        guard handle != nil, let recovery else { throw DTSError.decoding }
         for _ in 0..<12 {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if drained { return false }
@@ -120,7 +124,15 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
             if let next { try recovery.enqueue(next.bytes, frames: next.frames, gap: next.gap) }
             let data = next?.bytes ?? []
             var produced: Int?
-            if recovery.bedStart == nil, (next?.gap ?? 0) == 0, drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))) {
+            let intact = (next?.gap ?? 0) == 0 && (drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))))
+            // Keep the candidate on complete six-block units. Its output
+            // starts at this packet's clock, including the delayed drain.
+            if intact, next?.frames == 1536, recovery.canTry, let candidate = vjoc_open_scene(sceneLayout.wide) {
+                if let handle { vjoc_close(handle) }
+                handle = candidate
+                recovery.beginVerification(frames: 1536)
+            }
+            if intact, !recovery.onBed || (recovery.verifying && (drained || next?.frames == 1536)), let handle {
                 let result = data.withUnsafeBufferPointer {
                     vjoc_push(handle, $0.baseAddress, Int32($0.count), &objects, 4096)
                 }
@@ -144,6 +156,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         try reset()
         try prime()
         position = 0
+        if comparison.active { return try replayMix(to: frame) }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
@@ -151,6 +164,30 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
             cursor += Int(step)
             position += step
         }
+    }
+
+    /// A raw stream with no damage so far. A fresh renderer given one packet before a frame returns, from that frame on,
+    /// the same samples as one that ran from the start; two packets also cover the recovery's hold-back.
+    func continuation(at frame: Int64) throws -> SceneMixDecoding? {
+        guard isOpen, source is ElementaryDolbySource, let recovery, recovery.canCompare, recovery.handoffs.bedStart == nil,
+              (0..<length).contains(frame) else { return nil }
+        let copy = JOCDecoder(url: url, source: try ElementaryDolbySource(url: url), stream: stream, sceneLayout: sceneLayout)
+        try copy.open()
+        try copy.start(near: frame)
+        return copy
+    }
+
+    private func start(near frame: Int64) throws {
+        let from = max(0, frame / 1536 - 2) * 1536
+        if from > 0 {
+            guard try source.seek(toSample: from) == from else { throw DTSError.decoding }
+            try reset()
+            recovery?.begin(at: from)
+            guard try refill() else { throw DTSError.decoding }
+            position = from
+        }
+        comparison.mode = .objects
+        try replayMix(to: frame)
     }
 
     func decode(into buffer: AVAudioBuffer) throws {
@@ -162,6 +199,18 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         buffer.frameLength = 0
         guard isOpen, buffer.format == processingFormat, let planes = buffer.floatChannelData else { throw DTSError.decoding }
         let want = min(Int(length), Int(buffer.frameCapacity), Int(self.length - position))
+        if comparison.active, let recovery {
+            let done = try comparison.read(into: planes, frames: want, position: position) { limit in
+                if cursor == count, try !refill() { return false }
+                let n = min(limit, count - cursor)
+                guard try recovery.supply(comparison, primary: output, cursor: cursor, frames: n) else { return false }
+                cursor += n
+                return true
+            }
+            position += Int64(done)
+            buffer.frameLength = AVAudioFrameCount(done)
+            return
+        }
         var done = 0
         while done < want {
             if cursor == count, try !refill() { break }
