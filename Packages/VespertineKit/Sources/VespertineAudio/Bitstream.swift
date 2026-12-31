@@ -313,6 +313,9 @@ final class ElementaryDolbySource: DolbyFrameSource {
     /// After a seek: frames are dropped until one starts audio. The offset assumes every unit is the size of the
     /// first, so after an incomplete set it can land inside a unit, where the next frame may be a dependent one.
     private var aligning = false
+    /// Only the local object path uses this. The receiver still gets the
+    /// original syncframes, with no fabricated compressed packets.
+    private(set) var gapBeforeFrame = 0
     let sampleRate: Double
     let isEnhanced: Bool
     let totalSamples: Int64
@@ -344,21 +347,38 @@ final class ElementaryDolbySource: DolbyFrameSource {
 
     deinit { try? handle.close() }
 
+    private func lostSamples(_ skipped: Int) -> Int {
+        guard !aligning, skipped > 0, skipped.isMultiple(of: unitBytes),
+              skipped / unitBytes <= 12_000 / samplesPerUnit else { return 0 }
+        return skipped / unitBytes * samplesPerUnit
+    }
+
     func next() throws -> DolbyFrames.Frame? {
+        var skipped = 0
+        gapBeforeFrame = 0
         while true {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if let f = DolbyFrames.frame(in: buffer, at: 0) {
                 buffer.removeFirst(f.bytes.count)
                 if aligning, !f.startsAudio { continue }
+                // Resynchronization across a whole number of constant-size
+                // units gives a known hole in the raw stream's sample clock.
+                if f.startsAudio { gapBeforeFrame = lostSamples(skipped) }
                 aligning = false
                 return f
             }
             if buffer.count >= 2, damagedHeader || (!(buffer[0] == 0x0B && buffer[1] == 0x77) && (buffer.count > 4096 || eof)) {
                 // Resync: drop to the next sync word. A last byte that could start one stays for the next read.
+                let previous = buffer.count
                 if let i = (1..<buffer.count - 1).first(where: { buffer[$0] == 0x0B && buffer[$0 + 1] == 0x77 }) { buffer.removeFirst(i) }
                 else { buffer.removeFirst(buffer.count - (!eof && buffer.last == 0x0B ? 1 : 0)) }
+                skipped = min(4 << 20, skipped + previous - buffer.count)
                 continue
             }
-            if eof { return nil }
+            if eof {
+                gapBeforeFrame = lostSamples(skipped + buffer.count)
+                return nil
+            }
             let chunk = try handle.read(upToCount: 65_536) ?? Data()
             if chunk.isEmpty { eof = true } else { buffer += chunk; fileOffset += UInt64(chunk.count) }
         }
@@ -428,13 +448,14 @@ final class MP4DolbySource: DolbyFrameSource, @unchecked Sendable {
             // non-contiguous pieces, and reading `total` bytes from the first one would run past it.
             let total = CMBlockBufferGetDataLength(block)
             guard total > 0 else { continue }
+            guard total <= 4 << 20, (1...4096).contains(count) else { throw DTSError.decoding }
             var bytes = [UInt8](repeating: 0, count: total)
             guard bytes.withUnsafeMutableBytes({ CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: total, destination: $0.baseAddress!) })
                     == kCMBlockBufferNoErr else { continue }
             var offset = 0
             for i in 0..<count {
                 let size = CMSampleBufferGetSampleSize(sb, at: i)
-                guard size > 0, offset + size <= total else { break }
+                guard size > 0, size <= 65_536, size <= total - offset else { throw DTSError.decoding }
                 pending.append(Array(bytes[offset..<(offset + size)]))
                 offset += size
             }

@@ -25,13 +25,19 @@ Vespertine source is GPL-3.0-or-later (see [LICENSE](LICENSE)). The combined Mac
 | oadec 0.22.0 (blast1see) | GPL-3.0-only | TrueHD object decoding and speaker rendering | [Pinned source](https://github.com/blast1see/oadec/tree/8f47ba17708561dd12dd1b47a92db77ca38af2b2), [notice](App/Licenses/oadec.txt) |
 | OpenJOC 0.23.0 | Apache-2.0 | E-AC-3 JOC reconstruction and speaker rendering, without embedded HRTFs | [Source](https://github.com/chyinan/OpenJOC/tree/af2eb28cb87f0e953ad248b0053b21ba3cb0ce4b) |
 | Rust standard library and libm 0.2.16 (decoder dependency) | MIT / Apache-2.0 and component notices | AC-4 decoder | [Rust](https://github.com/rust-lang/rust), [libm](https://github.com/rust-lang/libm) |
-| FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | Disc and transport audio, Windows Media, ATRAC, RealAudio, DTS, DTS-HD, TrueHD/MLP, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
+| FFmpeg 9.0.2 (a subset) | LGPL-2.1-or-later | Disc and transport audio, Windows Media, ATRAC, RealAudio, DTS, DTS-HD, TrueHD/MLP, Dolby E and SMPTE 337M, Dolby Digital modes macOS gets wrong, TAK, Matroska/WebM audio (FLAC, ALAC, AAC, MP3, Vorbis, Opus, WavPack, TTA, APE, PCM), DSD | https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz |
 | MAT framing for Dolby TrueHD, after FFmpeg's `libavformat/spdifenc.c` (Copyright (c) 2009 Bartlomiej Wolowiec, Copyright (c) 2010, 2020 Anssi Hannula, Copyright (c) 2010 Carl Eugen Hoyos) | LGPL-2.1-or-later | Dolby TrueHD sent to a receiver untouched | [`Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift`](Packages/VespertineKit/Sources/VespertineAudio/TrueHDBitstream.swift) |
 | DST decoder, from FFmpeg's `libavcodec/dstdec.c` (Copyright (c) 2014 Peter Ross) | LGPL-2.1-or-later | DST-compressed SACD audio | [`Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c`](Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c) |
 
 Versions are the ones in the app's lockfile, [`App/Package.resolved`](App/Package.resolved), which release builds are held to. The full license and copyright text of every component ships inside the app, in `Contents/Resources/Licenses` (from [`App/Licenses`](App/Licenses), including SFBAudioEngine's `ACKNOWLEDGMENTS.md` at the shipped version). The FFmpeg source the decoders are built from is attached to every GitHub release; the other LGPL libraries' sources are linked above, and the prebuilt ones come from SFBAudioEngine's `*-binary-xcframework` packages, whose repositories hold the build scripts.
 
 The SFBAudioEngine dependencies ship as prebuilt xcframeworks and are embedded in `Contents/Frameworks`. Each is signed with Vespertine's identity.
+
+## Spatial file readers
+
+The DirectSpeakers track reader implements a subset of [ITU-R BS.2088-2](https://www.itu.int/rec/R-REC-BS.2088/en) and the common definitions in [ITU-R BS.2094-2](https://www.itu.int/rec/R-REC-BS.2094/en). It uses no third-party renderer or copied XML definitions.
+
+The WAVE parser, square and cube speaker matrices and DTS core preflight are Vespertine code (GPL-3.0-or-later). The format references are Martin Leese's [B-format WAVE description](https://www.ambisonic.net/fileformats.html) and [ETSI TS 102 114 V1.5.1](https://www.etsi.org/deliver/etsi_ts/102100_102199/102114/01.05.01_60/ts_102114v010501p.pdf). DTS demultiplexing and raw AC-3 and E-AC-3 decoder fallback use the FFmpeg build credited above. The two core fixtures contain generated silence encoded with FFmpeg's DCA encoder.
 
 ## TrueHD objects
 
@@ -48,6 +54,8 @@ The Mac build links a static universal library built by [build-ac4-decoder.sh](s
 ## FFmpeg
 
 Vespertine links a small, static build of FFmpeg 9.0.2, made from FFmpeg's unmodified release tarball (SHA-256 `8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e`) by [`scripts/build-dts-decoder.sh`](scripts/build-dts-decoder.sh), which verifies the checksum. The build starts with `--disable-everything`. The [build manifest](Packages/VespertineKit/Vendor/FFmpegDCA.xcframework/VERSION.txt) lists the decoders, parsers and demuxers. The only protocol is `file`. FFmpeg's Opus decoder uses `libswresample`.
+
+Dolby E decoding, parsing and SMPTE 337M reading use FFmpeg’s `libavcodec/dolby_e*` and `libavformat/s337m.c` (Copyright © 2017 foo86). Their notice reads “FFmpeg is free software; you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation; either version 2.1 of the License, or (at your option) any later version.” The [bundled LGPL 2.1](App/Licenses/FFmpeg-LGPL-2.1.txt) states in section 6, “As an exception to the Sections above, you may also combine or link a "work that uses the Library" with the Library to produce a work containing portions of the Library, and distribute that work under terms of your choice, provided that the terms permit modification of the work for the customer's own use and reverse engineering for debugging such modifications.” The remainder of section 6 describes the notice and relinking requirements. This software licence makes no claim about patent rights.
 
 It is built without `--enable-gpl` or `--enable-nonfree`, so it stays LGPL. To use your own FFmpeg build, run the script and it regenerates `Packages/VespertineKit/Vendor/FFmpegDCA.xcframework`; then rebuild Vespertine as described in the README.
 

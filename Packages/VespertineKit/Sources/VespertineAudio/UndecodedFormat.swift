@@ -8,11 +8,12 @@
 import Foundation
 
 public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
-    case mqa, ac4, mpegH, auro3D, dolbyE
+    case mqa, ac4, mpegH, auro3D, adm, dolbyE
 
     /// The name, as a codec column shows it.
     public var name: String {
         switch self {
+        case .adm: "ADM"
         case .dolbyE: "Dolby E"
         case .mqa: "MQA"
         case .ac4: "Dolby AC-4"
@@ -29,14 +30,16 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         switch self {
         case .mqa: String(localized: "Played as FLAC, not unfolded", comment: "Badge note under MQA: Vespertine can't decode MQA, so the file plays as the plain FLAC it contains.")
         case .auro3D: String(localized: "Played as PCM, not decoded", comment: "Badge note under Auro-3D: Vespertine can't decode the Auro-3D height channels, so the file plays as the ordinary surround PCM it contains.")
-        case .ac4, .mpegH, .dolbyE: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
+        case .ac4, .mpegH, .adm, .dolbyE: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
         }
     }
 
     /// What a file that can't play says when played.
     public var failure: String {
         switch self {
-        case .ac4, .dolbyE:
+        case .dolbyE:
+            String(localized: "Dolby E playback is off. Enable experimental Dolby E in Surround formats to try this file.")
+        case .ac4, .adm:
             String(localized: "This file can't be played (\(name)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
         case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
@@ -61,6 +64,11 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     /// aren't recognised: the bundled FFmpeg 9.0.2 doesn't map their codec IDs.)
     public static func undecodable(at url: URL) -> UndecodedFormat? {
         switch url.pathExtension.lowercased() {
+        case "wav", "bwf", "wave", "bw64", "rf64":
+            do { _ = try SpatialWaveDecoder.probe(url) }
+            catch SourceOpenerError.undecodable(.adm, _) { return .adm }
+            catch { return nil }
+            return nil
         case "ac4":
             // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present), after any ID3 tags (HLS packed audio).
             guard let head = DolbyAC4.rawHead(url, 2) else { return nil }
@@ -106,20 +114,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     /// them: 16-bit 0xF872 0x4E1F, 20-bit 0x6F872 0x54E1F, 24-bit 0x96F872 0xA54E1F. `channels` are 24-bit integers, a
     /// 16-bit word in the top 16 bits. Two bursts are required: a programme repeats one every video frame.
     public static func hasDolbyE(_ channels: [[Int32]]) -> Bool {
-        guard channels.count >= 2 else { return false }
-        for pair in stride(from: 0, to: channels.count - 1, by: 1) {
-            let a = channels[pair], b = channels[pair + 1]
-            var found = 0
-            for i in 0..<max(0, min(a.count, b.count) - 1) {
-                let pa = UInt32(bitPattern: a[i]) & 0xFF_FFFF, pb = UInt32(bitPattern: b[i]) & 0xFF_FFFF
-                let sync = (pa == 0xF8_7200 && pb == 0x4E_1F00) || (pa & 0xFF_FFF0 == 0x6F_8720 && pb & 0xFF_FFF0 == 0x54_E1F0)
-                    || (pa == 0x96_F872 && pb == 0xA5_4E1F)
-                guard sync, (UInt32(bitPattern: a[i + 1]) >> 8) & 0x1F == 0x1C else { continue }
-                found += 1
-                if found == 2 { return true }
-            }
-        }
-        return false
+        DolbyECarrier.find(channels, repeated: true) != nil
     }
 
     /// Auro-3D PCM carries its height channels in the least significant bits of an ordinary 5.1 or 7.1 file, in a way only
