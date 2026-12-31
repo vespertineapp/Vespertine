@@ -408,3 +408,56 @@ extension SceneRecoveryTests {
         }
     }
 }
+
+extension SceneRecoveryTests {
+    @Test("Late, malformed or missing candidate blocks release only the channel mix")
+    func untrustedReturn() throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let input = try FileHandle(forReadingFrom: url)
+        defer { try? input.close() }
+        let bytes = try #require(try input.read(upToCount: 25 * 4096 + 1))
+        try #require(bytes.count == 25 * 4096)
+        let block = [Float](repeating: 0.1, count: 1536 * 12)
+        let recovery = try SceneRecovery(trueHD: false, layout: .surround714)
+        var index = 0
+        func packet() throws {
+            let start = index * 4096
+            try #require(start <= bytes.count - 4096)
+            try recovery.enqueue(Array(bytes[start..<(start + 4096)]), frames: 1536)
+            index += 1
+        }
+        try packet()
+        _ = try recovery.output(block, frames: 1536)
+        try packet()
+        _ = try recovery.output([], frames: nil)
+        try #require(recovery.canTry)
+        try packet()
+        recovery.beginVerification(frames: 1536)
+        // With no samples after three complete units the candidate has
+        // exceeded the allowed lag. The primary clock must keep moving.
+        _ = try recovery.output([], frames: 0)
+        try packet()
+        _ = try recovery.output([], frames: 0)
+        try packet()
+        let released = try recovery.output([], frames: 0)
+        try #require(!recovery.verifying && released.count == 3 * 1536 * 12)
+        var seed: UInt32 = 511
+        var corrupt = block
+        for i in corrupt.indices {
+            seed = seed &* 1664525 &+ 1013904223
+            corrupt[i] = Float(bitPattern: seed)
+        }
+        for bad in [Array(block.dropLast()), corrupt] {
+            try packet()
+            recovery.beginVerification(frames: 1536)
+            let result = try recovery.output(bad, frames: 1536)
+            try #require(result.count == block.count && !recovery.verifying)
+            #expect(result.allSatisfy { $0.isFinite })
+        }
+        #expect(!recovery.canTry && recovery.objectStart == nil)
+        for length in [-1, 0, 1537, .max] {
+            #expect(throws: DTSError.self) { try recovery.enqueue([], frames: length) }
+        }
+        #expect(throws: DTSError.self) { try recovery.enqueue([UInt8](repeating: 0, count: 65_537), frames: 40) }
+    }
+}
