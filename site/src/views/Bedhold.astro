@@ -39,7 +39,8 @@ const TM = '<span class="tm" aria-hidden="true">™</span>';
   <header class="page-head">
     <div class="grain" aria-hidden="true"></div>
     <div class="hero__glow" aria-hidden="true"></div>
-    <div class="wrap">
+    <div class="wrap tech-hero">
+      <div>
       <p class="eyebrow"><a href={techPaths.index} class="crumb">Technology</a> · Open source</p>
       <h1 class="page-title">BedHold<span class="tm" aria-hidden="true">™</span><span class="sr-only">™</span></h1>
       <p class="page-lede">{c.lede}</p>
@@ -48,7 +49,12 @@ const TM = '<span class="tm" aria-hidden="true">™</span>';
         <GitHubButton lang="en" label="Bedhold on GitHub" href={repos.bedhold} />
         <a class="btn btn--text" href="#use">Use it in your player <span aria-hidden="true">↓</span></a>
       </div>
-      <p class="tm-note"><span class="tm" aria-hidden="true">™</span> {c.joke}</p>
+      <p class="tm-note">{c.joke}</p>
+      </div>
+      <figure class="tech-hero__panel">
+        <div class="tech-card__pic"><BedholdDemo mini alt={hub.bedhold.alt} /></div>
+        <figcaption class="mono">Measured · <a href="#demo-title">the demo, step by step <span aria-hidden="true">↓</span></a></figcaption>
+      </figure>
     </div>
   </header>
 

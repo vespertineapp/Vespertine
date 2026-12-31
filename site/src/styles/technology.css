@@ -24,6 +24,16 @@
 .tm-note { font-size: 14px; color: var(--dim); margin: 18px 0 0; }
 .tm-note .tm { font-size: .8em; vertical-align: .3em; }
 
+.tech-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.tech-hero__panel { margin: 0; }
+.tech-hero__panel .tech-card__pic { margin: 0; box-shadow: 0 0 0 1px rgba(231, 205, 152, .22), 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 90px -20px var(--accent-glow); }
+.tech-hero__panel figcaption { margin-top: 12px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.tech-hero__panel figcaption a { color: var(--brass-hi); text-decoration: none; }
+@media (max-width: 900px) { .tech-hero { grid-template-columns: minmax(0, 1fr); } }
+/* Phones: the full demo is a scroll away, so the hero stays short. */
+@media (max-width: 600px) { .tech-hero__panel { display: none; } }
+@media (prefers-reduced-motion: no-preference) { .motion .tech-hero__panel { animation: rise-22 1.1s var(--ease-out) .45s both; } }
+
 /* The status of Bedhold in the app (bedholdStatus in src/data/technology.ts). */
 .status { display: inline-flex; align-items: baseline; gap: 10px; margin: 22px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(200, 166, 106, .45); background: rgba(200, 166, 106, .06); color: var(--ink); font-size: 15px; max-width: 44em; }
 .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 10px var(--accent-glow); transform: translateY(-1px); }
