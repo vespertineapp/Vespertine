@@ -63,8 +63,14 @@ enum ChannelID {
     /// What each device channel carried, over `frames` interleaved frames of `stride` channels: the one source channel it
     /// carried throughout, -1 for silence throughout, nil when it was anything else (mixed, altered, out of order).
     /// `firstFrame`: the source frame the capture starts at (nil: whatever the first sample says).
-    static func identify(_ interleaved: [Float], stride: Int, frames: Int, firstFrame: Int? = nil) -> [Int?] {
-        (0..<stride).map { o in
+    /// A capture shorter than `frames` × `stride` is a failed expectation that gives the counts (and every output nil), never a
+    /// read past its end: that trapped and took the whole test run with it (30 Dec, a run that came out as two sessions).
+    static func identify(_ interleaved: [Float], stride: Int, frames: Int, firstFrame: Int? = nil,
+                         sourceLocation: SourceLocation = #_sourceLocation) -> [Int?] {
+        guard CaptureCheck.holds(interleaved, frames: frames, stride: stride, sourceLocation: sourceLocation) else {
+            return Array(repeating: nil, count: max(0, stride))
+        }
+        return (0..<stride).map { o in
             var channel: Int?? = .none
             var expected = firstFrame
             for f in 0..<frames {
@@ -82,6 +88,22 @@ enum ChannelID {
             }
             return channel ?? -1
         }
+    }
+}
+
+/// Captures the helpers below read by frame and channel.
+enum CaptureCheck {
+    /// Whether `samples` has `frames` interleaved frames of `stride` channels (from frame `from`). When it hasn't, records
+    /// an issue with the counts at the caller's line, so the test fails there instead of the run dying on a read past the end.
+    static func holds(_ samples: [Float], frames: Int, stride: Int, from: Int = 0, sourceLocation: SourceLocation) -> Bool {
+        let first: Int = max(0, from)
+        let end: Int = first + max(0, frames)
+        let needed: Int = end * max(0, stride)
+        if from >= 0, frames >= 0, stride > 0, samples.count >= needed { return true }
+        let have: Int = stride > 0 ? samples.count / stride : 0
+        Issue.record("short capture: \(samples.count) samples (\(have) frames of \(stride) channels), needed frames \(from)..<\(end) (\(needed) samples)",
+                     sourceLocation: sourceLocation)
+        return false
     }
 }
 
@@ -231,6 +253,32 @@ struct MultichannelDeviceTests {
         #expect(first == [0, 1, 2, 3, 6, 7, 4, 5], "7.1: \(first)")
         // 7.1 wide (FLC/FRC): L R C LFE Ls Rs Lc Rc in WAV order, every channel in place.
         #expect(second == [0, 1, 2, 3, 4, 5, 6, 7], "7.1 wide: \(second)")
+    }
+
+    @Test("A capture shorter than the frames asked for fails the test with the counts; nothing reads past its end")
+    func shortCapture() {
+        // One sample short of 10 frames of 8 channels: before, identify read past the end and the whole run died (SIGTRAP).
+        let short = (0..<79).map { Float(ChannelID.word(channel: $0 % 8, frame: $0 / 8)) / ChannelID.scale }
+        var carried: [Int?] = []
+        withKnownIssue("one sample short") {
+            carried = ChannelID.identify(short, stride: 8, frames: 10, firstFrame: 0)
+        } matching: { issue in
+            String(describing: issue).contains("79 samples (9 frames of 8 channels), needed frames 0..<10 (80 samples)")
+        }
+        #expect(carried == Array(repeating: nil, count: 8))
+        var tones: [Int] = []
+        withKnownIssue("a window past the end") {
+            tones = ToneID.identify(short, stride: 8, tones: [1_000], rate: 48_000, from: 5, count: 5)
+        } matching: { issue in String(describing: issue).contains("needed frames 5..<10") }
+        #expect(tones == Array(repeating: -2, count: 8))
+        withKnownIssue("a level past the end") {
+            #expect(SpatialProbe.level(short, stride: 8, offset: 7, frequency: 1_000, rate: 48_000, from: 9, count: 1) == 0)
+        } matching: { issue in String(describing: issue).contains("needed frames 9..<10") }
+        withKnownIssue("an rms past the end") {
+            #expect(StereoUpmixTests.rms(short, channel: 7, of: 8, from: 0, count: 10) == 0)
+        } matching: { issue in String(describing: issue).contains("short capture") }
+        // A whole capture reads as before.
+        #expect(ChannelID.identify(short + [0], stride: 8, frames: 10, firstFrame: 0).prefix(7) == [0, 1, 2, 3, 4, 5, 6])
     }
 }
 
@@ -492,8 +540,13 @@ struct UnlabeledConventionTests {
 /// Which tone each device output carries (DSD isn't bit-exact through DSD→PCM, so its channels are told apart by tone).
 enum ToneID {
     /// Per output: the index of the one tone it carries (others at least 20 dB down), -1 silent, -2 several or none.
-    static func identify(_ interleaved: [Float], stride: Int, tones: [Double], rate: Double, from: Int, count: Int) -> [Int] {
-        (0..<stride).map { o in
+    /// A capture shorter than `from + count` frames is a failed expectation with the counts (every output -2).
+    static func identify(_ interleaved: [Float], stride: Int, tones: [Double], rate: Double, from: Int, count: Int,
+                         sourceLocation: SourceLocation = #_sourceLocation) -> [Int] {
+        guard CaptureCheck.holds(interleaved, frames: count, stride: stride, from: from, sourceLocation: sourceLocation) else {
+            return Array(repeating: -2, count: max(0, stride))
+        }
+        return (0..<stride).map { o in
             let peak = (from..<(from + count)).map { abs(interleaved[$0 * stride + o]) }.max() ?? 0
             if peak < 1e-5 { return -1 }
             let levels = tones.map { SpatialProbe.level(interleaved, stride: stride, offset: o, frequency: $0, rate: rate, from: from, count: count) }

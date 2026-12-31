@@ -132,7 +132,13 @@ struct SpatialProbe {
     }
 
     /// Amplitude of `frequency` in `samples[offset + k * stride]` (Goertzel over the measuring window).
-    static func level(_ samples: [Float], stride: Int, offset: Int, frequency: Double, rate: Double, from: Int, count: Int) -> Double {
+    /// A capture too short for the window is a failed expectation with the counts (level 0).
+    static func level(_ samples: [Float], stride: Int, offset: Int, frequency: Double, rate: Double, from: Int, count: Int,
+                      sourceLocation: SourceLocation = #_sourceLocation) -> Double {
+        guard offset >= 0, offset < stride, CaptureCheck.holds(samples, frames: count, stride: stride, from: from, sourceLocation: sourceLocation) else {
+            if offset < 0 || offset >= stride { Issue.record("channel \(offset) of \(stride)", sourceLocation: sourceLocation) }
+            return 0
+        }
         let w = 2 * Double.pi * frequency / rate, coeff = 2 * cos(w)
         var s1 = 0.0, s2 = 0.0
         for k in from..<(from + count) {
