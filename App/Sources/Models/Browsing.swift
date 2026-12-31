@@ -259,9 +259,7 @@ extension AppModel {
             return library.albums(inFolder: path, source: id)
         case .route(.artist(let name)):
             let key = name.lowercased()
-            return albums.filter { $0.facts.artist == key }.sorted { a, b in
-                (a.year ?? 0) != (b.year ?? 0) ? (a.year ?? 0) > (b.year ?? 0) : a.title.localizedStandardCompare(b.title) == .orderedAscending
-            }
+            return settings.artistAlbumOrder.sorted(albums.filter { $0.facts.artist == key })
         case .route(.genre(let key)):
             return withoutServerOnly(library.albums(genre: key))
         default:
