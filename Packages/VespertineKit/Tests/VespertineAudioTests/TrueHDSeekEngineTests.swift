@@ -15,6 +15,8 @@ extension TrueHDSeekTests {
         var objectsBack: Double?
         /// When the render that caught up took over in the decoder, which can be ahead of what is heard.
         var handedOver: Double?
+        /// Polls, from the first new sound until the objects were back, that said the objects play.
+        var objectsClaimed = 0
         var notes: [String] = []
     }
 
@@ -56,9 +58,11 @@ extension TrueHDSeekTests {
             // much longer on a busy test machine.
             while Date().timeIntervalSince(t0) < 120 {
                 let ms = Date().timeIntervalSince(t0) * 1000
+                // What is heard first, then what is said: a snapshot is never older than the sound it is checked against.
+                let heard = audible()
                 let s = engine.snapshot
                 if s.position < target - 1 || s.position > target + 40 { watch.oldShown += 1 }
-                if watch.sound == nil, audible() > before + 48 { watch.sound = ms }
+                if watch.sound == nil, heard > before + 48 { watch.sound = ms }
                 let running = TrueHDCatchUp.running.withLock { (n: inout Int) -> Int in n }
                 if running > 0 { sawCatchUp = true } else if sawCatchUp, watch.handedOver == nil { watch.handedOver = ms }
                 if let path = s.signalPath {
@@ -67,6 +71,7 @@ extension TrueHDSeekTests {
                     if watch.mixNamed, watch.objectsBack == nil, !path.channelMixHeard, path.decoderName.contains("object render") {
                         watch.objectsBack = ms
                     }
+                    if watch.sound != nil, watch.objectsBack == nil, !path.channelMixHeard { watch.objectsClaimed += 1 }
                 }
                 // The last seek is made while the objects are still catching up from the one before.
                 if k == 1, ms > 300 { break }
@@ -81,6 +86,7 @@ extension TrueHDSeekTests {
             #expect(watch.oldShown == 0, "a seek to \(target) s showed another time \(watch.oldShown) times")
             #expect(watch.mixNamed, "the channel mix wasn't named after a seek to \(target) s")
             #expect(!watch.damageNamed, "a seek to \(target) s was named as damage")
+            #expect(watch.objectsClaimed == 0, "the objects were said to play \(watch.objectsClaimed) times before they were back after a seek to \(target) s")
         }
         #expect(watches[0].objectsBack != nil && watches[2].objectsBack != nil, "the objects never came back")
         // Only a short queue of the channel mix is ahead of what is heard while they catch up, not the whole ring.

@@ -49,8 +49,9 @@ struct TrueHDSeekTests {
     }
 
     /// Seeks to `target` and reads on at `speed` times real time (the output paces the engine at one) until the objects are
-    /// back and a second more, or the song ends.
-    static func seek(_ decoder: TrueHDObjectDecoder, to target: Int64, speed: Double = 5, limit: TimeInterval = 120) throws -> Seek {
+    /// back and a second more, or the song ends. At three times, a render from the start that runs at only seven times real
+    /// time (a busy test machine; about 60 on an idle Mac) still catches up 100 s into a three-minute song before its end.
+    static func seek(_ decoder: TrueHDObjectDecoder, to target: Int64, speed: Double = 3, limit: TimeInterval = 120) throws -> Seek {
         var result = Seek(target: target)
         let t0 = Date()
         try decoder.seek(to: target)
@@ -125,10 +126,10 @@ struct TrueHDSeekTests {
         return sum
     }
 
-    @Test("A seek far into a two-minute song is heard at once; the objects come back with no level jump and give the samples of playing through",
+    @Test("A seek far into a three-minute song is heard at once; the objects come back with no level jump and give the samples of playing through",
           arguments: [SceneMix.off, SceneMix.objects, SceneMix.channels])
     func quickAndExact(_ mix: SceneMix) throws {
-        let url = try Self.song(copies: 60)
+        let url = try Self.song(copies: 90)
         defer { try? FileManager.default.removeItem(at: url) }
         let decoder = try Self.open(url, mix: mix, quick: true)
         // Played a while first: the level of the channel mix is then the one measured on this song.
