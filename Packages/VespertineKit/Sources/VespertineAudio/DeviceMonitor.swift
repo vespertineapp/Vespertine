@@ -63,17 +63,8 @@ final class HALDeviceProvider: DeviceProvider {
 
     private static func listen(_ object: AudioObjectID, _ addresses: [AudioObjectPropertyAddress], _ queue: DispatchQueue,
                                _ action: @escaping @Sendable () -> Void) -> @Sendable () -> Void {
-        let block: @Sendable (UInt32, UnsafePointer<AudioObjectPropertyAddress>) -> Void = { _, _ in action() }
-        let added = addresses.filter { address in
-            var a = address
-            return AudioObjectAddPropertyListenerBlock(object, &a, queue, block) == noErr
-        }
-        return {
-            for address in added {
-                var a = address
-                AudioObjectRemovePropertyListenerBlock(object, &a, queue, block)
-            }
-        }
+        let listeners = PropertyListener.all(object, addresses, queue: queue, action)
+        return { for listener in listeners { listener.cancel() } }
     }
 }
 
