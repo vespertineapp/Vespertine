@@ -52,7 +52,7 @@ struct SceneMixTests {
             }
             try decoder.decode(into: pcm)
             try #require(step == events.count && pcm.frameLength == 0 && decoder.position == Int64(frames))
-            try #require(result.allSatisfy(\.isFinite))
+            try #require(result.allSatisfy { $0.isFinite })
             return result
         }
         let all = Array(0..<channels)
@@ -228,8 +228,19 @@ extension SceneMixTests {
         try #require(buf.frameLength == 38_400 && !decoder.canCompare)
         for c in 0..<12 {
             let samples = UnsafeBufferPointer(start: buf.floatChannelData![c], count: 38_400)
-            try #require(samples.allSatisfy(\.isFinite))
+            try #require(samples.allSatisfy { $0.isFinite })
             if c >= 8 { #expect(samples.suffix(20_000).allSatisfy { $0 == 0 }) }
+        }
+        let normal = try #require(SourceOpener.pcmDecoder(for: file) as? JOCDecoder)
+        let reference = try #require(AVAudioPCMBuffer(pcmFormat: normal.processingFormat, frameCapacity: 38_400))
+        try normal.decode(into: reference)
+        try #require(reference.frameLength == buf.frameLength)
+        let start = Int(try #require(normal.bedStart))
+        try #require((1..<38_400).contains(start))
+        for c in 0..<12 {
+            let actual = UnsafeBufferPointer(start: buf.floatChannelData![c] + start, count: 38_400 - start)
+            let expected = UnsafeBufferPointer(start: reference.floatChannelData![c] + start, count: 38_400 - start)
+            #expect(actual.elementsEqual(expected))
         }
         try decoder.seek(to: 0)
         #expect(decoder.canCompare && decoder.comparison.mode == .channels)
