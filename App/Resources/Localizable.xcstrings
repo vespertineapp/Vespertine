@@ -723722,13 +723722,1888 @@
         }
       }
     },
-    "Peaks above full scale": {},
-    "Decoded peaks that would clip, turned down for a moment. Every other sample as decoded.": {},
-    "with associated audio": {},
-    "speaker layout not supported": {},
-    "more substreams than supported": {},
-    "alternative substreams not supported": {},
-    "object bed not supported": {}
+    "Loud peaks turned down": {
+      "comment": "Signal path step: decoded Dolby audio whose peaks would clip was turned down for a moment.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከፍተኛ ድምፆች ተቀንሰዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خُفّضت الذروات العالية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "জোরালো পিক কমানো হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasité špičky ztlumeny"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraftige toppe skruet ned"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laute Spitzen abgesenkt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δυνατές κορυφές χαμηλωμένες"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picos fuertes atenuados"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اوج‌های بلند کم شد"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voimakkaat huiput vaimennettu"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hininaan ang malalakas na peak"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crêtes fortes atténuées"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઊંચી ટોચો ઘટાડવામાં આવી"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An rage ƙololuwa masu ƙara"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיאים חזקים הונמכו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तेज़ पीक कम किए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangos csúcsok lehalkítva"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puncak keras diturunkan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picchi forti abbassati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大きなピークを抑制"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಜೋರಾದ ಪೀಕ್‌ಗಳನ್ನು ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "큰 피크를 낮춤"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഉച്ചത്തിലുള്ള പീക്കുകൾ കുറച്ചു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मोठी शिखरे कमी केली"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puncak kuat diperlahankan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraftige topper skrudd ned"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luide pieken zachter gezet"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਉੱਚੀਆਂ ਸਿਖਰਾਂ ਘਟਾਈਆਂ ਗਈਆਂ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głośne szczyty ściszone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picos altos reduzidos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picos altos reduzidos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vârfuri puternice reduse"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starka toppar sänkta"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilele vikubwa vimepunguzwa"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உரத்த உச்சங்கள் குறைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బిగ్గరైన పీక్‌లు తగ్గించబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลดพีคที่ดังเกินไป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüksek tepeler kısıldı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гучні піки приглушено"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلند چوٹیاں کم کی گئیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giảm các đỉnh lớn"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已壓低響亮峰值"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已压低响亮峰值"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已壓低響亮峰值"
+          }
+        }
+      }
+    },
+    "Peaks that would clip, turned down for a moment. Everything else plays as decoded.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ሊቆራረጡ የሚችሉ ከፍተኛ ድምፆች ለአፍታ ተቀንሰዋል። ሌላው ሁሉ እንደተፈታው ይጫወታል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذروات كانت ستتشوّه، خُفّضت للحظة. كل ما عداها يُشغَّل كما فُكّ ترميزه."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যে পিকগুলো ক্লিপ করত, সেগুলো মুহূর্তের জন্য কমানো হয়েছে। বাকি সব ডিকোড করা অবস্থাতেই বাজে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Špičky, které by přebuzovaly, se na okamžik ztlumí. Vše ostatní hraje tak, jak bylo dekódováno."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toppe, der ville klippe, skrues ned et øjeblik. Alt andet afspilles som afkodet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spitzen, die übersteuern würden, kurz leiser gemacht. Alles andere wird wie decodiert wiedergegeben."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κορυφές που θα παραμορφώνονταν χαμηλώνουν για μια στιγμή. Όλα τα άλλα παίζουν όπως αποκωδικοποιήθηκαν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los picos que saturarían se bajan un instante. Todo lo demás suena tal como se decodificó."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اوج‌هایی که دچار برش (کلیپ) می‌شدند، برای لحظه‌ای کم شدند. بقیه همان‌طور که رمزگشایی شده پخش می‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leikkautuvat huiput vaimennetaan hetkeksi. Kaikki muu toistuu sellaisenaan dekoodattuna."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hininaan sandali ang mga peak na magki-clip. Ang lahat ng iba ay tumutugtog gaya ng pagka-decode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les crêtes qui satureraient sont baissées un instant. Tout le reste est lu tel que décodé."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "જે ટોચો ક્લિપ થાત તેને ક્ષણભર ઘટાડવામાં આવી. બાકી બધું ડિકોડ થયા મુજબ વાગે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An rage ƙololuwa da za su yanke (clip) na ɗan lokaci. Sauran duka ana kunna su yadda aka fassara su."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיאים שהיו נחתכים מונמכים לרגע. כל השאר מתנגן כפי שפוענח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो पीक क्लिप होते, उन्हें पल भर के लिए कम किया गया। बाकी सब डिकोड होने के अनुसार ही बजता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A túlvezérlődő csúcsok egy pillanatra halkabbak. Minden más úgy szól, ahogy dekódolva lett."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puncak yang akan mengalami clipping diturunkan sesaat. Selebihnya diputar sesuai hasil dekode."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I picchi che andrebbero in clipping vengono abbassati per un istante. Tutto il resto suona come decodificato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリップしそうなピークを一瞬だけ下げています。それ以外はデコードされたとおりに再生されます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಕ್ಲಿಪ್ ಆಗುತ್ತಿದ್ದ ಪೀಕ್‌ಗಳನ್ನು ಕ್ಷಣಕಾಲ ಕಡಿಮೆ ಮಾಡಲಾಗಿದೆ. ಉಳಿದೆಲ್ಲವೂ ಡಿಕೋಡ್ ಆದಂತೆಯೇ ಪ್ಲೇ ಆಗುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클리핑될 피크를 잠깐 낮췄습니다. 나머지는 모두 디코딩된 그대로 재생됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ക്ലിപ്പ് ചെയ്യുമായിരുന്ന പീക്കുകൾ ഒരു നിമിഷത്തേക്ക് കുറച്ചു. ബാക്കിയെല്ലാം ഡീകോഡ് ചെയ്തതുപോലെ തന്നെ പ്ലേ ചെയ്യുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्लिप होणारी शिखरे क्षणभर कमी केली. बाकी सर्व डीकोड झाल्याप्रमाणेच वाजते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puncak yang akan terketip diperlahankan seketika. Selebihnya dimainkan seperti yang dinyahkod."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Topper som ville klippe, skrus ned et øyeblikk. Alt annet spilles som dekodet."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieken die zouden clippen, worden even zachter gezet. Al het andere klinkt zoals gedecodeerd."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜੋ ਸਿਖਰਾਂ ਕਲਿੱਪ ਹੁੰਦੀਆਂ, ਉਹ ਪਲ ਭਰ ਲਈ ਘਟਾਈਆਂ ਗਈਆਂ। ਬਾਕੀ ਸਭ ਡੀਕੋਡ ਹੋਏ ਵਾਂਗ ਹੀ ਵੱਜਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szczyty, które byłyby przesterowane, są na chwilę ściszane. Cała reszta brzmi tak, jak została zdekodowana."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picos que saturariam são reduzidos por um instante. Todo o resto toca como foi decodificado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os picos que saturariam são reduzidos por um instante. Tudo o resto é reproduzido tal como foi descodificado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vârfurile care s-ar distorsiona sunt reduse pentru o clipă. Restul se redă așa cum a fost decodat."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toppar som skulle klippas sänks ett ögonblick. Allt annat spelas som det avkodades."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilele ambavyo vingekatika (clip) vimepunguzwa kwa muda mfupi. Kila kitu kingine kinachezwa jinsi kilivyosimbuliwa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "கிளிப் ஆகக்கூடிய உச்சங்கள் ஒரு கணம் குறைக்கப்படுகின்றன. மற்றவை அனைத்தும் டிகோட் செய்தபடியே இயங்கும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "క్లిప్ అయ్యే పీక్‌లు క్షణం పాటు తగ్గించబడతాయి. మిగతావన్నీ డీకోడ్ అయినట్లే ప్లే అవుతాయి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พีคที่จะเกิดการคลิปถูกลดลงชั่วขณะ ส่วนอื่นทั้งหมดเล่นตามที่ถอดรหัสได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kırpılacak tepeler bir anlığına kısılır. Geri kalan her şey çözüldüğü gibi çalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Піки, що спричинили б кліпінг, на мить приглушуються. Усе інше звучить так, як декодовано."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جو چوٹیاں کلپ ہوتیں، انہیں ایک لمحے کے لیے کم کیا گیا۔ باقی سب ویسے ہی چلتا ہے جیسے ڈی کوڈ ہوا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các đỉnh sắp bị méo (clipping) được giảm trong chốc lát. Mọi phần khác phát đúng như khi giải mã."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會削波的峰值會短暫壓低。其餘部分均按解碼結果播放。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会削波的峰值被短暂压低。其余部分均按解码结果播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會削峰的峰值會短暫壓低。其餘部分皆依解碼結果播放。"
+          }
+        }
+      }
+    },
+    "with audio description or commentary": {
+      "comment": "An AC-4 presentation (a version of the soundtrack) that adds audio description or commentary.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከድምፅ መግለጫ ወይም ትንታኔ ጋር"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع وصف صوتي أو تعليق"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অডিও বর্ণনা বা ধারাভাষ্যসহ"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "se zvukovým popisem nebo komentářem"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "med synstolkning eller kommentarspor"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mit Audiodeskription oder Kommentar"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "με ηχητική περιγραφή ή σχολιασμό"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "con audiodescripción o comentarios"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "با توصیف صوتی یا تفسیر"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kuvailutulkkauksella tai selostuksella"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "may audio description o komentaryo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avec audiodescription ou commentaire"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઑડિયો વર્ણન અથવા કૉમેન્ટરી સાથે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tare da bayanin sauti ko sharhi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עם תיאור קולי או פרשנות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑडियो विवरण या कमेंट्री के साथ"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hangos leírással vagy kommentárral"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dengan deskripsi audio atau komentar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "con audiodescrizione o commento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声解説またはコメンタリー付き"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆಡಿಯೊ ವಿವರಣೆ ಅಥವಾ ಕಾಮೆಂಟರಿಯೊಂದಿಗೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 해설 또는 코멘터리 포함"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഓഡിയോ വിവരണമോ കമന്ററിയോ സഹിതം"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑडिओ वर्णन किंवा समालोचनासह"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dengan perihalan audio atau ulasan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "med synstolking eller kommentarspor"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "met audiodescriptie of commentaar"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਡੀਓ ਵੇਰਵੇ ਜਾਂ ਕੁਮੈਂਟਰੀ ਨਾਲ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z audiodeskrypcją lub komentarzem"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "com audiodescrição ou comentários"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "com audiodescrição ou comentários"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cu audiodescriere sau comentariu"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "med syntolkning eller kommentarspår"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pamoja na maelezo ya sauti au maoni"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஆடியோ விவரிப்பு அல்லது வர்ணனையுடன்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆడియో వివరణ లేదా వ్యాఖ్యానంతో"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พร้อมเสียงบรรยายภาพหรือคำบรรยาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sesli betimleme veya yorumla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "з аудіоописом або коментарем"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آڈیو وضاحت یا کمنٹری کے ساتھ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kèm mô tả âm thanh hoặc bình luận"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "附口述影像或評述"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含口述影像或解说"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含口述影像或評論音軌"
+          }
+        }
+      }
+    },
+    "speaker layout not supported": {
+      "comment": "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የድምፅ ማጉያ አቀማመጡ አይደገፍም"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توزيع السماعات غير مدعوم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্পিকার লেআউট সমর্থিত নয়"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rozložení reproduktorů není podporováno"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "højttalerlayoutet understøttes ikke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautsprecheranordnung nicht unterstützt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "η διάταξη ηχείων δεν υποστηρίζεται"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disposición de altavoces no admitida"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "چیدمان بلندگو پشتیبانی نمی‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kaiutinasettelua ei tueta"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hindi suportado ang layout ng speaker"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configuration des haut-parleurs non prise en charge"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સ્પીકર લેઆઉટ સપોર્ટેડ નથી"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ba a goyon bayan tsarin lasifika"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פריסת הרמקולים אינה נתמכת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पीकर लेआउट समर्थित नहीं"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a hangszóró-elrendezés nem támogatott"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tata letak speaker tidak didukung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "configurazione degli altoparlanti non supportata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカーレイアウトに非対応"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸ್ಪೀಕರ್ ಲೇಔಟ್‌ಗೆ ಬೆಂಬಲವಿಲ್ಲ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스피커 레이아웃 지원 안 됨"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്പീക്കർ ലേഔട്ടിന് പിന്തുണയില്ല"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पीकर मांडणी समर्थित नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "susun atur pembesar suara tidak disokong"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "høyttaleroppsettet støttes ikke"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "luidsprekerindeling niet ondersteund"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਪੀਕਰ ਲੇਆਉਟ ਸਮਰਥਿਤ ਨਹੀਂ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "układ głośników nieobsługiwany"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "layout de alto-falantes não compatível"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disposição de altifalantes não suportada"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dispunerea difuzoarelor nu este acceptată"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "högtalarlayouten stöds inte"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mpangilio wa spika hautumiki"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஸ்பீக்கர் அமைப்பு ஆதரிக்கப்படவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్పీకర్ లేఅవుట్‌కు మద్దతు లేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่รองรับรูปแบบลำโพงนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hoparlör düzeni desteklenmiyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "розкладка динаміків не підтримується"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسپیکر ترتیب معاون نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hỗ trợ bố cục loa"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援此揚聲器佈局"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持该扬声器布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援此揚聲器配置"
+          }
+        }
+      }
+    },
+    "more audio parts than supported": {
+      "comment": "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The parts are the substreams a version of the soundtrack is built from.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ከሚደገፈው በላይ የድምፅ ክፍሎች"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجزاء صوتية أكثر من المدعوم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সমর্থিত সংখ্যার চেয়ে বেশি অডিও অংশ"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "více zvukových částí, než je podporováno"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flere lyddele end understøttet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mehr Audioteile als unterstützt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "περισσότερα ηχητικά μέρη από όσα υποστηρίζονται"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "más partes de audio de las admitidas"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بخش‌های صوتی بیش از حد پشتیبانی‌شده"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "enemmän ääniosia kuin tuetaan"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mas maraming bahagi ng audio kaysa suportado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plus de parties audio que pris en charge"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સપોર્ટ કરતાં વધુ ઑડિયો ભાગો"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ɓangarorin sauti sun fi yadda ake goyon baya"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יותר חלקי אודיו מהנתמך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समर्थित से अधिक ऑडियो भाग"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a támogatottnál több hangrész"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bagian audio lebih banyak dari yang didukung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "più parti audio di quelle supportate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対応数を超える音声パート"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಬೆಂಬಲಕ್ಕಿಂತ ಹೆಚ್ಚು ಆಡಿಯೊ ಭಾಗಗಳು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지원 개수보다 많은 오디오 파트"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പിന്തുണയ്ക്കുന്നതിലും കൂടുതൽ ഓഡിയോ ഭാഗങ്ങൾ"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समर्थित संख्येपेक्षा अधिक ऑडिओ भाग"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lebih banyak bahagian audio daripada yang disokong"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flere lyddeler enn støttet"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meer audiodelen dan ondersteund"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਮਰਥਿਤ ਤੋਂ ਵੱਧ ਆਡੀਓ ਹਿੱਸੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "więcej części audio, niż jest obsługiwane"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mais partes de áudio do que o compatível"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mais partes de áudio do que as suportadas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mai multe părți audio decât sunt acceptate"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fler ljuddelar än vad som stöds"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sehemu nyingi za sauti kuliko zinazotumika"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஆதரிக்கப்படுவதை விட அதிக ஆடியோ பகுதிகள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మద్దతు ఉన్నదానికంటే ఎక్కువ ఆడియో భాగాలు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่วนเสียงมากกว่าที่รองรับ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desteklenenden fazla ses bölümü"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "більше аудіочастин, ніж підтримується"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معاون سے زیادہ آڈیو حصے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nhiều phần âm thanh hơn mức hỗ trợ"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊部分多於支援數量"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频部分多于支持数量"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊部分多於支援數量"
+          }
+        }
+      }
+    },
+    "alternative audio parts not supported": {
+      "comment": "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. Alternative parts: substreams that stand in for one another.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "አማራጭ የድምፅ ክፍሎች አይደገፉም"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأجزاء الصوتية البديلة غير مدعومة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বিকল্প অডিও অংশ সমর্থিত নয়"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternativní zvukové části nejsou podporovány"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternative lyddele understøttes ikke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternative Audioteile nicht unterstützt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "τα εναλλακτικά ηχητικά μέρη δεν υποστηρίζονται"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "partes de audio alternativas no admitidas"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بخش‌های صوتی جایگزین پشتیبانی نمی‌شوند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vaihtoehtoisia ääniosia ei tueta"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hindi suportado ang mga alternatibong bahagi ng audio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parties audio alternatives non prises en charge"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "વૈકલ્પિક ઑડિયો ભાગો સપોર્ટેડ નથી"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ba a goyon bayan madadin ɓangarorin sauti"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חלקי אודיו חלופיים אינם נתמכים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वैकल्पिक ऑडियो भाग समर्थित नहीं"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "az alternatív hangrészek nem támogatottak"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bagian audio alternatif tidak didukung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parti audio alternative non supportate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代替音声パートに非対応"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪರ್ಯಾಯ ಆಡಿಯೊ ಭಾಗಗಳಿಗೆ ಬೆಂಬಲವಿಲ್ಲ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대체 오디오 파트 지원 안 됨"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ബദൽ ഓഡിയോ ഭാഗങ്ങൾക്ക് പിന്തുണയില്ല"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पर्यायी ऑडिओ भाग समर्थित नाहीत"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bahagian audio alternatif tidak disokong"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternative lyddeler støttes ikke"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternatieve audiodelen niet ondersteund"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਵਿਕਲਪਿਕ ਆਡੀਓ ਹਿੱਸੇ ਸਮਰਥਿਤ ਨਹੀਂ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternatywne części audio nieobsługiwane"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "partes de áudio alternativas não compatíveis"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "partes de áudio alternativas não suportadas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "părțile audio alternative nu sunt acceptate"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternativa ljuddelar stöds inte"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sehemu mbadala za sauti hazitumiki"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மாற்று ஆடியோ பகுதிகள் ஆதரிக்கப்படவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రత్యామ్నాయ ఆడియో భాగాలకు మద్దతు లేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่รองรับส่วนเสียงทางเลือก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alternatif ses bölümleri desteklenmiyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "альтернативні аудіочастини не підтримуються"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متبادل آڈیو حصے معاون نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hỗ trợ phần âm thanh thay thế"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援替代音訊部分"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持备选音频部分"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援替代音訊部分"
+          }
+        }
+      }
+    },
+    "object layout not supported": {
+      "comment": "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The layout of an object mix: its fixed channels (the bed).",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የነገር አቀማመጡ አይደገፍም"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توزيع الكائنات غير مدعوم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অবজেক্ট লেআউট সমর্থিত নয়"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rozložení objektů není podporováno"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "objektlayoutet understøttes ikke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektanordnung nicht unterstützt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "η διάταξη αντικειμένων δεν υποστηρίζεται"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disposición de objetos no admitida"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "چیدمان اشیا پشتیبانی نمی‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "objektiasettelua ei tueta"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hindi suportado ang layout ng object"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disposition des objets non prise en charge"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઑબ્જેક્ટ લેઆઉટ સપોર્ટેડ નથી"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ba a goyon bayan tsarin abubuwa"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פריסת האובייקטים אינה נתמכת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑब्जेक्ट लेआउट समर्थित नहीं"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "az objektumelrendezés nem támogatott"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tata letak objek tidak didukung"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disposizione degli oggetti non supportata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オブジェクト配置に非対応"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆಬ್ಜೆಕ್ಟ್ ಲೇಔಟ್‌ಗೆ ಬೆಂಬಲವಿಲ್ಲ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오브젝트 배치 지원 안 됨"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഒബ്ജക്റ്റ് ലേഔട്ടിന് പിന്തുണയില്ല"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑब्जेक्ट मांडणी समर्थित नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "susun atur objek tidak disokong"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "objektoppsettet støttes ikke"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "objectindeling niet ondersteund"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਬਜੈਕਟ ਲੇਆਉਟ ਸਮਰਥਿਤ ਨਹੀਂ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "układ obiektów nieobsługiwany"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "layout de objetos não compatível"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disposição de objetos não suportada"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dispunerea obiectelor nu este acceptată"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "objektlayouten stöds inte"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mpangilio wa vitu hautumiki"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பொருள் அமைப்பு ஆதரிக்கப்படவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆబ్జెక్ట్ లేఅవుట్‌కు మద్దతు లేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่รองรับการจัดวางออบเจกต์นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nesne düzeni desteklenmiyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "розкладка об’єктів не підтримується"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آبجیکٹ ترتیب معاون نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không hỗ trợ bố cục đối tượng"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援此物件佈局"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持该对象布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援此物件配置"
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

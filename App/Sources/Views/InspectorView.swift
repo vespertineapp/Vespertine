@@ -280,8 +280,8 @@ struct SignalPathView: View {
                           value: "\(path.concealedFrames) × 1/75 s", tone: .changed))
         }
         if let limited = path.limitedPeaks {
-            s.append(Step(title: String(localized: "Peaks above full scale"),
-                          detail: String(localized: "Decoded peaks that would clip, turned down for a moment. Every other sample as decoded."),
+            s.append(Step(title: String(localized: "Loud peaks turned down", comment: "Signal path step: decoded Dolby audio whose peaks would clip was turned down for a moment."),
+                          detail: String(localized: "Peaks that would clip, turned down for a moment. Everything else plays as decoded."),
                           value: limited, tone: .changed))
         }
 

@@ -31,7 +31,7 @@ enum AC4Presentations {
         if let language, let name = Locale.current.localizedString(forLanguageCode: language) { parts.append(name) }
         parts.append(ChannelLayouts.name(channels: channels))
         if p.summary.contains("associated_audio") {
-            parts.append(String(localized: "with associated audio",
+            parts.append(String(localized: "with audio description or commentary",
                                 comment: "An AC-4 presentation (a version of the soundtrack) that adds audio description or commentary."))
         }
         return parts.joined(separator: " · ")

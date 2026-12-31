@@ -155,9 +155,9 @@ public enum DolbyAC4 {
         let reason: String
         switch AC4Decoder.refusal(url: url, transportPID: pid) {
         case 1: reason = String(localized: "speaker layout not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
-        case 2: reason = String(localized: "more substreams than supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
-        case 3: reason = String(localized: "alternative substreams not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
-        case 4: reason = String(localized: "object bed not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The bed: the fixed channels of an object mix.")
+        case 2: reason = String(localized: "more audio parts than supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The parts are the substreams a version of the soundtrack is built from.")
+        case 3: reason = String(localized: "alternative audio parts not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. Alternative parts: substreams that stand in for one another.")
+        case 4: reason = String(localized: "object layout not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The layout of an object mix: its fixed channels (the bed).")
         default: return nil
         }
         return "\(codecName) · \(reason)"
