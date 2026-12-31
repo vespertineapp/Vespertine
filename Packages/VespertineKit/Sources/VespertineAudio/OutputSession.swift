@@ -59,8 +59,7 @@ final class OutputSession: @unchecked Sendable {
     let latencyFrames: Int
     /// Set by Core Audio when the device's rate or a stream's format changes; read by `formatChanged()`.
     private let formatNotice = OSAllocatedUnfairLock(initialState: false)
-    private var formatListener: AudioObjectPropertyListenerBlock?
-    private var watchedFormats: [(object: AudioObjectID, address: AudioObjectPropertyAddress)] = []
+    private var formatListeners: [PropertyListener] = []
     /// A speaker group: its aggregate and held members. nil for a single output.
     private(set) var groupResources: GroupSessionResources?
     private static let formatQueue = DispatchQueue(label: "org.szeremeta.vespertine.format-changes")
@@ -352,8 +351,7 @@ final class OutputSession: @unchecked Sendable {
         if inputStatus != noErr { log.notice("The device's inputs stay on for playback: \(CoreAudioError(inputStatus, "set I/O proc stream usage"))") }
 
         // Installed once the device is configured; late notices of our own changes read back as no change.
-        let block: AudioObjectPropertyListenerBlock = { [formatNotice] _, _ in formatNotice.withLock { $0 = true } }
-        formatListener = block
+        let notice: @Sendable () -> Void = { [formatNotice] in formatNotice.withLock { (noticed: inout Bool) in noticed = true } }
         var addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
             + streams.flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
@@ -365,9 +363,8 @@ final class OutputSession: @unchecked Sendable {
             addresses.append((member.deviceID, .global(kAudioDevicePropertyNominalSampleRate)))
             for stream in DeviceQuery.outputStreams(member.deviceID) { addresses.append((stream, .global(kAudioStreamPropertyPhysicalFormat))) }
         }
-        for (object, address) in addresses {
-            var a = address
-            if AudioObjectAddPropertyListenerBlock(object, &a, Self.formatQueue, block) == noErr { watchedFormats.append((object, address)) }
+        formatListeners = addresses.compactMap { (watched: (AudioObjectID, AudioObjectPropertyAddress)) -> PropertyListener? in
+            PropertyListener(watched.0, watched.1, queue: Self.formatQueue, notice)
         }
     }
 
@@ -457,13 +454,8 @@ final class OutputSession: @unchecked Sendable {
     }
 
     private func unwatchFormats() {
-        guard let formatListener else { return }
-        for (object, address) in watchedFormats {
-            var a = address
-            AudioObjectRemovePropertyListenerBlock(object, &a, Self.formatQueue, formatListener)
-        }
-        watchedFormats = []
-        self.formatListener = nil
+        for listener in formatListeners { listener.cancel() }
+        formatListeners = []
     }
 
     func start() throws {

@@ -28,8 +28,11 @@ public final class VolumeRelay: @unchecked Sendable {
     private var target: AudioObjectID?
     /// The sound output standing in for it, with its own volume and mute to give back.
     private var standIn: (id: AudioObjectID, volume: Float32?, muted: UInt32?)?
-    private var listeners: [(object: AudioObjectID, address: AudioObjectPropertyAddress, block: AudioObjectPropertyListenerBlock)] = []
-    private var standInListeners: [(object: AudioObjectID, address: AudioObjectPropertyAddress, block: AudioObjectPropertyListenerBlock)] = []
+    /// On the system object: the sound output and the device list. Kept while there is a device to follow.
+    private var systemListeners: [PropertyListener] = []
+    /// On the device followed: its hold, volume and mute.
+    private var listeners: [PropertyListener] = []
+    private var standInListeners: [PropertyListener] = []
     private var echoes: [AudioObjectID: Echoes] = [:]
     private var confirmation: DispatchWorkItem?
     /// Closer than a volume key step (1/16, or 1/64 with Option-Shift), wider than a device's rounding of a copied
@@ -96,7 +99,22 @@ public final class VolumeRelay: @unchecked Sendable {
     static let volume = AudioObjectPropertyAddress.output(kAudioHardwareServiceDeviceProperty_VirtualMainVolume)
     static let mute = AudioObjectPropertyAddress.output(kAudioDevicePropertyMute)
 
-    public init() {}
+    /// What tells the relay the device list changed: `kAudioHardwarePropertyDevices`, or in tests a property they can
+    /// change without touching a device.
+    private let deviceList: AudioObjectPropertyAddress
+    /// How many times the relay put its listeners back after a device-list notice (tests).
+    private var reattached = 0
+
+    public convenience init() {
+        self.init(deviceList: .global(kAudioHardwarePropertyDevices))
+    }
+
+    init(deviceList: AudioObjectPropertyAddress) {
+        self.deviceList = deviceList
+    }
+
+    /// Tests: how many device-list notices the relay has acted on.
+    func reattachCount() -> Int { queue.sync { reattached } }
 
     /// The device Vespertine plays on (nil: none). The relay only acts while Vespertine holds it exclusively.
     public func follow(_ device: AudioObjectID?) {
@@ -114,6 +132,7 @@ public final class VolumeRelay: @unchecked Sendable {
     // MARK: On the relay queue
 
     private func retarget(_ device: AudioObjectID?) {
+        removeListeners(&systemListeners)
         removeListeners(&listeners)
         release()
         target = device
@@ -122,16 +141,22 @@ public final class VolumeRelay: @unchecked Sendable {
 
     private func attach() {
         guard let device = target else { return }
-        listen(&listeners, AudioObjectID(kAudioObjectSystemObject), .global(kAudioHardwarePropertyDefaultOutputDevice)) { [weak self] in self?.evaluate() }
-        // A device that leaves (AirPods Max taken off) loses its listeners and can come back under the same ID.
-        listen(&listeners, AudioObjectID(kAudioObjectSystemObject), .global(kAudioHardwarePropertyDevices)) { [weak self] in self?.reattach() }
+        if systemListeners.isEmpty {
+            listen(&systemListeners, AudioObjectID(kAudioObjectSystemObject), .global(kAudioHardwarePropertyDefaultOutputDevice)) { [weak self] in
+                self?.evaluate()
+            }
+            listen(&systemListeners, AudioObjectID(kAudioObjectSystemObject), deviceList) { [weak self] in self?.reattach() }
+        }
         listen(&listeners, device, .global(kAudioDevicePropertyHogMode)) { [weak self] in self?.evaluate() }
         listen(&listeners, device, Self.volume) { [weak self] in self?.changed(on: device) }
         listen(&listeners, device, Self.mute) { [weak self] in self?.changed(on: device) }
         evaluate()
     }
 
+    /// A device that leaves (AirPods Max taken off) loses its listeners and can come back under the same ID: the ones on
+    /// the device are put back at each change of the device list. Those on the system object stay.
     private func reattach() {
+        reattached += 1
         removeListeners(&listeners)
         attach()
     }
@@ -297,19 +322,13 @@ public final class VolumeRelay: @unchecked Sendable {
         return db
     }
 
-    private func listen(_ list: inout [(object: AudioObjectID, address: AudioObjectPropertyAddress, block: AudioObjectPropertyListenerBlock)],
-                        _ object: AudioObjectID, _ address: AudioObjectPropertyAddress, _ action: @escaping @Sendable () -> Void) {
-        let block: AudioObjectPropertyListenerBlock = { @Sendable _, _ in action() }
-        var a = address
-        guard AudioObjectAddPropertyListenerBlock(object, &a, queue, block) == noErr else { return }
-        list.append((object, address, block))
+    private func listen(_ list: inout [PropertyListener], _ object: AudioObjectID, _ address: AudioObjectPropertyAddress,
+                        _ action: @escaping @Sendable () -> Void) {
+        if let listener = PropertyListener(object, address, queue: queue, action) { list.append(listener) }
     }
 
-    private func removeListeners(_ list: inout [(object: AudioObjectID, address: AudioObjectPropertyAddress, block: AudioObjectPropertyListenerBlock)]) {
-        for l in list {
-            var a = l.address
-            AudioObjectRemovePropertyListenerBlock(l.object, &a, queue, l.block)
-        }
+    private func removeListeners(_ list: inout [PropertyListener]) {
+        for listener in list { listener.cancel() }
         list = []
     }
 }

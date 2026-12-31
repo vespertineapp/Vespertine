@@ -9,8 +9,33 @@ import VespertineRemoteProtocol
 /// pairings across restarts. These tests use their own port range, so they pass whatever the real app is doing.
 @MainActor
 struct RemotePortTests {
-    /// A range of ports for one test, away from the real defaults and from each other.
-    private static func base() -> UInt16 { UInt16.random(in: 30_000...45_000) }
+    /// A range of ports for one test, away from the real defaults and from each other. Other programs on the Mac hold ports
+    /// in here too, so take a place where the next ten are free.
+    private static func base() -> UInt16 {
+        for _ in 0..<200 {
+            let base = UInt16.random(in: 30_000...45_000)
+            if (base..<base + 10).allSatisfy(isFree) { return base }
+        }
+        return UInt16.random(in: 30_000...45_000)
+    }
+
+    /// Whether nothing on this Mac is bound to the TCP port, on IPv4 or IPv6.
+    private static func isFree(_ port: UInt16) -> Bool {
+        let descriptor = socket(AF_INET6, SOCK_STREAM, 0)
+        guard descriptor >= 0 else { return true }
+        defer { close(descriptor) }
+        var both: Int32 = 0
+        setsockopt(descriptor, IPPROTO_IPV6, IPV6_V6ONLY, &both, socklen_t(MemoryLayout<Int32>.size))
+        var address = sockaddr_in6()
+        address.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
+        address.sin6_family = sa_family_t(AF_INET6)
+        address.sin6_port = port.bigEndian
+        return withUnsafePointer(to: &address) { (pointer: UnsafePointer<sockaddr_in6>) -> Bool in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { (generic: UnsafePointer<sockaddr>) -> Bool in
+                bind(descriptor, generic, socklen_t(MemoryLayout<sockaddr_in6>.size)) == 0
+            }
+        }
+    }
 
     private func library() throws -> (folder: URL, defaults: UserDefaults) {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("vespertine-port-\(UUID().uuidString)", isDirectory: true)

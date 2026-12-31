@@ -123,8 +123,7 @@ public final class SystemOutputService: @unchecked Sendable {
     private var levels = SystemOutputLevelKeeper()
     private var levelCheckScheduled = false
     private var observers: [NSObjectProtocol] = []
-    private var listened: [(AudioObjectID, AudioObjectPropertyAddress)] = []
-    private lazy var listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in self?.poke() }
+    private var listened: [PropertyListener] = []
     /// Called on the service's queue whenever the status changes (the menu bar item).
     public var onStatus: (@Sendable (SystemOutputStatus) -> Void)?
 
@@ -401,13 +400,14 @@ public final class SystemOutputService: @unchecked Sendable {
             }
         }
         if !entries.isEmpty { wanted.append((AudioObjectID(kAudioObjectSystemObject), [kAudioHardwarePropertyDefaultOutputDevice])) }
-        let now = Set(listened.map { Listened(device: $0.0, selector: $0.1.mSelector) })
+        let now = Set(listened.map { (listener: PropertyListener) -> Listened in Listened(device: listener.object, selector: listener.address.mSelector) })
         let next = Set(wanted.flatMap { device, selectors in selectors.map { Listened(device: device, selector: $0) } })
         guard next != now else { return }
         unlisten()
         for item in next {
-            var address = AudioObjectPropertyAddress.global(item.selector)
-            if AudioObjectAddPropertyListenerBlock(item.device, &address, queue, listener) == noErr { listened.append((item.device, address)) }
+            if let listener = PropertyListener(item.device, .global(item.selector), queue: queue, { [weak self] in self?.poke() }) {
+                listened.append(listener)
+            }
         }
     }
 
@@ -417,10 +417,7 @@ public final class SystemOutputService: @unchecked Sendable {
     }
 
     private func unlisten() {
-        for (device, address) in listened {
-            var address = address
-            AudioObjectRemovePropertyListenerBlock(device, &address, queue, listener)
-        }
+        for listener in listened { listener.cancel() }
         listened = []
     }
 }
