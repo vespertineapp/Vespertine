@@ -379,7 +379,9 @@ final class ElementaryDolbySource: DolbyFrameSource {
                 gapBeforeFrame = lostSamples(skipped + buffer.count)
                 return nil
             }
-            let chunk = try handle.read(upToCount: 65_536) ?? Data()
+            // FileHandle hands each piece back autoreleased. On a thread that drains no pool (a song read from a share
+            // decodes on its own thread) every piece read would stay: the whole file, about 1.25 MB per 10 s of JOC.
+            let chunk = try autoreleasepool { try handle.read(upToCount: 65_536) } ?? Data()
             if chunk.isEmpty { eof = true } else { buffer += chunk; fileOffset += UInt64(chunk.count) }
         }
     }
