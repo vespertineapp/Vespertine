@@ -106,7 +106,17 @@ struct SceneMixLatencyTests {
         // Each choice: when it was made (rendered frames) and what to expect.
         var firstChoices: [(at: Int, label: String)] = []
         var pendingSeen = 0
+        // The test file repeats a 0.8 s clip (38,400 frames). Within two packets after each join a fresh decoder can't start
+        // (the join isn't a continuous stream), so there, as after damage, the choice waits for the queue. The switch frame
+        // is the playhead plus the 16,800-frame lead plus up to a few buffers: wait for a moment that puts it clear of that.
+        func clearOfJoin(_ burst: Int = 0) {
+            _ = run.reached(1) { _ in
+                let r: Int = (run.output.rendered + 16_800) % 38_400
+                return r >= 3_400 && r + burst <= 32_000
+            }
+        }
         func choose(_ label: String) {
+            clearOfJoin()
             let at = run.output.rendered
             engine.setSceneMix(.channels)
             firstChoices.append((at, label))
@@ -133,6 +143,7 @@ struct SceneMixLatencyTests {
             try backToAutomatic()
         }
         // Paused: heard soon after resuming.
+        clearOfJoin()
         engine.pause()
         try #require(run.reached { $0.state == .paused })
         engine.setSceneMix(.channels)
@@ -143,6 +154,7 @@ struct SceneMixLatencyTests {
         try backToAutomatic()
         // Rapid repeated choices, ending on the channel mix.
         var rapid = 0
+        clearOfJoin(4_800)
         for mix in [SceneMix.channels, .objects, .off, .channels, .off, .objects, .channels] {
             rapid = run.output.rendered
             engine.setSceneMix(mix)
