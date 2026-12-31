@@ -33,8 +33,10 @@ enum AC4TransportStream {
 
     /// The PID an `audioStream` index stands for, when it is one of ours.
     static func pid(forStream index: Int?) -> Int? {
-        guard let index, index >= indexBase, index < indexBase + 0x1FFF else { return nil }
-        return index - indexBase
+        // Bits 0-12 the PID, bit 16 this base, bits 17-22 any presentation (see `AC4Presentations`).
+        guard let index, index & indexBase != 0, index & ~(indexBase | 0x1FFF | AC4Presentations.mask) == 0,
+              index & 0x1FFF != 0x1FFF else { return nil }
+        return index & 0x1FFF
     }
 
     /// Reads up to `count` bytes at `offset`; fewer only at the end, nil on an error.

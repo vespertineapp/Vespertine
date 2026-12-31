@@ -723723,7 +723723,8 @@
       }
     },
     "Peaks above full scale": {},
-    "Decoded peaks that would clip, turned down for a moment. Every other sample as decoded.": {}
+    "Decoded peaks that would clip, turned down for a moment. Every other sample as decoded.": {},
+    "with associated audio": {}
   },
   "version": "1.0"
 }

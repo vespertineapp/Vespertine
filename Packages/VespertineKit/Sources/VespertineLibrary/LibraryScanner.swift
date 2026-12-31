@@ -667,6 +667,9 @@ public actor LibraryScanner {
         return map
     }
 
+    /// Files that may hold an AC-4 stream with several presentations (checked by content, not by name).
+    private static let ac4Extensions: Set<String> = ["ac4", "mp4", "m4a", "m4b", "m4v", "mov"]
+
     static func readTracks(_ url: URL, cue: (sheet: CueSheet, tracks: [CueSheet.Entry], signature: String)?, artwork: ArtworkStore,
                            folderArt: FolderArtCache? = nil, remote: ListedFile? = nil) -> [Track]? {
         let ext = url.pathExtension.lowercased()
@@ -709,6 +712,10 @@ public actor LibraryScanner {
         guard let cue else {
             if let container {
                 return ContainerStreamTracks.split(base, url: url, streams: container.streams)
+            }
+            // An AC-4 stream with several presentations (languages, a commentary, layouts): one track for each.
+            if remote == nil, ac4Extensions.contains(ext) {
+                return ContainerStreamTracks.split(base, url: url, streams: SourceInspector.ac4PresentationStreams(in: url))
             }
             return [base]
         }

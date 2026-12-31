@@ -260,10 +260,12 @@ enum SourceOpener {
         }
         if !waveFile, let special = UndecodedFormat.undecodable(at: url) {
             guard special == .ac4 else { throw SourceOpenerError.undecodable(special, url) }
-            let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
+            // A presentation picked as a version (`AC4Presentations`); none plays the first that decodes.
+            let picked = AC4Presentations.presentation(forStream: audioStream)
+            let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, presentation: picked)
             let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
             do { try decoder.open() } catch {
-                guard let carrier else { throw error }
+                guard let carrier, picked == nil else { throw error }
                 var format = DolbyAC4.format(of: url) ?? SourceFormat(encoding: .lossy, codec: DolbyAC4.codecName,
                     sampleRate: carrier.baseRate, bitDepth: nil, channels: 0)
                 format.sampleRate = carrier.baseRate
@@ -365,7 +367,8 @@ enum SourceOpener {
             }
             // Only a stream the programme's PMT marks as AC-4.
             guard AC4TransportStream.tracks(at: url).contains(where: { $0.pid == picked }) else { throw SourceOpenerError.unsupported(url) }
-            return try transportAC4(url, pid: picked!, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
+            return try transportAC4(url, pid: picked!, estimateIMS: estimateIMS, sceneLayout: sceneLayout,
+                                    presentation: AC4Presentations.presentation(forStream: audioStream))
         }
         if FFmpegDecoder.extensions.contains(ext) { return try openFFmpeg() }
         if dolbyExtensions.contains(ext), let mode = DolbyModes.mode(of: url), DolbyModes.needsFFmpeg(mode) {
@@ -494,8 +497,9 @@ enum SourceOpener {
     }
 
     /// The AC-4 stream on `pid` of a transport stream, decoded here. A stream the decoder can't take fails as any AC-4 does.
-    static func transportAC4(_ url: URL, pid: Int, estimateIMS: Bool, sceneLayout: ImmersiveLayout) throws -> ProbedSource {
-        let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, transportPID: pid)
+    static func transportAC4(_ url: URL, pid: Int, estimateIMS: Bool, sceneLayout: ImmersiveLayout,
+                             presentation: Int? = nil) throws -> ProbedSource {
+        let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, transportPID: pid, presentation: presentation)
         do { try decoder.open() } catch { throw SourceOpenerError.undecodable(.ac4, url) }
         let f = decoder.processingFormat
         var format = SourceFormat(encoding: .lossy, codec: decoder.objects > 0 ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
@@ -780,12 +784,15 @@ public enum SourceInspector {
     /// A transport stream's AC-4 streams that the decoder here can open, as a stream picker lists them.
     static func transportStreams(_ url: URL) -> [ContainerAudioStream] {
         guard AC4TransportStream.extensions.contains(url.pathExtension.lowercased()) else { return [] }
-        return AC4TransportStream.tracks(at: url).compactMap { track in
-            guard let probed = try? SourceOpener.transportAC4(url, pid: track.pid, estimateIMS: false, sceneLayout: .surround714) else { return nil }
+        return AC4TransportStream.tracks(at: url).flatMap { track -> [ContainerAudioStream] in
+            // A stream with several presentations the decoder plays: each one, as its own version.
+            let versions = presentationStreams(url, pid: track.pid, language: track.language)
+            if !versions.isEmpty { return versions.map { var v = $0; v.isDefault = false; return v } }
+            guard let probed = try? SourceOpener.transportAC4(url, pid: track.pid, estimateIMS: false, sceneLayout: .surround714) else { return [] }
             try? probed.pcm?.close()
-            return ContainerAudioStream(index: track.streamIndex, codec: probed.format.codec, channels: probed.format.channels,
-                                        sampleRate: probed.format.sampleRate, bits: nil, title: nil, language: track.language,
-                                        isDefault: false, lossless: false)
+            return [ContainerAudioStream(index: track.streamIndex, codec: probed.format.codec, channels: probed.format.channels,
+                                         sampleRate: probed.format.sampleRate, bits: nil, title: nil, language: track.language,
+                                         isDefault: false, lossless: false)]
         }
     }
 

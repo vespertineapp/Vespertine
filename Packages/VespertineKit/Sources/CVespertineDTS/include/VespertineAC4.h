@@ -4,11 +4,16 @@
 #include <stdbool.h>
 
 typedef struct VAC4Decoder VAC4Decoder;
-// ims = 0 ordinary, 1 IMS, 2 IMS from Atmos, 3 estimated spatial mix.
-typedef struct { uint64_t length; uint32_t rate, mask, objects, ims, sceneChannels; } VAC4Format;
+// ims = 0 ordinary, 1 IMS, 2 IMS from Atmos, 3 estimated spatial mix. presentation: the one playing (zero-based, TOC order).
+typedef struct { uint64_t length; uint32_t rate, mask, objects, ims, sceneChannels, presentation; } VAC4Format;
 // Caller owns the context until close. No overlapping calls on the same instance.
 typedef int32_t (*VAC4ReadAt)(void * _Nonnull, uint64_t, uint8_t * _Nonnull, int32_t);
-VAC4Decoder * _Nullable vac4_open_scene(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw, bool estimateIMS, bool wide, VAC4Format * _Nonnull);
+// presentation: the one to play, or -1 for the first one that decodes.
+VAC4Decoder * _Nullable vac4_open_scene(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw, bool estimateIMS, bool wide, int32_t presentation, VAC4Format * _Nonnull);
+// A presentation as the stream's first frames describe it. Text is NUL-terminated UTF-8, empty when not given.
+typedef struct { uint32_t index; char language[16]; char summary[96]; char kind[32]; } VAC4Presentation;
+// Writes up to max presentations and returns how many the stream has, -1 when it can't be read.
+int32_t vac4_presentations(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw, VAC4Presentation * _Nullable, int32_t max);
 void vac4_close(VAC4Decoder * _Nonnull);
 bool vac4_seek(VAC4Decoder * _Nonnull, uint64_t frame);
 // Interleaved Float32. Channel presentations use ascending WAVE speaker-mask order.
