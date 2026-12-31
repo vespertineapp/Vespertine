@@ -50,6 +50,8 @@ final class SceneRecovery: SceneRecoveryReporting {
     private var gain: Float = 1
     private var aligned: [Float] = []
     var canCompare: Bool { rendered && currentMask != 0 && concealedFrames == 0 && !onBed }
+    /// Channels of the channel mix decoded so far, nil before any.
+    var bedChannels: Int? { currentMask == 0 ? nil : currentMask.nonzeroBitCount }
     private(set) var handoffs = SceneHandoffs()
     var onBed: Bool { handoffs.finalBed != nil || (bedStart != nil && objectStart == nil) }
 

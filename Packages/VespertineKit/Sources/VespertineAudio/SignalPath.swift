@@ -18,6 +18,8 @@ public struct SignalPath: Sendable, Hashable {
     public var sceneMix: SceneMix? = nil
     /// The requested comparison is not heard yet: what was queued before it is still playing.
     public var sceneMixPending = false
+    /// A local object render plays its channel mix now, chosen or after damaged object data, not its objects.
+    public var channelMixHeard = false
     public var plan: OutputPlan
     public var applied: AppliedFormat
     public var deviceName: String
@@ -421,9 +423,23 @@ public struct SignalPath: Sendable, Hashable {
         return source.channels > 2 ? .discrete : .none
     }
 
+    /// The channels heard now, by layout ("7.1.4"): the channel mix's own while it plays (carried on the render's speakers).
+    public var heardLayoutName: String {
+        if channelMixHeard, let bed = source.bedChannels { return ChannelLayouts.name(channels: bed) }
+        return ChannelLayouts.name(labels: source.channelLabels, channels: source.channels)
+    }
+
+    /// The decoder's line while the channel mix of a local object render plays: what decodes it, its layout, and the
+    /// control's name for it ("FFmpeg E-AC-3 · 5.1 · Channel mix").
+    var channelMixDecoderName: String {
+        let decoder = source.codec == "Dolby Atmos (TrueHD)" ? "FFmpeg TrueHD" : "FFmpeg E-AC-3"
+        let layout = source.bedChannels.map { (channels: Int) -> [String] in [ChannelLayouts.name(channels: channels)] } ?? []
+        return ([decoder] + layout + [String(localized: "Channel mix")]).joined(separator: " · ")
+    }
+
     /// nil: neither happened.
     public var conversion: Conversion? {
-        let from = ChannelLayouts.name(labels: source.channelLabels, channels: source.channels)
+        let from = heardLayoutName
         let downmix = foldedOnto.map { Downmix(from: from, to: $0) }
             ?? (plan.mode == .pcm && plan.spatial == .off && plan.channels < source.channels
                 ? Downmix(from: from, to: ChannelLayouts.name(channels: plan.channels)) : nil)

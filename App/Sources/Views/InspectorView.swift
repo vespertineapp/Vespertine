@@ -87,7 +87,8 @@ struct NowPlayingPanel: View {
                         Text([track.displayAlbum.libraryDisplayName, track.year.map(String.init)].compactMap { $0 }.joined(separator: " · "))
                             .font(Typeface.ui(12.5)).foregroundStyle(Palette.text2).padding(.top, 2)
                     }
-                    if let mark = FormatMark.nowPlaying(track, delivered: player.streamDelivery, playing: player.signalPath?.source) {
+                    if let mark = FormatMark.nowPlaying(track, delivered: player.streamDelivery, playing: player.signalPath?.source,
+                                                         channelMixHeard: player.signalPath?.channelMixHeard ?? false) {
                         FormatMarkView(mark: mark).padding(.top, 14)
                     }
                     if model.settings.showLyrics, let lyrics {
@@ -725,7 +726,7 @@ struct ChannelMetersView: View {
     }
 
     private static func summary(for path: SignalPath) -> String {
-        let src = ChannelLayouts.name(labels: path.source.channelLabels, channels: path.source.channels)
+        let src = path.heardLayoutName
         if path.plan.spatial != .off {
             return String(localized: "\(src) placed as virtual speakers around you and rendered for \(path.deviceName).")
         }
@@ -1130,8 +1131,8 @@ extension FormatMark {
     /// HI-RES LOSSLESS, 16-bit/44.1 kHz is LOSSLESS, AAC has no lossless mark), else what the track lists. A song TIDAL lists
     /// as hi-res but sends at the listener's lower ceiling is marked as it plays. A file is marked for what the engine
     /// opened (`playing`) once it has (`FormatMark.playing`).
-    static func nowPlaying(_ track: Track, delivered: StreamDelivery?, playing: SourceFormat? = nil) -> FormatMark? {
-        guard let delivered else { return FormatMark.playing(track, source: playing) }
+    static func nowPlaying(_ track: Track, delivered: StreamDelivery?, playing: SourceFormat? = nil, channelMixHeard: Bool = false) -> FormatMark? {
+        guard let delivered else { return FormatMark.playing(track, source: playing, channelMixHeard: channelMixHeard) }
         return FormatMark.of(codec: delivered.isAtmos ? "Dolby Atmos" : delivered.codec, lossless: delivered.quality != .high, dsd: false,
                              sampleRate: Double(delivered.sampleRate ?? 0), bitDepth: delivered.bitDepth)
     }

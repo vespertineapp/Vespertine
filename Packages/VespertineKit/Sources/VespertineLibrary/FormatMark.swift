@@ -56,12 +56,18 @@ public struct FormatMark: Sendable, Hashable {
     /// into the library before this version could decode it isn't called undecodable while it plays. Only an AC-4 stream
     /// the engine sends on without decoding keeps that name; decoded Dolby E is named "Dolby E" too, so names alone don't
     /// tell. MQA and Auro-3D are told by the track's tags and folder, which the engine doesn't see.
-    public static func playing(_ track: Track, source: SourceFormat?) -> FormatMark? {
+    /// Atmos in TrueHD whose objects the player renders names what is heard: the objects, or the channel mix
+    /// (`channelMixHeard`), which is matched in level to the objects and so not the file's samples.
+    public static func playing(_ track: Track, source: SourceFormat?, channelMixHeard: Bool = false) -> FormatMark? {
         guard let source else { return track.formatMark }
         if track.undecodedFormat?.playsAsPCM == true { return track.formatMark }
         if source.codec == UndecodedFormat.ac4.name { return notDecoded(.ac4) }
-        return of(codec: source.codec, lossless: source.encoding != .lossy, dsd: source.encoding == .dsd,
-                  sampleRate: source.sampleRate, bitDepth: source.bitDepth)
+        var mark = of(codec: source.codec, lossless: source.encoding != .lossy, dsd: source.encoding == .dsd,
+                      sampleRate: source.sampleRate, bitDepth: source.bitDepth)
+        if source.codec == "Dolby Atmos (TrueHD)", source.bedChannels != nil {
+            mark?.carrier = channelMixHeard ? "TrueHD bed" : "TrueHD"
+        }
+        return mark
     }
 }
 

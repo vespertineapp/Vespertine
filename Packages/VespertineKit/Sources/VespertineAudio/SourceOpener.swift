@@ -330,7 +330,8 @@ enum SourceOpener {
                   let source = try? BitstreamDecoder.frameSource(url: url, stream: audioStream) else { return nil }
             let decoder = JOCDecoder(url: url, source: source, stream: audioStream, sceneLayout: sceneLayout)
             guard (try? decoder.open()) != nil else { return nil }
-            let format = SourceFormat(encoding: .lossy, codec: DolbyAtmos.codecName, sampleRate: 48_000, bitDepth: nil, channels: sceneLayout.roles.count)
+            var format = SourceFormat(encoding: .lossy, codec: DolbyAtmos.codecName, sampleRate: 48_000, bitDepth: nil, channels: sceneLayout.roles.count)
+            format.bedChannels = decoder.bedChannels
             return ProbedSource(url: url, format: format, decoderName: "OpenJOC · E-AC-3 JOC · \(sceneLayout.rawValue) object render", pcm: decoder, dsd: nil)
         }
         if ["ec3", "eac3"].contains(ext) || (DolbyAC4.containerExtensions.contains(ext)

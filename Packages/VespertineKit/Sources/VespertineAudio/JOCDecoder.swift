@@ -24,6 +24,8 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
         return (recovery?.handoffs ?? SceneHandoffs()).trimmed(by: trim)
     }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
+    /// Channels of the stream's own channel mix, once a packet was decoded (`open` decodes the first).
+    var bedChannels: Int? { recovery?.bedChannels }
     let sceneLayout: ImmersiveLayout
     private let channels: Int
     private var cursor = 0
