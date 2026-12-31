@@ -225,7 +225,7 @@ extension SceneMixTests {
         decoder.comparison.mode = .channels
         let buf = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 38_400))
         try decoder.decode(into: buf)
-        try #require(buf.frameLength == 38_400 && !decoder.canCompare)
+        try #require(buf.frameLength == 38_400 && decoder.canCompare)
         for c in 0..<12 {
             let samples = UnsafeBufferPointer(start: buf.floatChannelData![c], count: 38_400)
             try #require(samples.allSatisfy { $0.isFinite })
@@ -236,10 +236,12 @@ extension SceneMixTests {
         try normal.decode(into: reference)
         try #require(reference.frameLength == buf.frameLength)
         let start = Int(try #require(normal.bedStart))
-        try #require((1..<38_400).contains(start))
+        let back = Int(try #require(normal.objectStart))
+        try #require(start > 0 && start < back && back + 240 < 38_400)
+        #expect(normal.objectStart == decoder.objectStart)
         for c in 0..<12 {
-            let actual = UnsafeBufferPointer(start: buf.floatChannelData![c] + start, count: 38_400 - start)
-            let expected = UnsafeBufferPointer(start: reference.floatChannelData![c] + start, count: 38_400 - start)
+            let actual = UnsafeBufferPointer(start: buf.floatChannelData![c] + start, count: back - start)
+            let expected = UnsafeBufferPointer(start: reference.floatChannelData![c] + start, count: back - start)
             #expect(actual.elementsEqual(expected))
         }
         try decoder.seek(to: 0)

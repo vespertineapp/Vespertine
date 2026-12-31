@@ -31,16 +31,19 @@ struct SceneRecoveryTests {
         try decoder.decode(into: end)
         #expect(end.frameLength == 0)
         #expect(decoder.processingFormat == format)
-        // The last good samples overlap at the same indices, even when a renderer
-        // buffers more than one packet. No channel beyond the bed may come back.
+        let back = (decoder as? SceneRecoveryReporting)?.objectStart.map(Int.init) ?? length
+        try #require(back >= hit + 6144 && back <= length || back == length)
+        if decoder is TrueHDObjectDecoder, hit <= 1709 * 40 { try #require(back < length) }
+        if decoder is JOCDecoder, hit <= 12 * 1536 { try #require(back < length) }
+        // Check the entire interval on channels, then the return separately.
         let prefix = max(0, hit - 2_048)
         for c in samples.indices {
             try #require(samples[c].prefix(prefix).elementsEqual(clean[c].prefix(prefix)))
-            if !order.contains(c) { try #require(samples[c][hit...].allSatisfy { $0 == 0 }) }
+            if !order.contains(c) { try #require(samples[c][hit..<back].allSatisfy { $0 == 0 }) }
         }
         var xy = 0.0, xx = 0.0
         for (input, output) in order.enumerated() {
-            for i in hit..<length {
+            for i in hit..<back {
                 let x = Double(bed[input][i])
                 xy += x * Double(samples[output][i])
                 xx += x * x
@@ -51,7 +54,7 @@ struct SceneRecoveryTests {
         try #require(abs(20 * log10(gain / referenceGain)) < 1)
         var delta = 0.0
         for (input, output) in order.enumerated() {
-            for i in hit..<length {
+            for i in hit..<back {
                 delta = max(delta, abs(Double(samples[output][i]) - gain * Double(bed[input][i])))
             }
         }
@@ -69,8 +72,24 @@ struct SceneRecoveryTests {
             }
         }
         try #require(fadeError < 0.000001)
+        if back < length {
+            try #require(back + 240 + 6144 <= length)
+            var peak: Float = 0
+            for c in samples.indices {
+                let input = order.indices.filter { order[$0] == c }.min()
+                for f in back..<(back + 240) {
+                    let t = Float(f - back + 1) / 240
+                    let mapped = input.map { bed[$0][f] * Float(gain) } ?? 0
+                    let expected = mapped * (1 - t) + clean[c][f] * t
+                    peak = max(peak, abs(samples[c][f] - expected))
+                }
+                for f in (back + 240)..<length { peak = max(peak, abs(samples[c][f] - clean[c][f])) }
+            }
+            print("Return hit \(hit), at \(back), overlap and tail error \(peak)")
+            try #require(peak < 0.000001)
+        }
         guard seek else { return }
-        for start in [hit + 23, hit - 157, 0, length - 41, hit - 10] {
+        for start in [hit + 23, hit - 157, 0, length - 41, hit - 10, back - 50] {
             try decoder.seek(to: Int64(start))
             let slice = try read(decoder, frames: min(503, length - start), chunk: 79)
             for c in slice.indices {
@@ -185,19 +204,22 @@ extension SceneRecoveryTests {
         engine.update(settings: settings)
         engine.play(PlayableItem(url: url))
         let deadline = Date().addingTimeInterval(6)
-        var initial = false, switched = false
+        var initial = false, switched = false, restored = false
         repeat {
             let s = engine.snapshot
             if let path = s.signalPath {
                 if s.position < 0.3 { initial = initial || path.decoderName.contains("oadec") }
                 if s.position > 0.5, path.decoderName.contains("channel bed") {
                     switched = true
+                }
+                if switched, s.position > 1.0, path.decoderName.contains("oadec") {
+                    restored = true
                     break
                 }
             }
             Thread.sleep(forTimeInterval: 0.01)
         } while Date() < deadline
-        #expect(initial && switched)
+        #expect(initial && switched && restored)
     }
 
     @Test("A missing unit does not shift the following restart", .enabled(if: TrueHDScene.available))
@@ -332,7 +354,57 @@ extension SceneRecoveryTests {
             let result = try read(decoder, frames: 96_000)
             #expect(decoder.bedStart == Int64(packet * 40))
             #expect(decoder.concealedFrames == 0)
-            #expect(result[8...].allSatisfy { $0[(packet * 40)...].allSatisfy { $0 == 0 } })
+            let back = Int(try #require(decoder.objectStart))
+            try #require(back >= packet * 40 + 6144 && back + 240 < 96_000)
+            #expect(result[8...].allSatisfy { $0[(packet * 40)..<back].allSatisfy { $0 == 0 } })
+            let reference = try read(SourceOpener.pcmDecoder(for: TrueHDScene.url!), frames: 96_000)
+            for c in result.indices {
+                #expect(result[c][(back + 240)...].elementsEqual(reference[c][(back + 240)...]))
+            }
+        }
+    }
+}
+
+extension SceneRecoveryTests {
+    @Test("An interrupted verification window stays on channels and a later failure cannot flap",
+          .enabled(if: TrueHDScene.available))
+    func boundedReturn() throws {
+        let url = try #require(TrueHDScene.url)
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        let raw = try #require(try file.read(upToCount: 546_457))
+        try #require(raw.count == 546_456)
+        let units = TrueHDUnits.split(Array(raw)).units
+        try #require(units.count == 2400)
+        let reference = try read(SourceOpener.pcmDecoder(for: url), frames: 96_000)
+        for hits in [[38, 540], [38, 900], [38, 540, 940, 1400, 1840], [2100]] {
+            var bytes = raw
+            for hit in hits {
+                let end = units.prefix(hit + 1).reduce(0) { $0 + $1.count }
+                try #require((1...bytes.count).contains(end))
+                bytes[end - 1] ^= 1
+            }
+            let copy = try copy(bytes, ext: "thd")
+            defer { try? FileManager.default.removeItem(at: copy) }
+            let decoder = try #require(SourceOpener.pcmDecoder(for: copy) as? TrueHDObjectDecoder)
+            let output = try read(decoder, frames: 96_000, chunk: 503)
+            try #require(decoder.bedStart == Int64(hits[0] * 40))
+            if hits.count == 2 {
+                let back = Int(try #require(decoder.objectStart))
+                let end = hits[1] == 900 ? 900 * 40 : 96_000
+                if hits[1] == 540 { #expect(back >= 540 * 40 + 6144) }
+                try #require(back + 240 + 6144 <= end - 240)
+                for c in output.indices {
+                    #expect(output[c][(back + 240)..<(end - 240)].elementsEqual(reference[c][(back + 240)..<(end - 240)]))
+                }
+                if hits[1] == 900 {
+                    #expect(decoder.handoffs.finalBed == Int64(end))
+                    #expect(output[8...].allSatisfy { $0[end...].allSatisfy { $0 == 0 } })
+                }
+            } else {
+                #expect(decoder.objectStart == nil)
+                #expect(output[8...].allSatisfy { $0[(hits[0] * 40)...].allSatisfy { $0 == 0 } })
+            }
         }
     }
 }
