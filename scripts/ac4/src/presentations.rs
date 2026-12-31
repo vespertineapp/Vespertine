@@ -1,5 +1,5 @@
 // Vespertine: the presentations of an AC-4 stream (languages, commentary, layouts), as the core's own inspector reports them
-// from the stream's first frames, for a player that lets the listener choose one.
+// from the stream's first frames, for a player that lets the listener choose one; and why a stream doesn't decode.
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 use macindecode_ac4_inspect::{
@@ -156,6 +156,62 @@ pub unsafe extern "C" fn vac4_presentations(
     .unwrap_or(-1)
 }
 
+/// Why presentation 0 of a stream doesn't decode, from the first frames, as a code: 1 an unsupported speaker layout,
+/// 2 more substreams than the core takes, 3 multiple, HSF or alternative substreams, 4 an object assignment of the bed;
+/// 0 when it decodes or the reason is another one (the frame rate has its own check).
+fn refusal(source: Source, raw: bool) -> Option<i32> {
+    let mut input = BufReader::with_capacity(65536, source);
+    // A carrier index: it lists frames at any frame rate.
+    let (units, _, _) = index(&mut input, raw, true)?;
+    let mut decoder = session(0);
+    let mut packet = Vec::new();
+    for (i, unit) in units.iter().take(FRAMES).enumerate() {
+        input.seek(SeekFrom::Start(unit.offset)).ok()?;
+        packet.resize(unit.size as usize, 0);
+        input.read_exact(&mut packet).ok()?;
+        let data = if raw { raw_payload(&packet)? } else { &packet[..] };
+        if let Err(e) = decoder.decode_access_unit(AccessUnit::new(data, AccessUnitContext::new(i as u64))) {
+            return Some(reason(&format!("{e:?}")));
+        }
+    }
+    Some(0)
+}
+
+/// The core's error, as its debug text names it (the kinds are nested enums of the core's own).
+fn reason(error: &str) -> i32 {
+    if error.contains("\"native speaker layout\"") {
+        1
+    } else if error.contains("TopologyCapacityExceeded") {
+        2
+    } else if error.contains("alternative substreams") {
+        3
+    } else if error.contains("FullbandObjectAssignment") {
+        4
+    } else {
+        0
+    }
+}
+
+/// Returns `refusal`'s code, or -1 when the stream can't be read.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vac4_refusal(context: *mut c_void, read_at: ReadAt, len: u64, raw: bool) -> i32 {
+    catch_unwind(AssertUnwindSafe(|| {
+        if len > i64::MAX as u64 {
+            return None;
+        }
+        let source = Source { context, read_at, len, pos: 0 };
+        std::thread::Builder::new()
+            .stack_size(8 << 20)
+            .spawn(move || refusal(source, raw))
+            .ok()?
+            .join()
+            .ok()?
+    }))
+    .ok()
+    .flatten()
+    .unwrap_or(-1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -178,6 +234,21 @@ mod tests {
     }
 
     #[test]
+    fn reasons_from_the_cores_errors() {
+        // As the core reports them for real streams (speaker layout, ten LF substreams, alternative substreams, a
+        // nine-signal bed object assignment, then 29.97 fps, which has its own check).
+        for (text, code) in [
+            ("DecodeError { kind: Unsupported(NativeChannelTool(\"native speaker layout\")) }", 1),
+            ("DecodeError { kind: Unsupported(TopologyCapacityExceeded { what: LfSubstreams, declared: 10, limit: 8 }) }", 2),
+            ("DecodeError { kind: Unsupported(NativeChannelTool(\"multiple, HSF or alternative substreams\")) }", 3),
+            ("DecodeError { kind: Unsupported(FullbandObjectAssignment { bed_signals: 9, isf_signals: 0 }) }", 4),
+            ("DecodeError { kind: Unsupported(NativeChannelTool(\"native output sample-rate conversion\")) }", 0),
+        ] {
+            assert_eq!(reason(text), code, "{text}");
+        }
+    }
+
+    #[test]
     fn bad_arguments_and_garbage_are_refused() {
         let mut garbage: Vec<u8> = (0..20_000u32).map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8).collect();
         garbage[..2].copy_from_slice(&[0xAC, 0x40]);
@@ -188,6 +259,8 @@ mod tests {
             assert_eq!(vac4_presentations(context, read_vec, len, true, ptr::null_mut(), -1), -1);
             assert_eq!(vac4_presentations(context, read_vec, u64::MAX, true, ptr::null_mut(), 0), -1);
             assert_eq!(vac4_presentations(context, read_vec, len, true, ptr::null_mut(), 0), -1);
+            assert_eq!(vac4_refusal(context, read_vec, u64::MAX, true), -1);
+            assert_eq!(vac4_refusal(context, read_vec, len, true), -1);
         }
     }
 }

@@ -144,21 +144,35 @@ final class AC4Decoder: NSObject, PCMDecoding {
         }
     }
 
-    /// The presentations the stream's first frames declare, as the core's inspector reads them; empty when it can't.
-    static func presentations(url: URL, transportPID: Int? = nil) -> [AC4Presentation] {
-        guard let reader = try? PlaybackFile(forReadingFrom: url) else { return [] }
+    /// Runs `body` with the stream as the wrapper reads it (a transport stream's PID as one raw stream); nil when unreadable.
+    private static func withStream<T>(_ url: URL, transportPID: Int?, _ body: (UnsafeMutableRawPointer, UInt64, Bool) -> T) -> T? {
+        guard let reader = try? PlaybackFile(forReadingFrom: url) else { return nil }
         defer { try? reader.close() }
-        guard var size = try? reader.seekToEnd() else { return [] }
+        guard var size = try? reader.seekToEnd() else { return nil }
         var transport: AC4TransportStream.Index?
         if let pid = transportPID {
-            guard let index = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid) else { return [] }
+            guard let index = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid) else { return nil }
             transport = index
             size = UInt64(index.length)
         }
         let context = AC4Input(reader, transport: transport)
         let raw = transport != nil || url.pathExtension.lowercased() == "ac4"
+        return withExtendedLifetime(context) { body(Unmanaged.passUnretained(context).toOpaque(), size, raw) }
+    }
+
+    /// Why the stream's first presentation doesn't decode, as `vac4_refusal` codes it (0 when it does or for another reason).
+    static func refusal(url: URL, transportPID: Int? = nil) -> Int {
+        withStream(url, transportPID: transportPID) { Int(vac4_refusal($0, readAC4, $1, $2)) } ?? -1
+    }
+
+    /// The presentations the stream's first frames declare, as the core's inspector reads them; empty when it can't.
+    static func presentations(url: URL, transportPID: Int? = nil) -> [AC4Presentation] {
+        withStream(url, transportPID: transportPID) { context, size, raw in presentations(context, size, raw) } ?? []
+    }
+
+    private static func presentations(_ context: UnsafeMutableRawPointer, _ size: UInt64, _ raw: Bool) -> [AC4Presentation] {
         var out = [VAC4Presentation](repeating: VAC4Presentation(), count: AC4Presentations.limit)
-        let count = vac4_presentations(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, raw, &out, Int32(out.count))
+        let count = vac4_presentations(context, readAC4, size, raw, &out, Int32(out.count))
         guard count > 0 else { return [] }
         func text<T>(_ field: T) -> String {
             withUnsafeBytes(of: field) { bytes in

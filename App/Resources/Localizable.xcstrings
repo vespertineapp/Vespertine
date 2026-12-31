@@ -723724,7 +723724,11 @@
     },
     "Peaks above full scale": {},
     "Decoded peaks that would clip, turned down for a moment. Every other sample as decoded.": {},
-    "with associated audio": {}
+    "with associated audio": {},
+    "speaker layout not supported": {},
+    "more substreams than supported": {},
+    "alternative substreams not supported": {},
+    "object bed not supported": {}
   },
   "version": "1.0"
 }

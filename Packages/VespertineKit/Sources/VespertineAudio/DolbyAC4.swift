@@ -144,6 +144,25 @@ public enum DolbyAC4 {
         return "\(codecName) · \(frameRates[index]) fps"
     }
 
+    /// "Dolby AC-4 · …" naming what the decoder lacks for the stream (a transport stream's first AC-4 stream), when the core
+    /// says; nil otherwise. Reads up to 50 frames, so only for a stream that has already failed to open.
+    static func unsupportedFeature(at url: URL) -> String? {
+        var pid: Int?
+        if AC4TransportStream.extensions.contains(url.pathExtension.lowercased()) {
+            guard let first = AC4TransportStream.tracks(at: url).first else { return nil }
+            pid = first.pid
+        }
+        let reason: String
+        switch AC4Decoder.refusal(url: url, transportPID: pid) {
+        case 1: reason = String(localized: "speaker layout not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
+        case 2: reason = String(localized: "more substreams than supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
+        case 3: reason = String(localized: "alternative substreams not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
+        case 4: reason = String(localized: "object bed not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The bed: the fixed channels of an object mix.")
+        default: return nil
+        }
+        return "\(codecName) · \(reason)"
+    }
+
     /// An ISO base media file starts with an `ftyp` box: a cheap look before asking AVFoundation to open anything.
     private static func isMP4(_ url: URL) -> Bool {
         guard let file = try? PlaybackFile(forReadingFrom: url) else { return false }

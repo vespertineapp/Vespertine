@@ -50,8 +50,8 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
 
     /// What this file says when played: for AC-4 at a frame rate the decoder can't take, the rate is named.
     public func failure(at url: URL) -> String {
-        guard self == .ac4, let rate = DolbyAC4.unsupportedFrameRate(at: url) else { return failure }
-        return String(localized: "This file can't be played (\(rate)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
+        guard self == .ac4, let reason = DolbyAC4.unsupportedFrameRate(at: url) ?? DolbyAC4.unsupportedFeature(at: url) else { return failure }
+        return String(localized: "This file can't be played (\(reason)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
     }
 
     /// The decoder line of the signal path for a file that plays as PCM: the decoder, then this format's note.

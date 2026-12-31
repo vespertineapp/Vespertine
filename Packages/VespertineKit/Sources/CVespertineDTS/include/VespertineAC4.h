@@ -14,6 +14,9 @@ VAC4Decoder * _Nullable vac4_open_scene(void * _Nonnull, VAC4ReadAt _Nonnull, ui
 typedef struct { uint32_t index; char language[16]; char summary[96]; char kind[32]; } VAC4Presentation;
 // Writes up to max presentations and returns how many the stream has, -1 when it can't be read.
 int32_t vac4_presentations(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw, VAC4Presentation * _Nullable, int32_t max);
+// Why presentation 0 doesn't decode: 1 speaker layout, 2 more substreams than supported, 3 multiple, HSF or alternative
+// substreams, 4 an object assignment of the bed; 0 when it decodes or for another reason; -1 when unreadable.
+int32_t vac4_refusal(void * _Nonnull, VAC4ReadAt _Nonnull, uint64_t, bool raw);
 void vac4_close(VAC4Decoder * _Nonnull);
 bool vac4_seek(VAC4Decoder * _Nonnull, uint64_t frame);
 // Interleaved Float32. Channel presentations use ascending WAVE speaker-mask order.

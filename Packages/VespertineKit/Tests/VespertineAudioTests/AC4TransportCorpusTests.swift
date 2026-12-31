@@ -48,6 +48,8 @@ struct AC4TransportCorpusTests {
                 try? handle.close()
             }
             #expect(row["identical"] as? Bool == true, "\(name): \(row)")
+            // A refusal says why: the frame rate, or what the decoder lacks.
+            if let refused = row["refused"] as? String { #expect(refused.contains("Dolby AC-4 · "), "\(name): \(refused)") }
         }
     }
 
