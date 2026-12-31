@@ -2278,6 +2278,11 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// How long a start waits for a share's first audio before the output starts and holds until some is buffered.
     static let prefillWait: TimeInterval = 10
 
+    /// Frames queued ahead while a mix is chosen on a local scene (none while the comparison is off).
+    static func sceneMixLead(rate: Double, bufferFrames: Int) -> Int {
+        max(Int(rate * 0.35), bufferFrames * 4)
+    }
+
     /// Decodes one chunk into the ring. Returns true when it did any work.
     @discardableResult
     private func fill() -> Bool {
@@ -2301,11 +2306,15 @@ public final class PlaybackEngine: @unchecked Sendable {
             return true
         }
         if let scene = decoding.decoder as? SceneMixDecoding {
-            // Preserve the local prefill and allow time for a gapless open.
-            // Filling the entire ring could queue a whole track before a switch.
-            let lead = max(Int(session.applied.sampleRate * 0.35), Int(session.applied.bufferFrames) * 4)
-            guard session.readableFrames < lead else { return false }
-            scene.comparison.mode = shared.withLock { $0.sceneMix }
+            let mix = shared.withLock { $0.sceneMix }
+            // Off keeps the ordinary lead, the whole ring. A chosen mix keeps a short one so the
+            // next switch is heard soon: what is already queued plays out first, so the lead
+            // shrinks without a gap. It keeps the prefill and time for a gapless open.
+            if mix != .off || scene.comparison.active {
+                let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
+                guard session.readableFrames < lead else { return false }
+            }
+            scene.comparison.mode = mix
         }
         if settings.transitions.enabled || crossfade != nil || decoding.rampIn != nil || decoding.rampOut != nil {
             return fillWithTransitions(session, decoding)

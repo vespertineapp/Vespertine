@@ -284,19 +284,26 @@ extension SceneMixTests {
         var settings = EngineSettings()
         settings.deviceUID = a.uid
         engine.update(settings: settings)
+        // Chosen before the song starts, so the short lead applies from its start (off queues the whole song).
+        engine.setSceneMix(.objects)
         engine.play(one)
-        try #require(reached { $0.signalPath?.sceneMix == .off && $0.position > 0.1 })
+        try #require(reached { $0.signalPath?.sceneMix == .objects && $0.position > 0.1 })
+        let asked = engine.snapshot.position
         engine.setSceneMix(.channels)
-        try #require(reached { $0.signalPath?.sceneMix == .channels && $0.position > 0.75 })
+        // Heard within the lead, a decoded chunk, one device buffer and the fade, wherever the playhead stood.
+        let lead = PlaybackEngine.sceneMixLead(rate: 48_000, bufferFrames: 480)
+        let quiet = Int(asked * 48_000) + lead + 4_096 + 480 + 240
+        try #require(quiet + 4_800 < 96_000)
+        try #require(reached { $0.signalPath?.sceneMix == .channels && $0.position > Double(quiet + 4_800) / 48_000 + 0.05 })
         let captured = try #require(outputs.withLock { $0.last })
         try #require(captured.channelCount == 12)
         let samples = captured.captured
-        try #require(samples.count >= 33_600 * 12)
+        try #require(samples.count >= (quiet + 4_800) * 12)
         func height(_ range: Range<Int>) -> Float {
             range.reduce(Float.zero) { max($0, abs(samples[$1 * 12 + 8])) }
         }
         #expect(height(2500..<4600) > 0.001)
-        #expect(height(28_800..<33_600) < 0.000001)
+        #expect(height(quiet..<(quiet + 4_800)) < 0.000001)
         #expect(outputs.withLock { $0.count } == 1)
         engine.pause()
         try #require(reached { $0.state == .paused && $0.signalPath?.sceneMix == .channels })
@@ -315,5 +322,104 @@ extension SceneMixTests {
         let plain = try #require(Bundle.module.url(forResource: "truehd-tones.thd", withExtension: nil, subdirectory: "Fixtures"))
         engine.play(PlayableItem(url: plain))
         #expect(reached { $0.item?.url == plain && $0.signalPath != nil && $0.signalPath?.sceneMix == nil })
+    }
+}
+
+extension SceneMixTests {
+    /// The 0.8 s JOC fixture, repeated into one elementary stream long enough that the output ring cannot hold all of it.
+    static func repeatedJOC(_ count: Int) throws -> URL {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let input = try FileHandle(forReadingFrom: url)
+        defer { try? input.close() }
+        let bytes = try #require(try input.read(upToCount: 102_401))
+        try #require(bytes.count == 102_400 && (1...1_000).contains(count))
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ec3")
+        try Data(repeating: 0, count: 0).write(to: copy)
+        let out = try FileHandle(forWritingTo: copy)
+        defer { try? out.close() }
+        for _ in 0..<count { try out.write(contentsOf: bytes) }
+        return copy
+    }
+
+    @Test("Off keeps the ordinary output lead; a chosen mix shortens it without a gap")
+    func lead() throws {
+        let caps = DeviceCapabilities(sampleRates: [48_000], physicalFormats: [], outputChannels: 12, supportsDoP: false)
+        let device = OutputDevice(id: 1, uid: "sim-1", name: "Simulated", manufacturer: "", modelUID: nil, transport: .usb,
+                                  nominalSampleRate: 48_000, capabilities: caps, hasHardwareVolume: false, isDefault: true)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        let outputs = Locked<[SimulatedOutput]>([])
+        engine.outputListing = { [device] }
+        engine.sessionFactory = { _, plan in
+            let session = try OutputSession(simulating: plan, rate: plan.deviceSampleRate, bufferFrames: 480)
+            let output = try #require(session.simulated)
+            output.captures = true
+            outputs.withLock { $0.append(output) }
+            return session
+        }
+        let url = try Self.repeatedJOC(40)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let total = 40 * 38_400
+        let probe = try SourceOpener.pcmDecoder(for: url)
+        try #require(probe is JOCDecoder && Int(probe.length) == total, "opened \(type(of: probe)), length \(probe.length)")
+        let capacity = Double(OutputSession.ringFrames(rate: 48_000, channels: 12))
+        func queued() -> Int { Int((engine.snapshot.bufferFill * capacity).rounded()) }
+        func reached(_ seconds: Double = 20, _ check: (EngineSnapshot) -> Bool) -> Bool {
+            let end = Date().addingTimeInterval(seconds)
+            repeat {
+                if check(engine.snapshot) { return true }
+                Thread.sleep(forTimeInterval: 0.005)
+            } while Date() < end
+            return false
+        }
+        let failures = Locked<[String]>([])
+        engine.eventHandler = { event in if case .failed(_, let m) = event { failures.withLock { $0.append(m) } } }
+        var settings = EngineSettings()
+        settings.deviceUID = device.uid
+        // The player renders the JOC objects itself (by default macOS does, with no comparison).
+        settings.atmosBySystem = false
+        engine.update(settings: settings)
+        engine.play(PlayableItem(url: url))
+        let started = reached { $0.state == .playing && $0.signalPath?.sceneMix == .off }
+        try #require(started, "state \(engine.snapshot.state), mix \(String(describing: engine.snapshot.signalPath?.sceneMix)), path \(engine.snapshot.signalPath?.decoderName ?? "none"), queued \(queued()), failures \(failures.withLock { $0 })")
+        let output = try #require(outputs.withLock { $0.first })
+        // Off: the ring fills as for any other file (seconds, not a third of one).
+        try #require(reached { _ in queued() >= 10 * 48_000 }, "queued \(queued()) frames with the comparison off")
+        try #require(reached { $0.position >= 0.5 })
+        let lead = PlaybackEngine.sceneMixLead(rate: 48_000, bufferFrames: 480)
+        let deep = queued()
+        let firstCall = output.rendered
+        engine.setSceneMix(.channels)
+        // What was queued plays out first (no gap), then the short lead applies.
+        try #require(reached(40) { _ in output.rendered > firstCall + deep + 2 * 48_000 })
+        #expect(queued() <= lead + 4_096 + 480, "a chosen mix keeps a short lead")
+        let secondCall = output.rendered
+        engine.setSceneMix(.objects)
+        try #require(reached(5) { _ in output.rendered > secondCall + 48_000 })
+        let captured = output.captured
+        let rendered = captured.count / 12
+        #expect(engine.snapshot.underruns == 0)
+        try #require(captured.count >= (secondCall + 48_000) * 12)
+        // The reference: the same file decoded with the comparison off. Objects equal it sample for sample.
+        let decoder = JOCDecoder(url: url, source: try ElementaryDolbySource(url: url), stream: nil, sceneLayout: .surround714)
+        try decoder.open()
+        let pcm = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 4_096))
+        var differs = [Bool]()
+        let frames = min(rendered, captured.count / 12, total)
+        while differs.count < frames {
+            try decoder.decode(into: pcm, length: UInt32(min(4_096, frames - differs.count)))
+            try #require(pcm.frameLength > 0)
+            let offset = differs.count
+            for i in 0..<Int(pcm.frameLength) {
+                differs.append((0..<12).contains { abs(captured[(offset + i) * 12 + $0] - pcm.floatChannelData![$0][i]) > 1e-6 })
+            }
+        }
+        // Skip the opening 50 ms, where a start may ramp in.
+        let first = try #require((2_400..<frames).first { differs[$0] }, "the chosen mix was never heard")
+        #expect(first >= firstCall + 5 * 48_000, "the queue played out unchanged")
+        // Back on objects once 480 frames in a row match the reference again.
+        let again = try #require((secondCall..<(frames - 480)).first { f in !differs[f..<(f + 480)].contains(true) })
+        #expect(again - secondCall <= lead + 4_096 + 480 + 240)
+        print("Queued at the first choice \(deep) frames; heard after \(first - firstCall) frames; next switch heard after \(again - secondCall) frames (lead \(lead)); underruns \(engine.snapshot.underruns)")
     }
 }
