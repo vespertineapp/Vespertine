@@ -67,6 +67,8 @@ Plenty of Mac players are bit-perfect. These are the things Vespertine does that
 - **It tells you when hi-res isn't.** Padded bit depths, upsampled masters and lossy sources are flagged, with the evidence.
 - **It's yours.** Free, GPL-3.0, no account, no telemetry, no subscription (TIDAL is the one exception, and only if you add your own). In English and 44 more languages.
 
+Two open-source projects came out of building it: [Bedhold](https://github.com/vespertineapp/bedhold) (Apache 2.0), which keeps object audio playing on the channel bed when its position data is damaged and arrives in Vespertine 1.5, and [Vespertine AC-4](https://github.com/vespertineapp/ac4-decoder) (GPL-3.0-or-later), an independent AC-4 decoder written from the ETSI standard. Vespertine itself plays AC-4 with MacinDecode-AC4-Core. [About both](https://vespertineapp.com/technology/).
+
 ## The sound
 
 - **A signal path you can check.** Decoding, resampling, mixing, gain and output format are shown for every track, read back from Core Audio. BIT-PERFECT appears only when the [conditions in code](Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift) are met, and when something changed the samples it says what. A built-in [loopback test](docs/LOOPBACK.md) checks the software path sample by sample, and Copy Signal Path puts the whole path into a bug report or forum post as text.
