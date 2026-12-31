@@ -243,9 +243,20 @@ enum DeviceQuery {
                 EncodedFormat(formatID: $0.mFormat.mFormatID, minRate: $0.mSampleRateRange.mMinimum, maxRate: $0.mSampleRateRange.mMaximum,
                               channels: Int($0.mFormat.mChannelsPerFrame))
             }
-            if !encoded.isEmpty { capabilities.encodedFormats = Array(Set(encoded)) }
+            if !encoded.isEmpty {
+                capabilities.encodedFormats = Array(Set(encoded))
+                capabilities.sampleRates = pcmRates(capabilities.sampleRates, formats: capabilities.physicalFormats, encoded: encoded)
+            }
         }
         return capabilities
+    }
+
+    /// The device's rates without those only a compressed format has. An HDMI receiver that takes TrueHD lists 768 kHz, the
+    /// rate TrueHD travels at, though its own PCM ends at 192: shown, or offered as a fixed rate, it would be wrong. A rate
+    /// no format explains stays, as does everything for a device that lists no PCM format.
+    static func pcmRates(_ rates: [Double], formats: [PhysicalFormat], encoded: [EncodedFormat]) -> [Double] {
+        guard !formats.isEmpty else { return rates }
+        return rates.filter { rate in formats.contains { $0.supports(rate: rate) } || !encoded.contains { $0.supports(rate: rate) } }
     }
 
     /// Channels the device can carry: per stream, the widest format it offers (or its current one,

@@ -68,7 +68,7 @@ public enum FormatPlanner {
     }
 
     /// The device format Dolby TrueHD goes out on, nil when the device has none. macOS offers one ('mtc+') on HDMI to a
-    /// receiver that takes TrueHD ('mtct' on some): two channels at 768 kHz (705.6 for 44.1 kHz and its multiples), preferred, or on some
+    /// receiver that takes TrueHD ('mtct' or 'mtat' on some): two channels at 768 kHz (705.6 for 44.1 kHz and its multiples), preferred, or on some
     /// devices eight at a quarter of that. Never linear PCM: a receiver reads 768 kHz or eight-channel PCM as PCM, and
     /// would play the frames as noise.
     static func trueHDCarrier(source: SourceFormat, device: DeviceCapabilities) -> (rate: Double, channels: Int, formatID: UInt32)? {

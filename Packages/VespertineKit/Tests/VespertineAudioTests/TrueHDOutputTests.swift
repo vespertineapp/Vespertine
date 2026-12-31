@@ -94,6 +94,27 @@ struct TrueHDOutputTests {
         #expect(mixed.encodedFormatID == BitstreamFormat.trueHDAlternateFormatID && mixed.channels == 2)
     }
 
+    @Test("'mtat', the only one macOS lists for an Onkyo TX-NR717, is used, after the other two")
+    func onkyo() {
+        let third = EncodedFormat(formatID: BitstreamFormat.trueHDThirdFormatID, minRate: 768_000, maxRate: 768_000, channels: 2)
+        #expect(BitstreamFormat.trueHDThirdFormatID == 0x6D74_6174)
+        let only = FormatPlanner.plan(source: Self.source(), device: Self.receiver([third]), bitstream: true)
+        #expect(only.mode == .bitstream && only.encodedFormatID == BitstreamFormat.trueHDThirdFormatID && only.deviceSampleRate == 768_000 && only.channels == 2)
+        let both = FormatPlanner.plan(source: Self.source(), device: Self.receiver([third, Self.mat(768_000, channels: 2)]), bitstream: true)
+        #expect(both.encodedFormatID == Self.trueHD)
+    }
+
+    @Test("A rate only a compressed format has isn't one of the output's PCM rates")
+    func carrierIsNoRate() {
+        let pcm = [44_100.0, 48_000, 192_000].map { PhysicalFormat(minRate: $0, maxRate: $0, bitDepth: 24, isInteger: true, isMixable: true, channels: 8) }
+        let encoded = [EncodedFormat(formatID: BitstreamFormat.trueHDThirdFormatID, minRate: 768_000, maxRate: 768_000, channels: 2),
+                       EncodedFormat(formatID: 0x6365_6333 /* 'cec3' */, minRate: 192_000, maxRate: 192_000, channels: 2)]
+        #expect(DeviceQuery.pcmRates([44_100, 48_000, 192_000, 768_000], formats: pcm, encoded: encoded) == [44_100, 48_000, 192_000])
+        // No format explains it, or no PCM format is listed at all: left as the device says.
+        #expect(DeviceQuery.pcmRates([48_000, 96_000], formats: pcm, encoded: encoded) == [48_000, 96_000])
+        #expect(DeviceQuery.pcmRates([48_000, 768_000], formats: [], encoded: encoded) == [48_000, 768_000])
+    }
+
     @Test("768 kHz or eight-channel linear PCM is never used for it: a receiver would play the frames as noise")
     func neverPCM() {
         var device = Self.receiver(nil)
