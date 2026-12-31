@@ -250,6 +250,8 @@ Bug reports, device reports and pull requests are welcome. See [CONTRIBUTING.md]
 
 Vespertine source is GPL-3.0-or-later. The combined Mac build with [oadec](https://github.com/blast1see/oadec) uses GPL-3.0-only. See [LICENSE](LICENSE). Third-party components and their licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), among them MacinDecode-AC4-Core (MIT, AC-4 and A-JOC decoding) and OpenJOC 0.23.0 (Apache-2.0, Dolby Digital Plus JOC).
 
+Two open-source projects came out of building Vespertine: [Bedhold](https://github.com/vespertineapp/bedhold) (Apache 2.0), which keeps object audio playing on the channel bed when its position data is damaged and arrives in Vespertine 1.5, and [Vespertine AC-4](https://github.com/vespertineapp/ac4-decoder) (GPL-3.0-or-later), an independent AC-4 decoder written from the ETSI standard. Vespertine itself plays AC-4 with MacinDecode-AC4-Core. [About both](https://vespertineapp.com/technology/).
+
 ## Trademarks
 
 Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus and Dolby TrueHD are trademarks of Dolby Laboratories. DTS, DTS-HD Master Audio and DTS:X are trademarks of DTS, Inc. Apple, AirPods, AirPods Max and Spatial Audio are trademarks of Apple Inc. TIDAL is a trademark of its owner. Vespertine names these formats, products and services only to describe what it plays and where. It is not certified, licensed or endorsed by Dolby, DTS, Apple or TIDAL, and it doesn't use their logos.

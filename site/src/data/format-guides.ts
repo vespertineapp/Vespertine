@@ -312,7 +312,7 @@ const sacd: FormatGuide = {
 
   shot: {
     name: 'sacd-iso',
-    alt: 'Brothers In Arms by Dire Straits playing straight from its SACD disc image: stereo DSD64 over DoP to a FiiO K11, with the NATIVE DSD · DoP badge and the decoder reading SACD image, DST (lossless).',
+    alt: 'Dark Side Of The Moon by Pink Floyd playing straight from its SACD disc image: stereo DSD64 over DoP to a Fosi Audio ZD3, with the NATIVE DSD · DoP badge and the decoder reading SACD image, lossless.',
   },
 
   table: {

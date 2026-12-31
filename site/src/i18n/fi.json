@@ -227,7 +227,7 @@
         "links": [
           "Lisätietoa DVD-Videosta"
         ],
-        "alt": "Dire Straitsin Brothers In Arms soi suoraan SACD-levykuvastaan: stereo-DSD64 DoP:n kautta FiiO K11:lle, NATIIVI DSD · DoP -merkintä, ja dekooderikentässä lukee SACD-levykuva, DST (häviötön).",
+        "alt": "Pink Floydin Dark Side Of The Moon soi suoraan SACD-levykuvastaan: stereo-DSD64 DoP:n kautta Fosi Audio ZD3:lle, NATIIVI DSD · DoP -merkintä, ja dekooderikentässä lukee SACD-levykuva (häviötön).",
         "floatAlt": "Claudja Barryn Love for the Sake of Love DSD128:na DoP:n kautta Fosi Audio ZD3:lle, 352,8 kHz:llä.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "24/88,2-muotoinen 5.1-albumi (Elton John, Goodbye Yellow Brick Road) Tilaäänenä AirPods Maxilla",
         "fake-hi-res-detection": "24/192-muotoinen ”remaster”, joka loppuu 16 kHz:iin (tahallinen väärennös: trailerin oma musiikki MP3:ksi koodattuna ja ylösnäytteistettynä keksityn yhtyeen nimellä)",
         "dsd-native-dop": "DSD128 DoP:n kautta 352,8 kHz:llä Fosi Audio ZD3:lla: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "SACD-.iso toistettuna suoraan levykuvasta: Dire Straits, Brothers In Arms",
+        "sacd-iso": "SACD-.iso toistettuna suoraan levykuvasta: Pink Floyd, Dark Side Of The Moon",
         "genres": "Tyylilajit",
         "search": "Etsi",
         "smart-playlist": "Älykäs soittolista, bittitarkka AirPods Maxilla USB-C:n kautta",

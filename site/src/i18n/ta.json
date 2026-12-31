@@ -227,7 +227,7 @@
         "links": [
           "DVD-Video விவரங்கள்"
         ],
-        "alt": "Dire Straits-இன் Brothers In Arms அதன் SACD டிஸ்க் இமேஜிலிருந்து நேரடியாக இயங்குகிறது: ஸ்டீரியோ DSD64, DoP வழியாக FiiO K11-க்கு; நேட்டிவ் DSD · DoP பேட்ஜும், டிகோடரில் SACD இமேஜ், DST (இழப்பற்றது) என்ற விவரமும் உள்ளன.",
+        "alt": "Pink Floyd-இன் Dark Side Of The Moon அதன் SACD டிஸ்க் இமேஜிலிருந்து நேரடியாக இயங்குகிறது: ஸ்டீரியோ DSD64, DoP வழியாக Fosi Audio ZD3-க்கு; நேட்டிவ் DSD · DoP பேட்ஜும், டிகோடரில் SACD இமேஜ் (இழப்பற்றது) என்ற விவரமும் உள்ளன.",
         "floatAlt": "Claudja Barry-இன் Love for the Sake of Love, DSD128-ஆக DoP வழியாக Fosi Audio ZD3-க்கு, 352.8 kHz-இல்.",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "AirPods Max-இல் ஸ்பேஷியல் ஆடியோவாக ஒரு 24/88.2 5.1 ஆல்பம் (Elton John, Goodbye Yellow Brick Road)",
         "fake-hi-res-detection": "16 kHz-இல் நின்றுவிடும் ஒரு 24/192 “ரீமாஸ்டர்” (வேண்டுமென்றே உருவாக்கிய போலி: டிரெய்லரின் சொந்த இசையையே MP3-ஆக என்கோட் செய்து அப்சாம்பிள் செய்து, கற்பனையான இசைக்குழுப் பெயரில்)",
         "dsd-native-dop": "Fosi Audio ZD3-இல் 352.8 kHz-இல் DoP வழியாக DSD128: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "இமேஜிலிருந்தே இயக்கப்படும் ஒரு SACD .iso: Dire Straits, Brothers In Arms",
+        "sacd-iso": "இமேஜிலிருந்தே இயக்கப்படும் ஒரு SACD .iso: Pink Floyd, Dark Side Of The Moon",
         "genres": "வகைகள்",
         "search": "தேடு",
         "smart-playlist": "USB-C வழியாக AirPods Max-இல் பிட்-பெர்ஃபெக்டாக இயங்கும் ஒரு ஸ்மார்ட் பிளேலிஸ்ட்",

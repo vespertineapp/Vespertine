@@ -227,7 +227,7 @@
         "links": [
           "DVD-Video 상세 정보"
         ],
-        "alt": "Dire Straits의 Brothers In Arms를 SACD 디스크 이미지에서 바로 재생하는 모습: 스테레오 DSD64를 DoP로 FiiO K11에 출력하며, 네이티브 DSD · DoP 배지가 표시되고 디코더에는 SACD 이미지, DST(무손실)로 표시됩니다.",
+        "alt": "Pink Floyd의 Dark Side Of The Moon를 SACD 디스크 이미지에서 바로 재생하는 모습: 스테레오 DSD64를 DoP로 Fosi Audio ZD3에 출력하며, 네이티브 DSD · DoP 배지가 표시되고 디코더에는 SACD 이미지(무손실)로 표시됩니다.",
         "floatAlt": "Claudja Barry의 Love for the Sake of Love를 DSD128로 DoP를 통해 352.8 kHz로 Fosi Audio ZD3에 출력하는 모습.",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "AirPods Max에서 공간 음향으로 재생하는 24/88.2 5.1 앨범(Elton John, Goodbye Yellow Brick Road)",
         "fake-hi-res-detection": "16 kHz에서 끊기는 24/192 “리마스터”(의도적으로 만든 가짜: 트레일러 음악을 MP3로 인코딩한 뒤 업샘플링하고 가상의 밴드 이름을 붙임)",
         "dsd-native-dop": "Fosi Audio ZD3에서 DoP를 통해 352.8 kHz로 재생하는 DSD128: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "이미지에서 바로 재생하는 SACD .iso: Dire Straits, Brothers In Arms",
+        "sacd-iso": "이미지에서 바로 재생하는 SACD .iso: Pink Floyd, Dark Side Of The Moon",
         "genres": "장르",
         "search": "검색",
         "smart-playlist": "USB-C로 연결한 AirPods Max에서 비트 퍼펙트로 재생되는 스마트 플레이리스트",

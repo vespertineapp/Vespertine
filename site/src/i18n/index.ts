@@ -48,7 +48,7 @@ export function pagePath(lang: Lang, page: Page) {
 }
 
 /** A page's social card (scripts/make-og.mjs): /og/home.jpg … in English, /og/<code>/home.jpg … in the others. */
-export type Card = 'home' | 'press' | 'privacy' | 'terms';
+export type Card = 'home' | 'press' | 'privacy' | 'terms' | 'technology' | 'bedhold' | 'ac4';
 export const ogCard = (lang: Lang, card: Card) => (lang === DEFAULT_LOCALE ? `/og/${card}.jpg` : `/og/${lang}/${card}.jpg`);
 
 // Numbers and dates in the locale's own digits, separators and calendar.

@@ -1,0 +1,75 @@
+---
+// Bedhold's four-second demo as a timeline: each output channel's measured level every 10 ms (src/data/bedhold-demo.json,
+// made by scripts/make-bedhold-demo.py from the project's own `make demo` output), the fault at 1 s, the bed, the return
+// at 3 s, and where the sound sits between two speakers. Complete without JavaScript; src/scripts/bedhold-demo.ts adds
+// a scrubber and follows the optional audio, which never plays by itself. `mini` is the small static copy on /technology/.
+import demo from '../data/bedhold-demo.json';
+import { bedhold as c } from '../data/technology';
+
+interface Props { mini?: boolean; alt?: string; }
+const { mini = false, alt } = Astro.props;
+
+const TOP = -6, BOTTOM = -30; // dBFS at the top and bottom of the plot
+const y = (db: number) => ((TOP - db) / (TOP - BOTTOM)) * 100;
+const n = demo.left.length; // 400 windows of 10 ms
+const line = (v: number[]) => v.map((d, i) => `${(i + 0.5).toFixed(1)},${y(d).toFixed(2)}`).join(' ');
+const ticks = [-12, -16, -20, -24, -28];
+const pct = (s: number) => `${(s / demo.seconds) * 100}%`;
+// Quarter-second positions of the sound, for the static trail.
+const trail = Array.from({ length: 16 }, (_, k) => demo.place[k * 25 + 12]);
+const desc = 'Left and right output levels over four seconds. From 0 to 1 second the sound drifts left: the left channel rises to about −12 dBFS and the right falls to about −28. At the fault, at 1 second, both channels meet at −14.75 dBFS on the centered bed and stay there. At 3 seconds the scene returns, now on the right: the right channel is about −12 dBFS and the left about −28, until both meet again at 4 seconds.';
+const speaker = '<path d="M4 8h4l6-4v14l-6-4H4z"/><path d="M17 8.5a4 4 0 0 1 0 5"/>';
+---
+<figure class:list={['bh-demo', { 'bh-demo--mini': mini }]} data-bh-demo={mini ? undefined : ''}>
+  {!mini && (
+    <div class="bh-legend" aria-hidden="true">
+      <span><i></i>Left</span><span><i class="r"></i>Right</span><span><i class="bed"></i>On the bed</span><span class="unit">Level, dBFS · 10 ms</span>
+    </div>
+  )}
+  <div class="bh-chart">
+    {!mini && <div class="bh-y" aria-hidden="true">{ticks.map((t) => <span style={`top:${y(t)}%`}>{t.toString().replace('-', '−')}</span>)}</div>}
+    <div class="bh-plot" style={mini ? 'height:150px;grid-column:1/-1' : undefined}>
+      <svg viewBox={`0 0 ${n} 100`} preserveAspectRatio="none" role="img" aria-label={alt ?? desc}>
+        <rect class="bh-bedzone" x={n / 4} y="0" width={n / 2} height="100" />
+        {ticks.map((t) => <line class="bh-grid" x1="0" x2={n} y1={y(t)} y2={y(t)} vector-effect="non-scaling-stroke" />)}
+        <line class="bh-guide" x1={n / 4} x2={n / 4} y1="0" y2="100" vector-effect="non-scaling-stroke" />
+        <line class="bh-guide" x1={(3 * n) / 4} x2={(3 * n) / 4} y1="0" y2="100" vector-effect="non-scaling-stroke" />
+        <g class="bh-lines">
+          <polyline class="bh-line bh-line--r" points={line(demo.right)} vector-effect="non-scaling-stroke" />
+          <polyline class="bh-line bh-line--l" points={line(demo.left)} vector-effect="non-scaling-stroke" />
+        </g>
+      </svg>
+      {!mini && (
+        <>
+          <span class="bh-mark" style={`left:${pct(demo.fault)}`} aria-hidden="true">Fault · 1 s<small>fade to the bed</small></span>
+          <span class="bh-mark" style={`left:${pct(demo.back)}`} aria-hidden="true">Back · 3 s<small>check passed</small></span>
+          <div class="bh-playhead" aria-hidden="true"></div>
+          <input class="bh-scrub" type="range" min="0" max={n - 1} step="1" value="0" aria-label="Position in the demo" />
+        </>
+      )}
+    </div>
+    {!mini && <div class="bh-x" aria-hidden="true">{[0, 1, 2, 3, 4].map((s) => <span style={`left:${pct(s)}`}>{s} s</span>)}</div>}
+    <div class="bh-track" style={mini ? 'grid-column:1/-1' : undefined} aria-hidden={mini ? 'true' : undefined}>
+      <span>Objects</span><span class="bed">Bed{mini ? '' : ', 1 to 3 s'}</span><span>Objects</span>
+    </div>
+  </div>
+  {!mini && (
+    <>
+      <div class="bh-room" aria-hidden="true">
+        <span class="bh-room__spk"><svg viewBox="0 0 22 22" set:html={speaker} />L</span>
+        <div class="bh-room__track">
+          {trail.map((p) => <span class="bh-trail" style={`left:${(p * 100).toFixed(1)}%`}></span>)}
+          <span class="bh-dot"></span>
+        </div>
+        <span class="bh-room__spk">R<svg viewBox="0 0 22 22" set:html={speaker} /></span>
+        <span class="bh-room__label">Where the sound sits, every quarter second</span>
+      </div>
+      <p class="bh-readout" aria-hidden="true"></p>
+      <div class="bh-listen">
+        <audio controls preload="none" src="/technology/bedhold-demo.m4a" aria-label="Bedhold demo output, four seconds of test tone"></audio>
+        <p>{c.demo.audio}</p>
+      </div>
+      <figcaption set:html={c.demo.caption} />
+    </>
+  )}
+</figure>

@@ -10,8 +10,10 @@ export type Guide = {
 
 import { rivals } from './compare';
 import { formatGuides } from './format-guides';
+import { techGuides } from './technology';
 
 export const guides: Guide[] = [
+  ...techGuides,
   {
     path: '/hi-res-audio-player-for-mac/',
     updated: '2026-12-31',

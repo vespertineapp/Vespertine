@@ -227,7 +227,7 @@
         "links": [
           "DVD-Video-এর বিস্তারিত"
         ],
-        "alt": "Dire Straits-এর Brothers In Arms বাজছে সরাসরি এর SACD ডিস্ক ইমেজ থেকে: স্টেরিও DSD64, DoP-এর মাধ্যমে FiiO K11-এ, নেটিভ DSD · DoP ব্যাজসহ, আর ডিকোডারে লেখা SACD ইমেজ, DST (লসলেস)।",
+        "alt": "Pink Floyd-এর Dark Side Of The Moon বাজছে সরাসরি এর SACD ডিস্ক ইমেজ থেকে: স্টেরিও DSD64, DoP-এর মাধ্যমে Fosi Audio ZD3-এ, নেটিভ DSD · DoP ব্যাজসহ, আর ডিকোডারে লেখা SACD ইমেজ (লসলেস)।",
         "floatAlt": "Claudja Barry-এর Love for the Sake of Love, DSD128 হিসেবে DoP-এর মাধ্যমে Fosi Audio ZD3-এ, 352.8 kHz-এ।",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "AirPods Max-এ স্পেশিয়াল অডিও হিসেবে একটি 24/88.2 5.1 অ্যালবাম (Elton John, Goodbye Yellow Brick Road)",
         "fake-hi-res-detection": "একটি 24/192 “রিমাস্টার”, যা 16 kHz-এ থেমে যায় (ইচ্ছাকৃত নকল: ট্রেলারেরই মিউজিক, MP3-তে এনকোড করে আপস্যাম্পল করা, একটি বানানো ব্যান্ডের নামে)",
         "dsd-native-dop": "Fosi Audio ZD3-এ 352.8 kHz-এ DoP-এর মাধ্যমে DSD128: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "একটি SACD .iso, ইমেজ থেকেই বাজানো: Dire Straits, Brothers In Arms",
+        "sacd-iso": "একটি SACD .iso, ইমেজ থেকেই বাজানো: Pink Floyd, Dark Side Of The Moon",
         "genres": "ধরন",
         "search": "খুঁজুন",
         "smart-playlist": "একটি স্মার্ট প্লেলিস্ট, USB-C-তে AirPods Max-এ বিট-পারফেক্ট",

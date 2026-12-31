@@ -30,6 +30,7 @@ const SITE = 'https://vespertineapp.com';
 const guideRest = new Set([
   ...readFileSync('src/data/guides.ts', 'utf8').matchAll(/path: '\/([^']+)\/'/g).map((m) => `${m[1]}/index.html`),
   ...readFileSync('src/data/format-guides.ts', 'utf8').matchAll(/^  path: '\/([^']+)\/'/gm).map((m) => `${m[1]}/index.html`),
+  ...readFileSync('src/data/technology.ts', 'utf8').matchAll(/(?:index|bedhold|ac4): '\/(technology[^']*)\/'/g).map((m) => `${m[1]}/index.html`),
   ...readFileSync('src/data/compare.ts', 'utf8').matchAll(/slug: '([^']+)'/g).map((m) => `compare/${m[1]}/index.html`),
 ]);
 const files = [];

@@ -227,7 +227,7 @@
         "links": [
           "Details zu DVD-Video"
         ],
-        "alt": "Brothers In Arms von Dire Straits läuft direkt vom SACD-Disc-Image: Stereo-DSD64 über DoP an einen FiiO K11, mit dem Badge NATIVES DSD · DoP und dem Decoder „SACD-Image, DST (verlustfrei)“.",
+        "alt": "Dark Side Of The Moon von Pink Floyd läuft direkt vom SACD-Disc-Image: Stereo-DSD64 über DoP an einen Fosi Audio ZD3, mit dem Badge NATIVES DSD · DoP und dem Decoder „SACD-Image (verlustfrei)“.",
         "floatAlt": "Love for the Sake of Love von Claudja Barry als DSD128 über DoP an einen Fosi Audio ZD3, mit 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Ein 5.1-Album in 24/88,2 (Elton John, Goodbye Yellow Brick Road) als 3D-Audio auf AirPods Max",
         "fake-hi-res-detection": "Ein „Remaster“ in 24/192, das bei 16 kHz endet (eine absichtliche Fälschung: die Musik des Trailers selbst, als MP3 kodiert und per Upsampling hochgerechnet, unter einem erfundenen Bandnamen)",
         "dsd-native-dop": "DSD128 über DoP mit 352,8 kHz auf einem Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Eine SACD-.iso, direkt aus dem Image abgespielt: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Eine SACD-.iso, direkt aus dem Image abgespielt: Pink Floyd, Dark Side Of The Moon",
         "genres": "Genres",
         "search": "Suchen",
         "smart-playlist": "Eine intelligente Playlist, bit-perfekt auf AirPods Max über USB-C",

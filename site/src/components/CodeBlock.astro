@@ -1,0 +1,10 @@
+---
+// A code sample on the technology pages, highlighted at build time in the site's palette (technology.css).
+import { Code } from 'astro:components';
+interface Props { code: string; lang: 'c' | 'swift' | 'sh'; label: string; }
+const { code, lang, label } = Astro.props;
+---
+<div class="code">
+  <div class="code__bar"><b>{label}</b><span>{lang === 'sh' ? 'Terminal' : lang === 'c' ? 'C' : 'Swift'}</span></div>
+  <Code code={code} lang={lang} theme="css-variables" />
+</div>

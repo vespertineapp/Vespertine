@@ -9,6 +9,7 @@ import { markdownish, plain } from './text';
 import { CODES, pagePath } from '../i18n';
 import { guides } from '../data/guides';
 import { formatGuides } from '../data/format-guides';
+import { techLlms } from '../data/technology';
 
 const install = [
   `- [Download Vespertine ${latest.version} for Mac](${latest.dmg.url}) (${latest.dmg.name}, ${megabytes(latest.dmg.size)}, released ${longDate(latest.date)}). Open the DMG and move Vespertine to Applications. Signed with a Developer ID and notarized by Apple; it updates itself, and every update is EdDSA-signed.`,
@@ -171,6 +172,8 @@ Channel-for-channel output and Dolby/DTS bitstream have been tested on one AV re
 The feature guide follows the code on the main branch, so parts of it describe features that arrive after ${latest.version}; the release notes say what each version has.
 
 ${features}
+
+${techLlms()}
 
 ## Trademarks
 

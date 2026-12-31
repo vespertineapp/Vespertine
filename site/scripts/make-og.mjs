@@ -188,6 +188,61 @@ function cards(lang) {
   };
 }
 
+/** The English-only technology cards (/technology/ and its two pages; words as on the pages, src/data/technology.ts). */
+function techCards() {
+  const demo = JSON.parse(readFileSync(here('../src/data/bedhold-demo.json'), 'utf8'));
+  const y = (db) => ((-8 - db) / 22) * 100;
+  const pts = (v) => v.map((d, i) => `${(i + 0.5).toFixed(1)},${y(d).toFixed(2)}`).join(' ');
+  const chart = `<svg viewBox="0 0 400 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+    <rect x="100" y="0" width="200" height="100" fill="rgba(200,166,106,.10)"/>
+    <line x1="100" x2="100" y1="0" y2="100" stroke="#7c6541" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    <line x1="300" x2="300" y1="0" y2="100" stroke="#7c6541" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    <polyline points="${pts(demo.right)}" fill="none" stroke="#c98b5b" stroke-width="3" stroke-dasharray="9 6" vector-effect="non-scaling-stroke"/>
+    <polyline points="${pts(demo.left)}" fill="none" stroke="#e7cd98" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`;
+  const tc = `.tpanel { position: absolute; inset-inline-end: 72px; top: 92px; width: 400px; padding: 26px 24px 22px; border-radius: 18px; background: #121215;
+    box-shadow: 0 0 0 1px rgba(231,205,152,.25), 0 40px 90px -30px rgba(0,0,0,.9), 0 0 90px -16px rgba(200,166,106,.42); }
+  .tplot { position: relative; height: 230px; }
+  .ttrack { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 4px; margin-top: 16px; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #a29b8f; }
+  .ttrack span { padding: 10px 0; text-align: center; border-radius: 8px; box-shadow: 0 0 0 1px rgba(236,230,218,.16) inset; }
+  .ttrack .bed { color: #e7cd98; background: rgba(200,166,106,.14); box-shadow: 0 0 0 1px rgba(200,166,106,.5) inset; }
+  .tsteps { position: absolute; inset-inline-end: 72px; top: 70px; width: 360px; display: grid; gap: 22px; }
+  .tsteps div { position: relative; padding: 16px 20px; border-radius: 14px; background: #16161a; box-shadow: 0 0 0 1px rgba(236,230,218,.16); font: 400 26px/1.1 var(--serif); color: #ece6da; }
+  .tsteps div:last-child { background: rgba(200,166,106,.09); box-shadow: 0 0 0 1px rgba(200,166,106,.55); }
+  .tsteps small { display: block; margin-top: 6px; font: 400 14px/1.3 var(--mono); color: #a29b8f; }
+  .tsteps div + div::before { content: ""; position: absolute; left: 30px; top: -20px; height: 18px; border-left: 2px solid #c8a66a; }
+  .tm { font-size: .42em; vertical-align: .95em; font-family: var(--sans); color: #c8a66a; }`;
+  const foot = `<div class="rule"></div><div class="foot"><b>vespertineapp.com</b> · open source on GitHub · made for Vespertine, the free Mac music player</div>`;
+  return {
+    technology: `<style>${tc}</style>
+    <div class="copy" style="width:600px">
+      <img class="lockup" src="${lockup}" alt="">
+      <p class="eyebrow">Technology</p>
+      <h1>Made for Vespertine. ${brass('Open to every player.')}</h1>
+      <p class="lede">Bedhold keeps object audio playing on the channel bed. Vespertine AC-4 is an independent AC-4 decoder.</p>
+    </div>
+    <div class="tpanel" style="top:150px"><div class="tplot" style="height:190px">${chart}</div><div class="ttrack"><span>Objects</span><span class="bed">Bed</span><span>Objects</span></div></div>
+    ${foot}`,
+    bedhold: `<style>${tc}</style>
+    <div class="copy" style="width:600px">
+      <img class="lockup" src="${lockup}" alt="">
+      <p class="eyebrow">Open source · C11 · Swift · Apache 2.0</p>
+      <h1 class="big">BedHold<span class="tm">™</span></h1>
+      <p class="lede">When the data that places Dolby Atmos sounds in the room is damaged, most of the music is still there. ${brass('Bedhold keeps it playing.')}</p>
+    </div>
+    <div class="tpanel"><div class="tplot">${chart}</div><div class="ttrack"><span>Objects</span><span class="bed">Bed</span><span>Objects</span></div></div>
+    ${foot}`,
+    ac4: `<style>${tc}</style>
+    <div class="copy" style="width:600px">
+      <img class="lockup" src="${lockup}" alt="">
+      <p class="eyebrow">Open source · GPL-3.0-or-later</p>
+      <h1>An open-source <span class="nw">${brass('AC-4 decoder.')}</span></h1>
+      <p class="lede">Independent, written from the published ETSI standard. C11, C++20, Swift and a command line.</p>
+    </div>
+    <div class="tsteps"><div>Packets<small>Sync stream, MP4, MPEG-TS</small></div><div>Presentation<small>Language, layout, clock</small></div><div>Channels or objects<small>Beds, objects, A-JOC</small></div><div>Speakers<small>Float PCM, up to 9.1.6</small></div></div>
+    ${foot}`,
+  };
+}
+
 /** Shrink what runs long until it fits: the headline, then the lede, above the rule; the foot within the margins. */
 function fit() {
   const room = 630 - 86 - 24;
@@ -218,7 +273,9 @@ for (const lang of langs) {
   const cls = [`lang-${lang}`, lang !== DEFAULT_LOCALE && 'l10n', NO_ITALIC.has(lang) && 'no-italic', UNTRACKED.has(lang) && 'untracked', CJK.has(lang) && 'cjk'].filter(Boolean).join(' ');
   const dest = lang === DEFAULT_LOCALE ? out : `${out}${lang}/`;
   mkdirSync(dest, { recursive: true });
-  for (const [name, body] of Object.entries(cards(lang))) {
+  // TECH_ONLY=1 renders just the English technology cards (leaves the other cards untouched).
+  const set = { ...(process.env.TECH_ONLY ? {} : cards(lang)), ...(lang === DEFAULT_LOCALE ? techCards() : {}) };
+  for (const [name, body] of Object.entries(set)) {
     const file = `${tmp}${lang}-${name}.html`;
     writeFileSync(file, `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><style>${css}</style></head><body><div class="card ${cls}"><div class="grain"></div>${body}</div></body></html>`);
     await page.goto(`file://${file}`, { waitUntil: 'load' });

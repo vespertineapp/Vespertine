@@ -227,7 +227,7 @@
         "links": [
           "Detail DVD-Video"
         ],
-        "alt": "Brothers In Arms dari Dire Straits diputar langsung dari image disk SACD-nya: DSD64 stereo melalui DoP ke FiiO K11, dengan lencana DSD NATIVE · DoP dan dekoder bertuliskan Image SACD, DST (lossless).",
+        "alt": "Dark Side Of The Moon dari Pink Floyd diputar langsung dari image disk SACD-nya: DSD64 stereo melalui DoP ke Fosi Audio ZD3, dengan lencana DSD NATIVE · DoP dan dekoder bertuliskan Image SACD (lossless).",
         "floatAlt": "Love for the Sake of Love dari Claudja Barry sebagai DSD128 melalui DoP ke Fosi Audio ZD3, pada 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Album 24/88,2 5.1 (Elton John, Goodbye Yellow Brick Road) sebagai Audio Spasial di AirPods Max",
         "fake-hi-res-detection": "“Remaster” 24/192 yang berhenti di 16 kHz (palsu yang disengaja: musik trailer itu sendiri, di-encode ke MP3 lalu di-upsample, dengan nama band karangan)",
         "dsd-native-dop": "DSD128 melalui DoP pada 352,8 kHz di Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "File .iso SACD, diputar dari image-nya: Dire Straits, Brothers In Arms",
+        "sacd-iso": "File .iso SACD, diputar dari image-nya: Pink Floyd, Dark Side Of The Moon",
         "genres": "Genre",
         "search": "Cari",
         "smart-playlist": "Daftar putar pintar, bit-perfect di AirPods Max melalui USB-C",
