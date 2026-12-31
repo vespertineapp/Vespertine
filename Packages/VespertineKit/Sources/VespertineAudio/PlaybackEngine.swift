@@ -225,8 +225,17 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// For tests: the cache songs are staged in (its `readerFactory` can stand in for the share).
     var cacheOverride: NetworkPlaybackCache?
     /// For tests: opens the output a session plays on instead of Core Audio (see `OutputSession.init(simulating:rate:)`); it may
-    /// take as long as a speaker group's aggregate does.
-    var sessionFactory: (@Sendable (OutputDevice, OutputPlan) throws -> OutputSession)?
+    /// take as long as a speaker group's aggregate does. Set after `init`, while the engine thread runs, so it is kept under a
+    /// lock (as is `outputListing`).
+    var sessionFactory: (@Sendable (OutputDevice, OutputPlan) throws -> OutputSession)? {
+        get { testHooksLock.withLock { sessionFactoryHook } }
+        set { testHooksLock.withLock { sessionFactoryHook = newValue } }
+    }
+    private var sessionFactoryHook: (@Sendable (OutputDevice, OutputPlan) throws -> OutputSession)?
+    /// Guards the test hooks the engine thread reads. The engine thread reads `outputListing` the moment it starts, while a
+    /// test that has just made the engine sets it: a closure is two words, and a read between their two writes calls one
+    /// closure's code with the other's context (ThreadSanitizer: SceneMixLatencyTests, 31 Dec).
+    private let testHooksLock = NSLock()
     /// For tests: the output session now, and the item the engine thread has been given to play.
     var currentSessionForTesting: OutputSession? { sessionLock.withLock { session } }
 
@@ -362,7 +371,11 @@ public final class PlaybackEngine: @unchecked Sendable {
     private var groupMembers: [OutputDevice] = []
     private var resolvedGroup: SpeakerGroup?
     /// For tests: the outputs the engine sees, instead of Core Audio's list (a DAC that "goes away").
-    var outputListing: (@Sendable () -> [OutputDevice])?
+    var outputListing: (@Sendable () -> [OutputDevice])? {
+        get { testHooksLock.withLock { outputListingHook } }
+        set { testHooksLock.withLock { outputListingHook = newValue } }
+    }
+    private var outputListingHook: (@Sendable () -> [OutputDevice])?
     private var decoding: Decoding?
     private var pending: (item: PlayableItem, probed: ProbedSource, plan: OutputPlan, device: OutputDevice)?
     /// The next track, for macOS's renderer (Dolby Atmos), once this one has played out.
