@@ -17,7 +17,7 @@ const ticks = [-12, -16, -20, -24, -28];
 const pct = (s: number) => `${(s / demo.seconds) * 100}%`;
 // Quarter-second positions of the sound, for the static trail.
 const trail = Array.from({ length: 16 }, (_, k) => demo.place[k * 25 + 12]);
-const desc = 'Left and right output levels over four seconds. From 0 to 1 second the sound drifts left: the left channel rises to about −12 dBFS and the right falls to about −28. At the fault, at 1 second, both channels meet at −14.75 dBFS on the centred bed and stay there. At 3 seconds the scene returns, now on the right: the right channel is about −12 dBFS and the left about −28, until both meet again at 4 seconds.';
+const desc = 'Left and right output levels over four seconds. From 0 to 1 second the sound drifts left: the left channel rises to about −12 dBFS and the right falls to about −28. At the fault, at 1 second, both channels meet at −14.75 dBFS on the centered bed and stay there. At 3 seconds the scene returns, now on the right: the right channel is about −12 dBFS and the left about −28, until both meet again at 4 seconds.';
 const speaker = '<path d="M4 8h4l6-4v14l-6-4H4z"/><path d="M17 8.5a4 4 0 0 1 0 5"/>';
 ---
 <figure class:list={['bh-demo', { 'bh-demo--mini': mini }]} data-bh-demo={mini ? undefined : ''}>

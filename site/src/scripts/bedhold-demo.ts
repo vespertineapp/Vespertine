@@ -5,7 +5,7 @@ import demo from '../data/bedhold-demo.json';
 
 const fmt = (db: number) => `${db.toFixed(1).replace('-', '−')} dBFS`;
 const segment = (s: number) => (s < demo.fault ? 'objects' : s < demo.back ? 'bed' : 'objects');
-const where = (p: number) => (p < 0.4 ? 'left' : p > 0.6 ? 'right' : 'centre');
+const where = (p: number) => (p < 0.4 ? 'left' : p > 0.6 ? 'right' : 'center');
 
 for (const fig of document.querySelectorAll<HTMLElement>('[data-bh-demo]')) {
   const scrub = fig.querySelector<HTMLInputElement>('.bh-scrub')!;

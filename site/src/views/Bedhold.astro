@@ -106,12 +106,12 @@ const TM = '<span class="tm" aria-hidden="true">™</span>';
       <p class="links" style="margin-top:22px">{c.use.more.map((l) => <a href={l.href}>{l.text} <span class="ext-arrow" aria-hidden="true">↗</span></a>)}</p>
     </section>
 
-    <section class="press-block" aria-labelledby="licence-title">
-      <p class="eyebrow">Licence</p>
-      <h2 id="licence-title">{c.licence.title}</h2>
-      {c.licence.paragraphs.map((p) => <p set:html={p} />)}
+    <section class="press-block" aria-labelledby="license-title">
+      <p class="eyebrow">License</p>
+      <h2 id="license-title">{c.license.title}</h2>
+      {c.license.paragraphs.map((p) => <p set:html={p} />)}
       <div class="contact-card">
-        <p>Please credit <strong>{c.licence.credit}</strong> and link to <a href={`${SITE}/`}>vespertineapp.com</a>.</p>
+        <p>Please credit <strong>{c.license.credit}</strong> and link to <a href={`${SITE}/`}>vespertineapp.com</a>.</p>
         <GitHubButton lang="en" label="Bedhold on GitHub" href={repos.bedhold} />
       </div>
       <p class="fine" style="margin-top:28px">Copyright © 2026 {app.author.name}. {techTrademarks.bedhold}</p>

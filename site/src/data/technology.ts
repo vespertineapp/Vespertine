@@ -51,7 +51,7 @@ export const techGuides: Guide[] = [
 ];
 
 /** One line on the English home page, under the formats table (English only, like the footer's guide links). */
-export const techHomeLine = `Made for Vespertine, open to every player: <a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}), and <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a> is an independent, open-source AC-4 decoder. <a href="${techPaths.index}">See the technology <span aria-hidden="true">→</span></a>`;
+export const techHomeLine = `Made for Vespertine, open to every player: <a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}), and <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a> is an independent, open-source AC-4 decoder. <a href="${techPaths.index}">See the <span class="nowrap">technology <span aria-hidden="true">→</span></span></a>`;
 
 /** After the AC-4 blog post (outside its approved words, which stay as they are in ac4-post.ts). */
 export const techPostAside = `<strong>Since this post:</strong> the developer of Vespertine has published <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a>, an independent, open-source AC-4 decoder written from the ETSI standard, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when its position data is damaged. Vespertine itself still plays AC-4 with MacinDecode-AC4-Core, as described above. <a href="${techPaths.index}">About both</a>.`;
@@ -75,7 +75,7 @@ export const hub = {
   bedhold: {
     meta: 'C11 · Swift · Apache 2.0',
     text: `When the data that places Dolby Atmos sounds in the room is damaged, most of the music is still there, in the stream’s own channel mix: the <strong>bed</strong>. Bedhold fades to that mix at the same sample position, in 5 milliseconds, at a level measured before the fault. When a fresh render passes a level check, it fades back.`,
-    alt: 'Bedhold’s demo: two output levels that part as the sound drifts left, meet on the centred bed from 1 to 3 seconds, then part again as the sound returns on the right.',
+    alt: 'Bedhold’s demo: two output levels that part as the sound drifts left, meet on the centered bed from 1 to 3 seconds, then part again as the sound returns on the right.',
   },
   ac4: {
     meta: 'C11 · C++20 · Swift · GPL-3.0-or-later',
@@ -114,7 +114,7 @@ export const bedhold = {
   },
   demo: {
     title: 'Four seconds, measured.',
-    lead: `This is the project’s own demo, <code>make demo</code>: a synthetic 500 Hz test tone in stereo. The sound drifts to the left. At <strong>1 second</strong> the player reports a fault and Bedhold fades to a centred bed. At <strong>3 seconds</strong> a fresh render passes the check and the sound comes back, now on the right. The lines are each output channel’s level every 10 ms, measured from the demo’s output file.`,
+    lead: `This is the project’s own demo, <code>make demo</code>: a synthetic 500 Hz test tone in stereo. The sound drifts to the left. At <strong>1 second</strong> the player reports a fault and Bedhold fades to a centered bed. At <strong>3 seconds</strong> a fresh render passes the check and the sound comes back, now on the right. The lines are each output channel’s level every 10 ms, measured from the demo’s output file.`,
     caption: 'Measured from <code>build/demo/out.wav</code>: RMS level of each channel over 480 frames (10 ms), in dBFS, as the project’s plot script measures it. Bed gain measured by Bedhold: 1.25.',
     audio: 'The same output file, compressed to AAC. A plain test tone: turn your volume down first. It plays only when you press play.',
   },
@@ -148,10 +148,10 @@ export const bedhold = {
       { text: 'Measurements', href: bh('docs/measurements.md') },
     ],
   },
-  licence: {
-    title: 'Licence and credit.',
+  license: {
+    title: 'License and credit.',
     paragraphs: [
-      `Apache License 2.0. Use Bedhold in open and closed players, and change it. When you ship it, include the <a href="${bh('LICENSE')}">licence</a>, pass on the <a href="${bh('NOTICE')}">NOTICE</a> with your credits, and mark the files you changed.`,
+      `Apache License 2.0. Use Bedhold in open and closed players, and change it. When you ship it, include the <a href="${bh('LICENSE')}">license</a>, pass on the <a href="${bh('NOTICE')}">NOTICE</a> with your credits, and mark the files you changed.`,
     ],
     credit: 'Bedhold, by Alexander Szeremeta (Vespertine)',
   },
@@ -212,7 +212,7 @@ export const ac4 = {
   today: `<strong>Vespertine itself uses a different open-source decoder today:</strong> <a href="https://github.com/SakuzyPeng/MacinDecode-AC4-Core">MacinDecode-AC4-Core</a> by SakuzyPeng, credited in the app’s <a href="https://github.com/vespertineapp/Vespertine/blob/main/THIRD-PARTY-NOTICES.md">notices</a>. This decoder is a separate project.`,
   what: {
     title: 'What it plays.',
-    lead: 'Find the right language in a broadcast, save a channel mix as float WAV, or follow a moving sound from the centre speaker to the ceiling. The right column is what was checked on real recordings.',
+    lead: 'Find the right language in a broadcast, save a channel mix as float WAV, or follow a moving sound from the center speaker to the ceiling. The right column is what was checked on real recordings.',
     rows: [
       ['Containers', 'AC-4 sync streams, clear MP4 including fragments, MPEG-TS by PID', '47 MP4, 2 raw and 24 transport selections'],
       ['Channels', 'Mono, stereo, surround, wide and height modes. Stereo fold-down', '23 stereo, 39 six-channel and 6 twelve-column presentations, including 5.1.4 with silent rears'],
@@ -265,8 +265,8 @@ export const ac4 = {
     ],
     more: `Full list: <a href="${ac('docs/limits.md')}">coverage and limits</a>.`,
   },
-  licence: {
-    title: 'Licence.',
+  license: {
+    title: 'License.',
     paragraphs: [
       `GPL-3.0-or-later. Alexander Szeremeta (Vespertine). <a href="${ac('CITATION.cff')}">Citation</a> · <a href="${ac('CONTRIBUTING.md')}">Contribute</a> · <a href="${ac('SECURITY.md')}">Report a security problem</a>.`,
     ],

@@ -116,10 +116,10 @@ const [h1a, h1b] = ['An open-source ', 'AC-4 decoder.'];
       <p set:html={c.limits.more} />
     </section>
 
-    <section class="press-block" aria-labelledby="licence-title">
-      <p class="eyebrow">Licence</p>
-      <h2 id="licence-title">{c.licence.title}</h2>
-      {c.licence.paragraphs.map((p) => <p set:html={p} />)}
+    <section class="press-block" aria-labelledby="license-title">
+      <p class="eyebrow">License</p>
+      <h2 id="license-title">{c.license.title}</h2>
+      {c.license.paragraphs.map((p) => <p set:html={p} />)}
       <p class="fine" style="margin-top:28px">{techTrademarks.ac4}</p>
       <p class="fine">Also from Vespertine: <a href={techPaths.bedhold}>BedHold™</a>, which keeps object audio playing on the channel bed when its position data is damaged. Page last updated {longDate(`${updated}T12:00:00-05:00`)}. Found a mistake? <a href={`${repos.ac4}/issues`}>Tell us on GitHub</a>.</p>
     </section>
