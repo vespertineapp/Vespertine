@@ -826,11 +826,14 @@ public actor LibraryScanner {
         }
     }
 
-    /// The names the library gives files no decoder here opened, for the formats this version decodes at least in part.
-    static var recheckedCodecs: [String] { UndecodedFormat.allCases.filter { !$0.playsAsPCM && $0 != .mpegH }.map(\.name) }
+    /// The names the library gives files no decoder here opened, for the formats this version decodes at least in part, and
+    /// decoded AC-4, whose other presentations weren't listed before.
+    static var recheckedCodecs: [String] {
+        UndecodedFormat.allCases.filter { !$0.playsAsPCM && $0 != .mpegH }.map(\.name) + [DolbyAC4.channelCodec, DolbyAC4.objectCodec]
+    }
 
     /// Reads again, one file at a time, the songs whose rows still carry one of those names and which an upgrade marked
-    /// stale (v28, v30): a "Dolby AC-4" read before AC-4 could be decoded. No folder is walked and no other file is read, so
+    /// stale (v28, v30): a "Dolby AC-4" read before AC-4 could be decoded, or before its versions were listed. No folder is walked and no other file is read, so
     /// this runs with automatic scanning off. A file that isn't there is left as it is (not marked missing); a source that
     /// doesn't answer ends the pass. Either way the row stays stale, for the next pass or the next scan. Plays, the
     /// library's rating, favorites, playlists and the date added are kept; the file is only read. Returns how many were read.
@@ -864,9 +867,10 @@ public actor LibraryScanner {
                 hook(url)
                 return Self.readTracks(url, cue: nil, artwork: artwork)
             }) else { break }
-            guard var fresh = answer?.filter({ $0.location == row.location }), !fresh.isEmpty else { continue }
+            // The file's other versions are stored with it: once its row has the file's date, no scan looks at it again.
+            guard var fresh = answer, let own = fresh.firstIndex(where: { $0.location == row.location }) else { continue }
             // The library's rating, not one in the file's tags.
-            for i in fresh.indices { fresh[i].rating = nil }
+            fresh[own].rating = nil
             _ = try await Self.upsert(fresh, sourceID: sourceID, database: database, preserveAnalysis: true)
             read += 1
             // On a share, a pause between files: songs playing from it come first (and wait on `ShareIOGate` too).

@@ -98,6 +98,28 @@ struct AC4VersionLibraryTests {
         let again = try await scanner.scan(source)
         #expect(again.added == 0 && again.updated == 0 && again.missing == 0)
     }
+
+    @Test("The re-read after an upgrade lists the other presentation too, without a scan", arguments: ["Dolby AC-4", DolbyAC4.objectCodec])
+    func recheck(codec: String) async throws {
+        let two = try AC4TwoPresentations.make(from: [UInt8](Data(contentsOf: Self.fixture)))
+        let (dir, db, scanner, source) = try await library([(two, "Film.ac4")])
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("Film.ac4").resolvingSymlinksInPath()
+        var before = try MetadataReader.read(url: url, artwork: nil)
+        before.codec = codec
+        _ = try await LibraryScanner.upsert([before], sourceID: try #require(source.id), database: db)
+        let old = try #require(try db.allTracks().first?.id)
+        try db.setRating(4, trackIDs: [old])
+        try await db.writer.write { try $0.execute(sql: "UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'") }
+        #expect(try await scanner.recheckUndecoded() == 1)
+        let tracks = try db.allTracks()
+        #expect(tracks.count == 2 && tracks.allSatisfy { $0.codec == DolbyAC4.objectCodec })
+        #expect(tracks.first { $0.id == old }?.rating == 4 && tracks.first { $0.id == old }?.location == url.path)
+        #expect(tracks.first { $0.id != old }?.audioStream == AC4Presentations.stream(pid: nil, presentation: 1))
+        #expect(try await scanner.recheckUndecoded() == 0)
+        let after = try await scanner.scan(source)
+        #expect(after.added == 0 && after.updated == 0 && after.missing == 0)
+    }
 }
 
 /// Writes an AC-4 stream whose every TOC lists its one presentation twice (ETSI TS 103 190-2 6.2.1): the copy gets another

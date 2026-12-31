@@ -65,7 +65,7 @@ struct StaleUndecodedTests {
 
     // MARK: The upgrade
 
-    @Test("The upgrade marks every row still named Dolby AC-4 stale, including those 1.4.8 read; nothing else")
+    @Test("The upgrade marks every Dolby AC-4 row stale, including those 1.4.8 read; nothing else")
     func migration() throws {
         let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
         try LibraryDatabase.migrator.migrate(queue, upTo: "v29-every-genre")
@@ -79,7 +79,7 @@ struct StaleUndecodedTests {
         }
         try LibraryDatabase.migrator.migrate(queue)
         let stale = try queue.read { try String.fetchAll($0, sql: "SELECT filePath FROM track WHERE modifiedAt = '1970-01-01 00:00:00.000'") }
-        #expect(stale == ["/Share/fragmented.m4a"])
+        #expect(Set(stale) == ["/Share/fragmented.m4a", "/Share/decoded.m4a"])
     }
 
     // MARK: Correcting the rows
@@ -206,11 +206,12 @@ struct StaleUndecodedTests {
         await scanner.setSkipsNonMusic(false)
         let source = try db.addSource(LibrarySource(path: root.path, mode: .reference))
         try await scanner.scan(source)
-        let read = try db.allTracks().filter { $0.codec.hasPrefix("Dolby AC-4") }
+        // The upgrade marks a file's own row; its other versions come with it.
+        let read = try db.allTracks().filter { $0.codec.hasPrefix("Dolby AC-4") && $0.location == $0.filePath }
         let decoded = read.filter { DolbyAC4.decoded($0.codec) }
         for t in read { try await makeStale(db, t.filePath) }
         #expect(try await scanner.recheckUndecoded() == read.count)
-        let after = try db.allTracks().filter { $0.codec.hasPrefix("Dolby AC-4") }
+        let after = try db.allTracks().filter { $0.codec.hasPrefix("Dolby AC-4") && $0.location == $0.filePath }
         #expect(Set(after.filter { DolbyAC4.decoded($0.codec) }.map(\.filePath)) == Set(decoded.map(\.filePath)))
         #expect(after.allSatisfy { $0.modifiedAt != Self.staleDate })
         print("AC-4 rows: \(read.count), decoded: \(decoded.count), still refused: \(read.count - decoded.count)")
