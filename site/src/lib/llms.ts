@@ -8,6 +8,7 @@ import { description, hero, pillars, scenes, formats, compare, faq } from '../da
 import { markdownish, plain } from './text';
 import { CODES, pagePath } from '../i18n';
 import { guides } from '../data/guides';
+import { formatGuides } from '../data/format-guides';
 
 const install = [
   `- [Download Vespertine ${latest.version} for Mac](${latest.dmg.url}) (${latest.dmg.name}, ${megabytes(latest.dmg.size)}, released ${longDate(latest.date)}). Open the DMG and move Vespertine to Applications. Signed with a Developer ID and notarized by Apple; it updates itself, and every update is EdDSA-signed.`,
@@ -53,7 +54,13 @@ ${install}
 
 ## What it does
 
-${scenes.map((s) => `- **${s.kicker}:** ${plain(s.lede)}`).join('\n')}
+${scenes.map((s) => `- ${s.kicker}: ${plain(s.lede)}`).join('\n')}
+
+## Playing specific formats on a Mac
+
+Short answers, each from a guide page that has the steps, a table and the limits, for version ${latest.version}.
+
+${formatGuides.map((g) => `- ${g.crumb} (${SITE}${g.path}): ${g.answer}`).join('\n')}
 
 ## Links
 
@@ -67,6 +74,23 @@ ${keyLinks}
 
 const table = (head: string[], rows: string[][]) =>
   [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
+
+/** One format guide as plain text with Markdown headings: the same words as its page. */
+const guideText = (g: (typeof formatGuides)[number]) => [
+  `### ${g.crumb}`,
+  `${SITE}${g.path}`,
+  plain(g.lede),
+  `${g.need.title}:`,
+  ...g.need.paragraphs.map((p) => `- ${plain(p)}`),
+  `${g.steps.title}:`,
+  ...g.steps.items.map((p, i) => `${i + 1}. ${plain(p)}`),
+  table(['Format', 'Files', 'What plays', 'To a receiver (HDMI)', 'In headphones'], g.table.rows.map((r) => [r.format, r.files, plain(r.plays), r.receiver, r.headphones])),
+  `${g.limits.title}:`,
+  ...g.limits.items.map((p) => `- ${plain(p)}`),
+  `Other tools (from their makers' pages):`,
+  ...g.others.items.map((o) => `- ${o.name}: ${o.text} Source: ${o.source.url}`),
+  ...g.faq.map((f) => `Q: ${plain(f.q)}\nA: ${plain(f.a)}`),
+].join('\n\n');
 
 export function llmsFullTxt() {
   // The repository's own feature guide, with its relative links made absolute.
@@ -114,6 +138,10 @@ ${compare.notes.map(markdownish).join('\n\n')}
 
 [Comparison sources and scope](${links.comparison}).
 
+## Guides: playing specific formats on a Mac
+
+${formatGuides.map(guideText).join('\n\n')}
+
 ## FAQ
 
 ${faq.map((f) => `### ${f.q}\n\n${markdownish(f.a)}`).join('\n\n')}
@@ -139,6 +167,8 @@ ${app.tested.map((t) => `- ${t}`).join('\n')}
 Channel-for-channel output and Dolby/DTS bitstream have been tested on one AV receiver, an Onkyo TX-NR717 over HDMI, and one Sony TV, and not yet on multichannel USB DACs (see docs/DEVICES.md); device reports are welcome: ${links.dacReport}
 
 ## The feature guide (docs/FEATURES.md)
+
+The feature guide follows the code on the main branch, so parts of it describe features that arrive after ${latest.version}; the release notes say what each version has.
 
 ${features}
 

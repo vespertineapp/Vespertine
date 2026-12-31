@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import { SITE, longDate } from '../data/app';
 import { blog, posts } from '../data/blog';
 import { guides } from '../data/guides';
+import { formatGuides } from '../data/format-guides';
 import { innerGraph, ids } from '../lib/seo';
 import { sceneShots } from '../lib/shots';
 
@@ -58,6 +59,14 @@ const jsonLd = innerGraph({
             <p class="links"><a href={p.path} aria-hidden="true" tabindex="-1">Read the post <span aria-hidden="true">→</span></a></p>
           </li>
         ))}
+      </ul>
+    </section>
+    <section class="press-block" aria-labelledby="guides-title">
+      <p class="eyebrow">Guides</p>
+      <h2 id="guides-title">Playing a format on a Mac.</h2>
+      <ul class="guide__list">
+        {formatGuides.map((g) => <li><a href={g.path}>{g.crumb}</a>: {g.summary}.</li>)}
+        <li><a href="/hi-res-audio-player-for-mac/">Hi-res audio on a Mac</a>: what hi-res playback takes, and how to check it is bit-perfect.</li>
       </ul>
     </section>
   </div>

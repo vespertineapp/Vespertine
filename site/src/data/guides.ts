@@ -14,7 +14,7 @@ import { formatGuides } from './format-guides';
 export const guides: Guide[] = [
   {
     path: '/hi-res-audio-player-for-mac/',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     linkText: 'Hi-res audio player for Mac',
     summary: 'what hi-res playback takes on a Mac, the formats Vespertine plays, how to check playback is bit-perfect, and install',
     guideColumn: true,
@@ -29,13 +29,13 @@ export const guides: Guide[] = [
   })),
   {
     path: '/compare/',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     linkText: 'Vespertine compared with other Mac players',
     summary: 'one page per player (Audirvana, Roon, Colibri, Cog, foobar2000, Apple Music, VLC), each from the vendor\'s own documentation',
   },
   {
     path: '/blog/',
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     linkText: 'Blog',
     summary: 'posts by the developer on how Vespertine works, starting with how it plays Dolby AC-4 and Atmos music',
   },
@@ -49,7 +49,7 @@ export const guides: Guide[] = [
   },
   ...rivals.map((r) => ({
     path: `/compare/${r.slug}/`,
-    updated: '2026-12-30',
+    updated: '2026-12-31',
     linkText: `Vespertine compared with ${r.name}`,
     summary: r.description,
     footer: false,

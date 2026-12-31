@@ -465,6 +465,9 @@ html:not(.js) .features::before {
 .formats th { font: 400 17px/1.35 var(--serif); color: var(--ink); width: 32%; }
 .formats td { color: var(--muted); background: var(--bg); }
 .formats .ext { display: block; margin-top: 6px; font: 400 12.5px/1.5 var(--mono); color: var(--dim); }
+.formats th a { color: inherit; text-decoration-color: var(--brass-lo); text-underline-offset: 3px; }
+.formats th a:hover { color: var(--brass-hi); }
+.formats__guides { margin: 18px 0 0; }
 @media (max-width: 640px) {
   .formats th, .formats td { display: block; width: 100%; }
   .formats td { border-top: 0; padding-top: 0; background: var(--bg-2); }
@@ -604,6 +607,8 @@ html:not(.js) .features::before {
 .doc { padding-bottom: clamp(70px, 10vw, 130px); }
 .updated { font: 400 12.5px/1.7 var(--mono); letter-spacing: .03em; color: var(--muted); margin: 0; max-width: 60em; }
 .prose { max-width: 44em; }
+.post__related { max-width: 44em; margin: 48px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+.post__related .guide__list { margin-top: 14px; }
 .prose h2 { font: 400 clamp(26px, 2.6vw, 34px)/1.15 var(--serif); letter-spacing: -.01em; margin: 52px 0 0; }
 .prose p, .prose li { color: #cfc8bb; }
 .prose p { margin: 14px 0 0; }

@@ -58,7 +58,7 @@ const atmos: FormatGuide = {
   need: {
     title: 'What you need',
     paragraphs: [
-      `<strong>The file, unprotected.</strong> Dolby Atmos music comes as Dolby Digital Plus with Atmos (also called E-AC-3 JOC: <span class="mono">.ec3</span>, or inside <span class="mono">.m4a</span> and <span class="mono">.mp4</span>), as Dolby TrueHD with Atmos (<span class="mono">.thd</span>, <span class="mono">.mka</span>, or a stream in a Blu-ray <span class="mono">.m2ts</span>), or as Dolby AC-4. DRM-protected files, such as Apple Music downloads, can’t be played by any app but Apple’s.`,
+      `<strong>The file, unprotected.</strong> Dolby Atmos music comes as Dolby Digital Plus with Atmos (also called E-AC-3 JOC: <span class="mono">.ec3</span>, or inside <span class="mono">.m4a</span> and <span class="mono">.mp4</span>), as Dolby TrueHD with Atmos (<span class="mono">.thd</span>, <span class="mono">.mka</span>, or a stream in a Blu-ray <span class="mono">.m2ts</span>), or as Dolby AC-4. DRM-protected files, such as Apple Music downloads, don’t play in Vespertine.`,
       `<strong>Something to hear it on.</strong> With macOS rendering the objects, as Apple Music does, AirPods get Apple’s Spatial Audio renderer (head-tracked where macOS provides it) and a multichannel device gets height channels. An AV receiver on HDMI can also be sent the Dolby Digital Plus frames untouched, to decode itself.`,
       `<strong>A Mac with macOS 14.4 or later</strong>, Apple silicon or Intel, and Vespertine, which is free.`,
     ],
