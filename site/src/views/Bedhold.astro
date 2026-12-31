@@ -1,0 +1,121 @@
+---
+// /technology/bedhold/ (English only): Bedhold, the library that keeps object audio playing on the channel bed.
+// Words: src/data/technology.ts (`bedhold`; its status in the app is `bedholdStatus`). The demo figure is
+// src/components/BedholdDemo.astro. Not translated, so it has no language menu and no hreflang beyond English.
+import '../styles/technology.css';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import GitHubButton from '../components/GitHubButton.astro';
+import BedholdDemo from '../components/BedholdDemo.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import { SITE, app, longDate } from '../data/app';
+import { bedhold as c, bedholdStatus, bedholdC, bedholdSwift, bedholdDemoCmd, repos, techTrademarks, hub, techPaths } from '../data/technology';
+import { guides } from '../data/guides';
+import { innerGraph } from '../lib/seo';
+import { bedholdCode, projectIds } from '../lib/tech-seo';
+import { sceneShots } from '../lib/shots';
+
+const updated = guides.find((g) => g.path === c.path)!.updated;
+const jsonLd = innerGraph({
+  lang: 'en',
+  path: c.path,
+  title: c.title,
+  crumb: c.crumb,
+  description: c.description,
+  dateModified: updated,
+  image: `${SITE}/og/bedhold.jpg`,
+  screenshots: await sceneShots('en'),
+  parent: { name: hub.crumb, path: techPaths.index },
+  about: { '@id': projectIds.bedhold },
+  extra: [bedholdCode],
+});
+const TM = '<span class="tm" aria-hidden="true">™</span>';
+---
+<Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="bedhold" ogAlt={c.ogAlt} jsonLd={jsonLd}>
+<a class="skip" href="#main">Skip to content</a>
+<Nav lang="en" page="article" />
+<main id="main" tabindex="-1" class="press guide tech" data-placement="bedhold-page">
+  <header class="page-head">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow"><a href={techPaths.index} class="crumb">Technology</a> · Open source</p>
+      <h1 class="page-title">BedHold<span class="tm" aria-hidden="true">™</span><span class="sr-only">™</span></h1>
+      <p class="page-lede">{c.lede}</p>
+      <p class="status" data-bedhold-status>{bedholdStatus.long}</p>
+      <div class="guide__cta" data-placement="bedhold-hero">
+        <GitHubButton lang="en" label="Bedhold on GitHub" href={repos.bedhold} />
+        <a class="btn btn--text" href="#use">Use it in your player <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="tm-note"><span class="tm" aria-hidden="true">™</span> {c.joke}</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="press-block" aria-labelledby="problem-title">
+      <p class="eyebrow">The problem</p>
+      <h2 id="problem-title">{c.problem.title}</h2>
+      {c.problem.paragraphs.map((p) => <p set:html={p} />)}
+    </section>
+
+    <section class="press-block" aria-labelledby="demo-title">
+      <p class="eyebrow">The demo</p>
+      <h2 id="demo-title">{c.demo.title}</h2>
+      <p set:html={c.demo.lead} />
+      <BedholdDemo />
+      <p>Make it yourself, with Make, a C11 compiler and Python 3. Nothing plays automatically; open <code>build/demo/out.wav</code> in a waveform viewer.</p>
+      <CodeBlock code={bedholdDemoCmd} lang="sh" label="Try it in a minute" />
+    </section>
+
+    <section class="press-block" aria-labelledby="does-title">
+      <p class="eyebrow">What it does</p>
+      <h2 id="does-title">{c.does.title}</h2>
+      <ul class="ticks">{c.does.items.map((li) => <li set:html={li} />)}</ul>
+      <p set:html={c.does.prior} />
+    </section>
+
+    <section class="press-block" aria-labelledby="measured-title">
+      <p class="eyebrow">Results and limits</p>
+      <h2 id="measured-title">{c.measured.title}</h2>
+      <p set:html={c.measured.lead} />
+      <dl class="facts">
+        {c.measured.facts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}
+      </dl>
+      <h3 class="guide__h3">Limits</h3>
+      <ul class="ticks">{c.measured.limits.map((li) => <li set:html={li} />)}</ul>
+    </section>
+
+    <section class="press-block" id="use" aria-labelledby="use-title">
+      <p class="eyebrow">For developers</p>
+      <h2 id="use-title">{c.use.title}</h2>
+      <p set:html={c.use.lead} />
+      <p class="tech-code-lead" set:html={c.use.c} />
+      <CodeBlock code={bedholdC} lang="c" label="Two frames, then a fault" />
+      <p class="tech-code-lead" set:html={c.use.swift} />
+      <CodeBlock code={bedholdSwift} lang="swift" label="The same, in Swift" />
+      <div class="guide__cta">
+        <GitHubButton lang="en" label="Bedhold on GitHub" href={repos.bedhold} />
+      </div>
+      <p class="links" style="margin-top:22px">{c.use.more.map((l) => <a href={l.href}>{l.text} <span class="ext-arrow" aria-hidden="true">↗</span></a>)}</p>
+    </section>
+
+    <section class="press-block" aria-labelledby="licence-title">
+      <p class="eyebrow">Licence</p>
+      <h2 id="licence-title">{c.licence.title}</h2>
+      {c.licence.paragraphs.map((p) => <p set:html={p} />)}
+      <div class="contact-card">
+        <p>Please credit <strong>{c.licence.credit}</strong> and link to <a href={`${SITE}/`}>vespertineapp.com</a>.</p>
+        <GitHubButton lang="en" label="Bedhold on GitHub" href={repos.bedhold} />
+      </div>
+      <p class="fine" style="margin-top:28px">Copyright © 2026 {app.author.name}. {techTrademarks.bedhold}</p>
+      <p class="fine">Also from Vespertine: <a href={techPaths.ac4}>an open-source AC-4 decoder</a>. Page last updated {longDate(`${updated}T12:00:00-05:00`)}. Found a mistake? <a href={`${repos.bedhold}/issues`}>Tell us on GitHub</a>.</p>
+    </section>
+  </div>
+</main>
+<Footer lang="en" page="article" />
+<script>
+  import '../scripts/main';
+  import '../scripts/bedhold-demo';
+</script>
+</Base>

@@ -151,12 +151,12 @@ export function homeGraph(o: { lang: Lang; title: string; screenshots: { url: st
   );
 }
 
-export function innerGraph(o: { lang: Lang; path: string; title: string; crumb: string; description: string; type?: string; dateModified?: string; image: string; screenshots: { url: string; caption: string }[]; trailer?: { url: string; poster: string }; extra?: object[]; parent?: { name: string; path: string } }) {
+export function innerGraph(o: { lang: Lang; path: string; title: string; crumb: string; description: string; type?: string; dateModified?: string; image: string; screenshots: { url: string; caption: string }[]; trailer?: { url: string; poster: string }; extra?: object[]; parent?: { name: string; path: string }; about?: object }) {
   return graph(
     website(o.lang),
     page(o.lang, o.path, o.title, o.description, {
       ...(o.type ? { '@type': ['WebPage', o.type] } : {}),
-      about: { '@id': ids.app },
+      about: o.about ?? { '@id': ids.app },
       breadcrumb: crumbs(o.lang, o.crumb, o.path, o.parent),
       primaryImageOfPage: o.image,
       ...(o.dateModified ? { dateModified: o.dateModified } : {}),

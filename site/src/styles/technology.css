@@ -1,0 +1,186 @@
+/* The technology pages (/technology/, /technology/bedhold/, /technology/ac-4-decoder/), in the site's own tokens.
+   Imported by those views only, so global.css stays as it is. */
+
+/* ---------- Hub cards ---------- */
+.tech-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: clamp(36px, 5vw, 56px); }
+.tech-card {
+  position: relative; display: flex; flex-direction: column; gap: 0; padding: clamp(22px, 2.6vw, 34px); border-radius: 20px;
+  background: linear-gradient(180deg, rgba(28, 28, 33, .9), rgba(14, 14, 16, .9)); box-shadow: 0 0 0 1px var(--line-2), 0 50px 100px -50px rgba(0, 0, 0, .9);
+}
+.tech-card__pic { min-height: 224px; display: flex; flex-direction: column; justify-content: center; margin: 0 0 26px; border-radius: 14px; background: var(--bg-2); box-shadow: 0 0 0 1px var(--line); padding: 18px 18px 14px; }
+.tech-card h2 { font: 300 clamp(34px, 3.4vw, 50px)/1.02 var(--serif); letter-spacing: -.025em; margin: 12px 0 16px; }
+.tech-card h2 a { color: inherit; text-decoration: none; }
+.tech-card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+.tech-card:hover { box-shadow: 0 0 0 1px rgba(200, 166, 106, .5), 0 50px 100px -50px rgba(0, 0, 0, .9), 0 0 80px -30px var(--accent-glow); }
+.tech-card:has(h2 a:focus-visible) { outline: 2px solid var(--brass-hi); outline-offset: 3px; }
+.tech-card h2 a:focus-visible { outline: none; }
+.tech-card > p { color: #cfc8bb; font-size: 16px; margin: 0 0 18px; }
+.tech-card strong { color: var(--ink); font-weight: 500; }
+.tech-card .links { margin-top: auto; position: relative; z-index: 1; }
+.tech-card .badges { margin: 0 0 18px; }
+@media (max-width: 900px) { .tech-cards { grid-template-columns: 1fr; } }
+
+.tm { font-size: .42em; vertical-align: .95em; margin-inline-start: .04em; letter-spacing: 0; font-family: var(--sans); font-weight: 400; color: var(--brass); }
+.tm-note { font-size: 14px; color: var(--dim); margin: 18px 0 0; }
+.tm-note .tm { font-size: .8em; vertical-align: .3em; }
+
+/* The status of Bedhold in the app (bedholdStatus in src/data/technology.ts). */
+.status { display: inline-flex; align-items: baseline; gap: 10px; margin: 22px 0 0; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(200, 166, 106, .45); background: rgba(200, 166, 106, .06); color: var(--ink); font-size: 15px; max-width: 44em; }
+.status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 10px var(--accent-glow); transform: translateY(-1px); }
+
+/* ---------- Text blocks ---------- */
+.tech .press-block > p:not(.eyebrow), .tech .press-block li { max-width: 44em; }
+.tech .press-block strong { color: var(--ink); font-weight: 500; }
+.tech .ticks { max-width: 46em; }
+.tech .ticks li { color: #cfc8bb; }
+.tech .ticks strong { color: var(--ink); font-weight: 500; }
+.tech .facts { margin: 8px 0 28px; }
+.tech .facts dd { color: #d8d1c4; }
+.tech .note { color: var(--muted); font-size: 15px; max-width: 44em; padding-left: 16px; border-left: 2px solid var(--brass-lo); margin: 0 0 24px; }
+.tech .note a, .tech .tm-note a { color: var(--brass-hi); text-underline-offset: 3px; }
+.tech .table th { color: var(--ink); font-weight: 500; white-space: nowrap; }
+.tech .table td { color: #cfc8bb; }
+.tech .table thead th { font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.tech .table thead tr th { border-top: 0; }
+.tech .table tbody tr:first-child :is(th, td) { border-top: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .tech .table--stack thead { display: none; }
+  .tech .table--stack tr { display: block; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .tech .table--stack tbody tr:first-child { border-top: 0; }
+  .tech .table--stack :is(th, td) { display: block; padding: 2px 0; border: 0 !important; }
+  .tech .table--stack td[data-label]::before { content: attr(data-label); display: block; font: 500 10.5px/1.8 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
+}
+
+/* Big numbers (AC-4 "How close is it?") */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 8px 0 28px; }
+.stats > div { padding: 22px; border-radius: var(--radius); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.stats b { display: block; font: 300 clamp(34px, 3.4vw, 46px)/1 var(--serif); letter-spacing: -.02em; color: var(--brass-hi); font-variant-numeric: lining-nums tabular-nums; }
+.stats p { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 900px) { .stats { grid-template-columns: 1fr; } }
+
+.honest { margin: 6px 0 24px; padding: 18px 20px; border-radius: var(--radius); background: rgba(201, 139, 91, .07); box-shadow: 0 0 0 1px rgba(201, 139, 91, .35); color: #d8d1c4; max-width: 46em; }
+.honest strong { color: var(--ink); font-weight: 500; }
+
+/* ---------- Code ---------- */
+.code { margin: 0 0 24px; max-width: 900px; border-radius: var(--radius); background: var(--bg-2); box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.code__bar b { color: var(--brass); font-weight: 500; }
+.code pre { margin: 0; padding: 18px 20px 20px; overflow-x: auto; font: 400 13.5px/1.65 var(--mono); color: var(--ink); background: none !important; tab-size: 4; }
+.code pre code { font: inherit; color: inherit; background: none; border: 0; padding: 0; overflow-wrap: normal; }
+.code pre:focus-visible { outline-offset: -2px; }
+.tech-code-lead { color: var(--muted); max-width: 44em; margin: 26px 0 12px; }
+.tech-code-lead strong { color: var(--ink); font-weight: 500; }
+/* Astro's <Code theme="css-variables">: the token colours, in the site's palette. */
+.code { --astro-code-foreground: #ece6da; --astro-code-background: transparent; --astro-code-token-keyword: #c8a66a; --astro-code-token-constant: #e7cd98;
+  --astro-code-token-string: #c98b5b; --astro-code-token-string-expression: #c98b5b; --astro-code-token-comment: #8f897e; --astro-code-token-function: #e7cd98;
+  --astro-code-token-parameter: #ece6da; --astro-code-token-punctuation: #a29b8f; --astro-code-token-link: #e7cd98; }
+
+/* ---------- The Bedhold demo figure ---------- */
+.bh-demo { margin: 8px 0 28px; max-width: 1000px; padding: clamp(18px, 2.4vw, 30px); border-radius: 20px; background: linear-gradient(180deg, rgba(28, 28, 33, .9), rgba(14, 14, 16, .9)); box-shadow: 0 0 0 1px var(--line-2), 0 50px 100px -50px rgba(0, 0, 0, .9); }
+.bh-demo--mini { margin: 0; padding: 0; background: none; box-shadow: none; }
+.bh-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 0 0 16px; font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.bh-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.bh-legend i { display: inline-block; width: 26px; height: 0; border-top: 2px solid var(--brass-hi); }
+.bh-legend i.r { border-top: 2px dashed var(--copper); }
+.bh-legend i.bed { width: 14px; height: 10px; border: 0; border-radius: 3px; background: rgba(200, 166, 106, .22); box-shadow: 0 0 0 1px rgba(200, 166, 106, .5) inset; }
+.bh-legend .unit { margin-inline-start: auto; color: var(--dim); }
+
+.bh-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+.bh-y { position: relative; width: 3.2em; font: 400 11px/1 var(--mono); color: var(--dim); text-align: right; }
+.bh-y span { position: absolute; right: 0; transform: translateY(-50%); }
+.bh-plot { position: relative; height: clamp(190px, 26vw, 280px); }
+.bh-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bh-grid { stroke: rgba(236, 230, 218, .08); stroke-width: 1; }
+.bh-bedzone { fill: rgba(200, 166, 106, .08); }
+.bh-guide { stroke: var(--brass-lo); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.bh-line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.bh-line--l { stroke: var(--brass-hi); }
+.bh-line--r { stroke: var(--copper); stroke-dasharray: 7 5; }
+.bh-mark { position: absolute; top: 6px; transform: translateX(-50%); font: 500 10.5px/1.25 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--brass-hi); background: var(--bg-2); padding: 4px 7px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(200, 166, 106, .4); white-space: nowrap; }
+.bh-mark small { display: block; font-size: 10px; letter-spacing: .06em; color: var(--muted); text-transform: none; }
+.bh-x { grid-column: 2; position: relative; height: 22px; font: 400 11px/1 var(--mono); color: var(--dim); }
+.bh-x span { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
+.bh-x span:first-child { transform: none; }
+.bh-x span:last-child { transform: translateX(-100%); }
+.bh-track { grid-column: 2; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 3px; margin-top: 10px; }
+.bh-track span { padding: 8px 10px; border-radius: 7px; font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); box-shadow: 0 0 0 1px var(--line-2) inset; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh-track span.bed { color: var(--brass-hi); background: rgba(200, 166, 106, .14); box-shadow: 0 0 0 1px rgba(200, 166, 106, .5) inset; }
+
+/* Where the sound sits between the two speakers */
+.bh-room { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 26px 0 0; font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.bh-room__spk { display: inline-flex; align-items: center; gap: 8px; }
+.bh-room__spk svg { width: 22px; height: 22px; fill: none; stroke: var(--brass); stroke-width: 1.5; }
+.bh-room__spk:last-child svg { transform: scaleX(-1); }
+.bh-room__track { position: relative; height: 30px; }
+.bh-room__track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--line-2); }
+.bh-room__track::after { content: ""; position: absolute; left: 50%; top: 6px; bottom: 6px; border-left: 1px dashed var(--brass-lo); }
+.bh-trail { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--brass); opacity: .35; }
+.bh-dot { position: absolute; top: 50%; left: calc(var(--x, .5) * 100%); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0, #f3ddae 35%, var(--brass) 70%); box-shadow: 0 0 18px 4px var(--accent-glow); display: none; z-index: 1; }
+.bh-room__label { grid-column: 1 / -1; text-align: center; color: var(--dim); font-size: 10.5px; margin-top: -2px; }
+
+/* Interactive layer: only with JavaScript (src/scripts/bedhold-demo.ts). */
+.bh-playhead { display: none; }
+.bh-scrub { display: none; }
+.bh-readout { display: none; }
+.js .bh-demo[data-ready] .bh-dot, .js .bh-demo[data-ready] .bh-playhead { display: block; }
+.js .bh-demo[data-ready] .bh-trail { opacity: .16; }
+.bh-playhead { position: absolute; top: 0; bottom: 0; left: calc(var(--t, 0) * 100%); width: 0; border-left: 1.5px solid var(--ink); pointer-events: none; }
+.bh-playhead::after { content: ""; position: absolute; left: -5.5px; bottom: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.js .bh-demo[data-ready] .bh-scrub { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 2; -webkit-appearance: none; appearance: none; }
+.bh-plot:has(.bh-scrub:focus-visible) { outline: 2px solid var(--brass-hi); outline-offset: 6px; border-radius: 6px; }
+.js .bh-demo[data-ready] .bh-readout { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 0; font: 400 12.5px/1.5 var(--mono); color: var(--muted); min-height: 1.5em; }
+.bh-readout b { color: var(--ink); font-weight: 500; }
+.bh-readout .seg { color: var(--brass-hi); }
+.bh-listen { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 22px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.bh-listen audio { height: 40px; width: min(100%, 360px); color-scheme: dark; }
+.bh-listen p { margin: 0; flex: 1 1 18em; font-size: 14px; color: var(--muted); }
+.bh-demo figcaption { margin: 16px 0 0; font-size: 13.5px; color: var(--dim); }
+.bh-demo figcaption code { font-size: .92em; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion .bh-demo[data-armed] .bh-lines { clip-path: inset(0 100% 0 0); }
+  .motion .bh-demo[data-armed].is-in .bh-lines { clip-path: inset(0 0 0 0); transition: clip-path 2.4s var(--ease-in-out); }
+  .bh-dot { transition: left .08s linear; }
+}
+@media (max-width: 600px) {
+  .bh-mark { font-size: 9.5px; padding: 3px 5px; }
+  .bh-mark small { display: none; }
+  .bh-track span { font-size: 9.5px; padding: 7px 4px; letter-spacing: .06em; }
+  .bh-legend .unit { margin-inline-start: 0; width: 100%; }
+}
+
+/* ---------- AC-4 signal path ---------- */
+.ac4-path { list-style: none; display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 0; margin: 0; padding: 0; counter-reset: step; }
+.ac4-path li { position: relative; flex: 1 1 0; min-width: 0; padding: 14px 14px 12px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line-2); counter-increment: step; }
+.ac4-path li + li { margin-inline-start: 26px; }
+.ac4-path li + li::before { content: ""; position: absolute; left: -22px; top: 50%; width: 18px; border-top: 1.5px solid var(--brass); }
+.ac4-path li + li::after { content: ""; position: absolute; left: -9px; top: calc(50% - 4px); border: 4px solid transparent; border-left: 6px solid var(--brass); border-right: 0; }
+.ac4-path b { display: block; font: 400 clamp(17px, 1.4vw, 20px)/1.2 var(--serif); color: var(--ink); }
+.ac4-path small { display: block; margin-top: 6px; font: 400 11.5px/1.45 var(--mono); color: var(--muted); }
+.ac4-path li::marker { content: none; }
+.ac4-path li > span { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: .14em; color: var(--brass); margin-bottom: 8px; }
+.ac4-path li:last-child { box-shadow: 0 0 0 1px rgba(200, 166, 106, .55); background: rgba(200, 166, 106, .07); }
+.tech-card .ac4-path li { padding: 12px 10px 10px; }
+.tech-card .ac4-path li + li { margin-inline-start: 22px; }
+.tech-card .ac4-path li + li::before { left: -19px; width: 14px; }
+.tech-card .ac4-path b { font-size: clamp(14px, 1.15vw, 16.5px); overflow-wrap: anywhere; }
+.tech-card .ac4-path small { display: none; }
+@media (max-width: 760px) {
+  .ac4-path { flex-direction: column; gap: 22px; }
+  .ac4-path li + li { margin-inline-start: 0; }
+  .ac4-path li + li::before { left: 24px; top: -20px; width: 0; height: 16px; border-top: 0; border-left: 1.5px solid var(--brass); }
+  .ac4-path li + li::after { left: 20px; top: -8px; border: 4px solid transparent; border-top: 6px solid var(--brass); border-bottom: 0; }
+  .tech-card .ac4-path { flex-direction: row; gap: 10px 0; }
+  .tech-card .ac4-path li + li { margin-inline-start: 18px; }
+  .tech-card .ac4-path li + li::before { left: -15px; top: 50%; width: 12px; height: 0; border-left: 0; border-top: 1.5px solid var(--brass); }
+  .tech-card .ac4-path li + li::after { left: -6px; top: calc(50% - 4px); border: 4px solid transparent; border-left: 5px solid var(--brass); border-right: 0; }
+  .tech-card .ac4-path b { font-size: 14px; }
+  .tech-card .ac4-path li > span { margin-bottom: 4px; }
+}
+.ac4-figure { margin: 30px 0 0; max-width: 1000px; }
+.ac4-figure figcaption { margin-top: 12px; font-size: 13.5px; color: var(--dim); }
+
+/* ---------- Cross-links: home page line (English), blog post aside ---------- */
+.tech-line { margin: 22px 0 0; font-size: 15px; color: var(--muted); max-width: 60em; }
+.tech-line a { color: var(--brass-hi); text-underline-offset: 3px; text-decoration-color: rgba(231, 205, 152, .4); }
+.tech-line a:hover { text-decoration-color: currentColor; }
+.tech-line .tm { font-size: .7em; vertical-align: .45em; }

@@ -5,8 +5,10 @@
 export type Guide = { path: string; updated: string; linkText: string; summary: string; /** Listed in the English footer (default yes). */ footer?: boolean };
 
 import { rivals } from './compare';
+import { techGuides } from './technology';
 
 export const guides: Guide[] = [
+  ...techGuides,
   {
     path: '/hi-res-audio-player-for-mac/',
     updated: '2026-12-30',
