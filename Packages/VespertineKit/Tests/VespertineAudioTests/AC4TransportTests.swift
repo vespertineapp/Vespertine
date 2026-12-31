@@ -112,6 +112,39 @@ enum TSMux {
     }
 }
 
+/// The process's memory as the system counts it against the app (its physical footprint, compressed and swapped pages too).
+enum Footprint {
+    static func now() -> Int64 {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return result == KERN_SUCCESS ? Int64(info.phys_footprint) : 0
+    }
+
+    /// How far the footprint rose above its start while `body` ran, sampled every 2 ms. A body that passes 2 GB has its reads
+    /// given up, and one that passes 3 GB stops the test run, so a leak can't take the machine's memory.
+    static func peakGrowth(_ body: () throws -> Void) rethrows -> Int64 {
+        let start = now()
+        let peak = Locked<Int64>(0)
+        let done = Locked(false)
+        let sampler = Thread {
+            while !done.withLock({ $0 }) {
+                let grown = now() - start
+                peak.withLock { $0 = max($0, grown) }
+                if grown > 3 << 30 { fatalError("footprint grew by \(grown >> 20) MiB") }
+                usleep(2_000)
+            }
+        }
+        sampler.start()
+        defer { done.withLock { $0 = true } }
+        try NetworkPlaybackCache.cancellingReads(when: { peak.withLock { $0 } > 2 << 30 }) { try body() }
+        peak.withLock { $0 = max($0, now() - start) }
+        return peak.withLock { $0 }
+    }
+}
+
 @Suite("Dolby AC-4 in transport streams")
 struct AC4TransportTests {
     static let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/Formats/ajoc-move.ac4")
@@ -268,23 +301,30 @@ struct AC4TransportTests {
 
     @Test("Indexing a long transport stream doesn't hold what it read: memory stays far below the file's size")
     func longFileMemory() throws {
-        let url = try Self.long(filler: 256 << 20)
+        let url = try Self.long(filler: 512 << 20)
         defer { try? FileManager.default.removeItem(at: url) }
-        func resident() -> Int64 {
-            var info = mach_task_basic_info()
-            var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
-            let result = withUnsafeMutablePointer(to: &info) {
-                $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count) }
-            }
-            return result == KERN_SUCCESS ? Int64(info.resident_size) : 0
-        }
         let decoder = AC4Decoder(url: url, transportPID: 0x102)
-        let before = resident()
-        try decoder.open()
-        let grown = resident() - before
+        let peak = try Footprint.peakGrowth { try decoder.open() }
         try decoder.close()
         // Each read is let go of at once; before, every byte read stayed until the open returned (the whole file).
-        #expect(grown < 96 << 20, "\(grown >> 20) MiB for a \(256 + 0) MiB stream")
+        #expect(peak < 192 << 20, "\(peak >> 20) MiB for a 512 MiB stream")
+    }
+
+    @Test("Opening a long raw AC-4 file doesn't hold what it read either")
+    func longRawFileMemory() throws {
+        let frames = Self.frames
+        let copies = (512 << 20) / frames.reduce(0) { $0 + $1.count }
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity((512 << 20) + 65_536)
+        for _ in 0..<copies { for frame in frames { bytes += frame } }
+        let url = try Self.write(bytes, "ac4")
+        bytes = []
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = AC4Decoder(url: url)
+        let peak = try Footprint.peakGrowth { try decoder.open() }
+        #expect(decoder.length == Int64(copies * frames.count * 2048))
+        try decoder.close()
+        #expect(peak < 192 << 20, "\(peak >> 20) MiB for a 512 MiB stream")
     }
 
     @Test("A new song or a stop gives up the scan of a long transport stream; a read that fails doesn't play a shorter song")

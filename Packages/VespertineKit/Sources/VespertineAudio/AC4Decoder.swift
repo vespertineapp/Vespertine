@@ -50,12 +50,15 @@ func readFile(_ file: PlaybackFile, _ offset: Int64, _ count: Int) -> [UInt8]? {
 }
 
 private func readBytes(_ file: PlaybackFile, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {
-    do {
-        if file.currentOffset() != offset { try file.seek(toOffset: offset) }
-        guard let data = try file.read(upToCount: Int(count)) else { return 0 }
-        data.copyBytes(to: bytes, count: data.count)
-        return Int32(data.count)
-    } catch { return -1 }
+    // A pool per read, as in `readFile`: opening a raw stream reads all of it.
+    autoreleasepool {
+        do {
+            if file.currentOffset() != offset { try file.seek(toOffset: offset) }
+            guard let data = try file.read(upToCount: Int(count)) else { return 0 }
+            data.copyBytes(to: bytes, count: data.count)
+            return Int32(data.count)
+        } catch { return -1 }
+    }
 }
 
 private struct AC4SceneUnavailable: LocalizedError {
