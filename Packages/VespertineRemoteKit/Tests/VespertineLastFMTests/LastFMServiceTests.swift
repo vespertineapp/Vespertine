@@ -250,7 +250,7 @@ private func play(_ title: String, at timestamp: Int = 1_799_990_000) -> LastFMP
 @Suite struct LastFMErrorHandlingTests {
     @Test(arguments: [(9, LastFMError.Action.signOut), (8, .retry), (11, .retry), (16, .retry), (29, .backOff), (14, .notApprovedYet),
                       (4, .tokenGone), (15, .tokenGone), (10, .applicationRejected), (13, .applicationRejected),
-                      (26, .applicationRejected), (6, .rejected), (7, .rejected), (2, .rejected)])
+                      (26, .applicationRejected), (33, .applicationRejected), (6, .rejected), (7, .rejected), (2, .rejected)])
     func eachCodeHasItsAction(code: Int, action: LastFMError.Action) {
         #expect(LastFMError.api(code: code, message: "").action == action)
         #expect(LastFMError.network("offline").action == .retry)
@@ -326,6 +326,32 @@ private func play(_ title: String, at timestamp: Int = 1_799_990_000) -> LastFMP
         let status = await rig.service.status
         #expect(status.problem == .applicationRejected && status.queued == 1 && status.retryAt == rig.clock.now.addingTimeInterval(3600))
         #expect(status.account == .connected(user: "alex"))
+    }
+
+    @Test func aMethodThatNeedsProLosesNoListensAndWaitsAnHour() async {
+        let rig = makeRig()
+        rig.mock.alwaysAnswer(.failure)
+        await rig.service.add(play("A", at: 1_799_990_000))
+        await rig.service.add(play("B", at: 1_799_990_100))
+        // Last.fm answers every call with 33 from now on.
+        rig.mock.alwaysAnswer(MockLastFM.error(33, "This method requires a Last.fm Pro subscription"))
+        rig.clock.advance(7200)
+        let before = rig.mock.calls.count
+        await rig.service.flush()
+        let status = await rig.service.status
+        // One call, not one per play, and both plays kept for later.
+        #expect(rig.mock.calls.count == before + 1)
+        #expect(status.queued == 2 && status.ignored == 0 && status.problem == .applicationRejected)
+        #expect(status.retryAt == rig.clock.now.addingTimeInterval(3600) && status.account == .connected(user: "alex"))
+        #expect(!rig.log.all.contains { $0.contains("Dropped") })
+    }
+
+    @Test func aMethodThatNeedsProIsNotCalledABadKeyAtSignIn() async throws {
+        let rig = makeRig(session: nil)
+        rig.mock.enqueue(.json(#"{"token":"t"}"#), MockLastFM.error(33, "This method requires a Last.fm Pro subscription"))
+        _ = try await rig.service.beginSignIn()
+        #expect(await rig.service.completeSignIn() == .failed)
+        #expect(!LastFMKeyCheck(.api(code: 33, message: "")).isKeyProblem)
     }
 
     @Test func aBatchTheServiceRefusesIsSplitSoOneBadPlayCannotBlockTheOthers() async {

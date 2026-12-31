@@ -24,7 +24,7 @@ public struct LastFMStatus: Equatable, Sendable {
     public enum Problem: Equatable, Sendable {
         /// Last.fm no longer accepts the session (error 9): the listener has to connect again.
         case sessionExpired
-        /// Last.fm turned the application's key away (10, 13, 26).
+        /// Last.fm turned the application's key away (10, 13, 26), or wants Pro for the method (33).
         case applicationRejected
         /// Too many calls (29).
         case rateLimited

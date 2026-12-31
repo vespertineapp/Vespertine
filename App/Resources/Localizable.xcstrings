@@ -719687,272 +719687,542 @@
         }
       }
     },
-    "Last.fm needs an API key of your own. It’s free: create one on Last.fm (any name will do, and the callback can stay empty), then paste the API key and the shared secret below.": {
-      "comment": "Settings › Online › Last.fm: how to get the key and secret Vespertine needs. The callback is Last.fm's “callback URL” field.",
+    "Last.fm needs an API key of your own. A key you already have works. A new one needs Last.fm Pro when you make it, and keeps scrobbling after Pro ends. Any name will do, and the callback can stay empty. Paste the API key and the shared secret below. ListenBrainz, below, is free.": {
+      "comment": "Settings › Online › Last.fm: how to get the key and secret Vespertine needs. Since December 2026 Last.fm makes new keys only for Last.fm Pro subscribers; keys made before keep working. The callback is Last.fm's “callback URL” field. ListenBrainz is the next section.",
       "extractionState": "manual",
       "localizations": {
         "am": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm የራስዎ የAPI ቁልፍ ይፈልጋል። ነፃ ነው፦ በLast.fm ላይ አንድ ይፍጠሩ (ማንኛውም ስም ይሰራል፣ የcallback URL ባዶ ሊተው ይችላል)፣ ከዚያ የAPI ቁልፉንና የጋራ ሚስጥሩን ከታች ይለጥፉ።"
+            "value": "Last.fm የራስዎ የAPI ቁልፍ ይፈልጋል። አስቀድሞ ያለዎት ቁልፍ ይሰራል። አዲስ ቁልፍ ለመፍጠር Last.fm Pro ያስፈልጋል፣ Pro ካለቀ በኋላም ቁልፉ ስክሮብል ማድረጉን ይቀጥላል። ማንኛውም ስም ይሰራል፣ የcallback URL ባዶ ሊተው ይችላል። የAPI ቁልፉንና የጋራ ሚስጥሩን ከታች ይለጥፉ። ከታች ያለው ListenBrainz ነፃ ነው።"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحتاج Last.fm إلى مفتاح API خاص بك. وهو مجاني: أنشئ مفتاحًا على Last.fm (يصلح أي اسم، ويمكن ترك عنوان رد الاتصال فارغًا) ثم الصق مفتاح API والسر المشترك أدناه."
+            "value": "يحتاج Last.fm إلى مفتاح API خاص بك. يعمل المفتاح الذي لديك من قبل. أما إنشاء مفتاح جديد فيتطلب Last.fm Pro، ويظل المفتاح يسجّل استماعك بعد انتهاء Pro. يصلح أي اسم، ويمكن ترك عنوان رد الاتصال فارغًا. الصق مفتاح API والسر المشترك أدناه. أما ListenBrainz في الأسفل فمجاني."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm-এর জন্য আপনার নিজের API কী দরকার। এটি বিনামূল্যে: Last.fm-এ একটি তৈরি করুন (যেকোনো নাম চলবে এবং কলব্যাক URL ফাঁকা রাখা যায়), তারপর নিচে API কী ও শেয়ার্ড সিক্রেট পেস্ট করুন।"
+            "value": "Last.fm-এর জন্য আপনার নিজের API কী দরকার। আপনার আগে থেকে থাকা কী কাজ করবে। নতুন কী তৈরি করতে Last.fm Pro লাগে, আর Pro শেষ হওয়ার পরেও সেটি স্ক্রবল করতে থাকে। যেকোনো নাম চলবে এবং কলব্যাক URL ফাঁকা রাখা যায়। নিচে API কী ও শেয়ার্ড সিক্রেট পেস্ট করুন। নিচের ListenBrainz বিনামূল্যে।"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm potřebuje váš vlastní klíč API. Je zdarma: vytvořte si ho na Last.fm (stačí libovolný název a callback URL může zůstat prázdná) a pak sem vložte klíč API a sdílené tajemství."
+            "value": "Last.fm potřebuje váš vlastní klíč API. Klíč, který už máte, funguje. K vytvoření nového je potřeba Last.fm Pro a klíč pak scrobbluje i po skončení Pro. Stačí libovolný název a callback URL může zůstat prázdná. Vložte sem klíč API a sdílené tajemství. ListenBrainz níže je zdarma."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm kræver din egen API-nøgle. Den er gratis: Opret en på Last.fm (et hvilket som helst navn dur, og callback-URL’en kan stå tom), og indsæt derefter API-nøglen og den delte hemmelighed nedenfor."
+            "value": "Last.fm kræver din egen API-nøgle. En nøgle, du allerede har, virker. En ny kræver Last.fm Pro, når du opretter den, og den bliver ved med at scrobble, efter Pro er slut. Et hvilket som helst navn dur, og callback-URL’en kan stå tom. Indsæt API-nøglen og den delte hemmelighed nedenfor. ListenBrainz længere nede er gratis."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm braucht einen eigenen API-Schlüssel. Er ist kostenlos: Erstelle auf Last.fm einen (ein beliebiger Name genügt, die Callback-URL kann leer bleiben) und füge dann unten den API-Schlüssel und das Shared Secret ein."
+            "value": "Last.fm braucht einen eigenen API-Schlüssel. Ein Schlüssel, den du schon hast, funktioniert. Für einen neuen brauchst du beim Erstellen Last.fm Pro; er scrobbelt auch nach dem Ende von Pro weiter. Ein beliebiger Name genügt, die Callback-URL kann leer bleiben. Füge unten den API-Schlüssel und das Shared Secret ein. ListenBrainz, weiter unten, ist kostenlos."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το Last.fm χρειάζεται δικό σας κλειδί API. Είναι δωρεάν: δημιουργήστε ένα στο Last.fm (κάθε όνομα κάνει και η διεύθυνση επανάκλησης μπορεί να μείνει κενή) και επικολλήστε παρακάτω το κλειδί API και το κοινό μυστικό."
+            "value": "Το Last.fm χρειάζεται δικό σας κλειδί API. Ένα κλειδί που ήδη έχετε λειτουργεί. Για νέο κλειδί χρειάζεστε Last.fm Pro τη στιγμή που το δημιουργείτε, και συνεχίζει να κάνει scrobble και μετά τη λήξη του Pro. Κάθε όνομα κάνει και η διεύθυνση επανάκλησης μπορεί να μείνει κενή. Επικολλήστε παρακάτω το κλειδί API και το κοινό μυστικό. Το ListenBrainz, πιο κάτω, είναι δωρεάν."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm necesita una clave de API propia. Es gratis: crea una en Last.fm (sirve cualquier nombre y la URL de retorno puede quedar vacía) y pega abajo la clave de API y el secreto compartido."
+            "value": "Last.fm necesita una clave de API propia. Sirve una clave que ya tengas. Para crear una nueva hace falta Last.fm Pro, y la clave sigue haciendo scrobble cuando termina Pro. Sirve cualquier nombre y la URL de retorno puede quedar vacía. Pega abajo la clave de API y el secreto compartido. ListenBrainz, más abajo, es gratis."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm به کلید API شخصی شما نیاز دارد. رایگان است: در Last.fm یکی بسازید (هر نامی کافی است و نشانی بازگشت می‌تواند خالی بماند)، سپس کلید API و راز مشترک را در پایین جای‌گذاری کنید."
+            "value": "Last.fm به کلید API شخصی شما نیاز دارد. کلیدی که از قبل دارید کار می‌کند. ساختن کلید جدید به Last.fm Pro نیاز دارد و کلید پس از پایان Pro هم به ثبت شنیده‌ها ادامه می‌دهد. هر نامی کافی است و نشانی بازگشت می‌تواند خالی بماند. کلید API و راز مشترک را در پایین جای‌گذاری کنید. ListenBrainz در پایین رایگان است."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm tarvitsee oman API-avaimesi. Se on ilmainen: luo sellainen Last.fm:ssä (mikä tahansa nimi käy, ja callback-URL voi jäädä tyhjäksi) ja liitä API-avain ja jaettu salaisuus alle."
+            "value": "Last.fm tarvitsee oman API-avaimesi. Jo olemassa oleva avain toimii. Uuden luominen vaatii Last.fm Pron, ja avain scrobblaa edelleen Pron päätyttyä. Mikä tahansa nimi käy, ja callback-URL voi jäädä tyhjäksi. Liitä API-avain ja jaettu salaisuus alle. Alempana oleva ListenBrainz on ilmainen."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kailangan ng Last.fm ng sarili mong API key. Libre ito: gumawa ng isa sa Last.fm (puwede ang kahit anong pangalan at puwedeng iwanang blangko ang callback URL), pagkatapos i-paste sa ibaba ang API key at ang shared secret."
+            "value": "Kailangan ng Last.fm ng sarili mong API key. Gumagana ang key na mayroon ka na. Kailangan ng Last.fm Pro para gumawa ng bago, at patuloy itong nagsi-scrobble kahit matapos ang Pro. Puwede ang kahit anong pangalan at puwedeng iwanang blangko ang callback URL. I-paste sa ibaba ang API key at ang shared secret. Libre ang ListenBrainz sa ibaba."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm exige votre propre clé d’API. C’est gratuit : créez-en une sur Last.fm (n’importe quel nom convient, l’URL de rappel peut rester vide), puis collez ci-dessous la clé d’API et le secret partagé."
+            "value": "Last.fm exige votre propre clé d’API. Une clé que vous avez déjà fonctionne. Pour en créer une nouvelle, il faut Last.fm Pro, et elle continue de scrobbler après la fin de Pro. N’importe quel nom convient, l’URL de rappel peut rester vide. Collez ci-dessous la clé d’API et le secret partagé. ListenBrainz, plus bas, est gratuit."
           }
         },
         "gu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm ને તમારી પોતાની API કી જોઈએ. તે મફત છે: Last.fm પર એક બનાવો (કોઈપણ નામ ચાલશે અને કૉલબૅક URL ખાલી રાખી શકાય), પછી નીચે API કી અને શેર્ડ સિક્રેટ પેસ્ટ કરો."
+            "value": "Last.fm ને તમારી પોતાની API કી જોઈએ. તમારી પાસે પહેલેથી હોય તે કી ચાલશે. નવી કી બનાવવા માટે Last.fm Pro જરૂરી છે, અને Pro પૂરું થયા પછી પણ તે સ્ક્રોબલ કરતી રહે છે. કોઈપણ નામ ચાલશે અને કૉલબૅક URL ખાલી રાખી શકાય. નીચે API કી અને શેર્ડ સિક્રેટ પેસ્ટ કરો. નીચેનું ListenBrainz મફત છે."
           }
         },
         "ha": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm yana buƙatar maɓallin API naka na kanka. Kyauta ne: ƙirƙiri ɗaya a Last.fm (kowane suna ya isa kuma callback URL na iya zama babu komai), sannan ka liƙa maɓallin API da sirrin haɗin gwiwa a ƙasa."
+            "value": "Last.fm yana buƙatar maɓallin API naka na kanka. Maɓallin da kake da shi tuni yana aiki. Don ƙirƙirar sabo ana buƙatar Last.fm Pro, kuma maɓallin yana ci gaba da scrobbling bayan Pro ya ƙare. Kowane suna ya isa kuma callback URL na iya zama babu komai. Ka liƙa maɓallin API da sirrin haɗin gwiwa a ƙasa. ListenBrainz da ke ƙasa kyauta ne."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏Last.fm צריך מפתח API משלך. זה בחינם: צרו מפתח ב-Last.fm (כל שם מתאים, ואפשר להשאיר את כתובת ה-callback ריקה) והדביקו למטה את מפתח ה-API ואת הסוד המשותף."
+            "value": "‏Last.fm צריך מפתח API משלך. מפתח שכבר יש לך עובד. יצירת מפתח חדש דורשת Last.fm Pro, והמפתח ממשיך בסקרובלינג גם אחרי ש-Pro מסתיים. כל שם מתאים, ואפשר להשאיר את כתובת ה-callback ריקה. הדביקו למטה את מפתח ה-API ואת הסוד המשותף. שירות ListenBrainz שלמטה הוא בחינם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm को आपकी अपनी API कुंजी चाहिए। यह मुफ़्त है: Last.fm पर एक बनाएँ (कोई भी नाम चलेगा और कॉलबैक URL खाली रह सकता है), फिर नीचे API कुंजी और साझा सीक्रेट चिपकाएँ।"
+            "value": "Last.fm को आपकी अपनी API कुंजी चाहिए। आपके पास पहले से जो कुंजी है, वह काम करती है। नई कुंजी बनाने के लिए Last.fm Pro ज़रूरी है, और Pro खत्म होने के बाद भी वह स्क्रॉबल करती रहती है। कोई भी नाम चलेगा और कॉलबैक URL खाली रह सकता है। नीचे API कुंजी और साझा सीक्रेट चिपकाएँ। नीचे दिया ListenBrainz मुफ़्त है।"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Last.fm saját API-kulcsot kér. Ingyenes: hozz létre egyet a Last.fm-en (bármilyen név megfelel, a visszahívási URL üresen maradhat), majd illeszd be lent az API-kulcsot és a megosztott titkot."
+            "value": "A Last.fm saját API-kulcsot kér. Egy meglévő kulcsod is megfelel. Új kulcs létrehozásához Last.fm Pro kell, de a kulcs a Pro lejárta után is tovább scrobble-öl. Bármilyen név megfelel, a visszahívási URL üresen maradhat. Illeszd be lent az API-kulcsot és a megosztott titkot. A lentebb található ListenBrainz ingyenes."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm memerlukan kunci API milik Anda sendiri. Gratis: buat di Last.fm (nama apa pun boleh dan URL callback boleh dikosongkan), lalu tempel kunci API dan rahasia bersama di bawah."
+            "value": "Last.fm memerlukan kunci API milik Anda sendiri. Kunci yang sudah Anda miliki tetap berfungsi. Membuat kunci baru memerlukan Last.fm Pro, dan kunci itu tetap bisa scrobble setelah Pro berakhir. Nama apa pun boleh dan URL callback boleh dikosongkan. Tempel kunci API dan rahasia bersama di bawah. ListenBrainz di bawah gratis."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm richiede una chiave API personale. È gratuita: creane una su Last.fm (va bene qualsiasi nome e l’URL di callback può restare vuoto), poi incolla qui sotto la chiave API e il segreto condiviso."
+            "value": "Last.fm richiede una chiave API personale. Una chiave che hai già funziona. Per crearne una nuova serve Last.fm Pro, e la chiave continua a fare scrobbling anche dopo la fine di Pro. Va bene qualsiasi nome e l’URL di callback può restare vuoto. Incolla qui sotto la chiave API e il segreto condiviso. ListenBrainz, più in basso, è gratuito."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fmにはご自身のAPIキーが必要です。無料で作成できます。Last.fmで作成し（名前は何でもよく、コールバックURLは空のままで構いません）、下にAPIキーと共有シークレットを貼り付けてください。"
+            "value": "Last.fmにはご自身のAPIキーが必要です。お持ちのキーはそのまま使えます。新しいキーの作成にはLast.fm Proが必要ですが、作成したキーはProの終了後もScrobbleを続けられます。名前は何でもよく、コールバックURLは空のままで構いません。下にAPIキーと共有シークレットを貼り付けてください。下のListenBrainzは無料です。"
           }
         },
         "kn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm ಗೆ ನಿಮ್ಮದೇ ಆದ API ಕೀ ಬೇಕು. ಇದು ಉಚಿತ: Last.fm ನಲ್ಲಿ ಒಂದನ್ನು ರಚಿಸಿ (ಯಾವುದೇ ಹೆಸರು ಸಾಕು, ಕಾಲ್‌ಬ್ಯಾಕ್ URL ಖಾಲಿ ಬಿಡಬಹುದು), ನಂತರ API ಕೀ ಮತ್ತು ಹಂಚಿದ ಗುಟ್ಟನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ."
+            "value": "Last.fm ಗೆ ನಿಮ್ಮದೇ ಆದ API ಕೀ ಬೇಕು. ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಇರುವ ಕೀ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಹೊಸ ಕೀ ರಚಿಸಲು Last.fm Pro ಬೇಕು, ಮತ್ತು Pro ಮುಗಿದ ನಂತರವೂ ಅದು ಸ್ಕ್ರೋಬಲ್ ಮಾಡುತ್ತಲೇ ಇರುತ್ತದೆ. ಯಾವುದೇ ಹೆಸರು ಸಾಕು, ಕಾಲ್‌ಬ್ಯಾಕ್ URL ಖಾಲಿ ಬಿಡಬಹುದು. API ಕೀ ಮತ್ತು ಹಂಚಿದ ಗುಟ್ಟನ್ನು ಕೆಳಗೆ ಅಂಟಿಸಿ. ಕೆಳಗಿನ ListenBrainz ಉಚಿತ."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm에는 본인의 API 키가 필요합니다. 무료입니다. Last.fm에서 키를 만들고(이름은 아무거나 괜찮고 콜백 URL은 비워 두어도 됩니다) 아래에 API 키와 공유 시크릿을 붙여 넣으세요."
+            "value": "Last.fm에는 본인의 API 키가 필요합니다. 이미 가지고 있는 키는 그대로 쓸 수 있습니다. 새 키를 만들려면 Last.fm Pro가 필요하며, 만든 키는 Pro가 끝난 뒤에도 계속 스크로블합니다. 이름은 아무거나 괜찮고 콜백 URL은 비워 두어도 됩니다. 아래에 API 키와 공유 시크릿을 붙여 넣으세요. 아래의 ListenBrainz는 무료입니다."
           }
         },
         "ml": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm-ന് നിങ്ങളുടെ സ്വന്തം API കീ വേണം. ഇത് സൗജന്യമാണ്: Last.fm-ൽ ഒന്ന് സൃഷ്ടിക്കുക (ഏത് പേരും മതി, കോൾബാക്ക് URL ശൂന്യമായി വിടാം), തുടർന്ന് API കീയും പങ്കിട്ട രഹസ്യവും താഴെ ഒട്ടിക്കുക."
+            "value": "Last.fm-ന് നിങ്ങളുടെ സ്വന്തം API കീ വേണം. നിങ്ങളുടെ പക്കൽ ഇതിനകമുള്ള കീ പ്രവർത്തിക്കും. പുതിയ കീ സൃഷ്ടിക്കാൻ Last.fm Pro വേണം, Pro അവസാനിച്ചാലും അത് സ്ക്രോബിൾ ചെയ്യുന്നത് തുടരും. ഏത് പേരും മതി, കോൾബാക്ക് URL ശൂന്യമായി വിടാം. API കീയും പങ്കിട്ട രഹസ്യവും താഴെ ഒട്ടിക്കുക. താഴെയുള്ള ListenBrainz സൗജന്യമാണ്."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm ला तुमची स्वतःची API की हवी आहे. ती मोफत आहे: Last.fm वर एक तयार करा (कोणतेही नाव चालेल आणि कॉलबॅक URL रिकामा ठेवता येतो), मग खाली API की आणि शेअर्ड सीक्रेट पेस्ट करा."
+            "value": "Last.fm ला तुमची स्वतःची API की हवी आहे. तुमच्याकडे आधीपासून असलेली की चालते. नवीन की तयार करण्यासाठी Last.fm Pro लागते, आणि Pro संपल्यानंतरही ती स्क्रोबल करत राहते. कोणतेही नाव चालेल आणि कॉलबॅक URL रिकामा ठेवता येतो. खाली API की आणि शेअर्ड सीक्रेट पेस्ट करा. खालील ListenBrainz मोफत आहे."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm memerlukan kunci API anda sendiri. Ia percuma: cipta satu di Last.fm (sebarang nama boleh dan URL panggil balik boleh dibiarkan kosong), kemudian tampal kunci API dan rahsia kongsi di bawah."
+            "value": "Last.fm memerlukan kunci API anda sendiri. Kunci yang sudah anda miliki boleh digunakan. Mencipta kunci baharu memerlukan Last.fm Pro, dan kunci itu terus boleh scrobble selepas Pro tamat. Sebarang nama boleh dan URL panggil balik boleh dibiarkan kosong. Tampal kunci API dan rahsia kongsi di bawah. ListenBrainz di bawah adalah percuma."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm trenger en egen API-nøkkel. Den er gratis: Opprett en på Last.fm (et hvilket som helst navn duger, og callback-URL-en kan stå tom), og lim deretter inn API-nøkkelen og den delte hemmeligheten nedenfor."
+            "value": "Last.fm trenger en egen API-nøkkel. En nøkkel du allerede har, fungerer. En ny krever Last.fm Pro når du oppretter den, og den fortsetter å scrobble etter at Pro er slutt. Et hvilket som helst navn duger, og callback-URL-en kan stå tom. Lim inn API-nøkkelen og den delte hemmeligheten nedenfor. ListenBrainz lenger ned er gratis."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm heeft een eigen API-sleutel van jou nodig. Die is gratis: maak er een aan op Last.fm (elke naam is goed en de callback-URL mag leeg blijven) en plak hieronder de API-sleutel en het gedeelde geheim."
+            "value": "Last.fm heeft een eigen API-sleutel van jou nodig. Een sleutel die je al hebt, werkt. Voor een nieuwe heb je bij het aanmaken Last.fm Pro nodig, en die blijft scrobbelen als Pro afloopt. Elke naam is goed en de callback-URL mag leeg blijven. Plak hieronder de API-sleutel en het gedeelde geheim. ListenBrainz, hieronder, is gratis."
           }
         },
         "pa": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm ਨੂੰ ਤੁਹਾਡੀ ਆਪਣੀ API ਕੁੰਜੀ ਚਾਹੀਦੀ ਹੈ। ਇਹ ਮੁਫ਼ਤ ਹੈ: Last.fm ’ਤੇ ਇੱਕ ਬਣਾਓ (ਕੋਈ ਵੀ ਨਾਂ ਚੱਲੇਗਾ ਅਤੇ ਕਾਲਬੈਕ URL ਖਾਲੀ ਛੱਡਿਆ ਜਾ ਸਕਦਾ ਹੈ), ਫਿਰ ਹੇਠਾਂ API ਕੁੰਜੀ ਅਤੇ ਸਾਂਝਾ ਸੀਕ੍ਰੇਟ ਪੇਸਟ ਕਰੋ।"
+            "value": "Last.fm ਨੂੰ ਤੁਹਾਡੀ ਆਪਣੀ API ਕੁੰਜੀ ਚਾਹੀਦੀ ਹੈ। ਜੋ ਕੁੰਜੀ ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਤੋਂ ਹੈ, ਉਹ ਕੰਮ ਕਰਦੀ ਹੈ। ਨਵੀਂ ਕੁੰਜੀ ਬਣਾਉਣ ਲਈ Last.fm Pro ਲੋੜੀਂਦਾ ਹੈ, ਅਤੇ Pro ਖ਼ਤਮ ਹੋਣ ਤੋਂ ਬਾਅਦ ਵੀ ਉਹ ਸਕ੍ਰੋਬਲ ਕਰਦੀ ਰਹਿੰਦੀ ਹੈ। ਕੋਈ ਵੀ ਨਾਂ ਚੱਲੇਗਾ ਅਤੇ ਕਾਲਬੈਕ URL ਖਾਲੀ ਛੱਡਿਆ ਜਾ ਸਕਦਾ ਹੈ। ਹੇਠਾਂ API ਕੁੰਜੀ ਅਤੇ ਸਾਂਝਾ ਸੀਕ੍ਰੇਟ ਪੇਸਟ ਕਰੋ। ਹੇਠਾਂ ਵਾਲਾ ListenBrainz ਮੁਫ਼ਤ ਹੈ।"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm wymaga własnego klucza API. Jest bezpłatny: utwórz go w Last.fm (wystarczy dowolna nazwa, a adres zwrotny może zostać pusty), a następnie wklej poniżej klucz API i wspólny sekret."
+            "value": "Last.fm wymaga własnego klucza API. Klucz, który już masz, działa. Do utworzenia nowego potrzebne jest Last.fm Pro, a po zakończeniu Pro klucz nadal scrobbluje. Wystarczy dowolna nazwa, a adres zwrotny może zostać pusty. Wklej poniżej klucz API i wspólny sekret. ListenBrainz, niżej, jest bezpłatny."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Last.fm precisa de uma chave de API sua. É grátis: crie uma no Last.fm (qualquer nome serve e o URL de retorno pode ficar vazio) e cole abaixo a chave de API e o segredo compartilhado."
+            "value": "O Last.fm precisa de uma chave de API sua. Uma chave que você já tem funciona. Para criar uma nova é preciso ter o Last.fm Pro, e ela continua fazendo scrobble depois que o Pro termina. Qualquer nome serve e o URL de retorno pode ficar vazio. Cole abaixo a chave de API e o segredo compartilhado. O ListenBrainz, mais abaixo, é grátis."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Last.fm precisa de uma chave de API sua. É gratuita: crie uma no Last.fm (qualquer nome serve e o URL de retorno pode ficar vazio) e cole abaixo a chave de API e o segredo partilhado."
+            "value": "O Last.fm precisa de uma chave de API sua. Uma chave que já tenha funciona. Para criar uma nova é preciso ter o Last.fm Pro, e ela continua a fazer scrobble depois de o Pro terminar. Qualquer nome serve e o URL de retorno pode ficar vazio. Cole abaixo a chave de API e o segredo partilhado. O ListenBrainz, mais abaixo, é gratuito."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm are nevoie de propria dumneavoastră cheie API. Este gratuită: creați una pe Last.fm (merge orice nume, iar adresa de callback poate rămâne goală), apoi lipiți mai jos cheia API și secretul partajat."
+            "value": "Last.fm are nevoie de propria dumneavoastră cheie API. O cheie pe care o aveți deja funcționează. Pentru a crea una nouă aveți nevoie de Last.fm Pro, iar cheia continuă să facă scrobbling și după ce Pro se încheie. Merge orice nume, iar adresa de callback poate rămâne goală. Lipiți mai jos cheia API și secretul partajat. ListenBrainz, mai jos, este gratuit."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm kräver en egen API-nyckel. Den är gratis: skapa en på Last.fm (valfritt namn duger och återanrops-URL:en kan lämnas tom) och klistra sedan in API-nyckeln och den delade hemligheten nedan."
+            "value": "Last.fm kräver en egen API-nyckel. En nyckel du redan har fungerar. En ny kräver Last.fm Pro när du skapar den, och den fortsätter att scrobbla efter att Pro har tagit slut. Valfritt namn duger och återanrops-URL:en kan lämnas tom. Klistra in API-nyckeln och den delade hemligheten nedan. ListenBrainz längre ned är gratis."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm inahitaji ufunguo wako mwenyewe wa API. Ni bure: tengeneza mmoja kwenye Last.fm (jina lolote linafaa na URL ya callback inaweza kubaki tupu), kisha bandika ufunguo wa API na siri ya pamoja hapa chini."
+            "value": "Last.fm inahitaji ufunguo wako mwenyewe wa API. Ufunguo ulio nao tayari unafanya kazi. Kutengeneza mpya kunahitaji Last.fm Pro, na ufunguo huo huendelea ku-scrobble baada ya Pro kuisha. Jina lolote linafaa na URL ya callback inaweza kubaki tupu. Bandika ufunguo wa API na siri ya pamoja hapa chini. ListenBrainz, hapa chini, ni bure."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm-க்கு உங்களுக்கே உரிய API விசை தேவை. இது இலவசம்: Last.fm-இல் ஒன்றை உருவாக்குங்கள் (எந்தப் பெயரும் போதும், கால்பேக் URL-ஐ காலியாக விடலாம்), பிறகு API விசையையும் பகிர்ந்த ரகசியத்தையும் கீழே ஒட்டுங்கள்."
+            "value": "Last.fm-க்கு உங்களுக்கே உரிய API விசை தேவை. உங்களிடம் ஏற்கெனவே உள்ள விசை வேலை செய்யும். புதிய விசையை உருவாக்க Last.fm Pro தேவை, Pro முடிந்த பிறகும் அது ஸ்க்ரோபிள் செய்துகொண்டே இருக்கும். எந்தப் பெயரும் போதும், கால்பேக் URL-ஐ காலியாக விடலாம். API விசையையும் பகிர்ந்த ரகசியத்தையும் கீழே ஒட்டுங்கள். கீழே உள்ள ListenBrainz இலவசம்."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm కు మీ సొంత API కీ అవసరం. ఇది ఉచితం: Last.fm లో ఒకటి సృష్టించండి (ఏ పేరైనా సరే, కాల్‌బ్యాక్ URL ఖాళీగా ఉంచవచ్చు), ఆపై API కీ మరియు షేర్డ్ సీక్రెట్‌ను క్రింద అతికించండి."
+            "value": "Last.fm కు మీ సొంత API కీ అవసరం. మీ దగ్గర ఇప్పటికే ఉన్న కీ పనిచేస్తుంది. కొత్త కీని సృష్టించడానికి Last.fm Pro అవసరం, Pro ముగిసిన తర్వాత కూడా అది స్క్రోబుల్ చేస్తూనే ఉంటుంది. ఏ పేరైనా సరే, కాల్‌బ్యాక్ URL ఖాళీగా ఉంచవచ్చు. API కీ మరియు షేర్డ్ సీక్రెట్‌ను క్రింద అతికించండి. క్రింద ఉన్న ListenBrainz ఉచితం."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm ต้องใช้คีย์ API ของคุณเอง ซึ่งไม่มีค่าใช้จ่าย: สร้างคีย์บน Last.fm (ตั้งชื่ออะไรก็ได้ และเว้น URL เรียกกลับว่างไว้ได้) แล้ววางคีย์ API และความลับร่วมด้านล่าง"
+            "value": "Last.fm ต้องใช้คีย์ API ของคุณเอง คีย์ที่คุณมีอยู่แล้วใช้ได้ การสร้างคีย์ใหม่ต้องมี Last.fm Pro และคีย์นั้นยัง Scrobble ต่อได้แม้ Pro หมดอายุแล้ว ตั้งชื่ออะไรก็ได้ และเว้น URL เรียกกลับว่างไว้ได้ วางคีย์ API และความลับร่วมด้านล่าง ส่วน ListenBrainz ด้านล่างใช้ได้ฟรี"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm’in kendi API anahtarınıza ihtiyacı var. Ücretsizdir: Last.fm’de bir tane oluşturun (herhangi bir ad olur, geri çağırma URL’si boş kalabilir), ardından API anahtarını ve paylaşılan sırrı aşağıya yapıştırın."
+            "value": "Last.fm’in kendi API anahtarınıza ihtiyacı var. Zaten sahip olduğunuz bir anahtar çalışır. Yenisini oluşturmak için Last.fm Pro gerekir; anahtar Pro sona erdikten sonra da scrobble etmeye devam eder. Herhangi bir ad olur, geri çağırma URL’si boş kalabilir. API anahtarını ve paylaşılan sırrı aşağıya yapıştırın. Aşağıdaki ListenBrainz ücretsizdir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm потрібен ваш власний ключ API. Він безкоштовний: створіть його на Last.fm (підійде будь-яка назва, а зворотну URL-адресу можна залишити порожньою), а потім вставте нижче ключ API і спільний секрет."
+            "value": "Last.fm потрібен ваш власний ключ API. Ключ, який у вас уже є, підійде. Для створення нового потрібна підписка Last.fm Pro, а після її завершення ключ і далі працює для скроблінгу. Підійде будь-яка назва, а зворотну URL-адресу можна залишити порожньою. Вставте нижче ключ API і спільний секрет. ListenBrainz нижче безкоштовний."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm کو آپ کی اپنی API کلید درکار ہے۔ یہ مفت ہے: Last.fm پر ایک بنائیں (کوئی بھی نام چلے گا اور کال بیک URL خالی رہ سکتا ہے)، پھر نیچے API کلید اور مشترکہ راز پیسٹ کریں۔"
+            "value": "Last.fm کو آپ کی اپنی API کلید درکار ہے۔ جو کلید آپ کے پاس پہلے سے ہے وہ کام کرتی ہے۔ نئی کلید بنانے کے لیے Last.fm Pro ضروری ہے، اور Pro ختم ہونے کے بعد بھی وہ اسکروبل کرتی رہتی ہے۔ کوئی بھی نام چلے گا اور کال بیک URL خالی رہ سکتا ہے۔ نیچے API کلید اور مشترکہ راز پیسٹ کریں۔ نیچے والا ListenBrainz مفت ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm cần khóa API của riêng bạn. Khóa này miễn phí: hãy tạo một khóa trên Last.fm (đặt tên gì cũng được, URL callback có thể để trống), rồi dán khóa API và bí mật dùng chung vào bên dưới."
+            "value": "Last.fm cần khóa API của riêng bạn. Khóa bạn đã có vẫn dùng được. Muốn tạo khóa mới thì cần Last.fm Pro, và khóa vẫn tiếp tục scrobble sau khi Pro hết hạn. Đặt tên gì cũng được, URL callback có thể để trống. Dán khóa API và bí mật dùng chung vào bên dưới. ListenBrainz ở bên dưới thì miễn phí."
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm 需要你自己的 API 金鑰。它是免費的：在 Last.fm 上建立一組（名稱隨意，回呼 URL 可以留空），然後在下方貼上 API 金鑰和共享密語。"
+            "value": "Last.fm 需要你自己的 API 金鑰。你已有的金鑰可以照用。建立新金鑰需要 Last.fm Pro，Pro 到期後該金鑰仍可繼續 Scrobble。名稱隨意，回呼 URL 可以留空。在下方貼上 API 金鑰和共享密語。下方的 ListenBrainz 是免費的。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm 需要你自己的 API 密钥。它是免费的：在 Last.fm 上创建一个（名称随意，回调 URL 可以留空），然后在下方粘贴 API 密钥和共享密文。"
+            "value": "Last.fm 需要你自己的 API 密钥。你已有的密钥可以直接使用。创建新密钥需要 Last.fm Pro，Pro 到期后该密钥仍可继续 Scrobble。名称随意，回调 URL 可以留空。在下方粘贴 API 密钥和共享密文。下方的 ListenBrainz 是免费的。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm 需要你自己的 API 金鑰。它是免費的：在 Last.fm 上建立一組（名稱隨意，回呼 URL 可以留空），然後在下方貼上 API 金鑰和共享密語。"
+            "value": "Last.fm 需要你自己的 API 金鑰。你已有的金鑰可以直接使用。建立新金鑰需要 Last.fm Pro，Pro 到期後該金鑰仍可繼續 Scrobble。名稱隨意，回呼 URL 可以留空。在下方貼上 API 金鑰和共享密語。下方的 ListenBrainz 是免費的。"
+          }
+        }
+      }
+    },
+    "Show your Last.fm API keys…": {
+      "comment": "Settings › Online › Last.fm: a link that opens the Last.fm page listing the API keys and shared secrets the listener already has.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የLast.fm API ቁልፎችዎን ያሳዩ…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض مفاتيح API الخاصة بك في Last.fm…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Last.fm API কী দেখুন…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazit vaše klíče API Last.fm…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vis dine Last.fm-API-nøgler…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Last.fm-API-Schlüssel anzeigen …"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εμφάνιση των κλειδιών API σας στο Last.fm…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver tus claves de API de Last.fm…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمایش کلیدهای API شما در Last.fm…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näytä Last.fm-API-avaimesi…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipakita ang iyong mga Last.fm API key…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher vos clés d’API Last.fm…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "તમારી Last.fm API કી જુઓ…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuna maɓallan API ɗinka na Last.fm…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגת מפתחות ה-API שלך ב-Last.fm…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपनी Last.fm API कुंजियाँ देखें…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API-kulcsaid megjelenítése…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan kunci API Last.fm Anda…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra le tue chiavi API di Last.fm…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fmのAPIキーを表示…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿಮ್ಮ Last.fm API ಕೀಗಳನ್ನು ತೋರಿಸಿ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 Last.fm API 키 보기…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "നിങ്ങളുടെ Last.fm API കീകൾ കാണിക്കുക…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या Last.fm API की पाहा…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunjukkan kunci API Last.fm anda…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vis Last.fm-API-nøklene dine…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je Last.fm-API-sleutels bekijken…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਪਣੀਆਂ Last.fm API ਕੁੰਜੀਆਂ ਵੇਖੋ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż swoje klucze API Last.fm…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver suas chaves de API do Last.fm…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver as suas chaves de API do Last.fm…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișați cheile API Last.fm…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa dina Last.fm-API-nycklar…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onyesha funguo zako za API za Last.fm…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் Last.fm API விசைகளைக் காட்டு…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ Last.fm API కీలను చూపించండి…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูคีย์ API ของ Last.fm ของคุณ…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last.fm API anahtarlarınızı göster…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати ваші ключі API Last.fm…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنی Last.fm API کلیدیں دیکھیں…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem các khóa API Last.fm của bạn…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看你的 Last.fm API 金鑰…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看你的 Last.fm API 密钥…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看你的 Last.fm API 金鑰…"
           }
         }
       }
@@ -726425,6 +726695,544 @@
           "stringUnit": {
             "state": "translated",
             "value": "不支援此物件配置"
+          }
+        }
+      }
+    },
+    "Newest": {
+      "comment": "Order of an artist's albums: the newest first.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "አዲሶቹ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحدث"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সবচেয়ে নতুন"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejnovější"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyeste"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neueste"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νεότερα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más recientes"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جدیدترین"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uusimmat"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinakabago"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus récents"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "નવીનતમ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mafi sabo"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החדשים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीनतम"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legújabb"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terbaru"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più recenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい順"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹೊಸತು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최신순"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഏറ്റവും പുതിയത്"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नवीनतम"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terbaharu"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyeste"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwste"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਭ ਤੋਂ ਨਵੇਂ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najnowsze"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais recentes"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais recentes"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cele mai noi"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyast"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mpya zaidi"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "புதியவை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "కొత్తవి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใหม่สุด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En yeni"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найновіші"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تازہ ترین"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mới nhất"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        }
+      }
+    },
+    "Oldest": {
+      "comment": "Order of an artist's albums: the oldest first.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የቆዩት"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقدم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সবচেয়ে পুরোনো"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejstarší"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ældste"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Älteste"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Παλαιότερα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más antiguos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قدیمی‌ترین"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vanhimmat"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinakaluma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus anciens"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સૌથી જૂના"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mafi tsufa"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הישנים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबसे पुराने"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legrégebbi"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlama"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meno recenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古い順"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಳೆಯದು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오래된순"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഏറ്റവും പഴയത്"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वात जुने"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlama"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eldste"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oudste"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਭ ਤੋਂ ਪੁਰਾਣੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najstarsze"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais antigos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais antigos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cele mai vechi"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Äldst"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za zamani zaidi"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பழையவை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పాతవి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เก่าสุด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En eski"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найстаріші"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قدیم ترین"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cũ nhất"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早"
           }
         }
       }

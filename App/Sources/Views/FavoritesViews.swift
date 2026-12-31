@@ -151,7 +151,7 @@ struct FavoritesStage: Equatable {
             if let album = library[key] {
                 entry = AlbumStageEntry(id: key, title: album.title.libraryDisplayName, artist: album.artist.libraryDisplayName,
                                         artworkKey: album.artworkKey ?? first.artworkKey,
-                                        format: album.year.map { "\(album.formatSummary) · \(String($0))" } ?? album.formatSummary,
+                                        format: album.formatAndYear,
                                         isHiRes: album.isHiRes)
             } else {
                 entry = AlbumStageEntry(id: key, title: first.displayAlbum.libraryDisplayName,
