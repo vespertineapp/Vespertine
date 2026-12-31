@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AVFAudio
+import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 import Testing
@@ -59,6 +60,40 @@ struct SceneMixTests {
         let control = try #require(clean as? SceneMixDecoding)
         try #require(control.canCompare && control.comparison.mode == .off)
         let scene = try read(clean, map: all)
+        // Compare off with the packet renderer before routing or gain.
+        let input = try FileHandle(forReadingFrom: url)
+        defer { try? input.close() }
+        let size = index == 0 ? 546_456 : 102_400
+        let bytes = try #require(try input.read(upToCount: size + 1))
+        try #require(bytes.count == size)
+        var block = [Float](repeating: 0, count: 4096 * channels)
+        var offset = 0
+        func match(_ n: Int32) throws {
+            guard (0...4096).contains(n) else { throw DTSError.decoding }
+            let end = offset + Int(n) * channels
+            guard end <= scene.count, block.prefix(end - offset).elementsEqual(scene[offset..<end]) else {
+                throw DTSError.decoding
+            }
+            offset = end
+        }
+        if index == 0 {
+            let handle = try #require(vthd_open())
+            defer { vthd_close(handle) }
+            let units = TrueHDUnits.split(Array(bytes)).units
+            try #require(units.count == 2400)
+            for unit in units {
+                guard (8...8190).contains(unit.count) else { throw DTSError.decoding }
+                try match(vthd_push(handle, unit, Int32(unit.count), &block, 40))
+            }
+        } else {
+            let handle = try #require(vjoc_open_scene(layout.wide))
+            defer { vjoc_close(handle) }
+            for i in stride(from: 0, to: size, by: 4096) {
+                try match(vjoc_push(handle, Array(bytes[i..<(i + 4096)]), 4096, &block, 4096))
+            }
+            try match(vjoc_push(handle, nil, 0, &block, 4096))
+        }
+        try #require(offset == scene.count)
         let selected = try open()
         let source = try #require(selected as? SceneMixDecoding)
         source.comparison.mode = .channels
@@ -177,7 +212,9 @@ extension SceneMixTests {
     @Test("Only intact pairs remain selectable during playback")
     func damage() throws {
         let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
-        var data = try Data(contentsOf: url)
+        let input = try FileHandle(forReadingFrom: url)
+        defer { try? input.close() }
+        var data = try #require(try input.read(upToCount: 25 * 4096 + 1))
         try #require(data.count == 25 * 4096)
         data[10 * 4096 - 1] ^= 16
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ec3")
