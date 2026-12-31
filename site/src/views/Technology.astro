@@ -1,0 +1,90 @@
+---
+// /technology/ (English only): the open-source projects made for Vespertine, one card each, linking to their pages and
+// code. Words: src/data/technology.ts (`hub`). Not translated, so it has no language menu and no hreflang beyond English.
+import '../styles/technology.css';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import DownloadButton from '../components/DownloadButton.astro';
+import BedholdDemo from '../components/BedholdDemo.astro';
+import Ac4Path from '../components/Ac4Path.astro';
+import { SITE, longDate } from '../data/app';
+import { hub as c, bedholdStatus, repos, techPaths, techTrademarks } from '../data/technology';
+import { guides } from '../data/guides';
+import { innerGraph } from '../lib/seo';
+import { bedholdCode, ac4Code } from '../lib/tech-seo';
+import { sceneShots } from '../lib/shots';
+
+const updated = guides.find((g) => g.path === c.path)!.updated;
+const jsonLd = innerGraph({
+  lang: 'en',
+  path: c.path,
+  title: c.title,
+  crumb: c.crumb,
+  description: c.description,
+  type: 'CollectionPage',
+  dateModified: updated,
+  image: `${SITE}/og/technology.jpg`,
+  screenshots: await sceneShots('en'),
+  extra: [
+    {
+      '@type': 'ItemList',
+      name: 'Open-source projects made for Vespertine',
+      itemListElement: [bedholdCode, ac4Code].map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: p.url })),
+    },
+    bedholdCode,
+    ac4Code,
+  ],
+});
+---
+<Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="technology" ogAlt={c.ogAlt} jsonLd={jsonLd}>
+<a class="skip" href="#main">Skip to content</a>
+<Nav lang="en" page="article" />
+<main id="main" tabindex="-1" class="press guide tech" data-placement="technology-hub">
+  <header class="page-head">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="page-lede">{c.lede}</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="tech-cards">
+      <article class="tech-card" aria-labelledby="bh-title">
+        <div class="tech-card__pic"><BedholdDemo mini alt={c.bedhold.alt} /></div>
+        <p class="eyebrow">{c.bedhold.meta}</p>
+        <h2 id="bh-title"><a href={techPaths.bedhold}>BedHold<span class="tm" aria-hidden="true">™</span></a></h2>
+        <p set:html={c.bedhold.text} />
+        <div class="badges"><span class="badge brass">{bedholdStatus.short}</span></div>
+        <p class="links"><a href={techPaths.bedhold}>How it works <span aria-hidden="true">→</span></a><a href={repos.bedhold}>GitHub <span class="ext-arrow" aria-hidden="true">↗</span></a></p>
+      </article>
+      <article class="tech-card" aria-labelledby="ac4-title">
+        <div class="tech-card__pic" role="img" aria-label={c.ac4.alt}><Ac4Path /></div>
+        <p class="eyebrow">{c.ac4.meta}</p>
+        <h2 id="ac4-title"><a href={techPaths.ac4}>Vespertine <span class="nowrap">AC-4</span></a></h2>
+        <p set:html={c.ac4.text} />
+        <p class="links"><a href={techPaths.ac4}>What it plays <span aria-hidden="true">→</span></a><a href={repos.ac4}>GitHub <span class="ext-arrow" aria-hidden="true">↗</span></a></p>
+      </article>
+    </div>
+
+    <section class="press-block" aria-labelledby="app-title">
+      <p class="eyebrow">In the app</p>
+      <h2 id="app-title">And in Vespertine?</h2>
+      <p>{bedholdStatus.long}</p>
+      <p set:html={c.note} />
+      <div class="contact-card">
+        <p>Vespertine is the free, open-source Mac player for surround and hi-res music collections.</p>
+        <DownloadButton lang="en" />
+      </div>
+      <p class="fine" style="margin-top:28px">{techTrademarks.both} Page last updated {longDate(`${updated}T12:00:00-05:00`)}.</p>
+    </section>
+  </div>
+</main>
+<Footer lang="en" page="article" />
+<script>
+  import '../scripts/main';
+</script>
+</Base>
