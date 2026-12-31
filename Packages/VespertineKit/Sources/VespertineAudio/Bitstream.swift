@@ -323,8 +323,11 @@ final class ElementaryDolbySource: DolbyFrameSource {
     /// Bytes from one frame starting audio to the next (dependent and other substreams included), and its samples.
     private let unitBytes: Int
     private let samplesPerUnit: Int
+    /// Called inside the pool of each read of a piece (tests count what that pool lets go).
+    private let onRead: (() -> Void)?
 
-    init(url: URL) throws {
+    init(url: URL, onRead: (() -> Void)? = nil) throws {
+        self.onRead = onRead
         handle = try FileHandle(forReadingFrom: url)
         let head = [UInt8](try handle.read(upToCount: 65_536) ?? Data())
         guard let start = (0..<max(0, head.count - 6)).first(where: { DolbyFrames.frame(in: head, at: $0)?.startsAudio == true }),
@@ -379,7 +382,12 @@ final class ElementaryDolbySource: DolbyFrameSource {
                 gapBeforeFrame = lostSamples(skipped + buffer.count)
                 return nil
             }
-            let chunk = try handle.read(upToCount: 65_536) ?? Data()
+            // FileHandle hands each piece back autoreleased. On a thread that drains no pool (a song read from a share
+            // decodes on its own thread) every piece read would stay: the whole file, about 1.25 MB per 10 s of JOC.
+            let chunk = try autoreleasepool {
+                onRead?()
+                return try handle.read(upToCount: 65_536)
+            } ?? Data()
             if chunk.isEmpty { eof = true } else { buffer += chunk; fileOffset += UInt64(chunk.count) }
         }
     }

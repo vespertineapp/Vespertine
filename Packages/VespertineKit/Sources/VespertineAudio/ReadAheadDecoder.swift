@@ -113,7 +113,9 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
 
             var failure: Error?
             if let buffer {
-                do { try inner.decode(into: buffer, length: chunk) } catch { failure = error }
+                // This thread's own pool drains only when it ends, at the end of the song: each decode drains its own, as
+                // the engine's thread does for each pass.
+                do { try autoreleasepool { try inner.decode(into: buffer, length: chunk) } } catch { failure = error }
             } else {
                 failure = NoBuffer()
             }
