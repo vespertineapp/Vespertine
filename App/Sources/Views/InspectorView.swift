@@ -227,7 +227,8 @@ struct SceneMixPicker: View {
 
     var body: some View {
         Picker("Compare mixes", selection: $selection) {
-            Text("Off").tag(SceneMix.off)
+            // The player decides: objects, and the channel mix only after damage, without level matching.
+            Text("Automatic").tag(SceneMix.off)
             Text("Objects").tag(SceneMix.objects)
             Text("Channel mix").tag(SceneMix.channels)
         }
