@@ -389,6 +389,13 @@ extension SceneMixTests {
         try #require(reached { _ in queued() >= 10 * 48_000 }, "queued \(queued()) frames with the comparison off")
         try #require(reached { $0.position >= 0.5 })
         let lead = PlaybackEngine.sceneMixLead(rate: 48_000, bufferFrames: 480)
+        // The test file repeats a 0.8 s clip (38,400 frames), and a fresh decoder can't start within two packets after a
+        // join: a choice there waits for the queue. Half a second in plus the lead is just such a place, so wait until the
+        // switch falls clear of a join.
+        try #require(reached { _ in
+            let place: Int = (output.rendered + lead) % 38_400
+            return place >= 3_400 && place <= 32_000
+        })
         let deep = queued()
         let chosenAt = output.rendered
         engine.setSceneMix(.channels)
