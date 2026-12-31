@@ -227,7 +227,7 @@
         "links": [
           "Podrobnosti o DVD-Video"
         ],
-        "alt": "Album Brothers In Arms (Dire Straits) hraje přímo z obrazu disku SACD: stereo DSD64 přes DoP do FiiO K11, s odznakem NATIVNÍ DSD · DoP a dekodérem, který uvádí Obraz SACD, DST (bezeztrátové).",
+        "alt": "Album Dark Side Of The Moon od Pink Floyd hraje přímo z obrazu disku SACD: stereo DSD64 přes DoP do Fosi Audio ZD3, s odznakem NATIVNÍ DSD · DoP a dekodérem, který uvádí Obraz SACD (bezeztrátové).",
         "floatAlt": "Love for the Sake of Love (Claudja Barry) jako DSD128 přes DoP do Fosi Audio ZD3, při 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Album 24/88,2 v 5.1 (Elton John, Goodbye Yellow Brick Road) jako Prostorový zvuk ve sluchátkách AirPods Max",
         "fake-hi-res-detection": "„Remaster“ 24/192, který končí na 16 kHz (záměrný podvrh: hudba z traileru zakódovaná do MP3 a převzorkovaná na vyšší frekvenci, pod smyšleným názvem kapely)",
         "dsd-native-dop": "DSD128 přes DoP při 352,8 kHz na Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Soubor .iso SACD přehrávaný přímo z obrazu: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Soubor .iso SACD přehrávaný přímo z obrazu: Pink Floyd, Dark Side Of The Moon",
         "genres": "Žánry",
         "search": "Hledat",
         "smart-playlist": "Chytrý playlist, bit-perfect ve sluchátkách AirPods Max přes USB-C",

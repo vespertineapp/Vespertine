@@ -227,7 +227,7 @@
         "links": [
           "Chi tiết về DVD-Video"
         ],
-        "alt": "Brothers In Arms của Dire Straits đang phát thẳng từ ảnh đĩa SACD: DSD64 stereo qua DoP tới FiiO K11, với huy hiệu DSD GỐC · DoP và bộ giải mã hiển thị Ảnh đĩa SACD, DST (không tổn hao).",
+        "alt": "Dark Side Of The Moon của Pink Floyd đang phát thẳng từ ảnh đĩa SACD: DSD64 stereo qua DoP tới Fosi Audio ZD3, với huy hiệu DSD GỐC · DoP và bộ giải mã hiển thị Ảnh đĩa SACD (không tổn hao).",
         "floatAlt": "Love for the Sake of Love của Claudja Barry dưới dạng DSD128 qua DoP tới Fosi Audio ZD3, ở 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Một album 5.1 24/88,2 (Elton John, Goodbye Yellow Brick Road) dưới dạng Âm thanh không gian trên AirPods Max",
         "fake-hi-res-detection": "Một bản “remaster” 24/192 mà phổ dừng ở 16 kHz (cố ý làm giả: chính nhạc của đoạn giới thiệu, mã hóa sang MP3 rồi upsample, dưới tên một ban nhạc bịa ra)",
         "dsd-native-dop": "DSD128 qua DoP ở 352,8 kHz trên Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Một tệp SACD .iso, phát thẳng từ ảnh đĩa: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Một tệp SACD .iso, phát thẳng từ ảnh đĩa: Pink Floyd, Dark Side Of The Moon",
         "genres": "Thể loại",
         "search": "Tìm kiếm",
         "smart-playlist": "Một danh sách phát thông minh, bit-perfect trên AirPods Max qua USB-C",

@@ -54,7 +54,7 @@
     "home": "首頁"
   },
   "home": {
-    "title": "Vespertine：Mac 無損音樂播放器，支援高解析度、DSD 與多聲道環繞聲",
+    "title": "Vespertine：免費的 Mac 無損音樂播放器，支援 Hi-Res、DSD 與多聲道環繞聲",
     "description": "免費、開放原始碼的 Mac 音樂播放器：播放 SACD ISO 與 DVD-Video、DSD，以及 DTS-HD MA、TrueHD、AC-4 和 Dolby Atmos 多聲道環繞聲，位元完美的高解析度無損播放，支援 AirPods 空間音訊與房間校正。",
     "ogAlt": "Vespertine：免費、開放原始碼的 Mac 環繞聲與高解析度音樂播放器。訊號路徑顯示一首 24 位元 / 96 kHz FLAC 正在 Fosi Audio ZD3 上以位元完美播放。版本 {version}，需要 macOS {minMacOS} 或以上版本。",
     "hero": {
@@ -227,7 +227,7 @@
         "links": [
           "DVD-Video 詳細資訊"
         ],
-        "alt": "Dire Straits 的《Brothers In Arms》直接從 SACD 光碟映像檔播放：立體聲 DSD64 透過 DoP 送至 FiiO K11，顯示「原生 DSD · DoP」標章，解碼器欄位顯示「SACD 映像檔，DST（無損）」。",
+        "alt": "Pink Floyd 的《Dark Side Of The Moon》直接從 SACD 光碟映像檔播放：立體聲 DSD64 透過 DoP 送至 Fosi Audio ZD3，顯示「原生 DSD · DoP」標章，解碼器欄位顯示「SACD 映像檔（無損）」。",
         "floatAlt": "Claudja Barry 的《Love for the Sake of Love》以 DSD128 透過 DoP 送至 Fosi Audio ZD3，取樣率 352.8 kHz。",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "一張 24/88.2 5.1 專輯（Elton John《Goodbye Yellow Brick Road》）在 AirPods Max 上以空間音訊播放",
         "fake-hi-res-detection": "一張頻率只到 16 kHz 的 24/192「重製版」（刻意造假的範例：預告片本身的配樂，先編碼成 MP3 再升頻，並冠上虛構的樂團名稱）",
         "dsd-native-dop": "在 Fosi Audio ZD3 上以 352.8 kHz DoP 播放 DSD128：Claudja Barry《Love for the Sake of Love》",
-        "sacd-iso": "直接從映像檔播放的 SACD .iso：Dire Straits《Brothers In Arms》",
+        "sacd-iso": "直接從映像檔播放的 SACD .iso：Pink Floyd《Dark Side Of The Moon》",
         "genres": "類型",
         "search": "搜尋",
         "smart-playlist": "智慧型播放列表，透過 USB-C 在 AirPods Max 上位元完美播放",
@@ -841,7 +841,7 @@
     "sourceName": "Vespertine 原始碼",
     "trailerName": "Vespertine 預告片",
     "trailerDescription": "55 秒的 Vespertine 導覽，以實際的 App 在開發者自己的資料庫上錄製：位元完美訊號路徑、透過 DoP 輸出 DSD、在 AirPods 上以空間音訊播放環繞聲，以及高解析度檔案分析。",
-    "keywords": "Mac 音樂播放軟體, Mac 無損音樂播放器, 高解析度音樂播放器, Hi-Res 播放器, DSD 播放器, SACD ISO 播放, 多聲道環繞聲, 杜比全景聲, Dolby Atmos, DTS-HD Master Audio, 位元完美, 房間校正, 空間音訊, FLAC 播放器, 免費, 開放原始碼"
+    "keywords": "Mac 音樂播放器, Mac 音樂播放軟體, Mac 無損音樂播放器, 高解析度音樂播放器, Hi-Res 播放器, DSD 播放器, SACD ISO 播放, 多聲道環繞聲, 杜比全景聲, Dolby Atmos, DTS-HD Master Audio, 位元完美, 房間校正, 空間音訊, FLAC 播放器, 免費, 開放原始碼"
   },
   "og": {
     "homeLede": "SACD 與 DVD-Video 映像檔、DSD、Dolby Atmos、TrueHD 和 DTS 收進同一個資料庫，訊號路徑清清楚楚，隨時可查。",

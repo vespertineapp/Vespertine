@@ -25,9 +25,11 @@ import { CODES, LOCALES, hreflangOf } from '../src/i18n/locales.mjs';
 
 const DIST = 'dist';
 const SITE = 'https://vespertineapp.com';
-// English-only guide pages (src/data/guides.ts): English and x-default hreflang only, no og:locale:alternate.
+// English-only guide pages (src/data/guides.ts, and the format guides it lists from src/data/format-guides.ts): English
+// and x-default hreflang only, no og:locale:alternate.
 const guideRest = new Set([
   ...readFileSync('src/data/guides.ts', 'utf8').matchAll(/path: '\/([^']+)\/'/g).map((m) => `${m[1]}/index.html`),
+  ...readFileSync('src/data/format-guides.ts', 'utf8').matchAll(/^  path: '\/([^']+)\/'/gm).map((m) => `${m[1]}/index.html`),
   ...readFileSync('src/data/technology.ts', 'utf8').matchAll(/(?:index|bedhold|ac4): '\/(technology[^']*)\/'/g).map((m) => `${m[1]}/index.html`),
   ...readFileSync('src/data/compare.ts', 'utf8').matchAll(/slug: '([^']+)'/g).map((m) => `compare/${m[1]}/index.html`),
 ]);

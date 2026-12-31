@@ -9,6 +9,7 @@ import { DEFER_IMAGES } from '../inline-scripts.mjs';
 import { SITE, latest } from '../data/app';
 import { compare } from '../data/content';
 import { rivals, tableFor, comparison, CHECKED, type Rival } from '../data/compare';
+import { formatGuides } from '../data/format-guides';
 import { guides } from '../data/guides';
 import { innerGraph } from '../lib/seo';
 import { sceneShots } from '../lib/shots';
@@ -68,6 +69,7 @@ const jsonLd = innerGraph({
           ))}
         </ul>
         <p>Every page uses the same table as the <a href="/#compare">home page</a>. <a href={comparison.sources}>Sources and scope</a>.</p>
+        <p>Looking for a format rather than a player? {formatGuides.map((g, i) => <Fragment>{i > 0 && ' · '}<a href={g.path}>{g.crumb}</a></Fragment>)} · <a href="/hi-res-audio-player-for-mac/">Hi-res audio on a Mac</a>.</p>
       </section>
     )}
 
@@ -117,6 +119,7 @@ const jsonLd = innerGraph({
             <li><a href="/compare/" data-compare="hub">All comparisons</a></li>
             {rivals.filter((r) => r.slug !== rival.slug).map((r) => <li><a href={`/compare/${r.slug}/`} data-compare={r.slug}>Vespertine and {r.name}</a></li>)}
             <li><a href="/hi-res-audio-player-for-mac/">Vespertine as a hi-res audio player for Mac</a></li>
+            {formatGuides.map((g) => <li><a href={g.path}>{g.crumb}</a></li>)}
           </ul>
           <div class="contact-card">
             <p>Vespertine {latest.version} is free, signed and notarized.</p>

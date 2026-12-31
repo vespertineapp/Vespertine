@@ -54,8 +54,8 @@
     "home": "ホーム"
   },
   "home": {
-    "title": "Vespertine：Mac用の無料ハイレゾ・サラウンド音楽プレーヤー",
-    "description": "Mac用の無料・オープンソース音楽再生ソフト。SACD ISOやDVD-Video、DSD、DTS-HD MA・TrueHD・AC-4・Dolby Atmosのマルチチャンネルサラウンド、ビットパーフェクトなハイレゾ再生、AirPodsの空間オーディオ、ルーム補正に対応。",
+    "title": "Vespertine：Mac用の無料ハイレゾ再生ソフト（DSD・SACD ISO・サラウンド対応）",
+    "description": "Mac用の無料・オープンソースのハイレゾ音楽再生ソフト。SACD ISOやDVD-Video、DSD、DTS-HD MA・TrueHD・AC-4・Dolby Atmosのマルチチャンネルサラウンド、ビットパーフェクト再生、AirPodsの空間オーディオ、ルーム補正に対応。",
     "ogAlt": "Vespertine：サラウンドとハイレゾ音楽のための、無料・オープンソースのMac用プレーヤー。信号経路には、24ビット / 96 kHzのFLACがFosi Audio ZD3でビットパーフェクト再生されている様子が表示されています。バージョン{version}、macOS {minMacOS}以降。",
     "hero": {
       "eyebrow": [
@@ -227,7 +227,7 @@
         "links": [
           "DVD-Videoの詳細"
         ],
-        "alt": "Dire StraitsのBrothers In ArmsをSACDディスクイメージから直接再生中：ステレオDSD64をDoPでFiiO K11へ出力。「ネイティブDSD · DoP」バッジが表示され、デコーダ欄には「SACDイメージ、DST（ロスレス）」と表示されています。",
+        "alt": "Pink FloydのDark Side Of The MoonをSACDディスクイメージから直接再生中：ステレオDSD64をDoPでFosi Audio ZD3へ出力。「ネイティブDSD · DoP」バッジが表示され、デコーダ欄には「SACDイメージ（ロスレス）」と表示されています。",
         "floatAlt": "Claudja BarryのLove for the Sake of LoveをDSD128としてDoP経由でFosi Audio ZD3へ出力（352.8 kHz）。",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "24/88.2の5.1アルバム（Elton John『Goodbye Yellow Brick Road』）をAirPods Maxで空間オーディオとして再生",
         "fake-hi-res-detection": "16 kHzで帯域が途切れる24/192の「リマスター」（意図的な偽物：トレーラー自体の音楽をMP3にエンコードしてアップサンプリングし、架空のバンド名を付けたもの）",
         "dsd-native-dop": "Fosi Audio ZD3でDSD128をDoP出力（キャリアレート352.8 kHz）：Claudja Barry「Love for the Sake of Love」",
-        "sacd-iso": "SACDの.isoをイメージから再生：Dire Straits『Brothers In Arms』",
+        "sacd-iso": "SACDの.isoをイメージから再生：Pink Floyd『Dark Side Of The Moon』",
         "genres": "ジャンル",
         "search": "検索",
         "smart-playlist": "スマートプレイリスト。USB-C経由のAirPods Maxでビットパーフェクト",
@@ -841,7 +841,7 @@
     "sourceName": "Vespertineのソースコード",
     "trailerName": "Vespertineのトレーラー",
     "trailerDescription": "Vespertineを55秒で紹介する映像。開発者自身のライブラリを使い、実際のアプリから収録しました。ビットパーフェクトな信号経路、DoPによるDSD、AirPodsの空間オーディオで聴くサラウンド、ハイレゾファイルの解析を紹介します。",
-    "keywords": "Mac 音楽再生ソフト, ハイレゾ 再生 Mac, DSD 再生, SACD ISO 再生, マルチチャンネル 再生, サラウンド, Dolby Atmos, DTS-HD Master Audio, ビットパーフェクト, ルーム補正, 空間オーディオ, FLAC 再生, 無料, オープンソース"
+    "keywords": "Mac ハイレゾ再生ソフト 無料, Mac 音楽再生ソフト, ハイレゾ 再生 Mac, DSD 再生, SACD ISO 再生, マルチチャンネル 再生, サラウンド, Dolby Atmos, DTS-HD Master Audio, ビットパーフェクト, ルーム補正, 空間オーディオ, FLAC 再生, 無料, オープンソース"
   },
   "og": {
     "homeLede": "SACDとDVD-Videoのイメージ、DSD、Dolby Atmos、TrueHD、DTSをひとつのライブラリに。信号経路は自分で確かめられます。",

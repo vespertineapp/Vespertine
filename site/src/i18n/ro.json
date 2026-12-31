@@ -227,7 +227,7 @@
         "links": [
           "Detalii DVD-Video"
         ],
-        "alt": "Brothers In Arms de Dire Straits, redat direct din imaginea de disc SACD: DSD64 stereo prin DoP către un FiiO K11, cu insigna DSD NATIV · DoP și decodorul afișând Imagine SACD, DST (fără pierderi).",
+        "alt": "Dark Side Of The Moon de Pink Floyd, redat direct din imaginea de disc SACD: DSD64 stereo prin DoP către un Fosi Audio ZD3, cu insigna DSD NATIV · DoP și decodorul afișând Imagine SACD (fără pierderi).",
         "floatAlt": "Love for the Sake of Love de Claudja Barry, în DSD128 prin DoP către un Fosi Audio ZD3, la 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Un album 5.1 la 24/88,2 (Elton John, Goodbye Yellow Brick Road) ca Audio spațial pe AirPods Max",
         "fake-hi-res-detection": "Un „remaster” 24/192 care se oprește la 16 kHz (un fals intenționat: muzica trailerului, codată în MP3 și supraeșantionată, sub numele unei trupe inventate)",
         "dsd-native-dop": "DSD128 prin DoP la 352,8 kHz pe un Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Un .iso SACD, redat din imagine: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Un .iso SACD, redat din imagine: Pink Floyd, Dark Side Of The Moon",
         "genres": "Genuri",
         "search": "Caută",
         "smart-playlist": "Un playlist inteligent, bit-perfect pe AirPods Max prin USB-C",

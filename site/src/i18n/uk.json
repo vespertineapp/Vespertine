@@ -227,7 +227,7 @@
         "links": [
           "Подробиці про DVD-Video"
         ],
-        "alt": "Brothers In Arms Dire Straits грає прямо з образу диска SACD: стерео DSD64 через DoP на FiiO K11, зі значком НАТИВНИЙ DSD · DoP і декодером «Образ SACD, DST (без втрат)».",
+        "alt": "Dark Side Of The Moon Pink Floyd грає прямо з образу диска SACD: стерео DSD64 через DoP на Fosi Audio ZD3, зі значком НАТИВНИЙ DSD · DoP і декодером «Образ SACD (без втрат)».",
         "floatAlt": "Love for the Sake of Love Claudja Barry як DSD128 через DoP на Fosi Audio ZD3, на 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Альбом 24/88,2 у 5.1 (Elton John, Goodbye Yellow Brick Road) як просторове аудіо на AirPods Max",
         "fake-hi-res-detection": "«Ремастер» 24/192, що обривається на 16 kHz (навмисна підробка: музика самого трейлера, закодована в MP3 і апсемпльована, під вигаданою назвою гурту)",
         "dsd-native-dop": "DSD128 через DoP на 352,8 kHz на Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "SACD у форматі .iso, відтворення з образу: Dire Straits, Brothers In Arms",
+        "sacd-iso": "SACD у форматі .iso, відтворення з образу: Pink Floyd, Dark Side Of The Moon",
         "genres": "Жанри",
         "search": "Пошук",
         "smart-playlist": "Розумний плейлист, біт-у-біт на AirPods Max через USB-C",

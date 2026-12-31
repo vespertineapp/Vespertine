@@ -227,7 +227,7 @@
         "links": [
           "DVD-Video 詳情"
         ],
-        "alt": "Dire Straits 的《Brothers In Arms》直接從 SACD 光碟映像播放：立體聲 DSD64 經 DoP 傳送至 FiiO K11，顯示「原生 DSD · DoP」徽章，解碼器顯示「SACD 映像、DST（無損）」。",
+        "alt": "Pink Floyd 的《Dark Side Of The Moon》直接從 SACD 光碟映像播放：立體聲 DSD64 經 DoP 傳送至 Fosi Audio ZD3，顯示「原生 DSD · DoP」徽章，解碼器顯示「SACD 映像（無損）」。",
         "floatAlt": "Claudja Barry 的《Love for the Sake of Love》以 DSD128 經 DoP 傳送至 Fosi Audio ZD3，取樣率為 352.8 kHz。",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "一張 24/88.2 5.1 專輯（Elton John，Goodbye Yellow Brick Road）在 AirPods Max 上以空間音訊播放",
         "fake-hi-res-detection": "一張在 16 kHz 截止的 24/192「重製版」（刻意造假：預告片本身的音樂，先編碼為 MP3 再升頻取樣，並冠以虛構的樂隊名稱）",
         "dsd-native-dop": "在 Fosi Audio ZD3 上經 DoP 以 352.8 kHz 播放 DSD128：Claudja Barry，Love for the Sake of Love",
-        "sacd-iso": "一個 SACD .iso，直接由映像播放：Dire Straits，Brothers In Arms",
+        "sacd-iso": "一個 SACD .iso，直接由映像播放：Pink Floyd，Dark Side Of The Moon",
         "genres": "類型",
         "search": "搜尋",
         "smart-playlist": "智能播放列表，經 USB-C 在 AirPods Max 上位元完美播放",

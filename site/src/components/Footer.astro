@@ -26,7 +26,11 @@ const cols = [
   ] },
 ];
 // English-only guide pages (src/views/Guide.astro) are linked from the English footer only.
-if (lang === 'en') for (const g of guides.filter((g) => g.footer !== false)) cols[0].items.push({ href: g.path, text: g.linkText });
+// The hi-res and format guides have a column of their own.
+if (lang === 'en') {
+  for (const g of guides.filter((g) => g.footer !== false && !g.guideColumn)) cols[0].items.push({ href: g.path, text: g.linkText });
+  cols.splice(1, 0, { title: 'Guides', items: guides.filter((g) => g.footer !== false && g.guideColumn).map((g) => ({ href: g.path, text: g.linkText })) });
+}
 const orgs = orList(lang, links.ukraine.map((u) => `<a href="${u.url}">${escapeHtml(u.name)}</a>`));
 const author = `<a href="${app.author.url}">${escapeHtml(app.author.name)}</a>`;
 ---
@@ -37,7 +41,7 @@ const author = `<a href="${app.author.url}">${escapeHtml(app.author.name)}</a>`;
         <img src={logo.src} width="1321" height="391" alt="Vespertine" loading="lazy" decoding="async">
         <p>{s.common.tagline} {fill(s.common.requires, { minMacOS: app.minMacOS })}</p>
       </div>
-      <div class="footer__cols">
+      <div class:list={["footer__cols", { "footer__cols--4": cols.length === 4 }]}>
         {cols.map((c) => (
           <nav aria-label={c.title}>
             <h2>{c.title}</h2>

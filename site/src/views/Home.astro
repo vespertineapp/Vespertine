@@ -11,6 +11,7 @@ import { DEFER_IMAGES } from '../inline-scripts.mjs';
 import italicFont from '../assets/fonts/newsreader-italic.woff2?url';
 import { SITE, app, latest, releases, links } from '../data/app';
 import { content, vars } from '../data/content';
+import { formatGuides } from '../data/format-guides';
 import { techHomeLine } from '../data/technology';
 import { notesToHtml } from '../lib/text';
 import { homeGraph } from '../lib/seo';
@@ -25,6 +26,20 @@ const h = s.home;
 const v = vars(lang);
 const f = (x: string, more: Record<string, string | number> = {}) => fill(x, { ...v, version: latest.version, ...more });
 const { description, hero, pillars, scenes, badges, marquee, formats, compare, faq, support } = content(lang);
+// English only: the formats table's rows link to the English guide pages (src/data/format-guides.ts) that answer them.
+const guideFor: Record<string, string> = lang === 'en' ? {
+  'FLAC, ALAC, WAV, AIFF': '/hi-res-audio-player-for-mac/',
+  'DSD64 – DSD512': '/sacd-iso-dsd-player-for-mac/',
+  'SACD images': '/sacd-iso-dsd-player-for-mac/',
+  'DVD-Video LPCM': '/dvd-audio-player-for-mac/',
+  'DVD-Audio, Blu-ray audio': '/dvd-audio-player-for-mac/',
+  'Dolby Atmos': '/dolby-atmos-music-player-for-mac/',
+  'Dolby AC-4': links.ac4Post,
+  'Dolby TrueHD, MLP': '/truehd-dts-hd-player-for-mac/',
+  'DTS-HD Master Audio, DTS-HD HR, DTS': '/truehd-dts-hd-player-for-mac/',
+  'Dolby Digital (Plus)': '/surround-music-player-for-mac/',
+  'DTS CDs and DTS-WAV': '/surround-music-player-for-mac/',
+} : {};
 
 const title = h.title;
 const n = (i: number) => new Intl.NumberFormat(lang, { minimumIntegerDigits: 2 }).format(i + 1);
@@ -235,10 +250,13 @@ const display = { widths: [480, 720, 960, 1280, 1600, 2000], sizes: '(max-width:
         <table>
           <caption class="sr-only">{h.formats.caption}</caption>
           <tbody>
-            {formats.map((fm) => <tr><th scope="row">{fm.name}</th><td>{fm.text}<span class="ext" dir="ltr">{fm.ext}</span></td></tr>)}
+            {formats.map((fm) => <tr><th scope="row">{guideFor[fm.name] ? <a href={guideFor[fm.name]}>{fm.name}</a> : fm.name}</th><td>{fm.text}<span class="ext" dir="ltr">{fm.ext}</span></td></tr>)}
           </tbody>
         </table>
       </div>
+      {lang === 'en' && (
+        <p class="fine formats__guides" data-placement="formats-guides">Step by step, with the limits: {formatGuides.map((g, i) => <Fragment>{i > 0 && ' · '}<a href={g.path}>{g.crumb}</a></Fragment>)} · <a href="/hi-res-audio-player-for-mac/">Hi-res audio on a Mac</a>.</p>
+      )}
       {lang === DEFAULT_LOCALE && <p class="fine" style="margin-top:22px;max-width:60em" data-placement="home-technology" set:html={techHomeLine} />}
     </div>
   </section>

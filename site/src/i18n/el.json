@@ -227,7 +227,7 @@
         "links": [
           "Λεπτομέρειες για το DVD-Video"
         ],
-        "alt": "Το Brothers In Arms των Dire Straits παίζει απευθείας από το είδωλο του δίσκου SACD: στερεοφωνικό DSD64 μέσω DoP σε ένα FiiO K11, με την ένδειξη ΕΓΓΕΝΕΣ DSD · DoP και τον αποκωδικοποιητή να γράφει «Είδωλο SACD, DST (χωρίς απώλειες)».",
+        "alt": "Το Dark Side Of The Moon των Pink Floyd παίζει απευθείας από το είδωλο του δίσκου SACD: στερεοφωνικό DSD64 μέσω DoP σε ένα Fosi Audio ZD3, με την ένδειξη ΕΓΓΕΝΕΣ DSD · DoP και τον αποκωδικοποιητή να γράφει «Είδωλο SACD (χωρίς απώλειες)».",
         "floatAlt": "Το Love for the Sake of Love της Claudja Barry ως DSD128 μέσω DoP σε ένα Fosi Audio ZD3, στα 352,8 kHz.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Ένα άλμπουμ 5.1 σε 24/88,2 (Elton John, Goodbye Yellow Brick Road) ως Χωρικός ήχος στα AirPods Max",
         "fake-hi-res-detection": "Ένα «remaster» 24/192 που σταματά στα 16 kHz (σκόπιμα ψεύτικο: η ίδια η μουσική του τρέιλερ, κωδικοποιημένη σε MP3 και με upsampling, με επινοημένο όνομα συγκροτήματος)",
         "dsd-native-dop": "DSD128 μέσω DoP στα 352,8 kHz σε Fosi Audio ZD3: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Ένα .iso SACD, με αναπαραγωγή απευθείας από το είδωλο: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Ένα .iso SACD, με αναπαραγωγή απευθείας από το είδωλο: Pink Floyd, Dark Side Of The Moon",
         "genres": "Είδη",
         "search": "Αναζήτηση",
         "smart-playlist": "Μια έξυπνη λίστα αναπαραγωγής, bit-perfect στα AirPods Max μέσω USB-C",

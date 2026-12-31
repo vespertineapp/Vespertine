@@ -227,7 +227,7 @@
         "links": [
           "A DVD-Video részletei"
         ],
-        "alt": "A Dire Straits Brothers In Arms című albuma közvetlenül az SACD-lemezképéről szól: sztereó DSD64 DoP-on egy FiiO K11 eszközre, NATÍV DSD · DoP jelvénnyel, a Dekóder mezőben SACD-lemezkép, DST (veszteségmentes) felirattal.",
+        "alt": "A Pink Floyd Dark Side Of The Moon című albuma közvetlenül az SACD-lemezképéről szól: sztereó DSD64 DoP-on egy Fosi Audio ZD3 eszközre, NATÍV DSD · DoP jelvénnyel, a Dekóder mezőben SACD-lemezkép (veszteségmentes) felirattal.",
         "floatAlt": "Claudja Barry Love for the Sake of Love című száma DSD128 formátumban, DoP-on egy Fosi Audio ZD3 eszközre, 352,8 kHz-en.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "Egy 24/88,2-es 5.1-es album (Elton John, Goodbye Yellow Brick Road) Térhatású hangként AirPods Maxon",
         "fake-hi-res-detection": "Egy 24/192-es „remaster”, amely 16 kHz-nél véget ér (szándékos hamisítvány: az előzetes saját zenéje MP3-ba kódolva, majd felmintavételezve, kitalált zenekarnév alatt)",
         "dsd-native-dop": "DSD128 DoP-n keresztül, 352,8 kHz-en, egy Fosi Audio ZD3 készüléken: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Egy SACD .iso, közvetlenül a lemezképből lejátszva: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Egy SACD .iso, közvetlenül a lemezképből lejátszva: Pink Floyd, Dark Side Of The Moon",
         "genres": "Műfajok",
         "search": "Keresés",
         "smart-playlist": "Egy intelligens lejátszási lista, bit-perfect lejátszással AirPods Maxon, USB-C-n keresztül",

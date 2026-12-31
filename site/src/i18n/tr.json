@@ -227,7 +227,7 @@
         "links": [
           "DVD-Video ayrıntıları"
         ],
-        "alt": "Dire Straits’in Brothers In Arms albümü doğrudan SACD disk görüntüsünden çalıyor: DoP üzerinden bir FiiO K11’e stereo DSD64, YEREL DSD · DoP rozeti ve kod çözücü satırında “SACD görüntüsü, DST (kayıpsız)”.",
+        "alt": "Pink Floyd’in Dark Side Of The Moon albümü doğrudan SACD disk görüntüsünden çalıyor: DoP üzerinden bir Fosi Audio ZD3’e stereo DSD64, YEREL DSD · DoP rozeti ve kod çözücü satırında “SACD görüntüsü (kayıpsız)”.",
         "floatAlt": "Claudja Barry’nin Love for the Sake of Love parçası, DSD128 olarak DoP üzerinden bir Fosi Audio ZD3’e, 352,8 kHz’de.",
         "floatCaption": "DSD128 · DoP · 352,8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "AirPods Max’te Uzamsal Ses olarak 24/88,2 5.1 bir albüm (Elton John, Goodbye Yellow Brick Road)",
         "fake-hi-res-detection": "16 kHz’de kesilen 24/192 bir “remaster” (kasıtlı bir sahte: fragmanın kendi müziği, MP3’e kodlanıp yukarı örneklenmiş, uydurma bir grup adıyla)",
         "dsd-native-dop": "Fosi Audio ZD3’te DoP üzerinden 352,8 kHz’de DSD128: Claudja Barry, Love for the Sake of Love",
-        "sacd-iso": "Doğrudan görüntüden çalınan bir SACD .iso: Dire Straits, Brothers In Arms",
+        "sacd-iso": "Doğrudan görüntüden çalınan bir SACD .iso: Pink Floyd, Dark Side Of The Moon",
         "genres": "Türler",
         "search": "Arama",
         "smart-playlist": "USB-C üzerinden AirPods Max’te bit-perfect çalan bir akıllı çalma listesi",

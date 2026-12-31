@@ -227,7 +227,7 @@
         "links": [
           "የDVD-Video ዝርዝሮች"
         ],
-        "alt": "የDire Straits Brothers In Arms በቀጥታ ከSACD ዲስክ ኢሜጁ ሲጫወት፦ ስቴሪዮ DSD64 በDoP በኩል ወደ FiiO K11፣ ከተፈጥሯዊ DSD · DoP ምልክት ጋር፤ ዲኮደሩም «የSACD ኢሜጅ፣ DST (ኪሳራ አልባ)» ያሳያል።",
+        "alt": "የPink Floyd Dark Side Of The Moon በቀጥታ ከSACD ዲስክ ኢሜጁ ሲጫወት፦ ስቴሪዮ DSD64 በDoP በኩል ወደ Fosi Audio ZD3፣ ከተፈጥሯዊ DSD · DoP ምልክት ጋር፤ ዲኮደሩም «የSACD ኢሜጅ (ኪሳራ አልባ)» ያሳያል።",
         "floatAlt": "የClaudja Barry Love for the Sake of Love እንደ DSD128 በDoP በኩል ወደ Fosi Audio ZD3፣ በ352.8 kHz።",
         "floatCaption": "DSD128 · DoP · 352.8 kHz"
       },
@@ -755,7 +755,7 @@
         "spatial-audio-airpods-max": "24/88.2 የሆነ 5.1 አልበም (Elton John፣ Goodbye Yellow Brick Road) እንደ Spatial Audio በAirPods Max ላይ",
         "fake-hi-res-detection": "16 kHz ላይ የሚቆም 24/192 «ሪማስተር» (ሆን ተብሎ የተሰራ ሐሰት፦ የማስተዋወቂያ ቪዲዮው የራሱ ሙዚቃ፣ ወደ MP3 ኢንኮድ ተደርጎ አፕሳምፕል የተደረገ፣ በፈጠራ የባንድ ስም)",
         "dsd-native-dop": "DSD128 በDoP በ352.8 kHz በFosi Audio ZD3 ላይ፦ Claudja Barry፣ Love for the Sake of Love",
-        "sacd-iso": "ከኢሜጁ የሚጫወት የSACD .iso፦ Dire Straits፣ Brothers In Arms",
+        "sacd-iso": "ከኢሜጁ የሚጫወት የSACD .iso፦ Pink Floyd፣ Dark Side Of The Moon",
         "genres": "ዘውጎች",
         "search": "ፈልግ",
         "smart-playlist": "ዘመናዊ አጫዋች ዝርዝር፣ ቢት-ፍጹም በAirPods Max ላይ በUSB-C",

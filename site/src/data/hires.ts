@@ -28,7 +28,7 @@ export const hires = {
     lead: `Vespertine plays music you own, on local drives and on SMB, NFS or WebDAV shares, and, as an optional unofficial beta, your own TIDAL subscription through the same signal path. It does not stream from Qobuz or Apple Music, and it can’t play DRM-protected files. The rows below are from the formats table on the <a href="/#formats">home page</a>.`,
     // Which rows of the home page's formats table (content.ts, English) this page shows, by name.
     rows: ['FLAC, ALAC, WAV, AIFF', 'DSD64 – DSD512', 'SACD images', 'DVD-Video LPCM', 'APE, WavPack, TTA'],
-    tail: `Dolby TrueHD, DTS-HD Master Audio, Dolby AC-4, Dolby Atmos, DVD-Audio MLP and Blu-ray audio files play too; the <a href="/#formats">full list</a> has them.`,
+    tail: `Dolby TrueHD, DTS-HD Master Audio, Dolby AC-4, Dolby Atmos, DVD-Audio MLP and Blu-ray audio files play too; the <a href="/#formats">full list</a> has them. Step by step: <a href="/sacd-iso-dsd-player-for-mac/">SACD ISO and DSD</a>, <a href="/dolby-atmos-music-player-for-mac/">Dolby Atmos</a>, <a href="/truehd-dts-hd-player-for-mac/">TrueHD and DTS-HD</a>, <a href="/surround-music-player-for-mac/">surround</a> and <a href="/dvd-audio-player-for-mac/">DVD-Audio</a>.`,
   },
 
   bitPerfect: {
