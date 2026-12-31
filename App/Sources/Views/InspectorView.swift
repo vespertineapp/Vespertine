@@ -219,13 +219,9 @@ struct StatusBadges: View {
     // What the status leaves out: "Converted from DSD" beside SPATIAL or a downmix.
     private var notices: some View { ForEach(path.renderer?.transport == .airPlay ? path.renderer?.stepBadges ?? [] : path.conversionBadges, id: \.self) { StatusBadge(text: $0, kind: .converted) } }
     private var status: some View { HStack(spacing: 8) { statusBadge; notices } }
+    // Shared or exclusive, and the rate and depth the device runs at, are said by the output chip below and by the
+    // signal path's last step; here they were a third time. Only what neither says stays.
     @ViewBuilder private var details: some View {
-        if let renderer = path.renderer {
-            StatusBadge(text: renderer.protocolName.localizedUppercase)
-        } else {
-            StatusBadge(text: path.applied.exclusive ? String(localized: "EXCLUSIVE") : String(localized: "SHARED", comment: "Badge: the output device is shared with other apps"))
-        }
-        StatusBadge(text: "\(path.applied.physicalBitDepth) / \(SampleRate.format(path.applied.sampleRate))")
         if let receivedFrom { StatusBadge(text: ReceiverText.chip(receivedFrom)) }
     }
 }
