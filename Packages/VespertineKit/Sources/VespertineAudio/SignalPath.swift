@@ -14,6 +14,8 @@ public struct SignalPath: Sendable, Hashable {
 
     public var source: SourceFormat
     public var decoderName: String
+    /// Requested comparison on an eligible local scene. Absent for a single presentation.
+    public var sceneMix: SceneMix? = nil
     public var plan: OutputPlan
     public var applied: AppliedFormat
     public var deviceName: String

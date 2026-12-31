@@ -330,6 +330,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     private struct Shared {
         var commands: [Command] = []
         var snapshot = EngineSnapshot()
+        var sceneMix = SceneMix.off
         var settings = EngineSettings()
     }
 
@@ -617,6 +618,13 @@ public final class PlaybackEngine: @unchecked Sendable {
             return sharedItem || Self.isOnNetworkVolume(url)
         }
     }
+    /// Applies to eligible local scenes for this engine's lifetime. Already
+    /// queued output plays through. No session restart or source seek.
+    public func setSceneMix(_ mix: SceneMix) {
+        shared.withLock { $0.sceneMix = mix }
+        wake.signal()
+    }
+
     public func pause() { fadeOutNow(pausing: true); post(.pause) }
     public func resume() { post(.resume) }
     public func stop() { fadeOutNow(pausing: true); post(.stop) }
@@ -1636,6 +1644,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         let reused = carry.flatMap { $0.mode == plan.mode && $0.probed === probed ? $0.decoder : nil }
         carried = nil
         let decoder = try reused ?? SourceOpener.decoder(for: probed, plan: plan, item: item)
+        if let scene = decoder as? SceneMixDecoding, !isStreaming(item) {
+            scene.comparison.mode = shared.withLock { $0.sceneMix }
+        }
         mark(reused == nil ? "decoder" : "decoder (kept open)")
         var actualOffset = 0.0
         var startFrame: AVAudioFramePosition = 0
@@ -2282,6 +2293,13 @@ public final class PlaybackEngine: @unchecked Sendable {
             crossfade = nil      // ended before its overlap: joined as with transitions off
             advance(after: decoding.item, produced: decoding.framesProduced)
             return true
+        }
+        if let scene = decoding.decoder as? SceneMixDecoding {
+            // A normal ring can contain a whole short track. Keep a small
+            // lead here so a local switch reaches the playhead promptly.
+            let lead = max(Int(session.applied.sampleRate * 0.15), Int(session.applied.bufferFrames) * 4)
+            guard session.readableFrames < lead else { return false }
+            scene.comparison.mode = shared.withLock { $0.sceneMix }
         }
         if settings.transitions.enabled || crossfade != nil || decoding.rampIn != nil || decoding.rampOut != nil {
             return fillWithTransitions(session, decoding)
@@ -2977,6 +2995,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         if let scene = decoding.decoder as? SceneRecoveryReporting {
             segments[index].bedStart = scene.bedStart
+            if let local = scene as? SceneMixDecoding {
+                segments[index].path.sceneMix = local.canCompare ? local.comparison.mode : nil
+            }
         }
     }
 
@@ -3066,6 +3087,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             s.snapshot.systemRendering = system?.rendering
             s.snapshot.bedMeters = bed
             s.snapshot.signalPath = path
+            if path?.sceneMix != nil { s.snapshot.signalPath?.sceneMix = s.sceneMix }
             s.snapshot.underruns = underruns
             // Buffering is said only while playing: `buffering` is updated only then, and a pause that caught the output holding
             // for data leaves it as it was.
