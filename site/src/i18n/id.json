@@ -70,6 +70,8 @@
       ],
       "titleBrass": "di Mac Anda.",
       "lede": "Pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, DSD, CD DTS, serta file DTS-HD MA, TrueHD, AC-4, dan Atmos berada dalam satu perpustakaan bersama album stereo Anda, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Koreksi ruangan mengukur ruangan Anda dengan mikrofon USB dan mengoreksi setiap speaker; fitur ini nonaktif hingga Anda mengaktifkannya. Jalur sinyal menampilkan setiap tahap dari file hingga output. Tersedia dalam bahasa Inggris dan {languages} bahasa lainnya.",
+      "news": "Salah satu pemutar musik Mac pertama yang memutar Dolby AC-4 dan merender objek Dolby Atmos sendiri (eksperimental).",
+      "newsLink": "Cara kerjanya",
       "ask": "Menyukainya?",
       "star": "Beri bintang di GitHub",
       "discuss": "Ikut berdiskusi",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround dalam satu perpustakaan",
-        "text": "Image dan rip SACD, disk DVD-Video, CD DTS, DTS-HD MA, dan TrueHD berdampingan dengan album stereo Anda dan diputar melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS). Jika sebuah album tersedia dalam kedua versi, setiap lagu ditampilkan sekali dan versi yang tepat diputar sesuai output Anda."
+        "text": "Image dan rip SACD, disk DVD-Video, CD DTS, DTS-HD MA, dan TrueHD berdampingan dengan album stereo Anda dan diputar melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS). Jika sebuah album tersedia dalam kedua versi, setiap lagu ditampilkan sekali dan versi yang tepat diputar sesuai output Anda. Mix Dolby Atmos dan AC-4 juga bisa dirender di Mac itu sendiri, ke 7.1.4 (eksperimental)."
       },
       {
         "title": "Jalur sinyal yang bisa Anda periksa",
@@ -373,7 +375,7 @@
       "intro": "Beberapa pemutar Mac menawarkan pemutaran bit-perfect. Perbandingan ini didasarkan pada apa yang dinyatakan dokumentasi atau kode sumber masing-masing pemutar. “Tidak didokumentasikan” berarti vendor tidak menyatakan ada atau tidaknya, bukan berarti fiturnya tidak ada. Konvolusi di Vespertine digunakan untuk koreksi ruangan; Vespertine tidak memiliki plugin efek audio, dan satu-satunya layanan streaming-nya, TIDAL, adalah beta opsional yang tidak resmi.",
       "hint": "Gulir untuk melihat lebih banyak →",
       "region": "Tabel perbandingan (dapat digulir ke samping)",
-      "caption": "Vespertine dibandingkan dengan tujuh pemutar musik Mac lainnya, berdasarkan dokumentasi atau kode sumber masing-masing pemutar",
+      "caption": "Vespertine dibandingkan dengan delapan pemutar Mac lain, berdasarkan dokumentasi atau kode sumber masing-masing",
       "feature": "Fitur",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Tertutup",
           "Tertutup",
           "GPL-2.0",
-          "Tertutup"
+          "Tertutup",
+          "GPL-2.0"
         ],
         [
           "File FLAC / DSD",
@@ -397,7 +400,8 @@
           "Ya / Ya",
           "Ya / Ya",
           "Ya / Ya",
-          "Ya / Tidak⁴"
+          "Ya / Tidak⁴",
+          "Ya / Tidak ada di daftar formatnya"
         ],
         [
           "Peralihan laju sampel DAC otomatis",
@@ -408,7 +412,8 @@
           "Ya",
           "Ya",
           "Ya",
-          "Tidak didokumentasikan"
+          "Tidak didokumentasikan",
+          "Tidak"
         ],
         [
           "Mode eksklusif (hog)",
@@ -419,7 +424,8 @@
           "Ya",
           "Ya",
           "Ya",
-          "Ya"
+          "Ya",
+          "Hanya saat passthrough"
         ],
         [
           "PCM 16/24-bit tanpa perubahan sampel",
@@ -430,6 +436,7 @@
           "Tes loopback di aplikasi",
           "Klaim vendor",
           "Indikator di aplikasi",
+          "Tidak didokumentasikan",
           "Tidak didokumentasikan"
         ],
         [
@@ -441,7 +448,8 @@
           "Ya",
           "Tidak didokumentasikan",
           "Ya",
-          "Tidak didokumentasikan"
+          "Tidak didokumentasikan",
+          "Ya"
         ],
         [
           "Audio Spasial Apple untuk surround lokal",
@@ -452,7 +460,44 @@
           "Tidak didokumentasikan",
           "Tidak didokumentasikan",
           "Ya",
+          "Tidak didokumentasikan",
           "Tidak didokumentasikan"
+        ],
+        [
+          "File Dolby AC-4",
+          "Eksperimental: A-JOC ke 7.1.4, IMS sebagai stereo⁵",
+          "Tidak didokumentasikan",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak (tidak ada dekoder AC-4 di kode sumbernya)",
+          "Tidak ada di daftar formatnya",
+          "Tidak (tidak ada dekoder AC-4 di kode sumbernya)"
+        ],
+        [
+          "Objek Dolby Atmos dirender secara lokal (Dolby Digital Plus)",
+          "Ya: renderer macOS atau 7.1.4 miliknya sendiri",
+          "Hanya Atmos katalog³",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak didokumentasikan",
+          "Tidak didokumentasikan",
+          "Tidak didokumentasikan"
+        ],
+        [
+          "File Dolby TrueHD / DTS-HD MA",
+          "Ya / Ya (Atmos dan DTS:X: kanal dasar)",
+          "Tidak didokumentasikan",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Tidak ada di daftar formatnya",
+          "Ya / Ya",
+          "TrueHD dalam Matroska / Tidak didokumentasikan",
+          "Ya / Ya"
         ],
         [
           "Analisis file hi-res",
@@ -463,7 +508,8 @@
           "Ya",
           "Tidak didokumentasikan",
           "Tidak (hanya spektrum langsung)",
-          "Tidak (hanya spektrum langsung)"
+          "Tidak (hanya spektrum langsung)",
+          "Tidak didokumentasikan"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Ya",
           "Tidak",
           "Tidak",
-          "Tidak⁴"
+          "Tidak⁴",
+          "Tidak ada di daftar formatnya"
         ],
         [
           "Koreksi ruangan",
@@ -485,6 +532,7 @@
           "Tidak (sesuai rancangan)",
           "Tidak didokumentasikan",
           "Tidak",
+          "Tidak didokumentasikan",
           "Tidak didokumentasikan"
         ],
         [
@@ -496,7 +544,8 @@
           "Tidak / Tidak",
           "Tidak didokumentasikan / Tidak didokumentasikan",
           "Tidak / Tidak",
-          "Tidak didokumentasikan / Audio Units"
+          "Tidak didokumentasikan / Audio Units",
+          "Tidak didokumentasikan / Tidak didokumentasikan"
         ],
         [
           "Layanan streaming",
@@ -507,14 +556,16 @@
           "Tidak (lokal + UPnP)",
           "Tidak (radio internet)",
           "Tidak (radio internet)",
-          "Tidak (radio internet)"
+          "Tidak (radio internet)",
+          "Tidak didokumentasikan"
         ]
       ],
       "notes": [
         "¹ Apple Music di macOS 27 identik bit demi bit pada 16/24-bit dalam <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">tes loopback pihak ketiga yang dilaporkan di ASR</a>, pada volume 100%. Ini bukan pengukuran Vespertine; laporan aslinya tidak dapat diperiksa ulang secara independen untuk pembaruan ini. Di Mac masih belum ada peralihan laju sampel otomatis, mode hog, FLAC, maupun DSD.",
         "² Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md). Laporan dinantikan.",
         "³ Apple mendokumentasikan Audio Spasial dengan pelacakan kepala untuk trek Dolby Atmos di katalog Apple Music, bukan rendering spasial untuk file multisaluran milik Anda sendiri.",
-        "⁴ Diuji pada foobar2000 2.26 (macOS 27.0.1), tanpa komponen: file DSF, DFF, dan SACD ISO gagal dengan pesan “Unsupported file format”. DSF dan DFF hanya dapat diputar sebagai PCM 352,8 kHz setelah FFmpeg dipasang secara terpisah dan kedua format itu ditambahkan ke FFmpeg Decoder Wrapper-nya; SACD ISO tetap gagal."
+        "⁴ Diuji pada foobar2000 2.26 (macOS 27.0.1), tanpa komponen: file DSF, DFF, dan SACD ISO gagal dengan pesan “Unsupported file format”. DSF dan DFF hanya dapat diputar sebagai PCM 352,8 kHz setelah FFmpeg dipasang secara terpisah dan kedua format itu ditambahkan ke FFmpeg Decoder Wrapper-nya; SACD ISO tetap gagal.",
+        "⁵ Eksperimental. File .ac4 mentah dan AC-4 dalam MP4 dan M4A biasa dapat diputar; stream 29,97 frame per detik dan MP4 terfragmentasi untuk sementara ditolak. Immersive Stereo (IMS) diputar sebagai stereo, dengan estimasi opsional yang tidak bisa memulihkan posisi aslinya. AC-4 lewat HDMI belum dikonfirmasi pada receiver mana pun. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cara kerjanya</a> (dalam bahasa Inggris)."
       ],
       "sources": "<a href=\"{href.comparison}\">Sumber dan cakupan</a>. Koreksi dipersilakan: <a href=\"{href.issues}\">buka issue</a>."
     },
