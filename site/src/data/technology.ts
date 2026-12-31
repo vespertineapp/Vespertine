@@ -51,10 +51,10 @@ export const techGuides: Guide[] = [
 ];
 
 /** One line on the English home page, under the formats table (English only, like the footer's guide links). */
-export const techHomeLine = `Made for Vespertine, open to every player: <a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}), and <a href="${techPaths.ac4}">Vespertine AC-4</a> is an independent, open-source AC-4 decoder. <a href="${techPaths.index}">See the technology <span aria-hidden="true">→</span></a>`;
+export const techHomeLine = `Made for Vespertine, open to every player: <a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}), and <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a> is an independent, open-source AC-4 decoder. <a href="${techPaths.index}">See the technology <span aria-hidden="true">→</span></a>`;
 
 /** After the AC-4 blog post (outside its approved words, which stay as they are in ac4-post.ts). */
-export const techPostAside = `<strong>Since this post:</strong> the developer of Vespertine has published <a href="${techPaths.ac4}">Vespertine AC-4</a>, an independent, open-source AC-4 decoder written from the ETSI standard, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when its position data is damaged. Vespertine itself still plays AC-4 with MacinDecode-AC4-Core, as described above. <a href="${techPaths.index}">About both</a>.`;
+export const techPostAside = `<strong>Since this post:</strong> the developer of Vespertine has published <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a>, an independent, open-source AC-4 decoder written from the ETSI standard, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when its position data is damaged. Vespertine itself still plays AC-4 with MacinDecode-AC4-Core, as described above. <a href="${techPaths.index}">About both</a>.`;
 
 /** Under each technology page. */
 export const techTrademarks = {
