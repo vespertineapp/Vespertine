@@ -848,30 +848,39 @@ struct SpectrumBars: View {
     let player: PlayerController
     let playing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var bands = [Float](repeating: 0, count: 32)
-    @State private var buffer = [Float](repeating: 0, count: 4096)
-    private let analyzer = SpectrumAnalyzer(size: 4096)
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 / 4 : 1 / 30, paused: !playing)) { context in
-            Canvas { ctx, size in
-                let n = bands.count
-                let gap: CGFloat = 2
-                let w = (size.width - gap * CGFloat(n - 1)) / CGFloat(n)
-                for (i, v) in bands.enumerated() {
-                    let h = max(2, CGFloat(v) * size.height)
-                    let rect = CGRect(x: CGFloat(i) * (w + gap), y: size.height - h, width: w, height: h)
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: 1),
-                             with: .linearGradient(Gradient(colors: [Palette.brassHi, Palette.brassLo]),
-                                                   startPoint: CGPoint(x: 0, y: size.height - h), endPoint: CGPoint(x: 0, y: size.height)))
-                }
-            }
-            .opacity(0.85)
-            .onChange(of: context.date) { update() }
-        }
+        // The bars are Core Animation layers that a timer moves, not a view SwiftUI draws again 30 times a second. Drawn
+        // by SwiftUI, every frame had macOS 14's renderer start one more timer to clean up its drawing surfaces, and
+        // they added up (about 220 more blocks a minute) for as long as the Inspector showed Now Playing.
+        SpectrumLayers(player: player, interval: playing ? (reduceMotion ? 1 / 4 : 1 / 30) : nil)
     }
+}
 
-    private func update() {
+/// The spectrum's 32 bars, each a gradient layer whose height a timer sets; nothing here is drawn by SwiftUI.
+private struct SpectrumLayers: NSViewRepresentable {
+    let player: PlayerController
+    /// How often the bars move; nil holds them still (nothing playing).
+    let interval: TimeInterval?
+
+    func makeNSView(context: Context) -> SpectrumLayerView { SpectrumLayerView(feed: SpectrumFeed(player: player)) }
+
+    func updateNSView(_ view: SpectrumLayerView, context: Context) {
+        view.feed.player = player
+        view.run(every: interval)
+    }
+}
+
+/// What the bars show: the last 4096 samples sent to the device, in 32 bands that rise at once and fall slowly.
+@MainActor final class SpectrumFeed {
+    var player: PlayerController
+    private(set) var bands = [Float](repeating: 0, count: 32)
+    private var buffer = [Float](repeating: 0, count: 4096)
+    private let analyzer = SpectrumAnalyzer(size: 4096)
+
+    init(player: PlayerController) { self.player = player }
+
+    func update() {
         // macOS-rendered Atmos and bitstreams have no samples of their own to read: the bed decoded beside them.
         let beside = player.bedMeters != nil
         guard beside || player.signalPath.map({ $0.plan.mode != .bitstream }) == true,
@@ -882,6 +891,85 @@ struct SpectrumBars: View {
         // DoP levels come from the DSD bits: past 20 kHz they're mostly the modulator's noise, not music.
         let fresh = analyzer.bands(buffer, sampleRate: rate, count: bands.count, highHz: min(rate / 2, !beside && player.signalPath?.plan.mode == .dop ? 20_000 : 40_000))
         bands = zip(bands, fresh).map { old, new in new > old ? new : old * 0.82 + new * 0.18 }
+    }
+}
+
+final class SpectrumLayerView: NSView {
+    let feed: SpectrumFeed
+    private var bars: [CAGradientLayer] = []
+    private var timer: Timer?
+    private var interval: TimeInterval?
+
+    init(feed: SpectrumFeed) {
+        self.feed = feed
+        super.init(frame: .zero)
+        wantsLayer = true
+        // Each bar runs from brass at its top to dark brass at its foot, at 0.85 opacity (the bars never overlap).
+        let colors = [NSColor(Palette.brassLo).withAlphaComponent(0.85).cgColor, NSColor(Palette.brassHi).withAlphaComponent(0.85).cgColor]
+        bars = feed.bands.map { _ in
+            let bar = CAGradientLayer()
+            bar.colors = colors
+            bar.cornerRadius = 1
+            bar.actions = ["bounds": NSNull(), "position": NSNull(), "frame": NSNull()]
+            layer?.addSublayer(bar)
+            return bar
+        }
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        place()
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        place()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // Off screen, nothing moves; back on screen, the timer starts again at the rate last asked for.
+        let wanted = interval
+        interval = nil
+        timer?.invalidate()
+        timer = nil
+        if window != nil { run(every: wanted) } else { interval = wanted }
+    }
+
+    /// Starts, changes or stops the timer (nil: the bars hold still, as a paused song's do).
+    func run(every newInterval: TimeInterval?) {
+        guard newInterval != interval || (newInterval != nil && timer == nil && window != nil) else { return }
+        interval = newInterval
+        timer?.invalidate()
+        timer = nil
+        guard let newInterval, window != nil else { return }
+        let timer = Timer(timeInterval: newInterval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.feed.update()
+                self.place()
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    private func place() {
+        let size = bounds.size
+        let n = bars.count
+        let gap: CGFloat = 2
+        let w = (size.width - gap * CGFloat(n - 1)) / CGFloat(n)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (i, v) in feed.bands.enumerated() where i < n {
+            let h = max(2, CGFloat(v) * size.height)
+            bars[i].frame = CGRect(x: CGFloat(i) * (w + gap), y: 0, width: max(0, w), height: h)
+        }
+        CATransaction.commit()
     }
 }
 

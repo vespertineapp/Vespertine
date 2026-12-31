@@ -112,6 +112,15 @@ struct NowPlayingRowTests {
         }
     }
 
+    @Test("The spectrum's bars are layers a timer moves: SwiftUI drawing them 30 times a second had macOS 14 pile up its surface clean-up timers")
+    func spectrumBarsAreNotRedrawnBySwiftUI() throws {
+        try fixture { player, _ in
+            let drawn = String(reflecting: type(of: SpectrumBars(player: player, playing: true).body))
+            #expect(drawn.contains("SpectrumLayers"), "the bars are Core Animation layers: \(drawn)")
+            #expect(!drawn.contains("TimelineView") && !drawn.contains("Canvas"), "no view redrawn every frame: \(drawn)")
+        }
+    }
+
     @Test("The title cell redraws when the song changes")
     func titleCellFollowsTheSong() throws {
         try fixture { player, album in
