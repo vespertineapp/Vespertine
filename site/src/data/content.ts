@@ -46,7 +46,7 @@ const sceneData: { id: string; shot: string; links?: string[]; float?: string; w
 
 export const marquee = ['FLAC', 'DSD', 'SACD ISO', 'Dolby Atmos', 'DVD-Video', 'TrueHD', 'AC-4', 'DTS-HD MA', 'ALAC', 'DTS CD', 'WavPack'];
 const exts = ['.flac .m4a .wav .aiff .cue', '.dsf .dff', '.iso', '.iso VIDEO_TS', '.iso AUDIO_TS .m2ts .mts .ts', '.ec3 .m4a .mp4', '.ac4 .m4a .mp4', '.thd .mlp .mka', '.dts .dtshd .mka', '.ac3 .ec3', '.wav .flac .cue', '.ape .wv .tta', '.opus .ogg .mpc .mp3 .m4a'];
-const players = ['Vespertine', 'Apple Music (Mac)', 'Audirvana Studio / Origin', 'Roon', 'VeraVox', 'Colibri', 'Cog', 'foobar2000 for Mac'];
+const players = ['Vespertine', 'Apple Music (Mac)', 'Audirvana Studio / Origin', 'Roon', 'VeraVox', 'Colibri', 'Cog', 'foobar2000 for Mac', 'VLC'];
 
 /** Values for the {placeholders} in the locale strings. */
 export function vars(lang: Lang) {
@@ -98,7 +98,7 @@ export function content(lang: Lang) {
   });
   return {
     description: t(lang).home.description,
-    hero: { lede: f(d.hero.lede), fine: t(lang).common.untested },
+    hero: { lede: f(d.hero.lede), news: d.hero.news, fine: t(lang).common.untested },
     pillars: d.pillars.map((p, i) => ({ title: p.title, text: p.text, icon: icons[i] })),
     scenes,
     badges: [

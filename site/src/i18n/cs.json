@@ -70,6 +70,8 @@
       ],
       "titleBrass": "na vašem Macu.",
       "lede": "Bezplatný open-source přehrávač sbírek surround a hi-res hudby pro Mac. Obrazy disků SACD a DVD-Video, DSD, DTS CD a soubory DTS-HD MA, TrueHD, AC-4 a Atmos sdílejí jednu knihovnu s vašimi stereo alby a na AirPods hrají jako prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). Korekce místnosti změří vaši místnost USB mikrofonem a koriguje každý reproduktor; dokud ji nezapnete, je vypnutá. Signálová cesta ukazuje každý krok od souboru po výstup. V angličtině a ve {languages} dalších jazycích.",
+      "news": "Jeden z prvních hudebních přehrávačů pro Mac, který přehrává Dolby AC-4 a sám renderuje objekty Dolby Atmos (experimentálně).",
+      "newsLink": "Jak to funguje",
       "ask": "Líbí se vám?",
       "star": "Dejte mu hvězdičku na GitHubu",
       "discuss": "Zapojte se do diskuze",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround v jedné knihovně",
-        "text": "Obrazy a ripy SACD, disky DVD-Video, DTS CD, DTS-HD MA a TrueHD stojí vedle vašich stereo alb a na AirPods hrají přes renderer prostorového zvuku od Apple (se sledováním hlavy tam, kde ho macOS nabízí). Když album existuje v obou verzích, každá skladba je uvedena jednou a přehraje se verze, která odpovídá vašemu výstupu."
+        "text": "Obrazy a ripy SACD, disky DVD-Video, DTS CD, DTS-HD MA a TrueHD stojí vedle vašich stereo alb a na AirPods hrají přes renderer prostorového zvuku od Apple (se sledováním hlavy tam, kde ho macOS nabízí). Když album existuje v obou verzích, každá skladba je uvedena jednou a přehraje se verze, která odpovídá vašemu výstupu. Mixy Dolby Atmos a AC-4 lze vyrenderovat i přímo na Macu, do 7.1.4 (experimentálně)."
       },
       {
         "title": "Signálová cesta, kterou si ověříte",
@@ -373,7 +375,7 @@
       "intro": "Bit-perfect přehrávání nabízí několik přehrávačů pro Mac. Toto srovnání vychází z toho, co uvádí vlastní dokumentace nebo zdrojový kód každého přehrávače. „Nezdokumentováno“ znamená, že výrobce neuvádí ani jedno, ne že funkce chybí. Vespertine používá konvoluci ke korekci místnosti; pluginy zvukových efektů nemá a jeho jediná streamovací služba, TIDAL, je volitelná neoficiální beta.",
       "hint": "Posuňte pro další →",
       "region": "Srovnávací tabulka (posouvá se do stran)",
-      "caption": "Vespertine ve srovnání se sedmi dalšími hudebními přehrávači pro Mac, podle vlastní dokumentace nebo zdrojového kódu každého z nich",
+      "caption": "Vespertine ve srovnání s osmi dalšími přehrávači pro Mac, podle vlastní dokumentace nebo zdrojového kódu každého z nich",
       "feature": "Funkce",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Uzavřený",
           "Uzavřený",
           "GPL-2.0",
-          "Uzavřený"
+          "Uzavřený",
+          "GPL-2.0"
         ],
         [
           "Soubory FLAC / DSD",
@@ -397,7 +400,8 @@
           "Ano / Ano",
           "Ano / Ano",
           "Ano / Ano",
-          "Ano / Ne⁴"
+          "Ano / Ne⁴",
+          "Ano / Není v jeho seznamu formátů"
         ],
         [
           "Automatické přepínání frekvence DAC",
@@ -408,7 +412,8 @@
           "Ano",
           "Ano",
           "Ano",
-          "Nezdokumentováno"
+          "Nezdokumentováno",
+          "Ne"
         ],
         [
           "Výhradní (hog) režim",
@@ -419,7 +424,8 @@
           "Ano",
           "Ano",
           "Ano",
-          "Ano"
+          "Ano",
+          "Jen při passthrough"
         ],
         [
           "PCM 16/24 bitů beze změny vzorků",
@@ -430,6 +436,7 @@
           "Test loopbacku v aplikaci",
           "Tvrzení výrobce",
           "Indikátor v aplikaci",
+          "Nezdokumentováno",
           "Nezdokumentováno"
         ],
         [
@@ -441,7 +448,8 @@
           "Ano",
           "Nezdokumentováno",
           "Ano",
-          "Nezdokumentováno"
+          "Nezdokumentováno",
+          "Ano"
         ],
         [
           "Prostorový zvuk od Applu pro lokální surround",
@@ -452,7 +460,44 @@
           "Nezdokumentováno",
           "Nezdokumentováno",
           "Ano",
+          "Nezdokumentováno",
           "Nezdokumentováno"
+        ],
+        [
+          "Soubory Dolby AC-4",
+          "Experimentálně: A-JOC do 7.1.4, IMS jako stereo⁵",
+          "Nezdokumentováno",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Ne (ve zdrojovém kódu není dekodér AC-4)",
+          "Není v jeho seznamu formátů",
+          "Ne (ve zdrojovém kódu není dekodér AC-4)"
+        ],
+        [
+          "Lokální renderování objektů Dolby Atmos (Dolby Digital Plus)",
+          "Ano: renderer macOS nebo vlastní 7.1.4",
+          "Jen Atmos z katalogu³",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Nezdokumentováno",
+          "Nezdokumentováno",
+          "Nezdokumentováno"
+        ],
+        [
+          "Soubory Dolby TrueHD / DTS-HD MA",
+          "Ano / Ano (Atmos a DTS:X: kanálový základ)",
+          "Nezdokumentováno",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Není v jeho seznamu formátů",
+          "Ano / Ano",
+          "TrueHD v Matroska / Nezdokumentováno",
+          "Ano / Ano"
         ],
         [
           "Analýza hi-res souborů",
@@ -463,7 +508,8 @@
           "Ano",
           "Nezdokumentováno",
           "Ne (jen živé spektrum)",
-          "Ne (jen živé spektrum)"
+          "Ne (jen živé spektrum)",
+          "Nezdokumentováno"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Ano",
           "Ne",
           "Ne",
-          "Ne⁴"
+          "Ne⁴",
+          "Není v jeho seznamu formátů"
         ],
         [
           "Korekce místnosti",
@@ -485,6 +532,7 @@
           "Ne (záměrně)",
           "Nezdokumentováno",
           "Ne",
+          "Nezdokumentováno",
           "Nezdokumentováno"
         ],
         [
@@ -496,7 +544,8 @@
           "Ne / Ne",
           "Nezdokumentováno / Nezdokumentováno",
           "Ne / Ne",
-          "Nezdokumentováno / Audio Units"
+          "Nezdokumentováno / Audio Units",
+          "Nezdokumentováno / Nezdokumentováno"
         ],
         [
           "Streamovací služby",
@@ -507,14 +556,16 @@
           "Ne (lokální + UPnP)",
           "Ne (internetové rádio)",
           "Ne (internetové rádio)",
-          "Ne (internetové rádio)"
+          "Ne (internetové rádio)",
+          "Nezdokumentováno"
         ]
       ],
       "notes": [
         "¹ Apple Music v macOS 27 byla v <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">loopbackových testech třetích stran zveřejněných na ASR</a> bitově přesná při 16/24 bitech a 100% hlasitosti. Nejde o měření Vespertine; původní zprávu se pro tuto aktualizaci nepodařilo nezávisle znovu ověřit. Na Macu stále nenabízí automatické přepínání frekvence, režim hog, FLAC ani DSD.",
         "² Prostorový výstup a bitstream byly otestovány na jednom AV receiveru, Onkyo TX-NR717 přes HDMI, a na jedné televizi Sony, na vícekanálových USB DAC zatím ne (viz docs/DEVICES.md); uvítáme hlášení.",
         "³ Apple dokumentuje prostorový zvuk se sledováním hlavy pro skladby v Dolby Atmos z katalogu Apple Music, nikoli prostorové vykreslování vašich vlastních vícekanálových souborů.",
-        "⁴ Testováno ve foobar2000 2.26 (macOS 27.0.1) bez komponent: soubory DSF, DFF a SACD ISO selžou s hlášením „Unsupported file format“. DSF a DFF se přehrají jen jako PCM 352,8 kHz po samostatné instalaci FFmpeg a jejich přidání do FFmpeg Decoder Wrapperu ve foobar2000; SACD ISO stále selhává."
+        "⁴ Testováno ve foobar2000 2.26 (macOS 27.0.1) bez komponent: soubory DSF, DFF a SACD ISO selžou s hlášením „Unsupported file format“. DSF a DFF se přehrají jen jako PCM 352,8 kHz po samostatné instalaci FFmpeg a jejich přidání do FFmpeg Decoder Wrapperu ve foobar2000; SACD ISO stále selhává.",
+        "⁵ Experimentální. Přehrávají se surové soubory .ac4 a AC-4 v běžných MP4 a M4A; streamy s 29,97 snímku za sekundu a fragmentované MP4 jsou zatím odmítnuty. Immersive Stereo (IMS) hraje jako stereo, s volitelným odhadem, který nedokáže obnovit původní pozice. AC-4 přes HDMI není na žádném receiveru potvrzeno. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Jak to funguje</a> (anglicky)."
       ],
       "sources": "<a href=\"{href.comparison}\">Zdroje a rozsah</a>. Opravy vítáme: <a href=\"{href.issues}\">založte issue</a>."
     },

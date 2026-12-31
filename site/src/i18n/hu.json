@@ -70,6 +70,8 @@
       ],
       "titleBrass": "a Macjén.",
       "lede": "Ingyenes, nyílt forráskódú Mac-lejátszó surround és hi-res zenegyűjteményekhez. Az SACD- és DVD-Video-lemezképek, a DSD, a DTS CD-k, valamint a DTS-HD MA-, TrueHD-, AC-4- és Atmos-fájlok egy könyvtárban kapnak helyet a sztereó albumokkal, AirPodson pedig Térhatású hang szólal meg (fejkövetéssel, ahol a macOS biztosítja azt). A szobakorrekció USB-mikrofonnal méri be a szobát, és minden hangszórót külön korrigál; kikapcsolva marad, amíg Ön be nem kapcsolja. A jelút a fájltól a kimenetig minden lépést megmutat. Angolul és további {languages} nyelven.",
+      "news": "Az elsők között van azon Mac-es zenelejátszók közül, amelyek lejátsszák a Dolby AC-4-et és maguk renderelik a Dolby Atmos-objektumokat (kísérleti).",
+      "newsLink": "Hogyan működik",
       "ask": "Tetszik?",
       "star": "Adjon csillagot a GitHubon",
       "discuss": "Csatlakozzon a beszélgetéshez",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround egy könyvtárban",
-        "text": "Az SACD-lemezképek és az SACD-ről kinyert zenék, a DVD-Video-lemezek, a DTS CD-k, a DTS-HD MA és a TrueHD a sztereó albumok mellett kapnak helyet, és AirPodson az Apple Térhatású hang renderelőjén keresztül szólalnak meg (fejkövetéssel, ahol a macOS biztosítja azt). Ha egy albumból mindkét változat megvan, minden dal csak egyszer szerepel, és a kimenethez illő változat szól."
+        "text": "Az SACD-lemezképek és az SACD-ről kinyert zenék, a DVD-Video-lemezek, a DTS CD-k, a DTS-HD MA és a TrueHD a sztereó albumok mellett kapnak helyet, és AirPodson az Apple Térhatású hang renderelőjén keresztül szólalnak meg (fejkövetéssel, ahol a macOS biztosítja azt). Ha egy albumból mindkét változat megvan, minden dal csak egyszer szerepel, és a kimenethez illő változat szól. A Dolby Atmos- és AC-4-keverékek magán a Macen is renderelhetők 7.1.4-re (kísérleti)."
       },
       {
         "title": "Ellenőrizhető jelút",
@@ -373,7 +375,7 @@
       "intro": "Több Mac-lejátszó is kínál bit-perfect lejátszást. Ez az összehasonlítás azt veti össze, amit az egyes lejátszók saját dokumentációja vagy forráskódja állít. A „Nincs dokumentálva” azt jelenti, hogy a gyártó egyik irányban sem nyilatkozik, nem azt, hogy a funkció hiányzik. A Vespertine konvolúciója a szobakorrekciót szolgálja; hangeffekt-bővítmény nincs benne, egyetlen streamingszolgáltatása, a TIDAL pedig választható, nem hivatalos béta.",
       "hint": "Görgessen a továbbiakért →",
       "region": "Összehasonlító táblázat (oldalra görgethető)",
-      "caption": "A Vespertine hét másik Mac-zenelejátszóval összevetve, az egyes lejátszók saját dokumentációja vagy forráskódja alapján",
+      "caption": "A Vespertine és nyolc másik Mac-es lejátszó összevetése, mindegyik saját dokumentációja vagy forráskódja alapján",
       "feature": "Funkció",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Zárt",
           "Zárt",
           "GPL-2.0",
-          "Zárt"
+          "Zárt",
+          "GPL-2.0"
         ],
         [
           "FLAC / DSD fájlok",
@@ -397,7 +400,8 @@
           "Igen / Igen",
           "Igen / Igen",
           "Igen / Igen",
-          "Igen / Nem⁴"
+          "Igen / Nem⁴",
+          "Igen / Nincs a formátumlistájában"
         ],
         [
           "A DAC mintavételi frekvenciájának automatikus váltása",
@@ -408,7 +412,8 @@
           "Igen",
           "Igen",
           "Igen",
-          "Nincs dokumentálva"
+          "Nincs dokumentálva",
+          "Nem"
         ],
         [
           "Kizárólagos (hog) mód",
@@ -419,7 +424,8 @@
           "Igen",
           "Igen",
           "Igen",
-          "Igen"
+          "Igen",
+          "Csak passthrough esetén"
         ],
         [
           "16/24 bites PCM a minták módosítása nélkül",
@@ -430,6 +436,7 @@
           "Alkalmazáson belüli loopback-teszt",
           "Gyártói állítás",
           "Alkalmazáson belüli jelző",
+          "Nincs dokumentálva",
           "Nincs dokumentálva"
         ],
         [
@@ -441,7 +448,8 @@
           "Igen",
           "Nincs dokumentálva",
           "Igen",
-          "Nincs dokumentálva"
+          "Nincs dokumentálva",
+          "Igen"
         ],
         [
           "Apple Térhatású hang helyi surround fájlokhoz",
@@ -452,7 +460,44 @@
           "Nincs dokumentálva",
           "Nincs dokumentálva",
           "Igen",
+          "Nincs dokumentálva",
           "Nincs dokumentálva"
+        ],
+        [
+          "Dolby AC-4-fájlok",
+          "Kísérleti: A-JOC 7.1.4-re, IMS sztereóként⁵",
+          "Nincs dokumentálva",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nem (nincs AC-4-dekóder a forráskódjában)",
+          "Nincs a formátumlistájában",
+          "Nem (nincs AC-4-dekóder a forráskódjában)"
+        ],
+        [
+          "Dolby Atmos-objektumok helyi renderelése (Dolby Digital Plus)",
+          "Igen: a macOS renderelője vagy saját 7.1.4",
+          "Csak katalógusbeli Atmos³",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs dokumentálva",
+          "Nincs dokumentálva",
+          "Nincs dokumentálva"
+        ],
+        [
+          "Dolby TrueHD / DTS-HD MA-fájlok",
+          "Igen / Igen (Atmos és DTS:X: alapcsatornák)",
+          "Nincs dokumentálva",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Nincs a formátumlistájában",
+          "Igen / Igen",
+          "TrueHD Matroskában / Nincs dokumentálva",
+          "Igen / Igen"
         ],
         [
           "Hi-res fájlelemzés",
@@ -463,7 +508,8 @@
           "Igen",
           "Nincs dokumentálva",
           "Nem (csak élő spektrum)",
-          "Nem (csak élő spektrum)"
+          "Nem (csak élő spektrum)",
+          "Nincs dokumentálva"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Igen",
           "Nem",
           "Nem",
-          "Nem⁴"
+          "Nem⁴",
+          "Nincs a formátumlistájában"
         ],
         [
           "Szobakorrekció",
@@ -485,6 +532,7 @@
           "Nem (szándékosan)",
           "Nincs dokumentálva",
           "Nem",
+          "Nincs dokumentálva",
           "Nincs dokumentálva"
         ],
         [
@@ -496,7 +544,8 @@
           "Nem / Nem",
           "Nincs dokumentálva / Nincs dokumentálva",
           "Nem / Nem",
-          "Nincs dokumentálva / Audio Units"
+          "Nincs dokumentálva / Audio Units",
+          "Nincs dokumentálva / Nincs dokumentálva"
         ],
         [
           "Streamingszolgáltatások",
@@ -507,14 +556,16 @@
           "Nem (helyi + UPnP)",
           "Nem (internetes rádió)",
           "Nem (internetes rádió)",
-          "Nem (internetes rádió)"
+          "Nem (internetes rádió)",
+          "Nincs dokumentálva"
         ]
       ],
       "notes": [
         "¹ Az Apple Music macOS 27 alatt 16/24 biten bitre pontos volt <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">az ASR-en közölt külső loopback-tesztekben</a>, 100%-os hangerőn. Ez nem a Vespertine mérése; az eredeti beszámolót ehhez a frissítéshez nem lehetett függetlenül újraellenőrizni. Macen továbbra sincs automatikus frekvenciaváltás, hog mód, FLAC és DSD.",
         "² A térhatású kimenetet és a bitstreamet egy AV-erősítőn, egy HDMI-n csatlakozó Onkyo TX-NR717-en, valamint egy Sony tévén teszteltük, többcsatornás USB DAC-okon még nem (lásd: docs/DEVICES.md); visszajelzéseket várunk.",
         "³ Az Apple a fejkövetéses Térhatású hangot az Apple Music katalógusában lévő Dolby Atmos-számokhoz dokumentálja, a saját többcsatornás fájlok térbeli renderelését nem.",
-        "⁴ foobar2000 2.26-on tesztelve (macOS 27.0.1), komponensek nélkül: a DSF-, DFF- és SACD ISO-fájlok „Unsupported file format” hibával nem nyílnak meg. A DSF és a DFF csak 352,8 kHz-es PCM-ként szól, miután az FFmpeget külön telepítjük, és hozzáadjuk őket a foobar2000 FFmpeg Decoder Wrapperéhez; az SACD ISO továbbra is hibát ad."
+        "⁴ foobar2000 2.26-on tesztelve (macOS 27.0.1), komponensek nélkül: a DSF-, DFF- és SACD ISO-fájlok „Unsupported file format” hibával nem nyílnak meg. A DSF és a DFF csak 352,8 kHz-es PCM-ként szól, miután az FFmpeget külön telepítjük, és hozzáadjuk őket a foobar2000 FFmpeg Decoder Wrapperéhez; az SACD ISO továbbra is hibát ad.",
+        "⁵ Kísérleti. A nyers .ac4-fájlok és a szokásos MP4-ben és M4A-ban lévő AC-4 lejátszható; a másodpercenként 29,97 képkockás streameket és a töredezett MP4-et egyelőre elutasítja. Az Immersive Stereo (IMS) sztereóként szól, egy opcionális becsléssel, amely nem tudja visszaállítani az eredeti pozíciókat. Az AC-4 HDMI-n át egyetlen erősítőn sincs megerősítve. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Hogyan működik</a> (angolul)."
       ],
       "sources": "<a href=\"{href.comparison}\">Források és hatókör</a>. Javításokat szívesen fogadunk: <a href=\"{href.issues}\">nyisson hibajegyet</a>."
     },
