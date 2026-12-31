@@ -3,6 +3,7 @@
 // github.com/vespertineapp/ac4-decoder, both 0.1.0, 31 December 2026). Change a number there first, then here.
 // Strings are trusted HTML. Listed in guides.ts (one spread), so the sitemap, llms.txt and the English footer read them.
 import type { Guide } from './guides';
+import { markdownish } from '../lib/text';
 
 /**
  * Release day: set to true when the Vespertine with Bedhold is out. Every page, the English home page line and
@@ -314,35 +315,34 @@ func preview(_ data: Data, tables: URL) throws -> [Float] {
 
 /** The section in /llms-full.txt (src/lib/llms.ts), from the same words as the pages. */
 export function techLlms() {
-  const strip = (s: string) => s.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)').replace(/<[^>]+>/g, '');
   const site = 'https://vespertineapp.com';
   return `## Open-source technology from Vespertine
 
-${strip(hub.lede)} Overview: ${site}${techPaths.index}
+${markdownish(hub.lede)} Overview: ${site}${techPaths.index}
 
 ### Bedhold (BedHold™)
 
 ${site}${techPaths.bedhold} · code: ${repos.bedhold} · Apache-2.0 · C11 and Swift · version 0.1.0. ${bedholdStatus.long}
 
-${strip(hub.bedhold.text)}
+${markdownish(hub.bedhold.text)}
 
-${bedhold.does.items.map((li) => `- ${strip(li)}`).join('\n')}
+${bedhold.does.items.map((li) => `- ${markdownish(li)}`).join('\n')}
 
-Measured: ${bedhold.measured.facts.map(([k, v]) => `${k}: ${strip(v)}`).join(' ')}
+Measured: ${bedhold.measured.facts.map(([k, v]) => `${k}: ${markdownish(v)}`).join(' ')}
 
-Limits: ${bedhold.measured.limits.map(strip).join(' ')} ${strip(bedhold.does.prior)}
+Limits: ${bedhold.measured.limits.map(markdownish).join(' ')} ${markdownish(bedhold.does.prior)}
 
 ### Vespertine AC-4
 
 ${site}${techPaths.ac4} · code: ${repos.ac4} · GPL-3.0-or-later · C11 interface, C++20 engine, Swift package, ac4 command line · version 0.1.0.
 
-${strip(ac4.lede)} ${strip(ac4.today)}
+${markdownish(ac4.lede)} ${markdownish(ac4.today)}
 
 ${ac4.what.rows.map(([a, b, r]) => `- ${a}: ${b}. Checked on recordings: ${r}.`).join('\n')}
 
-How close: ${ac4.close.headline.map(([n, t]) => `${n} ${t}`).join(' ')} ${ac4.close.details.map(strip).join(' ')} ${strip(ac4.close.honest)}
+How close: ${ac4.close.headline.map(([n, t]) => `${n} ${t}`).join(' ')} ${ac4.close.details.map(markdownish).join(' ')} ${markdownish(ac4.close.honest)}
 
-Limits: ${ac4.limits.items.map(strip).join(' ')}
+Limits: ${ac4.limits.items.map(markdownish).join(' ')}
 
 ${techTrademarks.both}`;
 }
