@@ -159,6 +159,14 @@ Run `swift test --package-path Packages/VespertineKit --filter 'AC4OutputTests|A
 
 **Hardware verification remains open.** Check the advertised formats first. Use an isolated HDMI analyser before monitoring with speakers. Confirm the non-audio flag, payload, receiver lock, sample clock, channel identification, seek and recovery after a cable change. Keep ordinary PCM outputs out of this test. A byte match alone cannot demonstrate a physical link or a particular receiver's object rendering.
 
+### Comparing objects and channels
+
+For a local scene with two working presentations, the signal path offers **Off**, **Objects** and **Channel mix**. Call `PlaybackEngine.setSceneMix(_:)` to select one. `SignalPath.sceneMix` is the requested selection, or nil when unavailable. The selection belongs to the playback engine and carries across tracks and output changes. A damaged scene falls back automatically. A receiver, system renderer or network read-ahead decoder has no comparison control.
+
+Both alternatives use the same packets and speaker layout. On the decode worker, compare their K-weighted power over aligned 50 ms blocks at 48 kHz, excluding LFE. Scale all channel samples together between half and twice unity. Hold the estimate during silence. Gain changes and switches take 240 frames. Reversing during a switch continues from the current blend. Already buffered output plays through before the switch reaches the speakers. The meter runs before output folding and room processing. This match cannot guarantee equal loudness after those stages.
+
+Off uses ordinary recovery. Comparison adds no packet decoder. Seeking with comparison active can replay a long history. Run `SceneMixTests` with the scene fixture described below for both codecs. The tests compare against separate channel decodes and the packet renderers, include rapid changes, and use simulated output for transport checks.
+
 ### Recovery during object playback
 
 Run `swift test --filter 'SceneRecoveryTests|SceneRegressionTests|TrueHDObjectTests|JOCPlaybackTests'` in the engine package. Set `VESPERTINE_TRUEHD_SCENE` to the local scene described in `TrueHDScene.swift`. The tests work on temporary copies. Keep the original out of version control.
