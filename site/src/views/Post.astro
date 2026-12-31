@@ -12,6 +12,7 @@ import { guides } from '../data/guides';
 import { innerGraph, ids } from '../lib/seo';
 import { blog, posts } from '../data/blog';
 import { sceneShots } from '../lib/shots';
+import { techPostAside } from '../data/technology';
 
 const updated = guides.find((g) => g.path === c.path)!.updated;
 const published = posts.find((p) => p.path === c.path)!.published;
@@ -71,6 +72,7 @@ const jsonLd = innerGraph({
           </section>
         ))}
         <p set:html={c.notice} />
+        <aside aria-label="Related" data-placement="post-technology" style="margin-top:40px;padding-top:24px;border-top:1px solid var(--line)"><p set:html={techPostAside} /></aside>
       </div>
     </div>
   </article>
