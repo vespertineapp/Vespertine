@@ -13,7 +13,7 @@ import Testing
 
 /// Writes transport streams for tests (ISO/IEC 13818-1).
 enum TSMux {
-    enum Marking { case dvb, registration, none }
+    enum Marking { case dvb, registration, none, ac3 }
     struct Stream { var pid: Int; var marking: Marking; var language: String?; var frames: [[UInt8]] }
 
     static func crc32(_ b: [UInt8]) -> [UInt8] {
@@ -39,10 +39,11 @@ enum TSMux {
             switch s.marking {
             case .dvb: d += [0x7F, 0x01, 0x15]
             case .registration: d += [0x05, 0x04] + Array("AC-4".utf8)
-            case .none: break
+            case .none, .ac3: break
             }
             if let language = s.language { d += [0x0A, 0x04] + Array(language.utf8) + [0] }
-            body += [0x06, 0xE0 | UInt8(s.pid >> 8), UInt8(s.pid & 0xFF), 0xF0 | UInt8(d.count >> 8), UInt8(d.count & 0xFF)] + d
+            // stream_type 0x81: ATSC's AC-3.
+            body += [s.marking == .ac3 ? 0x81 : 0x06, 0xE0 | UInt8(s.pid >> 8), UInt8(s.pid & 0xFF), 0xF0 | UInt8(d.count >> 8), UInt8(d.count & 0xFF)] + d
         }
         return section(2, id: number, body)
     }

@@ -260,8 +260,10 @@ public actor LibraryScanner {
                     return k.size == size && abs(k.modified.timeIntervalSince(modified)) < 0.001 && !k.isMissing && !coverAppeared(k, url)
                 }) { continue }
                 toRead.append(url)
-            } else if let locations = imageTracks[url.path] {
-                // A disc image (or VIDEO_TS) read before: unchanged when every one of its tracks is.
+            } else if var locations = imageTracks[url.path] {
+                // A disc image (or VIDEO_TS) read before: unchanged when every one of its tracks is. A file whose default
+                // stream keeps the file's own location (`ContainerStreamTracks`) has that track too.
+                if known[url.path] != nil { locations.append(url.path) }
                 locations.forEach { seen.insert($0) }
                 if locations.allSatisfy({ location in
                     guard let k = known[location] else { return false }
@@ -333,8 +335,10 @@ public actor LibraryScanner {
                         if let cue = cueByAudio[url.path] {
                             for entry in cue.tracks { seen.remove("\(url.path)#\(entry.number)") }
                         }
-                        // Likewise an SACD image re-read with fewer tracks (or none: it's no longer an SACD).
+                        // Likewise an SACD image re-read with fewer tracks (or none: it's no longer an SACD), or a file
+                        // with several streams that no longer has the one at its own location.
                         for location in imageTracks[url.path] ?? [] { seen.remove(location) }
+                        if imageTracks[url.path] != nil { seen.remove(url.path) }
                         for track in tracks { seen.insert(track.location) }
                         let kept = skipping ? tracks.filter(MusicFinder.keepsInLibrary) : tracks
                         summary.skipped += tracks.count - kept.count
@@ -711,11 +715,13 @@ public actor LibraryScanner {
         }
         guard let cue else {
             if let container {
-                return ContainerStreamTracks.split(base, url: url, streams: container.streams)
+                return ContainerStreamTracks.split(base, url: url, streams: container.streams, plainStream: container.plainStream)
             }
-            // An AC-4 stream with several presentations (languages, a commentary, layouts): one track for each.
+            // An AC-4 stream with several presentations (languages, a commentary, layouts): one track for each. The one that
+            // plays by default stays the file's track.
             if remote == nil, ac4Extensions.contains(ext) {
-                return ContainerStreamTracks.split(base, url: url, streams: SourceInspector.ac4PresentationStreams(in: url))
+                let versions = SourceInspector.ac4PresentationStreams(in: url)
+                return ContainerStreamTracks.split(base, url: url, streams: versions, plainStream: versions.first { $0.isDefault }?.index)
             }
             return [base]
         }

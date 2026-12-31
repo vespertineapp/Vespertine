@@ -52,6 +52,29 @@ struct AC4PresentationTests {
         Self.refused(ts, stream: AC4Presentations.stream(pid: 0x102, presentation: 1))
     }
 
+    @Test("A transport stream with one other stream keeps that stream at the file's location when its AC-4 is listed beside it")
+    func plainStream() throws {
+        // Dolby Digital beside AC-4: before AC-4 was listed, the file was that one stream's track, at the file's location.
+        let ac3 = [UInt8](try Data(contentsOf: Bundle.module.url(forResource: "dolby-digital-tones.ac3", withExtension: nil, subdirectory: "Fixtures")!))
+        let ac4 = AC4TransportTests.frames
+        let pieces = (0..<ac4.count).map { i in Array(ac3[(ac3.count * i / ac4.count)..<(ac3.count * (i + 1) / ac4.count)]) }
+        let packets = TSMux.mux([[.init(pid: 0x101, marking: .ac3, language: nil, frames: pieces),
+                                  .init(pid: 0x102, marking: .dvb, language: "eng", frames: ac4)]])
+        let ts = try AC4TransportTests.write(packets.flatMap { $0 }, "ts")
+        defer { try? FileManager.default.removeItem(at: ts) }
+        let inspection = try SourceInspector.inspectContainer(ts)
+        let dolby = try #require(inspection.streams.first { $0.codec == "Dolby Digital" })
+        #expect(inspection.streams.map(\.index) == [dolby.index, AC4TransportStream.indexBase + 0x102])
+        #expect(inspection.plainStream == dolby.index)
+        // With none picked, it is that stream that plays.
+        #expect(try SourceOpener.probe(ts).format.codec == "Dolby Digital")
+
+        // AC-4 alone: its stream is the file's.
+        let alone = try AC4TransportTests.write(TSMux.mux([[.init(pid: 0x102, marking: .dvb, language: "eng", frames: ac4)]]).flatMap { $0 }, "ts")
+        defer { try? FileManager.default.removeItem(at: alone) }
+        #expect(try SourceInspector.inspectContainer(alone).plainStream == AC4TransportStream.indexBase + 0x102)
+    }
+
     static func refused(_ url: URL, stream: Int) {
         do { _ = try AC4TransportTests.decode(url, stream: stream); Issue.record("\(url.lastPathComponent) #\(stream) played") }
         catch let error as SourceOpenerError {

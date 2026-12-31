@@ -790,6 +790,9 @@ public enum SourceInspector {
         package let duration: Double
         package let streams: [ContainerAudioStream]
         package let tags: [String: String]
+        /// The stream that plays when none is picked, when its track keeps the file's own location: the file was listed as
+        /// that one track before its AC-4 streams were (see `ContainerStreamTracks`). nil: every stream is told by its index.
+        package var plainStream: Int? = nil
     }
 
     /// A transport stream's AC-4 streams that the decoder here can open, as a stream picker lists them.
@@ -812,9 +815,12 @@ public enum SourceInspector {
         if let ac4 = source.pcm as? AC4Decoder, ac4.transportPID != nil {
             // AC-4 in a transport stream: its AC-4 streams, and any FFmpeg can decode beside them.
             let others = FFmpegDecoder(url: url)
-            let streams = ((try? others.open()) != nil ? others.streams() : []) + transportStreams(url)
+            let opened = (try? others.open()) != nil
+            let ac4Streams = transportStreams(url)
+            // With none picked, the first AC-4 stream plays (its first presentation that decodes): the first listed.
             return ContainerInspection(format: source.format, duration: Double(ac4.length) / source.format.sampleRate,
-                                       streams: streams, tags: (try? others.open()) != nil ? tags(others) : [:])
+                                       streams: (opened ? others.streams() : []) + ac4Streams, tags: opened ? tags(others) : [:],
+                                       plainStream: ac4Streams.first?.index)
         }
         // A local object render still needs the original demuxer for track tags and stream selection.
         let decoder: FFmpegDecoder
@@ -823,8 +829,11 @@ public enum SourceInspector {
             decoder = FFmpegDecoder(url: url, stream: source.selectedStream)
             try decoder.open()
         } else { throw SourceOpenerError.unsupported(url) }
+        let streams = decoder.streams(), ac4Streams = transportStreams(url)
+        // A file FFmpeg lists one stream of was that one track before its AC-4 streams were listed: it keeps the file's location.
         return ContainerInspection(format: source.format, duration: Double(decoder.length) / source.format.sampleRate,
-                                   streams: decoder.streams() + transportStreams(url), tags: tags(decoder))
+                                   streams: streams + ac4Streams, tags: tags(decoder),
+                                   plainStream: streams.count == 1 && !ac4Streams.isEmpty ? streams[0].index : nil)
     }
 
     /// Container tags for files the tag reader doesn't know (Matroska …): title, artist, album, date, track.
