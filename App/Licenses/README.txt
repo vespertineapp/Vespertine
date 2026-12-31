@@ -13,4 +13,7 @@ for copies distributed in binary form:
 - FFmpeg-LGPL-2.1.txt: the license of the FFmpeg decoders built by scripts/build-dts-decoder.sh, and of the DST
   decoder for SACD images taken from FFmpeg's (Packages/VespertineKit/Sources/CVespertineDTS/vespertine_dst.c).
 
+- IAMF.txt: the BSD 3-Clause Clear licence and the Alliance for Open Media Patent License 1.0 for the IAMF speaker
+  matrices and panning rules adapted from IAMF Tools and the Open Audio Renderer (see THIRD-PARTY-NOTICES.md).
+
 Sources of the LGPL components are linked from THIRD-PARTY-NOTICES.md; the FFmpeg source is attached to each GitHub release.

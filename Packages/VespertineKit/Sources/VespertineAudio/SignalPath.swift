@@ -277,7 +277,7 @@ public struct SignalPath: Sendable, Hashable {
 
     /// True only when every sample reaches the DAC unaltered.
     public var isBitPerfect: Bool {
-        if renderer != nil || convertedByServer { return false }
+        if renderer != nil || convertedByServer || source.codec.hasPrefix("Eclipsa Audio (IAMF)") { return false }
         if let group { return groupIsBitPerfect(group) }
         if plan.mode == .bitstream { return verifiedCarrier }
         guard transition?.audible != true, !faderRamping, foldedOnto == nil, deviceProfile.canBeBitPerfect, applied.physicalFormatKnown, applied.exclusive || !otherAppsPlaying, !modifiesSamples,
