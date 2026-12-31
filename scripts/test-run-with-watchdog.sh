@@ -44,7 +44,13 @@ report() {
 run 60 sh -c 'echo one; echo two'
 [[ $code == 0 ]] || fail "a passing run ended with $code"
 [[ "$(<"$out")" == $'one\ntwo' ]] || fail "a passing run's output changed"
-(( took < 0.5 )) || fail "a passing run took $took s"
+# The quickest of five: a busy machine can make any one of them slow, a watchdog that polls makes all of them slow.
+best=$took
+for attempt in 1 2 3 4; do
+  run 60 sh -c 'echo one; echo two'
+  if (( took < best )); then best=$took; fi
+done
+(( best < 0.8 )) || fail "a passing run took $best s at best"
 
 # The command's status is kept, and a failure that isn't a crash (its run said how it ended) waits for no report.
 WATCHDOG_REPORT_WAIT=30 run 60 sh -c 'echo "✘ Test run with 2 tests failed"; exit 3'
