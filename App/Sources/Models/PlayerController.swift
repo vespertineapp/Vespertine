@@ -976,6 +976,14 @@ final class PlayerController {
         countSkip()
         if i + 1 < queue.count { currentIndex = i + 1; start(queue[i + 1]) }
         else if repeatMode == .all, receiverSession == nil, let first = queue.first { currentIndex = 0; start(first) }
+        else if receiverSession == nil {
+            // Past the last song the queue ends, as it does when that song plays out (an album, a playlist, search results
+            // alike): playback stops with the song still shown, and Play starts the queue over from its first song.
+            stop()
+            playedToEnd = true
+            lastFM.playbackEnded()
+            updateNowPlayingInfo()
+        }
     }
 
     /// Next pressed on a song heard for a moment, before it counted as a play: one skip more for it, as Music counts them.
