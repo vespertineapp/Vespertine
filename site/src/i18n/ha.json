@@ -70,6 +70,8 @@
       ],
       "titleBrass": "a kan Mac ɗinku.",
       "lede": "Mai kunna kiɗa na Mac, kyauta kuma buɗaɗɗen tushe, don tarin kiɗan kewaye da hi-res. Kwafin faifan SACD da DVD-Video, DSD, DTS CD, fayilolin DTS-HD MA, TrueHD, AC-4 da Atmos suna zama a laburare ɗaya tare da kundayenku na stereo, tare da Spatial Audio a AirPods (mai bin motsin kai a inda macOS ya samar da shi). Gyaran sautin ɗaki yana auna ɗakinku da makirufo na USB kuma yana gyara kowace lasifika; a kashe yake har sai kun kunna shi. Hanyar sigina tana nuna kowane mataki daga fayil zuwa fitarwa. A Turanci da wasu harsuna {languages}.",
+      "news": "Ɗaya daga cikin manhajojin kiɗa na farko a Mac da ke kunna Dolby AC-4 kuma suke sarrafa abubuwan Dolby Atmos da kansu (na gwaji).",
+      "newsLink": "Yadda yake aiki",
       "ask": "Ya burge ku?",
       "star": "Ba shi tauraro a GitHub",
       "discuss": "Shiga tattaunawar",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Kiɗan kewaye a laburare ɗaya",
-        "text": "Kwafin SACD da waƙoƙin da aka ciro daga gare su, faifan DVD-Video, DTS CD, DTS-HD MA da TrueHD suna zama kusa da kundayenku na stereo kuma su kunna ta na'urar sarrafa Spatial Audio ta Apple a AirPods (mai bin motsin kai a inda macOS ya samar da shi). Idan kundi yana da nau'ukan biyu, kowace waƙa tana bayyana sau ɗaya kuma nau'in da ya dace da fitarwarku ne yake kunnawa."
+        "text": "Kwafin SACD da waƙoƙin da aka ciro daga gare su, faifan DVD-Video, DTS CD, DTS-HD MA da TrueHD suna zama kusa da kundayenku na stereo kuma su kunna ta na'urar sarrafa Spatial Audio ta Apple a AirPods (mai bin motsin kai a inda macOS ya samar da shi). Idan kundi yana da nau'ukan biyu, kowace waƙa tana bayyana sau ɗaya kuma nau'in da ya dace da fitarwarku ne yake kunnawa. Haka kuma ana iya sarrafa gaurayen Dolby Atmos da AC-4 a kan Mac ɗin kansa zuwa 7.1.4 (na gwaji)."
       },
       {
         "title": "Hanyar sigina da za ku bincika",
@@ -373,7 +375,7 @@
       "intro": "Manhajojin kunna kiɗa da dama a Mac suna bayar da kunnawa bit-perfect. Wannan kwatancen yana nuna abin da takardun kowace manhaja ko lambar tushenta suka ce. “Ba a bayyana a takardu ba” yana nufin mai samarwa bai faɗi ko akwai ko babu ba, ba wai babu fasalin ba. Convolution na Vespertine don gyaran sautin ɗaki ne; ba shi da ƙarin manhajojin tasirin sauti, kuma sabis ɗin yaɗa kiɗa ɗaya tilo da yake da shi, TIDAL, beta ce ta zaɓi wadda ba ta hukuma ba.",
       "hint": "Gungura don ganin ƙari →",
       "region": "Jadawalin kwatance (yana gungurawa a kwance)",
-      "caption": "Kwatancen Vespertine da wasu manhajojin kiɗa bakwai na Mac, daga takardun kowace manhaja ko lambar tushenta",
+      "caption": "Kwatancen Vespertine da wasu manhajoji takwas na Mac, daga takardun kowace manhaja ko lambar tushenta",
       "feature": "Fasali",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Rufaffe",
           "Rufaffe",
           "GPL-2.0",
-          "Rufaffe"
+          "Rufaffe",
+          "GPL-2.0"
         ],
         [
           "Fayilolin FLAC / DSD",
@@ -397,7 +400,8 @@
           "I / I",
           "I / I",
           "I / I",
-          "I / A'a⁴"
+          "I / A'a⁴",
+          "I / Ba ya cikin jerin tsarukansa"
         ],
         [
           "Sauya ƙimar samfuri ta DAC ta atomatik",
@@ -408,7 +412,8 @@
           "I",
           "I",
           "I",
-          "Ba a bayyana a takardu ba"
+          "Ba a bayyana a takardu ba",
+          "A'a"
         ],
         [
           "Yanayin keɓe (hog)",
@@ -419,7 +424,8 @@
           "I",
           "I",
           "I",
-          "I"
+          "I",
+          "Sai a passthrough kawai"
         ],
         [
           "PCM na bit 16/24 ba tare da sauya samfuran sauti ba",
@@ -430,6 +436,7 @@
           "Gwajin Loopback a cikin manhajar",
           "Da'awar mai samarwa",
           "Alamar nuni a cikin manhajar",
+          "Ba a bayyana a takardu ba",
           "Ba a bayyana a takardu ba"
         ],
         [
@@ -441,7 +448,8 @@
           "I",
           "Ba a bayyana a takardu ba",
           "I",
-          "Ba a bayyana a takardu ba"
+          "Ba a bayyana a takardu ba",
+          "I"
         ],
         [
           "Apple Spatial Audio don kiɗan kewaye na gida",
@@ -452,7 +460,44 @@
           "Ba a bayyana a takardu ba",
           "Ba a bayyana a takardu ba",
           "I",
+          "Ba a bayyana a takardu ba",
           "Ba a bayyana a takardu ba"
+        ],
+        [
+          "Fayilolin Dolby AC-4",
+          "Na gwaji: A-JOC zuwa 7.1.4, IMS a matsayin sitiriyo⁵",
+          "Ba a bayyana a takardu ba",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "A'a (babu mai fassara AC-4 a lambar tushenta)",
+          "Ba ya cikin jerin tsarukansa",
+          "A'a (babu mai fassara AC-4 a lambar tushenta)"
+        ],
+        [
+          "Sarrafa abubuwan Dolby Atmos a cikin Mac (Dolby Digital Plus)",
+          "I: mai sarrafawa na macOS ko nasa 7.1.4",
+          "Atmos na tarin waƙoƙin sabis kaɗai³",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba a bayyana a takardu ba",
+          "Ba a bayyana a takardu ba",
+          "Ba a bayyana a takardu ba"
+        ],
+        [
+          "Fayilolin Dolby TrueHD / DTS-HD MA",
+          "I / I (Atmos da DTS:X: tushen tashoshi)",
+          "Ba a bayyana a takardu ba",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "Ba ya cikin jerin tsarukansa",
+          "I / I",
+          "TrueHD a cikin Matroska / Ba a bayyana a takardu ba",
+          "I / I"
         ],
         [
           "Nazarin fayilolin hi-res",
@@ -463,7 +508,8 @@
           "I",
           "Ba a bayyana a takardu ba",
           "A'a (bakan mita kai tsaye kaɗai)",
-          "A'a (bakan mita kai tsaye kaɗai)"
+          "A'a (bakan mita kai tsaye kaɗai)",
+          "Ba a bayyana a takardu ba"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "I",
           "A'a",
           "A'a",
-          "A'a⁴"
+          "A'a⁴",
+          "Ba ya cikin jerin tsarukansa"
         ],
         [
           "Gyaran sautin ɗaki",
@@ -485,6 +532,7 @@
           "A'a (da gangan aka tsara haka)",
           "Ba a bayyana a takardu ba",
           "A'a",
+          "Ba a bayyana a takardu ba",
           "Ba a bayyana a takardu ba"
         ],
         [
@@ -496,7 +544,8 @@
           "A'a / A'a",
           "Ba a bayyana a takardu ba / Ba a bayyana a takardu ba",
           "A'a / A'a",
-          "Ba a bayyana a takardu ba / Audio Units"
+          "Ba a bayyana a takardu ba / Audio Units",
+          "Ba a bayyana a takardu ba / Ba a bayyana a takardu ba"
         ],
         [
           "Sabis na yaɗa kiɗa",
@@ -507,14 +556,16 @@
           "A'a (na gida + UPnP)",
           "A'a (rediyon intanet)",
           "A'a (rediyon intanet)",
-          "A'a (rediyon intanet)"
+          "A'a (rediyon intanet)",
+          "Ba a bayyana a takardu ba"
         ]
       ],
       "notes": [
         "¹ Apple Music a macOS 27 ya kasance daidai bit da bit a bit 16/24 a <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">gwaje-gwajen loopback na wasu masu zaman kansu da aka ruwaito a ASR</a>, da ƙarar sauti a 100%. Wannan ba ma'aunin Vespertine ba ne; ba a iya sake tantance rahoton asali ta hanya mai zaman kanta don wannan sabuntawa ba. Har yanzu babu sauya ƙimar samfuri ta atomatik, yanayin hog, FLAC ko DSD a Mac.",
         "² An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni.",
         "³ Apple ya bayyana Spatial Audio mai bin motsin kai don waƙoƙin Dolby Atmos a tarin waƙoƙin Apple Music, ba sarrafa fayilolinku masu tashoshi da yawa zuwa sautin sararin samaniya ba.",
-        "⁴ An gwada a foobar2000 2.26 (macOS 27.0.1), ba tare da ƙarin sassa ba: fayilolin DSF, DFF da SACD ISO sun kasa kunnawa da saƙon “Ba a tallafa wa tsarin fayil ba”. DSF da DFF suna kunnawa a matsayin PCM na 352.8 kHz kaɗai bayan an girka FFmpeg dabam kuma an ƙara su cikin FFmpeg Decoder Wrapper nasa; SACD ISO har yanzu yana kasa kunnawa."
+        "⁴ An gwada a foobar2000 2.26 (macOS 27.0.1), ba tare da ƙarin sassa ba: fayilolin DSF, DFF da SACD ISO sun kasa kunnawa da saƙon “Ba a tallafa wa tsarin fayil ba”. DSF da DFF suna kunnawa a matsayin PCM na 352.8 kHz kaɗai bayan an girka FFmpeg dabam kuma an ƙara su cikin FFmpeg Decoder Wrapper nasa; SACD ISO har yanzu yana kasa kunnawa.",
+        "⁵ Na gwaji. Ana kunna ɗanyun fayilolin .ac4 da AC-4 a cikin MP4 da M4A na yau da kullum; a yanzu ana ƙin rafuka masu firam 29.97 a daƙiƙa da MP4 da aka yanyanka. Immersive Stereo (IMS) yana kunnawa a matsayin sitiriyo, tare da kiyasi na zaɓi wanda ba zai iya dawo da asalin wurare ba. Ba a tabbatar da AC-4 ta HDMI a kowane na'urar karɓa ba. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Yadda yake aiki</a> (da Turanci)."
       ],
       "sources": "<a href=\"{href.comparison}\">Tushe da iyakar kwatancen</a>. Ana maraba da gyara: <a href=\"{href.issues}\">buɗe batun matsala</a>."
     },

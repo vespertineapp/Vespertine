@@ -70,6 +70,8 @@
       ],
       "titleBrass": "på Macen din.",
       "lede": "Den gratis Mac-spilleren med åpen kildekode for surround- og hi-res-musikksamlinger. SACD- og DVD-Video-platebilder, DSD, DTS-CD-er og DTS-HD MA-, TrueHD-, AC-4- og Atmos-filer deler ett bibliotek med stereoalbumene dine, med romlig lyd på AirPods (hodesporet der macOS støtter det). Romkorrigering måler rommet ditt med en USB-mikrofon og korrigerer hver høyttaler; den er av til du slår den på. En signalvei viser hvert steg fra fil til utgang. På engelsk og {languages} andre språk.",
+      "news": "En av de første musikkspillerne for Mac som spiller Dolby AC-4 og selv rendrer Dolby Atmos-objekter (eksperimentelt).",
+      "newsLink": "Slik virker det",
       "ask": "Liker du den?",
       "star": "Gi den en stjerne på GitHub",
       "discuss": "Bli med i diskusjonen",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround i ett bibliotek",
-        "text": "SACD-platebilder og -rips, DVD-Video-plater, DTS-CD-er, DTS-HD MA og TrueHD står side om side med stereoalbumene dine og spilles gjennom Apples renderer for romlig lyd på AirPods (hodesporet der macOS støtter det). Finnes et album i begge versjoner, vises hver sang én gang, og riktig versjon spilles for utgangen din."
+        "text": "SACD-platebilder og -rips, DVD-Video-plater, DTS-CD-er, DTS-HD MA og TrueHD står side om side med stereoalbumene dine og spilles gjennom Apples renderer for romlig lyd på AirPods (hodesporet der macOS støtter det). Finnes et album i begge versjoner, vises hver sang én gang, og riktig versjon spilles for utgangen din. Dolby Atmos- og AC-4-mikser kan også rendres på selve Mac-en, til 7.1.4 (eksperimentelt)."
       },
       {
         "title": "En signalvei du kan kontrollere",
@@ -373,7 +375,7 @@
       "intro": "Flere Mac-spillere tilbyr bitperfekt avspilling. Denne sammenligningen bygger på det hver spillers egen dokumentasjon eller kildekode sier. «Ikke dokumentert» betyr at leverandøren ikke sier noe om det, ikke at funksjonen mangler. Vespertine bruker konvolusjon til romkorrigering, men har ikke lydeffekt-plugins, og den eneste strømmetjenesten, TIDAL, er en valgfri, uoffisiell beta.",
       "hint": "Rull for mer →",
       "region": "Sammenligningstabell (rulles sidelengs)",
-      "caption": "Vespertine sammenlignet med sju andre musikkspillere for Mac, basert på hver spillers egen dokumentasjon eller kildekode",
+      "caption": "Vespertine sammenlignet med åtte andre spillere for Mac, ut fra hver spillers egen dokumentasjon eller kildekode",
       "feature": "Funksjon",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Lukket",
           "Lukket",
           "GPL-2.0",
-          "Lukket"
+          "Lukket",
+          "GPL-2.0"
         ],
         [
           "FLAC-/DSD-filer",
@@ -397,7 +400,8 @@
           "Ja / Ja",
           "Ja / Ja",
           "Ja / Ja",
-          "Ja / Nei⁴"
+          "Ja / Nei⁴",
+          "Ja / Ikke på formatlisten"
         ],
         [
           "Automatisk bytte av samplingsfrekvens på DAC-en",
@@ -408,7 +412,8 @@
           "Ja",
           "Ja",
           "Ja",
-          "Ikke dokumentert"
+          "Ikke dokumentert",
+          "Nei"
         ],
         [
           "Eksklusiv modus (hog)",
@@ -419,7 +424,8 @@
           "Ja",
           "Ja",
           "Ja",
-          "Ja"
+          "Ja",
+          "Bare ved passthrough"
         ],
         [
           "16/24-bit PCM uten at samplene endres",
@@ -430,6 +436,7 @@
           "Loopbacktest i appen",
           "Leverandørens påstand",
           "Indikator i appen",
+          "Ikke dokumentert",
           "Ikke dokumentert"
         ],
         [
@@ -441,7 +448,8 @@
           "Ja",
           "Ikke dokumentert",
           "Ja",
-          "Ikke dokumentert"
+          "Ikke dokumentert",
+          "Ja"
         ],
         [
           "Romlig lyd fra Apple for lokal surround",
@@ -452,7 +460,44 @@
           "Ikke dokumentert",
           "Ikke dokumentert",
           "Ja",
+          "Ikke dokumentert",
           "Ikke dokumentert"
+        ],
+        [
+          "Dolby AC-4-filer",
+          "Eksperimentelt: A-JOC til 7.1.4, IMS som stereo⁵",
+          "Ikke dokumentert",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Nei (ingen AC-4-dekoder i kildekoden)",
+          "Ikke på formatlisten",
+          "Nei (ingen AC-4-dekoder i kildekoden)"
+        ],
+        [
+          "Dolby Atmos-objekter rendret lokalt (Dolby Digital Plus)",
+          "Ja: macOS’ renderer eller egen 7.1.4",
+          "Bare Atmos fra katalogen³",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke dokumentert",
+          "Ikke dokumentert",
+          "Ikke dokumentert"
+        ],
+        [
+          "Dolby TrueHD / DTS-HD MA-filer",
+          "Ja / Ja (Atmos og DTS:X: kanalbasen)",
+          "Ikke dokumentert",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ikke på formatlisten",
+          "Ja / Ja",
+          "TrueHD i Matroska / Ikke dokumentert",
+          "Ja / Ja"
         ],
         [
           "Analyse av hi-res-filer",
@@ -463,7 +508,8 @@
           "Ja",
           "Ikke dokumentert",
           "Nei (bare sanntidsspekter)",
-          "Nei (bare sanntidsspekter)"
+          "Nei (bare sanntidsspekter)",
+          "Ikke dokumentert"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Ja",
           "Nei",
           "Nei",
-          "Nei⁴"
+          "Nei⁴",
+          "Ikke på formatlisten"
         ],
         [
           "Romkorrigering",
@@ -485,6 +532,7 @@
           "Nei (bevisst valg)",
           "Ikke dokumentert",
           "Nei",
+          "Ikke dokumentert",
           "Ikke dokumentert"
         ],
         [
@@ -496,7 +544,8 @@
           "Nei / Nei",
           "Ikke dokumentert / Ikke dokumentert",
           "Nei / Nei",
-          "Ikke dokumentert / Audio Units"
+          "Ikke dokumentert / Audio Units",
+          "Ikke dokumentert / Ikke dokumentert"
         ],
         [
           "Strømmetjenester",
@@ -507,14 +556,16 @@
           "Nei (lokalt + UPnP)",
           "Nei (nettradio)",
           "Nei (nettradio)",
-          "Nei (nettradio)"
+          "Nei (nettradio)",
+          "Ikke dokumentert"
         ]
       ],
       "notes": [
         "¹ Apple Music på macOS 27 var bitnøyaktig ved 16/24-bit i <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">loopbacktester fra tredjeparter rapportert på ASR</a>, ved 100 % volum. Dette er ikke en måling gjort av Vespertine; den opprinnelige rapporten kunne ikke etterprøves uavhengig for denne oppdateringen. Det finnes fortsatt ikke automatisk bytte av samplingsfrekvens, hog-modus, FLAC eller DSD på Mac.",
         "² Surroundutgang og bitstream er testet på én AV-receiver, en Onkyo TX-NR717 via HDMI, og på én Sony-TV, men ennå ikke på flerkanals USB-DAC-er (se docs/DEVICES.md); rapporter ønskes.",
         "³ Apple dokumenterer romlig lyd med hodesporing for Dolby Atmos-spor i Apple Music-katalogen, ikke romlig gjengivelse av dine egne flerkanalsfiler.",
-        "⁴ Testet på foobar2000 2.26 (macOS 27.0.1) uten komponenter: DSF-, DFF- og SACD ISO-filer feiler med «Unsupported file format». DSF og DFF spilles bare som 352,8 kHz PCM etter at FFmpeg er installert separat og filtypene er lagt til i FFmpeg Decoder Wrapper; SACD ISO feiler fortsatt."
+        "⁴ Testet på foobar2000 2.26 (macOS 27.0.1) uten komponenter: DSF-, DFF- og SACD ISO-filer feiler med «Unsupported file format». DSF og DFF spilles bare som 352,8 kHz PCM etter at FFmpeg er installert separat og filtypene er lagt til i FFmpeg Decoder Wrapper; SACD ISO feiler fortsatt.",
+        "⁵ Eksperimentelt. Rå .ac4-filer og AC-4 i vanlige MP4 og M4A spilles; strømmer med 29,97 bilder i sekundet og fragmentert MP4 avvises foreløpig. Immersive Stereo (IMS) spilles som stereo, med et valgfritt estimat som ikke kan gjenskape de opprinnelige plasseringene. AC-4 over HDMI er ikke bekreftet på noen receiver. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Slik virker det</a> (på engelsk)."
       ],
       "sources": "<a href=\"{href.comparison}\">Kilder og avgrensning</a>. Rettelser mottas gjerne: <a href=\"{href.issues}\">opprett en sak</a>."
     },

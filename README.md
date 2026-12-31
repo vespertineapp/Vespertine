@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  <strong>The free, open-source Mac player for surround and hi-res music collections, and now for TIDAL.</strong>
+  <strong>The free, open-source Mac player for surround and hi-res music collections.</strong><br>
+  One of the first Mac music players to play Dolby AC-4 and render Dolby Atmos objects locally (experimental). <a href="https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/">How it works</a>
 </p>
 
 <p align="center">
@@ -14,7 +15,7 @@
   Signed and notarized · no account, no telemetry · <a href="https://vespertineapp.com/">Website</a> · <a href="https://vespertineapp.com/press.html">Press kit</a> · <a href="https://vespertineapp.com/privacy.html">Privacy</a> · <a href="https://github.com/sponsors/szeremeta1">Sponsor</a>
 </p>
 
-- **One library for stereo and surround.** FLAC, DSD, SACD and DVD-Video images, DTS CDs, TrueHD, DTS-HD MA and Atmos, listed once.
+- **Dolby AC-4 and Atmos, rendered on your Mac (experimental).** AC-4 and Dolby Digital Plus Atmos mixes render to 7.1.4 speakers or Spatial Audio on AirPods, from one library with your FLAC, DSD, SACD and DVD-Video images, DTS CDs, TrueHD and DTS-HD MA. [What works and what isn't tested yet](https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/).
 - **A signal path you can check.** Every step from the file to your DAC, read back from Core Audio. BIT-PERFECT appears only when the [conditions in code](Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift) are met.
 - **TIDAL through the same path (new in 1.4, unofficial beta).** Max streams up to 24-bit/192 kHz, put back together frame for frame, so your DAC switches to each song's rate and BIT-PERFECT is possible, as for a file.
 - **Surround where you listen.** Spatial Audio on AirPods, an AV receiver over HDMI, several USB DACs as one speaker system (beta), and room correction measured in your room.
@@ -61,7 +62,7 @@ Your own TIDAL subscription, played by the same engine as your files. It is an *
 Plenty of Mac players are bit-perfect. These are the things Vespertine does that most don't:
 
 - **It shows its work.** The signal path is read back from Core Audio, not assumed, and the BIT-PERFECT conditions are in the source, with tests, a [loopback test](docs/LOOPBACK.md) you can run yourself and a [verification guide](docs/VERIFICATION.md). A TIDAL stream gets the same scrutiny as a file.
-- **Surround is first class.** SACD and DVD-Video images, DTS CDs, TrueHD, DTS-HD MA and Atmos sit in the same library as your stereo albums, and the right version plays for the output you have: AirPods, an AV receiver, or several USB DACs placed in a 3D room.
+- **Surround is first class, Atmos and AC-4 included.** It is one of the first Mac music players to play Dolby AC-4 and render Dolby Atmos objects itself: A-JOC and Dolby Digital Plus mixes to 7.1.4, experimental, with the limits [in the blog post](https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/). SACD and DVD-Video images, DTS CDs, TrueHD and DTS-HD MA sit in the same library as your stereo albums, and the right version plays for the output you have: AirPods, an AV receiver, or several USB DACs placed in a 3D room.
 - **It measures your room.** Room correction with a USB microphone, designed in the app from your own measurement, not only imported.
 - **It tells you when hi-res isn't.** Padded bit depths, upsampled masters and lossy sources are flagged, with the evidence.
 - **It's yours.** Free, GPL-3.0, no account, no telemetry, no subscription (TIDAL is the one exception, and only if you add your own). In English and 44 more languages.
@@ -178,24 +179,27 @@ Receive from Other Apps and Music Servers have been tested with Vespertine's own
 
 ## Compared with other Mac players
 
-Bit-perfect playback is available in several Mac players. Vespertine focuses on a surround collection, a signal path you can inspect, and GPL source you can audit. Here's what each player's own documentation or source code says. "Not documented" means the vendor doesn't say either way; it is not a claim that the player lacks the feature.
+Bit-perfect playback is available in several Mac players. Vespertine focuses on a surround collection, a signal path you can inspect, and GPL source you can audit. Here's what each player's own documentation or source code says. "Not documented" means the vendor doesn't say either way; it is not a claim that the player lacks the feature. "Not in its format list" means the format is missing from the maker's own list of supported formats.
 
-| | Vespertine | Apple Music (Mac) | Audirvana Studio / Origin | Roon | VeraVox | Colibri | Cog | foobar2000 for Mac |
-|---|---|---|---|---|---|---|---|---|
-| Source code | GPL-3.0 | Closed | Closed | Closed | Closed | Closed | GPL-2.0 | Closed |
-| FLAC / DSD files | Yes / Yes | No / No | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes | Yes / No⁴ |
-| Automatic DAC rate switching | Yes | No | Yes | Yes | Yes | Yes | Yes | Not documented |
-| Exclusive (hog) mode | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes |
-| 16/24-bit PCM without sample changes | Conditions + tests | macOS 27: third-party tests¹ | Vendor claim | Vendor claim | In-app loopback test | Vendor claim | In-app indicator | Not documented |
-| Local surround files | Yes² | Not documented | Yes | Yes | Yes | Not documented | Yes | Not documented |
-| Apple Spatial Audio for local surround | Yes | Catalog Atmos only³ | Not documented | Not documented | Not documented | Not documented | Yes | Not documented |
-| Hi-res file analysis | Yes | No | AudioScan | Dynamic range, loudness | Yes | Not documented | No (live spectrum only) | No (live spectrum only) |
-| SACD ISO | Yes | No | Yes | No (DSF/DFF only) | Yes | No | No | No⁴ |
-| Room correction | Measured in the app (USB mic), or REW / APO and impulse-response import | No | Via convolution (Origin: paid option) or Audio Units | Via convolution | No (by design) | Not documented | No | Not documented |
-| Convolution / audio effect plugins | Yes (room correction) / No | No / No | Yes (Origin: paid option) / Audio Units | Yes / No | No / No | Not documented / Not documented | No / No | Not documented / Audio Units |
-| Streaming services | TIDAL only, unofficial (beta); plays your own OpenSubsonic server and what UPnP control apps send (all three beta, off by default)⁵ | Apple Music | Studio: yes; Origin: no | Yes | No (local + UPnP) | No (internet radio) | No (internet radio) | No (internet radio) |
+| | Vespertine | Apple Music (Mac) | Audirvana Studio / Origin | Roon | VeraVox | Colibri | Cog | foobar2000 for Mac | VLC |
+|---|---|---|---|---|---|---|---|---|---|
+| Source code | GPL-3.0 | Closed | Closed | Closed | Closed | Closed | GPL-2.0 | Closed | GPL-2.0 |
+| FLAC / DSD files | Yes / Yes | No / No | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes | Yes / Yes | Yes / No⁴ | Yes / Not in its format list |
+| Automatic DAC rate switching | Yes | No | Yes | Yes | Yes | Yes | Yes | Not documented | No |
+| Exclusive (hog) mode | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes | Passthrough only |
+| 16/24-bit PCM without sample changes | Conditions + tests | macOS 27: third-party tests¹ | Vendor claim | Vendor claim | In-app loopback test | Vendor claim | In-app indicator | Not documented | Not documented |
+| Local surround files | Yes² | Not documented | Yes | Yes | Yes | Not documented | Yes | Not documented | Yes |
+| Apple Spatial Audio for local surround | Yes | Catalog Atmos only³ | Not documented | Not documented | Not documented | Not documented | Yes | Not documented | Not documented |
+| Dolby AC-4 files | Experimental: A-JOC to 7.1.4, IMS as stereo⁶ | Not documented | Not in its format list | Not in its format list | Not in its format list | Not in its format list | No (no AC-4 decoder in its source) | Not in its format list | No (no AC-4 decoder in its source) |
+| Dolby Atmos objects rendered locally (Dolby Digital Plus) | Yes: macOS’s renderer or its own 7.1.4 | Catalog Atmos only³ | Not in its format list | Not in its format list | Not in its format list | Not in its format list | Not documented | Not documented | Not documented |
+| Dolby TrueHD / DTS-HD MA files | Yes / Yes (Atmos and DTS:X: channel bed) | Not documented | Not in its format list | Not in its format list | Not in its format list | Not in its format list | Yes / Yes | TrueHD in Matroska / Not documented | Yes / Yes |
+| Hi-res file analysis | Yes | No | AudioScan | Dynamic range, loudness | Yes | Not documented | No (live spectrum only) | No (live spectrum only) | Not documented |
+| SACD ISO | Yes | No | Yes | No (DSF/DFF only) | Yes | No | No | No⁴ | Not in its format list |
+| Room correction | Measured in the app (USB mic), or REW / APO and impulse-response import | No | Via convolution (Origin: paid option) or Audio Units | Via convolution | No (by design) | Not documented | No | Not documented | Not documented |
+| Convolution / audio effect plugins | Yes (room correction) / No | No / No | Yes (Origin: paid option) / Audio Units | Yes / No | No / No | Not documented / Not documented | No / No | Not documented / Audio Units | Not documented / Not documented |
+| Streaming services | TIDAL only, unofficial (beta); plays your own OpenSubsonic server and what UPnP control apps send (all three beta, off by default)⁵ | Apple Music | Studio: yes; Origin: no | Yes | No (local + UPnP) | No (internet radio) | No (internet radio) | No (internet radio) | Not documented |
 
-¹ Apple Music on macOS 27 was bit-exact at 16/24-bit in [third-party loopback tests reported on ASR](https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/). This is not a Vespertine measurement or a claim about every Mac configuration. Volume was at 100%; there is still no automatic rate switching, hog mode, FLAC or DSD on Mac. The thread was read again on November 17, 2026: it is a forum member's report made with an RME ADI-2 DAC's bit-test files, and nobody on this project has repeated it.
+¹ Apple Music on macOS 27 was bit-exact at 16/24-bit in [third-party loopback tests reported on ASR](https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/). This is not a Vespertine measurement or a claim about every Mac configuration. Volume was at 100%; there is still no automatic rate switching, hog mode, FLAC or DSD on Mac. The thread was read again on December 30, 2026: it is a forum member's report made with an RME ADI-2 DAC's bit-test files, and nobody on this project has repeated it.
 
 ² Multichannel output to an AV receiver over HDMI has been tested on one receiver, an Onkyo TX-NR717 with 5.1 speakers, with a capture of what was sent on each HDMI channel (see docs/DEVICES.md); a Sony TV over HDMI was tested earlier. Multichannel USB DACs are untested on real hardware; reports wanted. Automated routing and carrier tests do not establish hardware compatibility.
 
@@ -204,6 +208,8 @@ Bit-perfect playback is available in several Mac players. Vespertine focuses on 
 ⁴ Tested on foobar2000 2.26 (macOS 27.0.1), with no components: DSF, DFF and SACD ISO files fail with "Unsupported file format". DSF and DFF play only as 352.8 kHz PCM after installing FFmpeg separately and adding them to its FFmpeg Decoder Wrapper; SACD ISO still fails.
 
 ⁵ Music servers: your own server that speaks the open OpenSubsonic API (Navidrome, Gonic, Airsonic and others), tested against Vespertine's own test server, not yet against real ones. TIDAL (unofficial, beta): not made or approved by TIDAL; tried against a real account at Max, Lossless and High; Dolby Atmos from TIDAL is coming. Receive from Other Apps: a UPnP control app that signs in to a service itself and hands over an ordinary http address can play through it; protected streams (Apple Music, Spotify, Amazon Music) can't. Tested against Vespertine's own test control point, not yet against real control apps. See [docs/STREAMING.md](docs/STREAMING.md).
+
+⁶ Experimental, in version 1.4.8: raw `.ac4` files and AC-4 in ordinary MP4 and M4A play; streams at 29.97 frames a second and fragmented MP4 are refused. Immersive Stereo (IMS) plays as stereo, with an optional estimate that can't recover the original positions. AC-4 over HDMI isn't confirmed on a receiver. Built on [MacinDecode-AC4-Core](https://github.com/SakuzyPeng/MacinDecode-AC4-Core); Dolby Digital Plus objects use [OpenJOC](https://github.com/chyinan/OpenJOC). [How it works](https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/).
 
 [Comparison sources and scope](docs/COMPARISON.md). Corrections welcome: [open an issue](https://github.com/vespertineapp/Vespertine/issues).
 

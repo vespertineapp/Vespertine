@@ -70,6 +70,8 @@
       ],
       "titleBrass": "Macillasi.",
       "lede": "Ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikkikokoelmille. SACD- ja DVD-Video-levykuvat, DSD, DTS CD -levyt sekä DTS-HD MA -, TrueHD-, AC-4- ja Atmos-tiedostot ovat samassa kirjastossa stereoalbumiesi kanssa, ja AirPods-kuulokkeilla ne soivat tilaäänenä (pään seurannalla, jos macOS tarjoaa sen). Huonekorjaus mittaa huoneesi USB-mikrofonilla ja korjaa jokaisen kaiuttimen. Se on pois päältä, kunnes otat sen käyttöön. Signaalipolku näyttää jokaisen vaiheen tiedostosta ulostuloon. Englanniksi ja {languages} muulla kielellä.",
+      "news": "Yksi ensimmäisistä Macin musiikkisoittimista, jotka toistavat Dolby AC-4:ää ja renderöivät Dolby Atmos -objektit itse (kokeellinen).",
+      "newsLink": "Näin se toimii",
       "ask": "Pidätkö siitä?",
       "star": "Anna tähti GitHubissa",
       "discuss": "Liity keskusteluun",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround samassa kirjastossa",
-        "text": "SACD-levykuvat ja -rippaukset, DVD-Video-levyt, DTS CD -levyt sekä DTS-HD MA ja TrueHD ovat stereoalbumiesi rinnalla ja soivat AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen). Kun albumista on molemmat versiot, jokainen kappale näkyy listassa kerran ja soimaan pääsee ulostulollesi sopiva versio."
+        "text": "SACD-levykuvat ja -rippaukset, DVD-Video-levyt, DTS CD -levyt sekä DTS-HD MA ja TrueHD ovat stereoalbumiesi rinnalla ja soivat AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen). Kun albumista on molemmat versiot, jokainen kappale näkyy listassa kerran ja soimaan pääsee ulostulollesi sopiva versio. Dolby Atmos- ja AC-4-miksaukset voi myös renderöidä itse Macissa 7.1.4-kokoonpanoon (kokeellinen)."
       },
       {
         "title": "Signaalipolku, jonka voit tarkistaa",
@@ -373,7 +375,7 @@
       "intro": "Useat Mac-soittimet tarjoavat bittitarkan toiston. Tässä vertaillaan, mitä kunkin soittimen oma dokumentaatio tai lähdekoodi kertoo. ”Ei dokumentoitu” tarkoittaa, ettei valmistaja kerro asiasta suuntaan eikä toiseen. Se ei tarkoita, että ominaisuus puuttuu. Vespertinen konvoluutio on tarkoitettu huonekorjaukseen. Siinä ei ole ääniefektilaajennuksia, ja sen ainoa suoratoistopalvelu, TIDAL, on valinnainen epävirallinen beta.",
       "hint": "Vieritä nähdäksesi lisää →",
       "region": "Vertailutaulukko (vierittyy sivusuunnassa)",
-      "caption": "Vespertine verrattuna seitsemään muuhun Mac-musiikkisoittimeen kunkin soittimen oman dokumentaation tai lähdekoodin perusteella",
+      "caption": "Vespertine verrattuna kahdeksaan muuhun Mac-soittimeen kunkin oman dokumentaation tai lähdekoodin perusteella",
       "feature": "Ominaisuus",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Suljettu",
           "Suljettu",
           "GPL-2.0",
-          "Suljettu"
+          "Suljettu",
+          "GPL-2.0"
         ],
         [
           "FLAC- / DSD-tiedostot",
@@ -397,7 +400,8 @@
           "Kyllä / Kyllä",
           "Kyllä / Kyllä",
           "Kyllä / Kyllä",
-          "Kyllä / Ei⁴"
+          "Kyllä / Ei⁴",
+          "Kyllä / Ei sen formaattiluettelossa"
         ],
         [
           "Automaattinen DAC-taajuuden vaihto",
@@ -408,7 +412,8 @@
           "Kyllä",
           "Kyllä",
           "Kyllä",
-          "Ei dokumentoitu"
+          "Ei dokumentoitu",
+          "Ei"
         ],
         [
           "Yksinomainen (hog) -tila",
@@ -419,7 +424,8 @@
           "Kyllä",
           "Kyllä",
           "Kyllä",
-          "Kyllä"
+          "Kyllä",
+          "Vain passthrough-tilassa"
         ],
         [
           "16/24-bit PCM ilman näytteiden muutoksia",
@@ -430,6 +436,7 @@
           "Sovelluksen sisäinen loopback-testi",
           "Valmistajan väite",
           "Sovelluksen sisäinen ilmaisin",
+          "Ei dokumentoitu",
           "Ei dokumentoitu"
         ],
         [
@@ -441,7 +448,8 @@
           "Kyllä",
           "Ei dokumentoitu",
           "Kyllä",
-          "Ei dokumentoitu"
+          "Ei dokumentoitu",
+          "Kyllä"
         ],
         [
           "Applen Tilaääni paikallisille surround-tiedostoille",
@@ -452,7 +460,44 @@
           "Ei dokumentoitu",
           "Ei dokumentoitu",
           "Kyllä",
+          "Ei dokumentoitu",
           "Ei dokumentoitu"
+        ],
+        [
+          "Dolby AC-4 -tiedostot",
+          "Kokeellinen: A-JOC 7.1.4:ään, IMS stereona⁵",
+          "Ei dokumentoitu",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei (lähdekoodissa ei ole AC-4-dekooderia)",
+          "Ei sen formaattiluettelossa",
+          "Ei (lähdekoodissa ei ole AC-4-dekooderia)"
+        ],
+        [
+          "Dolby Atmos -objektit renderöitynä paikallisesti (Dolby Digital Plus)",
+          "Kyllä: macOS:n renderöijä tai oma 7.1.4",
+          "Vain katalogin Atmos³",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei dokumentoitu",
+          "Ei dokumentoitu",
+          "Ei dokumentoitu"
+        ],
+        [
+          "Dolby TrueHD / DTS-HD MA -tiedostot",
+          "Kyllä / Kyllä (Atmos ja DTS:X: kanavapohja)",
+          "Ei dokumentoitu",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Ei sen formaattiluettelossa",
+          "Kyllä / Kyllä",
+          "TrueHD Matroskassa / Ei dokumentoitu",
+          "Kyllä / Kyllä"
         ],
         [
           "Hi-res-tiedostojen analyysi",
@@ -463,7 +508,8 @@
           "Kyllä",
           "Ei dokumentoitu",
           "Ei (vain reaaliaikainen spektri)",
-          "Ei (vain reaaliaikainen spektri)"
+          "Ei (vain reaaliaikainen spektri)",
+          "Ei dokumentoitu"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Kyllä",
           "Ei",
           "Ei",
-          "Ei⁴"
+          "Ei⁴",
+          "Ei sen formaattiluettelossa"
         ],
         [
           "Huonekorjaus",
@@ -485,6 +532,7 @@
           "Ei (tarkoituksella)",
           "Ei dokumentoitu",
           "Ei",
+          "Ei dokumentoitu",
           "Ei dokumentoitu"
         ],
         [
@@ -496,7 +544,8 @@
           "Ei / Ei",
           "Ei dokumentoitu / Ei dokumentoitu",
           "Ei / Ei",
-          "Ei dokumentoitu / Audio Units"
+          "Ei dokumentoitu / Audio Units",
+          "Ei dokumentoitu / Ei dokumentoitu"
         ],
         [
           "Suoratoistopalvelut",
@@ -507,14 +556,16 @@
           "Ei (paikallinen + UPnP)",
           "Ei (internetradio)",
           "Ei (internetradio)",
-          "Ei (internetradio)"
+          "Ei (internetradio)",
+          "Ei dokumentoitu"
         ]
       ],
       "notes": [
         "¹ Apple Music oli macOS 27:ssä bittitarkka 16/24-bit-sananpituuksilla <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">ASR:ssä raportoiduissa kolmannen osapuolen loopback-testeissä</a> 100 %:n äänenvoimakkuudella. Kyseessä ei ole Vespertinen mittaus, eikä alkuperäistä raporttia voitu tarkistaa uudelleen riippumattomasti tätä päivitystä varten. Macissa siitä puuttuvat edelleen automaattinen taajuudenvaihto, hog-tila, FLAC ja DSD.",
         "² Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md). Raportteja kaivataan.",
         "³ Apple dokumentoi pään liikkeitä seuraavan Tilaäänen Apple Music -katalogin Dolby Atmos -kappaleille. Omien monikanavaisten tiedostojesi tilallista renderöintiä se ei dokumentoi.",
-        "⁴ Testattu foobar2000:n versiolla 2.26 (macOS 27.0.1) ilman komponentteja: DSF-, DFF- ja SACD ISO -tiedostot eivät avaudu, vaan antavat virheen ”Unsupported file format”. DSF ja DFF toistuvat vain 352,8 kHz:n PCM:nä, kun FFmpeg on asennettu erikseen ja ne on lisätty foobar2000:n FFmpeg Decoder Wrapper -komponenttiin. SACD ISO ei edelleenkään toimi."
+        "⁴ Testattu foobar2000:n versiolla 2.26 (macOS 27.0.1) ilman komponentteja: DSF-, DFF- ja SACD ISO -tiedostot eivät avaudu, vaan antavat virheen ”Unsupported file format”. DSF ja DFF toistuvat vain 352,8 kHz:n PCM:nä, kun FFmpeg on asennettu erikseen ja ne on lisätty foobar2000:n FFmpeg Decoder Wrapper -komponenttiin. SACD ISO ei edelleenkään toimi.",
+        "⁵ Kokeellinen. Raa’at .ac4-tiedostot ja AC-4 tavallisissa MP4- ja M4A-tiedostoissa toimivat; 29,97 kuvan sekuntinopeuden virrat ja pilkotut MP4-tiedostot hylätään toistaiseksi. Immersive Stereo (IMS) soi stereona, ja valinnainen arvio ei pysty palauttamaan alkuperäisiä sijainteja. AC-4:ää HDMI:n kautta ei ole vahvistettu millään vastaanottimella. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Näin se toimii</a> (englanniksi)."
       ],
       "sources": "<a href=\"{href.comparison}\">Lähteet ja rajaus</a>. Korjaukset ovat tervetulleita: <a href=\"{href.issues}\">avaa issue</a>."
     },

@@ -6,8 +6,8 @@
 import { links } from './app';
 import { compare } from './content';
 
-/** When the table last changed (its room-correction row); the cells were checked 9 to 14 October 2026 and all again on 17 November 2026. */
-export const CHECKED = { iso: '2026-10-29', text: '29 October 2026', cells: '9 to 14 October 2026, and all again on 17 November 2026' };
+/** When the table last changed (the AC-4, Atmos and TrueHD / DTS-HD rows and the VLC column); every cell was checked again then. */
+export const CHECKED = { iso: '2026-12-30', text: '30 December 2026', cells: '9 to 14 October 2026, again on 17 November 2026, and all again on 30 December 2026' };
 
 export type Rival = {
   slug: string;
@@ -40,6 +40,7 @@ export const rivals: Rival[] = [
       'You want source code you can read (Vespertine is GPL-3.0; Audirvana is closed).',
       'You want Apple Spatial Audio for your own surround files: Vespertine does it, and Audirvana’s documentation doesn’t mention it.',
       'You want room correction measured inside the app with a USB microphone, or REW / Equalizer APO filter import.',
+      'You have Dolby AC-4, Dolby Atmos, TrueHD or DTS-HD files: none of them is in Audirvana’s list of supported formats.',
     ],
     sources: [
       { text: 'Audirvana Origin product page', url: 'https://audirvana.com/audirvana-origin/' },
@@ -62,6 +63,7 @@ export const rivals: Rival[] = [
       'You want source code you can read (Vespertine is GPL-3.0; Roon is closed).',
       'You want SACD ISO images played straight from the image: Roon’s supported-formats FAQ lists DSD only as DSF and DFF files.',
       'You want Apple Spatial Audio for your own surround files, or a check for upsampled “hi-res” files (Roon’s audio analysis measures loudness and dynamic range).',
+      'You have Dolby AC-4, Dolby Atmos, TrueHD or DTS-HD files: none of them is in Roon’s supported-formats FAQ.',
     ],
     sources: [
       { text: 'Roon audio setup basics', url: 'https://help.roonlabs.com/portal/en/kb/articles/audio-setup-basics' },
@@ -83,7 +85,7 @@ export const rivals: Rival[] = [
     chooseUs: [
       'You want source code you can read (Vespertine is GPL-3.0; Colibri publishes none).',
       'You want SACD ISO images: Colibri’s FAQ says they are unsupported.',
-      'You want surround files, Apple Spatial Audio, hi-res file analysis or room correction, none of which Colibri documents.',
+      'You want surround files, Apple Spatial Audio, hi-res file analysis or room correction, none of which Colibri documents. Dolby AC-4, Atmos, TrueHD and DTS-HD aren’t in its list of formats either.',
     ],
     sources: [
       { text: 'Colibri', url: 'https://colibri-lossless.com/' },
@@ -96,13 +98,14 @@ export const rivals: Rival[] = [
     col: 6,
     title: 'Cog alternative for Mac: Vespertine compared with Cog',
     description: 'A feature-by-feature comparison of Vespertine with Cog, the free open-source Mac player, from Cog’s own site and source code.',
-    summary: 'Both are free, open-source players that play FLAC and DSD, local surround files and Apple Spatial Audio, with automatic rate switching and exclusive mode. Vespertine adds SACD ISO images, hi-res file analysis and room correction; Cog streams internet radio. Vespertine does not claim to be the only player offering Apple Spatial Audio for local surround.',
+    summary: 'Both are free, open-source players that play FLAC and DSD, local surround files, Dolby TrueHD and DTS-HD, and Apple Spatial Audio, with automatic rate switching and exclusive mode. Vespertine adds SACD ISO images, hi-res file analysis and room correction; Cog streams internet radio. Vespertine does not claim to be the only player offering Apple Spatial Audio for local surround.',
     chooseThem: [
       'You want a GPL-2.0 open-source player that plays internet radio (HTTP and HLS streams) and, like Vespertine, covers FLAC, DSD, local surround and Apple Spatial Audio.',
       'You want an in-app bit-perfect indicator: Cog reports each track as bit perfect, modified or unknown.',
     ],
     chooseUs: [
       'You want SACD ISO images: no Cog decoder reads .iso files.',
+      'You have Dolby AC-4 files, or want Dolby Atmos objects rendered: Cog’s FFmpeg build has no AC-4 decoder, and its site doesn’t mention Atmos.',
       'You want hi-res file analysis: Cog has a live spectrum display, not an analysis of the file.',
       'You want room correction measured in the app, or REW / Equalizer APO filter import.',
     ],
@@ -116,7 +119,7 @@ export const rivals: Rival[] = [
     col: 7,
     title: 'foobar2000 for Mac alternative: Vespertine compared with foobar2000',
     description: 'A feature-by-feature comparison of Vespertine with foobar2000 for Mac, from foobar2000’s own documentation and a hands-on test of DSD and SACD ISO files.',
-    summary: 'Both play FLAC with exclusive output. In the hands-on test on foobar2000 2.26, DSF, DFF and SACD ISO files failed to open without extra components; Vespertine plays them. foobar2000 for Mac documents Audio Unit DSP, which Vespertine does not host.',
+    summary: 'Both play FLAC with exclusive output. In the hands-on test on foobar2000 2.26, DSF, DFF and SACD ISO files failed to open without extra components; Vespertine plays them. foobar2000 for Mac documents Audio Unit DSP, which Vespertine does not host, and since 2.26 decodes TrueHD in Matroska.',
     chooseThem: [
       'You want Audio Unit effect hosting: the foobar2000 for Mac change log documents “Apple Audio Unit DSP support”. Vespertine does not host effect plugins.',
       'You already use foobar2000 and its settings, and only play formats it handles without extra components.',
@@ -124,6 +127,7 @@ export const rivals: Rival[] = [
     chooseUs: [
       'You want DSD and SACD ISO files to play without setup: in the test, foobar2000 2.26 refused them with no components installed.',
       'You want an analysis of hi-res files (foobar2000 for Mac has a live spectrum only), a signal path, or room correction.',
+      'You have Dolby AC-4 files: AC-4 isn’t in foobar2000’s list of formats.',
       'You want source code you can read (Vespertine is GPL-3.0; foobar2000 is proprietary).',
     ],
     sources: [
@@ -146,6 +150,7 @@ export const rivals: Rival[] = [
       'You have FLAC or DSD files: the Music app plays neither.',
       'You want automatic DAC rate switching and exclusive (hog) mode, which the table shows Apple Music without.',
       'You want a signal path and hi-res file analysis, or room correction.',
+      'You have your own Dolby Atmos, AC-4, TrueHD or DTS-HD files: Apple documents Dolby Atmos only for the Apple Music catalog.',
     ],
     sources: [
       { text: 'Apple: lossless audio in Apple Music', url: 'https://support.apple.com/en-us/118295' },
@@ -155,6 +160,29 @@ export const rivals: Rival[] = [
       { text: 'Third-party loopback tests on macOS 27 (Audio Science Review forum)', url: 'https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/' },
     ],
   }),
+  R({
+    slug: 'vlc',
+    col: 8,
+    title: 'VLC for music on Mac: Vespertine compared with VLC media player',
+    description: 'A feature-by-feature comparison of Vespertine, a free open-source Mac music player, with VLC media player, from VideoLAN’s own pages and VLC’s source code.',
+    summary: 'Both are free and open source, and both play FLAC, multichannel files, Dolby TrueHD and DTS-HD. VLC is a media player that plays video too. Vespertine is a music player that also plays DSD, SACD images and Dolby AC-4, renders Dolby Atmos objects itself, and switches your DAC to each file’s rate.',
+    chooseThem: [
+      'You want one free, open-source player for video as well as music: VLC is a media player first.',
+      'You want the same player on Windows, Linux, Android and iOS as well: VideoLAN publishes VLC for all of them. Vespertine is for the Mac.',
+    ],
+    chooseUs: [
+      'You have DSD files or SACD images: neither is in VLC’s list of codecs.',
+      'You have Dolby AC-4 files, or want Dolby Atmos objects rendered on the Mac: VLC 3.0’s source has no AC-4 codec, and its pages don’t mention Atmos.',
+      'You want your DAC switched to each file’s sample rate, with exclusive access for PCM: VLC 3.0’s Mac audio output takes exclusive access only for passthrough and doesn’t change the device’s rate.',
+    ],
+    sources: [
+      { text: 'VLC features and codecs (VideoLAN)', url: 'https://www.videolan.org/vlc/features.html' },
+      { text: 'VLC for Mac (VideoLAN)', url: 'https://www.videolan.org/vlc/download-macosx.html' },
+      { text: 'VideoLAN legal and licenses', url: 'https://www.videolan.org/legal.html' },
+      { text: 'VLC 3.0 change log (NEWS)', url: 'https://github.com/videolan/vlc/blob/3.0.x/NEWS' },
+      { text: 'VLC 3.0 Mac audio output source (auhal.c)', url: 'https://github.com/videolan/vlc/blob/3.0.x/modules/audio_output/auhal.c' },
+    ],
+  }),
 ];
 
 export const comparison = { sources: links.comparison, issues: links.issues };
@@ -162,7 +190,7 @@ export const comparison = { sources: links.comparison, issues: links.issues };
 /** The table for one rival: [feature, Vespertine, rival], and the footnotes its cells carry. */
 export function tableFor(r: Rival) {
   const rows = compare.rows.map((row) => [row[0], row[1], row[1 + r.col]]);
-  const marks = new Set(rows.flatMap((row) => [...(row[1] + row[2]).matchAll(/[¹²³⁴]/g)].map((m) => m[0])));
+  const marks = new Set(rows.flatMap((row) => [...(row[1] + row[2]).matchAll(/[¹²³⁴⁵]/g)].map((m) => m[0])));
   const notes = compare.notes.filter((n) => marks.has(n[0]));
   return { rows, notes };
 }

@@ -70,6 +70,8 @@
       ],
       "titleBrass": "op je Mac.",
       "lede": "De gratis opensource-speler voor de Mac, voor muziekcollecties in surround en hi-res. SACD- en DVD-Video-schijfkopieën, DSD, DTS-cd’s en bestanden in DTS-HD MA, TrueHD, AC-4 en Atmos delen één bibliotheek met je stereoalbums en spelen op AirPods als ruimtelijke audio (met hoofdtracking waar macOS dat biedt). Ruimtecorrectie meet je ruimte met een USB-microfoon en corrigeert elke luidspreker; de functie staat uit tot je die inschakelt. Een signaalpad toont elke stap van bestand tot uitvoer. In het Engels en {languages} andere talen.",
+      "news": "Een van de eerste muziekspelers voor de Mac die Dolby AC-4 afspelen en zelf Dolby Atmos-objecten renderen (experimenteel).",
+      "newsLink": "Zo werkt het",
       "ask": "Bevalt het?",
       "star": "Geef een ster op GitHub",
       "discuss": "Doe mee aan de discussie",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround in één bibliotheek",
-        "text": "SACD-schijfkopieën en -rips, DVD-Video-schijven, DTS-cd’s, DTS-HD MA en TrueHD staan naast je stereoalbums en spelen op AirPods via de renderer voor ruimtelijke audio van Apple (met hoofdtracking waar macOS dat biedt). Heeft een album beide versies, dan staat elk nummer er één keer in en speelt de versie die bij je uitvoer past."
+        "text": "SACD-schijfkopieën en -rips, DVD-Video-schijven, DTS-cd’s, DTS-HD MA en TrueHD staan naast je stereoalbums en spelen op AirPods via de renderer voor ruimtelijke audio van Apple (met hoofdtracking waar macOS dat biedt). Heeft een album beide versies, dan staat elk nummer er één keer in en speelt de versie die bij je uitvoer past. Dolby Atmos- en AC-4-mixen kunnen ook op de Mac zelf naar 7.1.4 worden gerenderd (experimenteel)."
       },
       {
         "title": "Een signaalpad dat je kunt controleren",
@@ -373,7 +375,7 @@
       "intro": "Meerdere spelers voor de Mac bieden bitperfect afspelen. Deze vergelijking volgt wat de eigen documentatie of broncode van elke speler zegt. ‘Niet gedocumenteerd’ betekent dat de maker zich er niet over uitspreekt, niet dat de functie ontbreekt. De convolutie in Vespertine is bedoeld voor ruimtecorrectie; plug-ins voor audio-effecten heeft Vespertine niet, en de enige streamingdienst, TIDAL, is een optionele, onofficiële bèta.",
       "hint": "Scroll voor meer →",
       "region": "Vergelijkingstabel (scrolt zijwaarts)",
-      "caption": "Vespertine vergeleken met zeven andere muziekspelers voor de Mac, op basis van de eigen documentatie of broncode van elke speler",
+      "caption": "Vespertine vergeleken met acht andere spelers voor de Mac, volgens de eigen documentatie of broncode van elke speler",
       "feature": "Functie",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Gesloten",
           "Gesloten",
           "GPL-2.0",
-          "Gesloten"
+          "Gesloten",
+          "GPL-2.0"
         ],
         [
           "FLAC- / DSD-bestanden",
@@ -397,7 +400,8 @@
           "Ja / Ja",
           "Ja / Ja",
           "Ja / Ja",
-          "Ja / Nee⁴"
+          "Ja / Nee⁴",
+          "Ja / Niet in de formatenlijst"
         ],
         [
           "DAC-frequentie automatisch omschakelen",
@@ -408,7 +412,8 @@
           "Ja",
           "Ja",
           "Ja",
-          "Niet gedocumenteerd"
+          "Niet gedocumenteerd",
+          "Nee"
         ],
         [
           "Exclusieve modus (hog)",
@@ -419,7 +424,8 @@
           "Ja",
           "Ja",
           "Ja",
-          "Ja"
+          "Ja",
+          "Alleen bij passthrough"
         ],
         [
           "PCM op 16/24 bit zonder gewijzigde samples",
@@ -430,6 +436,7 @@
           "Loopbacktest in de app",
           "Bewering van de maker",
           "Indicator in de app",
+          "Niet gedocumenteerd",
           "Niet gedocumenteerd"
         ],
         [
@@ -441,7 +448,8 @@
           "Ja",
           "Niet gedocumenteerd",
           "Ja",
-          "Niet gedocumenteerd"
+          "Niet gedocumenteerd",
+          "Ja"
         ],
         [
           "Ruimtelijke audio van Apple voor lokale surround",
@@ -452,7 +460,44 @@
           "Niet gedocumenteerd",
           "Niet gedocumenteerd",
           "Ja",
+          "Niet gedocumenteerd",
           "Niet gedocumenteerd"
+        ],
+        [
+          "Dolby AC-4-bestanden",
+          "Experimenteel: A-JOC naar 7.1.4, IMS als stereo⁵",
+          "Niet gedocumenteerd",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Nee (geen AC-4-decoder in de broncode)",
+          "Niet in de formatenlijst",
+          "Nee (geen AC-4-decoder in de broncode)"
+        ],
+        [
+          "Dolby Atmos-objecten lokaal gerenderd (Dolby Digital Plus)",
+          "Ja: renderer van macOS of eigen 7.1.4",
+          "Alleen Atmos uit de catalogus³",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet gedocumenteerd",
+          "Niet gedocumenteerd",
+          "Niet gedocumenteerd"
+        ],
+        [
+          "Dolby TrueHD / DTS-HD MA-bestanden",
+          "Ja / Ja (Atmos en DTS:X: kanaalbasis)",
+          "Niet gedocumenteerd",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Niet in de formatenlijst",
+          "Ja / Ja",
+          "TrueHD in Matroska / Niet gedocumenteerd",
+          "Ja / Ja"
         ],
         [
           "Analyse van hi-res-bestanden",
@@ -463,7 +508,8 @@
           "Ja",
           "Niet gedocumenteerd",
           "Nee (alleen live spectrum)",
-          "Nee (alleen live spectrum)"
+          "Nee (alleen live spectrum)",
+          "Niet gedocumenteerd"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Ja",
           "Nee",
           "Nee",
-          "Nee⁴"
+          "Nee⁴",
+          "Niet in de formatenlijst"
         ],
         [
           "Ruimtecorrectie",
@@ -485,6 +532,7 @@
           "Nee (bewuste keuze)",
           "Niet gedocumenteerd",
           "Nee",
+          "Niet gedocumenteerd",
           "Niet gedocumenteerd"
         ],
         [
@@ -496,7 +544,8 @@
           "Nee / Nee",
           "Niet gedocumenteerd / Niet gedocumenteerd",
           "Nee / Nee",
-          "Niet gedocumenteerd / Audio Units"
+          "Niet gedocumenteerd / Audio Units",
+          "Niet gedocumenteerd / Niet gedocumenteerd"
         ],
         [
           "Streamingdiensten",
@@ -507,14 +556,16 @@
           "Nee (lokaal + UPnP)",
           "Nee (internetradio)",
           "Nee (internetradio)",
-          "Nee (internetradio)"
+          "Nee (internetradio)",
+          "Niet gedocumenteerd"
         ]
       ],
       "notes": [
         "¹ Apple Music op macOS 27 was bitidentiek op 16/24 bit in <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">loopbacktests door derden, gemeld op ASR</a>, bij 100% volume. Dit is geen meting van Vespertine; het oorspronkelijke rapport kon voor deze update niet onafhankelijk opnieuw worden gecontroleerd. Op de Mac is er nog steeds geen automatisch omschakelen van de samplefrequentie, geen hog-modus, geen FLAC en geen DSD.",
         "² Surrounduitvoer en bitstream zijn getest op één AV-receiver, een Onkyo TX-NR717 via HDMI, en op één Sony-tv, en nog niet op meerkanaals USB-DAC’s (zie docs/DEVICES.md); meldingen gezocht.",
         "³ Apple documenteert ruimtelijke audio met hoofdtracking voor Dolby Atmos-nummers uit de Apple Music-catalogus, niet ruimtelijke weergave van je eigen meerkanaalsbestanden.",
-        "⁴ Getest met foobar2000 2.26 (macOS 27.0.1), zonder componenten: DSF-, DFF- en SACD ISO-bestanden mislukken met ‘Unsupported file format’. DSF en DFF spelen alleen af als PCM op 352,8 kHz nadat je FFmpeg apart hebt geïnstalleerd en ze aan de FFmpeg Decoder Wrapper van de speler hebt toegevoegd; SACD ISO mislukt nog steeds."
+        "⁴ Getest met foobar2000 2.26 (macOS 27.0.1), zonder componenten: DSF-, DFF- en SACD ISO-bestanden mislukken met ‘Unsupported file format’. DSF en DFF spelen alleen af als PCM op 352,8 kHz nadat je FFmpeg apart hebt geïnstalleerd en ze aan de FFmpeg Decoder Wrapper van de speler hebt toegevoegd; SACD ISO mislukt nog steeds.",
+        "⁵ Experimenteel. Kale .ac4-bestanden en AC-4 in gewone MP4 en M4A spelen af; streams met 29,97 beelden per seconde en gefragmenteerde MP4 worden voorlopig geweigerd. Immersive Stereo (IMS) speelt als stereo, met een optionele schatting die de oorspronkelijke posities niet kan terugvinden. AC-4 via HDMI is op geen enkele receiver bevestigd. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Zo werkt het</a> (in het Engels)."
       ],
       "sources": "<a href=\"{href.comparison}\">Bronnen en reikwijdte</a>. Correcties zijn welkom: <a href=\"{href.issues}\">open een issue</a>."
     },
