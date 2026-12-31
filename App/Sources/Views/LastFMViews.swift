@@ -6,7 +6,7 @@
 import SwiftUI
 import VespertineLastFM
 
-/// Always in Settings. Without an API key it asks for one (the listener's own, from last.fm/api/account/create); with one it
+/// Always in Settings. Without an API key it asks for one (the listener's own, from last.fm/api/accounts); with one it
 /// connects through the browser, then shows what is sent and how the queue stands (docs/LASTFM.md).
 struct LastFMSettingsSection: View {
     @Environment(AppModel.self) private var model
@@ -94,8 +94,9 @@ struct LastFMSettingsSection: View {
 
     /// The two fields, and how to get the values: Vespertine ships no key of its own.
     @ViewBuilder private func keyFields(_ lastFM: LastFMModel) -> some View {
-        Text("Last.fm needs an API key of your own. It’s free: create one on Last.fm (any name will do, and the callback can stay empty), then paste the API key and the shared secret below.")
+        Text("Last.fm needs an API key of your own. A key you already have works. A new one needs Last.fm Pro when you make it, and keeps scrobbling after Pro ends. Any name will do, and the callback can stay empty. Paste the API key and the shared secret below. ListenBrainz, below, is free.")
             .font(.caption).foregroundStyle(.secondary)
+        Link("Show your Last.fm API keys…", destination: LastFMKeyPage.existing)
         Link("Create a Last.fm API key…", destination: LastFMKeyPage.create)
         TextField("API key", text: $apiKey, prompt: Text("API key"))
             .labelsHidden()
@@ -168,6 +169,9 @@ struct LastFMSettingsSection: View {
 }
 
 enum LastFMKeyPage {
-    /// Where a listener makes the API key and shared secret.
+    /// The keys a listener already has, with their shared secrets. Since 1 December 2026 Last.fm makes new keys only for Pro
+    /// subscribers, while a key made before keeps scrobbling without Pro.
+    static let existing = URL(string: "https://www.last.fm/api/accounts")!
+    /// Where a listener makes the API key and shared secret (Last.fm Pro is needed at that moment).
     static let create = URL(string: "https://www.last.fm/api/account/create")!
 }
