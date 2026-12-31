@@ -1130,6 +1130,10 @@ final class PlaybackFile {
     private let file: FileHandle
     private let entry: NetworkPlaybackCache.Entry?
     private var offset: UInt64 = 0
+    /// Called at each read of the files opened while it is set, on whichever thread reads: for tests that check what a caller
+    /// keeps from one read to the next.
+    @TaskLocal static var onRead: (@Sendable () -> Void)?
+    private let onRead = PlaybackFile.onRead
     init(forReadingFrom url: URL) throws {
         entry = NetworkPlaybackCache.lookup(url)
         file = try FileHandle(forReadingFrom: url)
@@ -1142,6 +1146,7 @@ final class PlaybackFile {
         offset = try file.seekToEnd(); return offset
     }
     func read(upToCount count: Int) throws -> Data? {
+        onRead?()
         let data = try entry.map { try $0.read(at: Int64(offset), count: count) } ?? file.read(upToCount: count)
         offset += UInt64(data?.count ?? 0)
         return data
