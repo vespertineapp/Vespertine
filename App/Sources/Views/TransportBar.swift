@@ -552,7 +552,8 @@ struct VolumeControl: View {
                             tint: Palette.text2, showsThumb: false, followsPointer: true, accessibilityName: String(localized: "Hardware volume"))
                     .id(device.id)
                     .frame(width: 72)
-                Text("HW", comment: "Short label: hardware volume").font(Typeface.mono(9.5)).fixedSize().foregroundStyle(Palette.text3).help("Hardware volume on the device; samples are untouched").accessibilityHidden(true)
+                    // The usual case says nothing beside the slider; the copper "DIG" and "FIXED" below mark the others.
+                    .help("Hardware volume on the device; samples are untouched")
             } else if let device, settings.usesAppVolume(device.uid) {
                 BrassSlider(value: Binding(get: { settings.appVolumeLevel(for: device.uid) },
                                            set: { settings.setAppVolumeLevel($0, for: device.uid); model.syncEngine() }),
@@ -583,7 +584,8 @@ struct VolumeControl: View {
                 .accessibilityLabel("Volume control in Vespertine")
                 .popover(isPresented: $showOptions, arrowEdge: .top) { options(device) }
             }
-            if let device = model.balanceDevice { BalanceChip(device: device) }
+            // Centered, the balance waits in the Controls menu (Balance Left/Right, with their keys); the chip appears once it is off center.
+            if let device = model.balanceDevice, model.settings.balance(for: device.uid) != 0 { BalanceChip(device: device) }
             if model.settings.speedControl { SpeedChip() }
         }
         // Volume Up, Down or Mute on an output with no volume to move: open the note that says where to set one.
