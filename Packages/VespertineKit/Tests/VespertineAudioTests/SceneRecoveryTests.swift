@@ -461,3 +461,48 @@ extension SceneRecoveryTests {
         #expect(throws: DTSError.self) { try recovery.enqueue([UInt8](repeating: 0, count: 65_537), frames: 40) }
     }
 }
+
+extension SceneRecoveryTests {
+    /// A fresh renderer can lack state that only an earlier part of the stream carried (trims, a programme change).
+    /// Its samples are finite and on time, yet at the wrong level. The return must notice and stay on channels.
+    @Test("A candidate at the wrong level never replaces the channel mix", arguments: [Float(1), 0.7, 1.4, 0])
+    func returnLevel(_ scale: Float) throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let input = try FileHandle(forReadingFrom: url)
+        defer { try? input.close() }
+        let bytes = try #require(try input.read(upToCount: 25 * 4096 + 1))
+        try #require(bytes.count == 25 * 4096)
+        // Two recoveries see the same packets and the same failure. The mirror never tries a return,
+        // so it releases the channel mix at the frozen gain: the level a correct candidate would have.
+        let recovery = try SceneRecovery(trueHD: false, layout: .surround714)
+        let mirror = try SceneRecovery(trueHD: false, layout: .surround714)
+        let block = [Float](repeating: 0.05, count: 1536 * 12)
+        for index in 0..<15 {
+            let packet = Array(bytes[(index * 4096)..<((index + 1) * 4096)])
+            try recovery.enqueue(packet, frames: 1536)
+            try mirror.enqueue(packet, frames: 1536)
+            switch index {
+            case 0..<4:
+                _ = try recovery.output(block, frames: 1536)
+                _ = try mirror.output(block, frames: 1536)
+            case 4:
+                _ = try recovery.output([], frames: nil)
+                _ = try mirror.output([], frames: nil)
+            default:
+                if index == 5 {
+                    try #require(recovery.canTry)
+                    recovery.beginVerification(frames: 1536)
+                }
+                let reference = try mirror.output([], frames: nil)
+                try #require(reference.count == 1536 * 12)
+                _ = try recovery.output(reference.map { $0 * scale }, frames: 1536)
+            }
+        }
+        try #require(!recovery.verifying)
+        if scale == 1 {
+            #expect(recovery.objectStart != nil)
+        } else {
+            #expect(recovery.objectStart == nil, "returned to a candidate scaled by \(scale)")
+        }
+    }
+}

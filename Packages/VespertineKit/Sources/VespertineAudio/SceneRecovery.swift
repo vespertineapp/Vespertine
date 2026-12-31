@@ -62,6 +62,8 @@ final class SceneRecovery: SceneRecoveryReporting {
     private var warmFrames = 0
     private var checkedFrames = 0
     private(set) var verifying = false
+    /// The current candidate reached a window too quiet to judge.
+    private var metSilence = false
     var waitingForAudio: Bool { verifying && checkedFrames == 0 }
     var canTry: Bool {
         onBed && objectStart == nil && !verifying && attempts < 3 && concealedFrames == 0
@@ -71,6 +73,7 @@ final class SceneRecovery: SceneRecoveryReporting {
     func beginVerification(frames: Int) {
         guard canTry, (1...1536).contains(frames) else { return }
         attempts += 1
+        metSilence = false
         verifying = true
         warmFrames = frames
         checkedFrames = 0
@@ -109,7 +112,11 @@ final class SceneRecovery: SceneRecoveryReporting {
               bed.count <= 20_480 * channels else { throw DTSError.decoding }
         if verifying {
             warmFrames += frames
-            if warmFrames > 96_000 { verifying = false }
+            if warmFrames > 96_000 {
+                verifying = false
+                // A candidate whose windows were too quiet to judge does not use up an attempt.
+                if metSilence { attempts -= 1 }
+            }
         }
         var mask: UInt64 = 0
         let valid = !packet.isEmpty && nff_bed_push(decoder, packet, Int32(packet.count), Int32(frames),
@@ -179,6 +186,18 @@ final class SceneRecovery: SceneRecoveryReporting {
         guard scene.count >= (Self.dwell + 2 * Self.fade) * channels else {
             return end ? abandon() : []
         }
+        // A renderer missing earlier state (trims, a programme) can still give finite, punctual
+        // samples. Its level must agree with the channel mix at the frozen gain.
+        switch level() {
+        case .differs: return abandon()
+        case .tooQuiet:
+            // Silence proves nothing. Play the held window as channels and judge a later one.
+            let held = scene.count
+            metSilence = true
+            scene.removeAll(keepingCapacity: true)
+            return releaseBed(held)
+        case .agrees: break
+        }
         verifying = false
         handoffs.objectStart = released
         // Only the object alternative fades back. A listener who selected
@@ -191,6 +210,27 @@ final class SceneRecovery: SceneRecoveryReporting {
             }
         }
         return releaseScene(end: end)
+    }
+
+    private enum Level { case agrees, differs, tooQuiet }
+
+    /// Within 1.5 dB over the held window, LFE left out. Exact returns on the test scenes differed
+    /// by up to 1 dB from the frozen gain. Too quiet to judge when the channel mix is below
+    /// -70 dBFS mean square. This catches a wrong overall level, not a wrong position.
+    private func level() -> Level {
+        var candidate = 0.0, reference = 0.0
+        let frames = scene.count / channels
+        for c in 0..<channels where layout.roles[c] != .lfe {
+            for f in 0..<frames {
+                let x = Double(scene[f * channels + c]), y = Double(bed[f * channels + c] * gain)
+                candidate += x * x
+                reference += y * y
+            }
+        }
+        let floor = 1e-7 * Double(frames * channels)
+        if reference <= floor { return candidate <= 10 * floor ? .tooQuiet : .differs }
+        guard candidate > 0 else { return .differs }
+        return abs(10 * log10(candidate / reference)) <= 1.5 ? .agrees : .differs
     }
 
     private func abandon() -> [Float] {
