@@ -1195,6 +1195,8 @@ final class PlayerController {
     }
     /// The queue entry whose stream's format was written to the library, so it is written once.
     @ObservationIgnored private var confirmedStreamEntry: UUID?
+    /// The queue entry whose file was read again for the library, so it is read once.
+    @ObservationIgnored private var recheckedEntry: UUID?
 
     /// A provider was turned off: a song of its that is playing stops, and its songs leave the queue.
     func providerTurnedOff(_ id: String) { dropStreamed { $0.provider == id } }
@@ -1258,6 +1260,16 @@ final class PlayerController {
                                                             sampleRate: source.sampleRate, bitDepth: source.encoding == .pcm ? source.bitDepth : nil,
                                                             channels: source.channels, converted: finding.converted),
                                       location: stream.location)
+    }
+
+    /// A file whose row still names a format that wasn't decoded when it was read ("Dolby AC-4"), and which the engine has
+    /// opened as something else: its row is read again now, while the file is known to be there.
+    private func recheckPlayedFile() {
+        guard let entry = current, recheckedEntry != entry.id, let id = entry.track.id, entry.track.streamRef == nil,
+              let path = signalPath, path.source.codec != entry.track.codec,
+              entry.track.undecodedFormat?.playsAsPCM == false else { return }
+        recheckedEntry = entry.id
+        library.recheckUndecoded(id)
     }
 
     /// What the listener calls the share a song is on: its name in Sources, else the folder's, else the volume's in its path.
@@ -1330,6 +1342,7 @@ final class PlayerController {
                 : current?.track.streamRef.flatMap { StreamFindings.finding(cacheKey: $0.cacheKey)?.delivery }
             if streamDelivery != delivery { streamDelivery = delivery }
             confirmStreamedFormat()
+            recheckPlayedFile()
             reportServerAnswering(snap)
             if systemRendering != snap.systemRendering { systemRendering = snap.systemRendering }
             if bedMeters != snap.bedMeters { bedMeters = snap.bedMeters }

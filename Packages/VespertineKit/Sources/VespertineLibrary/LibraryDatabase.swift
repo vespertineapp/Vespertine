@@ -517,6 +517,14 @@ public final class LibraryDatabase: Sendable {
                 """)
         }
         m.registerMigration("v29-every-genre") { db in try db.execute(sql: Self.everyGenreRecheckSQL) }
+        m.registerMigration("v30-ac4-recheck") { db in
+            // 1.4.8 still named the AC-4 files it refused (fragmented MP4) "Dolby AC-4", with their real dates, so v28 never
+            // reached them; most play now. Stale, they are read again (`LibraryScanner.recheckUndecoded`, or the next scan).
+            try db.execute(sql: """
+                UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
+                WHERE isMissing = 0 AND codec = 'Dolby AC-4' AND location = filePath
+                """)
+        }
         return m
     }
 }
