@@ -82,8 +82,9 @@ watcher=$!
 
 wait "$pid"
 status=$?
-# The watcher and its sleep, by process ID.
-for p in $(descendants "$watcher") "$watcher"; do kill "$p" 2>/dev/null; done
+# The watcher and its sleep, by process ID. The watcher first: left alive when its sleep is stopped, it can still print
+# "Terminated: 15" after the command's last line.
+for p in "$watcher" $(descendants "$watcher"); do kill "$p" 2>/dev/null; done
 wait "$watcher" 2>/dev/null
 # Everything the command printed, passed on before this script ends. Bounded: a process the command left behind that still
 # holds the output would otherwise hold the step.

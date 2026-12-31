@@ -1130,10 +1130,15 @@ final class PlaybackFile {
     private let file: FileHandle
     private let entry: NetworkPlaybackCache.Entry?
     private var offset: UInt64 = 0
-    /// Called at each read of the files opened while it is set, on whichever thread reads: for tests that check what a caller
-    /// keeps from one read to the next.
-    @TaskLocal static var onRead: (@Sendable () -> Void)?
-    private let onRead = PlaybackFile.onRead
+    /// For tests that check what a caller keeps from one read to the next: called at each read of the files opened on a thread
+    /// while that thread's dictionary holds one under `key`. Not a task-local value: Swift 6.3's release build of a
+    /// synchronous `withValue` with a closure crashed when the value was set (a bad address in swift_task_localValuePush).
+    final class ReadHook {
+        static let key = "org.szeremeta.vespertine.read-hook"
+        let call: @Sendable () -> Void
+        init(_ call: @escaping @Sendable () -> Void) { self.call = call }
+    }
+    private let readHook: ReadHook? = Thread.current.threadDictionary[ReadHook.key] as? ReadHook
     init(forReadingFrom url: URL) throws {
         entry = NetworkPlaybackCache.lookup(url)
         file = try FileHandle(forReadingFrom: url)
@@ -1146,7 +1151,7 @@ final class PlaybackFile {
         offset = try file.seekToEnd(); return offset
     }
     func read(upToCount count: Int) throws -> Data? {
-        onRead?()
+        readHook?.call()
         let data = try entry.map { try $0.read(at: Int64(offset), count: count) } ?? file.read(upToCount: count)
         offset += UInt64(data?.count ?? 0)
         return data
