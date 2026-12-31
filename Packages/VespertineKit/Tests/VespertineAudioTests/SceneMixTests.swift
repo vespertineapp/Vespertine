@@ -1,0 +1,269 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import AVFAudio
+import Foundation
+import SFBAudioEngine
+import Testing
+import VespertineAnalysisCore
+@testable import VespertineAudio
+
+@Suite("Switch between aligned renders", .serialized)
+struct SceneMixTests {
+    @Test(arguments: TrueHDScene.available ? [0, 1, 2] : [1, 2])
+    func compare(_ index: Int) throws {
+        let url: URL
+        if index == 0 { url = try #require(TrueHDScene.url) }
+        else {
+            url = try #require(Bundle.module.url(forResource: index == 1 ? "joc-714.ec3" : "joc-916.ec3",
+                                                 withExtension: nil, subdirectory: "Fixtures/Formats"))
+        }
+        let layout: ImmersiveLayout = index == 2 ? .surround916 : .surround714
+        let channels = layout.roles.count
+        let frames = index == 0 ? 96_000 : 38_400
+        let order = index == 0 ? Array(0..<8) : [0, 1, 2, 3, 6, 7]
+        func open() throws -> PCMDecoding {
+            if index == 0 { return try SourceOpener.pcmDecoder(for: url) }
+            let decoder = JOCDecoder(url: url, source: try ElementaryDolbySource(url: url), stream: nil, sceneLayout: layout)
+            try decoder.open()
+            return decoder
+        }
+        func read(_ decoder: PCMDecoding, map: [Int], events: [Int] = []) throws -> [Float] {
+            let format = decoder.processingFormat
+            try #require(Int(format.channelCount) == map.count && format.sampleRate == 48_000)
+            let pcm = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 997))
+            var result = [Float](repeating: 0, count: frames * channels)
+            var offset = 0, step = 0
+            while offset < frames {
+                if step < events.count, events[step] == offset {
+                    let source = try #require(decoder as? SceneMixDecoding)
+                    source.comparison.mode = step.isMultiple(of: 2) ? .channels : .objects
+                    step += 1
+                }
+                let limit = step < events.count ? events[step] : frames
+                let want = min(997, limit - offset)
+                try #require(want > 0)
+                try decoder.decode(into: pcm, length: UInt32(want))
+                try #require(Int(pcm.frameLength) == want && decoder.processingFormat == format)
+                for (c, target) in map.enumerated() {
+                    for i in 0..<want { result[(offset + i) * channels + target] = pcm.floatChannelData![c][i] }
+                }
+                offset += want
+                try #require(decoder.position == Int64(offset))
+            }
+            try decoder.decode(into: pcm)
+            try #require(step == events.count && pcm.frameLength == 0 && decoder.position == Int64(frames))
+            try #require(result.allSatisfy(\.isFinite))
+            return result
+        }
+        let all = Array(0..<channels)
+        let clean = try open()
+        let control = try #require(clean as? SceneMixDecoding)
+        try #require(control.canCompare && control.comparison.mode == .off)
+        let scene = try read(clean, map: all)
+        let selected = try open()
+        let source = try #require(selected as? SceneMixDecoding)
+        source.comparison.mode = .channels
+        let matched = try read(selected, map: all)
+        let reference: PCMDecoding
+        if index == 0 { reference = try SourceOpener.pcmDecoder(for: url, renderDolbyObjects: false) }
+        else {
+            let reader = FFmpegDecoder(url: url)
+            try reader.open()
+            reference = reader
+        }
+        let bed = try read(reference, map: order)
+        // Fit each level away from its ramp to a separate channel decode.
+        var bedError = 0.0
+        for start in stride(from: 0, to: frames, by: 2400) {
+            let range = ((start + 240) * channels)..<((start + 2400) * channels)
+            var xy = 0.0, xx = 0.0
+            for i in range {
+                xy += Double(bed[i]) * Double(matched[i])
+                xx += Double(bed[i]) * Double(bed[i])
+            }
+            let gain = xx > 1e-12 ? min(2, max(0.5, xy / xx)) : 1
+            for i in range { bedError = max(bedError, abs(Double(matched[i]) - Double(bed[i]) * gain)) }
+        }
+        try #require(bedError < 0.000001)
+        let weights: [Double] = all.map { c in
+            if c == 3 { return 0 }
+            return [6, 7, 12, 13].contains(c) ? 1.41 : 1
+        }
+        func steps(_ x: [Float]) -> [Double] {
+            var meter = LoudnessMeter(sampleRate: 48_000, channels: channels, weights: weights)
+            x.withUnsafeBufferPointer { meter.add($0.baseAddress!, frames: frames) }
+            return meter.steps
+        }
+        let a = steps(scene), b = steps(matched)
+        let delta = try #require(LoudnessMeter.integrated(a)) - (try #require(LoudnessMeter.integrated(b)))
+        let peak = try #require(zip(LoudnessMeter.blocks(a), LoudnessMeter.blocks(b)).map { abs(10 * log10($0 / $1)) }.max())
+        print("Mix input \(index), channel residual \(bedError), integrated \(delta) LU, max block \(peak) LU")
+        try #require(abs(delta) <= 0.5 && peak <= 0.5)
+        var seed: UInt32 = 0x5a18
+        var points: [Int] = []
+        for i in 0..<20 {
+            seed = 1_664_525 &* seed &+ 1_013_904_223
+            points.append(i * frames / 20 + Int(seed) % (frames / 20 - 240))
+        }
+        for commands in [points, (0..<200).map { 530 + 71 * $0 }] {
+            let decoder = try open()
+            let live = try #require(decoder as? SceneMixDecoding)
+            live.comparison.mode = .objects
+            let output = try read(decoder, map: all, events: commands)
+            var target = 0, phase = 0, event = 0
+            var residual: Float = 0, step: Float = 0, fade: Float = 0
+            var last = [Float](repeating: 0, count: channels)
+            for f in 0..<frames {
+                if event < commands.count && f == commands[event] {
+                    target = 240 - target
+                    event += 1
+                }
+                phase += target > phase ? 1 : target < phase ? -1 : 0
+                let t = Double(phase) / 240
+                for c in all {
+                    let i = f * channels + c
+                    let ideal = Double(scene[i]) * (1 - t) + Double(matched[i]) * t
+                    let error = output[i] - Float(ideal)
+                    if phase == target {
+                        residual = max(residual, abs(error))
+                        step = max(step, abs(error - last[c]))
+                    } else { fade = max(fade, abs(error)) }
+                    last[c] = error
+                }
+            }
+            print("Mix input \(index), commands \(event), outside \(residual), step \(step), fade \(fade)")
+            try #require(step <= 0.001 && residual <= 0.001 && fade <= 0.000001)
+        }
+        for position in [7200, 37_950, 0] {
+            try selected.seek(to: Int64(position))
+            try #require(source.comparison.mode == .channels)
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: selected.processingFormat, frameCapacity: 187))
+            try selected.decode(into: buffer)
+            try #require(buffer.frameLength == 187)
+            for c in all {
+                let expected = (0..<187).map { matched[(position + $0) * channels + c] }
+                let actual = UnsafeBufferPointer(start: buffer.floatChannelData![c], count: 187)
+                #expect(expected.elementsEqual(actual))
+            }
+        }
+    }
+}
+
+extension SceneMixTests {
+    @Test("A partial or invalid pair cannot be mixed")
+    func invalid() throws {
+        let comparison = SceneComparison(layout: .surround714)
+        comparison.mode = .channels
+        let valid = [Float](repeating: 0.1, count: 12)
+        var seed: UInt32 = 221
+        for n in [0, 1, 11, 13, 35, 2401 * 12] {
+            let data: [Float] = (0..<n).map { _ in
+                seed = 1_664_525 &* seed &+ 1_013_904_223
+                return Float(bitPattern: seed)
+            }
+            #expect(throws: DTSError.self) { try comparison.append(data[...], mix: valid[...]) }
+        }
+        for bad in [Float.infinity, -.infinity, .nan, .greatestFiniteMagnitude] {
+            var corrupt = valid
+            corrupt[3] = bad
+            #expect(throws: DTSError.self) { try comparison.append(valid[...], mix: corrupt[...]) }
+            #expect(throws: DTSError.self) { try comparison.append(corrupt[...], mix: valid[...]) }
+        }
+        let recovery = try SceneRecovery(trueHD: false, layout: .surround714)
+        try recovery.enqueue([], frames: 1536)
+        _ = try recovery.output([Float](repeating: 0, count: 1536 * 12), frames: 1536)
+        #expect(!recovery.canCompare)
+    }
+
+    @Test("Only intact pairs remain selectable during playback")
+    func damage() throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        var data = try Data(contentsOf: url)
+        try #require(data.count == 25 * 4096)
+        data[10 * 4096 - 1] ^= 16
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".ec3")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try data.write(to: file)
+        let decoder = try #require(SourceOpener.pcmDecoder(for: file) as? JOCDecoder)
+        try #require(decoder.canCompare)
+        decoder.comparison.mode = .channels
+        let buf = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 38_400))
+        try decoder.decode(into: buf)
+        try #require(buf.frameLength == 38_400 && !decoder.canCompare)
+        for c in 0..<12 {
+            let samples = UnsafeBufferPointer(start: buf.floatChannelData![c], count: 38_400)
+            try #require(samples.allSatisfy(\.isFinite))
+            if c >= 8 { #expect(samples.suffix(20_000).allSatisfy { $0 == 0 }) }
+        }
+        try decoder.seek(to: 0)
+        #expect(decoder.canCompare && decoder.comparison.mode == .channels)
+    }
+}
+
+extension SceneMixTests {
+    @Test("Selection follows pause, seek, output change and a gapless join", .enabled(if: TrueHDScene.available))
+    func playback() throws {
+        func device(_ id: UInt32) -> OutputDevice {
+            let caps = DeviceCapabilities(sampleRates: [48_000], physicalFormats: [], outputChannels: 12, supportsDoP: false)
+            return OutputDevice(id: id, uid: "sim-\(id)", name: "Simulated", manufacturer: "", modelUID: nil,
+                                transport: .usb, nominalSampleRate: 48_000, capabilities: caps,
+                                hasHardwareVolume: false, isDefault: id == 1)
+        }
+        let a = device(1), b = device(2)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        let outputs = Locked<[SimulatedOutput]>([])
+        engine.outputListing = { [a, b] }
+        engine.sessionFactory = { _, plan in
+            let session = try OutputSession(simulating: plan, rate: plan.deviceSampleRate, bufferFrames: 480)
+            let output = try #require(session.simulated)
+            output.captures = true
+            outputs.withLock { $0.append(output) }
+            return session
+        }
+        let url = try #require(TrueHDScene.url)
+        let one = PlayableItem(url: url), two = PlayableItem(url: url)
+        engine.nextItemProvider = { $0.id == one.id ? two : nil }
+        func reached(_ check: (EngineSnapshot) -> Bool) -> Bool {
+            let end = Date().addingTimeInterval(5)
+            repeat {
+                if check(engine.snapshot) { return true }
+                Thread.sleep(forTimeInterval: 0.005)
+            } while Date() < end
+            return false
+        }
+        var settings = EngineSettings()
+        settings.deviceUID = a.uid
+        engine.update(settings: settings)
+        engine.play(one)
+        try #require(reached { $0.signalPath?.sceneMix == .off && $0.position > 0.1 })
+        engine.setSceneMix(.channels)
+        try #require(reached { $0.signalPath?.sceneMix == .channels && $0.position > 0.75 })
+        let captured = try #require(outputs.withLock { $0.last })
+        try #require(captured.channelCount == 12)
+        let samples = captured.captured
+        try #require(samples.count >= 33_600 * 12)
+        func height(_ range: Range<Int>) -> Float {
+            range.reduce(Float.zero) { max($0, abs(samples[$1 * 12 + 8])) }
+        }
+        #expect(height(2500..<4600) > 0.001)
+        #expect(height(28_800..<33_600) < 0.000001)
+        #expect(outputs.withLock { $0.count } == 1)
+        engine.pause()
+        try #require(reached { $0.state == .paused && $0.signalPath?.sceneMix == .channels })
+        engine.seek(to: 1.1)
+        try #require(reached { $0.state == .paused && abs($0.position - 1.1) < 0.04 && $0.signalPath?.sceneMix == .channels })
+        settings.deviceUID = b.uid
+        engine.update(settings: settings)
+        engine.resume()
+        try #require(reached { $0.state == .playing && $0.signalPath?.deviceUID == b.uid && $0.signalPath?.sceneMix == .channels })
+        let sessions = outputs.withLock { $0.count }
+        try #require(reached { $0.item?.id == two.id && $0.signalPath?.sceneMix == .channels && $0.position > 0.2 })
+        #expect(outputs.withLock { $0.count } == sessions)
+        #expect(engine.snapshot.underruns == 0)
+        engine.setSceneMix(.off)
+        try #require(reached { $0.signalPath?.sceneMix == .off })
+        let plain = try #require(Bundle.module.url(forResource: "truehd-tones.thd", withExtension: nil, subdirectory: "Fixtures"))
+        engine.play(PlayableItem(url: plain))
+        #expect(reached { $0.item?.url == plain && $0.signalPath != nil && $0.signalPath?.sceneMix == nil })
+    }
+}
