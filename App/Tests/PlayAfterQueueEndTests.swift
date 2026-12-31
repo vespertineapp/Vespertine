@@ -130,4 +130,21 @@ struct PlayAfterQueueEndTests {
             #expect(player.current?.track.title == "S5")
         }
     }
+
+    @Test("Now Playing says the output is being prepared only while a song is on its way, not after the last one ended")
+    func preparingOnlyWhileASongIsOnItsWay() throws {
+        try fixture { player, album, _ in
+            player.play(album, startAt: 4)
+            #expect(player.preparingOutput, "asked for and not playing yet")
+            let last = try #require(player.current)
+            try report(.trackStarted(last.item), to: player)
+            try report(.queueEnded, to: player)
+            #expect(player.current?.id == last.id)
+            #expect(!player.preparingOutput, "the queue has ended: nothing is being prepared")
+
+            player.play(album, startAt: 0)
+            player.stop()
+            #expect(!player.preparingOutput, "stopped: nothing is being prepared")
+        }
+    }
 }

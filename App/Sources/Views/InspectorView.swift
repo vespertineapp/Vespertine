@@ -124,9 +124,10 @@ struct NowPlayingPanel: View {
                         Label { Text(verbatim: reason) } icon: { Image(systemName: "exclamationmark.triangle") }
                             .font(Typeface.ui(12)).foregroundStyle(Palette.copper).padding(.top, 16)
                             .accessibilityElement(children: .combine)
-                    } else if !player.buffering || player.waitingForDevice != nil {
+                    } else if player.waitingForDevice != nil || !player.buffering && player.preparingOutput {
                         // While a song's bytes are still on their way from a share, the line below says so (with how far it got):
-                        // "Preparing output…" then read as an output that had stopped answering.
+                        // "Preparing output…" then read as an output that had stopped answering. After the last song, or
+                        // once stopped, nothing is on its way: no line.
                         Text(player.waitingForDevice.map { String(localized: "Waiting for \($0)…", comment: "%@ is the name of an audio output device.") } ?? String(localized: "Preparing output…")).font(Typeface.mono(11)).foregroundStyle(Palette.text3).padding(.top, 16)
                     }
                     SpectrumView().frame(height: 44).padding(.top, 16).id("spectrum")
