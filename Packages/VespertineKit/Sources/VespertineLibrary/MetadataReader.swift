@@ -23,7 +23,9 @@ public enum MetadataReader {
         let values = try url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
         // Bare Dolby streams (.ac3/.ec3) have no tag format: take what the decoder knows and the file name.
         let file: AudioFile?
-        do { file = try AudioFile(readingPropertiesAndMetadataFrom: url) }
+        let iamf = SourceInspector.isIAMF(url)
+        let presentation = iamf ? try? SourceInspector.iamfInspection(url) : nil
+        do { file = iamf ? nil : try AudioFile(readingPropertiesAndMetadataFrom: url) }
         catch {
             if let standIn = url.pathExtension.lowercased() == "dsf" ? DSFStandIn.make(for: url) : nil {
                 // A DSF whose header total size is larger than the file: read its header and tag from a consistent copy.
@@ -36,9 +38,15 @@ public enum MetadataReader {
             }
         }
         let props = file?.properties
-        let md = file?.metadata ?? containerMetadata(container?.tags ?? SourceInspector.containerTags(url))
+        let md = file?.metadata ?? containerMetadata(presentation?.tags ?? container?.tags ?? (iamf ? [:] : SourceInspector.containerTags(url)))
 
-        let inspected = container.map { (format: $0.format, duration: $0.duration) } ?? (try? SourceInspector.inspectWithDuration(url))
+        if let tags = presentation?.tags {
+            md.comment = tags["comment"]
+            md.discTotal = Self.total(inNumber: tags["disc"])
+        }
+        let inspected = presentation.map { (format: $0.format, duration: $0.duration) }
+            ?? container.map { (format: $0.format, duration: $0.duration) }
+            ?? (iamf ? nil : try? SourceInspector.inspectWithDuration(url))
         // No decoder opened it, but the container may still say what it is (Dolby AC-4): better than the tag reader's guess,
         // whose "MP4" and the sample entry's stock 16 bits read as a lossless 16-bit file.
         let format = inspected?.format ?? SourceInspector.undecodableFormat(url)

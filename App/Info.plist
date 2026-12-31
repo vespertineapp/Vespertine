@@ -23,6 +23,7 @@
 				<string>public.aiff-audio</string>
 				<string>public.mp3</string>
 				<string>com.apple.m4a-audio</string>
+				<string>org.aomedia.iamf</string>
 			</array>
 		</dict>
 	</array>
@@ -70,6 +71,26 @@
 	<integer>86400</integer>
 	<key>SUVerifyUpdateBeforeExtraction</key>
 	<true/>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.audio</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Immersive Audio Model and Formats</string>
+			<key>UTTypeIdentifier</key>
+			<string>org.aomedia.iamf</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>iamf</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 	<key>VespertineLastFMAPIKey</key>
 	<string>$(LASTFM_API_KEY)</string>
 	<key>VespertineLastFMSharedSecret</key>

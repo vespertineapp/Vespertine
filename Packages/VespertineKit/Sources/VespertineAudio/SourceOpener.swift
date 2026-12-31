@@ -12,6 +12,8 @@ public struct PlayableItem: Sendable, Hashable, Identifiable {
     public let id: UUID
     public let url: URL
     public let trackID: Int64?
+    /// Explicit IAMF mix presentation from SourceInspector.iamfPresentations.
+    public let iamfMixID: Int?
     /// Region in source frames (CUE tracks). nil = whole file.
     public let regionStartFrame: Int64?
     public let regionFrameLength: Int64?
@@ -33,7 +35,8 @@ public struct PlayableItem: Sendable, Hashable, Identifiable {
 
     public init(id: UUID = UUID(), url: URL, trackID: Int64? = nil, regionStartFrame: Int64? = nil,
                 regionFrameLength: Int64? = nil, replayGainDB: Double? = nil, cacheKey: String? = nil, sacdArea: SACDArea? = nil,
-                dvd: DVDStreamRef? = nil, context: TransitionContext? = nil, audioStream: Int? = nil) {
+                dvd: DVDStreamRef? = nil, context: TransitionContext? = nil, audioStream: Int? = nil, iamfMixID: Int? = nil) {
+        self.iamfMixID = iamfMixID
         self.audioStream = audioStream
         self.cacheKey = cacheKey
         self.context = context
@@ -85,7 +88,9 @@ final class ProbedSource: @unchecked Sendable {
     let ac4Carrier: AC4CarrierDecoder?
     private let trueHDRequested: Bool
     private let carrierRates: Set<Double>
-    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true, decodeDolbyE: Bool = false) -> Bool {
+    func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true,
+                      iamfOutput: IAMFOutput? = nil, iamfMixID: Int? = nil, decodeDolbyE: Bool = false) -> Bool {
+        if let iamf = pcm as? IAMFDecoder { return iamf.output == iamfOutput && iamf.matches(mixID: iamfMixID) }
         if format.codec == "Dolby E", !decodeDolbyE { return false }
         if format.codec == "Dolby Atmos (TrueHD)", trueHDRequested != renderTrueHDObjects { return false }
         // Keep failed preflights and carrier-only probes tied to the original link choices too.
@@ -95,6 +100,7 @@ final class ProbedSource: @unchecked Sendable {
         if decoder.ims != 0 && decoder.estimateIMS != estimateIMS { return false }
         return (decoder.objects == 0 && decoder.ims != 3) || decoder.sceneLayout == layout
     }
+    var iamfOutput: IAMFOutput? { (pcm as? IAMFDecoder)?.output }
     var systemAtmos: Bool { format.canUseSystemAtmos }
     fileprivate var selectedStream: Int? { (pcm as? FFmpegDecoder)?.stream ?? (pcm as? JOCDecoder)?.stream ?? (pcm as? TrueHDObjectDecoder)?.stream }
 
@@ -141,7 +147,7 @@ final class ProbedSource: @unchecked Sendable {
     /// The decoder hands over the file's integer samples exactly, so an integer output can take them unchanged:
     /// not a float file, and no wider than a Float32 decoder carries (24 bits).
     var exactAsIntegers: Bool {
-        guard let pcm else { return false }
+        guard let pcm, !(pcm is IAMFDecoder) else { return false }
         if let source = (pcm as? GuardedDecoder)?.sourceFormat.streamDescription.pointee,
            source.mFormatID == kAudioFormatLinearPCM, source.mFormatFlags & kAudioFormatFlagIsFloat != 0 { return false }
         let decoded = pcm.processingFormat.streamDescription.pointee
@@ -207,13 +213,18 @@ enum SourceOpener {
     static let dolbyExtensions: Set<String> = ["ac3", "ec3", "eac3"]
 
     /// Streams identified by a sync word, including unsupported presentations listed by name.
-    static let undecodableExtensions: Set<String> = ["ac4", "mhas"]
+    static let undecodableExtensions: Set<String> = ["ac4", "mhas", "iamf"]
 
     /// `area` picks an SACD image's area (stereo when nil), `dvd` a DVD-Video's LPCM run (its first track's when
     /// nil), `audioStream` a Matroska or WebM file's audio stream (the best one when nil); other files ignore them.
     static func probe(_ url: URL, area: SACDArea? = nil, dvd: DVDStreamRef? = nil, audioStream: Int? = nil, ac4Rates: [Double] = [],
-                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714, decodeDolbyE: Bool = false) throws -> ProbedSource {
+                      estimateIMS: Bool = false, renderDolbyObjects: Bool = true, renderTrueHDObjects: Bool = true, sceneLayout: ImmersiveLayout = .surround714,
+                      iamfOutput: IAMFOutput? = nil, iamfMixID: Int? = nil, decodeDolbyE: Bool = false) throws -> ProbedSource {
         let ext = url.pathExtension.lowercased()
+        if SourceInspector.isIAMF(url) {
+            let decoder = try IAMFDecoder(url, output: iamfOutput, mixID: iamfMixID)
+            return ProbedSource(url: url, format: decoder.format, decoderName: decoder.name, pcm: decoder, dsd: nil)
+        }
         let waveFile = ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext)
         if waveFile {
             if let decoder = try SpatialWaveDecoder.probe(url) {
@@ -696,7 +707,7 @@ extension SourceOpener {
     /// own decode of a bitstream); throws for sources that aren't PCM.
     /// With an `item` that plays a region of the file (a CUE track), the decoder is limited to it, as the engine's is.
     static func pcmDecoder(for url: URL, item: PlayableItem? = nil, renderDolbyObjects: Bool = true) throws -> PCMDecoding {
-        let probed = try probe(url, dvd: item?.dvd, audioStream: item?.audioStream, renderDolbyObjects: renderDolbyObjects)
+        let probed = try probe(url, dvd: item?.dvd, audioStream: item?.audioStream, renderDolbyObjects: renderDolbyObjects, iamfMixID: item?.iamfMixID)
         guard let pcm = probed.pcm else { throw SourceOpenerError.unsupported(url) }
         guard let item else { return pcm }
         return try applyingRegion(of: item, to: pcm, probed: probed)
@@ -830,7 +841,7 @@ extension Optional {
 /// What a file is, for outputs that don't decode it themselves (a network renderer passed the file).
 public enum SourceDescription {
     public static func describe(_ item: PlayableItem, url: URL) throws -> (format: SourceFormat, decoderName: String) {
-        let probed = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream)
+        let probed = try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream, iamfMixID: item.iamfMixID)
         return (probed.format, probed.decoderName)
     }
 }
