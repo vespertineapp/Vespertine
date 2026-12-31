@@ -508,10 +508,12 @@ enum SourceOpener {
     }
 
     /// The AC-4 stream on `pid` of a transport stream, decoded here. A stream the decoder can't take fails as any AC-4 does.
+    /// `scanLimit`: only to see what the stream is (see `AC4Decoder.scanLimit`).
     static func transportAC4(_ url: URL, pid: Int, estimateIMS: Bool, sceneLayout: ImmersiveLayout,
-                             presentation: Int? = nil) throws -> ProbedSource {
-        let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, transportPID: pid, presentation: presentation)
-        do { try decoder.open() } catch { throw SourceOpenerError.undecodable(.ac4, url) }
+                             presentation: Int? = nil, scanLimit: Int64? = nil) throws -> ProbedSource {
+        let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, transportPID: pid, presentation: presentation,
+                                 scanLimit: scanLimit)
+        do { try decoder.open() } catch is CancellationError { throw CancellationError() } catch { throw SourceOpenerError.undecodable(.ac4, url) }
         let f = decoder.processingFormat
         var format = SourceFormat(encoding: .lossy, codec: decoder.objects > 0 ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
                                   sampleRate: f.sampleRate, bitDepth: nil, channels: Int(f.channelCount))
@@ -802,7 +804,8 @@ public enum SourceInspector {
             // A stream with several presentations the decoder plays: each one, as its own version.
             let versions = presentationStreams(url, pid: track.pid, language: track.language)
             if !versions.isEmpty { return versions.map { var v = $0; v.isDefault = false; return v } }
-            guard let probed = try? SourceOpener.transportAC4(url, pid: track.pid, estimateIMS: false, sceneLayout: .surround714) else { return [] }
+            guard let probed = try? SourceOpener.transportAC4(url, pid: track.pid, estimateIMS: false, sceneLayout: .surround714,
+                                                              scanLimit: AC4TransportStream.tableSearchBytes) else { return [] }
             try? probed.pcm?.close()
             return [ContainerAudioStream(index: track.streamIndex, codec: probed.format.codec, channels: probed.format.channels,
                                          sampleRate: probed.format.sampleRate, bits: nil, title: nil, language: track.language,

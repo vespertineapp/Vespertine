@@ -98,13 +98,18 @@ final class AC4Decoder: NSObject, PCMDecoding {
     /// The presentation playing, once open (zero-based, in the stream's TOC order).
     private(set) var playing = 0
 
+    /// For a transport stream opened only to see what it holds (a stream or version to list): the bytes read for its frames.
+    /// nil reads the whole file, as playing it needs (its length and every seek).
+    let scanLimit: Int64?
+
     init(url: URL, estimateIMS: Bool = false, sceneLayout: ImmersiveLayout = .surround714, transportPID: Int? = nil,
-         presentation: Int? = nil) {
+         presentation: Int? = nil, scanLimit: Int64? = nil) {
         self.url = url
         self.estimateIMS = estimateIMS
         self.sceneLayout = sceneLayout
         self.transportPID = transportPID
         self.presentation = presentation
+        self.scanLimit = scanLimit
     }
     deinit { try? close() }
 
@@ -115,7 +120,11 @@ final class AC4Decoder: NSObject, PCMDecoding {
         var info = VAC4Format()
         var transport: AC4TransportStream.Index?
         if let pid = transportPID {
-            transport = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid)
+            // The whole file is read for the index: a new song or a stop gives it up (`NetworkPlaybackCache.cancellingReads`).
+            let stop = NetworkPlaybackCache.readCancellation
+            transport = AC4TransportStream.index({ stop?() == true ? nil : readFile(reader, $0, $1) }, size: Int64(size), pid: pid,
+                                                 limit: scanLimit)
+            if stop?() == true { try? reader.close(); throw CancellationError() }
             guard let transport else { try? reader.close(); throw SourceOpenerError.undecodable(.ac4, url) }
             size = UInt64(transport.length)
             droppedFrames = transport.droppedFrames
@@ -144,14 +153,16 @@ final class AC4Decoder: NSObject, PCMDecoding {
         }
     }
 
-    /// Runs `body` with the stream as the wrapper reads it (a transport stream's PID as one raw stream); nil when unreadable.
+    /// Runs `body` with the stream as the wrapper reads it (a transport stream's PID as one raw stream, from its first
+    /// `tableSearchBytes`: the wrapper looks at the first frames only); nil when unreadable.
     private static func withStream<T>(_ url: URL, transportPID: Int?, _ body: (UnsafeMutableRawPointer, UInt64, Bool) -> T) -> T? {
         guard let reader = try? PlaybackFile(forReadingFrom: url) else { return nil }
         defer { try? reader.close() }
         guard var size = try? reader.seekToEnd() else { return nil }
         var transport: AC4TransportStream.Index?
         if let pid = transportPID {
-            guard let index = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid) else { return nil }
+            guard let index = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid,
+                                                       limit: AC4TransportStream.tableSearchBytes) else { return nil }
             transport = index
             size = UInt64(index.length)
         }

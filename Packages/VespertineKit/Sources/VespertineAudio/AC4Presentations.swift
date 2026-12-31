@@ -57,7 +57,8 @@ extension SourceInspector {
         guard listed.count > 1 else { return [] }
         var out: [ContainerAudioStream] = []
         for p in listed.prefix(AC4Presentations.limit) {
-            let decoder = AC4Decoder(url: url, transportPID: pid, presentation: p.index)
+            let decoder = AC4Decoder(url: url, transportPID: pid, presentation: p.index,
+                                     scanLimit: pid == nil ? nil : AC4TransportStream.tableSearchBytes)
             guard (try? decoder.open()) != nil else { continue }
             let f = decoder.processingFormat
             let objects = decoder.objects > 0

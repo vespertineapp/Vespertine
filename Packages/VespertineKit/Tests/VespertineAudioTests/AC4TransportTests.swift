@@ -228,6 +228,64 @@ struct AC4TransportTests {
         try expect(flagged.flatMap { $0 }, plays: Array(Self.frames.prefix(keptFirst)) + Self.frames, "flagged")
     }
 
+    /// The stream's frames in a transport stream, then `filler` bytes of null packets (as a long recording's video would be),
+    /// then the frames again.
+    static func long(filler: Int) throws -> URL {
+        let ts = TSMux.mux([[.init(pid: 0x102, marking: .dvb, language: "eng", frames: frames)]]).flatMap { $0 }
+        let null = [0x47, 0x1F, 0xFF, 0x10] + [UInt8](repeating: 0xFF, count: 184)
+        var bytes = ts
+        bytes.reserveCapacity(2 * ts.count + filler)
+        for _ in 0..<(filler / 188) { bytes += null }
+        bytes += ts
+        return try write(bytes, "ts")
+    }
+
+    @Test("Listing a long transport stream's AC-4 reads its first part; playing it reads the file once, and only whole")
+    func longFile() throws {
+        let url = try Self.long(filler: 70 << 20)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let size = Int64(try #require(try url.resourceValues(forKeys: [.fileSizeKey]).fileSize))
+        func reading<T>(_ body: () throws -> T) rethrows -> (T, Int64) {
+            AC4TransportStream.bytesRead = 0
+            let value = try body()
+            return (value, AC4TransportStream.bytesRead)
+        }
+        // What the stream picker and the library list: the first 32 MiB at most for each step, not the whole file each time.
+        let (streams, listing) = reading { SourceInspector.transportStreams(url) }
+        #expect(streams.map(\.index) == [AC4TransportStream.indexBase + 0x102])
+        #expect(listing <= 2 * (AC4TransportStream.tableSearchBytes + (2 << 20)), "\(listing) of \(size)")
+        let (listed, presentations) = reading { AC4Decoder.presentations(url: url, transportPID: 0x102) }
+        #expect(listed.count == 1)
+        #expect(presentations <= AC4TransportStream.tableSearchBytes + (2 << 20), "\(presentations)")
+        // Playing it: the whole file, once, and the frames at its end too.
+        let decoder = AC4Decoder(url: url, transportPID: 0x102)
+        let (_, opening) = try reading { try decoder.open() }
+        #expect(opening >= size && opening < size + (2 << 20), "\(opening) of \(size)")
+        #expect(decoder.length == Int64(2 * Self.frames.count * 2048))
+        try decoder.close()
+    }
+
+    @Test("A new song or a stop gives up the scan of a long transport stream; a read that fails doesn't play a shorter song")
+    func scanGivenUp() throws {
+        let url = try Self.long(filler: 20 << 20)
+        defer { try? FileManager.default.removeItem(at: url) }
+        var asked = 0
+        let decoder = AC4Decoder(url: url, transportPID: 0x102)
+        #expect(throws: CancellationError.self) {
+            try NetworkPlaybackCache.cancellingReads(when: { asked += 1; return asked > 3 }) { try decoder.open() }
+        }
+        #expect(!decoder.isOpen)
+
+        let bytes = [UInt8](try Data(contentsOf: url))
+        let whole = try #require(AC4TransportStream.index({ Array(bytes[Int($0)..<min(bytes.count, Int($0) + $1)]) }, size: Int64(bytes.count), pid: 0x102))
+        #expect(whole.frames == 2 * Self.frames.count)
+        // Reads fail half-way: no index, rather than the first half as if it were all.
+        let failing: AC4TransportStream.Reader = { offset, count in
+            offset > Int64(bytes.count / 2) ? nil : Array(bytes[Int(offset)..<min(bytes.count, Int(offset) + count)])
+        }
+        #expect(AC4TransportStream.index(failing, size: Int64(bytes.count), pid: 0x102) == nil)
+    }
+
     @Test("A seek in a transport stream gives what a straight decode gives")
     func seek() throws {
         let ts = try Self.write(TSMux.mux([[.init(pid: 0x102, marking: .dvb, language: nil, frames: Self.frames)]]).flatMap { $0 }, "ts")

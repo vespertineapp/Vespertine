@@ -42,8 +42,18 @@ enum AC4TransportStream {
     /// Reads up to `count` bytes at `offset`; fewer only at the end, nil on an error.
     typealias Reader = (_ offset: Int64, _ count: Int) -> [UInt8]?
 
-    /// How far into a file the tables are looked for.
+    /// How far into a file the tables are looked for, and the frames that tell a stream's presentations or why it can't play.
     static let tableSearchBytes: Int64 = 32 << 20
+
+    /// Bytes the packet walks on this thread have read from files, for tests to see how much of a file a step reads.
+    static var bytesRead: Int64 {
+        get { Thread.current.threadDictionary[bytesReadKey] as? Int64 ?? 0 }
+        set { Thread.current.threadDictionary[bytesReadKey] = newValue }
+    }
+    private static let bytesReadKey = "org.szeremeta.vespertine.ac4-ts-bytes-read"
+
+    /// How a walk over the packets ended: at the end (or the limit), because `body` stopped it, or on a read that failed.
+    enum Walk { case end, stopped, failed }
 
     // MARK: Packets
 
@@ -62,10 +72,13 @@ enum AC4TransportStream {
     }
 
     /// Calls `body` with each 188-byte packet, its file offset, and whether bytes were skipped before it (sync lost).
-    /// Stops when `body` returns false, at `limit` bytes, or at the end.
+    /// Stops when `body` returns false, at `limit` bytes, at the end, or when a read fails.
+    @discardableResult
     static func forEachPacket(_ read: Reader, size fileSize: Int64, limit: Int64? = nil,
-                              _ body: (_ offset: Int64, _ packet: ArraySlice<UInt8>, _ resynced: Bool) -> Bool) {
-        guard fileSize > 0, let head = read(0, 204 * 6), let (stride, first) = layout(head) else { return }
+                              _ body: (_ offset: Int64, _ packet: ArraySlice<UInt8>, _ resynced: Bool) -> Bool) -> Walk {
+        guard fileSize > 0 else { return .end }
+        guard let head = read(0, 204 * 6) else { return .failed }
+        guard let (stride, first) = layout(head) else { return .end }
         let end = min(fileSize, limit ?? fileSize)
         let chunk = stride * 8192
         var at = Int64(first)
@@ -76,12 +89,13 @@ enum AC4TransportStream {
             // Keep at least five packets ahead in the buffer, for resynchronising.
             if at < bufferStart || at + Int64(stride * 5) > bufferStart + Int64(buffer.count),
                bufferStart + Int64(buffer.count) < end || at < bufferStart {
-                guard let more = read(at, Int(min(Int64(chunk), end - at))), !more.isEmpty else { return }
+                guard let more = read(at, Int(min(Int64(chunk), end - at))), !more.isEmpty else { return .failed }
+                bytesRead += Int64(more.count)
                 buffer = more
                 bufferStart = at
             }
             let i = Int(at - bufferStart)
-            guard i + 188 <= buffer.count else { return }
+            guard i + 188 <= buffer.count else { return .end }
             if buffer[i] != 0x47 {
                 // Lost sync: the next place where three packets in a row start with a sync byte.
                 var found: Int?
@@ -95,17 +109,18 @@ enum AC4TransportStream {
                 } else {
                     // Nothing in this buffer: carry on from its last few packets.
                     let next = bufferStart + Int64(max(i + 1, buffer.count - 2 * stride))
-                    if next <= at || bufferStart + Int64(buffer.count) >= end { return }
+                    if next <= at || bufferStart + Int64(buffer.count) >= end { return .end }
                     at = next
                     buffer = []
                 }
                 resynced = true
                 continue
             }
-            if !body(at, buffer[i..<(i + 188)], resynced) { return }
+            if !body(at, buffer[i..<(i + 188)], resynced) { return .stopped }
             resynced = false
             at += Int64(stride)
         }
+        return .end
     }
 
     // MARK: Tables
@@ -327,16 +342,18 @@ enum AC4TransportStream {
         }
     }
 
-    /// The frames of `pid`. nil when the PID carries no whole AC-4 frame.
+    /// The frames of `pid`, in the first `limit` bytes when given. nil when the PID carries no whole AC-4 frame, or a read
+    /// failed (a stream cut short by an error must not play as a shorter song).
     static func index(_ read: Reader, size: Int64, pid: Int, limit: Int64? = nil) -> Index? {
         var assembler = FrameAssembler()
-        forEachPacket(read, size: size, limit: limit) { offset, packet, resynced in
+        let walk = forEachPacket(read, size: size, limit: limit) { offset, packet, resynced in
             if resynced { assembler.lost() }
             let b = packet.startIndex
             guard Int(packet[b + 1] & 0x1F) << 8 | Int(packet[b + 2]) == pid else { return true }
             assembler.packet(packet, at: offset)
             return true
         }
+        guard walk != .failed else { return nil }
         assembler.finish()
         return assembler.index.frames > 0 ? assembler.index : nil
     }
