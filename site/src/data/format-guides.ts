@@ -39,6 +39,8 @@ const apple = {
   passthrough: { text: 'Apple: About HDMI passthrough (Mac User Guide)', url: 'https://support.apple.com/guide/mac-help/mchle3a1461c/mac' },
   atmos: { text: 'Apple: Spatial Audio in Dolby Atmos in Music on Mac', url: 'https://support.apple.com/guide/music/play-spatial-audio-mus877f146ac/mac' },
 };
+/** The social card every guide uses is the home page's (public/og/home.jpg); its alt text says what is on it. */
+const ogAlt = 'Vespertine: surround and hi-res music on your Mac. SACD and DVD-Video images, DSD, Dolby Atmos, TrueHD and DTS in one library, with a signal path showing a 24-bit / 96 kHz FLAC playing bit-perfect.';
 const infuse = { text: 'Infuse (Firecore): features and technical specifications', url: 'https://firecore.com/infuse' };
 const vlc = { text: 'VLC features and codecs (VideoLAN)', url: 'https://www.videolan.org/vlc/features.html' };
 const cog = { text: 'Cog', url: 'https://cog.losno.co/' };
@@ -50,7 +52,7 @@ const atmos: FormatGuide = {
   crumb: 'Dolby Atmos music on a Mac',
   summary: 'how to play Dolby Atmos music files you own on a Mac: Dolby Digital Plus with Atmos, TrueHD Atmos and AC-4, on AirPods, speakers or an AV receiver, and the limits',
   answer: 'To play Dolby Atmos music files you own on a Mac, you need a player that opens them: Apple documents Dolby Atmos in the Music app for the Apple Music catalog. Vespertine (free, open source, macOS 14.4 or later) plays Dolby Digital Plus with Atmos (.ec3, .m4a, .mp4) either through macOS’s own object renderer (Spatial Audio on AirPods, height channels on a multichannel device) or rendered by Vespertine itself to 7.1.4 with OpenJOC (supported 48 kHz streams); it plays the lossless channel bed of Dolby TrueHD Atmos (the objects are not rendered), and plays Dolby AC-4 experimentally. Choose the renderer in Settings › Playback › Surround formats › Dolby Atmos. With "Send Dolby and DTS to a receiver (bitstream)" on, Dolby Digital Plus goes to an HDMI receiver untouched; Atmos in Dolby Digital Plus over HDMI is not yet confirmed on a receiver. DRM-protected files, such as Apple Music downloads, do not play.',
-  ogAlt: 'Vespertine playing a Dolby Digital Plus with Atmos album on a Mac, with the badge Objects rendered by macOS and the signal path.',
+  ogAlt,
   eyebrow: 'Dolby Atmos on a Mac',
   h1: 'Play your own Dolby Atmos music on a Mac.',
   lede: 'To play Dolby Atmos music files you own on a Mac, you need a player that opens them: Apple documents Dolby Atmos in the Music app for the Apple Music catalog. Vespertine, a free and open-source Mac music player, plays Dolby Digital Plus with Atmos through macOS’s own object renderer or renders it to 7.1.4 itself, plays the lossless bed of TrueHD Atmos, and plays Dolby AC-4 experimentally.',
@@ -168,7 +170,7 @@ const truehd: FormatGuide = {
   crumb: 'TrueHD and DTS-HD on a Mac',
   summary: 'how to play Dolby TrueHD and DTS-HD Master Audio files on a Mac losslessly, from .thd, .mka, .dts and Blu-ray .m2ts files, to a receiver, a DAC or AirPods, and the limits',
   answer: 'To play Dolby TrueHD or DTS-HD Master Audio music on a Mac, you need a player that decodes them: Apple’s HDMI passthrough list for the Mac names Dolby Digital, Dolby Digital Plus and Dolby Atmos in E-AC-3, and neither TrueHD nor DTS. Vespertine (free, open source, macOS 14.4 or later) decodes Dolby TrueHD, MLP and DTS-HD Master Audio losslessly from .thd, .mlp, .mka, .dts and .dtshd files and from selectable streams in Blu-ray .m2ts files, and plays them as multichannel PCM to an AV receiver over HDMI, as Spatial Audio on AirPods, or as a stereo downmix; lossless playback can be bit-perfect. TrueHD Atmos and DTS:X play their channel bed (objects not rendered). TrueHD can go to a receiver untouched where macOS offers a TrueHD format, not yet confirmed on a receiver; DTS-HD Master Audio passthrough is not supported. No Blu-ray menus or playlists.',
-  ogAlt: 'Vespertine, a free Mac music player that plays Dolby TrueHD and DTS-HD Master Audio files losslessly.',
+  ogAlt,
   eyebrow: 'TrueHD and DTS-HD on a Mac',
   h1: 'Dolby TrueHD and DTS-HD Master Audio on a Mac, lossless.',
   lede: 'To play Dolby TrueHD or DTS-HD Master Audio music on a Mac, you need a player that decodes them: Apple’s HDMI passthrough list for the Mac names Dolby Digital, Dolby Digital Plus and Atmos in Dolby Digital Plus, and neither TrueHD nor DTS. Vespertine, a free and open-source Mac music player, decodes both losslessly from .thd, .mka, .dts and .dtshd files and from Blu-ray .m2ts streams, and plays every channel to a receiver, a DAC or AirPods.',
@@ -284,7 +286,7 @@ const sacd: FormatGuide = {
   crumb: 'SACD ISO and DSD on a Mac',
   summary: 'how to play SACD ISO images and DSF and DFF files on a Mac, stereo and multichannel, as DoP or PCM, with the DACs it has been tried on',
   answer: 'To play SACD ISO images and DSD files on a Mac, you need a player that reads them and a way to get DSD to your DAC: packed as DoP if the DAC decodes it, otherwise converted to PCM. Vespertine (free, open source, macOS 14.4 or later) plays SACD ISO images straight from the image, stereo and multichannel areas, DST-compressed or plain, each song listed once with its stereo and 5.1 versions; DSF and DSDIFF (.dff) files from DSD64 to DSD512; and DSD in WavPack. DoP is turned on per DAC ("DSD over PCM (DoP)" in the output panel; on from the start for DACs on its known list). DoP is reported to work up to DSD256 on a Fosi Audio ZD3 and a FiiO KA15 and up to DSD128 on a FiiO K11 (developer reports); DSD512 over DoP is untested on hardware. SACD images are tested with synthesized images.',
-  ogAlt: 'Vespertine playing an SACD disc image as DSD64 over DoP to a FiiO K11, with the NATIVE DSD · DoP badge.',
+  ogAlt,
   eyebrow: 'SACD ISO and DSD on a Mac',
   h1: 'SACD ISO and DSD on a Mac, straight from the image.',
   lede: 'To play SACD ISO images and DSD files on a Mac, you need a player that reads them and a way to get DSD to your DAC: packed as DoP if the DAC decodes it, otherwise converted to PCM. Vespertine, a free and open-source Mac music player, plays SACD images straight from the image, stereo and multichannel, and DSF and DFF files from DSD64 to DSD512.',
@@ -396,7 +398,7 @@ const surround: FormatGuide = {
   crumb: 'Surround music on a Mac',
   summary: 'how to play 5.1 and 7.1 music on a Mac (multichannel FLAC, SACD 5.1, DTS CDs) to an AV receiver, a multichannel interface or AirPods with Spatial Audio, and what has been tested',
   answer: 'To play 5.1 or 7.1 music on a Mac, you need a player that keeps every channel and sends each one to its speaker, or renders the mix for headphones. Vespertine (free, open source, macOS 14.4 or later) plays multichannel FLAC, WAV, ALAC and AIFF, SACD 5.1, DTS CDs and DTS-WAV (detected and decoded to 5.1), Dolby Digital, TrueHD and DTS-HD; it sends each channel to its own output channel on an AV receiver or multichannel interface, renders surround as Apple Spatial Audio on AirPods (head-tracked where macOS provides it), or folds it to stereo on a stereo DAC. Channel-for-channel output over HDMI was checked with a capture on one AV receiver (Onkyo TX-NR717, 5.1, unchanged samples at matched rates to 192 kHz) and seen on one Sony TV; multichannel USB DACs are untested. Dolby Digital, Dolby Digital Plus and DTS-CD can be sent to a receiver as a bitstream.',
-  ogAlt: 'Vespertine’s album grid filtered to multichannel music: SACD 5.1, 5.1 and 7.1 FLAC and a quad album.',
+  ogAlt,
   eyebrow: 'Surround music on a Mac',
   h1: 'Surround music on a Mac: to a receiver, speakers or AirPods.',
   lede: 'To play 5.1 or 7.1 music on a Mac, you need a player that keeps every channel and sends each one to its speaker, or renders the mix for headphones. Vespertine, a free and open-source Mac music player, plays multichannel FLAC, SACD 5.1, DTS CDs, TrueHD and DTS-HD, sends every channel to an AV receiver or multichannel interface, and plays surround as Spatial Audio on AirPods.',
@@ -525,7 +527,7 @@ const dvd: FormatGuide = {
   crumb: 'DVD-Audio on a Mac',
   summary: 'how to play the music from DVD-Audio and DVD-Video discs you own on a Mac: unencrypted MLP and LPCM from AUDIO_TS or VIDEO_TS folders and ISO images, and the limits',
   answer: 'To play the music from a DVD-Audio or concert DVD on a Mac, you need a player that reads the disc’s own structure from an unencrypted copy: an AUDIO_TS or VIDEO_TS folder or an ISO image. Vespertine (free, open source, macOS 14.4 or later) plays DVD-Video LPCM straight from the image or VIDEO_TS folder, bit for bit (16, 20 and 24-bit, 48 and 96 kHz, 1 to 8 channels within DVD-Video’s limit), one album per title and one track per chapter; and unencrypted DVD-Audio MLP from UDF or ISO 9660 images and AUDIO_TS folders, listed by program. Nothing is mounted, extracted or written. No disc menus, no DVD-Audio chapter navigation, no packed DVD-Audio PCM, and no encrypted (CSS-scrambled) content.',
-  ogAlt: 'Vespertine, a free Mac music player that plays DVD-Audio MLP and DVD-Video LPCM from disc images and folders.',
+  ogAlt,
   eyebrow: 'DVD-Audio on a Mac',
   h1: 'DVD-Audio and concert DVD music on a Mac.',
   lede: 'To play the music from a DVD-Audio or concert DVD on a Mac, you need a player that reads the disc’s own structure from an unencrypted copy: an AUDIO_TS or VIDEO_TS folder or an ISO image. Vespertine, a free and open-source Mac music player, plays DVD-Video LPCM bit for bit, one track per chapter, and unencrypted DVD-Audio MLP, listed by program.',
