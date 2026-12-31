@@ -1662,6 +1662,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             session?.flush()
         }
         mark("output")
+        // The ring counts from 0 again (a new output, or `flush`). A choice that was still waiting to be heard in the song
+        // before is given to this song's decoder from its start below, so nothing of it is waiting any more.
+        sceneMixHeardFrom = 0
         guard let session else { return }
         unusedProbe = nil   // its decoder is about to be used
         let reused = carry.flatMap { $0.mode == plan.mode && $0.probed === probed ? $0.decoder : nil }
