@@ -20,8 +20,8 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-01 <a id="bp-definition"></a>The badge means every sample arrives unaltered
 
 - **Text:** `docs/VERIFICATION.md:18`: "Vespertine shows **BIT-PERFECT** only when every sample of the file reaches the device's input unaltered."
-- **Text:** `Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift:275`: "/// True only when every sample reaches the DAC unaltered."
-- **Text:** `README.md:71`: "BIT-PERFECT appears only when the [conditions in code](Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift) are met"
+- **Text:** `Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift:278`: "/// True only when every sample reaches the DAC unaltered."
+- **Text:** `README.md:72`: "BIT-PERFECT appears only when the [conditions in code](Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift) are met"
 - **Property:** two separate things. (a) The verdict is true only when every listed condition holds (CL-BP-02 to CL-BP-13). (b) When it is true, the words the render stage hands to Core Audio equal the decoded samples. The harness cannot see past the HAL; what the device does with the words is covered only by the loopback procedure.
 - **Governed by:** vespertine-rule for (a). For (b), the exactness of each data path (CL-FLOAT-01, CL-INT-01, CL-DOP-02) is measurable without a standard.
 - **Route:** spec-traced (verdict group, float group, integer group, DoP group); hardware (`hardware/LOOPBACK.md`).
@@ -38,7 +38,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 - **Text:** `docs/VERIFICATION.md:21`: "Vespertine switches the device's nominal rate and reads it back from Core Audio. It doesn't trust its own request."
 - **Text:** `docs/VERIFICATION.md:42`: "The device values are read from Core Audio after playback starts:"
-- **Text:** `site/src/i18n/en.json:553`: "The signal path reads back what Core Audio actually did: the device’s nominal rate, its physical format and who holds it."
+- **Text:** `site/src/i18n/en.json:604`: "The signal path reads back what Core Audio actually did: the device’s nominal rate, its physical format and who holds it."
 - **Property:** the rate, physical format and hog owner that the verdict uses are the values Core Audio returned (`kAudioDevicePropertyNominalSampleRate`, `kAudioStreamPropertyPhysicalFormat`, `kAudioDevicePropertyHogMode`). If a readback fails, the verdict must not fall back to what Vespertine asked for.
 - **Governed by:** vespertine-rule; the meaning of each property comes from Apple's Core Audio headers (spec for the property semantics only).
 - **Route:** spec-traced (verdict group: a failed or stale readback must not yield BIT-PERFECT); source review recorded in `FINDINGS.md` (F-01). The readback itself happens in `OutputSession`, which needs a real device; see `hardware/LOOPBACK.md` step P1.
@@ -94,7 +94,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 - **Text:** `docs/VERIFICATION.md:36`: "Vespertine detects the cable through the IORegistry (`DeviceProfile.swift`) and treats 48 kHz files as bit-perfect on that device."
 - **Text:** `docs/FEATURES.md:59`: "AirPods Max on USB-C are recognized as a lossless 24-bit / 48 kHz device. Unprocessed 48 kHz tracks meet the app's bit-perfect conditions; other rates are converted to 48 kHz."
-- **Text:** `site/src/i18n/en.json:259`: "48 kHz music plays bit-perfect"
+- **Text:** `site/src/i18n/en.json:261`: "48 kHz music plays bit-perfect"
 - **Property:** with the cable connected, the device profile allows bit-perfect and 48 kHz unprocessed PCM gets the badge.
 - **Governed by:** vespertine-rule, resting on Apple's description of the USB-C path. The docs already say a loopback cannot confirm it.
 - **Route:** inventory. Detection needs the hardware, and no standard or loopback can check what happens inside the headphones.
@@ -110,7 +110,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-11 <a id="bp-says-what"></a>Otherwise the badge says what changed
 
 - **Text:** `docs/VERIFICATION.md:38`: "If any condition fails, the badge says what changed instead of BIT-PERFECT."
-- **Text:** `README.md:71`: "when something changed the samples it says what"
+- **Text:** `README.md:72`: "when something changed the samples it says what"
 - **Property:** when the verdict is false the status line is never BIT-PERFECT, NATIVE DSD · DoP or BITSTREAM · …, and it names a reason.
 - **Governed by:** vespertine-rule.
 - **Route:** spec-traced (verdict group: never a positive badge when a condition fails). Which reason is shown first is a UI choice and is inventory only.
@@ -147,8 +147,8 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-EQ-01 <a id="eq-label"></a>An active preset replaces BIT-PERFECT with EQUALIZER
 
 - **Text:** `docs/FEATURES.md:93`: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER."
-- **Text:** `site/src/i18n/en.json:276`: "Off by default; when it’s on, the signal path says"
-- **Text:** `README.md:161`: "when it is on the signal path says EQUALIZER."
+- **Text:** `site/src/i18n/en.json:278`: "Off by default; when it’s on, the signal path says"
+- **Text:** `README.md:162`: "when it is on the signal path says EQUALIZER."
 - **Property:** with an equalizer preset applied, the verdict is false; and when no earlier reason applies (resampling, DSD → PCM, lossy source, mixing, device class, spatial, channels), the status line is EQUALIZER.
 - **Governed by:** vespertine-rule.
 - **Route:** spec-traced (verdict group).
@@ -199,7 +199,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 - **Text:** `docs/VERIFICATION.md:58`: "integer mode passes each 32-bit word through, including patterns that would be NaN as floats"
 - **Text:** `docs/ARCHITECTURE.md:72`: "the IOProc copies them as integers, including ones that would be NaN as floats"
 - **Text:** `docs/ARCHITECTURE.md:72`: "So 32-bit sources are bit-perfect."
-- **Text:** `site/src/i18n/en.json:133`: "Integer mode sends unprocessed 32-bit PCM straight to DACs that take integers."
+- **Text:** `site/src/i18n/en.json:135`: "Integer mode sends unprocessed 32-bit PCM straight to DACs that take integers."
 - **Text:** `docs/FEATURES.md:39`: "It sends unprocessed PCM as integers, including 32-bit recordings that the normal Float32 path would round."
 - **Property:** with integer mode on, every 32-bit word written to the ring (including all signalling and quiet NaN bit patterns, ±0, ±infinity and denormal patterns when read as Float32) comes out of the render stage with the same 32 bits, in order, per channel.
 - **Governed by:** vespertine-rule.
@@ -412,8 +412,8 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-RATE-01 <a id="rate-native"></a>The DAC runs at the track's own rate
 
 - **Text:** `docs/FEATURES.md:35`: "Vespertine switches the DAC to each track's native rate."
-- **Text:** `README.md:160`: "Switches your DAC to each file's sample rate"
-- **Text:** `site/src/i18n/en.json:129`: "Vespertine switches the device to each file’s rate and resamples"
+- **Text:** `README.md:161`: "Switches your DAC to each file's sample rate"
+- **Text:** `site/src/i18n/en.json:131`: "Vespertine switches the device to each file’s rate and resamples"
 - **Property:** when the device lists the source rate and the policy is "match source", the planned device rate equals the source rate and nothing is resampled.
 - **Governed by:** vespertine-rule.
 - **Route:** spec-traced (rate group).
@@ -429,7 +429,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-RATE-03 <a id="rate-handback"></a>The device is handed back on quit
 
 - **Text:** `docs/FEATURES.md:51`: "At quit, each device is restored to its earlier rate and depth, or your chosen default."
-- **Text:** `site/src/i18n/en.json:138`: "Hands your DAC back at the rate and depth it had before, when Vespertine quits."
+- **Text:** `site/src/i18n/en.json:140`: "Hands your DAC back at the rate and depth it had before, when Vespertine quits."
 - **Text:** `docs/ARCHITECTURE.md:13`: "`DeviceRestore` remembers each device's format before the first change, so it can be put back when Vespertine quits."
 - **Property:** after quit, the device's nominal rate and physical format read back equal what they were before Vespertine first changed them (or the chosen default).
 - **Governed by:** vespertine-rule.
@@ -449,7 +449,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-GAP-01 <a id="gapless"></a>Gapless, including CUE albums
 
 - **Text:** `docs/FEATURES.md:51`: "Tracks with the same output format play gaplessly, including CUE-sheet albums."
-- **Text:** `site/src/i18n/en.json:135`: "Gapless, including CUE-sheet albums split from one file."
+- **Text:** `site/src/i18n/en.json:137`: "Gapless, including CUE-sheet albums split from one file."
 - **Text:** `docs/ARCHITECTURE.md:41`: "If the new plan is device-compatible (same rate, depth, mode and channels), decoding simply continues into the same ring buffer"
 - **Property:** two consecutive device-compatible tracks (or CUE regions of one file) produce the same samples as the file played straight through, with no inserted or dropped frame at the boundary.
 - **Governed by:** vespertine-rule. CUE sheets have no formal standard; the de facto reference is CDRWIN's documentation, and the index → frame mapping (75 frames per second) comes from the CD format (IEC 60908, paywalled).
@@ -475,7 +475,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-DEC-01 <a id="dec-lossless"></a>Lossless decoders are exact
 
 - **Text:** `docs/ARCHITECTURE.md:58`: "A test checks TrueHD decodes identically to the 24-bit source it was encoded from."
-- **Text:** `site/src/i18n/en.json:346`: "Lossless, can be bit-perfect"
+- **Text:** `site/src/i18n/en.json:348`: "Lossless, can be bit-perfect"
 - **Property:** decoding returns the encoder's input exactly.
 - **Governed by:** oracle (the decoders are FFmpeg's and SFBAudioEngine's).
 - **Route:** inventory.
@@ -494,7 +494,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-TR-02 <a id="transitions-window"></a>Only the transition is processed; the rest stays bit-perfect
 
 - **Text:** `docs/TRANSITIONS.md:107`: "Only while it's heard is the music not bit-perfect"
-- **Text:** `Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift:280`: "guard transition?.audible != true"
+- **Text:** `Packages/VespertineKit/Sources/VespertineAudio/SignalPath.swift:283`: "guard transition?.audible != true"
 - **Property:** with transitions on, frames outside a crossfade or a dip's ramp are the source's samples bit for bit, and the verdict is false only while a transition is heard (held at least 2 s).
 - **Governed by:** vespertine-rule.
 - **Route:** inventory (closed-form sample checks in `TransitionGoldenTests.swift` and `SmartMixGoldenTests.swift`, verdict tests in `TransitionPlannerTests.swift`; harness mutants C-FLT-001-tr, C-INT-001-tr and C-DOPS-004-tr, killed by the float, integer and DoP groups' checks).
@@ -548,7 +548,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-HIRES-01 <a id="hires-padding"></a>Zero padding is detected exactly
 
 - **Text:** `docs/FEATURES.md:65`: "Analysis detects zero-padded bit depth exactly."
-- **Text:** `site/src/i18n/en.json:238`: "Only zero padding is exact"
+- **Text:** `site/src/i18n/en.json:240`: "Only zero padding is exact"
 - **Text:** `docs/ANALYSIS.md:13`: "Every sample's lowest bits are zero. Exact."
 - **Property:** the reported effective bit depth is 24 minus the number of low bits that are zero in every sample.
 - **Governed by:** vespertine-rule (a definition, not a standard).

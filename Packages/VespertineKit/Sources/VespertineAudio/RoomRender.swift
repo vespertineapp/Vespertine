@@ -494,6 +494,8 @@ struct RenderLimiter {
     private var busy: [Int]
     private var at = 0, needAt = 0
     private var toDrop: Int
+    /// Frames handed out so far with some channel turned down (the rest are exactly what came in).
+    private(set) var limitedFrames = 0
 
     init(channels: Int, sampleRate: Double, thresholds: [Float] = []) {
         self.channels = max(channels, 1)
@@ -512,6 +514,7 @@ struct RenderLimiter {
     mutating func process(_ x: UnsafeMutablePointer<Float>, frames: Int, into output: inout [Float]) {
         for f in 0..<frames {
             let row = x + f * channels
+            var turnedDown = false
             for c in 0..<channels {
                 let v = row[c], level = abs(v)
                 let asked = min(level > thresholds[c] ? Self.ceiling * thresholds[c] / level : 1, held[c] + releaseStep)
@@ -528,8 +531,12 @@ struct RenderLimiter {
                 mins[m + at] = least
                 var sum: Float = 0
                 for k in 0..<look { sum += mins[m + k] }
-                row[c] = old * min(sum / Float(look), 1)
+                let gain = min(sum / Float(look), 1)
+                if gain < 1 { turnedDown = true }
+                row[c] = old * gain
             }
+            // The first `look` frames out are the empty delay line, dropped below.
+            if turnedDown, toDrop <= f { limitedFrames += 1 }
             at = (at + 1) % look
             needAt = (needAt + 1) % (look + 1)
         }

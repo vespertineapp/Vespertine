@@ -70,6 +70,8 @@
       ],
       "titleBrass": "pe Mac-ul dumneavoastră.",
       "lede": "Playerul gratuit și open source pentru Mac, creat pentru colecțiile de muzică surround și hi-res. Imaginile de disc SACD și DVD-Video, DSD-ul, CD-urile DTS și fișierele DTS-HD MA, TrueHD, AC-4 și Atmos stau în aceeași bibliotecă cu albumele dumneavoastră stereo, iar pe AirPods se redau ca Audio spațial (cu urmărirea capului acolo unde macOS o oferă). Corecția camerei vă măsoară camera cu un microfon USB și corectează fiecare difuzor; rămâne dezactivată până când o activați. Calea semnalului arată fiecare pas, de la fișier la ieșire. În engleză și în alte {languages} de limbi.",
+      "news": "Unul dintre primele playere muzicale pentru Mac care redau Dolby AC-4 și randează singure obiectele Dolby Atmos (experimental).",
+      "newsLink": "Cum funcționează",
       "ask": "Vă place?",
       "star": "Dați-i o stea pe GitHub",
       "discuss": "Participați la discuții",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround într-o singură bibliotecă",
-        "text": "Imaginile și ripurile SACD, discurile DVD-Video, CD-urile DTS, DTS-HD MA și TrueHD stau lângă albumele dumneavoastră stereo și se redau pe AirPods prin motorul de randare Audio spațial al Apple (cu urmărirea capului acolo unde macOS o oferă). Când un album există în ambele variante, fiecare melodie apare o singură dată și se redă versiunea potrivită pentru ieșirea dumneavoastră."
+        "text": "Imaginile și ripurile SACD, discurile DVD-Video, CD-urile DTS, DTS-HD MA și TrueHD stau lângă albumele dumneavoastră stereo și se redau pe AirPods prin motorul de randare Audio spațial al Apple (cu urmărirea capului acolo unde macOS o oferă). Când un album există în ambele variante, fiecare melodie apare o singură dată și se redă versiunea potrivită pentru ieșirea dumneavoastră. Mixajele Dolby Atmos și AC-4 pot fi randate și direct pe Mac, în 7.1.4 (experimental)."
       },
       {
         "title": "O cale a semnalului verificabilă",
@@ -373,7 +375,7 @@
       "intro": "Mai multe playere pentru Mac oferă redare bit-perfect. Această comparație se bazează pe ce spun documentația sau codul sursă al fiecărui player. „Nedocumentat” înseamnă că producătorul nu precizează nimic în niciun sens, nu că funcția lipsește. Vespertine folosește convoluția pentru corecția camerei; nu are pluginuri de efecte audio, iar singurul său serviciu de streaming, TIDAL, este o versiune beta opțională, neoficială.",
       "hint": "Derulați pentru mai multe →",
       "region": "Tabel comparativ (se derulează lateral)",
-      "caption": "Vespertine comparat cu alte șapte playere de muzică pentru Mac, pe baza documentației sau a codului sursă al fiecărui player",
+      "caption": "Vespertine comparat cu alte opt playere pentru Mac, după documentația sau codul sursă al fiecăruia",
       "feature": "Funcție",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Închis",
           "Închis",
           "GPL-2.0",
-          "Închis"
+          "Închis",
+          "GPL-2.0"
         ],
         [
           "Fișiere FLAC / DSD",
@@ -397,7 +400,8 @@
           "Da / Da",
           "Da / Da",
           "Da / Da",
-          "Da / Nu⁴"
+          "Da / Nu⁴",
+          "Da / Nu e în lista sa de formate"
         ],
         [
           "Comutarea automată a frecvenței DAC-ului",
@@ -408,7 +412,8 @@
           "Da",
           "Da",
           "Da",
-          "Nedocumentat"
+          "Nedocumentat",
+          "Nu"
         ],
         [
           "Mod exclusiv (hog)",
@@ -419,7 +424,8 @@
           "Da",
           "Da",
           "Da",
-          "Da"
+          "Da",
+          "Doar în passthrough"
         ],
         [
           "PCM pe 16/24 de biți fără modificarea eșantioanelor",
@@ -430,6 +436,7 @@
           "Test loopback în aplicație",
           "Declarația producătorului",
           "Indicator în aplicație",
+          "Nedocumentat",
           "Nedocumentat"
         ],
         [
@@ -441,7 +448,8 @@
           "Da",
           "Nedocumentat",
           "Da",
-          "Nedocumentat"
+          "Nedocumentat",
+          "Da"
         ],
         [
           "Audio spațial Apple pentru surround local",
@@ -452,7 +460,44 @@
           "Nedocumentat",
           "Nedocumentat",
           "Da",
+          "Nedocumentat",
           "Nedocumentat"
+        ],
+        [
+          "Fișiere Dolby AC-4",
+          "Experimental: A-JOC în 7.1.4, IMS ca stereo⁵",
+          "Nedocumentat",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu (niciun decodor AC-4 în codul sursă)",
+          "Nu e în lista sa de formate",
+          "Nu (niciun decodor AC-4 în codul sursă)"
+        ],
+        [
+          "Obiecte Dolby Atmos randate local (Dolby Digital Plus)",
+          "Da: rendererul macOS sau propriul 7.1.4",
+          "Doar Atmos din catalog³",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nedocumentat",
+          "Nedocumentat",
+          "Nedocumentat"
+        ],
+        [
+          "Fișiere Dolby TrueHD / DTS-HD MA",
+          "Da / Da (Atmos și DTS:X: canalele de bază)",
+          "Nedocumentat",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Nu e în lista sa de formate",
+          "Da / Da",
+          "TrueHD în Matroska / Nedocumentat",
+          "Da / Da"
         ],
         [
           "Analiza fișierelor hi-res",
@@ -463,7 +508,8 @@
           "Da",
           "Nedocumentat",
           "Nu (doar spectru în timp real)",
-          "Nu (doar spectru în timp real)"
+          "Nu (doar spectru în timp real)",
+          "Nedocumentat"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Da",
           "Nu",
           "Nu",
-          "Nu⁴"
+          "Nu⁴",
+          "Nu e în lista sa de formate"
         ],
         [
           "Corecția camerei",
@@ -485,6 +532,7 @@
           "Nu (deliberat)",
           "Nedocumentat",
           "Nu",
+          "Nedocumentat",
           "Nedocumentat"
         ],
         [
@@ -496,7 +544,8 @@
           "Nu / Nu",
           "Nedocumentat / Nedocumentat",
           "Nu / Nu",
-          "Nedocumentat / Audio Units"
+          "Nedocumentat / Audio Units",
+          "Nedocumentat / Nedocumentat"
         ],
         [
           "Servicii de streaming",
@@ -507,14 +556,16 @@
           "Nu (local + UPnP)",
           "Nu (radio pe internet)",
           "Nu (radio pe internet)",
-          "Nu (radio pe internet)"
+          "Nu (radio pe internet)",
+          "Nedocumentat"
         ]
       ],
       "notes": [
         "¹ Apple Music pe macOS 27 a fost identic bit cu bit la 16/24 de biți în <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">teste loopback terțe raportate pe ASR</a>, cu volumul la 100%. Nu este o măsurătoare Vespertine, iar raportul original nu a putut fi reverificat independent pentru această actualizare. Pe Mac tot nu există comutare automată a frecvenței, mod hog, FLAC sau DSD.",
         "² Ieșirea surround și bitstreamul au fost testate pe un receiver AV, un Onkyo TX-NR717 prin HDMI, și pe un televizor Sony, dar încă nu pe DAC-uri USB multicanal (vezi docs/DEVICES.md). Așteptăm rapoarte.",
         "³ Apple documentează Audio spațial cu urmărirea capului pentru piesele Dolby Atmos din catalogul Apple Music, nu randarea spațială a propriilor fișiere multicanal.",
-        "⁴ Testat pe foobar2000 2.26 (macOS 27.0.1), fără componente: fișierele DSF, DFF și SACD ISO eșuează cu mesajul „Unsupported file format”. DSF și DFF se redau doar ca PCM la 352,8 kHz, după instalarea separată a FFmpeg și adăugarea lor în FFmpeg Decoder Wrapper. SACD ISO tot eșuează."
+        "⁴ Testat pe foobar2000 2.26 (macOS 27.0.1), fără componente: fișierele DSF, DFF și SACD ISO eșuează cu mesajul „Unsupported file format”. DSF și DFF se redau doar ca PCM la 352,8 kHz, după instalarea separată a FFmpeg și adăugarea lor în FFmpeg Decoder Wrapper. SACD ISO tot eșuează.",
+        "⁵ Experimental. Se redau fișiere .ac4 brute și AC-4 în MP4 și M4A obișnuite; fluxurile de 29,97 cadre pe secundă și MP4 fragmentat sunt refuzate deocamdată. Immersive Stereo (IMS) se aude în stereo, cu o estimare opțională care nu poate recupera pozițiile originale. AC-4 prin HDMI nu e confirmat pe niciun receiver. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cum funcționează</a> (în engleză)."
       ],
       "sources": "<a href=\"{href.comparison}\">Surse și domeniu</a>. Corecturile sunt binevenite: <a href=\"{href.issues}\">deschideți un issue</a>."
     },

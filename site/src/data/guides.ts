@@ -15,9 +15,15 @@ export const guides: Guide[] = [
   },
   {
     path: '/compare/',
-    updated: '2026-11-03',
+    updated: '2026-12-30',
     linkText: 'Vespertine compared with other Mac players',
-    summary: 'one page per player (Audirvana, Roon, Colibri, Cog, foobar2000, Apple Music), each from the vendor\'s own documentation',
+    summary: 'one page per player (Audirvana, Roon, Colibri, Cog, foobar2000, Apple Music, VLC), each from the vendor\'s own documentation',
+  },
+  {
+    path: '/blog/',
+    updated: '2026-12-30',
+    linkText: 'Blog',
+    summary: 'posts by the developer on how Vespertine works, starting with how it plays Dolby AC-4 and Atmos music',
   },
   {
     // The post's publish date (the sitemap's lastmod and the page's JSON-LD dateModified both read it).
@@ -29,7 +35,7 @@ export const guides: Guide[] = [
   },
   ...rivals.map((r) => ({
     path: `/compare/${r.slug}/`,
-    updated: ['roon', 'apple-music'].includes(r.slug) ? '2026-12-30' : '2026-11-03',
+    updated: '2026-12-30',
     linkText: `Vespertine compared with ${r.name}`,
     summary: r.description,
     footer: false,

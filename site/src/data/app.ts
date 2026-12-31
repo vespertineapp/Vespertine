@@ -53,6 +53,9 @@ export const links = {
   features: `${BLOB}/docs/FEATURES.md`,
   verification: `${BLOB}/docs/VERIFICATION.md`,
   comparison: `${BLOB}/docs/COMPARISON.md`,
+  /** The AC-4 and Dolby Atmos blog post (English only). */
+  ac4Post: '/blog/playing-ac-4-and-dolby-atmos-on-a-mac/',
+  blog: '/blog/',
   analysis: `${BLOB}/docs/ANALYSIS.md`,
   loopback: `${BLOB}/docs/LOOPBACK.md`,
   architecture: `${BLOB}/docs/ARCHITECTURE.md`,

@@ -1,5 +1,5 @@
 ---
-// /blog/playing-ac-4-and-dolby-atmos-on-a-mac/ (English only): one post, built like the guide pages, with no blog index.
+// /blog/playing-ac-4-and-dolby-atmos-on-a-mac/ (English only): one post, built like the guide pages, listed on /blog/.
 // Words: src/data/ac4-post.ts. Not translated, so it has no language menu and no hreflang beyond English.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
@@ -9,10 +9,12 @@ import GitHubButton from '../components/GitHubButton.astro';
 import { SITE } from '../data/app';
 import { ac4Post as c } from '../data/ac4-post';
 import { guides } from '../data/guides';
-import { innerGraph } from '../lib/seo';
+import { innerGraph, ids } from '../lib/seo';
+import { blog, posts } from '../data/blog';
 import { sceneShots } from '../lib/shots';
 
 const updated = guides.find((g) => g.path === c.path)!.updated;
+const published = posts.find((p) => p.path === c.path)!.published;
 const jsonLd = innerGraph({
   lang: 'en',
   path: c.path,
@@ -23,6 +25,23 @@ const jsonLd = innerGraph({
   dateModified: updated,
   image: `${SITE}/og/home.jpg`,
   screenshots: await sceneShots('en'),
+  parent: { name: 'Blog', path: blog.path },
+  extra: [{
+    '@type': 'BlogPosting',
+    '@id': `${SITE}${c.path}#post`,
+    headline: c.crumb,
+    description: c.description,
+    url: `${SITE}${c.path}`,
+    mainEntityOfPage: { '@id': `${SITE}${c.path}#webpage` },
+    datePublished: published,
+    dateModified: updated,
+    inLanguage: 'en',
+    image: `${SITE}/og/home.jpg`,
+    author: { '@id': ids.author },
+    publisher: { '@id': ids.author },
+    about: { '@id': ids.app },
+    isPartOf: { '@id': `${SITE}${blog.path}#blog` },
+  }],
 });
 ---
 <Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="home" ogAlt={c.ogAlt} jsonLd={jsonLd}>

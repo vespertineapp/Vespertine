@@ -70,6 +70,8 @@
       ],
       "titleBrass": "sa Mac mo.",
       "lede": "Ang libre at open-source na Mac player para sa mga koleksyon ng surround at hi-res na musika. Nasa iisang library kasama ng mga stereo album mo ang mga disc image ng SACD at DVD-Video, DSD, mga DTS CD, at mga file na DTS-HD MA, TrueHD, AC-4 at Atmos, na may Spatial Audio sa AirPods (head-tracked kung saan ito ibinibigay ng macOS). Sinusukat ng room correction ang kuwarto mo gamit ang USB microphone at itinatama ang bawat speaker; naka-off ito hangga't hindi mo ito ino-on. Ipinapakita ng signal path ang bawat hakbang mula file hanggang output. Sa Ingles at sa {languages} pang wika.",
+      "news": "Isa sa mga unang music player sa Mac na nagpe-play ng Dolby AC-4 at mismong nagre-render ng mga Dolby Atmos object (pang-eksperimento).",
+      "newsLink": "Paano ito gumagana",
       "ask": "Gusto mo?",
       "star": "I-star sa GitHub",
       "discuss": "Sumali sa talakayan",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround sa iisang library",
-        "text": "Katabi ng mga stereo album mo ang mga SACD image at rip, mga DVD-Video disc, mga DTS CD, DTS-HD MA at TrueHD, at nagpe-play ang mga ito sa pamamagitan ng Spatial Audio renderer ng Apple sa AirPods (head-tracked kung saan ito ibinibigay ng macOS). Kapag may dalawang bersyon ang isang album, isang beses lang nakalista ang bawat kanta at ang tamang bersyon para sa output mo ang nagpe-play."
+        "text": "Katabi ng mga stereo album mo ang mga SACD image at rip, mga DVD-Video disc, mga DTS CD, DTS-HD MA at TrueHD, at nagpe-play ang mga ito sa pamamagitan ng Spatial Audio renderer ng Apple sa AirPods (head-tracked kung saan ito ibinibigay ng macOS). Kapag may dalawang bersyon ang isang album, isang beses lang nakalista ang bawat kanta at ang tamang bersyon para sa output mo ang nagpe-play. Puwede ring i-render sa mismong Mac ang mga Dolby Atmos at AC-4 mix, sa 7.1.4 (pang-eksperimento)."
       },
       {
         "title": "Signal path na masusuri mo",
@@ -373,7 +375,7 @@
       "intro": "Ilang Mac player ang nag-aalok ng bit-perfect na playback. Inihahambing dito ang sinasabi ng sariling dokumentasyon o source code ng bawat player. Ang “Hindi nakadokumento” ay nangangahulugang walang sinasabi ang vendor kung mayroon o wala, hindi na wala ang feature. Para sa room correction ang convolution ng Vespertine; wala itong audio effect plugin, at ang nag-iisang streaming service nito, ang TIDAL, ay isang opsyonal at hindi opisyal na beta.",
       "hint": "Mag-scroll para sa iba pa →",
       "region": "Talahanayan ng paghahambing (nag-i-scroll pagilid)",
-      "caption": "Ang Vespertine kumpara sa pito pang Mac music player, batay sa sariling dokumentasyon o source ng bawat player",
+      "caption": "Ang Vespertine kumpara sa walo pang player sa Mac, batay sa sariling dokumentasyon o source ng bawat player",
       "feature": "Feature",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Sarado",
           "Sarado",
           "GPL-2.0",
-          "Sarado"
+          "Sarado",
+          "GPL-2.0"
         ],
         [
           "Mga file na FLAC / DSD",
@@ -397,7 +400,8 @@
           "Oo / Oo",
           "Oo / Oo",
           "Oo / Oo",
-          "Oo / Hindi⁴"
+          "Oo / Hindi⁴",
+          "Oo / Wala sa listahan nito ng format"
         ],
         [
           "Awtomatikong pagpapalit ng DAC rate",
@@ -408,7 +412,8 @@
           "Oo",
           "Oo",
           "Oo",
-          "Hindi nakadokumento"
+          "Hindi nakadokumento",
+          "Hindi"
         ],
         [
           "Eksklusibong (hog) mode",
@@ -419,7 +424,8 @@
           "Oo",
           "Oo",
           "Oo",
-          "Oo"
+          "Oo",
+          "Sa passthrough lang"
         ],
         [
           "16/24-bit PCM nang walang binabagong sample",
@@ -430,6 +436,7 @@
           "Loopback test sa loob ng app",
           "Pahayag ng vendor",
           "Indicator sa loob ng app",
+          "Hindi nakadokumento",
           "Hindi nakadokumento"
         ],
         [
@@ -441,7 +448,8 @@
           "Oo",
           "Hindi nakadokumento",
           "Oo",
-          "Hindi nakadokumento"
+          "Hindi nakadokumento",
+          "Oo"
         ],
         [
           "Apple Spatial Audio para sa lokal na surround",
@@ -452,7 +460,44 @@
           "Hindi nakadokumento",
           "Hindi nakadokumento",
           "Oo",
+          "Hindi nakadokumento",
           "Hindi nakadokumento"
+        ],
+        [
+          "Mga Dolby AC-4 file",
+          "Pang-eksperimento: A-JOC sa 7.1.4, IMS bilang stereo⁵",
+          "Hindi nakadokumento",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Hindi (walang AC-4 decoder sa source nito)",
+          "Wala sa listahan nito ng format",
+          "Hindi (walang AC-4 decoder sa source nito)"
+        ],
+        [
+          "Mga Dolby Atmos object na nire-render sa Mac (Dolby Digital Plus)",
+          "Oo: renderer ng macOS o sarili nitong 7.1.4",
+          "Atmos sa catalog lang³",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Hindi nakadokumento",
+          "Hindi nakadokumento",
+          "Hindi nakadokumento"
+        ],
+        [
+          "Mga Dolby TrueHD / DTS-HD MA file",
+          "Oo / Oo (Atmos at DTS:X: base na mga channel)",
+          "Hindi nakadokumento",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Wala sa listahan nito ng format",
+          "Oo / Oo",
+          "TrueHD sa Matroska / Hindi nakadokumento",
+          "Oo / Oo"
         ],
         [
           "Pagsusuri ng hi-res na file",
@@ -463,7 +508,8 @@
           "Oo",
           "Hindi nakadokumento",
           "Hindi (live spectrum lang)",
-          "Hindi (live spectrum lang)"
+          "Hindi (live spectrum lang)",
+          "Hindi nakadokumento"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Oo",
           "Hindi",
           "Hindi",
-          "Hindi⁴"
+          "Hindi⁴",
+          "Wala sa listahan nito ng format"
         ],
         [
           "Room correction",
@@ -485,6 +532,7 @@
           "Hindi (sadyang wala)",
           "Hindi nakadokumento",
           "Hindi",
+          "Hindi nakadokumento",
           "Hindi nakadokumento"
         ],
         [
@@ -496,7 +544,8 @@
           "Hindi / Hindi",
           "Hindi nakadokumento / Hindi nakadokumento",
           "Hindi / Hindi",
-          "Hindi nakadokumento / Audio Units"
+          "Hindi nakadokumento / Audio Units",
+          "Hindi nakadokumento / Hindi nakadokumento"
         ],
         [
           "Mga streaming service",
@@ -507,14 +556,16 @@
           "Hindi (lokal + UPnP)",
           "Hindi (internet radio)",
           "Hindi (internet radio)",
-          "Hindi (internet radio)"
+          "Hindi (internet radio)",
+          "Hindi nakadokumento"
         ]
       ],
       "notes": [
         "¹ Bit-exact ang Apple Music sa macOS 27 sa 16/24-bit sa <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">mga loopback test ng third party na iniulat sa ASR</a>, sa 100% volume. Hindi ito pagsukat ng Vespertine; hindi na-recheck nang independyente ang orihinal na ulat para sa update na ito. Wala pa ring awtomatikong pagpapalit ng rate, hog mode, FLAC o DSD sa Mac.",
         "² Nasubukan na ang surround output at bitstream sa isang AV receiver, isang Onkyo TX-NR717 sa HDMI, at sa isang Sony TV, pero hindi pa sa mga multichannel na USB DAC (tingnan ang docs/DEVICES.md); hinihiling ang mga ulat.",
         "³ Idinodokumento ng Apple ang Spatial Audio na may head tracking para sa mga Dolby Atmos track sa catalog ng Apple Music, hindi ang spatial rendering ng sarili mong mga multichannel file.",
-        "⁴ Sinubukan sa foobar2000 2.26 (macOS 27.0.1), nang walang component: pumapalya ang mga DSF, DFF at SACD ISO file nang may “Unsupported file format”. Nape-play lang ang DSF at DFF bilang 352.8 kHz PCM matapos hiwalay na i-install ang FFmpeg at idagdag ang mga ito sa FFmpeg Decoder Wrapper nito; pumapalya pa rin ang SACD ISO."
+        "⁴ Sinubukan sa foobar2000 2.26 (macOS 27.0.1), nang walang component: pumapalya ang mga DSF, DFF at SACD ISO file nang may “Unsupported file format”. Nape-play lang ang DSF at DFF bilang 352.8 kHz PCM matapos hiwalay na i-install ang FFmpeg at idagdag ang mga ito sa FFmpeg Decoder Wrapper nito; pumapalya pa rin ang SACD ISO.",
+        "⁵ Pang-eksperimento. Nagpe-play ang mga raw na .ac4 file at AC-4 sa karaniwang MP4 at M4A; tinatanggihan muna ang mga stream na 29.97 frame bawat segundo at ang fragmented na MP4. Pinapatugtog bilang stereo ang Immersive Stereo (IMS), na may opsyonal na pagtatantya na hindi maibabalik ang orihinal na mga posisyon. Hindi pa nakukumpirma sa anumang receiver ang AC-4 sa HDMI. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Paano ito gumagana</a> (sa Ingles)."
       ],
       "sources": "<a href=\"{href.comparison}\">Mga pinagkunan at saklaw</a>. Malugod na tinatanggap ang mga pagwawasto: <a href=\"{href.issues}\">magbukas ng issue</a>."
     },

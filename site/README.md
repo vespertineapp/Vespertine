@@ -27,7 +27,7 @@ Needs Node 22.23.4 or later (`.node-version` pins what CI uses).
 | The home page's structure: which screenshot and links each feature has | `src/data/content.ts` (the words come from `src/i18n`) |
 | Page templates, one per page, rendered once per language | `src/views/` (`src/pages/` and `src/pages/[lang]/` just pick the language) |
 | The latest releases and their notes | `src/data/releases.json`, refreshed by `npm run releases` (CI runs it before every build) |
-| Pages | `src/pages/` (`index`, `press`, `privacy`, `terms`, `404`, and the `llms.txt`, `llms-full.txt` and `sitemap.xml` endpoints), `src/pages/[lang]/` (the same pages in every other language) |
+| Pages | `src/pages/` (`index`, `press`, `privacy`, `terms`, `404`, and the `llms.txt`, `llms-full.txt` and `sitemap.xml` endpoints), `src/pages/[lang]/` (the same pages in every other language); English-only pages listed in `src/data/guides.ts` (the guide, `/compare/`, `/blog/` and its posts, listed in `src/data/blog.ts`) |
 | Styles | `src/styles/global.css` (one file, inlined into each page) |
 | Scripts | `src/scripts/main.ts` (enhancements, the language menu), `motion.ts` (GSAP + Lenis, loaded after the page, never with reduced motion), `route.ts` (the signal line), `notfound.ts` (the 404 page in the visitor's language); the first-visit language redirect is `LANG_REDIRECT` in `src/inline-scripts.mjs` |
 | JSON-LD | `src/lib/seo.ts` |

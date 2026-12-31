@@ -173,6 +173,25 @@ struct AC4CorpusTests {
             seeks.append(s)
         }
         r["seeks"] = seeks
+        r["limitedFrames"] = (pcm as? PeakLimitReporting)?.limitedFrames ?? 0
+        // The same decode without the guard for peaks above full scale, as it played before it: peak and samples at or over 1.
+        if let bare = (pcm as? PeakGuardDecoder)?.inner {
+            var peak = [Float](repeating: 0, count: channels), clipped = 0
+            do {
+                try bare.seek(to: 0)
+                while true {
+                    try bare.decode(into: buffer)
+                    let n = Int(buffer.frameLength)
+                    if n == 0 { break }
+                    for c in 0..<channels {
+                        for i in 0..<n { let v = abs(buffer.floatChannelData![c][i]); if v >= 1 { clipped += 1 }; peak[c] = max(peak[c], v) }
+                    }
+                }
+                r["unguarded"] = ["peak": peak, "clipped": clipped]
+            } catch {
+                r["unguarded"] = ["error": error.localizedDescription]
+            }
+        }
         if let reference, !interleaved.isEmpty {
             let folder = URL(fileURLWithPath: reference)
             let base = folder.appendingPathComponent(url.lastPathComponent)
@@ -181,7 +200,7 @@ struct AC4CorpusTests {
                 "source": url.lastPathComponent, "format": "float32 little-endian, interleaved", "sampleRate": pcm.processingFormat.sampleRate,
                 "channels": channels, "order": order, "frames": interleaved.count / channels,
                 "fullLength": pcm.length, "decoder": source.decoderName, "codec": source.format.codec,
-                "scale": "as the player plays it: the decoder's PCM × 0.5, no limiting, no DRC",
+                "scale": "as the player plays it: the decoder's PCM × 0.5, no DRC, peaks above full scale turned down",
                 "delay": "none removed beyond the container's priming; the decoder's own delay is not known here",
             ]
             if let json = try? JSONSerialization.data(withJSONObject: sidecar, options: [.prettyPrinted, .sortedKeys]) {

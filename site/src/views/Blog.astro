@@ -1,0 +1,69 @@
+---
+// /blog/ (English only): the list of posts in src/data/blog.ts. Not translated, so no hreflang beyond English.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, longDate } from '../data/app';
+import { blog, posts } from '../data/blog';
+import { guides } from '../data/guides';
+import { innerGraph, ids } from '../lib/seo';
+import { sceneShots } from '../lib/shots';
+
+const updated = guides.find((g) => g.path === blog.path)!.updated;
+const jsonLd = innerGraph({
+  lang: 'en',
+  path: blog.path,
+  title: blog.title,
+  crumb: 'Blog',
+  description: blog.description,
+  type: 'CollectionPage',
+  dateModified: updated,
+  image: `${SITE}/og/home.jpg`,
+  screenshots: await sceneShots('en'),
+  extra: [{
+    '@type': 'Blog',
+    '@id': `${SITE}${blog.path}#blog`,
+    name: 'Vespertine blog',
+    url: `${SITE}${blog.path}`,
+    inLanguage: 'en',
+    author: { '@id': ids.author },
+    publisher: { '@id': ids.author },
+    about: { '@id': ids.app },
+    blogPost: posts.map((p) => ({ '@type': 'BlogPosting', '@id': `${SITE}${p.path}#post`, headline: p.headline, url: `${SITE}${p.path}`, datePublished: p.published })),
+  }],
+});
+---
+<Base lang="en" page="article" path={blog.path} title={blog.title} description={blog.description} og="home" ogAlt="Vespertine, the free, open-source Mac player for surround and hi-res music." jsonLd={jsonLd}>
+<a class="skip" href="#main">Skip to content</a>
+<Nav lang="en" page="article" />
+<main id="main" tabindex="-1" class="press guide" data-placement="blog-index">
+  <header class="page-head">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow">Vespertine</p>
+      <h1 class="page-title">{blog.h1}</h1>
+      <p class="page-lede">{blog.lede}</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="press-block" aria-labelledby="posts-title">
+      <h2 id="posts-title" class="sr-only">Posts</h2>
+      <ul class="cards cards--2">
+        {posts.map((p) => (
+          <li class="card spot">
+            <p class="eyebrow" style="margin-bottom:10px"><time datetime={p.published}>{longDate(`${p.published}T12:00:00Z`)}</time></p>
+            <h3><a href={p.path} data-blog="post">{p.headline}</a></h3>
+            <p>{p.summary}</p>
+            <p class="links"><a href={p.path} aria-hidden="true" tabindex="-1">Read the post <span aria-hidden="true">→</span></a></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</main>
+<Footer lang="en" page="article" />
+<script>
+  import '../scripts/main';
+</script>
+</Base>
