@@ -279,6 +279,11 @@ struct SignalPathView: View {
             s.append(Step(title: String(localized: "Damaged audio"), detail: String(localized: "Frames missing or damaged in the image, played as silence"),
                           value: "\(path.concealedFrames) × 1/75 s", tone: .changed))
         }
+        if let limited = path.limitedPeaks {
+            s.append(Step(title: String(localized: "Peaks above full scale"),
+                          detail: String(localized: "Decoded peaks that would clip, turned down for a moment. Every other sample as decoded."),
+                          value: limited, tone: .changed))
+        }
 
         switch path.plan.mode {
         case .dop:
