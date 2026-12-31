@@ -113,9 +113,13 @@ struct AC4VersionLibraryTests {
         try await db.writer.write { try $0.execute(sql: "UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'") }
         #expect(try await scanner.recheckUndecoded() == 1)
         let tracks = try db.allTracks()
-        #expect(tracks.count == 2 && tracks.allSatisfy { $0.codec == DolbyAC4.objectCodec })
-        #expect(tracks.first { $0.id == old }?.rating == 4 && tracks.first { $0.id == old }?.location == url.path)
-        #expect(tracks.first { $0.id != old }?.audioStream == AC4Presentations.stream(pid: nil, presentation: 1))
+        #expect(tracks.map(\.codec) == [DolbyAC4.objectCodec, DolbyAC4.objectCodec])
+        let kept = try #require(tracks.first { $0.id == old })
+        #expect(kept.rating == 4)
+        #expect(kept.location == url.path)
+        let added = try #require(tracks.first { $0.id != old })
+        let second: Int? = AC4Presentations.stream(pid: nil, presentation: 1)
+        #expect(added.audioStream == second)
         #expect(try await scanner.recheckUndecoded() == 0)
         let after = try await scanner.scan(source)
         #expect(after.added == 0 && after.updated == 0 && after.missing == 0)
@@ -179,7 +183,9 @@ enum AC4TwoPresentations {
         let idEnd = r.pos
         guard try r.u(2) != 3, try r.u(3) != 7, try r.u(1) == 0 else { throw Unsupported(what: "EMDF info") }
         let primary = try r.u(2), secondary = try r.u(2)
-        _ = try r.u(8 * ((primary > 0 ? 1 << (2 * (primary - 1)) : 0) + (secondary > 0 ? 1 << (2 * (secondary - 1)) : 0)))
+        let primaryBytes: Int = primary > 0 ? 1 << (2 * (primary - 1)) : 0
+        let secondaryBytes: Int = secondary > 0 ? 1 << (2 * (secondary - 1)) : 0
+        _ = try r.u(8 * (primaryBytes + secondaryBytes))
         guard try r.u(1) == 0, try r.u(3) != 7 else { throw Unsupported(what: "filter or group index") }
         _ = try r.u(1)
         guard try r.u(1) == 0 else { throw Unsupported(what: "EMDF substreams") }
@@ -187,17 +193,24 @@ enum AC4TwoPresentations {
         if try r.u(2) == 3 { try r.variableBits(2) }
         let end = r.pos
 
-        var bits = (0..<(f.count * 8)).map { Int(f[$0 / 8] >> (7 - $0 % 8)) & 1 }
+        // Plain loops with the types written out: the older compiler on CI gave up on the one-line versions.
+        var bits: [Int] = []
+        bits.reserveCapacity(f.count * 8)
+        for byte in f {
+            for shift in stride(from: 7, through: 0, by: -1) { bits.append(Int(byte >> UInt8(shift)) & 1) }
+        }
         var copy = Array(bits[start..<end])
         let oldID = idEnd - idAt
         // b_single_presentation 0, b_more_presentations 1, variable_bits(2) 0 and no more: two presentations, 4 bits more.
-        guard let chunks = (1...8).first(where: { (4 + copy.count - oldID + 1 + 3 * $0) % 8 == 0 }) else { throw Unsupported(what: "padding") }
+        let grown: Int = 4 + copy.count - oldID + 1
+        guard let chunks = (1...8).first(where: { (n: Int) -> Bool in (grown + 3 * n) % 8 == 0 }) else { throw Unsupported(what: "padding") }
         var id = [1]
         for c in 0..<chunks { id += [0, 1, c < chunks - 1 ? 1 : 0] }
         copy.replaceSubrange((idAt - start)..<(idEnd - start), with: id)
         bits.replaceSubrange(end..<end, with: copy)
         bits.replaceSubrange(singlePresentation..<(singlePresentation + 1), with: [0, 1, 0, 0, 0])
-        var body = stride(from: 0, to: bits.count, by: 8).map { k in bits[k..<(k + 8)].reduce(UInt8(0)) { $0 << 1 | UInt8($1) } }
+        var body = [UInt8](repeating: 0, count: bits.count / 8)
+        for (i, bit) in bits.enumerated() where bit == 1 { body[i / 8] |= UInt8(0x80) >> UInt8(i % 8) }
         let size = body.count - 4
         guard size < 0xFFFF else { throw Unsupported(what: "frame size") }
         body[2] = UInt8(size >> 8); body[3] = UInt8(size & 0xFF)
