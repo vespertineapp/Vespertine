@@ -54,8 +54,8 @@
     "home": "ホーム"
   },
   "home": {
-    "title": "Vespertine：Mac用の無料ハイレゾ・サラウンド音楽プレーヤー",
-    "description": "Mac用の無料・オープンソース音楽再生ソフト。SACD ISOやDVD-Video、DSD、DTS-HD MA・TrueHD・AC-4・Dolby Atmosのマルチチャンネルサラウンド、ビットパーフェクトなハイレゾ再生、AirPodsの空間オーディオ、ルーム補正に対応。",
+    "title": "Vespertine：Mac用の無料ハイレゾ再生ソフト（DSD・SACD ISO・サラウンド対応）",
+    "description": "Mac用の無料・オープンソースのハイレゾ音楽再生ソフト。SACD ISOやDVD-Video、DSD、DTS-HD MA・TrueHD・AC-4・Dolby Atmosのマルチチャンネルサラウンド、ビットパーフェクト再生、AirPodsの空間オーディオ、ルーム補正に対応。",
     "ogAlt": "Vespertine：サラウンドとハイレゾ音楽のための、無料・オープンソースのMac用プレーヤー。信号経路には、24ビット / 96 kHzのFLACがFosi Audio ZD3でビットパーフェクト再生されている様子が表示されています。バージョン{version}、macOS {minMacOS}以降。",
     "hero": {
       "eyebrow": [
@@ -841,7 +841,7 @@
     "sourceName": "Vespertineのソースコード",
     "trailerName": "Vespertineのトレーラー",
     "trailerDescription": "Vespertineを55秒で紹介する映像。開発者自身のライブラリを使い、実際のアプリから収録しました。ビットパーフェクトな信号経路、DoPによるDSD、AirPodsの空間オーディオで聴くサラウンド、ハイレゾファイルの解析を紹介します。",
-    "keywords": "Mac 音楽再生ソフト, ハイレゾ 再生 Mac, DSD 再生, SACD ISO 再生, マルチチャンネル 再生, サラウンド, Dolby Atmos, DTS-HD Master Audio, ビットパーフェクト, ルーム補正, 空間オーディオ, FLAC 再生, 無料, オープンソース"
+    "keywords": "Mac ハイレゾ再生ソフト 無料, Mac 音楽再生ソフト, ハイレゾ 再生 Mac, DSD 再生, SACD ISO 再生, マルチチャンネル 再生, サラウンド, Dolby Atmos, DTS-HD Master Audio, ビットパーフェクト, ルーム補正, 空間オーディオ, FLAC 再生, 無料, オープンソース"
   },
   "og": {
     "homeLede": "SACDとDVD-Videoのイメージ、DSD、Dolby Atmos、TrueHD、DTSをひとつのライブラリに。信号経路は自分で確かめられます。",
