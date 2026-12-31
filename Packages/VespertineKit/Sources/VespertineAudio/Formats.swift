@@ -39,7 +39,11 @@ public struct SourceFormat: Sendable, Hashable, Codable {
         var copy = self
         let group = settings.group(forOutputUID: device.uid)
         let scene = ImmersiveLayout.resolve(on: device, group: group)
-        if codec == "Dolby Atmos (TrueHD)", !settings.trueHDObjects, let bedChannels {
+        if codec.hasPrefix("Eclipsa Audio (IAMF)") {
+            let output = IAMFOutput.resolve(device, group: group)
+            copy.channels = output.roles.count
+            copy.channelLabels = output.roles.map(\.channelLabel)
+        } else if codec == "Dolby Atmos (TrueHD)", !settings.trueHDObjects, let bedChannels {
             copy.channels = bedChannels
             copy.channelLabels = nil
         } else if estimatedIMS == true && !settings.spatializesStereo(for: device) {

@@ -561,3 +561,12 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 - **Property:** none to test against a standard; the docs list the known false positives and misses (`docs/ANALYSIS.md#limits`).
 - **Governed by:** heuristic.
 - **Route:** inventory, by design.
+
+## Eclipsa Audio
+
+### CL-IAMF-01 <a id="iamf-speakers"></a>Speaker rendering changes the signal path
+
+- **Text:** `docs/FEATURES.md:176`: "Vespertine renders IAMF to speakers and never marks that render BIT-PERFECT."
+- **Property:** An IAMF presentation cannot earn BIT-PERFECT even with an integer LPCM input and a matching exclusive output.
+- **Governed by:** vespertine-rule
+- **Route:** `IAMFPlaybackTests.iamfRenderedSignalIsNeverBitPerfect` checks the verdict for a synthetic USB output. Reference WAV comparisons check the decoder separately.

@@ -129,7 +129,13 @@ targets:
           - CFBundleTypeName: Audio File
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
-            LSItemContentTypes: [public.audio, org.xiph.flac, com.microsoft.waveform-audio, public.aiff-audio, public.mp3, com.apple.m4a-audio]
+            LSItemContentTypes: [public.audio, org.xiph.flac, com.microsoft.waveform-audio, public.aiff-audio, public.mp3, com.apple.m4a-audio, org.aomedia.iamf]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.aomedia.iamf
+            UTTypeDescription: Immersive Audio Model and Formats
+            UTTypeConformsTo: [public.audio]
+            UTTypeTagSpecification:
+              public.filename-extension: [iamf]
     configFiles:
       Debug: App/Config/LastFM.xcconfig
       Release: App/Config/LastFM.xcconfig

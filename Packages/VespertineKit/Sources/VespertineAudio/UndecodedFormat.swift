@@ -8,7 +8,7 @@
 import Foundation
 
 public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
-    case mqa, ac4, mpegH, auro3D, adm, dolbyE
+    case mqa, ac4, mpegH, auro3D, adm, dolbyE, iamf
 
     /// The name, as a codec column shows it.
     public var name: String {
@@ -17,6 +17,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         case .dolbyE: "Dolby E"
         case .mqa: "MQA"
         case .ac4: "Dolby AC-4"
+        case .iamf: "Eclipsa Audio (IAMF)"
         case .mpegH: "MPEG-H 3D Audio"
         case .auro3D: "Auro-3D"
         }
@@ -30,7 +31,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         switch self {
         case .mqa: String(localized: "Played as FLAC, not unfolded", comment: "Badge note under MQA: Vespertine can't decode MQA, so the file plays as the plain FLAC it contains.")
         case .auro3D: String(localized: "Played as PCM, not decoded", comment: "Badge note under Auro-3D: Vespertine can't decode the Auro-3D height channels, so the file plays as the ordinary surround PCM it contains.")
-        case .ac4, .mpegH, .adm, .dolbyE: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
+        case .ac4, .mpegH, .adm, .dolbyE, .iamf: String(localized: "Can't be decoded here", comment: "Badge note under Dolby AC-4 and MPEG-H: this presentation cannot be decoded here.")
         }
     }
 
@@ -39,13 +40,19 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
         switch self {
         case .dolbyE:
             String(localized: "Dolby E playback is off. Enable experimental Dolby E in Surround formats to try this file.")
-        case .ac4, .adm:
+        case .ac4, .adm, .iamf:
             String(localized: "This file can't be played (\(name)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
         case .mpegH:
             String(localized: "\(name) can't be played: macOS has no decoder for it and Vespertine doesn't include one.",
                    comment: "Why a file can't be played, in “This file can't be played (…).” %@ is an audio format: Dolby AC-4, or MPEG-H 3D Audio (also used by Sony 360 Reality Audio).")
         case .mqa, .auro3D: note
         }
+    }
+
+    /// What this file says when played: for AC-4 at a frame rate the decoder can't take, the rate is named.
+    public func failure(at url: URL) -> String {
+        guard self == .ac4, let rate = DolbyAC4.unsupportedFrameRate(at: url) else { return failure }
+        return String(localized: "This file can't be played (\(rate)).", comment: "The reason is a short technical phrase, e.g. “not DSD”.")
     }
 
     /// The decoder line of the signal path for a file that plays as PCM: the decoder, then this format's note.
@@ -63,9 +70,12 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
             catch SourceOpenerError.undecodable(.adm, _) { return .adm }
             catch { return nil }
             return nil
+        case "iamf":
+            guard let head = bytes(url, 1), let first = head.first, first >> 3 == 31 else { return nil }
+            return .iamf
         case "ac4":
-            // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present).
-            guard let head = bytes(url, 2) else { return nil }
+            // The AC-4 sync word 0xAC40 (CRC absent) or 0xAC41 (CRC present), after any ID3 tags (HLS packed audio).
+            guard let head = DolbyAC4.rawHead(url, 2) else { return nil }
             return head == [0xAC, 0x40] || head == [0xAC, 0x41] ? .ac4 : nil
         case "mhas":
             // An MPEG-H audio stream (MHAS) starts with a sync packet: 0xC0 0x01 0xA5.
@@ -81,6 +91,7 @@ public enum UndecodedFormat: String, Sendable, Hashable, CaseIterable {
     init?(sampleEntry: String) {
         switch sampleEntry {
         case "ac-4": self = .ac4
+        case "iamf": self = .iamf
         case "mha1", "mha2", "mhm1", "mhm2": self = .mpegH
         default: return nil
         }
