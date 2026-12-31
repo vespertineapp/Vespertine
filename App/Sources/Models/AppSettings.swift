@@ -83,6 +83,8 @@ final class AppSettings {
     var atmosBySystem: Bool { didSet { defaults.set(atmosBySystem, forKey: "atmosBySystem") } }
     /// Songs with a stereo and a multichannel version: which to play.
     var versionPreference: TrackVersions.Preference { didSet { defaults.set(versionPreference.rawValue, forKey: "versionPreference") } }
+    /// The order of the albums on an artist's page.
+    var artistAlbumOrder: ArtistAlbumOrder { didSet { defaults.set(artistAlbumOrder.rawValue, forKey: ArtistAlbumOrder.defaultsKey) } }
     /// Albums in several copies (a download, a vinyl transfer, an Atmos mix) play as one, each song in the copy the
     /// output supports best, unless an album has its own choice. Off by default: one copy plays and the others stay copies.
     var bundleCopies: Bool { didSet { defaults.set(bundleCopies, forKey: "bundleCopies") } }
@@ -303,6 +305,7 @@ final class AppSettings {
         trueHDObjects = defaults.bool(forKey: "trueHDObjects")
         atmosBySystem = defaults.bool(forKey: "atmosBySystem")
         versionPreference = TrackVersions.Preference(rawValue: defaults.string(forKey: "versionPreference") ?? "") ?? .matchOutput
+        artistAlbumOrder = ArtistAlbumOrder(rawValue: defaults.string(forKey: ArtistAlbumOrder.defaultsKey) ?? "") ?? .newest
         bundleCopies = defaults.bool(forKey: "bundleCopies")
         combineVersions = defaults.bool(forKey: "combineVersions")
         integerMode = defaults.bool(forKey: "integerMode")

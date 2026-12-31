@@ -74,7 +74,8 @@ struct AlbumsGridView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     header(families, base: base, filter: filter)
                     AlbumStagePage(style: stage, families: families, pageKey: String(describing: scope),
-                                   sortedByTitle: isLibrary && model.library.albumSort != .artist)
+                                   sortedByTitle: isLibrary ? model.library.albumSort != .artist
+                                       : isArtist && model.settings.artistAlbumOrder == .title)
                 }
             } else {
                 ScrollView {
@@ -119,11 +120,27 @@ struct AlbumsGridView: View {
                 .labelsHidden()
                 .fixedSize()
             }
+            if isArtist {
+                @Bindable var settings = model.settings
+                Picker("Sort", selection: $settings.artistAlbumOrder) {
+                    Text("Newest").tag(ArtistAlbumOrder.newest)
+                    Text("Oldest").tag(ArtistAlbumOrder.oldest)
+                    Text("Title").tag(ArtistAlbumOrder.title)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
             AlbumDisplayPicker()
             PlayShuffleButtons(disabled: families.isEmpty) { model.play(scope, shuffled: $0) }
         }
         FilterBar(scope: scope, items: .albums(base, model: model))
             .padding(.bottom, 6)
+    }
+
+    private var isArtist: Bool {
+        if case .route(.artist) = scope { return true }
+        return false
     }
 
     private func meta(_ families: [AlbumFamily], base: [Album], filter: LibraryFilter) -> String {
@@ -186,7 +203,7 @@ struct AlbumCard: View {
                 .foregroundStyle(Palette.text2)
                 .lineLimit(1)
                 .padding(.top, 2)
-            FormatLabel(summary: album.formatSummary, highlight: album.isHiRes)
+            FormatLabel(summary: album.formatSummary, highlight: album.isHiRes, year: album.year)
                 .padding(.top, 5)
         }
         .contentShape(Rectangle())
@@ -207,8 +224,8 @@ struct AlbumCard: View {
     }
 
     private var accessibilityValue: String {
-        guard let copies = model.library.copyCounts[album.key] else { return album.formatSummary }
-        return "\(album.formatSummary), \(String(localized: "\(copies) COPIES"))"
+        guard let copies = model.library.copyCounts[album.key] else { return album.formatAndYear }
+        return "\(album.formatAndYear), \(String(localized: "\(copies) COPIES"))"
     }
 }
 
@@ -258,7 +275,8 @@ struct AlbumFamilyCard: View {
                 .lineLimit(1).padding(.top, 10)
             Text(family.artist.libraryDisplayName).font(Typeface.ui(12)).foregroundStyle(Palette.text2)
                 .lineLimit(1).padding(.top, 2)
-            FormatLabel(summary: String(localized: "\(family.editions.count) editions") + " · " + family.representative.formatSummary, highlight: true)
+            FormatLabel(summary: String(localized: "\(family.editions.count) editions") + " · " + family.representative.formatSummary, highlight: true,
+                        year: family.representative.year)
                 .padding(.top, 5)
         }
         .contentShape(Rectangle())
@@ -267,6 +285,7 @@ struct AlbumFamilyCard: View {
         .onKeyPress(keys: [.return, .space]) { _ in model.openAlbumFamily(family.representative.key); return .handled }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(family.title.libraryDisplayName), \(family.artist.libraryDisplayName), \(family.editions.count) editions")
+        .accessibilityValue(family.representative.formatAndYear)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { model.openAlbumFamily(family.representative.key) }
         .contextMenu {
@@ -358,16 +377,36 @@ struct AlbumFamilyDetailView: View {
     }
 }
 
-/// "FLAC · 24/192" with the codec in brass for hi-res material.
+/// "FLAC · 24/192" with the codec in brass for hi-res material, and the album's year after it when given.
 struct FormatLabel: View {
     let summary: String
     var highlight = false
+    var year: Int?
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        let parts = summary.components(separatedBy: " · ")
-        Text("\(Text(parts.first ?? "").foregroundStyle(highlight ? Palette.brass : Palette.text3))\(Text(parts.count > 1 ? " · " + parts.dropFirst().joined(separator: " · ") : "").foregroundStyle(Palette.text3))")
+        if let year {
+            // One line: a long format gives way to the year, which stays whole.
+            HStack(spacing: 0) {
+                format.lineLimit(1).truncationMode(.tail)
+                // Right to left, the mark keeps the dot between the year and the format.
+                Text((direction == .rightToLeft ? "\u{200F}" : "") + Album.yearSuffix(year))
+                    .foregroundStyle(Palette.text3)
+                    .fixedSize()
+                    .layoutPriority(1)
+            }
             .font(Typeface.mono(10))
             .letterSpacing(0.3)
+        } else {
+            format
+                .font(Typeface.mono(10))
+                .letterSpacing(0.3)
+        }
+    }
+
+    private var format: Text {
+        let parts = summary.components(separatedBy: " · ")
+        return Text("\(Text(parts.first ?? "").foregroundStyle(highlight ? Palette.brass : Palette.text3))\(Text(parts.count > 1 ? " · " + parts.dropFirst().joined(separator: " · ") : "").foregroundStyle(Palette.text3))")
     }
 }
 

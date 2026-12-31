@@ -137,7 +137,7 @@ extension AlbumStageEntry {
         let keys = family.artworkKeys
         self.init(id: family.id, title: family.title.libraryDisplayName, artist: family.artist.libraryDisplayName,
                   artworkKey: keys.first,
-                  format: album.year.map { "\(album.formatSummary) · \(String($0))" } ?? album.formatSummary, isHiRes: album.isHiRes,
+                  format: album.formatAndYear, isHiRes: album.isHiRes,
                   otherArtworkKeys: Array(keys.dropFirst()),
                   artworkKeyFromOtherEdition: album.artworkKey == nil && !keys.isEmpty)
     }
