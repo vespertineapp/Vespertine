@@ -718,12 +718,25 @@ final class LibraryStore {
     private func rescanLocalAtLaunch() {
         guard !checkedAtLaunch else { return }
         checkedAtLaunch = true
+        // Whether or not scanning is automatic: a few files, read one at a time, and no folder walked.
+        recheckUndecoded()
         guard automaticScanning() else { return }
         let local = sources.filter { !$0.isNetwork }
         guard !local.isEmpty else { return }
         Task {
             try? await Task.sleep(for: launchScanDelay)   // the window and the shares first
             for source in local { await scanWhenFree(source) }
+        }
+    }
+
+    /// Reads again the songs read before their format could be decoded (`LibraryScanner.recheckUndecoded`): all of them,
+    /// after the launch scan's wait, or the one that just played. Those it can't reach are tried again next time.
+    func recheckUndecoded(_ trackID: Int64? = nil) {
+        guard filesOn else { return }
+        let scanner = scanner, delay = trackID == nil ? launchScanDelay : .zero
+        Task(priority: .utility) { [weak self] in
+            try? await Task.sleep(for: delay)
+            if let read = try? await scanner.recheckUndecoded(only: trackID.map { [$0] }), read > 0 { self?.revision += 1 }
         }
     }
 

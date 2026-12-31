@@ -326,7 +326,11 @@ struct AC4TransportTests {
         #expect(!decoder.isOpen)
 
         let bytes = [UInt8](try Data(contentsOf: url))
-        let whole = try #require(AC4TransportStream.index({ Array(bytes[Int($0)..<min(bytes.count, Int($0) + $1)]) }, size: Int64(bytes.count), pid: 0x102))
+        let reading: AC4TransportStream.Reader = { offset, count in
+            let start = Int(offset), end = min(bytes.count, start + count)
+            return Array(bytes[start..<end])
+        }
+        let whole = try #require(AC4TransportStream.index(reading, size: Int64(bytes.count), pid: 0x102))
         #expect(whole.frames == 2 * Self.frames.count)
         // Reads fail half-way: no index, rather than the first half as if it were all.
         let failing: AC4TransportStream.Reader = { offset, count in
