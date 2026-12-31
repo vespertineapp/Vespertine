@@ -6,7 +6,7 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
-final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, ConcealingDecoder {
+final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
     private let source: DolbyFrameSource
@@ -15,6 +15,8 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
     private var drained = false
     private var lostAtEnd = 0
     private var recovery: SceneRecovery?
+    var canCompare: Bool { recovery?.canCompare == true }
+    let comparison: SceneComparison
     private var objects: [Float]
     private var output: [Float] = []
     var bedStart: Int64? {
@@ -38,6 +40,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
 
     init(url: URL, source: DolbyFrameSource, stream: Int?, sceneLayout: ImmersiveLayout = .surround714) {
         self.sceneLayout = sceneLayout
+        comparison = SceneComparison(layout: sceneLayout)
         processingFormat = sceneLayout.format
         channels = sceneLayout.roles.count
         objects = [Float](repeating: 0, count: 4096 * channels)
@@ -84,6 +87,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         if let handle { vjoc_close(handle) }
         handle = nil
         recovery = nil
+        comparison.reset()
     }
 
     private func packet() throws -> (bytes: [UInt8], frames: Int, gap: Int)? {
@@ -144,6 +148,7 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         try reset()
         try prime()
         position = 0
+        if comparison.active { return try replayMix(to: frame) }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
@@ -162,6 +167,18 @@ final class JOCDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, Concealin
         buffer.frameLength = 0
         guard isOpen, buffer.format == processingFormat, let planes = buffer.floatChannelData else { throw DTSError.decoding }
         let want = min(Int(length), Int(buffer.frameCapacity), Int(self.length - position))
+        if comparison.active, let recovery {
+            let done = try comparison.read(into: planes, frames: want, position: position) { limit in
+                if cursor == count, try !refill() { return false }
+                let n = min(limit, count - cursor)
+                try recovery.supply(comparison, primary: output, cursor: cursor, frames: n)
+                cursor += n
+                return true
+            }
+            position += Int64(done)
+            buffer.frameLength = AVAudioFrameCount(done)
+            return
+        }
         var done = 0
         while done < want {
             if cursor == count, try !refill() { break }

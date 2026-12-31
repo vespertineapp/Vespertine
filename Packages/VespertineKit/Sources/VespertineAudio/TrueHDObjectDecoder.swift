@@ -6,7 +6,7 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
-final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, ConcealingDecoder {
+final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
     private let source: FFmpegTrueHDSource
@@ -14,6 +14,8 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
     private static let layout = ImmersiveLayout.surround714
     private static let channels = layout.roles.count
     private var recovery: SceneRecovery?
+    var canCompare: Bool { recovery?.canCompare == true }
+    let comparison = SceneComparison(layout: .surround714)
     var bedStart: Int64? { recovery?.bedStart }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     private var clock = TrueHDClock()
@@ -53,6 +55,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         if let handle { vthd_close(handle) }
         handle = nil
         recovery = nil
+        comparison.reset()
     }
 
     private func restart() throws {
@@ -154,6 +157,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         // Trims persist across major syncs and can predate any fixed preroll.
         // A forward seek may continue the current verified timeline.
         if frame < position || needsRestart || atEnd { try restart() }
+        if comparison.active { return try replayMix(to: frame) }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
@@ -175,6 +179,18 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         // Continue through the final access unit even when a coarse container clock
         // rounds its end down. The demuxer records the actual duration at EOF.
         let want = min(Int(length), Int(buffer.frameCapacity))
+        if comparison.active, let recovery {
+            let done = try comparison.read(into: planes, frames: want, position: position) { limit in
+                if cursor == count, try !refill() { return false }
+                let n = min(limit, count - cursor)
+                try recovery.supply(comparison, primary: samples, cursor: cursor, frames: n)
+                cursor += n
+                return true
+            }
+            position += Int64(done)
+            buffer.frameLength = AVAudioFrameCount(done)
+            return
+        }
         var done = 0
         while done < want {
             if cursor == count, try !refill() { atEnd = true; break }

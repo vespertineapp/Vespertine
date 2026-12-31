@@ -25,6 +25,20 @@ final class SceneRecovery {
     private var sceneEnergy = 0.0
     private var bedEnergy = 0.0
     private var gain: Float = 1
+    private var aligned: [Float] = []
+    var canCompare: Bool { rendered && currentMask != 0 && concealedFrames == 0 && bedStart == nil }
+
+    /// Keep the packet pair together through partial reads and container trim.
+    func supply(_ comparison: SceneComparison, primary: [Float], cursor: Int, frames: Int) throws {
+        guard frames > 0, cursor >= 0, cursor <= primary.count / channels - frames else { throw DTSError.decoding }
+        let span = (cursor * channels)..<((cursor + frames) * channels)
+        if aligned.count == primary.count {
+            try comparison.append(primary[span], mix: aligned[span], fallback: bedStart == nil ? nil : gain)
+        } else {
+            try comparison.append(primary[span], mix: primary[span], fallback: 1)
+        }
+    }
+
     private(set) var bedStart: Int64?
     private(set) var rendered = false
     private(set) var concealedFrames = 0
@@ -104,6 +118,7 @@ final class SceneRecovery {
             }
         }
         if bedStart != nil {
+            aligned = scene.isEmpty ? [] : bed
             // One-way handoff. A TrueHD audio restart need not carry the
             // programme, trims or object history required for a fresh render.
             for i in bed.indices { bed[i] *= gain }
@@ -121,6 +136,7 @@ final class SceneRecovery {
             return result
         }
         let count = end ? scene.count : max(0, scene.count - 240 * channels)
+        aligned = canCompare ? Array(bed.prefix(count)) : []
         let result = Array(scene.prefix(count))
         scene.removeFirst(count)
         bed.removeFirst(count)
