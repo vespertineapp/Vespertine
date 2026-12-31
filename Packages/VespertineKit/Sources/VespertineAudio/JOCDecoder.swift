@@ -166,6 +166,30 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
         }
     }
 
+    /// A raw stream with no damage so far. A fresh renderer given one packet before a frame returns, from that frame on,
+    /// the same samples as one that ran from the start; two packets also cover the recovery's hold-back.
+    func continuation(at frame: Int64) throws -> SceneMixDecoding? {
+        guard isOpen, source is ElementaryDolbySource, let recovery, recovery.canCompare, recovery.handoffs.bedStart == nil,
+              (0..<length).contains(frame) else { return nil }
+        let copy = JOCDecoder(url: url, source: try ElementaryDolbySource(url: url), stream: stream, sceneLayout: sceneLayout)
+        try copy.open()
+        try copy.start(near: frame)
+        return copy
+    }
+
+    private func start(near frame: Int64) throws {
+        let from = max(0, frame / 1536 - 2) * 1536
+        if from > 0 {
+            guard try source.seek(toSample: from) == from else { throw DTSError.decoding }
+            try reset()
+            recovery?.begin(at: from)
+            guard try refill() else { throw DTSError.decoding }
+            position = from
+        }
+        comparison.mode = .objects
+        try replayMix(to: frame)
+    }
+
     func decode(into buffer: AVAudioBuffer) throws {
         guard let pcm = buffer as? AVAudioPCMBuffer else { throw DTSError.decoding }
         try decode(into: pcm, length: pcm.frameCapacity)

@@ -12,6 +12,13 @@ public enum SceneMix: Sendable, Hashable {
 protocol SceneMixDecoding: PCMDecoding {
     var canCompare: Bool { get }
     var comparison: SceneComparison { get }
+    /// A second decoder of the same file that has decoded up to `frame` with the comparison on, showing objects, and
+    /// whose objects from there are this one's samples. nil where that can't be done; this decoder is left as it was.
+    func continuation(at frame: Int64) throws -> SceneMixDecoding?
+}
+
+extension SceneMixDecoding {
+    func continuation(at frame: Int64) throws -> SceneMixDecoding? { nil }
 }
 
 extension SceneMixDecoding {

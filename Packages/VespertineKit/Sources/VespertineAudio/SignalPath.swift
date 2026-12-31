@@ -16,6 +16,8 @@ public struct SignalPath: Sendable, Hashable {
     public var decoderName: String
     /// Requested comparison on an eligible local scene. Absent for a single presentation.
     public var sceneMix: SceneMix? = nil
+    /// The requested comparison is not heard yet: what was queued before it is still playing.
+    public var sceneMixPending = false
     public var plan: OutputPlan
     public var applied: AppliedFormat
     public var deviceName: String

@@ -70,6 +70,12 @@ final class SceneRecovery: SceneRecoveryReporting {
             && scene.isEmpty && bed.count <= 1536 * channels
     }
 
+    /// A fresh recovery that starts at `frame` of the timeline instead of its start (nothing released yet).
+    func begin(at frame: Int64) {
+        guard released == 0, scene.isEmpty, bed.isEmpty, frame >= 0 else { return }
+        released = frame
+    }
+
     func beginVerification(frames: Int) {
         guard canTry, (1...1536).contains(frames) else { return }
         attempts += 1

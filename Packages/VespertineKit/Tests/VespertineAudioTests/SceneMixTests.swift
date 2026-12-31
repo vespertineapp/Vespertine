@@ -392,8 +392,8 @@ extension SceneMixTests {
         let deep = queued()
         let chosenAt = output.rendered
         engine.setSceneMix(.channels)
-        // What was queued plays out before it (no gap), then the short lead applies.
-        try #require(reached(40) { _ in output.rendered > chosenAt + deep + 2 * 48_000 })
+        // What was queued past a short lead is decoded again with the mix (no gap), then the short lead applies.
+        try #require(reached(40) { _ in output.rendered > chosenAt + 3 * 48_000 })
         #expect(queued() <= lead + 4_096 + 480, "a chosen mix keeps a short lead")
         let secondCall = output.rendered
         engine.setSceneMix(.objects)
@@ -418,7 +418,7 @@ extension SceneMixTests {
         }
         // Skip the opening 50 ms, where a start may ramp in.
         let heard = try #require((2_400..<frames).firstIndex { differs[$0] }, "the chosen mix was never heard")
-        #expect(heard >= chosenAt + 5 * 48_000, "the queue played out unchanged")
+        #expect(heard >= chosenAt && heard - chosenAt <= 24_000, "heard within half a second of the choice")
         // Back on objects once 480 frames in a row match the reference again.
         let again = try #require((secondCall..<(frames - 480)).firstIndex { f in !differs[f..<(f + 480)].contains(true) })
         #expect(again - secondCall <= lead + 4_096 + 480 + 240)

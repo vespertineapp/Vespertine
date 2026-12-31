@@ -544,6 +544,11 @@ public final class PlaybackEngine: @unchecked Sendable {
     private var pendingFadeIn: (item: UUID, seconds: Double, curve: TransitionCurve)?
     /// Frames of silence still to be written before the next song (a gap between songs).
     private var gapOwed: Int64 = 0
+    /// The comparison choice last given to the decoder, and the ring frame from which it is heard.
+    private var appliedSceneMix = SceneMix.off
+    private var sceneMixHeardFrom: UInt64 = 0
+    /// The song and choice whose queue could not be taken back: it plays out, and isn't tried again for that choice.
+    private var takeBackRefused: (item: UUID, mix: SceneMix)?
     /// Ring frames of this session whose samples a transition changed (mixed or faded).
     private var transitionWindows: [Range<UInt64>] = []
     /// The latest decisions, by the song they follow (shown in the signal path).
@@ -1651,6 +1656,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let decoder = try reused ?? SourceOpener.decoder(for: probed, plan: plan, item: item)
         if let scene = decoder as? SceneMixDecoding, !isStreaming(item) {
             scene.comparison.mode = shared.withLock { $0.sceneMix }
+            appliedSceneMix = scene.comparison.mode
         }
         mark(reused == nil ? "decoder" : "decoder (kept open)")
         var actualOffset = 0.0
@@ -2307,14 +2313,19 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         if let scene = decoding.decoder as? SceneMixDecoding {
             let mix = shared.withLock { $0.sceneMix }
+            // A mix chosen during ordinary playback: decode again from a short lead past the playhead.
+            if mix == .off { takeBackRefused = nil }
+            if mix != .off, !scene.comparison.active, takeBackForMix(session, decoding, scene, mix: mix) { return true }
             // Off keeps the ordinary lead, the whole ring. A chosen mix keeps a short one so the
-            // next switch is heard soon: what is already queued plays out before it, so the lead
-            // shrinks without a gap. It keeps the prefill and time for a gapless open.
+            // next switch is heard soon. Where the queue could not be taken back, it plays out
+            // before the choice, so the lead shrinks without a gap. It keeps the prefill and time for a gapless open.
             if mix != .off || scene.comparison.active {
                 let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
                 guard session.readableFrames < lead else { return false }
             }
+            if scene.comparison.mode != mix || appliedSceneMix != mix { sceneMixHeardFrom = session.totalWritten }
             scene.comparison.mode = mix
+            appliedSceneMix = mix
         }
         if settings.transitions.enabled || crossfade != nil || decoding.rampIn != nil || decoding.rampOut != nil {
             return fillWithTransitions(session, decoding)
@@ -2336,6 +2347,41 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         // Waiting on a share with nothing new: no work done, so the engine thread rests a moment.
         return frames > 0 || !chunk.waiting || decoding.finished
+    }
+
+    /// A mix chosen while the whole ring is queued: takes back what is queued past a short lead and decodes
+    /// it again from there with the comparison on. The objects up to the switch are the same samples, so nothing is
+    /// repeated, lost or moved; the switch then fades as any other. Returns false (the queue plays out before it, and the
+    /// control shows the choice as waiting) for a decoder that can't start again near the playhead, a ring whose frames
+    /// aren't the decoder's own one for one, or during a transition.
+    private func takeBackForMix(_ session: OutputSession, _ decoding: Decoding, _ scene: SceneMixDecoding, mix: SceneMix) -> Bool {
+        let lead = UInt64(Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames)))
+        let read = session.totalRead, written = session.totalWritten
+        guard written > read + lead + UInt64(chunkFrames), crossfade == nil, gapOwed == 0, decoding.rampIn == nil,
+              decoding.rampOut == nil, boundary?.after != decoding.item.id || boundary?.next == nil, decoding.framesMatchRing,
+              takeBackRefused.map({ $0.item != decoding.item.id || $0.mix != mix }) ?? true,
+              let segment = segments.last, segment.item.id == decoding.item.id,
+              written - segment.startRingFrame == decoding.framesProduced else { return false }
+        // Across a gapless join the song before it has finished decoding: the choice starts with this song.
+        let cut = max(read + lead, segment.startRingFrame)
+        guard cut < written else { return false }
+        let frame = decoding.startSourceFrame + Int64(cut - segment.startRingFrame)
+        // Prepared before anything is taken back: if it can't be, or takes so long that the playhead has come too
+        // close to `cut`, the queue plays out as it is.
+        let fresh: SceneMixDecoding?
+        do { fresh = try scene.continuation(at: frame) } catch {
+            log.error("Starting the mix near the playhead failed: \(error.localizedDescription, privacy: .public)")
+            fresh = nil
+        }
+        let margin = max(UInt32(session.applied.sampleRate / 10), UInt32(session.applied.bufferFrames * 4))
+        guard let fresh, nrt_ring_rewind(session.ring, cut, margin) else {
+            takeBackRefused = (decoding.item.id, mix)
+            return false
+        }
+        decoding.decoder = fresh
+        decoding.resume(afterProducing: cut - segment.startRingFrame)
+        sceneMixHeardFrom = cut
+        return true
     }
 
     // MARK: Transitions
@@ -3103,7 +3149,11 @@ public final class PlaybackEngine: @unchecked Sendable {
             s.snapshot.systemRendering = system?.rendering
             s.snapshot.bedMeters = bed
             s.snapshot.signalPath = path
-            if path?.sceneMix != nil { s.snapshot.signalPath?.sceneMix = s.sceneMix }
+            if path?.sceneMix != nil {
+                s.snapshot.signalPath?.sceneMix = s.sceneMix
+                // Shown as waiting until the output reaches the frames that carry the choice.
+                s.snapshot.signalPath?.sceneMixPending = s.sceneMix != appliedSceneMix || (session?.totalRead ?? 0) < sceneMixHeardFrom
+            }
             s.snapshot.underruns = underruns
             // Buffering is said only while playing: `buffering` is updated only then, and a pause that caught the output holding
             // for data leaves it as it was.
