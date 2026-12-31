@@ -182,17 +182,24 @@ protocol TrueHDUnitSource: AnyObject {
 final class FFmpegTrueHDSource: TrueHDUnitSource {
     private let decoder: FFmpegDecoder
     private var pending: [[UInt8]] = []
-    private var started = false
+    private(set) var started = false
     private var packet = [UInt8](repeating: 0, count: 65_536)
     let sampleRate: Double
     private(set) var totalSamples: Int64
     private var unitsRead: Int64 = 0
     private(set) var damagedPackets = 0
     private let samplesPerUnit: Int
+    /// Placed by `start(near:)`: what is read from there on is not the whole stream, so it does not measure its length.
+    private var placed = false
+    /// Opened with its length measured by reading every packet, which leaves the demuxer an index of the whole stream (a
+    /// raw one; a container has its own), and not opened again since.
+    private(set) var indexed: Bool
 
-    init(url: URL, stream: Int? = nil) throws {
+    /// `knownSamples`: the length, already measured (a raw stream is otherwise read to its end to measure it).
+    init(url: URL, stream: Int? = nil, knownSamples: Int64 = 0) throws {
         decoder = FFmpegDecoder(url: url, stream: stream)
-        try decoder.open()
+        indexed = knownSamples <= 0
+        try decoder.open(knownSamples: knownSamples)
         guard let handle = decoder.rawHandle, String(cString: nff_codec(handle)) == "truehd" else { throw SourceOpenerError.unsupported(url) }
         sampleRate = Double(nff_sample_rate(handle))
         totalSamples = nff_length(handle)
@@ -210,7 +217,7 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
             if size == 0 {
                 // A container duration can include a track offset or a longer neighbouring track.
                 // Only count demuxed units, never a second delivery of the seek history.
-                if damagedPackets == 0 { totalSamples = unitsRead * Int64(samplesPerUnit) }
+                if damagedPackets == 0, !placed { totalSamples = unitsRead * Int64(samplesPerUnit) }
                 return nil
             }
             if size == -1 { throw SourceOpenerError.unsupported(decoder.url) }
@@ -235,14 +242,58 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
         return pending.removeFirst()
     }
 
+    /// Positions at the major sync at or before `sample` through the demuxer's own index (for a raw stream, the one its
+    /// length scan built on opening; for a container, its cues), not by reading the stream from its start, and returns that
+    /// unit's first sample. The packets' times count the units the demuxer found, so a stream with units missing before
+    /// `sample` can land a little off the sample clock of `seek(toSample:)`. nil where the packets carry no time, or no major
+    /// sync is found within a few seconds before `sample`.
+    func start(near sample: Int64) throws -> Int64? {
+        guard let handle = decoder.rawHandle, sample >= 0 else { return nil }
+        let step = Int64(samplesPerUnit)
+        for back in [Int64(4_800), 192_000] {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+            pending.removeAll(keepingCapacity: true)
+            placed = true
+            started = true
+            guard nff_seek_packets(handle, max(0, sample - back)) else { return nil }
+            var history: [[UInt8]] = []
+            var anchor: Int64?
+            var passed = false
+            while history.count < 4096, !passed {
+                guard let at = try readPacket() else { return nil }
+                guard at >= 0 else { return nil }
+                // Containers keep milliseconds: the unit's place on the 40-sample grid.
+                var unitSample = (at + step / 2) / step * step
+                let units = pending
+                pending.removeAll(keepingCapacity: true)
+                for (i, unit) in units.enumerated() {
+                    if TrueHDUnits.hasMajorSync(unit) {
+                        history.removeAll(keepingCapacity: true)
+                        anchor = unitSample
+                    }
+                    if anchor != nil { history.append(unit) }
+                    if unitSample + step > sample {
+                        guard let anchor else { passed = true; break }
+                        pending = history + units[(i + 1)...]
+                        return anchor
+                    }
+                    unitSample += step
+                }
+            }
+        }
+        return nil
+    }
+
     func seek(toSample sample: Int64) throws -> Int64 {
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         pending.removeAll(keepingCapacity: true)
         damagedPackets = 0
         unitsRead = 0
+        placed = false
         if started {
             try decoder.close()
             try decoder.open(knownSamples: totalSamples)
+            indexed = false
         }
         // Keep only the most recent random access interval, including the
         // unread portion of the packet containing the requested sample.
