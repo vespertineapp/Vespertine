@@ -4,15 +4,38 @@ import CVespertineDTS
 import Foundation
 
 /// Absolute source frame. A decoder can read far ahead of the audible playhead.
+struct SceneHandoffs: Sendable {
+    var bedStart: Int64?
+    var objectStart: Int64?
+    var finalBed: Int64?
+
+    func onBed(at seconds: Double) -> Bool {
+        if let finalBed, seconds >= Double(finalBed) / 48_000 { return true }
+        if let objectStart, seconds >= Double(objectStart + 240) / 48_000 { return false }
+        return bedStart.map { seconds >= Double($0) / 48_000 } ?? false
+    }
+
+    func trimmed(by frames: Int64) -> Self {
+        Self(bedStart: bedStart.map { max(0, $0 - frames) },
+             objectStart: objectStart.map { $0 - frames },
+             finalBed: finalBed.map { max(0, $0 - frames) })
+    }
+}
+
 protocol SceneRecoveryReporting {
-    var bedStart: Int64? { get }
+    var handoffs: SceneHandoffs { get }
+}
+
+extension SceneRecoveryReporting {
+    var bedStart: Int64? { handoffs.bedStart }
+    var objectStart: Int64? { handoffs.objectStart }
 }
 
 /// The channel decoder consumes the very same packets as the object renderer.
 /// Hold five milliseconds of their common timeline for a crossfade. Keep the
 /// extra bed samples too while a renderer (JOC) is waiting for its next packet.
 /// All calls are on a decode worker, including the replay performed on seek.
-final class SceneRecovery {
+final class SceneRecovery: SceneRecoveryReporting {
     private let decoder: OpaquePointer
     private let layout: ImmersiveLayout
     private let channels: Int
@@ -26,20 +49,44 @@ final class SceneRecovery {
     private var bedEnergy = 0.0
     private var gain: Float = 1
     private var aligned: [Float] = []
-    var canCompare: Bool { rendered && currentMask != 0 && concealedFrames == 0 && bedStart == nil }
+    var canCompare: Bool { rendered && currentMask != 0 && concealedFrames == 0 && !onBed }
+    private(set) var handoffs = SceneHandoffs()
+    var onBed: Bool { handoffs.finalBed != nil || (bedStart != nil && objectStart == nil) }
 
-    /// Keep the packet pair together through partial reads and container trim.
-    func supply(_ comparison: SceneComparison, primary: [Float], cursor: Int, frames: Int) throws {
-        guard frames > 0, cursor >= 0, cursor <= primary.count / channels - frames else { throw DTSError.decoding }
-        let span = (cursor * channels)..<((cursor + frames) * channels)
-        if aligned.count == primary.count {
-            try comparison.append(primary[span], mix: aligned[span], fallback: bedStart == nil ? nil : gain)
-        } else {
-            try comparison.append(primary[span], mix: primary[span], fallback: bedStart == nil ? 1 : gain)
-        }
+    // One return per timeline. Require 128 ms of complete output before
+    // the return point, then verify another 128 ms beyond the reverse fade.
+    // Retain a further 240 frames for a possible subsequent failure.
+    private static let dwell = 6144
+    private static let fade = 240
+    private var attempts = 0
+    private var warmFrames = 0
+    private var checkedFrames = 0
+    private(set) var verifying = false
+    var waitingForAudio: Bool { verifying && checkedFrames == 0 }
+    var canTry: Bool { onBed && objectStart == nil && !verifying && attempts < 3 && concealedFrames == 0 }
+
+    func beginVerification(frames: Int) {
+        guard canTry, (1...1536).contains(frames) else { return }
+        attempts += 1
+        verifying = true
+        warmFrames = frames
+        checkedFrames = 0
     }
 
-    private(set) var bedStart: Int64?
+    /// Keep the packet pair together through partial reads and container trim.
+    func supply(_ comparison: SceneComparison, primary: [Float], cursor: Int, frames: Int) throws -> Bool {
+        guard frames > 0, cursor >= 0, cursor <= primary.count / channels - frames else { throw DTSError.decoding }
+        let span = (cursor * channels)..<((cursor + frames) * channels)
+        // Finish the level block before resuming two separate presentations.
+        if canCompare && comparison.finishingFallback { return false }
+        if aligned.count == primary.count {
+            try comparison.append(primary[span], mix: aligned[span], fallback: onBed ? gain : nil)
+        } else {
+            try comparison.append(primary[span], mix: primary[span], fallback: onBed ? gain : 1)
+        }
+        return true
+    }
+
     private(set) var rendered = false
     private(set) var concealedFrames = 0
 
@@ -57,6 +104,10 @@ final class SceneRecovery {
     func enqueue(_ packet: [UInt8], frames: Int, gap: Int = 0) throws {
         guard (0...12_000).contains(gap), (1...1536).contains(frames), packet.count <= 65_536,
               bed.count <= 20_480 * channels else { throw DTSError.decoding }
+        if verifying {
+            warmFrames += frames
+            if warmFrames > 96_000 { verifying = false }
+        }
         var mask: UInt64 = 0
         let valid = !packet.isEmpty && nff_bed_push(decoder, packet, Int32(packet.count), Int32(frames),
                                                     &source, Int32(source.count), &mask)
@@ -91,10 +142,62 @@ final class SceneRecovery {
         }
     }
 
+    /// A lossless renderer can learn the programme before its audio
+    /// decoder has reached a usable restart. Release only channel samples.
+    func waiting() -> [Float] {
+        releaseBed(bed.count)
+    }
+
+    private func releaseBed(_ count: Int) -> [Float] {
+        aligned.removeAll(keepingCapacity: true)
+        var result = Array(bed.prefix(count))
+        for i in result.indices { result[i] *= gain }
+        bed.removeFirst(count)
+        released += Int64(count / channels)
+        return result
+    }
+
+    private func verify(_ samples: [Float], frames: Int?, restart: Bool, end: Bool) -> [Float] {
+        guard verifying, concealedFrames == 0, let frames, (0...4096).contains(frames),
+              frames * channels <= samples.count, scene.count + frames * channels <= bed.count,
+              samples.prefix(frames * channels).allSatisfy({ abs($0) <= 64 }),
+              !end || scene.count + frames * channels == bed.count else {
+            return abandon()
+        }
+        if scene.isEmpty, checkedFrames < Self.dwell || !restart {
+            if end { return abandon() }
+            checkedFrames += frames
+            return releaseBed(frames * channels)
+        }
+        scene += samples.prefix(frames * channels)
+        guard scene.count >= (Self.dwell + 2 * Self.fade) * channels else {
+            return end ? abandon() : []
+        }
+        verifying = false
+        handoffs.objectStart = released
+        // Only the object alternative fades back. A listener who selected
+        // the channel mix continues to get those channels, without a detour.
+        for f in 0..<Self.fade {
+            let t = Float(f + 1) / Float(Self.fade)
+            for c in 0..<channels {
+                let i = f * channels + c
+                scene[i] = bed[i] * gain * (1 - t) + scene[i] * t
+            }
+        }
+        return releaseScene(end: end)
+    }
+
+    private func abandon() -> [Float] {
+        verifying = false
+        scene.removeAll(keepingCapacity: true)
+        return releaseBed(bed.count)
+    }
+
     /// A nil block marks a failed update. A zero-length block is normal
     /// renderer latency. Finishing a clean stream releases the overlap unchanged.
-    func output(_ samples: [Float], frames: Int?, end: Bool = false) throws -> [Float] {
-        if bedStart == nil, let frames {
+    func output(_ samples: [Float], frames: Int?, end: Bool = false, restart: Bool = true) throws -> [Float] {
+        if onBed { return verify(samples, frames: frames, restart: restart, end: end) }
+        if let frames {
             guard (0...4096).contains(frames), frames * channels <= samples.count,
                   scene.count + frames * channels <= bed.count else { throw DTSError.decoding }
             if frames > 0 { rendered = true }
@@ -108,18 +211,15 @@ final class SceneRecovery {
                 bedEnergy += y * y
             }
         }
-        if bedStart == nil, frames == nil || (end && scene.count != bed.count) {
+        if frames == nil || (end && scene.count != bed.count) {
             guard rendered else { throw DTSError.decoding }
-            bedStart = released + Int64(scene.count / channels)
+            let at = released + Int64(scene.count / channels)
+            if objectStart == nil { handoffs.bedStart = at } else { handoffs.finalBed = at }
             // The initial object ramp can be much quieter than the bed.
             // Use unity until a tenth of a second has been measured.
             if released + Int64(scene.count / channels) >= 4800, sceneEnergy > 1e-7, bedEnergy > 1e-7 {
                 gain = Float(max(0.5, min(2, sqrt(sceneEnergy / bedEnergy))))
             }
-        }
-        if bedStart != nil {
-            // One-way handoff. A TrueHD audio restart need not carry the
-            // programme, trims or object history required for a fresh render.
             for i in bed.indices { bed[i] *= gain }
             // The channel alternative already carries the frozen gain.
             // Past the overlap the ordinary output is that same alternative.
@@ -133,11 +233,16 @@ final class SceneRecovery {
                 }
             }
             let result = bed
+            released += Int64(result.count / channels)
             bed = []
             scene = []
             return result
         }
-        let count = end ? scene.count : max(0, scene.count - 240 * channels)
+        return releaseScene(end: end)
+    }
+
+    private func releaseScene(end: Bool) -> [Float] {
+        let count = end ? scene.count : max(0, scene.count - Self.fade * channels)
         aligned.removeAll(keepingCapacity: true)
         if canCompare { aligned.append(contentsOf: bed.prefix(count)) }
         let result = Array(scene.prefix(count))

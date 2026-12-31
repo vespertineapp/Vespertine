@@ -19,9 +19,9 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
     let comparison: SceneComparison
     private var objects: [Float]
     private var output: [Float] = []
-    var bedStart: Int64? {
+    var handoffs: SceneHandoffs {
         let trim = (source as? MP4DolbySource)?.leadingTrim ?? 0
-        return recovery?.bedStart.map { max(0, $0 - trim) }
+        return (recovery?.handoffs ?? SceneHandoffs()).trimmed(by: trim)
     }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     let sceneLayout: ImmersiveLayout
@@ -115,7 +115,7 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
     }
 
     private func refill() throws -> Bool {
-        guard let handle, let recovery else { throw DTSError.decoding }
+        guard handle != nil, let recovery else { throw DTSError.decoding }
         for _ in 0..<12 {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if drained { return false }
@@ -124,7 +124,15 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
             if let next { try recovery.enqueue(next.bytes, frames: next.frames, gap: next.gap) }
             let data = next?.bytes ?? []
             var produced: Int?
-            if recovery.bedStart == nil, (next?.gap ?? 0) == 0, drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))) {
+            let intact = (next?.gap ?? 0) == 0 && (drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))))
+            // Keep the candidate on complete six-block units. Its output
+            // starts at this packet's clock, including the delayed drain.
+            if intact, next?.frames == 1536, recovery.canTry, let candidate = vjoc_open_scene(sceneLayout.wide) {
+                if let handle { vjoc_close(handle) }
+                handle = candidate
+                recovery.beginVerification(frames: 1536)
+            }
+            if intact, !recovery.onBed || (recovery.verifying && (drained || next?.frames == 1536)), let handle {
                 let result = data.withUnsafeBufferPointer {
                     vjoc_push(handle, $0.baseAddress, Int32($0.count), &objects, 4096)
                 }
@@ -171,7 +179,7 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
             let done = try comparison.read(into: planes, frames: want, position: position) { limit in
                 if cursor == count, try !refill() { return false }
                 let n = min(limit, count - cursor)
-                try recovery.supply(comparison, primary: output, cursor: cursor, frames: n)
+                guard try recovery.supply(comparison, primary: output, cursor: cursor, frames: n) else { return false }
                 cursor += n
                 return true
             }

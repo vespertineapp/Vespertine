@@ -46,6 +46,7 @@ final class SceneComparison {
     private var gain: Float?
     private var fallbackRamp: (from: Float, elapsed: Int)?
     private var handoff: (frame: Int, gain: Float)?
+    var finishingFallback: Bool { handoff != nil && !scene.isEmpty }
     private static let block = 2400
     private static let fade = 240
 
@@ -92,6 +93,7 @@ final class SceneComparison {
         let prior = gain ?? 1
         var level = prior
         if clean > 0 {
+            fallbackRamp = nil
             let x = Self.power(scene, frames: clean, weights: weights, filters: &objectFilters)
             let y = Self.power(bed, frames: clean, weights: weights, filters: &mixFilters)
             // Hold the last match during silence. Ignore LFE for measurement

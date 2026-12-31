@@ -16,7 +16,7 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
     private var recovery: SceneRecovery?
     var canCompare: Bool { recovery?.canCompare == true }
     let comparison = SceneComparison(layout: .surround714)
-    var bedStart: Int64? { recovery?.bedStart }
+    var handoffs: SceneHandoffs { recovery?.handoffs ?? SceneHandoffs() }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     private var clock = TrueHDClock()
     private var lastExtraBytes = 0
@@ -79,17 +79,32 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
     }
 
     private func refill() throws -> Bool {
-        guard let handle, let recovery else { throw DTSError.decoding }
+        guard handle != nil, let recovery else { throw DTSError.decoding }
         needsRestart = true
         repeat {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if let unit = try source.next() {
                 let gap = clock.advance(unit)
                 try recovery.enqueue(unit, frames: 40, gap: gap)
-                let ok = recovery.bedStart == nil && gap == 0 && source.damagedPackets == 0
-                    && validObjectSubstream(unit)
-                    && vthd_push(handle, unit, Int32(unit.count), &objects, 40) == 40
-                samples = try recovery.output(objects, frames: ok ? 40 : nil)
+                let sync = TrueHDUnits.hasMajorSync(unit)
+                let intact = gap == 0 && source.damagedPackets == 0 && (10...8190).contains(unit.count)
+                    && validObjectSubstream(unit, requireCheck: recovery.onBed)
+                if intact, sync, recovery.canTry, let candidate = vthd_open() {
+                    if let handle { vthd_close(handle) }
+                    handle = candidate
+                    recovery.beginVerification(frames: 40)
+                }
+                var frames: Int?
+                if intact, !recovery.onBed || recovery.verifying, let handle {
+                    let n = vthd_push(handle, unit, Int32(unit.count), &objects, 40)
+                    if n == 40, !recovery.waitingForAudio || sync {
+                        frames = 40
+                    } else if n < 0, recovery.waitingForAudio {
+                        samples = recovery.waiting()
+                        continue
+                    }
+                }
+                samples = try recovery.output(objects, frames: frames, restart: sync)
             } else {
                 samples = try recovery.output([], frames: 0, end: true)
                 measuredLength = clock.samples
@@ -104,7 +119,7 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
 
     // Some object errors are only logged by the underlying decoders.
     // Check the fourth substream independently of its optional evolution data.
-    private func validObjectSubstream(_ unit: [UInt8]) -> Bool {
+    private func validObjectSubstream(_ unit: [UInt8], requireCheck: Bool) -> Bool {
         var header = 4
         if TrueHDUnits.hasMajorSync(unit) {
             guard unit.count >= 32, unit[20] >> 4 == 4 else { return false }
@@ -130,7 +145,7 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
                 lastExtraBytes = extra.count
             }
         }
-        guard checked else { return true }
+        guard checked else { return !requireCheck }
         let bytes = unit[(header + start)..<(header + end)]
         guard bytes.count >= 3 else { return false }
         var parity: UInt8 = 0, crc: UInt8 = 0x3c
@@ -183,7 +198,7 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
             let done = try comparison.read(into: planes, frames: want, position: position) { limit in
                 if cursor == count, try !refill() { return false }
                 let n = min(limit, count - cursor)
-                try recovery.supply(comparison, primary: samples, cursor: cursor, frames: n)
+                guard try recovery.supply(comparison, primary: samples, cursor: cursor, frames: n) else { return false }
                 cursor += n
                 return true
             }

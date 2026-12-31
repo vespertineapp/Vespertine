@@ -351,7 +351,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         /// Transitions: where it becomes the song that's playing (Now Playing, scrobbles), the middle of the crossfade
         /// into it. nil: where it starts.
         var switchRingFrame: UInt64? = nil
-        var bedStart: Int64? = nil
+        var handoffs = SceneHandoffs()
         var audibleFrom: UInt64 { switchRingFrame ?? startRingFrame }
     }
 
@@ -2994,7 +2994,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             segments[index].path.concealedFrames = concealing.concealedFrames
         }
         if let scene = decoding.decoder as? SceneRecoveryReporting {
-            segments[index].bedStart = scene.bedStart
+            segments[index].handoffs = scene.handoffs
             if let local = scene as? SceneMixDecoding {
                 segments[index].path.sceneMix = local.canCompare ? local.comparison.mode : nil
             }
@@ -3007,7 +3007,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         let segment = audibleSegment(read: read)
         let position = position(in: segment, read: read)
         var path = segment?.path
-        if let start = segment?.bedStart, position >= Double(start) / 48_000 {
+        if segment?.handoffs.onBed(at: position) == true {
+            path?.sceneMix = nil
             path?.decoderName = String(localized: "Object audio was interrupted. Playing the channel bed.")
         }
         if path?.plan.mode == .pcm {
