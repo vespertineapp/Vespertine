@@ -35,7 +35,7 @@ final class SceneRecovery {
         if aligned.count == primary.count {
             try comparison.append(primary[span], mix: aligned[span], fallback: bedStart == nil ? nil : gain)
         } else {
-            try comparison.append(primary[span], mix: primary[span], fallback: 1)
+            try comparison.append(primary[span], mix: primary[span], fallback: bedStart == nil ? 1 : gain)
         }
     }
 
@@ -118,10 +118,12 @@ final class SceneRecovery {
             }
         }
         if bedStart != nil {
-            aligned = scene.isEmpty ? [] : bed
             // One-way handoff. A TrueHD audio restart need not carry the
             // programme, trims or object history required for a fresh render.
             for i in bed.indices { bed[i] *= gain }
+            // The channel alternative already carries the frozen gain.
+            // Past the overlap the ordinary output is that same alternative.
+            aligned = scene.isEmpty ? [] : bed
             let overlap = scene.count / channels
             for frame in 0..<overlap {
                 let t = Float(frame + 1) / Float(overlap)
@@ -136,7 +138,8 @@ final class SceneRecovery {
             return result
         }
         let count = end ? scene.count : max(0, scene.count - 240 * channels)
-        aligned = canCompare ? Array(bed.prefix(count)) : []
+        aligned.removeAll(keepingCapacity: true)
+        if canCompare { aligned.append(contentsOf: bed.prefix(count)) }
         let result = Array(scene.prefix(count))
         scene.removeFirst(count)
         bed.removeFirst(count)

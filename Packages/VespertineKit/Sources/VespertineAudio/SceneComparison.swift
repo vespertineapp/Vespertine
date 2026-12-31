@@ -30,7 +30,11 @@ extension SceneMixDecoding {
 /// Decode worker only. Queue a single 50 ms pair after latency compensation,
 /// so a switch can start at any requested frame, even inside a packet.
 final class SceneComparison {
-    var mode: SceneMix = .off
+    var mode: SceneMix = .off {
+        didSet {
+            if mode == .off, oldValue != .off, !active { reset() }
+        }
+    }
     private let channels: Int
     private let weights: [Double]
     private var objectFilters: [KFilter] = []
@@ -40,6 +44,7 @@ final class SceneComparison {
     private var cursor = 0
     private var phase = 0
     private var gain: Float?
+    private var fallbackRamp: (from: Float, elapsed: Int)?
     private var handoff: (frame: Int, gain: Float)?
     private static let block = 2400
     private static let fade = 240
@@ -63,6 +68,7 @@ final class SceneComparison {
         cursor = 0
         phase = 0
         gain = nil
+        fallbackRamp = nil
         handoff = nil
     }
 
@@ -72,7 +78,10 @@ final class SceneComparison {
               samples.allSatisfy({ abs($0) <= 64 }), mix.allSatisfy({ abs($0) <= 64 }) else {
             throw DTSError.decoding
         }
-        if let fallback, handoff == nil { handoff = (scene.count / channels, fallback) }
+        if let fallback {
+            guard (0.5...2).contains(fallback) else { throw DTSError.decoding }
+            if handoff == nil { handoff = (scene.count / channels, fallback) }
+        }
         scene += samples
         bed += mix
     }
@@ -93,8 +102,12 @@ final class SceneComparison {
         for f in 0..<frames {
             let value: Float
             if let handoff, f >= clean {
-                let t = min(1, Float(f - clean + 1) / Float(Self.fade))
-                value = level + (handoff.gain - level) * t
+                // Recovery already applied its frozen gain. Ease only the
+                // difference, even when the overlap straddles two blocks.
+                var ramp = fallbackRamp ?? (from: level / handoff.gain, elapsed: 0)
+                ramp.elapsed = min(Self.fade, ramp.elapsed + 1)
+                value = 1 + (ramp.from - 1) * (1 - Float(ramp.elapsed) / Float(Self.fade))
+                fallbackRamp = ramp
             } else {
                 let t = min(1, Float(f + 1) / Float(min(Self.fade, clean)))
                 value = start + (level - start) * t
