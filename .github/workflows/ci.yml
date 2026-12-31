@@ -172,7 +172,8 @@ jobs:
       # Release only: it is what ships, the kit has no debug-only checks (no assert, no #if DEBUG), and a second, debug
       # build of the kit and its C dependencies cost 4 to 10 minutes of macOS time. The App job still builds it in Debug.
       # The build runs outside the watchdog (a cold release build can take 15 minutes on a slow runner and must not eat the
-      # test budget); a test hang prints the test process's stacks after 15 minutes instead of waiting out the job.
+      # test budget); a test hang prints the test process's stacks after 15 minutes instead of waiting out the job, and a
+      # test process that dies has its crash report printed (swift itself says only that the target failed).
       # -enable-testing is what swift test adds by itself for the tests' @testable imports; swift build does not.
       # CI_BUILD_JOBS is set only by a runner that must leave room for other work: it caps the compile jobs.
       - name: Build VespertineKit and its tests (release)
@@ -209,8 +210,9 @@ jobs:
         env:
           WATCHDOG_QUIET: 0
         run: |
+          # A test process that dies leaves no final line and swift says nothing of a signal; the watchdog prints its crash
+          # report (scripts/crash-reports.py), each target's own.
           status=0
-          began=$(mktemp -t remote-tests-began)
           for dir in Packages/VespertineRemoteKit/Tests/*/; do
             target=$(basename "$dir")
             echo "::group::$target"
@@ -218,9 +220,6 @@ jobs:
               || { code=$?; echo "::error::$target ended with exit code $code"; status=1; }
             echo "::endgroup::"
           done
-          # A test process that dies leaves no final line, and its signal is one line of swift's own output among the tests'.
-          # The crash report says where and why: show it (waits up to 30 s for the crash reporter to write it).
-          if [ "$status" != 0 ]; then python3 -I scripts/crash-reports.py "$began" 30; fi
           exit $status
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: runner.environment == 'github-hosted' && github.ref == 'refs/heads/main' && steps.kit-cache.outputs.cache-hit != 'true'
@@ -259,6 +258,11 @@ jobs:
       - name: Release scripts parse
         if: ${{ !cancelled() }}
         run: for s in scripts/*.sh; do zsh -n "$s"; done
+      # The watchdog every test step above runs under: status, output, limit, and the crash reports it prints (from a
+      # folder of the test's own).
+      - name: Watchdog checks
+        if: ${{ !cancelled() }}
+        run: zsh scripts/test-run-with-watchdog.sh
 
   app-macos:
     name: App (macOS)

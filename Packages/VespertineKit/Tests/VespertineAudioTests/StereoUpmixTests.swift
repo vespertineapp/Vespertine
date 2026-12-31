@@ -26,7 +26,13 @@ struct StereoUpmixTests {
         return out
     }
 
-    static func rms(_ x: [Float], channel: Int, of n: Int = 6, from: Int, count: Int) -> Double {
+    /// A capture too short for the window is a failed expectation with the counts (rms 0).
+    static func rms(_ x: [Float], channel: Int, of n: Int = 6, from: Int, count: Int,
+                    sourceLocation: SourceLocation = #_sourceLocation) -> Double {
+        guard channel >= 0, channel < n, CaptureCheck.holds(x, frames: count, stride: n, from: from, sourceLocation: sourceLocation) else {
+            if channel < 0 || channel >= n { Issue.record("channel \(channel) of \(n)", sourceLocation: sourceLocation) }
+            return 0
+        }
         var s = 0.0
         for f in from..<(from + count) { let v = Double(x[f * n + channel]); s += v * v }
         return (s / Double(count)).squareRoot()
