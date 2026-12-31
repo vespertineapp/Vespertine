@@ -100,6 +100,10 @@ struct NowPlayingPanel: View {
                         Hairline().padding(.top, 18)
                         SignalPathView(path: path, loopback: model.loopback.result(for: path), callMode: model.bluetoothCallMode, receivedFrom: sender,
                                        streamedFrom: player.streamDelivery).padding(.top, 14)
+                        if let mix = path.sceneMix {
+                            SceneMixPicker(selection: Binding(get: { mix }, set: { player.engine.setSceneMix($0) }), pending: path.sceneMixPending)
+                                .padding(.top, 10)
+                        }
                         DoPSetupCard(path: path).padding(.top, 10)
                         DoPOffer(path: path).padding(.top, 10)
                         if path.plan.mode == .bitstream, let bed = player.bedMeters, bed.names.count > 2 {
@@ -215,6 +219,41 @@ struct StatusBadges: View {
         }
         StatusBadge(text: "\(path.applied.physicalBitDepth) / \(SampleRate.format(path.applied.sampleRate))")
         if let receivedFrom { StatusBadge(text: ReceiverText.chip(receivedFrom)) }
+    }
+}
+
+struct SceneMixPicker: View {
+    @Binding var selection: SceneMix
+    /// The choice is not heard yet (the audio queued before it is still playing).
+    var pending = false
+
+    private var name: String {
+        switch selection {
+        case .off: String(localized: "Automatic")
+        case .objects: String(localized: "Objects")
+        case .channels: String(localized: "Channel mix")
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Picker("Compare mixes", selection: $selection) {
+                // The player decides: objects, and the channel mix only after damage, without level matching.
+                Text("Automatic").tag(SceneMix.off)
+                Text("Objects").tag(SceneMix.objects)
+                Text("Channel mix").tag(SceneMix.channels)
+            }
+            .pickerStyle(.segmented)
+            .controlSize(.small)
+            .labelsHidden()
+            .help("Compare mixes")
+            if pending {
+                ProgressView()
+                    .controlSize(.mini)
+                    .help(String(localized: "Waiting for \(name)…"))
+                    .accessibilityLabel(String(localized: "Waiting for \(name)…"))
+            }
+        }
     }
 }
 

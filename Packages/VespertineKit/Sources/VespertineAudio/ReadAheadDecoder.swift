@@ -65,7 +65,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
         var cancelled = false
         var concealed = 0
         var limited = 0
-        var bedStart: Int64?
+        var handoffs = SceneHandoffs()
         /// What `firstRead` said right after the first audio was decoded from where the decoder stands (nil: not yet).
         var firstAudioRead: Int64?
     }
@@ -121,7 +121,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
             }
             let concealed = (inner as? ConcealingDecoder)?.concealedFrames
             let limited = (inner as? PeakLimitReporting)?.limitedFrames
-            let bedStart = (inner as? SceneRecoveryReporting)?.bedStart
+            let handoffs = (inner as? SceneRecoveryReporting)?.handoffs
             // Asked before this decode is handed over (a seek in between can't happen: it waits while `busy`), and outside the
             // condition: `firstRead` may take a lock of its own.
             let decodedFirst = failure == nil && (buffer?.frameLength ?? 0) > 0
@@ -142,7 +142,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
             }
             if let concealed { s.concealed = concealed }
             if let limited { s.limited = limited }
-            s.bedStart = bedStart
+            if let handoffs { s.handoffs = handoffs }
             s.condition.broadcast()
             s.condition.unlock()
         }
@@ -182,7 +182,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
         s.ended = false
         s.error = nil
         s.firstAudioRead = nil
-        s.bedStart = nil
+        s.handoffs = SceneHandoffs()
         s.condition.unlock()
         defer {
             s.condition.lock()
@@ -198,7 +198,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
     var processingFormat: AVAudioFormat { format }
     var isOpen: Bool { true }
     var concealedFrames: Int { shared.condition.withLock { shared.concealed } }
-    var bedStart: Int64? { shared.condition.withLock { shared.bedStart } }
+    var handoffs: SceneHandoffs { shared.condition.withLock { shared.handoffs } }
     var limitedFrames: Int { shared.condition.withLock { shared.limited } }
 
     func open() throws {}

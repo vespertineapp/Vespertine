@@ -496,6 +496,10 @@ struct RenderLimiter {
     private var toDrop: Int
     /// Frames handed out so far with some channel turned down (the rest are exactly what came in).
     private(set) var limitedFrames = 0
+    /// While set, the frames turned down are also kept as runs of frames out, counted from the limiter's start (`takeRuns`).
+    var recordsRuns = false
+    private var runs: [Range<Int>] = []
+    private var processed = 0
 
     init(channels: Int, sampleRate: Double, thresholds: [Float] = []) {
         self.channels = max(channels, 1)
@@ -536,13 +540,31 @@ struct RenderLimiter {
                 row[c] = old * gain
             }
             // The first `look` frames out are the empty delay line, dropped below.
-            if turnedDown, toDrop <= f { limitedFrames += 1 }
+            if turnedDown, toDrop <= f {
+                limitedFrames += 1
+                if recordsRuns { noteRun(processed + f - look) }
+            }
             at = (at + 1) % look
             needAt = (needAt + 1) % (look + 1)
         }
+        processed += frames
         let skip = min(toDrop, frames)
         toDrop -= skip
         output.append(contentsOf: UnsafeBufferPointer(start: x + skip * channels, count: (frames - skip) * channels))
+    }
+
+    private mutating func noteRun(_ frame: Int) {
+        if let last = runs.last, last.upperBound == frame {
+            runs[runs.count - 1] = last.lowerBound..<(frame + 1)
+        } else {
+            runs.append(frame..<(frame + 1))
+        }
+    }
+
+    /// The runs turned down since the last call (see `recordsRuns`).
+    mutating func takeRuns() -> [Range<Int>] {
+        defer { runs.removeAll(keepingCapacity: true) }
+        return runs
     }
 
     /// Hands out the frames still held.

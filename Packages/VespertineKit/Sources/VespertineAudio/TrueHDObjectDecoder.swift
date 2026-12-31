@@ -6,7 +6,7 @@ import CVespertineDTS
 import Foundation
 import SFBAudioEngine
 
-final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, ConcealingDecoder {
+final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
     private let source: FFmpegTrueHDSource
@@ -14,7 +14,9 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
     private static let layout = ImmersiveLayout.surround714
     private static let channels = layout.roles.count
     private var recovery: SceneRecovery?
-    var bedStart: Int64? { recovery?.bedStart }
+    var canCompare: Bool { recovery?.canCompare == true }
+    let comparison = SceneComparison(layout: .surround714)
+    var handoffs: SceneHandoffs { recovery?.handoffs ?? SceneHandoffs() }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
     private var clock = TrueHDClock()
     private var lastExtraBytes = 0
@@ -53,6 +55,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         if let handle { vthd_close(handle) }
         handle = nil
         recovery = nil
+        comparison.reset()
     }
 
     private func restart() throws {
@@ -76,17 +79,32 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
     }
 
     private func refill() throws -> Bool {
-        guard let handle, let recovery else { throw DTSError.decoding }
+        guard handle != nil, let recovery else { throw DTSError.decoding }
         needsRestart = true
         repeat {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if let unit = try source.next() {
                 let gap = clock.advance(unit)
                 try recovery.enqueue(unit, frames: 40, gap: gap)
-                let ok = recovery.bedStart == nil && gap == 0 && source.damagedPackets == 0
-                    && validObjectSubstream(unit)
-                    && vthd_push(handle, unit, Int32(unit.count), &objects, 40) == 40
-                samples = try recovery.output(objects, frames: ok ? 40 : nil)
+                let sync = TrueHDUnits.hasMajorSync(unit)
+                let intact = gap == 0 && source.damagedPackets == 0 && (10...8190).contains(unit.count)
+                    && validObjectSubstream(unit, requireCheck: recovery.onBed)
+                if intact, sync, recovery.canTry, let candidate = vthd_open() {
+                    if let handle { vthd_close(handle) }
+                    handle = candidate
+                    recovery.beginVerification(frames: 40)
+                }
+                var frames: Int?
+                if intact, !recovery.onBed || recovery.verifying, let handle {
+                    let n = vthd_push(handle, unit, Int32(unit.count), &objects, 40)
+                    if n == 40, !recovery.waitingForAudio || sync {
+                        frames = 40
+                    } else if n < 0, recovery.waitingForAudio {
+                        samples = recovery.waiting()
+                        continue
+                    }
+                }
+                samples = try recovery.output(objects, frames: frames, restart: sync)
             } else {
                 samples = try recovery.output([], frames: 0, end: true)
                 measuredLength = clock.samples
@@ -101,7 +119,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
 
     // Some object errors are only logged by the underlying decoders.
     // Check the fourth substream independently of its optional evolution data.
-    private func validObjectSubstream(_ unit: [UInt8]) -> Bool {
+    private func validObjectSubstream(_ unit: [UInt8], requireCheck: Bool) -> Bool {
         var header = 4
         if TrueHDUnits.hasMajorSync(unit) {
             guard unit.count >= 32, unit[20] >> 4 == 4 else { return false }
@@ -127,7 +145,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
                 lastExtraBytes = extra.count
             }
         }
-        guard checked else { return true }
+        guard checked else { return !requireCheck }
         let bytes = unit[(header + start)..<(header + end)]
         guard bytes.count >= 3 else { return false }
         var parity: UInt8 = 0, crc: UInt8 = 0x3c
@@ -154,6 +172,7 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         // Trims persist across major syncs and can predate any fixed preroll.
         // A forward seek may continue the current verified timeline.
         if frame < position || needsRestart || atEnd { try restart() }
+        if comparison.active { return try replayMix(to: frame) }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
             if cursor == count, try !refill() { throw DTSError.decoding }
@@ -175,6 +194,18 @@ final class TrueHDObjectDecoder: NSObject, PCMDecoding, SceneRecoveryReporting, 
         // Continue through the final access unit even when a coarse container clock
         // rounds its end down. The demuxer records the actual duration at EOF.
         let want = min(Int(length), Int(buffer.frameCapacity))
+        if comparison.active, let recovery {
+            let done = try comparison.read(into: planes, frames: want, position: position) { limit in
+                if cursor == count, try !refill() { return false }
+                let n = min(limit, count - cursor)
+                guard try recovery.supply(comparison, primary: samples, cursor: cursor, frames: n) else { return false }
+                cursor += n
+                return true
+            }
+            position += Int64(done)
+            buffer.frameLength = AVAudioFrameCount(done)
+            return
+        }
         var done = 0
         while done < want {
             if cursor == count, try !refill() { atEnd = true; break }
