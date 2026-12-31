@@ -43,6 +43,8 @@ export function llmsTxt() {
 
 ${plain(hero.lede).replace(app.tagline, '').trim()} ${hero.fine}
 
+${hero.news} How it works, and its limits: [Playing AC-4 and Dolby Atmos on a Mac](${SITE}${links.ac4Post}).
+
 Vespertine plays music you own (local drives and SMB, NFS or WebDAV shares). Its only streaming service is TIDAL, as an optional, unofficial beta that plays your own subscription; it does not stream from Qobuz or Apple Music, and it cannot play DRM-protected files. It was called ${app.formerName} until version 0.6.0. Developer: ${app.author.name} (${app.author.url}).
 
 ## Install

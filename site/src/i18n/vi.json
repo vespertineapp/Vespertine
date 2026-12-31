@@ -70,6 +70,8 @@
       ],
       "titleBrass": "ngay trên Mac của bạn.",
       "lede": "Trình phát miễn phí, mã nguồn mở cho Mac dành cho bộ sưu tập nhạc âm thanh vòm và hi-res. Ảnh đĩa SACD và DVD-Video, DSD, đĩa DTS CD, các tệp DTS-HD MA, TrueHD, AC-4 và Atmos nằm chung một thư viện với các album stereo của bạn, kèm Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Hiệu chỉnh phòng đo căn phòng của bạn bằng micro USB và hiệu chỉnh từng loa; tính năng này luôn tắt cho đến khi bạn bật lên. Đường tín hiệu hiển thị từng bước từ tệp đến đầu ra. Có bằng tiếng Anh và {languages} ngôn ngữ khác.",
+      "news": "Một trong những trình phát nhạc đầu tiên trên Mac phát được Dolby AC-4 và tự kết xuất các đối tượng Dolby Atmos (thử nghiệm).",
+      "newsLink": "Cách hoạt động",
       "ask": "Bạn thấy thích?",
       "star": "Gắn sao trên GitHub",
       "discuss": "Tham gia thảo luận",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Âm thanh vòm chung một thư viện",
-        "text": "Ảnh đĩa và bản rip SACD, đĩa DVD-Video, đĩa DTS CD, DTS-HD MA và TrueHD nằm cạnh các album stereo của bạn và phát qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Khi một album có cả hai phiên bản, mỗi bài hát chỉ được liệt kê một lần và phiên bản phù hợp với đầu ra của bạn sẽ được phát."
+        "text": "Ảnh đĩa và bản rip SACD, đĩa DVD-Video, đĩa DTS CD, DTS-HD MA và TrueHD nằm cạnh các album stereo của bạn và phát qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Khi một album có cả hai phiên bản, mỗi bài hát chỉ được liệt kê một lần và phiên bản phù hợp với đầu ra của bạn sẽ được phát. Bản phối Dolby Atmos và AC-4 cũng có thể được kết xuất ngay trên Mac, sang 7.1.4 (thử nghiệm)."
       },
       {
         "title": "Đường tín hiệu bạn có thể kiểm chứng",
@@ -373,7 +375,7 @@
       "intro": "Một số trình phát nhạc trên Mac có phát bit-perfect. Bảng này so sánh những gì tài liệu hoặc mã nguồn của chính từng trình phát ghi nhận. “Không nêu trong tài liệu” nghĩa là hãng không nói có hay không, chứ không có nghĩa là thiếu tính năng đó. Xử lý tích chập của Vespertine dùng cho hiệu chỉnh phòng; ứng dụng không có plugin hiệu ứng âm thanh, và dịch vụ phát trực tuyến duy nhất của nó, TIDAL, là bản beta tùy chọn không chính thức.",
       "hint": "Cuộn để xem thêm →",
       "region": "Bảng so sánh (cuộn ngang)",
-      "caption": "So sánh Vespertine với bảy trình phát nhạc khác trên Mac, dựa trên tài liệu hoặc mã nguồn của chính từng trình phát",
+      "caption": "So sánh Vespertine với tám trình phát khác trên Mac, dựa trên tài liệu hoặc mã nguồn của chính từng trình phát",
       "feature": "Tính năng",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Mã nguồn đóng",
           "Mã nguồn đóng",
           "GPL-2.0",
-          "Mã nguồn đóng"
+          "Mã nguồn đóng",
+          "GPL-2.0"
         ],
         [
           "Tệp FLAC / DSD",
@@ -397,7 +400,8 @@
           "Có / Có",
           "Có / Có",
           "Có / Có",
-          "Có / Không⁴"
+          "Có / Không⁴",
+          "Có / Không có trong danh sách định dạng"
         ],
         [
           "Tự chuyển tần số lấy mẫu của DAC",
@@ -408,7 +412,8 @@
           "Có",
           "Có",
           "Có",
-          "Không nêu trong tài liệu"
+          "Không nêu trong tài liệu",
+          "Không"
         ],
         [
           "Chế độ độc quyền (hog)",
@@ -419,7 +424,8 @@
           "Có",
           "Có",
           "Có",
-          "Có"
+          "Có",
+          "Chỉ khi passthrough"
         ],
         [
           "PCM 16/24 bit không thay đổi mẫu",
@@ -430,6 +436,7 @@
           "Kiểm tra loopback trong ứng dụng",
           "Hãng tuyên bố",
           "Chỉ báo trong ứng dụng",
+          "Không nêu trong tài liệu",
           "Không nêu trong tài liệu"
         ],
         [
@@ -441,7 +448,8 @@
           "Có",
           "Không nêu trong tài liệu",
           "Có",
-          "Không nêu trong tài liệu"
+          "Không nêu trong tài liệu",
+          "Có"
         ],
         [
           "Âm thanh không gian của Apple cho tệp âm thanh vòm cục bộ",
@@ -452,7 +460,44 @@
           "Không nêu trong tài liệu",
           "Không nêu trong tài liệu",
           "Có",
+          "Không nêu trong tài liệu",
           "Không nêu trong tài liệu"
+        ],
+        [
+          "Tệp Dolby AC-4",
+          "Thử nghiệm: A-JOC sang 7.1.4, IMS dạng stereo⁵",
+          "Không nêu trong tài liệu",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không (mã nguồn không có bộ giải mã AC-4)",
+          "Không có trong danh sách định dạng",
+          "Không (mã nguồn không có bộ giải mã AC-4)"
+        ],
+        [
+          "Kết xuất đối tượng Dolby Atmos tại chỗ (Dolby Digital Plus)",
+          "Có: bộ kết xuất của macOS hoặc 7.1.4 riêng",
+          "Chỉ Atmos trong kho nhạc³",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không nêu trong tài liệu",
+          "Không nêu trong tài liệu",
+          "Không nêu trong tài liệu"
+        ],
+        [
+          "Tệp Dolby TrueHD / DTS-HD MA",
+          "Có / Có (Atmos và DTS:X: kênh nền)",
+          "Không nêu trong tài liệu",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Không có trong danh sách định dạng",
+          "Có / Có",
+          "TrueHD trong Matroska / Không nêu trong tài liệu",
+          "Có / Có"
         ],
         [
           "Phân tích tệp hi-res",
@@ -463,7 +508,8 @@
           "Có",
           "Không nêu trong tài liệu",
           "Không (chỉ phổ trực tiếp)",
-          "Không (chỉ phổ trực tiếp)"
+          "Không (chỉ phổ trực tiếp)",
+          "Không nêu trong tài liệu"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Có",
           "Không",
           "Không",
-          "Không⁴"
+          "Không⁴",
+          "Không có trong danh sách định dạng"
         ],
         [
           "Hiệu chỉnh phòng",
@@ -485,6 +532,7 @@
           "Không (có chủ ý)",
           "Không nêu trong tài liệu",
           "Không",
+          "Không nêu trong tài liệu",
           "Không nêu trong tài liệu"
         ],
         [
@@ -496,7 +544,8 @@
           "Không / Không",
           "Không nêu trong tài liệu / Không nêu trong tài liệu",
           "Không / Không",
-          "Không nêu trong tài liệu / Audio Units"
+          "Không nêu trong tài liệu / Audio Units",
+          "Không nêu trong tài liệu / Không nêu trong tài liệu"
         ],
         [
           "Dịch vụ phát trực tuyến",
@@ -507,14 +556,16 @@
           "Không (cục bộ + UPnP)",
           "Không (radio internet)",
           "Không (radio internet)",
-          "Không (radio internet)"
+          "Không (radio internet)",
+          "Không nêu trong tài liệu"
         ]
       ],
       "notes": [
         "¹ Apple Music trên macOS 27 cho kết quả khớp từng bit ở 16/24 bit trong <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">các bài kiểm tra loopback của bên thứ ba được báo cáo trên ASR</a>, ở âm lượng 100%. Đây không phải là phép đo của Vespertine; báo cáo gốc chưa thể được kiểm tra lại một cách độc lập cho lần cập nhật này. Trên Mac, ứng dụng này vẫn không có tự chuyển tần số lấy mẫu, chế độ hog, FLAC hay DSD.",
         "² Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo.",
         "³ Tài liệu của Apple mô tả Âm thanh không gian có theo dõi chuyển động đầu cho các bài Dolby Atmos trong kho nhạc Apple Music, chứ không phải kết xuất không gian cho tệp đa kênh của riêng bạn.",
-        "⁴ Đã kiểm thử trên foobar2000 2.26 (macOS 27.0.1), không cài thành phần nào: các tệp DSF, DFF và SACD ISO đều lỗi với thông báo “Unsupported file format”. DSF và DFF chỉ phát được dưới dạng PCM 352,8 kHz sau khi cài FFmpeg riêng và thêm chúng vào FFmpeg Decoder Wrapper của foobar2000; SACD ISO vẫn lỗi."
+        "⁴ Đã kiểm thử trên foobar2000 2.26 (macOS 27.0.1), không cài thành phần nào: các tệp DSF, DFF và SACD ISO đều lỗi với thông báo “Unsupported file format”. DSF và DFF chỉ phát được dưới dạng PCM 352,8 kHz sau khi cài FFmpeg riêng và thêm chúng vào FFmpeg Decoder Wrapper của foobar2000; SACD ISO vẫn lỗi.",
+        "⁵ Thử nghiệm. Phát được tệp .ac4 thô và AC-4 trong MP4 và M4A thông thường; luồng 29,97 khung hình/giây và MP4 phân mảnh tạm thời bị từ chối. Immersive Stereo (IMS) phát dạng stereo, kèm ước tính tùy chọn không thể khôi phục vị trí gốc. AC-4 qua HDMI chưa được xác nhận trên đầu thu AV nào. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cách hoạt động</a> (tiếng Anh)."
       ],
       "sources": "<a href=\"{href.comparison}\">Nguồn và phạm vi so sánh</a>. Rất hoan nghênh góp ý chỉnh sửa: <a href=\"{href.issues}\">mở issue</a>."
     },

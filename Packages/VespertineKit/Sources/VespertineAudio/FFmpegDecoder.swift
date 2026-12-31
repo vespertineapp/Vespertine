@@ -427,6 +427,9 @@ public struct AudioStreamRef: Sendable, Hashable {
 }
 
 extension SourceInspector {
-    /// The audio streams of a Matroska or WebM file (and any other FFmpeg container), when it has more than one to choose from.
-    public static func audioStreams(in url: URL) -> [ContainerAudioStream] { FFmpegDecoder.audioStreams(in: url) }
+    /// The audio streams of a Matroska or WebM file (and any other FFmpeg container), when it has more than one to choose from;
+    /// AC-4 streams of a transport stream; the presentations of an AC-4 stream that has several.
+    public static func audioStreams(in url: URL) -> [ContainerAudioStream] {
+        FFmpegDecoder.audioStreams(in: url) + transportStreams(url) + ac4PresentationStreams(in: url)
+    }
 }

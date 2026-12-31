@@ -70,6 +70,8 @@
       ],
       "titleBrass": "on your Mac.",
       "lede": "The free, open-source Mac player for surround and hi-res music collections. SACD and DVD-Video disc images, DSD, DTS CDs, DTS-HD MA, TrueHD, AC-4 and Atmos files share one library with your stereo albums, with Spatial Audio on AirPods (head-tracked where macOS provides it). Room correction measures your room with a USB microphone and corrects each speaker; it’s off until you turn it on. A signal path shows each step from file to output. In English and {languages} other languages.",
+      "news": "One of the first Mac music players to play Dolby AC-4 and render Dolby Atmos objects locally (experimental).",
+      "newsLink": "How it works",
       "ask": "Like it?",
       "star": "Star it on GitHub",
       "discuss": "Join the discussion",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround in one library",
-        "text": "SACD images and rips, DVD-Video discs, DTS CDs, DTS-HD MA and TrueHD sit next to your stereo albums and play through Apple’s Spatial Audio renderer on AirPods (head-tracked where macOS provides it). When an album comes in both, each song is listed once and the right version plays for your output."
+        "text": "SACD images and rips, DVD-Video discs, DTS CDs, DTS-HD MA and TrueHD sit next to your stereo albums and play through Apple’s Spatial Audio renderer on AirPods (head-tracked where macOS provides it). When an album comes in both, each song is listed once and the right version plays for your output. Dolby Atmos and AC-4 mixes can also be rendered on the Mac itself, to 7.1.4 (experimental)."
       },
       {
         "title": "A signal path you can check",
@@ -373,7 +375,7 @@
       "intro": "Several Mac players offer bit-perfect playback. This compares what each player’s own documentation or source code says. “Not documented” means the vendor doesn’t say either way, not that the feature is missing. Vespertine’s convolution is for room correction; it has no audio effect plugins, and its one streaming service, TIDAL, is an optional unofficial beta.",
       "hint": "Scroll for more →",
       "region": "Comparison table (scrolls sideways)",
-      "caption": "Vespertine compared with seven other Mac music players, from each player’s own documentation or source",
+      "caption": "Vespertine compared with eight other Mac players, from each player’s own documentation or source",
       "feature": "Feature",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Closed",
           "Closed",
           "GPL-2.0",
-          "Closed"
+          "Closed",
+          "GPL-2.0"
         ],
         [
           "FLAC / DSD files",
@@ -397,7 +400,8 @@
           "Yes / Yes",
           "Yes / Yes",
           "Yes / Yes",
-          "Yes / No⁴"
+          "Yes / No⁴",
+          "Yes / Not in its format list"
         ],
         [
           "Automatic DAC rate switching",
@@ -408,7 +412,8 @@
           "Yes",
           "Yes",
           "Yes",
-          "Not documented"
+          "Not documented",
+          "No"
         ],
         [
           "Exclusive (hog) mode",
@@ -419,7 +424,8 @@
           "Yes",
           "Yes",
           "Yes",
-          "Yes"
+          "Yes",
+          "Passthrough only"
         ],
         [
           "16/24-bit PCM without sample changes",
@@ -430,6 +436,7 @@
           "In-app loopback test",
           "Vendor claim",
           "In-app indicator",
+          "Not documented",
           "Not documented"
         ],
         [
@@ -441,7 +448,8 @@
           "Yes",
           "Not documented",
           "Yes",
-          "Not documented"
+          "Not documented",
+          "Yes"
         ],
         [
           "Apple Spatial Audio for local surround",
@@ -452,7 +460,44 @@
           "Not documented",
           "Not documented",
           "Yes",
+          "Not documented",
           "Not documented"
+        ],
+        [
+          "Dolby AC-4 files",
+          "Experimental: A-JOC to 7.1.4, IMS as stereo⁵",
+          "Not documented",
+          "Not in its format list",
+          "Not in its format list",
+          "Not in its format list",
+          "Not in its format list",
+          "No (no AC-4 decoder in its source)",
+          "Not in its format list",
+          "No (no AC-4 decoder in its source)"
+        ],
+        [
+          "Dolby Atmos objects rendered locally (Dolby Digital Plus)",
+          "Yes: macOS’s renderer or its own 7.1.4",
+          "Catalog Atmos only³",
+          "Not in its format list",
+          "Not in its format list",
+          "Not in its format list",
+          "Not in its format list",
+          "Not documented",
+          "Not documented",
+          "Not documented"
+        ],
+        [
+          "Dolby TrueHD / DTS-HD MA files",
+          "Yes / Yes (Atmos and DTS:X: channel bed)",
+          "Not documented",
+          "Not in its format list",
+          "Not in its format list",
+          "Not in its format list",
+          "Not in its format list",
+          "Yes / Yes",
+          "TrueHD in Matroska / Not documented",
+          "Yes / Yes"
         ],
         [
           "Hi-res file analysis",
@@ -463,7 +508,8 @@
           "Yes",
           "Not documented",
           "No (live spectrum only)",
-          "No (live spectrum only)"
+          "No (live spectrum only)",
+          "Not documented"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Yes",
           "No",
           "No",
-          "No⁴"
+          "No⁴",
+          "Not in its format list"
         ],
         [
           "Room correction",
@@ -485,6 +532,7 @@
           "No (by design)",
           "Not documented",
           "No",
+          "Not documented",
           "Not documented"
         ],
         [
@@ -496,7 +544,8 @@
           "No / No",
           "Not documented / Not documented",
           "No / No",
-          "Not documented / Audio Units"
+          "Not documented / Audio Units",
+          "Not documented / Not documented"
         ],
         [
           "Streaming services",
@@ -507,14 +556,16 @@
           "No (local + UPnP)",
           "No (internet radio)",
           "No (internet radio)",
-          "No (internet radio)"
+          "No (internet radio)",
+          "Not documented"
         ]
       ],
       "notes": [
         "¹ Apple Music on macOS 27 was bit-exact at 16/24-bit in <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">third-party loopback tests reported on ASR</a>, at 100% volume. This is not a Vespertine measurement; the original report could not be independently rechecked for this update. There is still no automatic rate switching, hog mode, FLAC or DSD on Mac.",
         "² Surround output and bitstream have been tested on one AV receiver, an Onkyo TX-NR717 over HDMI, and one Sony TV, and not yet on multichannel USB DACs (see docs/DEVICES.md); reports wanted.",
         "³ Apple documents Spatial Audio with head tracking for Dolby Atmos tracks in the Apple Music catalog, not spatial rendering of your own multichannel files.",
-        "⁴ Tested on foobar2000 2.26 (macOS 27.0.1), with no components: DSF, DFF and SACD ISO files fail with “Unsupported file format”. DSF and DFF play only as 352.8 kHz PCM after installing FFmpeg separately and adding them to its FFmpeg Decoder Wrapper; SACD ISO still fails."
+        "⁴ Tested on foobar2000 2.26 (macOS 27.0.1), with no components: DSF, DFF and SACD ISO files fail with “Unsupported file format”. DSF and DFF play only as 352.8 kHz PCM after installing FFmpeg separately and adding them to its FFmpeg Decoder Wrapper; SACD ISO still fails.",
+        "⁵ Experimental. Raw .ac4 files and AC-4 in ordinary MP4 and M4A play; streams at 29.97 frames a second and fragmented MP4 are refused for now. Immersive Stereo (IMS) plays as stereo, with an optional estimate that can’t recover the original positions. AC-4 over HDMI isn’t confirmed on a receiver. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">How it works</a>."
       ],
       "sources": "<a href=\"{href.comparison}\">Sources and scope</a>. Corrections welcome: <a href=\"{href.issues}\">open an issue</a>."
     },

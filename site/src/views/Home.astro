@@ -101,6 +101,7 @@ const display = { widths: [480, 720, 960, 1280, 1600, 2000], sizes: '(max-width:
             <span class="line"><span style={`--i:${h.hero.titleLines.length}`}><span class="brass-italic">{h.hero.titleBrass}</span></span></span>
           </span>
         </h1>
+        <p class="hero__news" data-placement="hero-ac4">{h.hero.news} <a href={links.ac4Post} hreflang="en">{h.hero.newsLink}<span aria-hidden="true"> {isRtl(lang) ? '←' : '→'}</span></a></p>
         <p class="hero__lede">{hero.lede}</p>
         <div class="hero__cta">
           <DownloadButton lang={lang} />

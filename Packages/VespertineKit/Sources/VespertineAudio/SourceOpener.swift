@@ -271,10 +271,12 @@ enum SourceOpener {
         }
         if !waveFile, let special = UndecodedFormat.undecodable(at: url) {
             guard special == .ac4 else { throw SourceOpenerError.undecodable(special, url) }
-            let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
+            // A presentation picked as a version (`AC4Presentations`); none plays the first that decodes.
+            let picked = AC4Presentations.presentation(forStream: audioStream)
+            let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, presentation: picked)
             let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
             do { try decoder.open() } catch {
-                guard let carrier else { throw error }
+                guard let carrier, picked == nil else { throw error }
                 var format = DolbyAC4.format(of: url) ?? SourceFormat(encoding: .lossy, codec: DolbyAC4.codecName,
                     sampleRate: carrier.baseRate, bitDepth: nil, channels: 0)
                 format.sampleRate = carrier.baseRate
@@ -362,6 +364,22 @@ enum SourceOpener {
             default: "FFmpeg \(d.codec)"
             }
             return ProbedSource(url: url, format: format, decoderName: name, pcm: decoder, dsd: nil, trueHDRequested: renderTrueHDObjects)
+        }
+        if AC4TransportStream.extensions.contains(ext) {
+            // AC-4 in a transport stream, which FFmpeg can't decode: the stream picked, or, with none picked, the first one when
+            // FFmpeg finds nothing else to play.
+            let picked = AC4TransportStream.pid(forStream: audioStream)
+            if picked == nil, audioStream != nil || NetworkPlaybackCache.lookup(url)?.isComplete == false { return try openFFmpeg() }
+            if picked == nil {
+                do { return try openFFmpeg() } catch {
+                    guard let first = AC4TransportStream.tracks(at: url).first else { throw error }
+                    return try transportAC4(url, pid: first.pid, estimateIMS: estimateIMS, sceneLayout: sceneLayout)
+                }
+            }
+            // Only a stream the programme's PMT marks as AC-4.
+            guard AC4TransportStream.tracks(at: url).contains(where: { $0.pid == picked }) else { throw SourceOpenerError.unsupported(url) }
+            return try transportAC4(url, pid: picked!, estimateIMS: estimateIMS, sceneLayout: sceneLayout,
+                                    presentation: AC4Presentations.presentation(forStream: audioStream))
         }
         if FFmpegDecoder.extensions.contains(ext) { return try openFFmpeg() }
         if dolbyExtensions.contains(ext), let mode = DolbyModes.mode(of: url), DolbyModes.needsFFmpeg(mode) {
@@ -489,6 +507,20 @@ enum SourceOpener {
         return ProbedSource(url: url, format: format, decoderName: name, pcm: decoder, dsd: nil)
     }
 
+    /// The AC-4 stream on `pid` of a transport stream, decoded here. A stream the decoder can't take fails as any AC-4 does.
+    /// `scanLimit`: only to see what the stream is (see `AC4Decoder.scanLimit`).
+    static func transportAC4(_ url: URL, pid: Int, estimateIMS: Bool, sceneLayout: ImmersiveLayout,
+                             presentation: Int? = nil, scanLimit: Int64? = nil) throws -> ProbedSource {
+        let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, transportPID: pid, presentation: presentation,
+                                 scanLimit: scanLimit)
+        do { try decoder.open() } catch is CancellationError { throw CancellationError() } catch { throw SourceOpenerError.undecodable(.ac4, url) }
+        let f = decoder.processingFormat
+        var format = SourceFormat(encoding: .lossy, codec: decoder.objects > 0 ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
+                                  sampleRate: f.sampleRate, bitDepth: nil, channels: Int(f.channelCount))
+        format.ac4CodecParameter = nil
+        return ProbedSource(url: url, format: format, decoderName: decoder.decoderName, pcm: decoder, dsd: nil)
+    }
+
     static func dvdAudio(_ volume: DVDVideoVolume, ref: DVDStreamRef) throws -> ProbedSource {
         let objects = volume.objects(for: ref)
         guard !objects.isEmpty else { throw DVDVideoError.dvdAudioOnly }
@@ -561,6 +593,11 @@ enum SourceOpener {
             throw SourceOpenerError.unsupported(probed.url)
         }
         decoder = try applyingRegion(of: item, to: decoder, probed: probed)
+        if PeakGuardDecoder.guards(codec: probed.format.codec, encoding: probed.format.encoding, mode: plan.mode) {
+            // ReplayGain as the engine applies it (EngineDecoding): only to PCM, after this.
+            let gain = item.replayGainDB.map { Float(pow(10, $0 / 20)) } ?? 1
+            decoder = PeakGuardDecoder.wrap(decoder, gain: gain)
+        }
         return decoder
     }
 
@@ -755,10 +792,39 @@ public enum SourceInspector {
         package let duration: Double
         package let streams: [ContainerAudioStream]
         package let tags: [String: String]
+        /// The stream that plays when none is picked, when its track keeps the file's own location: the file was listed as
+        /// that one track before its AC-4 streams were (see `ContainerStreamTracks`). nil: every stream is told by its index.
+        package var plainStream: Int? = nil
+    }
+
+    /// A transport stream's AC-4 streams that the decoder here can open, as a stream picker lists them.
+    static func transportStreams(_ url: URL) -> [ContainerAudioStream] {
+        guard AC4TransportStream.extensions.contains(url.pathExtension.lowercased()) else { return [] }
+        return AC4TransportStream.tracks(at: url).flatMap { track -> [ContainerAudioStream] in
+            // A stream with several presentations the decoder plays: each one, as its own version.
+            let versions = presentationStreams(url, pid: track.pid, language: track.language)
+            if !versions.isEmpty { return versions.map { var v = $0; v.isDefault = false; return v } }
+            guard let probed = try? SourceOpener.transportAC4(url, pid: track.pid, estimateIMS: false, sceneLayout: .surround714,
+                                                              scanLimit: AC4TransportStream.tableSearchBytes) else { return [] }
+            try? probed.pcm?.close()
+            return [ContainerAudioStream(index: track.streamIndex, codec: probed.format.codec, channels: probed.format.channels,
+                                         sampleRate: probed.format.sampleRate, bits: nil, title: nil, language: track.language,
+                                         isDefault: false, lossless: false)]
+        }
     }
 
     package static func inspectContainer(_ url: URL) throws -> ContainerInspection {
         let source = try SourceOpener.probe(url, renderTrueHDObjects: false)
+        if let ac4 = source.pcm as? AC4Decoder, ac4.transportPID != nil {
+            // AC-4 in a transport stream: its AC-4 streams, and any FFmpeg can decode beside them.
+            let others = FFmpegDecoder(url: url)
+            let opened = (try? others.open()) != nil
+            let ac4Streams = transportStreams(url)
+            // With none picked, the first AC-4 stream plays (its first presentation that decodes): the first listed.
+            return ContainerInspection(format: source.format, duration: Double(ac4.length) / source.format.sampleRate,
+                                       streams: (opened ? others.streams() : []) + ac4Streams, tags: opened ? tags(others) : [:],
+                                       plainStream: ac4Streams.first?.index)
+        }
         // A local object render still needs the original demuxer for track tags and stream selection.
         let decoder: FFmpegDecoder
         if let ff = source.pcm as? FFmpegDecoder { decoder = ff }
@@ -766,8 +832,11 @@ public enum SourceInspector {
             decoder = FFmpegDecoder(url: url, stream: source.selectedStream)
             try decoder.open()
         } else { throw SourceOpenerError.unsupported(url) }
+        let streams = decoder.streams(), ac4Streams = transportStreams(url)
+        // A file FFmpeg lists one stream of was that one track before its AC-4 streams were listed: it keeps the file's location.
         return ContainerInspection(format: source.format, duration: Double(decoder.length) / source.format.sampleRate,
-                                   streams: decoder.streams(), tags: tags(decoder))
+                                   streams: streams + ac4Streams, tags: tags(decoder),
+                                   plainStream: streams.count == 1 && !ac4Streams.isEmpty ? streams[0].index : nil)
     }
 
     /// Container tags for files the tag reader doesn't know (Matroska …): title, artist, album, date, track.

@@ -70,6 +70,8 @@
       ],
       "titleBrass": "na twoim Macu.",
       "lede": "Darmowy, otwartoźródłowy odtwarzacz na Maca do kolekcji muzyki surround i hi-res. Obrazy płyt SACD i DVD-Video, DSD, płyty DTS CD oraz pliki DTS-HD MA, TrueHD, AC-4 i Atmos dzielą jedną bibliotekę z twoimi albumami stereo, a na AirPods grają jako Dźwięk przestrzenny (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Korekcja pomieszczenia mierzy twoje pomieszczenie mikrofonem USB i koryguje każdy głośnik; pozostaje wyłączona, dopóki jej nie włączysz. Ścieżka sygnału pokazuje każdy etap od pliku do wyjścia. Po angielsku i w {languages} innych językach.",
+      "news": "Jeden z pierwszych odtwarzaczy muzyki na Maca, które odtwarzają Dolby AC-4 i same renderują obiekty Dolby Atmos (eksperymentalnie).",
+      "newsLink": "Jak to działa",
       "ask": "Podoba ci się?",
       "star": "Daj gwiazdkę na GitHubie",
       "discuss": "Dołącz do dyskusji",
@@ -97,7 +99,7 @@
     "pillars": [
       {
         "title": "Surround w jednej bibliotece",
-        "text": "Obrazy i ripy SACD, płyty DVD-Video, płyty DTS CD, DTS-HD MA i TrueHD stoją obok twoich albumów stereo i na AirPods grają przez renderer Dźwięku przestrzennego Apple (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Gdy album istnieje w obu wersjach, każdy utwór widnieje na liście raz, a odtwarzana jest wersja odpowiednia dla twojego wyjścia."
+        "text": "Obrazy i ripy SACD, płyty DVD-Video, płyty DTS CD, DTS-HD MA i TrueHD stoją obok twoich albumów stereo i na AirPods grają przez renderer Dźwięku przestrzennego Apple (ze śledzeniem ruchów głowy tam, gdzie macOS je zapewnia). Gdy album istnieje w obu wersjach, każdy utwór widnieje na liście raz, a odtwarzana jest wersja odpowiednia dla twojego wyjścia. Miksy Dolby Atmos i AC-4 można też renderować na samym Macu, do 7.1.4 (eksperymentalnie)."
       },
       {
         "title": "Ścieżka sygnału, którą sprawdzisz",
@@ -373,7 +375,7 @@
       "intro": "Kilka odtwarzaczy na Maca oferuje odtwarzanie bit-perfect. To porównanie opiera się na tym, co podaje dokumentacja lub kod źródłowy każdego z nich. „Nieudokumentowane” oznacza, że producent nie podaje tej informacji, a nie, że funkcji brakuje. Konwolucja w Vespertine służy do korekcji pomieszczenia; aplikacja nie oferuje wtyczek efektów audio, a jej jedyny serwis streamingowy, TIDAL, to opcjonalna, nieoficjalna beta.",
       "hint": "Przewiń, by zobaczyć więcej →",
       "region": "Tabela porównawcza (przewijana w poziomie)",
-      "caption": "Vespertine w porównaniu z siedmioma innymi odtwarzaczami muzyki na Maca, na podstawie dokumentacji lub kodu źródłowego każdego z nich",
+      "caption": "Vespertine w porównaniu z ośmioma innymi odtwarzaczami na Maca, według dokumentacji lub kodu źródłowego każdego z nich",
       "feature": "Funkcja",
       "appleMusic": "Apple Music (Mac)",
       "rows": [
@@ -386,7 +388,8 @@
           "Zamknięty",
           "Zamknięty",
           "GPL-2.0",
-          "Zamknięty"
+          "Zamknięty",
+          "GPL-2.0"
         ],
         [
           "Pliki FLAC / DSD",
@@ -397,7 +400,8 @@
           "Tak / Tak",
           "Tak / Tak",
           "Tak / Tak",
-          "Tak / Nie⁴"
+          "Tak / Nie⁴",
+          "Tak / Brak na jego liście formatów"
         ],
         [
           "Automatyczne przełączanie częstotliwości DAC",
@@ -408,7 +412,8 @@
           "Tak",
           "Tak",
           "Tak",
-          "Nieudokumentowane"
+          "Nieudokumentowane",
+          "Nie"
         ],
         [
           "Tryb wyłączności (hog)",
@@ -419,7 +424,8 @@
           "Tak",
           "Tak",
           "Tak",
-          "Tak"
+          "Tak",
+          "Tylko w passthrough"
         ],
         [
           "PCM 16/24-bit bez zmian próbek",
@@ -430,6 +436,7 @@
           "Wbudowany test loopback",
           "Deklaracja producenta",
           "Wbudowany wskaźnik",
+          "Nieudokumentowane",
           "Nieudokumentowane"
         ],
         [
@@ -441,7 +448,8 @@
           "Tak",
           "Nieudokumentowane",
           "Tak",
-          "Nieudokumentowane"
+          "Nieudokumentowane",
+          "Tak"
         ],
         [
           "Dźwięk przestrzenny Apple dla lokalnych plików surround",
@@ -452,7 +460,44 @@
           "Nieudokumentowane",
           "Nieudokumentowane",
           "Tak",
+          "Nieudokumentowane",
           "Nieudokumentowane"
+        ],
+        [
+          "Pliki Dolby AC-4",
+          "Eksperymentalnie: A-JOC do 7.1.4, IMS jako stereo⁵",
+          "Nieudokumentowane",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Nie (brak dekodera AC-4 w kodzie źródłowym)",
+          "Brak na jego liście formatów",
+          "Nie (brak dekodera AC-4 w kodzie źródłowym)"
+        ],
+        [
+          "Obiekty Dolby Atmos renderowane lokalnie (Dolby Digital Plus)",
+          "Tak: renderer macOS lub własny 7.1.4",
+          "Tylko Atmos z katalogu³",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Nieudokumentowane",
+          "Nieudokumentowane",
+          "Nieudokumentowane"
+        ],
+        [
+          "Pliki Dolby TrueHD / DTS-HD MA",
+          "Tak / Tak (Atmos i DTS:X: kanały bazowe)",
+          "Nieudokumentowane",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Brak na jego liście formatów",
+          "Tak / Tak",
+          "TrueHD w Matroska / Nieudokumentowane",
+          "Tak / Tak"
         ],
         [
           "Analiza plików hi-res",
@@ -463,7 +508,8 @@
           "Tak",
           "Nieudokumentowane",
           "Nie (tylko widmo na żywo)",
-          "Nie (tylko widmo na żywo)"
+          "Nie (tylko widmo na żywo)",
+          "Nieudokumentowane"
         ],
         [
           "SACD ISO",
@@ -474,7 +520,8 @@
           "Tak",
           "Nie",
           "Nie",
-          "Nie⁴"
+          "Nie⁴",
+          "Brak na jego liście formatów"
         ],
         [
           "Korekcja pomieszczenia",
@@ -485,6 +532,7 @@
           "Nie (z założenia)",
           "Nieudokumentowane",
           "Nie",
+          "Nieudokumentowane",
           "Nieudokumentowane"
         ],
         [
@@ -496,7 +544,8 @@
           "Nie / Nie",
           "Nieudokumentowane / Nieudokumentowane",
           "Nie / Nie",
-          "Nieudokumentowane / Audio Units"
+          "Nieudokumentowane / Audio Units",
+          "Nieudokumentowane / Nieudokumentowane"
         ],
         [
           "Serwisy streamingowe",
@@ -507,14 +556,16 @@
           "Nie (lokalne + UPnP)",
           "Nie (radio internetowe)",
           "Nie (radio internetowe)",
-          "Nie (radio internetowe)"
+          "Nie (radio internetowe)",
+          "Nieudokumentowane"
         ]
       ],
       "notes": [
         "¹ Apple Music w macOS 27 odtwarzała dźwięk 16/24-bit bit w bit w <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">zewnętrznych testach loopback opisanych na ASR</a>, przy głośności 100%. To nie jest pomiar Vespertine; na potrzeby tej aktualizacji nie udało się niezależnie ponownie sprawdzić oryginalnego raportu. Na Macu nadal nie ma automatycznego przełączania częstotliwości, trybu hog, FLAC ani DSD.",
         "² Wyjście surround i bitstream przetestowano na jednym amplitunerze AV, Onkyo TX-NR717 przez HDMI, oraz na jednym telewizorze Sony, a na wielokanałowych przetwornikach USB DAC jeszcze nie (zobacz docs/DEVICES.md); czekamy na zgłoszenia.",
         "³ Apple dokumentuje Dźwięk przestrzenny ze śledzeniem ruchów głowy dla utworów Dolby Atmos z katalogu Apple Music, a nie przestrzenne renderowanie twoich własnych plików wielokanałowych.",
-        "⁴ Testowano na foobar2000 2.26 (macOS 27.0.1) bez komponentów: pliki DSF, DFF i SACD ISO zgłaszają błąd „Unsupported file format”. DSF i DFF odtwarzają się wyłącznie jako PCM 352,8 kHz po osobnym zainstalowaniu FFmpeg i dodaniu ich do komponentu FFmpeg Decoder Wrapper; SACD ISO nadal zgłasza błąd."
+        "⁴ Testowano na foobar2000 2.26 (macOS 27.0.1) bez komponentów: pliki DSF, DFF i SACD ISO zgłaszają błąd „Unsupported file format”. DSF i DFF odtwarzają się wyłącznie jako PCM 352,8 kHz po osobnym zainstalowaniu FFmpeg i dodaniu ich do komponentu FFmpeg Decoder Wrapper; SACD ISO nadal zgłasza błąd.",
+        "⁵ Eksperymentalne. Odtwarzane są surowe pliki .ac4 i AC-4 w zwykłych MP4 i M4A; strumienie 29,97 klatki na sekundę i pofragmentowane MP4 są na razie odrzucane. Immersive Stereo (IMS) gra jako stereo, z opcjonalnym oszacowaniem, które nie odtworzy pierwotnych pozycji. AC-4 przez HDMI nie zostało potwierdzone na żadnym amplitunerze. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Jak to działa</a> (po angielsku)."
       ],
       "sources": "<a href=\"{href.comparison}\">Źródła i zakres</a>. Poprawki mile widziane: <a href=\"{href.issues}\">otwórz zgłoszenie</a>."
     },

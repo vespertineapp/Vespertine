@@ -53,6 +53,9 @@ public struct SignalPath: Sendable, Hashable {
     public var otherAppsPlaying = false
     /// Frames of this track the decoder played as silence because the file is damaged there (SACD images).
     public var concealedFrames = 0
+    /// Frames of this track in which a decoded Dolby peak that would have passed full scale was turned down (`PeakGuardDecoder`).
+    /// Every other sample is as decoded.
+    public var limitedFrames = 0
     /// Song transitions, while their master switch is on; nil while it's off.
     public var transition: TransitionStage? = nil
     /// The fader for play, pause, stop, skip and seek is ramping the samples right now (never for words it doesn't scale:
@@ -426,6 +429,13 @@ public struct SignalPath: Sendable, Hashable {
                 ? Downmix(from: from, to: ChannelLayouts.name(channels: plan.channels)) : nil)
         guard plan.dsdConvertedToPCM || downmix != nil else { return nil }
         return Conversion(dsdToPCM: plan.dsdConvertedToPCM, downmix: downmix)
+    }
+
+    /// How long peaks above full scale were turned down so far ("12 ms"), for the decoder's step; nil when none were.
+    public var limitedPeaks: String? {
+        guard limitedFrames > 0, source.sampleRate > 0 else { return nil }
+        let ms = max(1, Int((Double(limitedFrames) / source.sampleRate * 1000).rounded()))
+        return Duration.milliseconds(ms).formatted(.units(allowed: [.milliseconds], width: .abbreviated))
     }
 
     /// The parts of `conversion` that `statusLine` doesn't already say, as short notices ("Converted from DSD", "Downmixed to stereo").
