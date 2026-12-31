@@ -76,6 +76,9 @@ final class LibraryStore {
         didSet { if bundlesCopiesByDefault != oldValue { favoriteVersions() } }
     }
     @ObservationIgnored private var copyCountTask: Task<Void, Never>?
+    /// Files the Songs page doesn't list as rows of their own while versions are combined: a song's further copies and
+    /// versions (the same song in two copies of an album, its stereo and 5.1 versions). Worked out with the copies.
+    private(set) var filesListedWithTheirSong = 0
 
     /// What plays for an album: a chosen copy, all copies bundled, or (no choice) the best copy for the output.
     func copyChoice(albumKey: String) -> AlbumCopyChoice {
@@ -243,7 +246,23 @@ final class LibraryStore {
             self.copyCountsReady = true
             if self.copyCounts != counts { self.copyCounts = counts }
             self.copyCountsCurrent = true
+            self.countFilesListedWithTheirSong()
         }
+    }
+
+    /// How many songs the Songs page lists: what the sidebar's Songs counts. A song in several copies or versions is one row
+    /// there while versions are combined, so it is one song here too; otherwise each file is.
+    var songCount: Int { max(0, libraryStats.tracks - (combinesVersions ? filesListedWithTheirSong : 0)) }
+
+    /// Only albums in several copies or editions can hold a song more than once: just those are read, grouped as the Songs
+    /// page groups them (`songs(listing:)`), and the files beyond one per song counted.
+    private func countFilesListedWithTheirSong() {
+        let keys = Set(copyCounts.keys).union(combinesVersions ? Set(editions.keys) : [])
+        var tracks = keys.isEmpty ? [] : self.tracks(albumKeys: keys.sorted())
+        // As the Songs page lists them: a music server's songs are on its own page.
+        if filesOn && !streamedAccounts.isEmpty { tracks = tracks.filter { !$0.isStreamed } }
+        let extra = tracks.count - songs(listing: tracks).count
+        if filesListedWithTheirSong != extra { filesListedWithTheirSong = extra }
     }
 
     /// A location as people should see it: files on a network share read "Music Share › Artist/Album"

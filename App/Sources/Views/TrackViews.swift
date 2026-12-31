@@ -904,7 +904,8 @@ struct SongsView: View {
     @State private var list = SongList()
 
     var body: some View {
-        SongsPage(scope: .sidebar(.songs), title: String(localized: "Songs"), list: list) { EmptyView() } empty: { Spacer() }
+        // A song in several versions is one row while they are combined: the page counts songs then, as the sidebar does.
+        SongsPage(scope: .sidebar(.songs), title: String(localized: "Songs"), list: list, countsSongs: list.songOf != nil) { EmptyView() } empty: { Spacer() }
             .task(id: "\(model.library.revision)#\(model.library.combinesVersions)") {
                 // A scan changes the library many times a second: read it once things settle, and off the main thread.
                 if !list.tracks.isEmpty { try? await Task.sleep(for: .milliseconds(400)) }
