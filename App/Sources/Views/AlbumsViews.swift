@@ -25,7 +25,9 @@ struct PageHeader<Trailing: View>: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 heading
-                controls
+                // Still too wide below the title (a long language at the smallest window): the controls take two rows
+                // rather than push the page out of its column.
+                WrappingRow(spacing: 14, rowSpacing: 10) { trailing }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -44,6 +46,47 @@ struct PageHeader<Trailing: View>: View {
 
     private var controls: some View {
         HStack(spacing: 14) { trailing }.fixedSize()
+    }
+}
+
+/// Its views side by side, in their own sizes, starting a new row where the next one would not fit the width offered.
+struct WrappingRow: Layout {
+    var spacing: CGFloat = 8
+    var rowSpacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = rows(subviews, width: proposal.width ?? .infinity)
+        let width = rows.map { row in row.map(\.size.width).reduce(0, +) + spacing * CGFloat(max(0, row.count - 1)) }.max() ?? 0
+        let height = rows.map { $0.map(\.size.height).max() ?? 0 }.reduce(0, +) + rowSpacing * CGFloat(max(0, rows.count - 1))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(subviews, width: bounds.width) {
+            let height = row.map(\.size.height).max() ?? 0
+            var x = bounds.minX
+            for item in row {
+                item.view.place(at: CGPoint(x: x, y: y + (height - item.size.height) / 2), proposal: ProposedViewSize(item.size))
+                x += item.size.width + spacing
+            }
+            y += height + rowSpacing
+        }
+    }
+
+    private func rows(_ subviews: Subviews, width: CGFloat) -> [[(view: LayoutSubview, size: CGSize)]] {
+        var rows: [[(view: LayoutSubview, size: CGSize)]] = [[]]
+        var used: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if !rows[rows.count - 1].isEmpty, used + spacing + size.width > width {
+                rows.append([])
+                used = 0
+            }
+            used += (rows[rows.count - 1].isEmpty ? 0 : spacing) + size.width
+            rows[rows.count - 1].append((view, size))
+        }
+        return rows.filter { !$0.isEmpty }
     }
 }
 
