@@ -79,13 +79,17 @@ watch() {
 }
 watch &
 watcher=$!
+# Not one of this shell's jobs any more: for a job that is killed, the shell itself prints "Terminated: 15" when it notices,
+# sometimes after the command's last line and even though its wait is silent.
+disown "$watcher"
 
 wait "$pid"
 status=$?
 # The watcher and its sleep, by process ID. The watcher first: left alive when its sleep is stopped, it can still print
 # "Terminated: 15" after the command's last line.
 for p in "$watcher" $(descendants "$watcher"); do kill "$p" 2>/dev/null; done
-wait "$watcher" 2>/dev/null
+gone_by=$((SECONDS + 5))
+while kill -0 "$watcher" 2>/dev/null && [ "$SECONDS" -lt "$gone_by" ]; do sleep 0.02; done
 # Everything the command printed, passed on before this script ends. Bounded: a process the command left behind that still
 # holds the output would otherwise hold the step.
 drained_by=$((SECONDS + 10))
