@@ -429,6 +429,21 @@ public struct SignalPath: Sendable, Hashable {
         return ChannelLayouts.name(labels: source.channelLabels, channels: source.channels)
     }
 
+    /// The decoder's line as shown: the decoders' and formats' own names as they are ("OpenJOC", "E-AC-3 JOC"), and what
+    /// a local object render does in the listener's language ("7.1.4 object render"), as the channel mix's line says
+    /// "Channel mix" in it.
+    public var decoderLine: String { Self.decoderLine(decoderName) }
+
+    static func decoderLine(_ name: String) -> String {
+        let suffix = " object render"
+        var parts = name.components(separatedBy: " · ")
+        guard let last = parts.last, last.hasSuffix(suffix), last.count > suffix.count else { return name }
+        let layout = String(last.dropLast(suffix.count))
+        parts[parts.count - 1] = String(localized: "\(layout) object render",
+                                        comment: "The decoder, in the signal path, after its name and format: the Dolby Atmos objects are rendered by Vespertine to this speaker layout (e.g. 7.1.4).")
+        return parts.joined(separator: " · ")
+    }
+
     /// The decoder's line while the channel mix of a local object render plays: what decodes it, its layout, and the
     /// control's name for it ("FFmpeg E-AC-3 · 5.1 · Channel mix").
     var channelMixDecoderName: String {

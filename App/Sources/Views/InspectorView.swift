@@ -312,7 +312,7 @@ struct SignalPathView: View {
         let kind = src.encoding == .lossy ? String(localized: "lossy") : (src.encoding == .dsd ? String(localized: "1-bit") : String(localized: "lossless"))
         s.append(Step(title: String(localized: "Source", comment: "First step of the signal path: the file being played"), detail: "\(src.codec) · \(kind) · \(channelName(src.channels))", value: srcValue))
         if path.plan.mode != .bitstream {
-            s.append(Step(title: String(localized: "Decoder"), detail: path.decoderName,
+            s.append(Step(title: String(localized: "Decoder"), detail: path.decoderLine,
                           value: src.encoding == .lossy ? String(localized: "decoded") : String(localized: "lossless")))
         }
         if path.concealedFrames > 0 {
