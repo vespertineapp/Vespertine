@@ -15,7 +15,8 @@ site=$root/site/src/assets
 
 jpeg() { ffmpeg -loglevel error -y -i "$1" -vf "$2" -q:v 4 "$3"; }   # q 4: the site's JPEG quality
 
-full=(genres speaker-groups-setup spatial-audio-airpods-max bit-perfect-fosi-zd3-24-96 sacd-iso fake-hi-res-detection smart-playlist loopback-test stereo-and-surround-versions albums-3d-records)
+full=(genres speaker-groups-setup spatial-audio-airpods-max bit-perfect-fosi-zd3-24-96 sacd-iso fake-hi-res-detection smart-playlist loopback-test stereo-and-surround-versions albums-3d-records
+      atmos-macos-rendered-zd3 multichannel-albums)
 typeset -A detail=(
   [smart-playlist]="crop=1300:1100:1100:110"
   [dsd-native-dop]="crop=1300:1100:1100:110"

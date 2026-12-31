@@ -1,0 +1,154 @@
+---
+// The format guide pages (English only): /dolby-atmos-music-player-for-mac/, /truehd-dts-hd-player-for-mac/ and the
+// others in src/data/format-guides.ts, one search need each, answered from what the released app documents. Built like
+// the hi-res guide (views/HiRes.astro): no language menu, no hreflang beyond English.
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Pic from '../components/Pic.astro';
+import DownloadButton from '../components/DownloadButton.astro';
+import GitHubButton from '../components/GitHubButton.astro';
+import Brew from '../components/Brew.astro';
+import { DEFER_IMAGES } from '../inline-scripts.mjs';
+import { SITE, app, latest, links, longDate, megabytes } from '../data/app';
+import { formatGuide } from '../data/format-guides';
+import { guides } from '../data/guides';
+import { innerGraph, guideFaqNode } from '../lib/seo';
+import { shot, sceneShots } from '../lib/shots';
+
+interface Props { path: string }
+const c = formatGuide(Astro.props.path);
+const updated = guides.find((g) => g.path === c.path)!.updated;
+const related = c.related.map((p) => {
+  const g = guides.find((x) => x.path === p);
+  if (!g) throw new Error(`${c.path}: no guide at ${p} to link`);
+  return g;
+});
+const jsonLd = innerGraph({
+  lang: 'en',
+  path: c.path,
+  title: c.title,
+  crumb: c.crumb,
+  description: c.description,
+  dateModified: updated,
+  image: `${SITE}/og/home.jpg`,
+  screenshots: await sceneShots('en'),
+  extra: [guideFaqNode(c.path, c.faq)],
+});
+const heads = ['Format', 'Files', 'What plays', 'To a receiver (HDMI)', 'In headphones'];
+---
+<Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="home" ogAlt={c.ogAlt} jsonLd={jsonLd}>
+<a class="skip" href="#main">Skip to content</a>
+<Nav lang="en" page="article" />
+<main id="main" tabindex="-1" class="press guide" data-placement="format-guide">
+  <header class="page-head">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow">{c.eyebrow}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="page-lede">{c.lede}</p>
+      <div class="guide__cta" data-placement="format-guide-hero">
+        <DownloadButton lang="en" />
+        <GitHubButton lang="en" />
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="press-block" aria-labelledby="need-title">
+      <p class="eyebrow">Before you start</p>
+      <h2 id="need-title">{c.need.title}</h2>
+      {c.need.paragraphs.map((p) => <p set:html={p} />)}
+    </section>
+
+    <section class="press-block" aria-labelledby="steps-title">
+      <p class="eyebrow">How to</p>
+      <h2 id="steps-title">{c.steps.title}</h2>
+      <ol class="guide__steps">
+        {c.steps.items.map((s) => <li set:html={s} />)}
+      </ol>
+      {c.shot && (
+        <figure class="guide__shot">
+          <Pic src={shot(c.shot.name)} alt={c.shot.alt} widths={[480, 720, 960, 1280]} sizes="(max-width: 900px) calc(100vw - 52px), 900px" />
+        </figure>
+      )}
+    </section>
+
+    <section class="press-block" aria-labelledby="table-title">
+      <p class="eyebrow">Formats</p>
+      <h2 id="table-title">{c.table.title}</h2>
+      <div class="table guide__table">
+        <table>
+          <caption class="sr-only">{c.table.caption}</caption>
+          <thead><tr>{heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>
+            {c.table.rows.map((r) => (
+              <tr>
+                <th scope="row">{r.format}</th>
+                <td data-label={heads[1]}><span class="ext" dir="ltr">{r.files}</span></td>
+                <td data-label={heads[2]} set:html={r.plays} />
+                <td data-label={heads[3]}>{r.receiver}</td>
+                <td data-label={heads[4]}>{r.headphones}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {c.table.note && <p set:html={c.table.note} />}
+    </section>
+
+    <section class="press-block" aria-labelledby="limits-title">
+      <p class="eyebrow">Limits</p>
+      <h2 id="limits-title">{c.limits.title}</h2>
+      <ul class="guide__list">
+        {c.limits.items.map((s) => <li set:html={s} />)}
+      </ul>
+    </section>
+
+    <section class="press-block" aria-labelledby="others-title">
+      <p class="eyebrow">Other tools</p>
+      <h2 id="others-title">{c.others.title}</h2>
+      <p>{c.others.lead}</p>
+      <ul class="guide__list">
+        {c.others.items.map((o) => <li><strong>{o.name}.</strong> {o.text} <a href={o.source.url} rel="noopener">{o.source.text}</a>.</li>)}
+      </ul>
+      <p>Side-by-side tables, each from the vendor’s own documentation: <a href="/compare/">Vespertine compared with other Mac players</a>.</p>
+    </section>
+
+    <section class="press-block" aria-labelledby="install-title" data-placement="format-guide-install">
+      <p class="eyebrow">Download</p>
+      <h2 id="install-title">Install</h2>
+      <p>Free and open source ({app.licenseName}). No account, subscription, ads or telemetry. It needs macOS {app.minMacOS} ({app.minMacOSName}) or later, on Apple silicon or Intel; Intel hardware is untested.</p>
+      <div class="contact-card">
+        <p>Vespertine {latest.version}, {longDate(latest.date)}, {megabytes(latest.dmg.size)}. Signed with a Developer ID and notarized by Apple; it updates itself, and every update is signed.</p>
+        <DownloadButton lang="en" />
+      </div>
+      <Brew lang="en" />
+    </section>
+
+    <section class="press-block" aria-labelledby="faq-title">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">{c.faqTitle}</h2>
+      <div class="guide__faq">
+        {c.faq.map((x) => (
+          <details data-faq>
+            <summary>{x.q}</summary>
+            <p set:html={x.a} />
+          </details>
+        ))}
+      </div>
+      <h3 class="guide__h3">Read next</h3>
+      <ul class="guide__list guide__related">
+        {related.map((g) => <li><a href={g.path}>{g.linkText}</a>: {g.summary}.</li>)}
+      </ul>
+      <p class="fine">Page last updated {longDate(`${updated}T12:00:00-05:00`)}, for Vespertine {latest.version}. Everything here follows the project’s <a href={links.features}>feature guide</a> and <a href={`${links.repo}/blob/main/docs/DEVICES.md`}>tested devices</a>. Dolby, Dolby Atmos and Dolby TrueHD are trademarks of Dolby Laboratories, and DTS and DTS-HD Master Audio of DTS, Inc.; Vespertine isn’t affiliated with or endorsed by Dolby, DTS or Sony, and shows none of their logos. Found a mistake? <a href={links.newIssue}>Tell us on GitHub</a>.</p>
+    </section>
+  </div>
+</main>
+<Footer lang="en" page="article" />
+<script>
+  import '../scripts/main';
+</script>
+<script is:inline set:html={DEFER_IMAGES} />
+</Base>

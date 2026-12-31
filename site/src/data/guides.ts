@@ -2,9 +2,14 @@
 // entry in the translated strings. Their words live in src/data/<page>.ts, not src/i18n, because scripts/check-i18n.mjs
 // would require every one of the 45 languages to translate them. The sitemap, llms.txt and the English footer read
 // this list. `updated` is the page's own last real edit (the sitemap's lastmod): change it when its words change.
-export type Guide = { path: string; updated: string; linkText: string; summary: string; /** Listed in the English footer (default yes). */ footer?: boolean };
+export type Guide = {
+  path: string; updated: string; linkText: string; summary: string;
+  /** Listed in the English footer (default yes). */ footer?: boolean;
+  /** The English footer's Guides column (the format and hi-res guides) instead of its first column. */ guideColumn?: boolean;
+};
 
 import { rivals } from './compare';
+import { formatGuides } from './format-guides';
 
 export const guides: Guide[] = [
   {
@@ -12,7 +17,16 @@ export const guides: Guide[] = [
     updated: '2026-12-30',
     linkText: 'Hi-res audio player for Mac',
     summary: 'what hi-res playback takes on a Mac, the formats Vespertine plays, how to check playback is bit-perfect, and install',
+    guideColumn: true,
   },
+  // One page per format people search for (src/data/format-guides.ts); `updated` is each page's last real edit.
+  ...formatGuides.map((g) => ({
+    path: g.path,
+    updated: '2026-12-31',
+    linkText: g.crumb,
+    summary: g.summary,
+    guideColumn: true,
+  })),
   {
     path: '/compare/',
     updated: '2026-12-30',
