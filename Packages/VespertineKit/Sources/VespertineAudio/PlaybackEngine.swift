@@ -2981,6 +2981,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let concealing = decoding.decoder as? ConcealingDecoder {
             segments[index].path.concealedFrames = concealing.concealedFrames
         }
+        if let limiting = decoding.decoder as? PeakLimitReporting {
+            segments[index].path.limitedFrames = limiting.limitedFrames
+        }
         if let scene = decoding.decoder as? SceneRecoveryReporting {
             segments[index].bedStart = scene.bedStart
         }

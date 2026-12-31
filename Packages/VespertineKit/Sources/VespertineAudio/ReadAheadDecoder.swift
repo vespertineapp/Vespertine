@@ -16,7 +16,7 @@ import SFBAudioEngine
 ///
 /// `decode(into:length:)` never waits. It hands over what has been decoded, and throws `Starved` when nothing
 /// has been yet (more is on its way, which isn't the end of the file). The output rebuffers meanwhile.
-final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRecoveryReporting {
+final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRecoveryReporting, PeakLimitReporting {
     /// Nothing decoded yet, but more is on its way (not the end of the file).
     struct Starved: Error {}
     private struct NoBuffer: Error {}
@@ -64,6 +64,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
         var busy = false
         var cancelled = false
         var concealed = 0
+        var limited = 0
         var bedStart: Int64?
         /// What `firstRead` said right after the first audio was decoded from where the decoder stands (nil: not yet).
         var firstAudioRead: Int64?
@@ -119,6 +120,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
                 failure = NoBuffer()
             }
             let concealed = (inner as? ConcealingDecoder)?.concealedFrames
+            let limited = (inner as? PeakLimitReporting)?.limitedFrames
             let bedStart = (inner as? SceneRecoveryReporting)?.bedStart
             // Asked before this decode is handed over (a seek in between can't happen: it waits while `busy`), and outside the
             // condition: `firstRead` may take a lock of its own.
@@ -139,6 +141,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
                 s.error = failure
             }
             if let concealed { s.concealed = concealed }
+            if let limited { s.limited = limited }
             s.bedStart = bedStart
             s.condition.broadcast()
             s.condition.unlock()
@@ -196,6 +199,7 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
     var isOpen: Bool { true }
     var concealedFrames: Int { shared.condition.withLock { shared.concealed } }
     var bedStart: Int64? { shared.condition.withLock { shared.bedStart } }
+    var limitedFrames: Int { shared.condition.withLock { shared.limited } }
 
     func open() throws {}
     func close() throws { stop() }

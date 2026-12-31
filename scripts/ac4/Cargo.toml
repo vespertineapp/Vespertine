@@ -17,6 +17,7 @@ openjoc-api = { version = "=0.23.0", default-features = false }
 macindecode-ac4-scene = { path = "core/crates/macindecode-ac4-scene", features = ["audio-decode"] }
 macindecode-ac4-mp4 = { path = "core/crates/macindecode-ac4-mp4", features = ["std"] }
 macindecode-ac4-bitstream = { path = "core/crates/macindecode-ac4-bitstream" }
+macindecode-ac4-inspect = { path = "core/crates/macindecode-ac4-inspect" }
 macindecode-ac4-decode = { path = "core/crates/macindecode-ac4-decode", features = ["audio-decode"] }
 
 [profile.release]

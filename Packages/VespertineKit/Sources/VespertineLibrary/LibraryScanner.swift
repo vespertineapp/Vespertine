@@ -260,8 +260,10 @@ public actor LibraryScanner {
                     return k.size == size && abs(k.modified.timeIntervalSince(modified)) < 0.001 && !k.isMissing && !coverAppeared(k, url)
                 }) { continue }
                 toRead.append(url)
-            } else if let locations = imageTracks[url.path] {
-                // A disc image (or VIDEO_TS) read before: unchanged when every one of its tracks is.
+            } else if var locations = imageTracks[url.path] {
+                // A disc image (or VIDEO_TS) read before: unchanged when every one of its tracks is. A file whose default
+                // stream keeps the file's own location (`ContainerStreamTracks`) has that track too.
+                if known[url.path] != nil { locations.append(url.path) }
                 locations.forEach { seen.insert($0) }
                 if locations.allSatisfy({ location in
                     guard let k = known[location] else { return false }
@@ -333,8 +335,10 @@ public actor LibraryScanner {
                         if let cue = cueByAudio[url.path] {
                             for entry in cue.tracks { seen.remove("\(url.path)#\(entry.number)") }
                         }
-                        // Likewise an SACD image re-read with fewer tracks (or none: it's no longer an SACD).
+                        // Likewise an SACD image re-read with fewer tracks (or none: it's no longer an SACD), or a file
+                        // with several streams that no longer has the one at its own location.
                         for location in imageTracks[url.path] ?? [] { seen.remove(location) }
+                        if imageTracks[url.path] != nil { seen.remove(url.path) }
                         for track in tracks { seen.insert(track.location) }
                         let kept = skipping ? tracks.filter(MusicFinder.keepsInLibrary) : tracks
                         summary.skipped += tracks.count - kept.count
@@ -667,6 +671,9 @@ public actor LibraryScanner {
         return map
     }
 
+    /// Files that may hold an AC-4 stream with several presentations (checked by content, not by name).
+    private static let ac4Extensions: Set<String> = ["ac4", "mp4", "m4a", "m4b", "m4v", "mov"]
+
     static func readTracks(_ url: URL, cue: (sheet: CueSheet, tracks: [CueSheet.Entry], signature: String)?, artwork: ArtworkStore,
                            folderArt: FolderArtCache? = nil, remote: ListedFile? = nil) -> [Track]? {
         let ext = url.pathExtension.lowercased()
@@ -708,7 +715,13 @@ public actor LibraryScanner {
         }
         guard let cue else {
             if let container {
-                return ContainerStreamTracks.split(base, url: url, streams: container.streams)
+                return ContainerStreamTracks.split(base, url: url, streams: container.streams, plainStream: container.plainStream)
+            }
+            // An AC-4 stream with several presentations (languages, a commentary, layouts): one track for each. The one that
+            // plays by default stays the file's track.
+            if remote == nil, ac4Extensions.contains(ext) {
+                let versions = SourceInspector.ac4PresentationStreams(in: url)
+                return ContainerStreamTracks.split(base, url: url, streams: versions, plainStream: versions.first { $0.isDefault }?.index)
             }
             return [base]
         }
@@ -811,6 +824,59 @@ public actor LibraryScanner {
                 _ = try await Self.upsert(fresh, sourceID: sourceID, database: database, preserveAnalysis: true)
             }
         }
+    }
+
+    /// The names the library gives files no decoder here opened, for the formats this version decodes at least in part, and
+    /// decoded AC-4, whose other presentations weren't listed before.
+    static var recheckedCodecs: [String] {
+        UndecodedFormat.allCases.filter { !$0.playsAsPCM && $0 != .mpegH }.map(\.name) + [DolbyAC4.channelCodec, DolbyAC4.objectCodec]
+    }
+
+    /// Reads again, one file at a time, the songs whose rows still carry one of those names and which an upgrade marked
+    /// stale (v28, v30): a "Dolby AC-4" read before AC-4 could be decoded, or before its versions were listed. No folder is walked and no other file is read, so
+    /// this runs with automatic scanning off. A file that isn't there is left as it is (not marked missing); a source that
+    /// doesn't answer ends the pass. Either way the row stays stale, for the next pass or the next scan. Plays, the
+    /// library's rating, favorites, playlists and the date added are kept; the file is only read. Returns how many were read.
+    @discardableResult
+    public func recheckUndecoded(only ids: [Int64]? = nil) async throws -> Int {
+        if ids?.isEmpty == true { return 0 }
+        let names = Self.recheckedCodecs
+        var sql = """
+            SELECT * FROM track WHERE isMissing = 0 AND location = filePath AND modifiedAt = '1970-01-01 00:00:00.000'
+              AND codec IN (\(names.map { _ in "?" }.joined(separator: ", ")))
+            """
+        var arguments = StatementArguments(names)
+        if let ids {
+            sql += " AND id IN (\(ids.map { _ in "?" }.joined(separator: ", ")))"
+            arguments += StatementArguments(ids)
+        }
+        let rows = try await database.writer.read { [sql, arguments] db in try Track.fetchAll(db, sql: sql, arguments: arguments) }
+        let timeout = responseTimeout, artwork = artwork, hook = beforeRead
+        var read = 0
+        for row in rows {
+            try Task.checkCancellation()
+            // A scan of its source reads it anyway.
+            guard let sourceID = row.sourceId, activeScans[sourceID] == nil else { continue }
+            let url = URL(fileURLWithPath: row.filePath, isDirectory: false)
+            // Asking whether it's there can block on a share that stopped answering, like reading it.
+            guard let (present, network) = await Self.onIOQueue(timeout: timeout, {
+                (FileManager.default.fileExists(atPath: url.path), NetworkVolume.isNetwork(url))
+            }) else { break }
+            guard present else { continue }
+            guard let answer = await Self.onIOQueue(network: network, timeout: timeout, {
+                hook(url)
+                return Self.readTracks(url, cue: nil, artwork: artwork)
+            }) else { break }
+            // The file's other versions are stored with it: once its row has the file's date, no scan looks at it again.
+            guard var fresh = answer, let own = fresh.firstIndex(where: { $0.location == row.location }) else { continue }
+            // The library's rating, not one in the file's tags.
+            fresh[own].rating = nil
+            _ = try await Self.upsert(fresh, sourceID: sourceID, database: database, preserveAnalysis: true)
+            read += 1
+            // On a share, a pause between files: songs playing from it come first (and wait on `ShareIOGate` too).
+            if network { try await Task.sleep(for: .milliseconds(500)) }
+        }
+        return read
     }
 }
 

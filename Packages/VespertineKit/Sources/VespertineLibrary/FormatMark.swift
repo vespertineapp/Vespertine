@@ -47,6 +47,22 @@ public struct FormatMark: Sendable, Hashable {
         if (bitDepth ?? 16) > 16 || sampleRate > 48_000 { return .init(family: .hiRes, brand: "HI-RES", product: "LOSSLESS") }
         return .init(family: .lossless, brand: "LOSSLESS", product: "")
     }
+
+    public static func notDecoded(_ format: UndecodedFormat) -> FormatMark {
+        .init(family: .notDecoded, brand: format.name.uppercased(), product: "", carrier: format.note)
+    }
+
+    /// The mark for a song that is playing: from the format the engine opened (`source`), when it has one, so a song read
+    /// into the library before this version could decode it isn't called undecodable while it plays. Only an AC-4 stream
+    /// the engine sends on without decoding keeps that name; decoded Dolby E is named "Dolby E" too, so names alone don't
+    /// tell. MQA and Auro-3D are told by the track's tags and folder, which the engine doesn't see.
+    public static func playing(_ track: Track, source: SourceFormat?) -> FormatMark? {
+        guard let source else { return track.formatMark }
+        if track.undecodedFormat?.playsAsPCM == true { return track.formatMark }
+        if source.codec == UndecodedFormat.ac4.name { return notDecoded(.ac4) }
+        return of(codec: source.codec, lossless: source.encoding != .lossy, dsd: source.encoding == .dsd,
+                  sampleRate: source.sampleRate, bitDepth: source.bitDepth)
+    }
 }
 
 public extension Track {
@@ -63,7 +79,7 @@ public extension Track {
 
     var formatMark: FormatMark? {
         // What it is named after: not decoded, so not "Hi-Res" or a lossless badge for what it isn't.
-        if let format = undecodedFormat { return .init(family: .notDecoded, brand: format.name.uppercased(), product: "", carrier: format.note) }
+        if let format = undecodedFormat { return .notDecoded(format) }
         // DSF and DSDIFF side by side are still one DSD album.
         guard codec != Album.mixedCodec || isDSD else { return nil }
         return FormatMark.of(codec: codec, lossless: isLossless, dsd: isDSD, sampleRate: sampleRate, bitDepth: bitDepth)
