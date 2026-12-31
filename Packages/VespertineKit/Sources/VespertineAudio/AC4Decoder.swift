@@ -10,8 +10,10 @@ import CVespertineDTS
 // seek check across that boundary and release it before returning to the engine.
 private final class AC4Input {
     let file: PlaybackFile
+    /// A transport stream: the AC-4 frames of one PID, read as one raw stream.
+    let transport: AC4TransportStream.Index?
     let cancellation = Locked<(() -> Bool)?>(nil)
-    init(_ file: PlaybackFile) { self.file = file }
+    init(_ file: PlaybackFile, transport: AC4TransportStream.Index? = nil) { self.file = file; self.transport = transport }
 }
 
 private let readAC4: VAC4ReadAt = { opaque, offset, bytes, count in
@@ -19,10 +21,28 @@ private let readAC4: VAC4ReadAt = { opaque, offset, bytes, count in
     if let stop = input.cancellation.withLock({ $0 }) {
         if stop() { return -1 }
         return NetworkPlaybackCache.cancellingReads(when: stop) {
-            readBytes(input.file, offset, bytes, count)
+            readBytes(input, offset, bytes, count)
         }
     }
-    return readBytes(input.file, offset, bytes, count)
+    return readBytes(input, offset, bytes, count)
+}
+
+private func readBytes(_ input: AC4Input, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {
+    guard let transport = input.transport else { return readBytes(input.file, offset, bytes, count) }
+    guard offset <= UInt64(Int64.max), count >= 0,
+          let data = transport.read(Int64(offset), Int(count), from: { readFile(input.file, $0, $1) }) else { return -1 }
+    guard !data.isEmpty else { return 0 }
+    data.withUnsafeBufferPointer { bytes.update(from: $0.baseAddress!, count: data.count) }
+    return Int32(data.count)
+}
+
+/// `count` bytes of `file` at `offset` (fewer at the end), nil on an error.
+func readFile(_ file: PlaybackFile, _ offset: Int64, _ count: Int) -> [UInt8]? {
+    do {
+        guard offset >= 0 else { return nil }
+        if file.currentOffset() != UInt64(offset) { try file.seek(toOffset: UInt64(offset)) }
+        return try file.read(upToCount: count).map { [UInt8]($0) } ?? []
+    } catch { return nil }
 }
 
 private func readBytes(_ file: PlaybackFile, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {
@@ -68,21 +88,35 @@ final class AC4Decoder: NSObject, PCMDecoding {
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
 
-    init(url: URL, estimateIMS: Bool = false, sceneLayout: ImmersiveLayout = .surround714) {
+    /// For a transport stream: the PID of the AC-4 stream to play.
+    let transportPID: Int?
+    /// Frames of a transport stream's AC-4 left out as damaged (see `AC4TransportStream`).
+    private(set) var droppedFrames = 0
+
+    init(url: URL, estimateIMS: Bool = false, sceneLayout: ImmersiveLayout = .surround714, transportPID: Int? = nil) {
         self.url = url
         self.estimateIMS = estimateIMS
         self.sceneLayout = sceneLayout
+        self.transportPID = transportPID
     }
     deinit { try? close() }
 
     func open() throws {
         guard !isOpen else { return }
         let reader = try PlaybackFile(forReadingFrom: url)
-        let size = try reader.seekToEnd()
+        var size = try reader.seekToEnd()
         var info = VAC4Format()
-        let context = AC4Input(reader)
-        let opened = vac4_open_scene(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, sceneLayout.wide, &info)
-        guard let opened else { throw SourceOpenerError.undecodable(.ac4, url) }
+        var transport: AC4TransportStream.Index?
+        if let pid = transportPID {
+            transport = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid)
+            guard let transport else { try? reader.close(); throw SourceOpenerError.undecodable(.ac4, url) }
+            size = UInt64(transport.length)
+            droppedFrames = transport.droppedFrames
+        }
+        let context = AC4Input(reader, transport: transport)
+        let raw = transport != nil || url.pathExtension.lowercased() == "ac4"
+        let opened = vac4_open_scene(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, raw, estimateIMS, sceneLayout.wide, &info)
+        guard let opened else { try? reader.close(); throw SourceOpenerError.undecodable(.ac4, url) }
         input = context
         handle = opened
         objects = Int(info.objects)

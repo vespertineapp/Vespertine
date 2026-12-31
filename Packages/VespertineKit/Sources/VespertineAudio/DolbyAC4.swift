@@ -76,6 +76,9 @@ public enum DolbyAC4 {
             guard let dsi = MP4.audioDescription(url, configuration: true)?.dac4, dsi.count >= 2 else { return nil }
             return Int(dsi[dsi.startIndex + 1] >> 1) & 15
         }
+        if AC4TransportStream.extensions.contains(url.pathExtension.lowercased()) {
+            return AC4TransportStream.firstFrame(at: url).flatMap(tocHeader)?.frameRateIndex
+        }
         guard url.pathExtension.lowercased() == "ac4", let head = rawHead(url, 16) else { return nil }
         return tocFrameRateIndex(head)
     }
