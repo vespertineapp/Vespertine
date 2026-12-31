@@ -76,6 +76,9 @@ public enum DolbyAC4 {
             guard let dsi = MP4.audioDescription(url, configuration: true)?.dac4, dsi.count >= 2 else { return nil }
             return Int(dsi[dsi.startIndex + 1] >> 1) & 15
         }
+        if AC4TransportStream.extensions.contains(url.pathExtension.lowercased()) {
+            return AC4TransportStream.firstFrame(at: url).flatMap(tocHeader)?.frameRateIndex
+        }
         guard url.pathExtension.lowercased() == "ac4", let head = rawHead(url, 16) else { return nil }
         return tocFrameRateIndex(head)
     }
@@ -139,6 +142,25 @@ public enum DolbyAC4 {
     static func unsupportedFrameRate(at url: URL) -> String? {
         guard let index = frameRateIndex(at: url), [3, 8, 11].contains(index) else { return nil }
         return "\(codecName) · \(frameRates[index]) fps"
+    }
+
+    /// "Dolby AC-4 · …" naming what the decoder lacks for the stream (a transport stream's first AC-4 stream), when the core
+    /// says; nil otherwise. Reads up to 50 frames, so only for a stream that has already failed to open.
+    static func unsupportedFeature(at url: URL) -> String? {
+        var pid: Int?
+        if AC4TransportStream.extensions.contains(url.pathExtension.lowercased()) {
+            guard let first = AC4TransportStream.tracks(at: url).first else { return nil }
+            pid = first.pid
+        }
+        let reason: String
+        switch AC4Decoder.refusal(url: url, transportPID: pid) {
+        case 1: reason = String(localized: "speaker layout not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”.")
+        case 2: reason = String(localized: "more audio parts than supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The parts are the substreams a version of the soundtrack is built from.")
+        case 3: reason = String(localized: "alternative audio parts not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. Alternative parts: substreams that stand in for one another.")
+        case 4: reason = String(localized: "object layout not supported", comment: "Why an AC-4 stream can't be played, after “Dolby AC-4 · ”. The layout of an object mix: its fixed channels (the bed).")
+        default: return nil
+        }
+        return "\(codecName) · \(reason)"
     }
 
     /// An ISO base media file starts with an `ftyp` box: a cheap look before asking AVFoundation to open anything.

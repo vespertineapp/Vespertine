@@ -4,6 +4,7 @@ mod carrier;
 mod fragments;
 mod ims;
 mod joc;
+mod presentations;
 mod render;
 mod truehd;
 use macindecode_ac4_bitstream::{Ac4Toc, SyncFrameIter};
@@ -61,6 +62,8 @@ pub struct Format {
     objects: u32,
     ims: u32,
     scene_channels: u32,
+    /// The presentation playing (zero-based, in TOC order).
+    presentation: u32,
 }
 
 impl Format {
@@ -251,11 +254,15 @@ fn speaker(s: SpeakerLabel) -> Option<u32> {
     })
 }
 
-fn session() -> Ac4DecoderSession {
+fn session(presentation: u32) -> Ac4DecoderSession {
     Ac4DecoderSession::new(
-        Ac4DecoderConfig::new(PresentationSelection::Index(0)).with_decode_mode(DecodeMode::Full),
+        Ac4DecoderConfig::new(PresentationSelection::Index(presentation))
+            .with_decode_mode(DecodeMode::Full),
     )
 }
+
+/// More presentations than any stream seen declares (SkipArmstrong has six); a damaged TOC can claim many.
+const MAX_PRESENTATIONS: u32 = 32;
 
 pub struct Decoder {
     input: Input,
@@ -274,6 +281,7 @@ pub struct Decoder {
     pcm: Vec<f32>,
     cursor: usize,
     position: u64,
+    presentation: u32,
 }
 
 // An audio sync does not imply an independent IMS control. Until the first
@@ -310,7 +318,14 @@ fn independent(input: &mut Input, packet: &mut Vec<u8>, raw: bool, unit: Unit) -
 }
 
 impl Decoder {
-    fn open(source: Source, raw: bool, estimate_ims: bool, wide: bool) -> Option<Box<Self>> {
+    /// `presentation`: the one to play, or a negative number for the first one that decodes.
+    fn open(
+        source: Source,
+        raw: bool,
+        estimate_ims: bool,
+        wide: bool,
+        presentation: i32,
+    ) -> Option<Box<Self>> {
         let mut input = BufReader::with_capacity(65536, source);
         let (units, format, priming) = index(&mut input, raw, false)?;
         if format.length == 0 {
@@ -322,7 +337,7 @@ impl Decoder {
             units,
             format,
             priming,
-            session: session(),
+            session: session(0),
             renderer: Default::default(),
             estimate_ims,
             wide,
@@ -333,9 +348,32 @@ impl Decoder {
             pcm: vec![],
             cursor: 0,
             position: 0,
+            presentation: 0,
         });
-        d.seek(0)?;
-        Some(d)
+        let candidates = match u32::try_from(presentation) {
+            Ok(p) => p..p.checked_add(1)?,
+            Err(_) => 0..d.presentations()?.min(MAX_PRESENTATIONS),
+        };
+        let indexed = d.format;
+        for p in candidates {
+            d.presentation = p;
+            d.format = indexed;
+            d.format.presentation = p;
+            if d.seek(0).is_some() {
+                return Some(d);
+            }
+        }
+        None
+    }
+
+    /// How many presentations the first frame's TOC declares.
+    fn presentations(&mut self) -> Option<u32> {
+        let unit = *self.units.first()?;
+        self.input.seek(SeekFrom::Start(unit.offset)).ok()?;
+        self.packet.resize(unit.size as usize, 0);
+        self.input.read_exact(&mut self.packet).ok()?;
+        let data = if self.raw { raw_payload(&self.packet)? } else { &self.packet[..] };
+        Some(Ac4Toc::parse(data).ok()?.n_presentations)
     }
 
     fn decode(&mut self) -> Option<()> {
@@ -501,7 +539,7 @@ impl Decoder {
     }
 
     fn preroll(&mut self, first: usize, target: u64) -> Option<()> {
-        self.session = session();
+        self.session = session(self.presentation);
         self.renderer = Default::default();
         self.spatial = None;
         self.next = first;
@@ -558,7 +596,13 @@ pub struct Worker {
     channels: usize,
 }
 impl Worker {
-    fn start(source: Source, raw: bool, estimate_ims: bool, wide: bool) -> Option<(Self, Format)> {
+    fn start(
+        source: Source,
+        raw: bool,
+        estimate_ims: bool,
+        wide: bool,
+        presentation: i32,
+    ) -> Option<(Self, Format)> {
         let (ready, opened) = sync_channel(0);
         let (commands, requests) = sync_channel(0);
         let (reply, results) = sync_channel(0);
@@ -566,7 +610,8 @@ impl Worker {
             .name("Vespertine AC-4".into())
             .stack_size(8 << 20)
             .spawn(move || {
-                let Some(mut decoder) = Decoder::open(source, raw, estimate_ims, wide) else {
+                let Some(mut decoder) = Decoder::open(source, raw, estimate_ims, wide, presentation)
+                else {
                     return;
                 };
                 if ready.send(decoder.format).is_err() {
@@ -611,6 +656,7 @@ pub unsafe extern "C" fn vac4_open_scene(
     raw: bool,
     estimate_ims: bool,
     wide: bool,
+    presentation: i32,
     format: *mut Format,
 ) -> *mut Worker {
     catch_unwind(|| {
@@ -627,6 +673,7 @@ pub unsafe extern "C" fn vac4_open_scene(
             raw,
             estimate_ims,
             wide,
+            presentation,
         ) else {
             return ptr::null_mut();
         };

@@ -82,12 +82,15 @@ enum EmbeddedCue {
 /// The tracks of a Matroska or WebM file with several audio streams: one library track per stream, listed once as versions
 /// of the same song where their channel counts differ (as an SACD's stereo and multichannel areas are).
 enum ContainerStreamTracks {
-    static func split(_ base: Track, url: URL, streams: [ContainerAudioStream], alwaysSelect: Bool = false) -> [Track] {
+    /// `plainStream`: the stream the file plays when none is picked, where the file was one track before its other streams
+    /// were listed (AC-4 presentations, AC-4 beside a transport stream's one other stream). Its track keeps the file's own
+    /// location, so a library made before keeps that track's playlists, rating and plays.
+    static func split(_ base: Track, url: URL, streams: [ContainerAudioStream], alwaysSelect: Bool = false, plainStream: Int? = nil) -> [Track] {
         guard alwaysSelect || streams.count > 1 else { return [base] }
         let counts = Dictionary(grouping: streams, by: \.channels).mapValues(\.count)
         return streams.map { stream in
             var t = base
-            t.location = AudioStreamRef.location(path: url.path, index: stream.index)
+            t.location = stream.index == plainStream ? base.location : AudioStreamRef.location(path: url.path, index: stream.index)
             t.codec = stream.codec
             t.isLossless = stream.lossless
             t.sampleRate = stream.sampleRate > 0 ? stream.sampleRate : base.sampleRate

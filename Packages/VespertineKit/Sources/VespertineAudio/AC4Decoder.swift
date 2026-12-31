@@ -10,8 +10,10 @@ import CVespertineDTS
 // seek check across that boundary and release it before returning to the engine.
 private final class AC4Input {
     let file: PlaybackFile
+    /// A transport stream: the AC-4 frames of one PID, read as one raw stream.
+    let transport: AC4TransportStream.Index?
     let cancellation = Locked<(() -> Bool)?>(nil)
-    init(_ file: PlaybackFile) { self.file = file }
+    init(_ file: PlaybackFile, transport: AC4TransportStream.Index? = nil) { self.file = file; self.transport = transport }
 }
 
 private let readAC4: VAC4ReadAt = { opaque, offset, bytes, count in
@@ -19,19 +21,44 @@ private let readAC4: VAC4ReadAt = { opaque, offset, bytes, count in
     if let stop = input.cancellation.withLock({ $0 }) {
         if stop() { return -1 }
         return NetworkPlaybackCache.cancellingReads(when: stop) {
-            readBytes(input.file, offset, bytes, count)
+            readBytes(input, offset, bytes, count)
         }
     }
-    return readBytes(input.file, offset, bytes, count)
+    return readBytes(input, offset, bytes, count)
+}
+
+private func readBytes(_ input: AC4Input, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {
+    guard let transport = input.transport else { return readBytes(input.file, offset, bytes, count) }
+    guard offset <= UInt64(Int64.max), count >= 0,
+          let data = transport.read(Int64(offset), Int(count), from: { readFile(input.file, $0, $1) }) else { return -1 }
+    guard !data.isEmpty else { return 0 }
+    data.withUnsafeBufferPointer { bytes.update(from: $0.baseAddress!, count: data.count) }
+    return Int32(data.count)
+}
+
+/// `count` bytes of `file` at `offset` (fewer at the end), nil on an error.
+func readFile(_ file: PlaybackFile, _ offset: Int64, _ count: Int) -> [UInt8]? {
+    // FileHandle hands out autoreleased buffers: without a pool per read, indexing a long transport stream on one thread held
+    // every byte read until the open returned.
+    autoreleasepool {
+        do {
+            guard offset >= 0 else { return nil }
+            if file.currentOffset() != UInt64(offset) { try file.seek(toOffset: UInt64(offset)) }
+            return try file.read(upToCount: count).map { [UInt8]($0) } ?? []
+        } catch { return nil }
+    }
 }
 
 private func readBytes(_ file: PlaybackFile, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {
-    do {
-        if file.currentOffset() != offset { try file.seek(toOffset: offset) }
-        guard let data = try file.read(upToCount: Int(count)) else { return 0 }
-        data.copyBytes(to: bytes, count: data.count)
-        return Int32(data.count)
-    } catch { return -1 }
+    // A pool per read, as in `readFile`: opening a raw stream reads all of it.
+    autoreleasepool {
+        do {
+            if file.currentOffset() != offset { try file.seek(toOffset: offset) }
+            guard let data = try file.read(upToCount: Int(count)) else { return 0 }
+            data.copyBytes(to: bytes, count: data.count)
+            return Int32(data.count)
+        } catch { return -1 }
+    }
 }
 
 private struct AC4SceneUnavailable: LocalizedError {
@@ -68,23 +95,56 @@ final class AC4Decoder: NSObject, PCMDecoding {
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
 
-    init(url: URL, estimateIMS: Bool = false, sceneLayout: ImmersiveLayout = .surround714) {
+    /// For a transport stream: the PID of the AC-4 stream to play.
+    let transportPID: Int?
+    /// Frames of a transport stream's AC-4 left out as damaged (see `AC4TransportStream`).
+    private(set) var droppedFrames = 0
+
+    /// The presentation asked for; nil plays the first one that decodes.
+    let presentation: Int?
+    /// The presentation playing, once open (zero-based, in the stream's TOC order).
+    private(set) var playing = 0
+
+    /// For a transport stream opened only to see what it holds (a stream or version to list): the bytes read for its frames.
+    /// nil reads the whole file, as playing it needs (its length and every seek).
+    let scanLimit: Int64?
+
+    init(url: URL, estimateIMS: Bool = false, sceneLayout: ImmersiveLayout = .surround714, transportPID: Int? = nil,
+         presentation: Int? = nil, scanLimit: Int64? = nil) {
         self.url = url
         self.estimateIMS = estimateIMS
         self.sceneLayout = sceneLayout
+        self.transportPID = transportPID
+        self.presentation = presentation
+        self.scanLimit = scanLimit
     }
     deinit { try? close() }
 
     func open() throws {
         guard !isOpen else { return }
         let reader = try PlaybackFile(forReadingFrom: url)
-        let size = try reader.seekToEnd()
+        var size = try reader.seekToEnd()
         var info = VAC4Format()
-        let context = AC4Input(reader)
-        let opened = vac4_open_scene(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, url.pathExtension.lowercased() == "ac4", estimateIMS, sceneLayout.wide, &info)
-        guard let opened else { throw SourceOpenerError.undecodable(.ac4, url) }
+        var transport: AC4TransportStream.Index?
+        if let pid = transportPID {
+            // The whole file is read for the index: a new song or a stop gives it up (`NetworkPlaybackCache.cancellingReads`).
+            let stop = NetworkPlaybackCache.readCancellation
+            transport = AC4TransportStream.index({ stop?() == true ? nil : readFile(reader, $0, $1) }, size: Int64(size), pid: pid,
+                                                 limit: scanLimit)
+            if stop?() == true { try? reader.close(); throw CancellationError() }
+            guard let transport else { try? reader.close(); throw SourceOpenerError.undecodable(.ac4, url) }
+            size = UInt64(transport.length)
+            droppedFrames = transport.droppedFrames
+        }
+        let context = AC4Input(reader, transport: transport)
+        let raw = transport != nil || url.pathExtension.lowercased() == "ac4"
+        let pick = presentation.flatMap { Int32(exactly: $0) } ?? -1
+        let opened = vac4_open_scene(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, raw, estimateIMS, sceneLayout.wide,
+                                     pick, &info)
+        guard let opened else { try? reader.close(); throw SourceOpenerError.undecodable(.ac4, url) }
         input = context
         handle = opened
+        playing = Int(info.presentation)
         objects = Int(info.objects)
         ims = info.ims
         length = Int64(info.length)
@@ -97,6 +157,50 @@ final class AC4Decoder: NSObject, PCMDecoding {
             processingFormat = sceneLayout.format
         } else {
             processingFormat = DTSDecoder.format(rate: Double(info.rate), channels: info.mask.nonzeroBitCount, mask: UInt64(info.mask))
+        }
+    }
+
+    /// Runs `body` with the stream as the wrapper reads it (a transport stream's PID as one raw stream, from its first
+    /// `tableSearchBytes`: the wrapper looks at the first frames only); nil when unreadable.
+    private static func withStream<T>(_ url: URL, transportPID: Int?, _ body: (UnsafeMutableRawPointer, UInt64, Bool) -> T) -> T? {
+        guard let reader = try? PlaybackFile(forReadingFrom: url) else { return nil }
+        defer { try? reader.close() }
+        guard var size = try? reader.seekToEnd() else { return nil }
+        var transport: AC4TransportStream.Index?
+        if let pid = transportPID {
+            guard let index = AC4TransportStream.index({ readFile(reader, $0, $1) }, size: Int64(size), pid: pid,
+                                                       limit: AC4TransportStream.tableSearchBytes) else { return nil }
+            transport = index
+            size = UInt64(index.length)
+        }
+        let context = AC4Input(reader, transport: transport)
+        let raw = transport != nil || url.pathExtension.lowercased() == "ac4"
+        return withExtendedLifetime(context) { body(Unmanaged.passUnretained(context).toOpaque(), size, raw) }
+    }
+
+    /// Why the stream's first presentation doesn't decode, as `vac4_refusal` codes it (0 when it does or for another reason).
+    static func refusal(url: URL, transportPID: Int? = nil) -> Int {
+        withStream(url, transportPID: transportPID) { Int(vac4_refusal($0, readAC4, $1, $2)) } ?? -1
+    }
+
+    /// The presentations the stream's first frames declare, as the core's inspector reads them; empty when it can't.
+    static func presentations(url: URL, transportPID: Int? = nil) -> [AC4Presentation] {
+        withStream(url, transportPID: transportPID) { context, size, raw in presentations(context, size, raw) } ?? []
+    }
+
+    private static func presentations(_ context: UnsafeMutableRawPointer, _ size: UInt64, _ raw: Bool) -> [AC4Presentation] {
+        var out = [VAC4Presentation](repeating: VAC4Presentation(), count: AC4Presentations.limit)
+        let count = vac4_presentations(context, readAC4, size, raw, &out, Int32(out.count))
+        guard count > 0 else { return [] }
+        func text<T>(_ field: T) -> String {
+            withUnsafeBytes(of: field) { bytes in
+                String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
+            }
+        }
+        return out.prefix(Int(count)).map { p in
+            let language = text(p.language)
+            return AC4Presentation(index: Int(p.index), language: language.isEmpty ? nil : language,
+                                   summary: text(p.summary), kind: text(p.kind))
         }
     }
 
