@@ -131,6 +131,7 @@ public struct EngineSettings: Sendable, Equatable {
     /// through Vespertine's own path (false).
     public var atmosBySystem = true
     public var trueHDObjects = true
+    public var dolbyE = false
     /// Outputs with an AV receiver that decodes Dolby and DTS: those are sent untouched (IEC 61937).
     public var bitstreamDeviceUIDs: Set<String> = []
     /// Integer mode for devices that offer it (exclusive access only): PCM that needs no processing goes
@@ -349,6 +350,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         /// Transitions: where it becomes the song that's playing (Now Playing, scrobbles), the middle of the crossfade
         /// into it. nil: where it starts.
         var switchRingFrame: UInt64? = nil
+        var bedStart: Int64? = nil
         var audibleFrom: UInt64 { switchRingFrame ?? startRingFrame }
     }
 
@@ -1106,7 +1108,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     private func reopensOutput(from old: EngineSettings, to new: EngineSettings) -> Bool {
         let deviceChanged = old.deviceUID != new.deviceUID || old.exclusive != new.exclusive
             || old.dopDeviceUIDs != new.dopDeviceUIDs || old.ratePolicies != new.ratePolicies
-            || old.trueHDObjects != new.trueHDObjects || old.atmosBySystem != new.atmosBySystem || (atmos != nil && old.spatialModes != new.spatialModes)
+            || old.trueHDObjects != new.trueHDObjects || old.dolbyE != new.dolbyE || old.atmosBySystem != new.atmosBySystem || (atmos != nil && old.spatialModes != new.spatialModes)
             || old.bitstreamDeviceUIDs != new.bitstreamDeviceUIDs || old.integerMode != new.integerMode
             || old.matchSixteenBit != new.matchSixteenBit || old.spatializeStereoUIDs != new.spatializeStereoUIDs
             // Live Set's fixed rate, set or changed: the output is set up again at it (or back to following songs).
@@ -1541,15 +1543,15 @@ public final class PlaybackEngine: @unchecked Sendable {
         let layout = immersiveLayout(on: device)
         let rates = ac4Rates(item, device)
         let speakers = iamfOutput(on: device)
-        let carry = carried.flatMap { $0.item == item.id && $0.probed.url == url && $0.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects, iamfOutput: speakers, iamfMixID: item.iamfMixID) ? $0 : nil }
+        let carry = carried.flatMap { $0.item == item.id && $0.probed.url == url && $0.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE) ? $0 : nil }
         if carried != nil, carry == nil { carried = nil }
         if let carry { probed = carry.probed }
-        else if let reuse = unusedProbe, reuse.item == item.id, reuse.probed.url == url, reuse.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects, iamfOutput: speakers, iamfMixID: item.iamfMixID) { probed = reuse.probed }
+        else if let reuse = unusedProbe, reuse.item == item.id, reuse.probed.url == url, reuse.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE) { probed = reuse.probed }
         else {
             do {
                 probed = try NetworkPlaybackCache.cancellingReads(when: { [unowned self] in startSuperseded }) {
                     try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
-                                           ac4Rates: rates, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID)
+                                           ac4Rates: rates, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE)
                 }
             } catch {
                 if startSuperseded { throw Superseded() }
@@ -1601,7 +1603,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                                 $0 == probed.format.sampleRate || $0 == probed.format.sampleRate * 4
                             }
                             if !remaining.isEmpty,
-                               let retry = try? SourceOpener.probe(url, ac4Rates: remaining, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID),
+                               let retry = try? SourceOpener.probe(url, ac4Rates: remaining, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                retry.ac4Carrier != nil {
                                 let alternate = FormatPlanner.plan(source: retry.format, device: device.planningCapabilities, bitstream: true)
                                 if alternate.encodedFormatID == DolbyAC4.formatID, remaining.contains(alternate.deviceSampleRate) {
@@ -2298,11 +2300,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             emptyTransitions = 0
             _ = nrt_ring_write(session.ring, data, frames)
         }
-        // Damaged frames played as silence (SACD images): the track's signal path stops claiming bit-perfect.
-        if let concealing = decoding.decoder as? ConcealingDecoder, concealing.concealedFrames > 0,
-           let index = segments.lastIndex(where: { $0.item.id == decoding.item.id }) {
-            segments[index].path.concealedFrames = concealing.concealedFrames
-        }
+        updateDecoderStatus(decoding)
         if chunk.ended {
             decoding.finished = true
             if let error = chunk.error {
@@ -2340,10 +2338,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 _ = nrt_ring_write(session.ring, data, frames)
             }
         }
-        if let concealing = decoding.decoder as? ConcealingDecoder, concealing.concealedFrames > 0,
-           let index = segments.lastIndex(where: { $0.item.id == decoding.item.id }) {
-            segments[index].path.concealedFrames = concealing.concealedFrames
-        }
+        updateDecoderStatus(decoding)
         if chunk.ended {
             decoding.finished = true
             if let error = chunk.error { emitFailure(decoding.item, error) }
@@ -2418,7 +2413,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             return
         }
         do {
-            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID)
+            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID, decodeDolbyE: settings.dolbyE)
             let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
             var formatB = BoundaryFormat.systemRenderer
             var planB: OutputPlan?
@@ -2461,7 +2456,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                                                  profiles: profiles, gains: gains)
                     },
                     reopenOutgoing: { [self] in
-                        try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID),
+                        try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                                  plan: a.path.plan, item: a.item)
                     })
                 decision = smart.decision
@@ -2478,7 +2473,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                                                   seconds: seconds, curve: curve, trimSilence: s.trimSilence, ditherBits: dither,
                                                   chunk: chunkFrames, layout: session.decodedLayout,
                                                   reopenOutgoing: { [self] in
-                                                      try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID),
+                                                      try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                                                                plan: a.path.plan, item: a.item)
                                                   })
             case .dip(let seconds, let curve):
@@ -2579,7 +2574,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let opening = Date()
         let rate = session.plan.deviceSampleRate
         do {
-            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID)
+            let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID, decodeDolbyE: settings.dolbyE)
             let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
             guard !(probed.systemAtmos && settings.atmosBySystem && !bitstream) else { return skipFades(session) }
             var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
@@ -2758,7 +2753,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         return
                     }
                 }
-                let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID)
+                let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID, decodeDolbyE: settings.dolbyE)
                 let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
                 if probed.systemAtmos, settings.atmosBySystem, !bitstream {
                     // macOS renders Atmos: let this track play out, then hand the next one over.
@@ -2981,12 +2976,25 @@ public final class PlaybackEngine: @unchecked Sendable {
                                           transitionsFirst: settings.transitions.avoidsUnmixableModes)
     }
 
+    private func updateDecoderStatus(_ decoding: Decoding) {
+        guard let index = segments.lastIndex(where: { $0.item.id == decoding.item.id }) else { return }
+        if let concealing = decoding.decoder as? ConcealingDecoder {
+            segments[index].path.concealedFrames = concealing.concealedFrames
+        }
+        if let scene = decoding.decoder as? SceneRecoveryReporting {
+            segments[index].bedStart = scene.bedStart
+        }
+    }
+
     private func publishSnapshot() {
         // One reading of the output's position for the song shown and its playhead.
         let read = session?.totalRead ?? 0
         let segment = audibleSegment(read: read)
         let position = position(in: segment, read: read)
         var path = segment?.path
+        if let start = segment?.bedStart, position >= Double(start) / 48_000 {
+            path?.decoderName = String(localized: "Object audio was interrupted. Playing the channel bed.")
+        }
         if path?.plan.mode == .pcm {
             if let db = settings.digitalVolume(for: sessionDevice) { path?.volume = .digital(dB: db) }
             else { path?.volume = sessionDevice?.hasHardwareVolume == true ? .hardware : .fixed }

@@ -214,6 +214,9 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
                 return nil
             }
             if size == -1 { throw SourceOpenerError.unsupported(decoder.url) }
+            // The demuxer reports the required capacity as a negative size.
+            // Reject corrupt lengths before growing a packet buffer.
+            guard size >= -(1 << 20) else { throw DTSError.decoding }
             if size < 0 { packet = [UInt8](repeating: 0, count: -size); continue }
             enqueue(Array(packet[0..<size]))
             return sample

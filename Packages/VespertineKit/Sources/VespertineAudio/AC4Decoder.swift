@@ -34,6 +34,12 @@ private func readBytes(_ file: PlaybackFile, _ offset: UInt64, _ bytes: UnsafeMu
     } catch { return -1 }
 }
 
+private struct AC4SceneUnavailable: LocalizedError {
+    var errorDescription: String? {
+        String(localized: "AC-4 object audio was interrupted. This presentation has no separate channel bed.")
+    }
+}
+
 final class AC4Decoder: NSObject, PCMDecoding {
     let url: URL
     private(set) var objects = 0
@@ -142,7 +148,13 @@ final class AC4Decoder: NSObject, PCMDecoding {
         guard want > 0 else { return }
         if scratch.count < want * channels { scratch = .init(repeating: 0, count: want * channels) }
         let count = Int(vac4_read(handle, &scratch, Int32(want)))
-        guard count >= 0 else { throw SourceOpenerError.undecodable(.ac4, url) }
+        guard count >= 0 else {
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+            // The A-JOC renderer accepts only an LFE alongside the objects.
+            // A subwoofer channel cannot stand in for a complete mix.
+            if objects > 0 { throw AC4SceneUnavailable() }
+            throw SourceOpenerError.undecodable(.ac4, url)
+        }
         // MacinDecode's IMS and native reference comparisons use 0.5 × Scene PCM.
         // Keep the full Float32 output, without limiting, integer conversion or DRC.
         for c in 0..<channels {

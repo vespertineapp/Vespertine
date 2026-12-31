@@ -77,6 +77,7 @@ final class AppSettings {
     }
     /// The playback speed (1 = as recorded). Never kept between launches: each launch starts at 1, untouched.
     var playbackSpeed: Double = PlaybackSpeed.normal
+    var dolbyE: Bool { didSet { defaults.set(dolbyE, forKey: "dolbyE") } }
     /// Dolby Atmos: rendered by macOS (objects), or rendered by Vespertine with channel fallback.
     var trueHDObjects: Bool { didSet { defaults.set(trueHDObjects, forKey: "trueHDObjects") } }
     var atmosBySystem: Bool { didSet { defaults.set(atmosBySystem, forKey: "atmosBySystem") } }
@@ -298,6 +299,7 @@ final class AppSettings {
         Self.migrateAutomaticWorkToOff(defaults)
         exclusiveMode = defaults.bool(forKey: "exclusiveMode")
         keepDisplayAwake = defaults.bool(forKey: "keepDisplayAwake")
+        dolbyE = defaults.bool(forKey: "dolbyE")
         trueHDObjects = defaults.bool(forKey: "trueHDObjects")
         atmosBySystem = defaults.bool(forKey: "atmosBySystem")
         versionPreference = TrackVersions.Preference(rawValue: defaults.string(forKey: "versionPreference") ?? "") ?? .matchOutput
@@ -558,6 +560,7 @@ final class AppSettings {
         s.preferHardwareVolume = true
         s.atmosBySystem = atmosBySystem
         s.trueHDObjects = trueHDObjects
+        s.dolbyE = dolbyE
         s.integerMode = integerMode
         s.matchSixteenBit = matchSixteenBit
         s.playbackSpeed = speedControl ? PlaybackSpeed.rounded(playbackSpeed) : PlaybackSpeed.normal

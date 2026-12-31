@@ -8,6 +8,8 @@
 #include <libavutil/channel_layout.h>
 #include <libavutil/frame.h>
 #include <libavutil/mem.h>
+#include <libavutil/crc.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -104,6 +106,13 @@ static NFFDecoder *open_source(const char *path, int wanted, void *opaque, int64
         if (d->stream >= 0) codec = avcodec_find_decoder(d->fmt->streams[d->stream]->codecpar->codec_id);
     } else {
         d->stream = av_find_best_stream(d->fmt, AVMEDIA_TYPE_AUDIO, -1, -1, &codec, 0);
+    }
+    // Only the opt-in programme decoder may open Dolby E. Autodetection
+    // can otherwise bypass the setting for a renamed raw S337M file.
+    if (codec && codec->id == AV_CODEC_ID_DOLBY_E) {
+        fail(error, errorSize, "Dolby E requires a supported PCM carrier and programme selection", 0);
+        nff_close(d);
+        return NULL;
     }
     if (d->stream < 0 || !codec) { fail(error, errorSize, "no audio stream FFmpeg can decode here", d->stream); nff_close(d); return NULL; }
     AVStream *st = d->fmt->streams[d->stream];
@@ -228,7 +237,7 @@ int nff_audio_streams(const NFFDecoder *d, NFFStreamInfo *out, int max) {
             s->bits = st->codecpar->bits_per_raw_sample;
             if (!s->bits) s->bits = av_get_bits_per_sample(st->codecpar->codec_id);
             s->isDefault = (st->disposition & AV_DISPOSITION_DEFAULT) != 0;
-            s->decodable = s->channels > 0 && s->channels <= 64 && s->sampleRate > 0 &&
+            s->decodable = st->codecpar->codec_id != AV_CODEC_ID_DOLBY_E && s->channels > 0 && s->channels <= 64 && s->sampleRate > 0 &&
                            avcodec_find_decoder(st->codecpar->codec_id) != NULL;
             snprintf(s->codec, sizeof s->codec, "%s", avcodec_get_name(st->codecpar->codec_id));
             const char *profile = avcodec_profile_name(st->codecpar->codec_id, st->codecpar->profile);
@@ -593,4 +602,147 @@ bool nff_seek_packets(NFFDecoder *d, int64_t frame) {
         && av_seek_frame(d->fmt, d->stream, 0, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_BYTE) < 0) return false;
     d->eof = false;
     return true;
+}
+
+// MARK: - The compatible channel presentation of an object packet
+
+struct NFFBed {
+    AVCodecContext *context;
+    AVPacket *packet;
+    AVFrame *frame;
+};
+
+void nff_bed_close(NFFBed *bed) {
+    if (!bed) return;
+    avcodec_free_context(&bed->context);
+    av_packet_free(&bed->packet);
+    av_frame_free(&bed->frame);
+    free(bed);
+}
+
+NFFBed *nff_bed_open(bool trueHD) {
+    const AVCodec *codec = avcodec_find_decoder(trueHD ? AV_CODEC_ID_TRUEHD : AV_CODEC_ID_EAC3);
+    NFFBed *bed = codec ? calloc(1, sizeof *bed) : NULL;
+    if (!bed) return NULL;
+    bed->context = avcodec_alloc_context3(codec);
+    bed->packet = av_packet_alloc();
+    bed->frame = av_frame_alloc();
+    if (!bed->context || !bed->packet || !bed->frame) { nff_bed_close(bed); return NULL; }
+    AVDictionary *options = NULL;
+    if (!trueHD) av_dict_set(&options, "drc_scale", "0", 0);
+    int result = avcodec_open2(bed->context, codec, &options);
+    av_dict_free(&options);
+    if (result < 0) { nff_bed_close(bed); return NULL; }
+    return bed;
+}
+
+bool nff_eac3_crc(const uint8_t *bytes, int size) {
+    if (size < 8 || size > 65536) return false;
+    const AVCRC *table = av_crc_get_table(AV_CRC_16_ANSI);
+    while (size) {
+        if (size < 8 || bytes[0] != 11 || bytes[1] != 119) return false;
+        int n = 2 * (1 + ((bytes[2] & 7) << 8) + bytes[3]);
+        if (n < 8 || n > size || av_crc(table, 0, bytes + 2, n - 2)) return false;
+        bytes += n;
+        size -= n;
+    }
+    return true;
+}
+
+bool nff_bed_push(NFFBed *bed, const uint8_t *bytes, int size, int frames,
+                  float *output, int capacity, uint64_t *mask) {
+    bool hd = bed->context->codec_id == AV_CODEC_ID_TRUEHD;
+    if (frames < 1 || frames > 1536 || capacity < frames || size < 8 || size > 65536 || (size & 1)) return false;
+    if (hd && (frames != 40 || size != 2 * (((bytes[0] & 15) << 8) + bytes[1]))) return false;
+    if (!hd && size < 2 * (1 + ((bytes[2] & 7) << 8) + bytes[3])) return false;
+    AVPacket *p = bed->packet;
+    AVFrame *f = bed->frame;
+    if (av_new_packet(p, size) < 0) return false;
+    memcpy(p->data, bytes, size);
+    int result = avcodec_send_packet(bed->context, p);
+    av_packet_unref(p);
+    if (result < 0 || avcodec_receive_frame(bed->context, f) < 0) {
+        avcodec_flush_buffers(bed->context);
+        return false;
+    }
+    int channels = f->ch_layout.nb_channels;
+    bool ok = f->nb_samples == frames && f->sample_rate == 48000 && channels > 0 && channels <= 16 &&
+              f->ch_layout.order == AV_CHANNEL_ORDER_NATIVE && channels * frames <= capacity &&
+              !(f->flags & AV_FRAME_FLAG_CORRUPT) && !f->decode_error_flags &&
+              (f->format == AV_SAMPLE_FMT_FLTP || f->format == AV_SAMPLE_FMT_S32 || f->format == AV_SAMPLE_FMT_S32P);
+    if (ok) {
+        *mask = f->ch_layout.u.mask;
+        for (int i = 0; i < frames; ++i) {
+            for (int c = 0; c < channels; ++c) {
+                int index = i * channels + c;
+                float x = f->format == AV_SAMPLE_FMT_FLTP ? ((float *)f->extended_data[c])[i]
+                        : f->format == AV_SAMPLE_FMT_S32P ? ((int32_t *)f->extended_data[c])[i] / 2147483648.f
+                        : ((int32_t *)f->extended_data[0])[index] / 2147483648.f;
+                if (!isfinite(x)) ok = false;
+                output[index] = x;
+            }
+        }
+    }
+    av_frame_unref(f);
+    return ok;
+}
+
+// MARK: - Dolby E carried in a validated PCM pair
+
+struct NFFDolbyE {
+    AVCodecContext *context;
+    AVFrame *frame;
+    AVPacket *packet;
+};
+
+void nff_dolby_e_close(NFFDolbyE *decoder) {
+    if (!decoder) return;
+    avcodec_free_context(&decoder->context);
+    av_frame_free(&decoder->frame);
+    av_packet_free(&decoder->packet);
+    free(decoder);
+}
+
+NFFDolbyE *nff_dolby_e_open(void) {
+    const AVCodec *codec = avcodec_find_decoder(AV_CODEC_ID_DOLBY_E);
+    NFFDolbyE *d = codec ? calloc(1, sizeof *d) : NULL;
+    if (!d) return NULL;
+    d->context = avcodec_alloc_context3(codec);
+    d->packet = av_packet_alloc();
+    d->frame = av_frame_alloc();
+    if (!d->context || !d->packet || !d->frame) { nff_dolby_e_close(d); return NULL; }
+    // An invalid audio segment must fail instead of turning into a muted channel.
+    d->context->err_recognition = AV_EF_EXPLODE | AV_EF_CRCCHECK;
+    if (avcodec_open2(d->context, codec, NULL) < 0) { nff_dolby_e_close(d); return NULL; }
+    return d;
+}
+
+bool nff_dolby_e_decode(NFFDolbyE *d, const uint8_t *data, int size,
+                        int channels, int rate, float *output, int capacity) {
+    if ((channels != 6 && channels != 8) || capacity < channels * 1792 ||
+        (rate != 44800 && rate != 43008)) return false;
+    // A packet can have enough metadata for FFmpeg to return silent PCM
+    // even when almost all of its declared payload is missing.
+    int words = rate == 44800 ? 3648 : 3640;
+    if (size != words * 2 && size != words * 3) return false;
+    if (av_new_packet(d->packet, size) < 0) return false;
+    memcpy(d->packet->data, data, size);
+    int r = avcodec_send_packet(d->context, d->packet);
+    av_packet_unref(d->packet);
+    AVFrame *f = d->frame;
+    if (r < 0 || avcodec_receive_frame(d->context, f) < 0) return false;
+    bool ok = f->nb_samples == 1792 && f->format == AV_SAMPLE_FMT_FLTP &&
+              f->sample_rate == rate && f->ch_layout.nb_channels == channels &&
+              !(f->flags & AV_FRAME_FLAG_CORRUPT) && !f->decode_error_flags;
+    if (ok) {
+        for (int c = 0; c < channels; ++c) {
+            const float *plane = (const float *)f->extended_data[c];
+            for (int i = 0; i < 1792; ++i) {
+                if (!isfinite(plane[i])) ok = false;
+                output[i * channels + c] = plane[i];
+            }
+        }
+    }
+    av_frame_unref(f);
+    return ok;
 }

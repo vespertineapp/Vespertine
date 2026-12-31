@@ -79450,6 +79450,276 @@
         }
       }
     },
+    "A Dolby E burst is damaged or incomplete. The carrier cannot play as PCM.": {
+      "comment": "Error for a Dolby E file. A burst is one data block of the Dolby E stream; the carrier is the PCM file that holds it.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የDolby E የውሂብ ክፍል ተጎድቷል ወይም ያልተሟላ ነው። ተሸካሚው እንደ PCM መጫወት አይችልም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتلة بيانات Dolby E تالفة أو غير مكتملة. لا يمكن تشغيل الحامل بصيغة PCM."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি Dolby E ডেটা ব্লক ক্ষতিগ্রস্ত বা অসম্পূর্ণ। ক্যারিয়ারটি PCM হিসেবে চালানো যাচ্ছে না।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datový blok Dolby E je poškozený nebo neúplný. Nosnou nelze přehrát jako PCM."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Dolby E-datablok er beskadiget eller ufuldstændig. Bærebølgen kan ikke afspilles som PCM."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Dolby-E-Datenblock ist beschädigt oder unvollständig. Der Träger lässt sich nicht als PCM abspielen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ένα μπλοκ δεδομένων Dolby E είναι κατεστραμμένο ή ελλιπές. Το φέρον δεν μπορεί να αναπαραχθεί ως PCM."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bloque de datos de Dolby E está dañado o incompleto. La portadora no se puede reproducir como PCM."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یک بلوک داده Dolby E آسیب دیده یا ناقص است. حامل را نمی‌توان به‌صورت PCM پخش کرد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E -datalohko on vioittunut tai puutteellinen. Kantoaaltoa ei voi toistaa PCM:nä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sira o hindi kumpleto ang isang data block ng Dolby E. Hindi mapapatugtog ang carrier bilang PCM."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bloc de données Dolby E est endommagé ou incomplet. La porteuse ne peut pas être lue en PCM."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ડેટા બ્લૉક ખરાબ અથવા અધૂરો છે. કૅરિયર PCM તરીકે વગાડી શકાતું નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wani ɓangaren bayanai na Dolby E ya lalace ko bai cika ba. Ba za a iya kunna mai ɗauka a matsayin PCM ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בלוק נתונים של Dolby E פגום או לא שלם. לא ניתן להשמיע את גל הנושא כ-PCM."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E डेटा ब्लॉक क्षतिग्रस्त या अधूरा है। कैरियर PCM के रूप में नहीं चलाया जा सकता।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy Dolby E-adatblokk sérült vagy hiányos. A vivő nem játszható le PCM-ként."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu blok data Dolby E rusak atau tidak lengkap. Carrier tidak dapat diputar sebagai PCM."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un blocco di dati Dolby E è danneggiato o incompleto. La portante non può essere riprodotta come PCM."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Eのデータブロックが破損しているか不完全です。キャリアをPCMとして再生できません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ಡೇಟಾ ಬ್ಲಾಕ್ ಹಾನಿಗೊಂಡಿದೆ ಅಥವಾ ಅಪೂರ್ಣವಾಗಿದೆ. ಕ್ಯಾರಿಯರ್ ಅನ್ನು PCM ಆಗಿ ಪ್ಲೇ ಮಾಡಲಾಗುವುದಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 데이터 블록이 손상되었거나 불완전합니다. 캐리어를 PCM으로 재생할 수 없습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഒരു Dolby E ഡാറ്റ ബ്ലോക്ക് കേടായതോ അപൂർണ്ണമോ ആണ്. കാരിയർ PCM ആയി പ്ലേ ചെയ്യാൻ കഴിയില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E डेटा ब्लॉक खराब किंवा अपूर्ण आहे. कॅरियर PCM म्हणून वाजवता येत नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu blok data Dolby E rosak atau tidak lengkap. Pembawa tidak dapat dimainkan sebagai PCM."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Dolby E-datablokk er skadet eller ufullstendig. Bærebølgen kan ikke spilles av som PCM."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een Dolby E-datablok is beschadigd of onvolledig. De draaggolf kan niet als PCM worden afgespeeld."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ਡਾਟਾ ਬਲਾਕ ਖ਼ਰਾਬ ਜਾਂ ਅਧੂਰਾ ਹੈ। ਕੈਰੀਅਰ ਨੂੰ PCM ਵਜੋਂ ਚਲਾਇਆ ਨਹੀਂ ਜਾ ਸਕਦਾ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blok danych Dolby E jest uszkodzony lub niekompletny. Nośnej nie można odtworzyć jako PCM."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um bloco de dados Dolby E está danificado ou incompleto. A portadora não pode ser reproduzida como PCM."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um bloco de dados Dolby E está danificado ou incompleto. A portadora não pode ser reproduzida como PCM."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bloc de date Dolby E este deteriorat sau incomplet. Purtătoarea nu poate fi redată ca PCM."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett Dolby E-datablock är skadat eller ofullständigt. Bärvågen kan inte spelas som PCM."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kizuizi cha data cha Dolby E kimeharibika au hakijakamilika. Mbebaji hawezi kuchezwa kama PCM."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஒரு Dolby E தரவுத் தொகுதி சேதமடைந்துள்ளது அல்லது முழுமையற்றது. கேரியரை PCM ஆக இயக்க முடியாது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E డేటా బ్లాక్ దెబ్బతింది లేదా అసంపూర్ణంగా ఉంది. క్యారియర్‌ను PCM గా ప్లే చేయలేరు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บล็อกข้อมูล Dolby E เสียหายหรือไม่สมบูรณ์ เล่นคลื่นพาห์เป็น PCM ไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir Dolby E veri bloğu hasarlı veya eksik. Taşıyıcı PCM olarak oynatılamıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блок даних Dolby E пошкоджений або неповний. Несучу не можна відтворити як PCM."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ڈیٹا بلاک خراب یا نامکمل ہے۔ کیریئر کو PCM کے طور پر نہیں چلایا جا سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một khối dữ liệu Dolby E bị hỏng hoặc không đầy đủ. Không thể phát sóng mang dưới dạng PCM."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 数据块已损坏或不完整。载波无法作为 PCM 播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 資料區塊已損毀或不完整。載波無法作為 PCM 播放。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 資料區塊已損壞或不完整。載波無法作為 PCM 播放。"
+          }
+        }
+      }
+    },
     "A few extras": {
       "extractionState": "manual",
       "localizations": {
@@ -85665,6 +85935,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "離地高度"
+          }
+        }
+      }
+    },
+    "AC-4 object audio was interrupted. This presentation has no separate channel bed.": {
+      "comment": "Error: the AC-4 (Dolby) object audio cut out. The presentation (the selected mix inside the AC-4 stream) has no ordinary channel mix to fall back on. “Channel bed” is the ordinary channel mix under the Atmos objects.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የAC-4 ነገር ኦዲዮ ተቋርጧል። ይህ አቀራረብ የተለየ የቻናል መሠረት የለውም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقطع الصوت القائم على الكائنات في AC-4. لا يحتوي هذا العرض على قاعدة قنوات منفصلة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 অবজেক্ট অডিও বাধাপ্রাপ্ত হয়েছে। এই প্রেজেন্টেশনে আলাদা চ্যানেল বেড নেই।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektové audio AC-4 bylo přerušeno. Tato prezentace nemá samostatný kanálový základ."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4-objektlyd blev afbrudt. Denne præsentation har ingen separat kanalbase."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das AC-4-Objektaudio wurde unterbrochen. Diese Präsentation hat kein separates Channel-Bed."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο ήχος αντικειμένων AC-4 διακόπηκε. Αυτή η παρουσίαση δεν έχει ξεχωριστή βάση καναλιών."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió el audio de objetos de AC-4. Esta presentación no tiene una base de canales independiente."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای شیءمحور AC-4 قطع شد. این ارائه بستر کانالی جداگانه ندارد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4:n objektiääni keskeytyi. Tässä esityksessä ei ole erillistä kanavapohjaa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naantala ang object audio ng AC-4. Walang hiwalay na channel bed ang presentation na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'audio à objets AC-4 a été interrompu. Cette présentation n'a pas de bed de canaux distinct."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ઑબ્જેક્ટ ઑડિયો અટકી ગયો. આ પ્રેઝન્ટેશનમાં અલગ ચૅનલ બેડ નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An katse sautin abubuwa na AC-4. Wannan gabatarwar ba ta da gadon tashoshi na daban."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אודיו האובייקטים של AC-4 הופרע. להצגה הזו אין בסיס ערוצים נפרד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ऑब्जेक्ट ऑडियो रुक गया। इस प्रेज़ेंटेशन में अलग चैनल बेड नहीं है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az AC-4 objektumalapú hang megszakadt. Ennek a prezentációnak nincs külön csatornaalapja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio objek AC-4 terputus. Presentasi ini tidak memiliki channel bed terpisah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'audio a oggetti AC-4 è stato interrotto. Questa presentazione non ha un bed di canali separato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4のオブジェクトオーディオが中断されました。このプレゼンテーションには独立したチャンネルベッドがありません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ಆಬ್ಜೆಕ್ಟ್ ಆಡಿಯೊಗೆ ಅಡಚಣೆಯಾಯಿತು. ಈ ಪ್ರೆಸೆಂಟೇಶನ್‌ನಲ್ಲಿ ಪ್ರತ್ಯೇಕ ಚಾನೆಲ್ ಬೆಡ್ ಇಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 오브젝트 오디오가 중단되었습니다. 이 프레젠테이션에는 별도의 채널 베드가 없습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ഒബ്ജക്റ്റ് ഓഡിയോ തടസ്സപ്പെട്ടു. ഈ പ്രസന്റേഷനിൽ പ്രത്യേക ചാനൽ ബെഡ് ഇല്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ऑब्जेक्ट ऑडिओ थांबला. या प्रेझेंटेशनमध्ये वेगळा चॅनेल बेड नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio objek AC-4 terganggu. Persembahan ini tiada lapisan saluran berasingan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4-objektlyden ble avbrutt. Denne presentasjonen har ingen egen kanalbase."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De AC-4-objectaudio is onderbroken. Deze presentatie heeft geen aparte channel bed."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ਆਬਜੈਕਟ ਆਡੀਓ ਰੁਕ ਗਿਆ। ਇਸ ਪੇਸ਼ਕਾਰੀ ਵਿੱਚ ਵੱਖਰਾ ਚੈਨਲ ਬੈੱਡ ਨਹੀਂ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk obiektowy AC-4 został przerwany. Ta prezentacja nie ma osobnej podstawy kanałowej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O áudio de objetos do AC-4 foi interrompido. Esta apresentação não tem uma base de canais separada."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O áudio de objetos do AC-4 foi interrompido. Esta apresentação não tem uma base de canais separada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio pe obiecte AC-4 a fost întrerupt. Această prezentare nu are o bază de canale separată."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4-objektljudet avbröts. Den här presentationen har ingen separat kanalbädd."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauti ya vitu ya AC-4 imekatizwa. Wasilisho hili halina kitanda cha chaneli tofauti."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 பொருள் ஆடியோ தடைபட்டது. இந்த வழங்கலில் தனி சேனல் படுகை இல்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 ఆబ్జెక్ట్ ఆడియో అంతరాయం కలిగింది. ఈ ప్రజెంటేషన్‌లో ప్రత్యేక ఛానెల్ బెడ్ లేదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสียงแบบออบเจกต์ AC-4 ถูกขัดจังหวะ การนำเสนอนี้ไม่มีช่องสัญญาณพื้นฐานแยกต่างหาก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 nesne sesi kesintiye uğradı. Bu sunumun ayrı bir kanal tabanı yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єктне аудіо AC-4 було перервано. У цій презентації немає окремої канальної основи."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 آبجیکٹ آڈیو میں رکاوٹ آ گئی۔ اس پریزنٹیشن میں الگ چینل بیڈ نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh đối tượng AC-4 đã bị gián đoạn. Bản trình bày này không có lớp kênh nền riêng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 对象音频已中断。此演示没有单独的声床。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 物件音訊已中斷。此呈現方式沒有獨立的聲道床。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AC-4 物件音訊已中斷。此呈現方式沒有獨立的聲道床。"
           }
         }
       }
@@ -139950,6 +140490,816 @@
         }
       }
     },
+    "Experimental Dolby E playback": {
+      "comment": "Settings › Playback › Surround formats: switch title. Dolby E is a broadcast audio format that packs several programmes into a 2-channel PCM file; the feature is experimental.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የሙከራ Dolby E መልሶ ማጫወት"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل Dolby E التجريبي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরীক্ষামূলক Dolby E প্লেব্যাক"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentální přehrávání Dolby E"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksperimentel Dolby E-afspilning"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentelle Dolby-E-Wiedergabe"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πειραματική αναπαραγωγή Dolby E"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducción experimental de Dolby E"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پخش آزمایشی Dolby E"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kokeellinen Dolby E -toisto"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksperimental na pagtugtog ng Dolby E"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture Dolby E expérimentale"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "પ્રાયોગિક Dolby E પ્લેબૅક"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gwajin kunna Dolby E"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניגון ניסיוני של Dolby E"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रायोगिक Dolby E प्लेबैक"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kísérleti Dolby E-lejátszás"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemutaran Dolby E eksperimental"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduzione Dolby E sperimentale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Eの試験的な再生"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರಾಯೋಗಿಕ Dolby E ಪ್ಲೇಬ್ಯಾಕ್"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 실험적 재생"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പരീക്ഷണാത്മക Dolby E പ്ലേബാക്ക്"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रायोगिक Dolby E प्लेबॅक"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main balik Dolby E percubaan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksperimentell Dolby E-avspilling"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimenteel afspelen van Dolby E"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਪ੍ਰਯੋਗਾਤਮਕ Dolby E ਪਲੇਬੈਕ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksperymentalne odtwarzanie Dolby E"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprodução experimental de Dolby E"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprodução experimental de Dolby E"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redare Dolby E experimentală"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentell Dolby E-uppspelning"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uchezaji wa majaribio wa Dolby E"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சோதனை Dolby E இயக்கம்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్రయోగాత్మక Dolby E ప్లేబ్యాక్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเล่น Dolby E (ทดลอง)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneysel Dolby E oynatma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експериментальне відтворення Dolby E"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجرباتی Dolby E پلے بیک"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát Dolby E thử nghiệm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实验性 Dolby E 播放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗性 Dolby E 播放"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗性 Dolby E 播放"
+          }
+        }
+      }
+    },
+    "Dolby E needs a 48 kHz carrier with 24 or 25 frames per second.": {
+      "comment": "Error for a Dolby E file. The carrier is the PCM file that holds the Dolby E stream; 24 or 25 is a video frame rate.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E በሰከንድ 24 ወይም 25 ክፈፎች ያለው 48 kHz ተሸካሚ ይፈልጋል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتطلب Dolby E حاملًا بتردد 48 kHz وبمعدل 24 أو 25 إطارًا في الثانية."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E-র জন্য প্রতি সেকেন্ডে 24 বা 25 ফ্রেমের একটি 48 kHz ক্যারিয়ার দরকার।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E vyžaduje nosnou 48 kHz s 24 nebo 25 snímky za sekundu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E kræver en 48 kHz-bærebølge med 24 eller 25 billeder i sekundet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E benötigt einen 48-kHz-Träger mit 24 oder 25 Bildern pro Sekunde."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Dolby E απαιτεί φέρον 48 kHz με 24 ή 25 καρέ το δευτερόλεπτο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E necesita una portadora de 48 kHz con 24 o 25 fotogramas por segundo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E به حاملی 48 kHz با 24 یا 25 فریم در ثانیه نیاز دارد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E vaatii 48 kHz:n kantoaallon, jossa on 24 tai 25 kuvaa sekunnissa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kailangan ng Dolby E ng 48 kHz na carrier na may 24 o 25 frame bawat segundo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E nécessite une porteuse de 48 kHz avec 24 ou 25 images par seconde."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ને પ્રતિ સેકન્ડ 24 અથવા 25 ફ્રેમવાળું 48 kHz કૅરિયર જોઈએ."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E yana buƙatar mai ɗauka na 48 kHz mai firam 24 ko 25 a daƙiƙa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E דורש גל נושא של 48 kHz עם 24 או 25 פריימים לשנייה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E को प्रति सेकंड 24 या 25 फ़्रेम वाला 48 kHz कैरियर चाहिए।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Dolby E-hez 48 kHz-es vivő szükséges, másodpercenként 24 vagy 25 képkockával."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E membutuhkan carrier 48 kHz dengan 24 atau 25 frame per detik."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E richiede una portante a 48 kHz con 24 o 25 fotogrammi al secondo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Eには、毎秒24または25フレームの48 kHzキャリアが必要です。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ಗೆ ಪ್ರತಿ ಸೆಕೆಂಡ್‌ಗೆ 24 ಅಥವಾ 25 ಫ್ರೇಮ್‌ಗಳ 48 kHz ಕ್ಯಾರಿಯರ್ ಬೇಕು."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E에는 초당 24 또는 25프레임의 48 kHz 캐리어가 필요합니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E-ക്ക് സെക്കൻഡിൽ 24 അല്ലെങ്കിൽ 25 ഫ്രെയിമുള്ള 48 kHz കാരിയർ വേണം."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ला प्रति सेकंद 24 किंवा 25 फ्रेमचा 48 kHz कॅरियर लागतो."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E memerlukan pembawa 48 kHz dengan 24 atau 25 bingkai sesaat."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E krever en 48 kHz-bærebølge med 24 eller 25 bilder per sekund."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E heeft een 48 kHz-draaggolf met 24 of 25 beelden per seconde nodig."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ਨੂੰ ਪ੍ਰਤੀ ਸਕਿੰਟ 24 ਜਾਂ 25 ਫ਼ਰੇਮ ਵਾਲਾ 48 kHz ਕੈਰੀਅਰ ਚਾਹੀਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E wymaga nośnej 48 kHz z 24 lub 25 klatkami na sekundę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dolby E precisa de uma portadora de 48 kHz com 24 ou 25 quadros por segundo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dolby E precisa de uma portadora de 48 kHz com 24 ou 25 fotogramas por segundo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E necesită o purtătoare de 48 kHz cu 24 sau 25 de cadre pe secundă."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E kräver en 48 kHz bärvåg med 24 eller 25 bilder per sekund."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E inahitaji mbebaji wa 48 kHz mwenye fremu 24 au 25 kwa sekunde."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E-க்கு வினாடிக்கு 24 அல்லது 25 ஃப்ரேம்கள் கொண்ட 48 kHz கேரியர் தேவை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E కి సెకనుకు 24 లేదా 25 ఫ్రేమ్‌ల 48 kHz క్యారియర్ కావాలి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ต้องใช้คลื่นพาห์ 48 kHz ที่ 24 หรือ 25 เฟรมต่อวินาที"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E, saniyede 24 veya 25 kareli 48 kHz bir taşıyıcı gerektirir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E потрібна несуча 48 kHz із 24 або 25 кадрами на секунду."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E کو 24 یا 25 فریم فی سیکنڈ والا 48 kHz کیریئر درکار ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E cần sóng mang 48 kHz với 24 hoặc 25 khung hình mỗi giây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 需要每秒 24 或 25 帧的 48 kHz 载波。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 需要每秒 24 或 25 幀的 48 kHz 載波。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 需要每秒 24 或 25 格的 48 kHz 載波。"
+          }
+        }
+      }
+    },
+    "Dolby E playback is off. Enable experimental Dolby E in Surround formats to try this file.": {
+      "comment": "Why a Dolby E file can't be played. “Surround formats” is the settings section title and must match its translation exactly.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የDolby E መልሶ ማጫወት ጠፍቷል። ይህን ፋይል ለመሞከር በየሰራውንድ ቅርጸቶች ውስጥ የሙከራ Dolby Eን ያብሩ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل Dolby E متوقف. لتجربة هذا الملف، فعّل Dolby E التجريبي في تنسيقات الصوت المحيطي."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E প্লেব্যাক বন্ধ আছে। এই ফাইলটি চেষ্টা করতে সারাউন্ড ফরম্যাট-এ পরীক্ষামূলক Dolby E চালু করুন।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přehrávání Dolby E je vypnuto. Chcete-li tento soubor vyzkoušet, zapněte experimentální Dolby E v části Formáty surround."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E-afspilning er slået fra. Slå eksperimentel Dolby E til under Surroundformater for at prøve denne fil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dolby-E-Wiedergabe ist deaktiviert. Aktiviere im Bereich Surround-Formate das experimentelle Dolby E, um diese Datei auszuprobieren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η αναπαραγωγή Dolby E είναι απενεργοποιημένη. Ενεργοποιήστε το πειραματικό Dolby E στις Μορφές surround για να δοκιμάσετε αυτό το αρχείο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La reproducción de Dolby E está desactivada. Activa Dolby E experimental en Formatos envolventes para probar este archivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پخش Dolby E خاموش است. برای امتحان این فایل، Dolby E آزمایشی را در قالب‌های صدای فراگیر روشن کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E -toisto on pois päältä. Ota kokeellinen Dolby E käyttöön kohdassa Surround-muodot, jos haluat kokeilla tätä tiedostoa."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-off ang pagtugtog ng Dolby E. I-on ang eksperimental na Dolby E sa Mga surround format para subukan ang file na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lecture Dolby E est désactivée. Activez Dolby E expérimental dans Formats surround pour essayer ce fichier."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E પ્લેબૅક બંધ છે. આ ફાઇલ અજમાવવા માટે સરાઉન્ડ ફૉર્મેટમાં પ્રાયોગિક Dolby E ચાલુ કરો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An kashe kunna Dolby E. Don gwada wannan fayil, kunna Dolby E na gwaji a cikin Tsare-tsaren sautin kewaye."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניגון Dolby E כבוי. כדי לנסות את הקובץ הזה, הפעל את Dolby E הניסיוני בפורמטי סראונד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E प्लेबैक बंद है। इस फ़ाइल को आज़माने के लिए सराउंड फ़ॉर्मैट में प्रायोगिक Dolby E चालू करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Dolby E-lejátszás ki van kapcsolva. A fájl kipróbálásához kapcsolja be a kísérleti Dolby E-t a(z) Surround formátumok között."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemutaran Dolby E nonaktif. Aktifkan Dolby E eksperimental di Format surround untuk mencoba file ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La riproduzione Dolby E è disattivata. Attiva Dolby E sperimentale in Formati surround per provare questo file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby Eの再生がオフです。このファイルを試すには、「サラウンドフォーマット」で試験的なDolby Eをオンにしてください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ಪ್ಲೇಬ್ಯಾಕ್ ಆಫ್ ಆಗಿದೆ. ಈ ಫೈಲ್ ಪ್ರಯತ್ನಿಸಲು ಸರೌಂಡ್ ಫಾರ್ಮ್ಯಾಟ್‌ಗಳು ನಲ್ಲಿ ಪ್ರಾಯೋಗಿಕ Dolby E ಆನ್ ಮಾಡಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 재생이 꺼져 있습니다. 이 파일을 시도하려면 서라운드 포맷에서 실험적 Dolby E를 켜세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E പ്ലേബാക്ക് ഓഫാണ്. ഈ ഫയൽ പരീക്ഷിക്കാൻ സറൗണ്ട് ഫോർമാറ്റുകൾ-ൽ പരീക്ഷണാത്മക Dolby E ഓണാക്കുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E प्लेबॅक बंद आहे. ही फाइल वापरून पाहण्यासाठी सराउंड फॉरमॅट मध्ये प्रायोगिक Dolby E चालू करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main balik Dolby E dimatikan. Hidupkan Dolby E percubaan dalam Format bunyi keliling untuk mencuba fail ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E-avspilling er av. Slå på eksperimentell Dolby E under Surroundformater for å prøve denne filen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen van Dolby E staat uit. Zet experimentele Dolby E aan onder Surroundformaten om dit bestand te proberen."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ਪਲੇਬੈਕ ਬੰਦ ਹੈ। ਇਸ ਫ਼ਾਈਲ ਨੂੰ ਅਜ਼ਮਾਉਣ ਲਈ ਸਰਾਊਂਡ ਫ਼ਾਰਮੈਟ ਵਿੱਚ ਪ੍ਰਯੋਗਾਤਮਕ Dolby E ਚਾਲੂ ਕਰੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarzanie Dolby E jest wyłączone. Włącz eksperymentalne Dolby E w sekcji Formaty surround, aby wypróbować ten plik."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reprodução de Dolby E está desativada. Ative o Dolby E experimental em Formatos surround para testar este arquivo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reprodução de Dolby E está desativada. Ative o Dolby E experimental em Formatos surround para experimentar este ficheiro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redarea Dolby E este dezactivată. Activați Dolby E experimental în Formate surround pentru a încerca acest fișier."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E-uppspelning är avstängd. Aktivera experimentell Dolby E under Surroundformat för att prova den här filen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uchezaji wa Dolby E umezimwa. Ili kujaribu faili hii, washa Dolby E ya majaribio katika Fomati za sauti ya kuzunguka."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E இயக்கம் அணைக்கப்பட்டுள்ளது. இந்தக் கோப்பை முயற்சிக்க சரவுண்ட் வடிவங்கள் பகுதியில் சோதனை Dolby E-ஐ இயக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E ప్లేబ్యాక్ ఆఫ్‌లో ఉంది. ఈ ఫైల్‌ను ప్రయత్నించడానికి సరౌండ్ ఫార్మాట్‌లులో ప్రయోగాత్మక Dolby E ఆన్ చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเล่น Dolby E ปิดอยู่ หากต้องการลองไฟล์นี้ ให้เปิด Dolby E แบบทดลองใน รูปแบบเสียงรอบทิศทาง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E oynatma kapalı. Bu dosyayı denemek için Surround biçimleri bölümünde deneysel Dolby E'yi açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відтворення Dolby E вимкнено. Щоб спробувати цей файл, увімкніть експериментальний Dolby E у розділі «Формати об’ємного звуку»."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E پلے بیک بند ہے۔ اس فائل کو آزمانے کے لیے سراؤنڈ فارمیٹس میں تجرباتی Dolby E آن کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng phát Dolby E đang tắt. Hãy bật Dolby E thử nghiệm trong Định dạng âm thanh vòm để thử tệp này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 播放已关闭。要试用此文件，请在“环绕声格式”中开启实验性 Dolby E。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 播放已關閉。若要試用此檔案，請在「環繞聲格式」中開啟實驗性 Dolby E。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby E 播放已關閉。如要試用此檔案，請在「環繞聲格式」中開啟實驗性 Dolby E。"
+          }
+        }
+      }
+    },
     "Fetch lyrics online from LRCLIB": {
       "comment": "Settings toggle. LRCLIB is the name of an online lyrics database; keep it.",
       "localizations": {
@@ -140215,6 +141565,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "從 LRCLIB 線上取得歌詞"
+          }
+        }
+      }
+    },
+    "For 5.1 and 5.1 + stereo recordings at 24 or 25 frames a second. Not tested with a real recording yet.": {
+      "comment": "Caption under the Dolby E switch. “5.1 + stereo” is a Dolby E programme layout; “24 or 25 frames a second” is a video frame rate.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ለ5.1 እና ለ5.1 + ስቴሪዮ ቀረጻዎች በሰከንድ 24 ወይም 25 ክፈፎች። እስካሁን በእውነተኛ ቀረጻ አልተሞከረም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للتسجيلات 5.1 و5.1 + ستيريو بمعدل 24 أو 25 إطارًا في الثانية. لم يُختبر بعد مع تسجيل حقيقي."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1 এবং 5.1 + স্টেরিও রেকর্ডিংয়ের জন্য, প্রতি সেকেন্ডে 24 বা 25 ফ্রেমে। এখনও আসল রেকর্ডিংয়ে পরীক্ষা করা হয়নি।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro nahrávky 5.1 a 5.1 + stereo s 24 nebo 25 snímky za sekundu. Zatím nevyzkoušeno se skutečnou nahrávkou."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Til optagelser i 5.1 og 5.1 + stereo med 24 eller 25 billeder i sekundet. Endnu ikke testet med en rigtig optagelse."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Aufnahmen in 5.1 und 5.1 + Stereo mit 24 oder 25 Bildern pro Sekunde. Noch nicht mit einer echten Aufnahme getestet."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για εγγραφές 5.1 και 5.1 + στερεοφωνικό με 24 ή 25 καρέ το δευτερόλεπτο. Δεν έχει δοκιμαστεί ακόμη με πραγματική εγγραφή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para grabaciones 5.1 y 5.1 + estéreo a 24 o 25 fotogramas por segundo. Aún no se ha probado con una grabación real."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای ضبط‌های 5.1 و 5.1 + استریو با 24 یا 25 فریم در ثانیه. هنوز با ضبط واقعی آزمایش نشده است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1- ja 5.1 + stereo -tallenteille, 24 tai 25 kuvaa sekunnissa. Ei ole vielä testattu oikealla tallenteella."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para sa mga recording na 5.1 at 5.1 + stereo sa 24 o 25 frame bawat segundo. Hindi pa nasusubukan sa totoong recording."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les enregistrements 5.1 et 5.1 + stéréo à 24 ou 25 images par seconde. Pas encore testé avec un véritable enregistrement."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1 અને 5.1 + સ્ટીરિયો રેકોર્ડિંગ માટે, પ્રતિ સેકન્ડ 24 અથવા 25 ફ્રેમ પર. હજી સુધી વાસ્તવિક રેકોર્ડિંગ સાથે ચકાસાયું નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don rikodin 5.1 da 5.1 + stereo masu firam 24 ko 25 a daƙiƙa. Ba a riga an gwada shi da rikodi na gaske ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להקלטות 5.1 ו-5.1 + סטריאו ב-24 או 25 פריימים לשנייה. טרם נבדק עם הקלטה אמיתית."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1 और 5.1 + स्टीरियो रिकॉर्डिंग के लिए, प्रति सेकंड 24 या 25 फ़्रेम पर। अभी तक असली रिकॉर्डिंग के साथ जाँचा नहीं गया है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1-es és 5.1 + sztereó felvételekhez, másodpercenként 24 vagy 25 képkockával. Valódi felvétellel még nem tesztelték."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk rekaman 5.1 dan 5.1 + stereo pada 24 atau 25 frame per detik. Belum diuji dengan rekaman asli."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per registrazioni 5.1 e 5.1 + stereo a 24 o 25 fotogrammi al secondo. Non ancora provata con una registrazione reale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎秒24または25フレームの5.1および5.1 + ステレオの録音向けです。実際の録音ではまだテストされていません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಪ್ರತಿ ಸೆಕೆಂಡ್‌ಗೆ 24 ಅಥವಾ 25 ಫ್ರೇಮ್‌ಗಳ 5.1 ಮತ್ತು 5.1 + ಸ್ಟೀರಿಯೋ ರೆಕಾರ್ಡಿಂಗ್‌ಗಳಿಗೆ. ಇನ್ನೂ ನಿಜವಾದ ರೆಕಾರ್ಡಿಂಗ್‌ನೊಂದಿಗೆ ಪರೀಕ್ಷಿಸಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초당 24 또는 25프레임의 5.1 및 5.1 + 스테레오 녹음용입니다. 아직 실제 녹음으로 테스트되지 않았습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സെക്കൻഡിൽ 24 അല്ലെങ്കിൽ 25 ഫ്രെയിമുള്ള 5.1, 5.1 + സ്റ്റീരിയോ റെക്കോർഡിംഗുകൾക്ക്. ഇതുവരെ യഥാർത്ഥ റെക്കോർഡിംഗ് ഉപയോഗിച്ച് പരിശോധിച്ചിട്ടില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रति सेकंद 24 किंवा 25 फ्रेमच्या 5.1 आणि 5.1 + स्टिरिओ रेकॉर्डिंगसाठी. अजून खऱ्या रेकॉर्डिंगसह तपासलेले नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk rakaman 5.1 dan 5.1 + stereo pada 24 atau 25 bingkai sesaat. Belum diuji dengan rakaman sebenar."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For opptak i 5.1 og 5.1 + stereo med 24 eller 25 bilder per sekund. Ikke testet med et ekte opptak ennå."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor opnamen in 5.1 en 5.1 + stereo met 24 of 25 beelden per seconde. Nog niet getest met een echte opname."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1 ਅਤੇ 5.1 + ਸਟੀਰੀਓ ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ, ਪ੍ਰਤੀ ਸਕਿੰਟ 24 ਜਾਂ 25 ਫ਼ਰੇਮ ਉੱਤੇ। ਹਾਲੇ ਅਸਲ ਰਿਕਾਰਡਿੰਗ ਨਾਲ ਪਰਖਿਆ ਨਹੀਂ ਗਿਆ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dla nagrań 5.1 i 5.1 + stereo przy 24 lub 25 klatkach na sekundę. Jeszcze niesprawdzone na prawdziwym nagraniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para gravações 5.1 e 5.1 + estéreo a 24 ou 25 quadros por segundo. Ainda não testado com uma gravação real."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para gravações 5.1 e 5.1 + estéreo a 24 ou 25 fotogramas por segundo. Ainda não testado com uma gravação real."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru înregistrări 5.1 și 5.1 + stereo la 24 sau 25 de cadre pe secundă. Încă netestată cu o înregistrare reală."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För inspelningar i 5.1 och 5.1 + stereo med 24 eller 25 bilder per sekund. Inte testad med en riktig inspelning än."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kwa rekodi za 5.1 na 5.1 + stereo kwa fremu 24 au 25 kwa sekunde. Bado haijajaribiwa kwa rekodi halisi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வினாடிக்கு 24 அல்லது 25 ஃப்ரேம்கள் கொண்ட 5.1 மற்றும் 5.1 + ஸ்டீரியோ பதிவுகளுக்கு. உண்மையான பதிவுடன் இன்னும் சோதிக்கப்படவில்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సెకనుకు 24 లేదా 25 ఫ్రేమ్‌ల 5.1, 5.1 + స్టీరియో రికార్డింగ్‌ల కోసం. ఇంకా నిజమైన రికార్డింగ్‌తో పరీక్షించలేదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สำหรับการบันทึก 5.1 และ 5.1 + สเตอริโอที่ 24 หรือ 25 เฟรมต่อวินาที ยังไม่เคยทดสอบกับการบันทึกจริง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saniyede 24 veya 25 kare olan 5.1 ve 5.1 + stereo kayıtlar için. Henüz gerçek bir kayıtla denenmedi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для записів 5.1 і 5.1 + стерео з частотою 24 або 25 кадрів на секунду. Ще не перевірено на справжньому записі."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5.1 اور 5.1 + اسٹیریو ریکارڈنگز کے لیے، 24 یا 25 فریم فی سیکنڈ پر۔ ابھی تک اصل ریکارڈنگ کے ساتھ آزمایا نہیں گیا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dành cho bản ghi 5.1 và 5.1 + stereo ở 24 hoặc 25 khung hình mỗi giây. Chưa được thử với bản ghi thực tế."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于每秒 24 或 25 帧的 5.1 和 5.1 + 立体声录音。尚未用真实录音测试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用於每秒 24 或 25 幀的 5.1 與 5.1 + 立體聲錄音。尚未用真實錄音測試。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用於每秒 24 或 25 格的 5.1 與 5.1 + 立體聲錄音。尚未用真實錄音測試。"
           }
         }
       }
@@ -142635,6 +144255,276 @@
         }
       }
     },
+    "Object audio was interrupted. Playing the channel bed.": {
+      "comment": "Signal path decoder line: the object audio cut out, so Vespertine now plays the ordinary channel mix under the Atmos objects (the channel bed).",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የነገር ኦዲዮ ተቋርጧል። የቻናል መሠረቱ እየተጫወተ ነው።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقطع الصوت القائم على الكائنات. تُشغَّل قاعدة القنوات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অবজেক্ট অডিও বাধাপ্রাপ্ত হয়েছে। চ্যানেল বেড বাজছে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektové audio bylo přerušeno. Hraje kanálový základ."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektlyden blev afbrudt. Kanalbasen afspilles."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Objektaudio wurde unterbrochen. Das Channel-Bed wird abgespielt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο ήχος αντικειμένων διακόπηκε. Παίζει η βάση καναλιών."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió el audio de objetos. Suena la base de canales."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدای شیءمحور قطع شد. بستر کانالی پخش می‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektiääni keskeytyi. Kanavapohja toistuu."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naantala ang object audio. Pinapatugtog ang channel bed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'audio à objets a été interrompu. Le bed de canaux est lu."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઑબ્જેક્ટ ઑડિયો અટકી ગયો. ચૅનલ બેડ વાગી રહ્યો છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An katse sautin abubuwa. Ana kunna gadon tashoshi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אודיו האובייקטים הופרע. בסיס הערוצים מתנגן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑब्जेक्ट ऑडियो रुक गया। चैनल बेड बज रहा है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az objektumalapú hang megszakadt. A csatornaalap szól."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio objek terputus. Channel bed diputar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'audio a oggetti è stato interrotto. Viene riprodotto il bed di canali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オブジェクトオーディオが中断されました。チャンネルベッドを再生しています。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಆಬ್ಜೆಕ್ಟ್ ಆಡಿಯೊಗೆ ಅಡಚಣೆಯಾಯಿತು. ಚಾನೆಲ್ ಬೆಡ್ ಪ್ಲೇ ಆಗುತ್ತಿದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오브젝트 오디오가 중단되었습니다. 채널 베드를 재생합니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഒബ്ജക്റ്റ് ഓഡിയോ തടസ്സപ്പെട്ടു. ചാനൽ ബെഡ് പ്ലേ ചെയ്യുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑब्जेक्ट ऑडिओ थांबला. चॅनेल बेड वाजत आहे."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio objek terganggu. Lapisan saluran dimainkan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektlyden ble avbrutt. Kanalbasen spilles."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De objectaudio is onderbroken. De channel bed wordt afgespeeld."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਬਜੈਕਟ ਆਡੀਓ ਰੁਕ ਗਿਆ। ਚੈਨਲ ਬੈੱਡ ਵੱਜ ਰਿਹਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dźwięk obiektowy został przerwany. Odtwarzana jest podstawa kanałowa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O áudio de objetos foi interrompido. Tocando a base de canais."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O áudio de objetos foi interrompido. A reproduzir a base de canais."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio pe obiecte a fost întrerupt. Se redă baza de canale."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objektljudet avbröts. Kanalbädden spelas."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauti ya vitu imekatizwa. Kitanda cha chaneli kinachezwa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பொருள் ஆடியோ தடைபட்டது. சேனல் படுகை இயங்குகிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆబ్జెక్ట్ ఆడియో అంతరాయం కలిగింది. ఛానెల్ బెడ్ ప్లే అవుతోంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสียงแบบออบเจกต์ถูกขัดจังหวะ กำลังเล่นช่องสัญญาณพื้นฐาน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesne sesi kesintiye uğradı. Kanal tabanı çalıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об’єктне аудіо було перервано. Відтворюється канальна основа."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آبجیکٹ آڈیو میں رکاوٹ آ گئی۔ چینل بیڈ چل رہا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh đối tượng đã bị gián đoạn. Đang phát lớp kênh nền."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对象音频已中断。正在播放声床。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物件音訊已中斷。正在播放聲道床。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物件音訊已中斷。正在播放聲道床。"
+          }
+        }
+      }
+    },
     "Off by default. For a song with no lyrics of its own, asks lrclib.net for them with the song’s title, artist, album and length, and keeps the answer on this Mac. Nothing else is sent, and nothing at all while this is off.": {
       "comment": "Settings caption under the LRCLIB toggle. lrclib.net is a web address; keep it.",
       "localizations": {
@@ -145050,6 +146940,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "已被視為與你的檔案是同一首歌。如果不是，這會將它們永久地重新分為兩首歌。"
+          }
+        }
+      }
+    },
+    "This Dolby E programme layout or selection is unsupported.": {
+      "comment": "Error for a Dolby E file. A programme is one of several mixes inside a Dolby E recording.",
+      "extractionState": "manual",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ይህ የDolby E ፕሮግራም አቀማመጥ ወይም ምርጫ አይደገፍም።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطيط برنامج Dolby E هذا أو اختياره غير مدعوم."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Dolby E প্রোগ্রামের লেআউট বা নির্বাচন সমর্থিত নয়।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto rozložení nebo výběr programu Dolby E není podporováno."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette Dolby E-programlayout eller -valg understøttes ikke."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Dolby-E-Programmlayout oder diese Programmauswahl wird nicht unterstützt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η διάταξη ή επιλογή προγράμματος Dolby E δεν υποστηρίζεται."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este diseño o selección de programa de Dolby E no es compatible."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این چیدمان یا انتخاب برنامهٔ Dolby E پشتیبانی نمی‌شود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tätä Dolby E -ohjelman asettelua tai valintaa ei tueta."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi suportado ang layout o pagpili ng programa ng Dolby E na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette disposition ou sélection de programme Dolby E n'est pas prise en charge."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ Dolby E પ્રોગ્રામ લેઆઉટ અથવા પસંદગી સપોર્ટેડ નથી."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a goyi bayan wannan tsarin ko zaɓin shirin Dolby E ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פריסת התוכנית או בחירתה ב-Dolby E אינה נתמכת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Dolby E प्रोग्राम लेआउट या चयन समर्थित नहीं है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a Dolby E-programkiosztás vagy -választás nem támogatott."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tata letak atau pilihan program Dolby E ini tidak didukung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo layout o questa selezione di programma Dolby E non sono supportati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このDolby Eのプログラム構成または選択には対応していません。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ Dolby E ಪ್ರೋಗ್ರಾಂ ಲೇಔಟ್ ಅಥವಾ ಆಯ್ಕೆಗೆ ಬೆಂಬಲವಿಲ್ಲ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Dolby E 프로그램 레이아웃 또는 선택은 지원되지 않습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ Dolby E പ്രോഗ്രാം ലേഔട്ടോ തിരഞ്ഞെടുപ്പോ പിന്തുണയ്ക്കുന്നില്ല."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हा Dolby E प्रोग्राम लेआउट किंवा निवड समर्थित नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susun atur atau pilihan program Dolby E ini tidak disokong."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette Dolby E-programoppsettet eller -valget støttes ikke."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze programma-indeling of -selectie van Dolby E wordt niet ondersteund."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਹ Dolby E ਪ੍ਰੋਗਰਾਮ ਲੇਆਊਟ ਜਾਂ ਚੋਣ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten układ lub wybór programu Dolby E nie jest obsługiwany."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este layout ou seleção de programa do Dolby E não é compatível."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta disposição ou seleção de programa do Dolby E não é suportada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această configurație sau selecție de program Dolby E nu este acceptată."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här Dolby E-programlayouten eller -valet stöds inte."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mpangilio au uteuzi huu wa programu ya Dolby E hautumiki."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்த Dolby E நிகழ்ச்சி அமைப்போ தேர்வோ ஆதரிக்கப்படவில்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ Dolby E ప్రోగ్రామ్ లేఅవుట్ లేదా ఎంపికకు మద్దతు లేదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่รองรับเลย์เอาต์หรือการเลือกโปรแกรม Dolby E นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Dolby E program düzeni veya seçimi desteklenmiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей розклад або вибір програми Dolby E не підтримується."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ Dolby E پروگرام لے آؤٹ یا انتخاب تعاون یافتہ نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục hoặc lựa chọn chương trình Dolby E này không được hỗ trợ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持此 Dolby E 节目布局或选择。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援此 Dolby E 節目配置或選擇。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援此 Dolby E 節目配置或選擇。"
           }
         }
       }
