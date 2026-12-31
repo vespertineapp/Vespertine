@@ -209,7 +209,8 @@ public enum LastFMError: Error, Equatable, Sendable {
         case notApprovedYet
         /// 4, 15: the token is wrong or expired.
         case tokenGone
-        /// 10, 13, 26: something is wrong with the application's key, not with the data. Keep everything, try again much later.
+        /// 10, 13, 26: something is wrong with the application's key, not with the data. 33: the method needs a Last.fm Pro
+        /// subscription, which is not the data's fault either. Keep everything, try again much later.
         case applicationRejected
         /// Anything else: this data is what Last.fm refuses.
         case rejected
@@ -225,7 +226,7 @@ public enum LastFMError: Error, Equatable, Sendable {
             case 29: .backOff
             case 14: .notApprovedYet
             case 4, 15: .tokenGone
-            case 10, 13, 26: .applicationRejected
+            case 10, 13, 26, 33: .applicationRejected
             default: .rejected
             }
         }
