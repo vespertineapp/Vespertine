@@ -274,7 +274,8 @@ extension SceneMixTests {
         let one = PlayableItem(url: url), two = PlayableItem(url: url)
         engine.nextItemProvider = { $0.id == one.id ? two : nil }
         func reached(_ check: (EngineSnapshot) -> Bool) -> Bool {
-            let end = Date().addingTimeInterval(5)
+            // Generous: a loaded machine can take seconds to seek, replay and reopen the output.
+            let end = Date().addingTimeInterval(20)
             repeat {
                 if check(engine.snapshot) { return true }
                 Thread.sleep(forTimeInterval: 0.005)
@@ -288,14 +289,15 @@ extension SceneMixTests {
         engine.setSceneMix(.objects)
         engine.play(one)
         try #require(reached { $0.signalPath?.sceneMix == .objects && $0.position > 0.1 })
-        let asked = engine.snapshot.position
+        let captured = try #require(outputs.withLock { $0.last })
+        // Where the output stands, exactly (the snapshot's position can lag it under load).
+        let asked = captured.rendered
         engine.setSceneMix(.channels)
         // Heard within the lead, a decoded chunk, one device buffer and the fade, wherever the playhead stood.
         let lead = PlaybackEngine.sceneMixLead(rate: 48_000, bufferFrames: 480)
-        let quiet = Int(asked * 48_000) + lead + 4_096 + 480 + 240
+        let quiet = asked + lead + 4_096 + 480 + 240
         try #require(quiet + 4_800 < 96_000)
-        try #require(reached { $0.signalPath?.sceneMix == .channels && $0.position > Double(quiet + 4_800) / 48_000 + 0.05 })
-        let captured = try #require(outputs.withLock { $0.last })
+        try #require(reached { $0.signalPath?.sceneMix == .channels && captured.rendered > quiet + 4_800 })
         try #require(captured.channelCount == 12)
         let samples = captured.captured
         try #require(samples.count >= (quiet + 4_800) * 12)
@@ -382,16 +384,16 @@ extension SceneMixTests {
         engine.play(PlayableItem(url: url))
         let started = reached { $0.state == .playing && $0.signalPath?.sceneMix == .off }
         try #require(started, "state \(engine.snapshot.state), mix \(String(describing: engine.snapshot.signalPath?.sceneMix)), path \(engine.snapshot.signalPath?.decoderName ?? "none"), queued \(queued()), failures \(failures.withLock { $0 })")
-        let output = try #require(outputs.withLock { $0.first })
+        let output = try #require(outputs.withLock { $0.last })
         // Off: the ring fills as for any other file (seconds, not a third of one).
         try #require(reached { _ in queued() >= 10 * 48_000 }, "queued \(queued()) frames with the comparison off")
         try #require(reached { $0.position >= 0.5 })
         let lead = PlaybackEngine.sceneMixLead(rate: 48_000, bufferFrames: 480)
         let deep = queued()
-        let firstCall = output.rendered
+        let chosenAt = output.rendered
         engine.setSceneMix(.channels)
-        // What was queued plays out first (no gap), then the short lead applies.
-        try #require(reached(40) { _ in output.rendered > firstCall + deep + 2 * 48_000 })
+        // What was queued plays out before it (no gap), then the short lead applies.
+        try #require(reached(40) { _ in output.rendered > chosenAt + deep + 2 * 48_000 })
         #expect(queued() <= lead + 4_096 + 480, "a chosen mix keeps a short lead")
         let secondCall = output.rendered
         engine.setSceneMix(.objects)
@@ -415,11 +417,11 @@ extension SceneMixTests {
             }
         }
         // Skip the opening 50 ms, where a start may ramp in.
-        let first = try #require((2_400..<frames).first { differs[$0] }, "the chosen mix was never heard")
-        #expect(first >= firstCall + 5 * 48_000, "the queue played out unchanged")
+        let heard = try #require((2_400..<frames).firstIndex { differs[$0] }, "the chosen mix was never heard")
+        #expect(heard >= chosenAt + 5 * 48_000, "the queue played out unchanged")
         // Back on objects once 480 frames in a row match the reference again.
-        let again = try #require((secondCall..<(frames - 480)).first { f in !differs[f..<(f + 480)].contains(true) })
+        let again = try #require((secondCall..<(frames - 480)).firstIndex { f in !differs[f..<(f + 480)].contains(true) })
         #expect(again - secondCall <= lead + 4_096 + 480 + 240)
-        print("Queued at the first choice \(deep) frames; heard after \(first - firstCall) frames; next switch heard after \(again - secondCall) frames (lead \(lead)); underruns \(engine.snapshot.underruns)")
+        print("Queued when the mix was chosen \(deep) frames; heard after \(heard - chosenAt) frames; next switch heard after \(again - secondCall) frames (lead \(lead)); underruns \(engine.snapshot.underruns)")
     }
 }

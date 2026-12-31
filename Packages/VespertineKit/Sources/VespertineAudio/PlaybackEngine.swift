@@ -2308,7 +2308,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let scene = decoding.decoder as? SceneMixDecoding {
             let mix = shared.withLock { $0.sceneMix }
             // Off keeps the ordinary lead, the whole ring. A chosen mix keeps a short one so the
-            // next switch is heard soon: what is already queued plays out first, so the lead
+            // next switch is heard soon: what is already queued plays out before it, so the lead
             // shrinks without a gap. It keeps the prefill and time for a gapless open.
             if mix != .off || scene.comparison.active {
                 let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
