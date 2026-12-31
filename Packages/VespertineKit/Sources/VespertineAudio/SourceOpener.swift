@@ -325,18 +325,31 @@ enum SourceOpener {
                                       channels: Int(asbd.mChannelsPerFrame))
             return ProbedSource(url: url, format: format, decoderName: String(localized: "Native DSD reader", comment: "The decoder, in the signal path."), pcm: nil, dsd: decoder)
         }
-        func objectRender() -> ProbedSource? {
+        // An object renderer that fails to open leaves the song to the channel decoder, unless the reads were given up (a seek
+        // or skip replaced this one): then nothing opens, as the engine keeps what it opened for the next seek.
+        func renderer<Decoder>(_ open: () throws -> Decoder) throws -> Decoder? {
+            do {
+                return try open()
+            } catch {
+                if error is CancellationError || NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+                return nil
+            }
+        }
+        func objectRender() throws -> ProbedSource? {
             guard renderDolbyObjects, NetworkPlaybackCache.lookup(url)?.isComplete != false,
-                  let source = try? BitstreamDecoder.frameSource(url: url, stream: audioStream) else { return nil }
-            let decoder = JOCDecoder(url: url, source: source, stream: audioStream, sceneLayout: sceneLayout)
-            guard (try? decoder.open()) != nil else { return nil }
+                  let decoder = try renderer({ () throws -> JOCDecoder in
+                      let source = try BitstreamDecoder.frameSource(url: url, stream: audioStream)
+                      let decoder = JOCDecoder(url: url, source: source, stream: audioStream, sceneLayout: sceneLayout)
+                      try decoder.open()
+                      return decoder
+                  }) else { return nil }
             var format = SourceFormat(encoding: .lossy, codec: DolbyAtmos.codecName, sampleRate: 48_000, bitDepth: nil, channels: sceneLayout.roles.count)
             format.bedChannels = decoder.bedChannels
             return ProbedSource(url: url, format: format, decoderName: "OpenJOC · E-AC-3 JOC · \(sceneLayout.rawValue) object render", pcm: decoder, dsd: nil)
         }
         if ["ec3", "eac3"].contains(ext) || (DolbyAC4.containerExtensions.contains(ext)
             && MP4.audioDescription(url, configuration: false)?.entry == "ec-3"),
-           let objects = objectRender() { return objects }
+           let objects = try objectRender() { return objects }
         func openFFmpeg() throws -> ProbedSource {
             let decoder = FFmpegDecoder(url: url, stream: audioStream)
             try decoder.open()
@@ -344,11 +357,14 @@ enum SourceOpener {
             let format = SourceFormat(encoding: d.lossless ? .pcm : .lossy, codec: d.codec, sampleRate: d.sampleRate,
                                       bitDepth: d.bits, channels: d.channels)
             if d.codec == "Dolby Digital Plus", !["ec3", "eac3"].contains(ext),
-               let objects = objectRender() { return objects }
+               let objects = try objectRender() { return objects }
             if renderDolbyObjects, renderTrueHDObjects, d.codec == "Dolby Atmos (TrueHD)", d.sampleRate == 48_000,
                NetworkPlaybackCache.lookup(url)?.isComplete != false,
-               let objects = try? TrueHDObjectDecoder(url: url, stream: audioStream),
-               (try? objects.open()) != nil {
+               let objects = try renderer({ () throws -> TrueHDObjectDecoder in
+                   let objects = try TrueHDObjectDecoder(url: url, stream: audioStream)
+                   try objects.open()
+                   return objects
+               }) {
                 var rendered = SourceFormat(encoding: .pcm, codec: d.codec, sampleRate: d.sampleRate, bitDepth: nil,
                                             channels: Int(objects.processingFormat.channelCount))
                 rendered.bedChannels = d.channels
