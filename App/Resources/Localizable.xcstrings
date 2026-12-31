@@ -616513,6 +616513,36 @@
         }
       }
     },
+    "Channel mix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Channel mix"
+          }
+        }
+      }
+    },
+    "Compare mixes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare mixes"
+          }
+        }
+      }
+    },
+    "Objects": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objects"
+          }
+        }
+      }
+    },
     "Compare": {
       "localizations": {
         "am": {
