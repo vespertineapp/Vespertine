@@ -560,6 +560,13 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// The comparison choice last given to the decoder, and the ring frame from which it is heard.
     private var appliedSceneMix = SceneMix.off
     private var sceneMixHeardFrom: UInt64 = 0
+    /// The choice heard before `sceneMixHeardFrom`.
+    private var sceneMixBefore = SceneMix.off
+
+    /// The choice heard at the output's read position `read`.
+    private func heardSceneMix(read: UInt64) -> SceneMix {
+        read >= sceneMixHeardFrom ? appliedSceneMix : sceneMixBefore
+    }
     /// The song and choice whose queue could not be taken back: it plays out, and isn't tried again for that choice.
     private var takeBackRefused: (item: UUID, mix: SceneMix)?
     /// Ring frames of this session whose samples a transition changed (mixed or faded).
@@ -1662,6 +1669,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             session?.flush()
         }
         mark("output")
+        // The ring counts from 0 again (a new output, or `flush`). A choice that was still waiting to be heard in the song
+        // before is given to this song's decoder from its start below, so nothing of it is waiting any more.
+        sceneMixHeardFrom = 0
         guard let session else { return }
         unusedProbe = nil   // its decoder is about to be used
         let reused = carry.flatMap { $0.mode == plan.mode && $0.probed === probed ? $0.decoder : nil }
@@ -1670,6 +1680,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let scene = decoder as? SceneMixDecoding, !isStreaming(item) {
             scene.comparison.mode = shared.withLock { $0.sceneMix }
             appliedSceneMix = scene.comparison.mode
+            sceneMixBefore = appliedSceneMix
         }
         mark(reused == nil ? "decoder" : "decoder (kept open)")
         var actualOffset = 0.0
@@ -2336,7 +2347,10 @@ public final class PlaybackEngine: @unchecked Sendable {
                 let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
                 guard session.readableFrames < lead else { return false }
             }
-            if scene.comparison.mode != mix || appliedSceneMix != mix { sceneMixHeardFrom = session.totalWritten }
+            if scene.comparison.mode != mix || appliedSceneMix != mix {
+                sceneMixBefore = heardSceneMix(read: session.totalRead)
+                sceneMixHeardFrom = session.totalWritten
+            }
             scene.comparison.mode = mix
             appliedSceneMix = mix
         }
@@ -2393,6 +2407,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         decoding.decoder = fresh
         decoding.resume(afterProducing: cut - segment.startRingFrame)
+        sceneMixBefore = heardSceneMix(read: read)
         sceneMixHeardFrom = cut
         return true
     }
@@ -3087,6 +3102,11 @@ public final class PlaybackEngine: @unchecked Sendable {
         if segment?.handoffs.onBed(at: position) == true {
             path?.sceneMix = nil
             path?.decoderName = String(localized: "Object audio was interrupted. Playing the channel bed.")
+            path?.channelMixHeard = true
+        } else if path?.sceneMix != nil, heardSceneMix(read: read) == .channels {
+            // Chosen and heard: the channel mix plays, not the objects the decoder's name is about.
+            path?.channelMixHeard = true
+            if let name = path?.channelMixDecoderName { path?.decoderName = name }
         }
         if path?.plan.mode == .pcm {
             if let db = settings.digitalVolume(for: sessionDevice) { path?.volume = .digital(dB: db) }

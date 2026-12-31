@@ -24,6 +24,8 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
         return (recovery?.handoffs ?? SceneHandoffs()).trimmed(by: trim)
     }
     var concealedFrames: Int { recovery?.concealedFrames ?? 0 }
+    /// Channels of the stream's own channel mix, once a packet was decoded (`open` decodes the first).
+    var bedChannels: Int? { recovery?.bedChannels }
     let sceneLayout: ImmersiveLayout
     private let channels: Int
     private var cursor = 0
@@ -150,12 +152,46 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
         guard isOpen, frame >= 0, frame <= length else { throw DTSError.decoding }
         if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
         if frame == length { position = frame; return }
-        // A preroll starting after a damaged update would silently re-enable
-        // objects and miss the level measured before the handoff.
+        // Rendering the whole song up to the frame took seconds. As in 1.4.8, start a fresh renderer a short way before
+        // it: from there on it gives the samples of one that ran from the start.
+        let from = Self.prerollStart(before: frame)
+        if from > 0 {
+            do {
+                if try preroll(from: from, to: frame) { return }
+            } catch {
+                if error is CancellationError || NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+            }
+        }
+        // A renderer that can't start there, or damage in the stretch before the frame, needs the song from its start:
+        // the level measured before the damage is what the channel mix plays at.
         guard try source.seek(toSample: 0) == 0 else { throw DTSError.decoding }
         try reset()
         try prime()
         position = 0
+        try advance(to: frame)
+    }
+
+    /// A whole number of packets (1536 frames) and of the comparison's level blocks (2400), so the blocks fall where they
+    /// do from the start. One of them at least comes before the frame, which also settles the comparison's filters.
+    static let prerollStretch: Int64 = 38_400
+
+    static func prerollStart(before frame: Int64) -> Int64 {
+        max(0, frame / prerollStretch - 1) * prerollStretch
+    }
+
+    /// False, with nothing to hand out yet, where the stretch had damage or the renderer gave nothing.
+    private func preroll(from start: Int64, to frame: Int64) throws -> Bool {
+        guard try source.seek(toSample: start) == start else { return false }
+        try reset()
+        recovery?.begin(at: start)
+        try prime()
+        position = start
+        try advance(to: frame)
+        guard let recovery, recovery.rendered, recovery.handoffs.bedStart == nil, recovery.concealedFrames == 0 else { return false }
+        return true
+    }
+
+    private func advance(to frame: Int64) throws {
         if comparison.active { return try replayMix(to: frame) }
         while position < frame {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
