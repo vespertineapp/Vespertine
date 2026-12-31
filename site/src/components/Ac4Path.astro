@@ -1,0 +1,10 @@
+---
+// The AC-4 decoder's path, after the project's own diagram (docs/images/path-*.svg): packets become a presentation,
+// then channel or object signals, then timed PCM for the speakers. Drawn in the site's colours.
+---
+<ol class="ac4-path" aria-label="From AC-4 packets to speakers">
+  <li><span>01</span><b>Packets</b><small>Sync stream, MP4 or MPEG-TS</small></li>
+  <li><span>02</span><b>Presentation</b><small>Language, layout, clock</small></li>
+  <li><span>03</span><b>Channels or objects</b><small>Beds, direct objects, A-JOC</small></li>
+  <li><span>04</span><b>Speakers</b><small>Timed float PCM, up to 9.1.6</small></li>
+</ol>
