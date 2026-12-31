@@ -19,9 +19,12 @@ final class HeldReads: Sendable {
     var most: Int { counts.withLock { $0.most } }
     var reads: Int { counts.withLock { $0.reads } }
 
-    /// Runs `body` with every read of a `PlaybackFile` marked.
+    /// Runs `body` with every read marked of each `PlaybackFile` it opens on this thread.
     func during<T>(_ body: () throws -> T) rethrows -> T {
-        try PlaybackFile.$onRead.withValue({ self.mark() }) { try body() }
+        let hooks: NSMutableDictionary = Thread.current.threadDictionary
+        hooks[PlaybackFile.ReadHook.key] = PlaybackFile.ReadHook { self.mark() }
+        defer { hooks.removeObject(forKey: PlaybackFile.ReadHook.key) }
+        return try body()
     }
 
     /// Leaves an autoreleased object in the current pool, alive until that pool drains.
