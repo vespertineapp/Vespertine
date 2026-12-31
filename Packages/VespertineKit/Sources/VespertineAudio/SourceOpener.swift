@@ -102,6 +102,8 @@ final class ProbedSource: @unchecked Sendable {
     }
     var iamfOutput: IAMFOutput? { (pcm as? IAMFDecoder)?.output }
     var systemAtmos: Bool { format.canUseSystemAtmos }
+    /// The TrueHD object render this source plays through, if it is one.
+    var trueHDObjects: TrueHDObjectDecoder? { pcm as? TrueHDObjectDecoder }
     fileprivate var selectedStream: Int? { (pcm as? FFmpegDecoder)?.stream ?? (pcm as? JOCDecoder)?.stream ?? (pcm as? TrueHDObjectDecoder)?.stream }
 
     // Owned by the engine's decoder thread. Preflight only on a requested receiver route,

@@ -341,6 +341,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         var snapshot = EngineSnapshot()
         var sceneMix = SceneMix.off
         var settings = EngineSettings()
+        /// Where the newest seek goes, from when it is asked for until the engine thread has handled it: the snapshot says
+        /// so meanwhile, not where the song was, however long the seek takes (a share, a song decoded up to the new place).
+        var seekTarget: TimeInterval?
     }
 
     private let shared = Locked(Shared())
@@ -725,7 +728,12 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func seek(to seconds: TimeInterval) {
         guard seconds.isFinite else { return }
         fadeOutNow(pausing: false)
-        post(.seek(max(0, seconds)))
+        let target = max(0, seconds)
+        shared.withLock { s in
+            s.seekTarget = target
+            if s.snapshot.item != nil { s.snapshot.position = s.snapshot.duration > 0 ? min(target, s.snapshot.duration) : target }
+        }
+        post(.seek(target))
     }
     /// Discards decoded look-ahead after the play order changes.
     /// The queue changed. `reloadCurrent` reopens the song that's playing (e.g. its gain changed);
@@ -992,6 +1000,12 @@ public final class PlaybackEngine: @unchecked Sendable {
         batchRest.contains(where: matches) || shared.withLock { $0.commands.contains(where: matches) }
     }
 
+    /// Another song or stop: a seek asked for before it is moot, one asked for since still to come.
+    private func endSeekTarget() {
+        guard !commandPending({ if case .seek = $0 { true } else { false } }) else { return }
+        shared.withLock { $0.seekTarget = nil }
+    }
+
     /// Another song (or stop) was asked for while this one was opening: finishing it would only delay that.
     private var superseded: Bool { commandPending { switch $0 { case .play, .stop: true; default: false } } }
     private struct Superseded: Error {}
@@ -1175,6 +1189,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         case .barrier(let done):
             done.signal()
         case .play(let item):
+            endSeekTarget()
             if blendSkip(to: item) { return }
             awaitFadeOut()
             shared.withLock { $0.snapshot.lastError = nil }
@@ -1214,6 +1229,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 start(parked.item, at: parked.position, autoplay: true)
             }
         case .stop:
+            endSeekTarget()
             awaitFadeOut()
             carried = nil
             teardown(releaseHog: true, idle: true)
@@ -1224,9 +1240,17 @@ public final class PlaybackEngine: @unchecked Sendable {
             lastAudibleSegmentID = nil
             releaseStaging()
         case .seek(let seconds):
+            // Handled: from now on the snapshot says where the song is. A newer seek keeps its own target.
+            defer { shared.withLock { if $0.seekTarget == seconds { $0.seekTarget = nil } } }
             guard let current = currentItem() else { return }
             let resume = state == .playing || awaitingDevice != nil
             awaitFadeOut()
+            // A TrueHD object render seeks where it is: the song isn't opened again (a raw stream is read to its end to
+            // measure it), and its render and level stay for the seek (see `TrueHDObjectDecoder.seek`).
+            if let d = decoding, d.item.id == current.id, d.probed.trueHDObjects != nil, d.decoder.supportsSeeking,
+               d.path.plan.mode != .bitstream {
+                carried = (current.id, d.probed, d.decoder, d.path.plan.mode)
+            }
             teardownDecoding()
             session?.flush()
             parked = nil
@@ -1677,6 +1701,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         let reused = carry.flatMap { $0.mode == plan.mode && $0.probed === probed ? $0.decoder : nil }
         carried = nil
         let decoder = try reused ?? SourceOpener.decoder(for: probed, plan: plan, item: item)
+        // Played here: a seek in TrueHD objects plays the channel mix at once while the objects catch up.
+        probed.trueHDObjects?.seeksQuickly = true
         if let scene = decoder as? SceneMixDecoding, !isStreaming(item) {
             scene.comparison.mode = shared.withLock { $0.sceneMix }
             appliedSceneMix = scene.comparison.mode
@@ -2343,7 +2369,8 @@ public final class PlaybackEngine: @unchecked Sendable {
             // Off keeps the ordinary lead, the whole ring. A chosen mix keeps a short one so the
             // next switch is heard soon. Where the queue could not be taken back, it plays out
             // before the choice, so the lead shrinks without a gap. It keeps the prefill and time for a gapless open.
-            if mix != .off || scene.comparison.active {
+            // So does the channel mix while the objects catch up after a seek, so they are heard soon after they are back.
+            if mix != .off || scene.comparison.active || scene.catchingUp {
                 let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
                 guard session.readableFrames < lead else { return false }
             }
@@ -3099,7 +3126,12 @@ public final class PlaybackEngine: @unchecked Sendable {
         let segment = audibleSegment(read: read)
         let position = position(in: segment, read: read)
         var path = segment?.path
-        if segment?.handoffs.onBed(at: position) == true {
+        if segment?.handoffs.catchingUp(at: position) == true {
+            // After a seek in TrueHD the stream's own channel mix plays until the objects have caught up: named as the
+            // channel mix that is heard, not as damage.
+            path?.channelMixHeard = true
+            if let name = path?.channelMixDecoderName { path?.decoderName = name }
+        } else if segment?.handoffs.onBed(at: position) == true {
             path?.sceneMix = nil
             path?.decoderName = String(localized: "Object audio was interrupted. Playing the channel bed.")
             path?.channelMixHeard = true
@@ -3182,6 +3214,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             s.snapshot.item = segment?.item ?? system?.item ?? parkedItem?.item
             s.snapshot.position = segment == nil && system == nil ? (parkedItem?.position ?? 0) : position
             s.snapshot.duration = segment?.durationSeconds ?? system?.duration ?? s.snapshot.duration
+            if let target = s.seekTarget, s.snapshot.item != nil {
+                s.snapshot.position = s.snapshot.duration > 0 ? min(target, s.snapshot.duration) : target
+            }
             s.snapshot.systemRendering = system?.rendering
             s.snapshot.bedMeters = bed
             s.snapshot.signalPath = path

@@ -8,6 +8,16 @@ struct SceneHandoffs: Sendable {
     var bedStart: Int64?
     var objectStart: Int64?
     var finalBed: Int64?
+    /// After a seek in TrueHD whose objects are rendered here: the stream's own channel mix plays from `catchUpStart` while
+    /// the objects are decoded up to it in the background, until `catchUpEnd` (nil: not back yet). Not damage.
+    var catchUpStart: Int64?
+    var catchUpEnd: Int64?
+
+    /// The channel mix plays while the objects catch up after a seek.
+    func catchingUp(at seconds: Double) -> Bool {
+        guard let catchUpStart, seconds >= Double(catchUpStart) / 48_000 else { return false }
+        return catchUpEnd.map { seconds < Double($0 + 240) / 48_000 } ?? true
+    }
 
     func onBed(at seconds: Double) -> Bool {
         if let finalBed, seconds >= Double(finalBed) / 48_000 { return true }
@@ -18,7 +28,9 @@ struct SceneHandoffs: Sendable {
     func trimmed(by frames: Int64) -> Self {
         Self(bedStart: bedStart.map { max(0, $0 - frames) },
              objectStart: objectStart.map { $0 - frames },
-             finalBed: finalBed.map { max(0, $0 - frames) })
+             finalBed: finalBed.map { max(0, $0 - frames) },
+             catchUpStart: catchUpStart.map { max(0, $0 - frames) },
+             catchUpEnd: catchUpEnd.map { max(0, $0 - frames) })
     }
 }
 
@@ -103,6 +115,13 @@ final class SceneRecovery: SceneRecoveryReporting {
 
     private(set) var rendered = false
     private(set) var concealedFrames = 0
+
+    /// The level of the objects over the channel mix measured so far, as the channel mix after damage would play at it now
+    /// (within half and twice). nil until a tenth of a second has been measured.
+    var measuredGain: Float? {
+        guard released + Int64(scene.count / channels) >= 4800, sceneEnergy > 1e-7, bedEnergy > 1e-7 else { return nil }
+        return Float(max(0.5, min(2, sqrt(sceneEnergy / bedEnergy))))
+    }
 
     init(trueHD: Bool, layout: ImmersiveLayout) throws {
         guard let decoder = nff_bed_open(trueHD) else { throw DTSError.decoding }

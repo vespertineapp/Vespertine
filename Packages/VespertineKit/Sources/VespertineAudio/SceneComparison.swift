@@ -15,10 +15,14 @@ protocol SceneMixDecoding: PCMDecoding {
     /// A second decoder of the same file that has decoded up to `frame` with the comparison on, showing objects, and
     /// whose objects from there are this one's samples. nil where that can't be done; this decoder is left as it was.
     func continuation(at frame: Int64) throws -> SceneMixDecoding?
+    /// The channel mix plays while the objects catch up after a seek: the queue is kept short, so they are heard soon
+    /// after they are back.
+    var catchingUp: Bool { get }
 }
 
 extension SceneMixDecoding {
     func continuation(at frame: Int64) throws -> SceneMixDecoding? { nil }
+    var catchingUp: Bool { false }
 }
 
 extension SceneMixDecoding {
@@ -78,6 +82,21 @@ final class SceneComparison {
         gain = nil
         fallbackRamp = nil
         handoff = nil
+    }
+
+    /// Takes on everything `other` has measured and queued (its filters, level, block and fade), keeping this one's choice:
+    /// the comparison of a TrueHD render that caught up in the background, handed to the decoder the engine holds.
+    func take(_ other: SceneComparison) {
+        guard other !== self, other.channels == channels else { return }
+        objectFilters = other.objectFilters
+        mixFilters = other.mixFilters
+        scene = other.scene
+        bed = other.bed
+        cursor = other.cursor
+        phase = other.phase
+        gain = other.gain
+        fallbackRamp = other.fallbackRamp
+        handoff = other.handoff
     }
 
     func append(_ samples: ArraySlice<Float>, mix: ArraySlice<Float>, fallback: Float? = nil) throws {
