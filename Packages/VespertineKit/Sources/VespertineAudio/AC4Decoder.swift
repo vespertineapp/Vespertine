@@ -38,11 +38,15 @@ private func readBytes(_ input: AC4Input, _ offset: UInt64, _ bytes: UnsafeMutab
 
 /// `count` bytes of `file` at `offset` (fewer at the end), nil on an error.
 func readFile(_ file: PlaybackFile, _ offset: Int64, _ count: Int) -> [UInt8]? {
-    do {
-        guard offset >= 0 else { return nil }
-        if file.currentOffset() != UInt64(offset) { try file.seek(toOffset: UInt64(offset)) }
-        return try file.read(upToCount: count).map { [UInt8]($0) } ?? []
-    } catch { return nil }
+    // FileHandle hands out autoreleased buffers: without a pool per read, indexing a long transport stream on one thread held
+    // every byte read until the open returned.
+    autoreleasepool {
+        do {
+            guard offset >= 0 else { return nil }
+            if file.currentOffset() != UInt64(offset) { try file.seek(toOffset: UInt64(offset)) }
+            return try file.read(upToCount: count).map { [UInt8]($0) } ?? []
+        } catch { return nil }
+    }
 }
 
 private func readBytes(_ file: PlaybackFile, _ offset: UInt64, _ bytes: UnsafeMutablePointer<UInt8>, _ count: Int32) -> Int32 {

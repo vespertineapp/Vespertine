@@ -7,6 +7,7 @@
 //
 
 import AVFAudio
+import Darwin
 import Foundation
 import Testing
 @testable import VespertineAudio
@@ -263,6 +264,27 @@ struct AC4TransportTests {
         #expect(opening >= size && opening < size + (2 << 20), "\(opening) of \(size)")
         #expect(decoder.length == Int64(2 * Self.frames.count * 2048))
         try decoder.close()
+    }
+
+    @Test("Indexing a long transport stream doesn't hold what it read: memory stays far below the file's size")
+    func longFileMemory() throws {
+        let url = try Self.long(filler: 256 << 20)
+        defer { try? FileManager.default.removeItem(at: url) }
+        func resident() -> Int64 {
+            var info = mach_task_basic_info()
+            var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
+            let result = withUnsafeMutablePointer(to: &info) {
+                $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count) }
+            }
+            return result == KERN_SUCCESS ? Int64(info.resident_size) : 0
+        }
+        let decoder = AC4Decoder(url: url, transportPID: 0x102)
+        let before = resident()
+        try decoder.open()
+        let grown = resident() - before
+        try decoder.close()
+        // Each read is let go of at once; before, every byte read stayed until the open returned (the whole file).
+        #expect(grown < 96 << 20, "\(grown >> 20) MiB for a \(256 + 0) MiB stream")
     }
 
     @Test("A new song or a stop gives up the scan of a long transport stream; a read that fails doesn't play a shorter song")
