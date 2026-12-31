@@ -2295,9 +2295,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             return true
         }
         if let scene = decoding.decoder as? SceneMixDecoding {
-            // A normal ring can contain a whole short track. Keep a small
-            // lead here so a local switch reaches the playhead promptly.
-            let lead = max(Int(session.applied.sampleRate * 0.15), Int(session.applied.bufferFrames) * 4)
+            // Preserve the local prefill and allow time for a gapless open.
+            // Filling the entire ring could queue a whole track before a switch.
+            let lead = max(Int(session.applied.sampleRate * 0.35), Int(session.applied.bufferFrames) * 4)
             guard session.readableFrames < lead else { return false }
             scene.comparison.mode = shared.withLock { $0.sceneMix }
         }

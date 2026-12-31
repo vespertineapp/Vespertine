@@ -63,7 +63,10 @@ final class SceneRecovery: SceneRecoveryReporting {
     private var checkedFrames = 0
     private(set) var verifying = false
     var waitingForAudio: Bool { verifying && checkedFrames == 0 }
-    var canTry: Bool { onBed && objectStart == nil && !verifying && attempts < 3 && concealedFrames == 0 }
+    var canTry: Bool {
+        onBed && objectStart == nil && !verifying && attempts < 3 && concealedFrames == 0
+            && scene.isEmpty && bed.count <= 1536 * channels
+    }
 
     func beginVerification(frames: Int) {
         guard canTry, (1...1536).contains(frames) else { return }
@@ -160,11 +163,14 @@ final class SceneRecovery: SceneRecoveryReporting {
     private func verify(_ samples: [Float], frames: Int?, restart: Bool, end: Bool) -> [Float] {
         guard verifying, concealedFrames == 0, let frames, (0...4096).contains(frames),
               frames * channels <= samples.count, scene.count + frames * channels <= bed.count,
+              // A stalled candidate must yield its queued bed before it can
+              // exhaust the packet reader's refill or allocation budget.
+              bed.count - scene.count - frames * channels <= 4096 * channels,
               samples.prefix(frames * channels).allSatisfy({ abs($0) <= 64 }),
               !end || scene.count + frames * channels == bed.count else {
             return abandon()
         }
-        if scene.isEmpty, checkedFrames < Self.dwell || !restart {
+        if scene.isEmpty && (checkedFrames < Self.dwell || !restart) {
             if end { return abandon() }
             checkedFrames += frames
             return releaseBed(frames * channels)
