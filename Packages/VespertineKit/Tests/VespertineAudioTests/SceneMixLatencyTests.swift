@@ -85,7 +85,10 @@ struct SceneMixLatencyTests {
 
     static func differs(_ captured: [Float], _ reference: [Float], _ map: [Int?], _ f: Int) -> Bool {
         guard f < map.count, let r = map[f] else { return false }
-        return (0..<12).contains { abs(captured[f * 12 + $0] - reference[r * 12 + $0]) > 1e-6 }
+        return (0..<12).contains { (c: Int) -> Bool in
+            let difference: Float = captured[f * 12 + c] - reference[r * 12 + c]
+            return abs(difference) > 1e-6
+        }
     }
 
     /// The earliest captured frame at or after `from` whose music differs from the reference.

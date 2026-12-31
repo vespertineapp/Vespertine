@@ -413,7 +413,10 @@ extension SceneMixTests {
             try #require(pcm.frameLength > 0)
             let offset = differs.count
             for i in 0..<Int(pcm.frameLength) {
-                differs.append((0..<12).contains { abs(captured[(offset + i) * 12 + $0] - pcm.floatChannelData![$0][i]) > 1e-6 })
+                differs.append((0..<12).contains { (c: Int) -> Bool in
+                    let difference: Float = captured[(offset + i) * 12 + c] - pcm.floatChannelData![c][i]
+                    return abs(difference) > 1e-6
+                })
             }
         }
         // Skip the opening 50 ms, where a start may ramp in.

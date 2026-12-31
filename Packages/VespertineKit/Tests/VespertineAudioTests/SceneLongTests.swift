@@ -122,7 +122,10 @@ struct SceneLongTests {
     static func loudness(_ segments: ArraySlice<Double>) -> Double {
         let s = Array(segments)
         guard s.count >= 4 else { return -.infinity }
-        let blocks = (0...(s.count - 4)).map { (s[$0] + s[$0 + 1] + s[$0 + 2] + s[$0 + 3]) / 4 }
+        let blocks: [Double] = (0...(s.count - 4)).map { (i: Int) -> Double in
+            let sum: Double = s[i..<(i + 4)].reduce(0, +)
+            return sum / 4
+        }
         func lufs(_ p: Double) -> Double { -0.691 + 10 * log10(max(p, 1e-30)) }
         let absolute = blocks.filter { lufs($0) > -70 }
         guard !absolute.isEmpty else { return -.infinity }
@@ -326,7 +329,11 @@ struct SceneLongTests {
             var ignored: [String] = []
             let (worst, _) = Self.windows(reference.segments, run.segments, lines: &ignored, label: nil)
             func at(_ v: Int64?) -> String { v.map { String(format: "%.2f s", Double($0) / 48_000) } ?? "-" }
-            lines.append("damage at \(plan.map { String(format: "%.1f s", $0 * Double(frames) / 48_000) }.joined(separator: ", ")): channels from \(at(handoffs.bedStart)), objects back at \(at(handoffs.objectStart)), channels to the end from \(at(handoffs.finalBed)); largest error after the return \(tail); largest 10 s loudness change against the clean input \(String(format: "%.4f", worst)) LU; allocated memory change from 20 s to the end \(late) KiB; cpu \(String(format: "%.2f", run.cpu * 1000 / (Double(frames) / 48_000))) ms per audio second")
+            let places: [String] = plan.map { (part: Double) -> String in
+                let seconds: Double = part * Double(frames) / 48_000
+                return String(format: "%.1f s", seconds)
+            }
+            lines.append("damage at \(places.joined(separator: ", ")): channels from \(at(handoffs.bedStart)), objects back at \(at(handoffs.objectStart)), channels to the end from \(at(handoffs.finalBed)); largest error after the return \(tail); largest 10 s loudness change against the clean input \(String(format: "%.4f", worst)) LU; allocated memory change from 20 s to the end \(late) KiB; cpu \(String(format: "%.2f", run.cpu * 1000 / (Double(frames) / 48_000))) ms per audio second")
             #expect(handoffs.bedStart != nil)
             #expect(tail < 1e-6)
         }
