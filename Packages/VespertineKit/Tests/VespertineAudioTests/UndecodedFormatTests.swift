@@ -83,7 +83,8 @@ struct UndecodedFormatTests {
         let dir = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }
         let ac4 = dir.appendingPathComponent("x.ac4"), mhas = dir.appendingPathComponent("x.mhas"), junk = dir.appendingPathComponent("y.ac4")
-        try Data([0xAC, 0x40, 0x00, 0x20, 1, 2, 3, 4]).write(to: ac4)
+        // The header of a 25 fps stream, then nothing to decode. A rate the decoder can't take is named instead (DolbyAC4Tests).
+        try Data([0xAC, 0x40, 0x00, 0x20, 0x00, 0x04, 0x80, 0x00]).write(to: ac4)
         try Data([0xC0, 0x01, 0xA5, 0x08, 1, 2, 3, 4]).write(to: mhas)
         try Data("not a stream at all".utf8).write(to: junk)
         #expect(SourceOpener.supportedExtensions.isSuperset(of: ["ac4", "mhas"]))
