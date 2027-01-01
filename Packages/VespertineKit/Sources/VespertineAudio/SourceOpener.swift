@@ -511,7 +511,10 @@ enum SourceOpener {
                                   sampleRate: processing.mSampleRate, bitDepth: bits,
                                   channels: Int(processing.mChannelsPerFrame))
         var name = decoderName(for: raw)
-        if lossless, (2...32).contains(format.channels), [16, 20, 24, 32].contains(bits ?? 0) {
+        // libsndfile also marks floating-point WAV and AIFF as lossy.
+        let floatPCM = processing.mFormatFlags & kAudioFormatFlagIsFloat != 0
+            && ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff", "aifc", "caf"].contains(ext)
+        if (2...32).contains(format.channels), floatPCM || lossless && [16, 20, 24, 32].contains(bits ?? 0) {
             let start = try PCMCarrier.start(decoder)
             if let carrier = start.dolbyE {
                 guard decodeDolbyE else { throw SourceOpenerError.undecodable(.dolbyE, url) }

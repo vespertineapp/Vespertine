@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import AVFAudio
 import Foundation
 import Testing
 @testable import VespertineAudio
@@ -21,6 +22,28 @@ struct CarrierScreenTests {
             #expect(DTSDecoder.streamStart(samples) == nil)
             #expect(DolbyECarrier.find(samples) == nil)
         }
+    }
+
+    @Test(arguments: [AVAudioCommonFormat.pcmFormatInt32, .pcmFormatFloat32, .pcmFormatFloat64])
+    func wideWords(_ type: AVAudioCommonFormat) throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let words = try IEC61937.burst(type: IEC61937.typeAC3, payload: [11, 119], lengthInBytes: false, period: 1536)
+        func write(_ encoded: Bool) throws {
+            let format = try #require(AVAudioFormat(commonFormat: type, sampleRate: 48_000, channels: 2, interleaved: true))
+            let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 3072))
+            buffer.frameLength = 3072
+            let planes = try #require(buffer.floatChannelData)
+            for i in 0..<3072 {
+                for c in 0...1 { planes[c][i] = encoded ? Float(words[(2 * i + c) % words.count]) / 32768 : 0.125 }
+            }
+            try file.write(from: buffer)
+        }
+        try write(false)
+        #expect(try SourceOpener.probe(url).format.channels == 2)
+        try write(true)
+        #expect(throws: DTSError.self) { _ = try SourceOpener.probe(url) }
     }
 
     @Test func wideCapture() {
@@ -85,5 +108,10 @@ struct CarrierScreenTests {
         }
         try GoldenFixtures.writeWAV(ints: channels, bits: 16, rate: 48_000, to: url)
         #expect(try SourceOpener.probe(url).format.codec == "DTS")
+        if offset == 24_000 {
+            let silent = [Int32](repeating: 0, count: channels[0].count)
+            try GoldenFixtures.writeWAV(ints: [silent, silent] + channels.map { $0.map { $0 << 8 } }, bits: 24, rate: 48_000, to: url)
+            #expect(throws: DTSError.self) { _ = try SourceOpener.probe(url) }
+        }
     }
 }

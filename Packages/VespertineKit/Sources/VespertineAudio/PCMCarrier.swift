@@ -25,6 +25,12 @@ enum PCMCarrier {
         if let e = DolbyECarrier.find(samples) {
             return (nil, DolbyECarrier(pair: e.pair, offset: Int(skipped) + e.offset, bits: e.bits))
         }
+        if samples.count > 2 {
+            for c in 1..<samples.count where DTSDecoder.streamStart([samples[c - 1], samples[c]]) != nil {
+                throw DTSError.unsupported("DTS")
+            }
+            return (nil, nil)
+        }
         return (DTSDecoder.streamStart(samples).map { skipped + $0 }, nil)
     }
 
