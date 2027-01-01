@@ -335,8 +335,9 @@ struct SignalPathView: View {
                           detail: detail, value: "PCM", tone: .changed))
         }
         if path.concealedFrames > 0 {
-            s.append(Step(title: String(localized: "Damaged audio"), detail: String(localized: "Frames missing or damaged in the image, played as silence"),
-                          value: "\(path.concealedFrames) × 1/75 s", tone: .changed))
+            let detail = src.encoding == .dsd ? String(localized: "Frames missing or damaged in the image, played as silence") : ""
+            let duration = path.concealedDuration.map { $0.formatted(.number.precision(.fractionLength(0...6))) + " s" }
+            s.append(Step(title: String(localized: "Damaged audio"), detail: detail, value: duration ?? "", tone: .changed))
         }
         if let limited = path.limitedPeaks {
             s.append(Step(title: String(localized: "Loud peaks turned down", comment: "Signal path step: decoded Dolby audio whose peaks would clip was turned down for a moment."),

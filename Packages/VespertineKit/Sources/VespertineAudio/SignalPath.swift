@@ -54,8 +54,22 @@ public struct SignalPath: Sendable, Hashable {
     public var group: GroupSignalPath? = nil
     /// Shared mode only: another app is sending sound to the same device right now, so macOS mixes it in.
     public var otherAppsPlaying = false
-    /// Frames of this track the decoder played as silence because the file is damaged there (SACD images).
+    /// Decoder units affected by damage. Packet counts alone do not tell us a duration.
     public var concealedFrames = 0
+
+    public var concealedDuration: TimeInterval? {
+        guard concealedFrames > 0 else { return nil }
+        if source.encoding == .dsd { return Double(concealedFrames) / 75 }
+        if plan.mode == .pcm, source.sampleRate > 0, source.bedChannels != nil || decoderName.hasPrefix("OpenJOC") {
+            return Double(concealedFrames) / source.sampleRate
+        }
+        return nil
+    }
+
+    private var damageBadge: String {
+        source.encoding == .dsd ? String(localized: "DAMAGED FRAMES SILENCED", comment: "Status badge (short, uppercase).")
+            : String(localized: "Damaged audio").localizedUppercase
+    }
     /// Frames of this track in which a decoded Dolby peak that would have passed full scale was turned down (`PeakGuardDecoder`).
     /// Every other sample is as decoded.
     public var limitedFrames = 0
@@ -325,7 +339,7 @@ public struct SignalPath: Sendable, Hashable {
         if let transition, transition.audible { return transition.badge }
         if let group {
             if isBitPerfect { return String(localized: "BIT-PERFECT", comment: "Status badge (short, uppercase).") }
-            if concealedFrames > 0 { return String(localized: "DAMAGED FRAMES SILENCED", comment: "Status badge (short, uppercase).") }
+            if concealedFrames > 0 { return damageBadge }
             if speed != 1 { return Self.speedBadge(speed) }
             if faderRamping || modifiesSamples, group.stage == .none { return String(localized: "DIGITAL GAIN", comment: "Status badge (short, uppercase).") }
             return group.badges.first { $0 != "BIT-PERFECT" && $0 != "SPEAKER GROUP" } ?? "SPEAKER GROUP"
@@ -339,7 +353,7 @@ public struct SignalPath: Sendable, Hashable {
             case .pcm: return String(localized: "BIT-PERFECT", comment: "Status badge (short, uppercase).")
             }
         }
-        if concealedFrames > 0 { return String(localized: "DAMAGED FRAMES SILENCED", comment: "Status badge (short, uppercase).") }
+        if concealedFrames > 0 { return damageBadge }
         if plan.spatial != .off {
             return plan.spatial == .headTracked ? String(localized: "SPATIAL · HEAD TRACKED", comment: "Status badge (short, uppercase).") : String(localized: "SPATIAL AUDIO", comment: "Status badge (short, uppercase).")
         }
