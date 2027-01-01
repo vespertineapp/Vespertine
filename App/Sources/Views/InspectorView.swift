@@ -836,28 +836,28 @@ struct IdleDevicePanel: View {
                 }
                 .buttonStyle(.plain)
                 if showsDetails {
-                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
-                    GridRow { key("Sample rates"); val(d.capabilities.sampleRates.map { SampleRate.format($0) }.joined(separator: " · ") + " kHz") }
-                    GridRow { key("Bit depths"); val(bitDepths(d)) }
-                    GridRow { key("Channels"); val("\(d.capabilities.outputChannels)") }
-                    if d.capabilities.outputChannels > 2 {
-                        let speakers = d.speakerNames
-                        GridRow {
-                            key("Speakers")
-                            val(speakers.isEmpty ? String(localized: "Not set up") : "\(ChannelLayouts.name(channels: speakers.count)) · \(speakers.joined(separator: " "))")
+                    Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+                        GridRow { key("Sample rates"); val(d.capabilities.sampleRates.map { SampleRate.format($0) }.joined(separator: " · ") + " kHz") }
+                        GridRow { key("Bit depths"); val(bitDepths(d)) }
+                        GridRow { key("Channels"); val("\(d.capabilities.outputChannels)") }
+                        if d.capabilities.outputChannels > 2 {
+                            let speakers = d.speakerNames
+                            GridRow {
+                                key("Speakers")
+                                val(speakers.isEmpty ? String(localized: "Not set up") : "\(ChannelLayouts.name(channels: speakers.count)) · \(speakers.joined(separator: " "))")
+                            }
                         }
+                        GridRow {
+                            key("Current rate")
+                            let rate = d.nominalSampleRate
+                            let carrier = !d.capabilities.supports(rate: rate) && d.capabilities.encodedFormats?.contains { $0.supports(rate: rate) } == true
+                            val(carrier ? String(localized: "\(SampleRate.format(rate)) kHz carrier") : "\(SampleRate.format(rate)) kHz")
+                        }
+                        GridRow { key("Volume"); val(d.hasHardwareVolume ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
+                                                              : model.settings.usesAppVolume(d.uid) ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
+                                                              : String(localized: "Fixed", comment: "The device's volume can't be changed")) }
+                        GridRow { key("DoP"); val(d.capabilities.supportsDoP ? String(localized: "Enabled", comment: "DoP is on") : String(localized: "Off", comment: "DoP is off")) }
                     }
-                    GridRow {
-                        key("Current rate")
-                        let rate = d.nominalSampleRate
-                        let carrier = !d.capabilities.supports(rate: rate) && d.capabilities.encodedFormats?.contains { $0.supports(rate: rate) } == true
-                        val(carrier ? String(localized: "\(SampleRate.format(rate)) kHz carrier") : "\(SampleRate.format(rate)) kHz")
-                    }
-                    GridRow { key("Volume"); val(d.hasHardwareVolume ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
-                                                          : model.settings.usesAppVolume(d.uid) ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
-                                                          : String(localized: "Fixed", comment: "The device's volume can't be changed")) }
-                    GridRow { key("DoP"); val(d.capabilities.supportsDoP ? String(localized: "Enabled", comment: "DoP is on") : String(localized: "Off", comment: "DoP is off")) }
-                }
                 }
                 if let note = d.profile.note {
                     Text(note).font(Typeface.ui(11.5)).foregroundStyle(Palette.text2).fixedSize(horizontal: false, vertical: true)

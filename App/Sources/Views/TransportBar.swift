@@ -584,8 +584,7 @@ struct VolumeControl: View {
                 .accessibilityLabel("Volume control in Vespertine")
                 .popover(isPresented: $showOptions, arrowEdge: .top) { options(device) }
             }
-            // Centered, the balance waits in the Controls menu (Balance Left/Right, with their keys); the chip appears once it is off center.
-            if let device = model.balanceDevice, model.settings.balance(for: device.uid) != 0 { BalanceChip(device: device) }
+            if let device = model.balanceDevice { BalanceChip(device: device) }
             if model.settings.speedControl { SpeedChip() }
         }
         // Volume Up, Down or Mute on an output with no volume to move: open the note that says where to set one.
@@ -605,6 +604,8 @@ struct VolumeControl: View {
 
 /// Left/right balance for the output playing: a chip beside the volume that opens the slider. Off center it says which
 /// way and how far (in the chip itself, not only by its colour), because a balance that was forgotten sounds like a fault.
+/// Centered, it waits in the Controls menu (Balance Left and Balance Right, with their keys) and the chip goes away, but
+/// not while its slider is open: a drag across the middle would close the slider under the pointer.
 struct BalanceChip: View {
     @Environment(AppModel.self) private var model
     let device: OutputDevice
@@ -614,23 +615,25 @@ struct BalanceChip: View {
         let balance = model.settings.balance(for: device.uid)
         let points = BalanceLaw.points(balance)
         let applied = points != 0 && model.balanceBypass == nil
-        Button { showBalance.toggle() } label: {
-            HStack(spacing: 3) {
-                // The arrows are the same in every language, and always point at the speaker that is louder.
-                if points < 0 { Text(verbatim: "◀\(-points)").font(Typeface.mono(9.5)).fixedSize() }
-                Text("BAL", comment: "Short label: left/right balance").font(Typeface.mono(9.5)).fixedSize()
-                if points > 0 { Text(verbatim: "\(points)▶").font(Typeface.mono(9.5)).fixedSize() }
-                Image(systemName: "chevron.up").font(.system(size: 7, weight: .semibold))
+        if points != 0 || showBalance {
+            Button { showBalance.toggle() } label: {
+                HStack(spacing: 3) {
+                    // The arrows are the same in every language, and always point at the speaker that is louder.
+                    if points < 0 { Text(verbatim: "◀\(-points)").font(Typeface.mono(9.5)).fixedSize() }
+                    Text("BAL", comment: "Short label: left/right balance").font(Typeface.mono(9.5)).fixedSize()
+                    if points > 0 { Text(verbatim: "\(points)▶").font(Typeface.mono(9.5)).fixedSize() }
+                    Image(systemName: "chevron.up").font(.system(size: 7, weight: .semibold))
+                }
+                .foregroundStyle(applied ? Palette.copper : Palette.text3)
+                .environment(\.layoutDirection, .leftToRight)
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(applied ? Palette.copper : Palette.text3)
-            .environment(\.layoutDirection, .leftToRight)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .help(Text("Balance"))
+            .accessibilityLabel(Text("Balance"))
+            .accessibilityValue(Text(BalanceLaw.caption(balance)))
+            .popover(isPresented: $showBalance, arrowEdge: .top) { BalancePanel(device: device).environment(model) }
         }
-        .buttonStyle(.plain)
-        .help(Text("Balance"))
-        .accessibilityLabel(Text("Balance"))
-        .accessibilityValue(Text(BalanceLaw.caption(balance)))
-        .popover(isPresented: $showBalance, arrowEdge: .top) { BalancePanel(device: device).environment(model) }
     }
 }
 
