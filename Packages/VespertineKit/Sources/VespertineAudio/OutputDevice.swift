@@ -266,13 +266,15 @@ enum DeviceQuery {
     }
 
     static func volumeElements(_ device: AudioObjectID) -> [UInt32] {
-        let main = AudioObjectPropertyAddress.output(kAudioDevicePropertyVolumeScalar, element: kAudioObjectPropertyElementMain)
-        if HAL.has(device, main), HAL.isSettable(device, main) { return [kAudioObjectPropertyElementMain] }
-        let channels = (1...2).map { UInt32($0) }.filter {
-            let a = AudioObjectPropertyAddress.output(kAudioDevicePropertyVolumeScalar, element: $0)
-            return HAL.has(device, a) && HAL.isSettable(device, a)
+        volumeElements { HAL.has(device, $0) && HAL.isSettable(device, $0) }
+    }
+
+    static func volumeElements(settable: (AudioObjectPropertyAddress) -> Bool) -> [UInt32] {
+        func available(_ element: UInt32) -> Bool {
+            settable(.output(kAudioDevicePropertyVolumeScalar, element: element))
         }
-        return channels
+        if available(kAudioObjectPropertyElementMain) { return [kAudioObjectPropertyElementMain] }
+        return [1, 2].filter(available)
     }
 
     /// Names some USB DACs give their output, which say nothing about which device it is.

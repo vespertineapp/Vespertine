@@ -431,7 +431,7 @@ final class OutputSession: @unchecked Sendable {
 
     /// Tests: a session with no device behind it. Its ring and render context are the real ones, driven by `SimulatedOutput`
     /// while it is started, so what the engine does to them (mute, fade, flush, start, stop) is what a device would get.
-    init(simulating plan: OutputPlan, rate: Double, bufferFrames: Int = 480) throws {
+    init(simulating plan: OutputPlan, rate: Double, bufferFrames: Int = 480, readback: AppliedFormat? = nil) throws {
         deviceID = 0
         self.plan = plan
         guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
@@ -440,15 +440,17 @@ final class OutputSession: @unchecked Sendable {
         }
         self.ring = ring
         self.context = ctx
-        applied = AppliedFormat(sampleRate: rate, physicalBitDepth: 32, physicalIsInteger: false, virtualChannels: plan.deviceChannels,
+        applied = readback ?? AppliedFormat(sampleRate: rate, physicalBitDepth: 32, physicalIsInteger: false, virtualChannels: plan.deviceChannels,
                                 exclusive: true, bufferFrames: bufferFrames, channelNames: plan.channels == 1 ? ["M"] : ["L", "R"],
                                 speakerNames: [], streamCount: 1, integerMode: false)
-        decodedLayout = nil
+        decodedLayout = readback == nil ? nil : Self.routeLayout(plan: plan, speakers: nil)
         latencyFrames = 0
         // As the real session sets them: a DoP plan's silence is idle frames behind the markers, never zeros.
         nrt_context_set_passthrough(ctx, plan.isPassthrough)
         nrt_context_set_dop(ctx, plan.mode == .dop)
-        simulated = SimulatedOutput(context: ctx, channels: plan.channels, rate: rate, bufferFrames: bufferFrames)
+        nrt_context_set_integer(ctx, applied.integerMode)
+        nrt_context_set_unscaled(ctx, plan.sixteenBit == .requested)
+        simulated = SimulatedOutput(context: ctx, channels: readback?.virtualChannels ?? plan.channels, rate: rate, bufferFrames: bufferFrames)
     }
 
     /// Whether the device has left the format this session set up under it: another app, Audio MIDI Setup or an
@@ -619,6 +621,7 @@ final class OutputSession: @unchecked Sendable {
         ioProcID = nil
         nrt_context_destroy(context)
         nrt_ring_destroy(ring)
+        if simulated != nil { return }
         if let group = groupResources {
             // A group: the aggregate goes (a new rate gets a new one) and the members are freed, or kept held for the next
             // session. There is no device format of its own to put back, and no hog on the aggregate.

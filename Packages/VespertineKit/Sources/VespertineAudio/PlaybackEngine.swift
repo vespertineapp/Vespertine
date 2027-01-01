@@ -604,7 +604,8 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     public convenience init() { self.init(deviceWait: 60) }
 
-    init(deviceWait: TimeInterval, reconnectGrace: TimeInterval = 10) {
+    init(deviceWait: TimeInterval, reconnectGrace: TimeInterval = 10, outputListing: (@Sendable () -> [OutputDevice])? = nil) {
+        outputListingHook = outputListing
         self.deviceWait = deviceWait
         self.reconnectGrace = reconnectGrace
         let thread = Thread { [weak self] in
@@ -3310,7 +3311,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         if let path, !path.applied.exclusive, let device = sessionDevice {
             if Date().timeIntervalSince(othersCheckedAt) > 1 || othersDevice != device.id {
-                othersPlaying = DeviceControl.otherProcessesPlaying(to: device.id)
+                othersPlaying = session?.simulated == nil && DeviceControl.otherProcessesPlaying(to: device.id)
                 othersCheckedAt = Date()
                 othersDevice = device.id
             }
