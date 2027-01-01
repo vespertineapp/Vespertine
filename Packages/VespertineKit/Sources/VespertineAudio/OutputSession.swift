@@ -1047,19 +1047,56 @@ public enum DeviceControl {
 
     // MARK: Hardware volume
 
-    public static func hardwareVolume(_ device: AudioObjectID) -> Float? {
-        let elements = DeviceQuery.volumeElements(device)
+    static func channelLevels(_ device: AudioObjectID, elements: [UInt32]) -> [Float]? {
         guard !elements.isEmpty else { return nil }
-        let values = elements.compactMap {
-            try? HAL.get(device, .output(kAudioDevicePropertyVolumeScalar, element: $0), initial: Float32(0))
+        return try? elements.map {
+            try HAL.get(device, .output(kAudioDevicePropertyVolumeScalar, element: $0), initial: Float32(0))
         }
-        return values.isEmpty ? nil : values.reduce(0, +) / Float(values.count)
+    }
+
+    public static func hardwareVolume(_ device: AudioObjectID) -> Float? {
+        guard let values = channelLevels(device, elements: DeviceQuery.volumeElements(device)) else { return nil }
+        return values.reduce(0, +) / Float(values.count)
     }
 
     public static func setHardwareVolume(_ device: AudioObjectID, _ value: Float) {
-        let v = max(0, min(1, value))
-        for element in DeviceQuery.volumeElements(device) {
-            try? HAL.set(device, .output(kAudioDevicePropertyVolumeScalar, element: element), Float32(v))
+        let elements = DeviceQuery.volumeElements(device)
+        setLevels(device, elements: elements, levels: Array(repeating: value, count: elements.count))
+    }
+
+    private static func setLevels(_ device: AudioObjectID, elements: [UInt32], levels: [Float]) {
+        for (element, level) in zip(elements, levels) {
+            try? HAL.set(device, .output(kAudioDevicePropertyVolumeScalar, element: element), max(0, min(1, level)))
+        }
+    }
+
+    /// One output watch, called on its serial device queue. A slider move discards the old balance.
+    public final class VolumeWriter: Sendable {
+        private let saved = Locked<[UInt32: Float]>([:])
+
+        public init() {}
+
+        func levels(_ value: Float, restoring: Bool, elements: [UInt32], current: [Float]?) -> [Float] {
+            saved.withLock { previous in
+                if value == 0 {
+                    if previous.isEmpty, let current { previous = Dictionary(uniqueKeysWithValues: zip(elements, current)) }
+                } else {
+                    defer { previous.removeAll() }
+                    if restoring {
+                        // A quick unmute can overtake a mute still waiting in the queue.
+                        if previous.isEmpty, let current { return current }
+                        return elements.map { previous[$0] ?? 0 }
+                    }
+                }
+                return Array(repeating: value, count: elements.count)
+            }
+        }
+
+        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool) {
+            let elements = DeviceQuery.volumeElements(device)
+            let current = value == 0 || restoring ? channelLevels(device, elements: elements) : nil
+            let next = levels(value, restoring: restoring, elements: elements, current: current)
+            setLevels(device, elements: elements, levels: next)
         }
     }
 
