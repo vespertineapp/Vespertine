@@ -104,6 +104,16 @@ struct TrueHDOutputTests {
         #expect(both.encodedFormatID == Self.trueHD)
     }
 
+    @Test("An output that lists TrueHD under any of its IDs, 'mtat' too, is said to take it; none or another format is not")
+    func offersTrueHD() {
+        for id in BitstreamFormat.trueHDFormatIDs {
+            #expect(Self.receiver([EncodedFormat(formatID: id, minRate: 768_000, maxRate: 768_000, channels: 2)]).offersTrueHD, "\(id)")
+        }
+        #expect(Self.receiver([Self.mat(192_000, channels: 8)]).offersTrueHD)
+        #expect(!Self.receiver(nil).offersTrueHD)
+        #expect(!Self.receiver([EncodedFormat(formatID: 0x6365_6333 /* 'cec3' */, minRate: 192_000, maxRate: 192_000, channels: 2)]).offersTrueHD)
+    }
+
     @Test("A rate only a compressed format has isn't one of the output's PCM rates")
     func carrierIsNoRate() {
         let pcm = [44_100.0, 48_000, 192_000].map { PhysicalFormat(minRate: $0, maxRate: $0, bitDepth: 24, isInteger: true, isMixable: true, channels: 8) }

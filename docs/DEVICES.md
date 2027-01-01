@@ -35,13 +35,14 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 | Spatialize stereo | Stereo upmixed to 5.1: a centred voice went to the centre channel only, side sounds stayed on the fronts, ambience to the surrounds |
 | Dolby Digital, Dolby Digital Plus | Sent untouched as IEC 61937; the receiver's display showed Dolby D and Dolby D+. Before the fix in #476 the burst went out inside an eight-channel link left by a surround song and the receiver played hiss; it now goes out on two channels |
 | DTS in WAV (DTS CD format, 14-bit, and 16-bit) | Sent as stored; the receiver's display showed DTS for both |
+| Dolby TrueHD (Matroska) | Sent untouched in MAT frames on the receiver's `mtat` format; the display and the TrueHD light showed Dolby TrueHD, and every speaker played its own channel. Before #677 Vespertine didn't know `mtat`, and decoded the song to PCM |
 | Speaker group: the receiver plus the MacBook Pro speakers | Played as one 10-channel group; rates put back afterwards |
 
 **Things to know about receivers.**
 
 - macOS reports an HDMI output's speakers for the channel count the link is at now. Before November 2026, a receiver left at 2 or 6 channels by another app read as a stereo or 5.1 setup and surround was folded down; Vespertine now always uses an 8-channel receiver's 8-channel layout.
 - With the receiver's Audio TV Out, HDMI CEC or HDMI Through switched on, it sometimes renegotiated the HDMI link by itself and offered the Mac only 2 channels, and 8-channel audio was silent until it offered 8 again. With all three off it stayed at 8 channels.
-- Dolby TrueHD needs a format of its own on the HDMI output (`mtc+`, `mtct` or `mtat`, at 768 kHz), which macOS lists only when the receiver says it takes TrueHD. It is not linear PCM, which is why the list of PCM formats above has nothing at 768 kHz.
+- Dolby TrueHD needs a format of its own on the HDMI output (`mtc+`, `mtct` or `mtat`, at 768 kHz), which macOS lists only when the receiver says it takes TrueHD. It is not linear PCM, which is why the list of PCM formats above has nothing at 768 kHz. This receiver has only `mtat`, and took TrueHD on it (the table above).
 - Occasional PCM channel rotation on this receiver led to **Keep speakers in place (pack as Dolby TrueHD)** in 1.5. On compatible HDMI outputs, stereo and 5.1 go out as lossless TrueHD with an explicit speaker map. The new 5.1 stream also carries a [stereo downmix](ARCHITECTURE.md#packing-pcm-as-dolby-truehd-keep-speakers-in-place). Software tests verify both presentations and compare the bursts with FFmpeg's S/PDIF muxer. Hardware confirmation on the Onkyo is pending.
 - To check packing, turn it on and play a stereo tone file followed by a 5.1 file with a different tone on each channel. Confirm the display says Dolby TrueHD 2.0 or 5.1 and each speaker gets its own tone. In Stereo mode, listen for the center on both sides, each surround on its own side, and silence during the LFE-only tone. Pause, seek and skip between stereo and 5.1. Listen for clicks, gaps or a switch to PCM, then check for dropouts over half an hour.
 - The receiver takes a second or two to lock onto a new stream, so the first moment of a song can be lost when the format changes.
@@ -80,5 +81,5 @@ Vespertine's output device panel showed the same facts: 6 channels, speakers L R
 **What this does not show.**
 
 - No loopback or HDMI capture is recorded for this test, so it is the developer's report and the app's own signal-path readout, not a measurement of the samples at the TV. What the TV does after HDMI (speakers, processing, room correction) is outside Vespertine.
-- A TV is a multichannel HDMI sink, not a multichannel USB DAC or an AV receiver. Multichannel USB DACs remain untested on real hardware. Receiver bitstream has since been tried on an AV receiver for Dolby Digital, Dolby Digital Plus and DTS (see the Onkyo section above), but Dolby Atmos in Dolby Digital Plus, Dolby TrueHD and Dolby AC-4 over HDMI have not been confirmed on any receiver.
+- A TV is a multichannel HDMI sink, not a multichannel USB DAC or an AV receiver. Multichannel USB DACs remain untested on real hardware. Receiver bitstream has since been tried on an AV receiver for Dolby Digital, Dolby Digital Plus, DTS and Dolby TrueHD (see the Onkyo section above), but Dolby Atmos (in Dolby Digital Plus or in TrueHD) and Dolby AC-4 over HDMI have not been confirmed on any receiver.
 - One TV, one Mac, one macOS version.

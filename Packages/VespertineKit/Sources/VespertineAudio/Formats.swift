@@ -142,6 +142,9 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
     public var dopUnplayedCarriers: [Double]?
     /// The formats other than linear PCM its streams offer (a single-stream device's). nil: none, or not known.
     public var encodedFormats: [EncodedFormat]?
+    /// Whether it lists a format for Dolby TrueHD, under any of the IDs macOS uses for one (`BitstreamFormat.trueHDFormatIDs`):
+    /// what the planner sends TrueHD on, so what is said about the output's formats has to ask this too.
+    public var offersTrueHD: Bool { encodedFormats?.contains { BitstreamFormat.trueHDFormatIDs.contains($0.formatID) } == true }
 
     public init(sampleRates: [Double], physicalFormats: [PhysicalFormat], outputChannels: Int, supportsDoP: Bool,
                 speakerLayoutChannels: Int? = nil, streamFormats: [[PhysicalFormat]]? = nil, dopUnplayedCarriers: [Double]? = nil) {

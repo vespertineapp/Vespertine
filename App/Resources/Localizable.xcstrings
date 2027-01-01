@@ -148825,6 +148825,275 @@
         }
       }
     },
+    "This output lists Dolby TrueHD too, so TrueHD (Atmos included) goes to the receiver untouched as well.": {
+      "comment": "Output options, under “Send Dolby and DTS to a receiver (bitstream)”: shown when macOS lists a Dolby TrueHD format for this output.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ይህ ውጽዓት Dolby TrueHDንም ይዘረዝራል፣ ስለዚህ TrueHD (Atmosን ጨምሮ) እንዲሁ ሳይነካ ወደ ተቀባዩ ይሄዳል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُدرج هذا المخرج Dolby TrueHD أيضًا، لذا يذهب TrueHD (بما فيه Atmos) إلى جهاز الاستقبال دون تعديل كذلك."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই আউটপুট Dolby TrueHD-ও তালিকাভুক্ত করে, তাই TrueHD (Atmos সহ) রিসিভারে অপরিবর্তিত অবস্থায় যায়।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento výstup uvádí i Dolby TrueHD, takže do přijímače jde nedotčený i TrueHD (včetně Atmos)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne udgang angiver også Dolby TrueHD, så TrueHD (Atmos inkluderet) sendes også uberørt til receiveren."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Ausgang nennt auch Dolby TrueHD, daher geht auch TrueHD (Atmos eingeschlossen) unverändert an den Receiver."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η έξοδος αναφέρει και Dolby TrueHD, οπότε και το TrueHD (μαζί με το Atmos) πηγαίνει ανέγγιχτο στον δέκτη."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta salida también indica Dolby TrueHD, así que TrueHD (Atmos incluido) también llega intacto al receptor."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این خروجی Dolby TrueHD را هم فهرست می‌کند، پس TrueHD (همراه با Atmos) هم دست‌نخورده به گیرنده می‌رود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä lähtö ilmoittaa myös Dolby TrueHD:n, joten myös TrueHD (Atmos mukaan lukien) menee vastaanottimeen koskemattomana."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakalista rin sa output na ito ang Dolby TrueHD, kaya napupunta rin sa receiver nang hindi nagagalaw ang TrueHD (kasama ang Atmos)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sortie propose aussi le Dolby TrueHD : le TrueHD (Atmos compris) part donc lui aussi intact vers le récepteur."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ આઉટપુટ Dolby TrueHD પણ દર્શાવે છે, તેથી TrueHD (Atmos સહિત) પણ રિસીવર સુધી અસ્પૃશ્ય જાય છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wannan fitarwar ta lissafa Dolby TrueHD ma, don haka TrueHD (har da Atmos) ma yana zuwa na'urar karɓa ba tare da an taɓa shi ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היציאה הזו מציגה גם Dolby TrueHD, כך ש‑TrueHD (כולל Atmos) נשלח גם הוא למקלט ללא שינוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आउटपुट Dolby TrueHD भी सूचीबद्ध करता है, इसलिए TrueHD (Atmos सहित) भी रिसीवर तक अछूता जाता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a kimenet Dolby TrueHD-t is felsorol, így a TrueHD (az Atmosszal együtt) is érintetlenül jut el a vevőhöz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output ini juga mencantumkan Dolby TrueHD, jadi TrueHD (termasuk Atmos) juga dikirim ke receiver tanpa diubah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa uscita elenca anche il Dolby TrueHD, quindi anche il TrueHD (Atmos incluso) arriva intatto al ricevitore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この出力は Dolby TrueHD にも対応しているため、TrueHD（Atmos を含む）もそのままレシーバーに送られます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಔಟ್‌ಪುಟ್ Dolby TrueHD ಅನ್ನೂ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ, ಹಾಗಾಗಿ TrueHD (Atmos ಸೇರಿ) ಕೂಡ ಬದಲಾಗದೆ ರಿಸೀವರ್‌ಗೆ ಹೋಗುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 출력은 Dolby TrueHD도 지원하므로 TrueHD(Atmos 포함)도 그대로 리시버로 전송됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ ഔട്ട്‌പുട്ട് Dolby TrueHD-യും പട്ടികപ്പെടുത്തുന്നു, അതിനാൽ TrueHD-യും (Atmos ഉൾപ്പെടെ) മാറ്റമില്ലാതെ റിസീവറിലേക്ക് പോകുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे आउटपुट Dolby TrueHD देखील सूचीबद्ध करते, त्यामुळे TrueHD (Atmos सह) देखील रिसीव्हरकडे अबाधित जाते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output ini turut menyenaraikan Dolby TrueHD, jadi TrueHD (termasuk Atmos) juga dihantar ke penerima tanpa disentuh."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne utgangen oppgir også Dolby TrueHD, så TrueHD (Atmos inkludert) går også urørt til receiveren."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze uitgang vermeldt ook Dolby TrueHD, dus TrueHD (Atmos inbegrepen) gaat ook onaangeroerd naar de receiver."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਹ ਆਉਟਪੁੱਟ Dolby TrueHD ਵੀ ਸੂਚੀਬੱਧ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ TrueHD (Atmos ਸਮੇਤ) ਵੀ ਰਿਸੀਵਰ ਤੱਕ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਜਾਂਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wyjście zgłasza też Dolby TrueHD, więc TrueHD (łącznie z Atmos) również trafia do amplitunera nietknięty."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta saída também lista Dolby TrueHD, então o TrueHD (Atmos incluído) também vai intacto para o receiver."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta saída também indica Dolby TrueHD, por isso o TrueHD (Atmos incluído) também segue intacto para o recetor."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această ieșire listează și Dolby TrueHD, așa că și TrueHD (inclusiv Atmos) ajunge neatins la receiver."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här utgången anger även Dolby TrueHD, så även TrueHD (Atmos inräknat) går orört till receivern."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Towe hili linaorodhesha Dolby TrueHD pia, kwa hiyo TrueHD (pamoja na Atmos) nayo huenda kwa kipokezi bila kuguswa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்த அவுட்புட் Dolby TrueHD-யையும் பட்டியலிடுகிறது, எனவே TrueHD-யும் (Atmos உட்பட) மாற்றமின்றி ரிசீவருக்குச் செல்கிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ అవుట్‌పుట్ Dolby TrueHDని కూడా జాబితా చేస్తుంది, కాబట్టి TrueHD (Atmosతో సహా) కూడా మారకుండా రిసీవర్‌కు వెళ్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอาต์พุตนี้ระบุ Dolby TrueHD ด้วย TrueHD (รวม Atmos) จึงถูกส่งไปยังเครื่องรับโดยไม่ถูกแตะต้องเช่นกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu çıkış Dolby TrueHD’yi de listeliyor; bu yüzden TrueHD (Atmos dahil) de alıcıya dokunulmadan gider."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей вихід також зазначає Dolby TrueHD, тож TrueHD (разом з Atmos) теж надходить на ресивер без змін."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ آؤٹ پٹ Dolby TrueHD بھی درج کرتا ہے، اس لیے TrueHD (Atmos سمیت) بھی ریسیور تک جوں کا توں جاتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngõ ra này cũng liệt kê Dolby TrueHD, nên TrueHD (gồm cả Atmos) cũng được gửi nguyên vẹn đến bộ thu."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此輸出也列出 Dolby TrueHD，因此 TrueHD（包括 Atmos）也會原封不動送到接收器。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此输出也列出了 Dolby TrueHD，因此 TrueHD（包括 Atmos）也会原样送到接收器。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此輸出也列出 Dolby TrueHD，因此 TrueHD（包括 Atmos）也會原封不動送到接收器。"
+          }
+        }
+      }
+    },
     "This Song": {
       "comment": "Visualizer Vinyl option for the record: the song playing is cut alone on the record, so the needle starts at the record's edge when the song starts and reaches the end of the grooves as it ends.",
       "localizations": {
