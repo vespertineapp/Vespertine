@@ -33,7 +33,7 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 | Three files played back to back | No discontinuity at either boundary |
 | Volume in Vespertine at -10 dB | Every channel exactly 10 dB lower, badged DIGITAL GAIN |
 | Spatialize stereo | Stereo upmixed to 5.1: a centred voice went to the centre channel only, side sounds stayed on the fronts, ambience to the surrounds |
-| Dolby Digital, Dolby Digital Plus | Sent untouched as IEC 61937; the receiver's display showed Dolby D and Dolby D+. Before the fix in #476 the burst went out inside an eight-channel link left by a surround song and the receiver played hiss; it now goes out on two channels |
+| Dolby Digital, Dolby Digital Plus | The receiver displayed Dolby D and Dolby D+ for IEC 61937 words in one 16-bit stereo PCM stream. macOS listed only `mtat`. Before the fix in #476 the burst went out inside an eight-channel link left by a surround song and the receiver played hiss; it now goes out on two channels |
 | DTS in WAV (DTS CD format, 14-bit, and 16-bit) | Sent as stored; the receiver's display showed DTS for both |
 | Dolby TrueHD (Matroska) | Sent untouched in MAT frames on the receiver's `mtat` format; the display and the TrueHD light showed Dolby TrueHD, and every speaker played its own channel. Before #677 Vespertine didn't know `mtat`, and decoded the song to PCM |
 | Speaker group: the receiver plus the MacBook Pro speakers | Played as one 10-channel group; rates put back afterwards |
@@ -55,6 +55,22 @@ Check the receiver’s own speaker test first. Then compare isolated channel IDs
 - Speakers wired to the wrong terminals (surrounds on the surround back terminals) sound like a channel-mapping fault. The receiver's own level calibration test tone tells them apart.
 
 **What this does not show.** One receiver, one Mac. The Speakers sheet, Fill the Room, Mac Sound Output, the equalizer and room correction were not exercised on it, and the measured timing between the receiver and another output in a group was not obtained.
+
+## Pioneer SC-81 over HDMI
+
+The SC-81 played Dolby Digital Plus sent as ordinary 192 kHz PCM as PCM. Its own `cec3` link gave Dolby Digital Plus. The reported physical and virtual descriptions matched, with two channels, 16 bits, four bytes per frame and flags `0x4c`.
+
+| Link | Rates in kHz | Frames per packet |
+|---|---|---|
+| `cac3` | 48, 44.1, 32 | 1,536 |
+| `cec3` | 192, 176.4 | 6,144 |
+| `mtat` | 768, 705.6 | 15,360 |
+
+With passthrough on, Vespertine uses the listed link for the codec. Dolby Digital and DTS share `cac3`. A refused link or a missing rate leads to local decoding. Only an absent link permits stereo IEC words at the exact clock, as on the Onkyo. An eight-channel PCM link cannot substitute for that pair.
+
+Shared HDMI and DisplayPort playback deliberately keeps the current link width when switching rates. Only an exclusively held output can request a narrower stereo link.
+
+If macOS assigns a new output identifier, passthrough and **Keep speakers in place** deliberately stay off until you enable them for the new output.
 
 ## Sony TV over HDMI (first multichannel result)
 

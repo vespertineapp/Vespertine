@@ -20,7 +20,7 @@ DTS CDs and DTS-WAV files store a DTS stream in what looks like stereo PCM. Vesp
 
 **Send Dolby and DTS to a receiver (bitstream)** is off by default. Turn it on only for an output connected to a decoder for the music you play. The switch stays with that output. macOS uses the same link format for Dolby Digital and DTS, so the list alone cannot confirm DTS support or what a TV forwards to a soundbar. An incompatible decoder can play loud noise. Leave the switch off if you're unsure.
 
-When the output lists compressed formats, Vespertine uses the matching format and rate or decodes the music on the Mac. A refused link also falls back to local decoding. If the output lists no compressed formats, Dolby Digital and DTS can travel on a single integer stereo stream at the carrier rate, preferably 16-bit, for older adapters and extractors. On HDMI and DisplayPort, Dolby Digital Plus requires a listed link. Other connections retain the older PCM carrier option at four times the source rate. Carrier tests compare the data with FFmpeg's S/PDIF reader.
+With passthrough enabled, Vespertine uses the link listed for Dolby Digital, DTS or Dolby Digital Plus. If that link lacks the right rate or the receiver refuses it, the Mac decodes the track. When the link is absent, a single integer stereo stream can carry the original words, preferably at 16 bits. Dolby Digital and DTS use the source rate. Dolby Digital Plus uses four times the source rate. Carrier tests compare the data with FFmpeg's S/PDIF reader.
 
 Dolby TrueHD, including Atmos in TrueHD, can pass through in MAT frames when macOS lists a suitable format. Otherwise Vespertine decodes it here. A TrueHD receiver without Atmos plays the channel bed. A track ends on a whole burst, so up to 20 ms of silence can follow it. DTS-HD MA passthrough is unsupported.
 
@@ -28,7 +28,7 @@ Dolby TrueHD, including Atmos in TrueHD, can pass through in MAT frames when mac
 
 Packing follows the selected output rate within the limits of the encoder and the receiver. Mono and stereo pack as stereo up to 192 kHz. Eligible 16-bit stereo stays on the requested 16-bit link. Standard 5.1 packs as six channels with a separate stereo mix for headphones or Stereo mode. Above 96 kHz it converts to 96 or 88.2 kHz. The 44.1 kHz family uses a 705.6 kHz carrier if available and converts to the 48 kHz family otherwise. Other layouts, speaker groups, Spatial Audio, upmixes, DoP and bitstream output skip packing.
 
-Short pauses and seeks keep the carrier running. A long pause releases it after the configured interval, at most ten minutes. If encoding fails, playback resumes as PCM and packing stays off for that connection. See [device observations](DEVICES.md) for the Pioneer stereo check and the tests still needed on other receivers.
+Short pauses and seeks keep the carrier running. A long pause releases it after the configured interval, at most ten minutes. A locally decoded mix can still be packed when the receiver lists no link for the original format. If a link fails, Vespertine can play unpacked PCM. If encoding fails, playback resumes as PCM at the position you heard. Reconnect the output or switch **Keep speakers in place** off and on to retry. See [device observations](DEVICES.md) for the Pioneer stereo check and the tests still needed on other receivers.
 
 Export for Spatial Audio makes binaural stereo for headphones or multichannel ALAC for Apple devices. It copies tags and artwork, handles CUE tracks, and leaves the originals in place.
 
