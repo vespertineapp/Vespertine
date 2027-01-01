@@ -12,6 +12,9 @@ final class ContainerDolbySource: DolbyFrameSource {
     private var offset = 0
     private var size = 0
     private var nextSample: Int64 = 0
+    // A remux can start this track anywhere on the container clock. Uninterrupted
+    // playback starts at the first packet, so seeks use that same audio origin.
+    private var origin: Int64 = 0
     var totalSamples: Int64 { decoder.length }
     var sampleRate: Double { decoder.processingFormat.sampleRate }
     let isEnhanced: Bool
@@ -22,6 +25,8 @@ final class ContainerDolbySource: DolbyFrameSource {
         let kind = BitstreamFormat(codec: decoder.describe.codec)
         guard kind == .ac3 || kind == .eac3 else { throw SourceOpenerError.unsupported(url) }
         isEnhanced = kind == .eac3
+        guard try readPacket() else { throw DTSError.decoding }
+        origin = nextSample
     }
 
     private func readPacket() throws -> Bool {
@@ -44,12 +49,13 @@ final class ContainerDolbySource: DolbyFrameSource {
     }
 
     func seek(toSample sample: Int64) throws -> Int64 {
-        guard let handle = decoder.rawHandle, nff_seek_packets(handle, max(0, sample - 1536)) else { throw DTSError.decoding }
-        nextSample = 0
-        guard try readPacket(), nextSample <= sample else { throw DTSError.decoding }
+        let preroll = max(0, sample - 1536)
+        guard let handle = decoder.rawHandle, nff_seek_packets(handle, origin + min(preroll, Int64.max - origin)) else { throw DTSError.decoding }
+        nextSample = origin
+        guard try readPacket() else { throw DTSError.decoding }
         // Container timestamps can be rounded to milliseconds. Restore the audio block
         // boundary before counting frames from a sparse index entry.
         let unit: Int64 = isEnhanced ? 256 : 1536
-        return (nextSample + unit / 2) / unit * unit
+        return (max(0, nextSample - origin) + unit / 2) / unit * unit
     }
 }
