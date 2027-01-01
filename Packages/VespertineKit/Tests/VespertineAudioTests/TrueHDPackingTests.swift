@@ -231,6 +231,22 @@ struct TrueHDPackingTests {
         return s
     }
 
+    @Test("Decoded 5.1 can pack when no link was listed, but never after a failed attempt")
+    func unlistedPacking() {
+        let device = ReceiverSessionTests.output()
+        let item = PlayableItem(url: URL(fileURLWithPath: "track.ac4"))
+        var settings = EngineSettings()
+        settings.packTrueHDDeviceUIDs = [device.uid]
+        let source = TrueHDOutputTests.source(codec: DolbyAC4.channelCodec, channels: 6)
+        var base = FormatPlanner.plan(source: source, device: device.planningCapabilities, bitstream: true)
+        #expect(base.receiverFallback == .unlisted)
+        #expect(settings.linkPlan(base, source: source, item: item, device: device).packed?.channels == 6)
+        for failure in [OutputPlan.ReceiverFallback.refused, .unavailable, .packing] {
+            base.receiverFallback = failure
+            #expect(settings.linkPlan(base, source: source, item: item, device: device).packed == nil)
+        }
+    }
+
     @Test("Link planning honors the selected rate and uses native 16-bit stereo before packing")
     func linkPlan() {
         let caps = Self.receiver()

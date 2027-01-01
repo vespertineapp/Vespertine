@@ -387,7 +387,9 @@ extension EngineSettings {
             && appliedSpeed(plan: plan) == nil
         let caps = device.planningCapabilities
         let matched = FormatPlanner.matchSixteenBit(plan, source: source, device: caps, eligible: eligible)
-        guard allowPacking, plan.receiverFallback == nil, packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi else { return matched }
+        // A missing link involved no failed attempt. Its decoded mix still benefits from packing.
+        guard allowPacking, plan.receiverFallback == nil || plan.receiverFallback == .unlisted,
+              packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi else { return matched }
         if let packed = TrueHDPacking.pack(matched, source: source, device: caps, refused: refused) { return packed }
         guard !refused.isEmpty, TrueHDPacking.pack(matched, source: source, device: caps) != nil else { return matched }
         var local = matched
