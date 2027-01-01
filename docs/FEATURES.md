@@ -2,7 +2,7 @@
 
 Vespertine is a free, open-source Mac player for surround and hi-res music collections. See the [README](../README.md) for an overview and the [release notes](https://github.com/vespertineapp/Vespertine/releases) for the public download.
 
-**Coming in 1.5** are Bedhold, local TrueHD Atmos object rendering, Eclipsa Audio, expanded receiver passthrough and TrueHD packing. The [hardware tests](RECEIVERS.md) used prerelease builds before the final output fixes.
+**Coming in 1.5** are Bedhold, local TrueHD Atmos object rendering, Eclipsa Audio, expanded receiver passthrough and TrueHD packing. The [hardware tests](RECEIVERS.md) used prerelease builds.
 
 ## Surround in one library
 
