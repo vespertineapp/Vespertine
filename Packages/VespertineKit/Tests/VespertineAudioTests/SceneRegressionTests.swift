@@ -89,11 +89,19 @@ struct SceneRegressionTests {
     func carrierBadge(_ width: Int) {
         let channels = width == 16 ? 2 : width
         let rate = channels == 2 && width != 16 ? 768_000.0 : 192_000
-        let device = TrueHDOutputTests.receiver([TrueHDOutputTests.mat(rate, channels: channels)])
+        // The 16-channel render is DD+ Atmos. Its two-channel carrier is cec3,
+        // while the two TrueHD cases use MAT.
+        let id = width == 16 ? BitstreamFormat.eac3LinkFormatID : BitstreamFormat.trueHDFormatID
+        let device = TrueHDOutputTests.receiver([EncodedFormat(formatID: id, minRate: rate, maxRate: rate, channels: channels)])
         let source = SourceFormat(encoding: width == 16 ? .lossy : .pcm,
                                   codec: width == 16 ? DolbyAtmos.codecName : "Dolby Atmos (TrueHD)",
                                   sampleRate: 48_000, bitDepth: nil, channels: width == 16 ? 16 : 12)
         let plan = FormatPlanner.plan(source: source, device: device, bitstream: true)
+        #expect(plan.carrier == .encoded(id, rate: rate, channels: channels))
+        if width == 16 {
+            let onlyMAT = TrueHDOutputTests.receiver([TrueHDOutputTests.mat(rate, channels: channels)])
+            #expect(FormatPlanner.plan(source: source, device: onlyMAT, bitstream: true).mode == .pcm)
+        }
         let link = AppliedFormat(sampleRate: rate, physicalBitDepth: 16, physicalIsInteger: true,
                                  virtualChannels: channels, exclusive: true, bufferFrames: 512)
         let path = SignalPath(source: source, decoderName: "", plan: plan, applied: link, deviceName: "AVR", deviceUID: "test",
