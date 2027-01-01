@@ -28,6 +28,11 @@ struct AC4ContainerTests {
         #expect(fragmented.length == 30_720)
         let got = try Self.decode(url)
         #expect(got.count == expected.count && got.indices.allSatisfy { got[$0] == expected[$0] })
+        #if canImport(Stageweft)
+        // Only each fragment's first sample is flagged as a sync sample here, though every frame is one. That conflict,
+        // common in real segments, must not change which decoder plays the file.
+        #expect(try SourceOpener.probe(url).decoderName == SourceOpener.probe(Self.raw).decoderName)
+        #endif
         try fragmented.seek(to: 15_300)
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: fragmented.processingFormat, frameCapacity: 997))
         try fragmented.decode(into: buffer)
@@ -58,6 +63,10 @@ struct AC4ContainerTests {
         let got = try Self.decode(url)
         #expect(got.count == expected.count && got.indices.allSatisfy { got[$0] == expected[$0] })
         #expect(try SourceOpener.pcmDecoder(for: url).length == 30_720)
+        #if canImport(Stageweft)
+        // The cut must not change which decoder plays the file.
+        #expect(try SourceOpener.probe(url).decoderName == SourceOpener.probe(Self.raw).decoderName)
+        #endif
     }
 
     /// Every channel of a whole file, planar.
@@ -110,8 +119,10 @@ enum MP4Writer {
                         box("dac4", dsi))
         func moov(_ table: Data, _ extra: Data = Data()) -> Data {
             let stbl = box("stbl", box("stsd", u32(0, 1), entry), table)
+            // ISO/IEC 14496-12 requires a data reference: one entry, flagged as this same file.
+            let dinf = box("dinf", box("dref", u32(0, 1), box("url ", u32(1))))
             let mdia = box("mdia", box("mdhd", u32(0, 0, 0, timescale, total, 0x55C4_0000)),
-                           box("hdlr", u32(0, 0), Data("soun".utf8), Data(count: 13)), box("minf", stbl))
+                           box("hdlr", u32(0, 0), Data("soun".utf8), Data(count: 13)), box("minf", box("smhd", u32(0, 0)), dinf, stbl))
             let tkhd = box("tkhd", u32(7, 0, 0, 1, 0, total), Data(count: 60))
             let mvhd = box("mvhd", u32(0, 0, 0, timescale, total, 0x10000, 0x100 << 16), Data(count: 70), u32(2))
             return box("moov", mvhd, box("trak", tkhd, mdia), extra)

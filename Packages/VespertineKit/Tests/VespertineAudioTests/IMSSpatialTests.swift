@@ -22,7 +22,7 @@ struct IMSSpatialTests {
         let url = try #require(Bundle.module.url(forResource: "ajoc-move.ac4", withExtension: nil, subdirectory: "Fixtures/Formats"))
         let source = try SourceOpener.probe(url, estimateIMS: true)
         #expect(source.format.codec == DolbyAC4.objectCodec)
-        #expect(source.decoderName.hasPrefix("A-JOC"))
+        #expect(source.decoderName.contains("A-JOC · 7.1.4 object render"))
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["VESPERTINE_IMS_DIR"] != nil))

@@ -60,7 +60,7 @@ class PeakGuardDecoder: NSObject, PCMDecoding, PeakLimitReporting, ConcealingDec
 
     /// Codecs whose decode here can pass full scale: Dolby's lossy ones. TrueHD is lossless integer PCM and can't; other
     /// lossy codecs are left as they have always played.
-    static let codecs: Set<String> = ["Dolby Digital", "Dolby Digital Plus", DolbyAtmos.codecName, DolbyAC4.channelCodec, DolbyAC4.objectCodec]
+    static let codecs: Set<String> = ["Dolby Digital", "Dolby Digital Plus", DolbyAtmos.codecName, DolbyAC4.channelCodec, DolbyAC4.objectCodec, DolbyAC4.directCodec]
 
     static func guards(codec: String, encoding: SourceFormat.Encoding, mode: OutputPlan.Mode) -> Bool {
         mode == .pcm && encoding == .lossy && codecs.contains(codec)

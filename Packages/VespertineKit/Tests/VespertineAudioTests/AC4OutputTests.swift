@@ -155,6 +155,11 @@ struct AC4OutputTests {
     func objectPlayback(layout: ImmersiveLayout) throws {
         let channels = layout.roles.count
         let source = try SourceOpener.probe(scene, sceneLayout: layout)
+        // A test run with explicit tables must exercise the source engine.
+        // The fallback must not turn a failed preflight into a passing test.
+        if let path = ProcessInfo.processInfo.environment["VESPERTINE_STAGEWEFT_TABLES"], !path.isEmpty {
+            #expect(source.decoderName.hasPrefix("Stageweft"))
+        }
         #expect(source.format.codec == DolbyAC4.objectCodec)
         #expect(source.format.channelLabels == layout.roles.map(\.channelLabel))
         #expect(!source.matchesScene(layout.wide ? .surround714 : .surround916, estimateIMS: false))

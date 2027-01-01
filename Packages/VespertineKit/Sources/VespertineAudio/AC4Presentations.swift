@@ -61,11 +61,11 @@ extension SourceInspector {
                                      scanLimit: pid == nil ? nil : AC4TransportStream.tableSearchBytes)
             guard (try? decoder.open()) != nil else { continue }
             let f = decoder.processingFormat
-            let objects = decoder.objects > 0
+            let codec = decoder.codec
             try? decoder.close()
             let language = p.language ?? language
             out.append(ContainerAudioStream(index: AC4Presentations.stream(pid: pid, presentation: p.index),
-                                            codec: objects ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
+                                            codec: codec,
                                             channels: Int(f.channelCount), sampleRate: f.sampleRate, bits: nil,
                                             title: AC4Presentations.label(p, language: language, channels: Int(f.channelCount)),
                                             language: language, isDefault: out.isEmpty, lossless: false))
