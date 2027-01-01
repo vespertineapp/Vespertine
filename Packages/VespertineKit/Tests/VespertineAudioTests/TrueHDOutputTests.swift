@@ -141,10 +141,12 @@ struct TrueHDOutputTests {
         let plan = FormatPlanner.plan(source: Self.source(), device: device, bitstream: true, trueHDRefused: true)
         #expect(plan.mode == .pcm && plan.encodedFormatID == nil)
         #expect(plan.reason.hasPrefix("The output didn't take its Dolby TrueHD format"))
-        // Dolby Digital on the same output is sent as before.
-        let ac3 = FormatPlanner.plan(source: SourceFormat(encoding: .lossy, codec: "Dolby Digital", sampleRate: 48_000, bitDepth: nil, channels: 6),
-                                     device: device, bitstream: true, trueHDRefused: true)
-        #expect(ac3.mode == .bitstream && ac3.encodedFormatID == nil && ac3.deviceSampleRate == 48_000)
+        // A MAT-only list lacks Dolby Digital. A separate Dolby Digital link still works after a MAT refusal.
+        let dd = SourceFormat(encoding: .lossy, codec: "Dolby Digital", sampleRate: 48_000, bitDepth: nil, channels: 6)
+        let missing = FormatPlanner.plan(source: dd, device: device, bitstream: true, trueHDRefused: true)
+        #expect(missing.mode == .pcm && missing.receiverFallback == .unlisted)
+        let ac3 = FormatPlanner.plan(source: dd, device: LinkFormatTests.receiver, bitstream: true, trueHDRefused: true)
+        #expect(ac3.mode == .bitstream && ac3.encodedFormatID == kAudioFormat60958AC3 && ac3.deviceSampleRate == 48_000)
     }
 
     @Test("With the bitstream switch off, or for MLP, nothing changes")
