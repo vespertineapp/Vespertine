@@ -3210,10 +3210,9 @@ public final class PlaybackEngine: @unchecked Sendable {
                 // A skip or stop came while the song waited on its share: the command that follows handles it. Nothing failed.
                 log.info("Stopped opening \(pending.item.url.lastPathComponent, privacy: .public) for another command")
                 teardownDecoding()
-                if queuedTransportIntent() == .pause {
-                    parked = (pending.item, 0)
-                    state = .paused
-                }
+                // A seek or output change needs the incoming song even if its first open failed.
+                parked = (pending.item, 0)
+                if queuedTransportIntent() == .pause { state = .paused }
             } catch where self.session?.carrier?.encodingFailed == true {
                 encoderFailed(pending.device.uid)
                 teardown(releaseHog: true)
