@@ -83,3 +83,20 @@ Vespertine's output device panel showed the same facts: 6 channels, speakers L R
 - No loopback or HDMI capture is recorded for this test, so it is the developer's report and the app's own signal-path readout, not a measurement of the samples at the TV. What the TV does after HDMI (speakers, processing, room correction) is outside Vespertine.
 - A TV is a multichannel HDMI sink, not a multichannel USB DAC or an AV receiver. Multichannel USB DACs remain untested on real hardware. Receiver bitstream has since been tried on an AV receiver for Dolby Digital, Dolby Digital Plus, DTS and Dolby TrueHD (see the Onkyo section above), but Dolby Atmos (in Dolby Digital Plus or in TrueHD) and Dolby AC-4 over HDMI have not been confirmed on any receiver.
 - One TV, one Mac, one macOS version.
+
+## Capturing a receiver or DAC for a compatibility test
+
+A Mac can see different formats on a direct HDMI connection, through a TV or dock, and after the receiver switches inputs. Keep one report per connection. For a Denon, Marantz, Yamaha, Pioneer or another receiver, record the exact model, input, firmware, intervening devices and macOS version separately. A report describes what Core Audio offered on that path. Only playback can confirm what the receiver accepted.
+
+From the checkout on a Mac, with the receiver on and the desired input selected, run
+
+```sh
+swift run --package-path Packages/VespertineKit vespertine-probe list
+swift run --package-path Packages/VespertineKit vespertine-probe capabilities "HDMI" > receiver.json
+```
+
+Replace `HDMI` with a unique name or the UID from the first command. Both commands only read the device. Keep the listing private if it contains identifying names or UIDs. The JSON contains rates, physical formats, channel counts, speaker labels and encoded formats where available, without the device name or UID. The probe uses default preferences, so `supportsDoP: false` says nothing about whether a DAC understands DoP.
+
+To reproduce a decision in a test, decode the JSON with `JSONDecoder().decode(DeviceCapabilities.self, from: data)` and pass the result to `FormatPlanner.plan`. Compare the clock, channel count, word length and encoded format ID. The two channels in a compressed link describe the carrier, not the number of speakers. The probe lists these IDs as four-character codes and stores them as numbers in JSON.
+
+For a playback report, start with low receiver volume and ordinary stereo PCM. Check a quiet channel-identification file before trying 5.1 or 7.1. Record the receiver's **input** format and rate alongside Vespertine's signal path. Only enable passthrough or DoP on equipment known to support it. Check switching back to PCM, seeking and reconnecting. Stop immediately on noise. An HDMI or optical path carrying compressed data as stereo PCM can sound like full-scale noise on a device that treats it as audio.
