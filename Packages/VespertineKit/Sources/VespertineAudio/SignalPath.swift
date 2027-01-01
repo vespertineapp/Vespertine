@@ -296,7 +296,7 @@ public struct SignalPath: Sendable, Hashable {
         else { return false }
         switch plan.mode {
         case .dop:
-            return applied.physicalBitDepth >= 24 && abs(applied.sampleRate - plan.deviceSampleRate) < 0.5
+            return applied.exclusive && applied.physicalBitDepth >= 24 && abs(applied.sampleRate - plan.deviceSampleRate) < 0.5
         case .bitstream:
             return verifiedCarrier
         case .pcm:
