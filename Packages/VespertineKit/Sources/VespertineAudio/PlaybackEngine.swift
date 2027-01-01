@@ -236,9 +236,12 @@ public struct EngineSettings: Sendable, Equatable {
 
     /// The digital volume (dB) applied on `device`; nil = none.
     public func digitalVolume(for device: OutputDevice?) -> Double? {
-        if preferHardwareVolume && device?.hasHardwareVolume == true { return nil }
-        if let uid = device?.uid, let own = deviceDigitalVolumes[uid] { return own }
-        return digitalVolumeDB
+        guard let device else { return digitalVolumeDB }
+        let db = deviceDigitalVolumes[device.uid] ?? digitalVolumeDB
+        guard preferHardwareVolume else { return db }
+        let route = VolumeControls.route(for: device, usesAppVolume: db != nil, hardwareLevelKnown: true,
+                                         softwareMuted: (db ?? 0) <= -120)
+        return route == .software ? db : nil
     }
 }
 

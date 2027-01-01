@@ -19,11 +19,13 @@ public enum VolumeControls {
         case fixed
     }
 
-    /// The same choice the volume control in the transport bar makes: a readable hardware volume first, then Vespertine's own
-    /// when this output uses it, else nothing to move.
-    public static func route(for device: OutputDevice?, usesAppVolume: Bool, hardwareLevelKnown: Bool) -> Route {
+    /// A pending or incomplete hardware read disables the control. A digital mute already in
+    /// effect stays digital until explicitly lifted, even when hardware controls appear.
+    public static func route(for device: OutputDevice?, usesAppVolume: Bool, hardwareLevelKnown: Bool,
+                             softwareMuted: Bool = false) -> Route {
         guard let device else { return .fixed }
-        if device.hasHardwareVolume && hardwareLevelKnown { return .hardware }
+        if usesAppVolume && softwareMuted { return .software }
+        if device.hasHardwareVolume { return hardwareLevelKnown ? .hardware : .fixed }
         return usesAppVolume ? .software : .fixed
     }
 

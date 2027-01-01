@@ -25,9 +25,10 @@ final class HardwareVolume {
 
     private let writer: DeviceControl.VolumeWriter
     var onUnmute: (() -> Void)?
+    var onWriteFailure: (() -> Void)?
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
-    private let write: @Sendable (AudioObjectID, Float, Bool, VolumeControls.Action?) -> Void
+    private let write: @Sendable (AudioObjectID, Float, Bool, VolumeControls.Action?) -> Bool
     private var reading = false
     private var readAgain = false
     private var writing = false
@@ -43,7 +44,7 @@ final class HardwareVolume {
         let writer = DeviceControl.VolumeWriter()
         self.writer = writer
         self.read = read
-        if let write { self.write = { id, value, _, _ in write(id, value) } }
+        if let write { self.write = { id, value, _, _ in write(id, value); return true } }
         else { self.write = writer.set }
     }
 
@@ -105,14 +106,20 @@ final class HardwareVolume {
         hal.async { [weak self, id, write, requested] in
             guard self != nil else { return }
             let (sent, restoring, step) = requested.withLock { $0 }
-            write(id, sent, restoring, step)
+            let complete = write(id, sent, restoring, step)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
+                if !complete { self.onWriteFailure?() }
                 guard self.level == sent else {
                     self.sendLatest()
                     return
                 }
                 self.writing = false
+                guard complete else {
+                    self.level = nil
+                    self.refresh()
+                    return
+                }
                 self.lastWrite = (sent, .now + .seconds(1))
                 self.scheduleRead()
             }

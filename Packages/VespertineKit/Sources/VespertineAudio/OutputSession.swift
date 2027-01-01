@@ -1127,15 +1127,24 @@ public enum DeviceControl {
         return values.reduce(0, +) / Float(values.count)
     }
 
-    public static func setHardwareVolume(_ device: AudioObjectID, _ value: Float) {
+    @discardableResult
+    public static func setHardwareVolume(_ device: AudioObjectID, _ value: Float) -> Bool {
         let elements = DeviceQuery.volumeElements(device)
-        setLevels(device, elements: elements, levels: Array(repeating: value, count: elements.count))
+        return setLevels(device, elements: elements, levels: Array(repeating: value, count: elements.count))
     }
 
-    private static func setLevels(_ device: AudioObjectID, elements: [UInt32], levels: [Float]) {
+    static func setLevels(_ device: AudioObjectID, elements: [UInt32], levels: [Float],
+                          write: (AudioObjectID, UInt32, Float) throws -> Void = {
+                              try HAL.set($0, .output(kAudioDevicePropertyVolumeScalar, element: $1), $2)
+                          }) -> Bool {
+        guard !elements.isEmpty, elements.count == levels.count else { return false }
+        var complete = true
+        // A failed channel must not prevent the remaining speakers from being muted.
         for (element, level) in zip(elements, levels) {
-            try? HAL.set(device, .output(kAudioDevicePropertyVolumeScalar, element: element), max(0, min(1, level)))
+            do { try write(device, element, max(0, min(1, level))) }
+            catch { complete = false }
         }
+        return complete
     }
 
     /// One output watch, called on its serial device queue. A slider move discards the old balance.
@@ -1181,11 +1190,11 @@ public enum DeviceControl {
             }
         }
 
-        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool, step: VolumeControls.Action? = nil) {
+        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool, step: VolumeControls.Action? = nil) -> Bool {
             let elements = DeviceQuery.volumeElements(device)
             let current = value == 0 || restoring || step != nil && elements.count > 1 ? channelLevels(device, elements: elements) : nil
             let next = levels(value, restoring: restoring, step: step, elements: elements, current: current)
-            setLevels(device, elements: elements, levels: next)
+            return setLevels(device, elements: elements, levels: next)
         }
     }
 

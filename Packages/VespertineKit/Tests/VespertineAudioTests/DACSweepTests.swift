@@ -594,7 +594,9 @@ extension DACSweepTests {
             #expect(restored.level == (dac == .stepped ? 0.75 : 0.6875))
             let route = VolumeControls.route(for: device, usesAppVolume: false, hardwareLevelKnown: reported.isFinite)
             #expect(route == (dac == .muteOnly || dac == .fixedVolume ? .fixed : .hardware))
-            #expect(VolumeControls.route(for: device, usesAppVolume: true, hardwareLevelKnown: false) == .software)
+            let pending = VolumeControls.route(for: device, usesAppVolume: true, hardwareLevelKnown: false)
+            #expect(pending == (dac.elements.isEmpty ? .software : .fixed))
+            #expect(VolumeControls.route(for: device, usesAppVolume: true, hardwareLevelKnown: false, softwareMuted: true) == .software)
         }
     }
 }

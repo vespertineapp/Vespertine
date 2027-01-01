@@ -32,7 +32,20 @@ struct VolumeControlsTests {
         // A DAC that claims hardware volume but whose level can't be read is not driven blind.
         let odd = output("odd", hardwareVolume: true)
         #expect(VolumeControls.route(for: odd, usesAppVolume: false, hardwareLevelKnown: false) == .fixed)
-        #expect(VolumeControls.route(for: odd, usesAppVolume: true, hardwareLevelKnown: false) == .software)
+        #expect(VolumeControls.route(for: odd, usesAppVolume: true, hardwareLevelKnown: false) == .fixed)
+        for known in [true, false] {
+            #expect(VolumeControls.route(for: odd, usesAppVolume: true, hardwareLevelKnown: known, softwareMuted: true) == .software)
+        }
+    }
+
+    @Test func partialMuteIsReported() {
+        struct Refused: Error {}
+        var attempted: [UInt32] = []
+        let complete = DeviceControl.setLevels(42, elements: [1, 2, 3], levels: [0, 0, 0]) { _, element, _ in
+            attempted.append(element)
+            if element == 2 { throw Refused() }
+        }
+        #expect(!complete && attempted == [1, 2, 3])
     }
 
     @Test("A speaker group has no hardware volume of its own: software when it is chosen, else fixed")

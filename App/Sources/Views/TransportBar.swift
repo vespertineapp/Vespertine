@@ -549,7 +549,7 @@ struct VolumeControl: View {
             } else if let renderer = model.chosenRenderer {
                 if renderer.isSonos { SonosVolumeControl(renderer: renderer) }
                 RendererVolumeControl(renderer: renderer)
-            } else if let device, device.hasHardwareVolume, let v = model.devices.hardwareVolume {
+            } else if let device, model.volumeRoute == .hardware, let v = model.devices.hardwareVolume {
                 BrassSlider(value: Binding(get: { Double(model.devices.hardwareVolume ?? v) },
                                            set: { model.devices.setHardwareVolume(Float($0), for: device.id) }),
                             tint: Palette.text2, showsThumb: false, followsPointer: true, accessibilityName: String(localized: "Hardware volume"))
@@ -557,7 +557,7 @@ struct VolumeControl: View {
                     .frame(width: 72)
                     // The usual case says nothing beside the slider; the copper "DIG" and "FIXED" below mark the others.
                     .help("Hardware volume on the device; samples are untouched")
-            } else if let device, settings.usesAppVolume(device.uid) {
+            } else if let device, model.volumeRoute == .software {
                 BrassSlider(value: Binding(get: { settings.appVolumeLevel(for: device.uid) },
                                            set: { settings.setAppVolumeLevel($0, for: device.uid); model.syncEngine() }),
                             tint: Palette.copper, showsThumb: false, accessibilityName: String(localized: "Digital volume"))
@@ -573,6 +573,8 @@ struct VolumeControl: View {
                 .help("Digital volume (64-bit, dithered). Not bit-perfect below 100%.")
                 .accessibilityLabel("Volume control in Vespertine")
                 .popover(isPresented: $showOptions, arrowEdge: .top) { options(device) }
+            } else if device?.hasHardwareVolume == true {
+                Text("Hardware volume").font(Typeface.ui(10.5)).foregroundStyle(Palette.text3).disabled(true)
             } else if let device {
                 // A fixed-volume output (HDMI, optical, a line-out DAC): the way to Vespertine's own volume.
                 Button { showOptions.toggle() } label: {

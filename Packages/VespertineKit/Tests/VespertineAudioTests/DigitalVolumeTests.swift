@@ -15,6 +15,14 @@ private func output(_ uid: String, hardwareVolume: Bool = false) -> OutputDevice
 
 @Suite("Digital volume per output")
 struct DigitalVolumeTests {
+    @Test func softwareMuteSurvivesHardwareDiscovery() {
+        var s = EngineSettings()
+        s.preferHardwareVolume = true
+        s.deviceDigitalVolumes = ["DAC": -120]
+        #expect(s.playbackGain(output("DAC", hardwareVolume: true)) == 0)
+        #expect(s.attenuates(output("DAC", hardwareVolume: true)))
+    }
+
     @Test("An output's own choice wins over the default, and hardware volume wins over both")
     func perOutput() {
         var s = EngineSettings()
