@@ -2638,6 +2638,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard let decoding else {
             return false
         }
+        if let incoming = crossfade?.incoming.decoder as? SceneMixDecoding {
+            incoming.comparison.mode = shared.withLock { $0.sceneMix }
+        }
         if decoding.finished {
             if let crossfade, crossfade.started {
                 // The outgoing song ended inside the overlap: the incoming one fades in over silence for the rest of it.
@@ -2861,7 +2864,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         TransitionPlanner.decide(s, from: a.item, format: .plan(planA), to: next, format: formatB, compatible: compatible,
                                                  profiles: profiles, gains: gains)
                     },
-                    reopenOutgoing: { [self] in
+                    sceneMix: shared.withLock { $0.sceneMix }, reopenOutgoing: { [self] in
                         try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                                  plan: a.path.plan, item: a.item)
                     })
@@ -2878,7 +2881,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 crossfade = try Crossfade.prepare(outgoing: a, total: total, next: next, probed: probed, plan: planB, path: path,
                                                   seconds: seconds, curve: curve, trimSilence: s.trimSilence, ditherBits: dither,
                                                   chunk: chunkFrames, layout: session.decodedLayout,
-                                                  reopenOutgoing: { [self] in
+                                                  sceneMix: shared.withLock { $0.sceneMix }, reopenOutgoing: { [self] in
                                                       try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                                                                plan: a.path.plan, item: a.item)
                                                   })
@@ -2985,6 +2988,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                let resampled = resampledToSession(plan, probed: probed, item: next, device: device, session: session) { plan = resampled }
             guard session.plan.isDeviceCompatible(with: plan), TransitionPlanner.cutReason(.plan(plan)) == nil else { return skipFades(session) }
             let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: next)
+            (decoder as? SceneMixDecoding)?.comparison.mode = shared.withLock { $0.sceneMix }
             let b = try Decoding(item: next, probed: probed, decoder: decoder,
                                  path: makePath(probed: probed, plan: plan, device: device, session: session, item: next),
                                  chunk: chunkFrames, layout: session.decodedLayout)
