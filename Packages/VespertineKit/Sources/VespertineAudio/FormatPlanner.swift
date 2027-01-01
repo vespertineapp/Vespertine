@@ -17,12 +17,13 @@ public enum FormatPlanner {
     public static func plan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy = .matchSource,
                             spatial: SpatialMode = .off, bitstream: Bool = false, spatializeStereo: Bool = false,
                             dsdToPCMForRoom: Bool = false, dsdToPCMForTransitions: Bool = false,
-                            trueHDRefused: Bool = false, linkFormatRefused: Bool = false) -> OutputPlan {
+                            trueHDRefused: Bool = false, linkFormatRefused: Bool = false,
+                            refused: Set<OutputCarrier> = []) -> OutputPlan {
         // Dolby TrueHD the receiver can't be sent: decoded here like any other file, and the path says why.
         var decodedBecause = ""
         if bitstream, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName {
             if let rate = source.ac4CarrierRate, rate == source.sampleRate || rate == source.sampleRate * 4,
-               ac4Rates(device: rawDevice).contains(rate) {
+               ac4Rates(device: rawDevice, refused: refused).contains(rate) {
                 return OutputPlan(mode: .bitstream, deviceSampleRate: rate, decodedSampleRate: rate,
                                   physicalBitDepth: 16, channels: 2, dsdConvertedToPCM: false,
                                   reason: "Dolby AC-4 sent to the receiver (IEC 61937-14 at \(SampleRate.format(rate)) kHz)",
@@ -32,7 +33,7 @@ public enum FormatPlanner {
         } else if bitstream, let kind = BitstreamFormat(codec: source.codec), kind == .truehd {
             if trueHDRefused {
                 decodedBecause = "The output didn't take its Dolby TrueHD format, so TrueHD is decoded here. "
-            } else if let carrier = trueHDCarrier(source: source, device: rawDevice) {
+            } else if let carrier = trueHDCarrier(source: source, device: rawDevice, refused: refused) {
                 let atmos = source.codec == "Dolby Atmos (TrueHD)"
                 return OutputPlan(mode: .bitstream, deviceSampleRate: carrier.rate, decodedSampleRate: carrier.rate,
                                   physicalBitDepth: 16, channels: carrier.channels, dsdConvertedToPCM: false,
@@ -41,6 +42,8 @@ public enum FormatPlanner {
                                     + (carrier.channels == 8 ? " on 8 channels)" : ")")
                                     + (atmos ? "; a receiver with Dolby Atmos renders the objects" : ""),
                                   encodedFormatID: carrier.formatID)
+            } else if trueHDCarrier(source: source, device: rawDevice) != nil {
+                decodedBecause = "The output didn't take its Dolby TrueHD format, so TrueHD is decoded here. "
             } else {
                 let rate = SampleRate.format(BitstreamFormat.truehd.carrierRate(for: source.sampleRate))
                 decodedBecause = "This output offers no Dolby TrueHD format at \(rate) kHz (macOS lists one only for HDMI to a receiver that takes TrueHD), "
@@ -49,32 +52,39 @@ public enum FormatPlanner {
         } else if bitstream, let kind = BitstreamFormat(codec: source.codec) {
             // A receiver on this output decodes Dolby and DTS itself: send the frames untouched.
             let carrier = kind.carrierRate(for: source.sampleRate)
+            let links = rawDevice.encodedFormats ?? []
             if !linkFormatRefused, let id = kind.linkFormatID,
-               (rawDevice.encodedFormats ?? []).contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: carrier) }) {
+               !refused.contains(.encoded(id, rate: carrier, channels: 2)),
+               links.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: carrier) }) {
                 return OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier,
                                   physicalBitDepth: 16, channels: 2, dsdConvertedToPCM: false,
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)",
                                   encodedFormatID: id)
             }
-            if rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2, rawDevice.bestIntegerBitDepth(at: carrier) >= 16 {
-                // The burst's words are 16 bits, so the link is too. In 24-bit words some Macs start an HDMI link with left and
-                // right swapped (docs/DEVICES.md): the burst's first two words then arrive the wrong way round and the
-                // receiver plays the stream as PCM noise.
-                let depth = rawDevice.offersInteger(bits: 16, at: carrier, channels: 2) ? 16 : rawDevice.bestIntegerBitDepth(at: carrier)
+            // Older digital outputs list only PCM. Keep that opt-in route, but never substitute
+            // PCM words for a missing or refused codec on a link that advertises Dolby formats.
+            let stereo = rawDevice.physicalFormats.filter { $0.channels == 2 && $0.isInteger && $0.bitDepth >= 16 && $0.supports(rate: carrier) }
+            if !linkFormatRefused, !links.contains(where: { BitstreamFormat.linkFormatIDs.contains($0.formatID) }),
+               !refused.contains(.iecOverPCM(rate: carrier)), rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2,
+               (rawDevice.streamFormats?.count ?? 1) == 1, let deepest = stereo.map(\.bitDepth).max() {
+                let depth = stereo.contains { $0.bitDepth == 16 } ? 16 : deepest
                 return OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier,
                                   physicalBitDepth: depth, channels: 2, dsdConvertedToPCM: false,
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)")
             }
+            decodedBecause = "No usable \(kind.name) link at \(SampleRate.format(carrier)) kHz. Decoded here. "
         }
+        let dopRefused = source.encoding == .dsd && refused.contains(.dop(rate: dopCarrierRate(source.sampleRate), channels: source.channels))
         var plan = decodedPlan(source: source, device: rawDevice, policy: policy, spatial: spatial, spatializeStereo: spatializeStereo,
-                               dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions)
+                               dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions, dopRefused: dopRefused)
         if !decodedBecause.isEmpty { plan.reason = decodedBecause + plan.reason }
         return plan
     }
 
-    static func ac4Rates(device: DeviceCapabilities) -> [Double] {
+    static func ac4Rates(device: DeviceCapabilities, refused: Set<OutputCarrier> = []) -> [Double] {
         [44_100.0, 48_000, 176_400, 192_000].filter { rate in
-            device.encodedFormats?.contains { $0.formatID == DolbyAC4.formatID && $0.channels == 2 && $0.supports(rate: rate) } == true
+            !refused.contains(.encoded(DolbyAC4.formatID, rate: rate, channels: 2))
+                && device.encodedFormats?.contains { $0.formatID == DolbyAC4.formatID && $0.channels == 2 && $0.supports(rate: rate) } == true
         }
     }
 
@@ -82,13 +92,14 @@ public enum FormatPlanner {
     /// receiver that takes TrueHD ('mtct' or 'mtat' on some): two channels at 768 kHz (705.6 for 44.1 kHz and its multiples), preferred, or on some
     /// devices eight at a quarter of that. Never linear PCM: a receiver reads 768 kHz or eight-channel PCM as PCM, and
     /// would play the frames as noise.
-    static func trueHDCarrier(source: SourceFormat, device: DeviceCapabilities) -> (rate: Double, channels: Int, formatID: UInt32)? {
+    static func trueHDCarrier(source: SourceFormat, device: DeviceCapabilities, refused: Set<OutputCarrier> = []) -> (rate: Double, channels: Int, formatID: UInt32)? {
         let rate = BitstreamFormat.truehd.carrierRate(for: source.sampleRate)
         let formats = device.encodedFormats ?? []
         // Two channels under either format ID before eight under any.
         for (channels, carrier) in [(2, rate), (8, rate / 4)] {
             for id in BitstreamFormat.trueHDFormatIDs
-            where formats.contains(where: { $0.formatID == id && $0.channels == channels && $0.supports(rate: carrier) }) {
+            where !refused.contains(.encoded(id, rate: carrier, channels: channels))
+                && formats.contains(where: { $0.formatID == id && $0.channels == channels && $0.supports(rate: carrier) }) {
                 return (carrier, channels, id)
             }
         }
@@ -97,13 +108,17 @@ public enum FormatPlanner {
 
     /// The plan for a source decoded here (everything but a bitstream).
     static func decodedPlan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy, spatial: SpatialMode,
-                            spatializeStereo: Bool, dsdToPCMForRoom: Bool, dsdToPCMForTransitions: Bool) -> OutputPlan {
+                            spatializeStereo: Bool, dsdToPCMForRoom: Bool, dsdToPCMForTransitions: Bool, dopRefused: Bool = false) -> OutputPlan {
         if spatializeStereo, let upmixed = upmixPlan(source: source, device: rawDevice, policy: policy, spatial: spatial,
                                                      dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions) {
             return upmixed
         }
+        // A 5.1 source can leave on eight HDMI channels, and a 7.1 source on six. Choose a clock
+        // and word length for that link. Native DoP still needs the source's own channels.
+        let speakers = rawDevice.speakerLayoutChannels.flatMap { $0 >= 3 && $0 <= rawDevice.outputChannels ? $0 : nil }
+        let pcmChannels = source.channels > 2 ? (spatial != .off && rawDevice.outputChannels >= 2 ? 2 : speakers) : nil
         var plan = basePlan(source: source, device: rawDevice, policy: policy, dsdToPCMForRoom: dsdToPCMForRoom,
-                            dsdToPCMForTransitions: dsdToPCMForTransitions)
+                            dsdToPCMForTransitions: dsdToPCMForTransitions, pcmChannels: pcmChannels, dopRefused: dopRefused)
         // Multichannel music: Spatial Audio on headphones, every channel on multichannel outputs,
         // otherwise a standard downmix (the converter mixes by channel layout).
         guard plan.mode == .pcm, source.channels > 2 else { return plan }
@@ -121,7 +136,7 @@ public enum FormatPlanner {
             plan.deviceChannelCount = 2
             plan.spatial = spatial
             plan.reason = "\(name) rendered with Spatial Audio (\(spatial == .headTracked ? "head tracked" : "fixed")). " + plan.reason
-        } else if let speakers = rawDevice.speakerLayoutChannels, speakers >= 3, speakers <= rawDevice.outputChannels {
+        } else if let speakers {
             // A configured speaker layout: channels are placed by speaker position (5.1 into a 7.1 room,
             // 7.1 folded into a 5.1 room), so every source channel reaches the right speaker.
             plan.channels = speakers
@@ -199,25 +214,26 @@ public enum FormatPlanner {
     /// instead of going out natively as DoP. `dsdToPCMForTransitions`: the same, so songs can blend (transitions on,
     /// "transitions first").
     static func basePlan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy, dsdToPCMForRoom: Bool = false,
-                         dsdToPCMForTransitions: Bool = false) -> OutputPlan {
+                         dsdToPCMForTransitions: Bool = false, pcmChannels: Int? = nil, dopRefused: Bool = false) -> OutputPlan {
         let channels = max(1, min(source.channels, max(rawDevice.outputChannels, 1)))
         // Ignore rates whose only formats carry fewer channels than we need (e.g. AirPods' 24 kHz mono hands-free
         // mode). A mono song counts as stereo on a device that has stereo: a call mode's mono rate would switch
         // Bluetooth headphones to their call codec for it.
         var device = rawDevice
+        let needed = max(pcmChannels ?? channels, min(2, rawDevice.outputChannels))
         if !rawDevice.physicalFormats.isEmpty {
-            let needed = max(channels, min(2, rawDevice.physicalFormats.map(\.channels).max() ?? channels))
-            let usable = rawDevice.sampleRates.filter { rate in
-                rawDevice.physicalFormats.contains { $0.supports(rate: rate) && $0.channels >= needed }
-            }
+            let usable = rawDevice.sampleRates.filter { rawDevice.routeDepth(at: $0, channels: needed) != nil }
             if !usable.isEmpty { device.sampleRates = usable }
+        }
+        func pcmDepth(_ rate: Double) -> Int {
+            device.routeDepth(at: rate, channels: needed) ?? device.bestIntegerBitDepth(at: rate)
         }
 
         // DSD: native DoP when the user has confirmed the DAC understands it and the carrier rate exists.
         if source.encoding == .dsd {
             let carrier = dopCarrierRate(source.sampleRate)
             let dopDepth = dopCarrierDepth(device, carrier: carrier, channels: channels)
-            if !dsdToPCMForRoom, !dsdToPCMForTransitions, channels == source.channels, device.playsDoP(at: carrier), device.supports(rate: carrier), dopDepth >= 24 {
+            if !dopRefused, !dsdToPCMForRoom, !dsdToPCMForTransitions, channels == source.channels, device.playsDoP(at: carrier), rawDevice.supports(rate: carrier), dopDepth >= 24 {
                 return OutputPlan(mode: .dop, deviceSampleRate: carrier, decodedSampleRate: carrier,
                                   physicalBitDepth: dopDepth, channels: channels,
                                   dsdConvertedToPCM: false,
@@ -229,18 +245,20 @@ public enum FormatPlanner {
                 ? "Room correction is on; \(source.dsdName ?? "DSD") converted to PCM so it can be corrected"
                 : dsdToPCMForTransitions
                 ? "Transitions come first; \(source.dsdName ?? "DSD") converted to PCM so songs can blend"
-                : device.supportsDoP && !device.playsDoP(at: carrier) && device.supports(rate: carrier) && channels == source.channels
+                : dopRefused
+                ? "The output couldn't open the exclusive DoP carrier. DSD converted to PCM."
+                : device.supportsDoP && !device.playsDoP(at: carrier) && rawDevice.supports(rate: carrier) && channels == source.channels
                 ? "This DAC doesn't play DSD natively at \(SampleRate.format(carrier)) kHz; \(source.dsdName ?? "DSD") converted to PCM"
-                : device.supportsDoP && device.supports(rate: carrier) && channels == source.channels
+                : device.supportsDoP && rawDevice.supports(rate: carrier) && channels == source.channels
                 ? "DoP needs a 24-bit integer format at \(SampleRate.format(carrier)) kHz, which this device doesn't offer; converted to PCM"
                 : device.supportsDoP
                 ? "DoP needs \(SampleRate.format(carrier)) kHz, which this device can't do; converted to PCM"
                 : "Device is PCM-only (DoP off); DSD converted to PCM"
             var plan = OutputPlan(mode: .pcm, deviceSampleRate: rate, decodedSampleRate: pcmRate,
-                                  physicalBitDepth: device.bestIntegerBitDepth(at: rate), channels: channels,
+                                  physicalBitDepth: pcmDepth(rate), channels: channels,
                                   dsdConvertedToPCM: true, reason: why)
-            plan.dopAvailable = !dsdToPCMForRoom && !dsdToPCMForTransitions && !device.supportsDoP
-                && channels == source.channels && device.supports(rate: carrier) && dopDepth >= 24
+            plan.dopAvailable = !dopRefused && !dsdToPCMForRoom && !dsdToPCMForTransitions && !device.supportsDoP
+                && channels == source.channels && rawDevice.supports(rate: carrier) && dopDepth >= 24
             return plan
         }
 
@@ -253,13 +271,15 @@ public enum FormatPlanner {
             case .matchSource:
                 reason = "Device can't run at \(SampleRate.format(source.sampleRate)) kHz; converted to \(SampleRate.format(rate)) kHz"
             case .fixed(let fixed):
-                reason = "Fixed output rate \(SampleRate.format(fixed)) kHz"
+                reason = abs(fixed - rate) < 0.5
+                    ? "Fixed output rate \(SampleRate.format(fixed)) kHz"
+                    : "Fixed rate \(SampleRate.format(fixed)) kHz unavailable for this output. Converted to \(SampleRate.format(rate)) kHz"
             case .maximum:
-                reason = "Upsampled to device maximum \(SampleRate.format(rate)) kHz"
+                reason = "Converted to device maximum \(SampleRate.format(rate)) kHz"
             }
         }
         return OutputPlan(mode: .pcm, deviceSampleRate: rate, decodedSampleRate: source.sampleRate,
-                          physicalBitDepth: device.bestIntegerBitDepth(at: rate), channels: channels,
+                          physicalBitDepth: pcmDepth(rate), channels: channels,
                           dsdConvertedToPCM: false, reason: reason)
     }
 
@@ -269,17 +289,7 @@ public enum FormatPlanner {
     /// stereo streams), each of those taking one. A device that lists no formats is left to the output's read-back check.
     static func dopCarrierDepth(_ device: DeviceCapabilities, carrier: Double, channels: Int) -> Int {
         if device.physicalFormats.isEmpty { return device.bestIntegerBitDepth(at: carrier) }
-        func carries(_ f: PhysicalFormat) -> Bool { f.isInteger && f.bitDepth >= 24 && f.supports(rate: carrier) }
-        if let depth = device.physicalFormats.filter({ carries($0) && $0.channels >= channels }).map(\.bitDepth).max() { return depth }
-        guard let streams = device.streamFormats, streams.count > 1 else { return 0 }
-        var covered = 0, depth = Int.max
-        for stream in streams where covered < channels {
-            let usable = stream.filter(carries)
-            guard let widest = usable.map(\.channels).max() else { return 0 }
-            covered += widest
-            depth = min(depth, usable.filter { $0.channels == widest }.map(\.bitDepth).max() ?? 0)
-        }
-        return covered >= channels ? depth : 0
+        return device.routeDepth(at: carrier, channels: channels, dop: true) ?? 0
     }
 
     /// Picks the device rate for a PCM stream at `rate`.

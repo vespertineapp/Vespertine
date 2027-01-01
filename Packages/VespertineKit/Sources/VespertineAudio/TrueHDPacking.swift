@@ -68,9 +68,10 @@ public enum TrueHDPacking {
     }
 
     /// The output's TrueHD format at `rate` on two channels (768 or 705.6 kHz), nil when it has none.
-    static func carrier(device: DeviceCapabilities, rate: Double) -> (id: UInt32, rate: Double)? {
+    static func carrier(device: DeviceCapabilities, rate: Double, refused: Set<OutputCarrier> = []) -> (id: UInt32, rate: Double)? {
         let formats = device.encodedFormats ?? []
-        for id in BitstreamFormat.trueHDFormatIDs where formats.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: rate) }) {
+        for id in BitstreamFormat.trueHDFormatIDs where !refused.contains(.encoded(id, rate: rate, channels: 2))
+            && formats.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: rate) }) {
             return (id, rate)
         }
         return nil
@@ -96,7 +97,7 @@ public enum TrueHDPacking {
     /// `plan` packed as TrueHD for `device`, or nil when it stays as it is: the output offers no TrueHD format at
     /// 768 kHz, the plan isn't plain PCM (DoP, bitstream, Spatial Audio, upmix), or the source is neither mono, stereo nor 5.1.
     /// The ring then carries PCM at the packed rate in the stream's channel order (5.1 by speaker, not by HDMI slot).
-    public static func pack(_ plan: OutputPlan, source: SourceFormat, device: DeviceCapabilities) -> OutputPlan? {
+    public static func pack(_ plan: OutputPlan, source: SourceFormat, device: DeviceCapabilities, refused: Set<OutputCarrier> = []) -> OutputPlan? {
         guard plan.mode == .pcm, plan.spatial == .off, !plan.upmix, plan.encodedFormatID == nil,
               offered(by: device) else { return nil }
         let surround = fiveOne(source)
@@ -104,9 +105,9 @@ public enum TrueHDPacking {
         // 16-bit stereo already keeps its channels in order on a 16-bit link (docs/DEVICES.md), at its own rate.
         guard surround || plan.sixteenBit != .requested else { return nil }
         let channels = surround ? 6 : 2
-        let carrier441 = carrier(device: device, rate: 705_600) != nil
+        let carrier441 = carrier(device: device, rate: 705_600, refused: refused) != nil
         let rate = packedRate(source: plan.decodedSampleRate, channels: channels, carrier441: carrier441)
-        guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000) else { return nil }
+        guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000, refused: refused) else { return nil }
         var packed = plan
         packed.deviceSampleRate = rate
         packed.physicalBitDepth = 24

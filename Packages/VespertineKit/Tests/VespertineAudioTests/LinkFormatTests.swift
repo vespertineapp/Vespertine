@@ -29,12 +29,13 @@ struct LinkFormatTests {
         #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
     }
 
-    @Test("Not listed, or refused: the same words go out as PCM, in 16 bits where the output has them")
+    @Test("Older PCM-only links retain stereo IEC. A refused compressed format falls back to decoded audio.")
     func notListed() {
-        for (device, refused) in [(TrueHDOutputTests.receiver(nil), false), (Self.receiver, true)] {
-            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6), device: device, bitstream: true, linkFormatRefused: refused)
-            #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.deviceSampleRate == 192_000 && plan.physicalBitDepth == 16)
-        }
+        let ddp = TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6)
+        let plan = FormatPlanner.plan(source: ddp, device: TrueHDOutputTests.receiver(nil), bitstream: true)
+        #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.deviceSampleRate == 192_000 && plan.physicalBitDepth == 16)
+        let refused = FormatPlanner.plan(source: ddp, device: Self.receiver, bitstream: true, linkFormatRefused: true)
+        #expect(refused.mode == .pcm && refused.channels == 6 && refused.deviceSampleRate == 48_000)
         var only24 = TrueHDOutputTests.receiver(nil)
         only24.physicalFormats.removeAll { $0.bitDepth == 16 }
         #expect(FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "DTS", channels: 6), device: only24, bitstream: true).physicalBitDepth == 24)

@@ -166,7 +166,32 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
 
     /// Whether a real integer `bits`-bit format exists at `rate` for `channels` channels.
     public func offersInteger(bits: Int, at rate: Double, channels: Int) -> Bool {
-        physicalFormats.contains { $0.isInteger && $0.bitDepth == bits && $0.supports(rate: rate) && $0.channels >= channels }
+        routeDepth(at: rate, channels: channels, requiredInteger: bits) != nil
+    }
+
+    /// Depth available at this clock for the channels actually written. On a multi-stream interface
+    /// the first channels always go to the first stream, even if a later stream could hold them all.
+    /// A missing result means the listed formats don't cover the route.
+    func routeDepth(at rate: Double, channels: Int, dop: Bool = false, requiredInteger: Int? = nil) -> Int? {
+        let streams = streamFormats ?? [physicalFormats]
+        var remaining = channels, depth = Int.max
+        for stream in streams where remaining > 0 {
+            let available = stream.filter { $0.supports(rate: rate) && $0.channels > 0 }
+            guard let width = available.map(\.channels).max() else { return nil }
+            let used = min(remaining, width)
+            let formats = available.filter { $0.channels >= used }
+            if let requiredInteger {
+                guard formats.contains(where: { $0.isInteger && $0.bitDepth == requiredInteger }) else { return nil }
+                depth = requiredInteger
+                remaining -= used
+                continue
+            }
+            let integer = formats.filter(\.isInteger).map(\.bitDepth).max()
+            guard let bits = integer ?? (dop ? nil : formats.map(\.bitDepth).max()), !dop || bits >= 24 else { return nil }
+            depth = min(depth, bits)
+            remaining -= used
+        }
+        return remaining == 0 && channels > 0 ? depth : nil
     }
 
     /// Highest integer bit depth available at `rate` (falls back to 24).
@@ -184,6 +209,14 @@ public enum RatePolicy: Sendable, Hashable, Codable {
     case fixed(Double)
     /// Always run at the device maximum.
     case maximum
+}
+
+/// A single carrier an output can refuse. The same hardware may accept another clock,
+/// width or format ID. A packed TrueHD song uses the link's two channels, even for 5.1.
+public enum OutputCarrier: Hashable, Sendable {
+    case encoded(UInt32, rate: Double, channels: Int)
+    case iecOverPCM(rate: Double)
+    case dop(rate: Double, channels: Int)
 }
 
 /// Everything the engine will do between file and DAC.
@@ -236,6 +269,16 @@ public struct OutputPlan: Sendable, Hashable {
 
     /// Channels the decoded stream (and ring) carries: `channels`. Channels written to the device:
     public var deviceChannels: Int { deviceChannelCount ?? channels }
+
+    var carrier: OutputCarrier? {
+        if let packed { return .encoded(packed.formatID, rate: packed.carrierRate, channels: 2) }
+        if let encodedFormatID { return .encoded(encodedFormatID, rate: deviceSampleRate, channels: deviceChannels) }
+        switch mode {
+        case .dop: return .dop(rate: deviceSampleRate, channels: deviceChannels)
+        case .bitstream: return .iecOverPCM(rate: deviceSampleRate)
+        case .pcm: return nil
+        }
+    }
 
     /// Two plans can be joined gaplessly when the device does not need to be touched.
     public func isDeviceCompatible(with other: OutputPlan) -> Bool {

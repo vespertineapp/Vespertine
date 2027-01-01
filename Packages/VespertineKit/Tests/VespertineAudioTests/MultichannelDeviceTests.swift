@@ -329,7 +329,7 @@ struct SpeakerSetupDeviceTests {
              speakers: [L, R, C, LFE, Ls, Rs, kAudioChannelLabel_LeftSurroundDirect, kAudioChannelLabel_RightSurroundDirect], carries: Array(0..<8)),
     ]
 
-    @Test("An HDMI receiver keeps its 7.1 speakers when the link was left at 2 or 6 channels; other outputs are read as they are")
+    @Test("An HDMI receiver keeps its 5.1 or 7.1 speakers when the link was left narrow")
     func hdmiLinkLeftNarrow() {
         let stereo = [Self.L, Self.R], six = [Self.L, Self.R, Self.LFE, Self.C, Self.Ls, Self.Rs]
         for reported in [stereo, six] {
@@ -337,6 +337,10 @@ struct SpeakerSetupDeviceTests {
             #expect(DeviceQuery.speakers(reported: reported, transport: .displayPort, maxChannels: 8) == Self.hdmi71)
             #expect(DeviceQuery.speakers(reported: reported, transport: .usb, maxChannels: 8) == reported)
         }
+        #expect(DeviceQuery.speakers(reported: stereo, transport: .hdmi, maxChannels: 6) == six)
+        #expect(DeviceQuery.speakers(reported: stereo, transport: .displayPort, maxChannels: 6) == six)
+        #expect(DeviceQuery.speakers(reported: Self.mpeg51, transport: .hdmi, maxChannels: 6) == Self.mpeg51)
+        #expect(DeviceQuery.speakers(reported: stereo, transport: .usb, maxChannels: 6) == stereo)
         // A TV that takes six channels at most keeps its 5.1, and an eight-channel report is taken as it is.
         #expect(DeviceQuery.speakers(reported: six, transport: .hdmi, maxChannels: 6) == six)
         #expect(DeviceQuery.speakers(reported: Self.mpeg71, transport: .hdmi, maxChannels: 8) == Self.mpeg71)
