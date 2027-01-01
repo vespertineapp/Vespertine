@@ -136,11 +136,20 @@ public enum IEC61937 {
     /// (an MP4 sample: the independent frame and its dependent substreams); every byte must belong to a frame.
     public static func eac3Burst(_ frames: [[UInt8]]) throws(BurstError) -> [Int16] {
         var blocks = 0
+        var clock: Double?
         for bytes in frames {
             var offset = 0
             repeat {
                 let frame = try dolbyFrame(bytes, at: offset)
                 guard frame.isEnhanced else { throw .wrongCodec }
+                // A single MP4 sample can hide a second frame from the grouping pass. Check
+                // its clock too, and never start a burst with another program or an orphan.
+                if let clock {
+                    guard frame.sampleRate == clock else { throw .notAFrame }
+                } else {
+                    guard frame.startsAudio else { throw .notAFrame }
+                    clock = frame.sampleRate
+                }
                 if frame.startsAudio { blocks += frame.blocks }
                 offset += frame.bytes.count
             } while offset < bytes.count
@@ -198,9 +207,17 @@ public enum DolbyFrames {
         var startsAudio: Bool { !isDependent && substream == 0 }
     }
 
+    /// The caller has read six header bytes. Reserved stream type or half-rate code,
+    /// or a length shorter than the header, cannot be repaired by reading more bytes.
+    static func invalidEnhancedHeader(_ data: [UInt8], at offset: Int) -> Bool {
+        let stream = data[offset + 2]
+        return stream >> 6 == 3 || data[offset + 4] >> 4 == 0xF
+            || (stream & 7 == 0 && data[offset + 3] < 2)
+    }
+
     /// The frame starting at `offset`, or nil if there's no valid frame header there.
     public static func frame(in data: [UInt8], at offset: Int) -> Frame? {
-        guard offset + 6 <= data.count, data[offset] == 0x0B, data[offset + 1] == 0x77 else { return nil }
+        guard offset >= 0, offset <= data.count - 6, data[offset] == 0x0B, data[offset + 1] == 0x77 else { return nil }
         let bsid = data[offset + 5] >> 3
         if bsid <= 10 {
             let fscod = Int(data[offset + 4] >> 6), frmsizecod = Int(data[offset + 4] & 0x3F)
@@ -209,13 +226,13 @@ public enum DolbyFrames {
             guard offset + size <= data.count else { return nil }
             return Frame(bytes: Array(data[offset..<(offset + size)]), isEnhanced: false, blocks: 6,
                          sampleRate: [48_000, 44_100, 32_000][fscod])
-        } else if bsid <= 16 {
+        } else if bsid <= 16, !invalidEnhancedHeader(data, at: offset) {
             let frmsiz = (Int(data[offset + 2] & 0x07) << 8) | Int(data[offset + 3])
             let size = (frmsiz + 1) * 2
             let fscod = Int(data[offset + 4] >> 6)
             let numblkscod = Int(data[offset + 4] >> 4) & 0x03
             let blocks = fscod == 3 ? 6 : [1, 2, 3, 6][numblkscod]
-            let rate: Double = fscod == 3 ? [24_000, 22_050, 16_000, 48_000][numblkscod] : [48_000, 44_100, 32_000][fscod]
+            let rate: Double = fscod == 3 ? [24_000, 22_050, 16_000][numblkscod] : [48_000, 44_100, 32_000][fscod]
             guard offset + size <= data.count else { return nil }
             return Frame(bytes: Array(data[offset..<(offset + size)]), isEnhanced: true, blocks: blocks, sampleRate: rate,
                          isDependent: data[offset + 2] >> 6 == 1, substream: Int(data[offset + 2] >> 3) & 0x07)
@@ -416,7 +433,7 @@ final class ElementaryDolbySource: DolbyFrameSource {
         guard buffer.count >= 6, buffer[0] == 0x0B, buffer[1] == 0x77 else { return false }
         let bsid = buffer[5] >> 3
         if bsid <= 10 { return buffer[4] >> 6 == 3 || Int(buffer[4] & 0x3F) >= DolbyFrames.ac3Words.count }
-        return bsid > 16
+        return bsid > 16 || DolbyFrames.invalidEnhancedHeader(buffer, at: 0)
     }
 
     func seek(toSample sample: Int64) throws -> Int64 {
@@ -585,25 +602,22 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     }
 
     func seek(to frame: AVAudioFramePosition) throws {
-        let sample = max(0, frame) / ratio
+        // A receiver needs Pa/Pb before the payload. Seeking inside a burst and dropping its
+        // first words would send compressed bytes without a preamble. Start at the enclosing
+        // 1536-sample boundary, including for E-AC-3 made of one-, two- or three-block frames.
+        let target = max(0, frame)
+        let sample = target / ratio / 1536 * 1536
         let start = try source.seek(toSample: sample)
         pendingSamples.removeAll(); eac3Group.reset(); eac3Sets.reset(); done = false
         position_ = start * ratio
-        // Land on the exact carrier frame (bursts are silent after their payload, so this is safe).
-        let skip = Int(frame - position_)
-        if skip > 0 {
-            // A sparse container index can land far before the target. Discard a burst at a time.
-            var remaining = skip
-            while remaining > 0 {
-                if pendingSamples.isEmpty {
-                    if done { break }
-                    try refill()
-                }
-                let n = min(remaining, pendingSamples.count / 2)
-                pendingSamples.removeFirst(n * 2)
-                position_ += AVAudioFramePosition(n)
-                remaining -= n
-            }
+        // A sparse container index can land well before the requested burst. Discard only
+        // complete bursts. The engine uses position for both its playhead and meter.
+        while position_ < target, !done {
+            if pendingSamples.isEmpty { try refill() }
+            let frames = Int64(pendingSamples.count / 2)
+            if frames > target - position_ { break }
+            position_ += frames
+            pendingSamples.removeAll(keepingCapacity: true)
         }
     }
 
@@ -617,7 +631,10 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
             return
         }
         if format == .ac3 {
-            do throws(BurstError) { pendingSamples += try IEC61937.ac3Burst(frame.bytes) }
+            do throws(BurstError) {
+                guard frame.sampleRate == source.sampleRate else { throw .notAFrame }
+                pendingSamples += try IEC61937.ac3Burst(frame.bytes)
+            }
             catch { pendingSamples += IEC61937.silence(frames: 1536); concealedFrames += 1 }
         } else if let group = eac3Group.add(frame) {
             pendingSamples += eac3Carrier(group, last: false)
@@ -630,7 +647,7 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         let blocks = group.filter(\.startsAudio).reduce(0) { $0 + $1.blocks }
         // The stream's set changes only with a burst that goes out.
         var sets = eac3Sets
-        guard sets.accepts(group) else {
+        guard group.first?.sampleRate == source.sampleRate, sets.accepts(group) else {
             eac3Sets = sets
             concealedFrames += 1
             return IEC61937.silence(frames: blocks * 256 * Int(ratio))
