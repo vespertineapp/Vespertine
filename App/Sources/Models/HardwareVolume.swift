@@ -23,6 +23,7 @@ final class HardwareVolume {
     private var writing = false
     private let requested = OSAllocatedUnfairLock(initialState: Float.zero)
     private var settle: Task<Void, Never>?
+    private var lastWrite: (level: Float, until: ContinuousClock.Instant)?
 
     init(id: AudioObjectID, hal: DispatchQueue,
          read: @escaping @Sendable (AudioObjectID) -> Float? = DeviceControl.hardwareVolume,
@@ -37,6 +38,8 @@ final class HardwareVolume {
         guard !writing, settle == nil else { return }
         guard !reading else { readAgain = true; return }
         reading = true
+        // A read begun during settling can itself block past the deadline.
+        let expected = lastWrite.flatMap { .now < $0.until ? $0.level : nil }
         hal.async { [weak self, id, read] in
             let value = read(id)
             DispatchQueue.main.async { [weak self] in
@@ -45,6 +48,14 @@ final class HardwareVolume {
                 // Both queues are serial. A read queued before a write finishes here before that
                 // write's completion, so it can never replace a newer slider position.
                 guard !self.writing else { return }
+                // A slow DAC can report earlier drag positions even after acknowledging the key.
+                // Recheck conflicts, including a missing value, without writing the level back.
+                // Accept rounding promptly. A knob change or ignored write wins at the deadline.
+                if let expected, value.map({ abs($0 - expected) < 0.005 && ($0 == 0) == (expected == 0) }) != true {
+                    self.readAgain = false
+                    self.scheduleRead()
+                    return
+                }
                 self.level = value
                 if self.readAgain {
                     self.readAgain = false
@@ -60,6 +71,7 @@ final class HardwareVolume {
         level = value
         requested.withLock { $0 = value }
         readAgain = false
+        lastWrite = nil
         settle?.cancel()
         settle = nil
         guard !writing else { return }
@@ -81,14 +93,19 @@ final class HardwareVolume {
                     return
                 }
                 self.writing = false
-                // Allow the two channels to catch up. Read even if the device sent no notification.
-                self.settle = Task { [weak self] in
-                    try? await Task.sleep(for: .milliseconds(80))
-                    guard !Task.isCancelled, let self else { return }
-                    self.settle = nil
-                    self.refresh()
-                }
+                self.lastWrite = (sent, .now + .seconds(1))
+                self.scheduleRead()
             }
+        }
+    }
+
+    private func scheduleRead() {
+        // Allow both channels to catch up, even if the device sends no notification.
+        settle = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled, let self else { return }
+            self.settle = nil
+            self.refresh()
         }
     }
 }
