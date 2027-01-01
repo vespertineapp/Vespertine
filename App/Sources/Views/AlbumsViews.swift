@@ -12,6 +12,7 @@ import SwiftUI
 struct PageHeader<Trailing: View>: View {
     let title: String
     let meta: String
+    var metaHelp: String? = nil
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
@@ -39,7 +40,10 @@ struct PageHeader<Trailing: View>: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(Typeface.serif(26, weight: .medium)).foregroundStyle(Palette.text)
-            Text(meta).font(Typeface.mono(11)).foregroundStyle(Palette.text3)
+            let count = Text(meta).font(Typeface.mono(11)).foregroundStyle(Palette.text3)
+            if let metaHelp {
+                count.help(metaHelp).accessibilityHint(metaHelp)
+            } else { count }
         }
         .lineLimit(1)
     }
@@ -151,7 +155,8 @@ struct AlbumsGridView: View {
     @ViewBuilder
     private func header(_ families: [AlbumFamily], base: [Album], filter: LibraryFilter) -> some View {
         @Bindable var library = model.library
-        PageHeader(title: title, meta: meta(families, base: base, filter: filter)) {
+        PageHeader(title: title, meta: meta(families, base: base, filter: filter),
+                   metaHelp: isLibrary && filter.isEmpty ? library.libraryStats.bytes.byteString : nil) {
             if isLibrary {
                 Picker("Sort", selection: $library.albumSort) {
                     Text("Artist").tag(AlbumSort.artist)

@@ -21,11 +21,13 @@ struct TransportBar: View {
                 .layoutPriority(1)
             Spacer(minLength: 12)
             TransportControls()
-                .frame(maxWidth: 600)
+                .frame(minWidth: 238, maxWidth: 600)
             Spacer(minLength: 12)
             HStack(spacing: 12) {
-                DeviceChip(showDevices: $showDevices)
-                VolumeControl()
+                Self.fittedOutput { compact in
+                    DeviceChip(showDevices: $showDevices, compact: compact)
+                    VolumeControl(compact: compact)
+                }
                 TransitionsButton()
                 Button { model.showQueue.toggle() } label: { Image(systemName: "list.bullet").font(.system(size: 14)) }
                     .buttonStyle(TransportIconStyle(active: model.showQueue))
@@ -40,12 +42,19 @@ struct TransportBar: View {
                     .help("Inspector (⌥⌘I)")
                     .accessibilityLabel("Inspector")
             }
-            .fixedSize()
         }
         .padding(.horizontal, 20)
         .frame(height: 76)
         .background(LinearGradient(colors: [Color(hex: 0x121215), Color(hex: 0x0E0E10)], startPoint: .top, endPoint: .bottom))
         .overlay(alignment: .top) { Hairline() }
+    }
+
+    /// Measure the actual labels, including any balance offset and speed.
+    static func fittedOutput<Controls: View>(@ViewBuilder _ controls: (Bool) -> Controls) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { controls(false) }.fixedSize()
+            HStack(spacing: 8) { controls(true) }.fixedSize()
+        }
     }
 
     private var nowPlaying: some View {
@@ -158,6 +167,7 @@ struct Scrubber: View {
 struct DeviceChip: View {
     @Environment(AppModel.self) private var model
     @Binding var showDevices: Bool
+    var compact = false
 
     var body: some View {
         let device = model.activeDevice
@@ -175,7 +185,7 @@ struct DeviceChip: View {
                         .foregroundStyle(renderer == nil && receiver == nil && device?.isInCallMode == true ? Palette.copper : chipTint(path))
                         .lineLimit(1)
                 }
-                .frame(maxWidth: 150, alignment: .leading)
+                .frame(maxWidth: compact ? 64 : 150, alignment: .leading)
                 if let path {
                     if path.isUntouched {
                         Circle().fill(Palette.brassHi).frame(width: 6, height: 6).shadow(color: Palette.brass, radius: 4)
@@ -536,13 +546,14 @@ struct DeviceSettings: View {
 }
 
 struct VolumeControl: View {
+    var compact = false
     @Environment(AppModel.self) private var model
     @State private var showOptions = false
 
     var body: some View {
         let device = model.activeDevice
         let settings = model.settings
-        HStack(spacing: 8) {
+        HStack(spacing: compact ? 4 : 8) {
             Image(systemName: "speaker.wave.2").font(.system(size: 12)).foregroundStyle(Palette.text2)
             if let receiver = model.chosenAirPlay {
                 AirPlayVolumeControl(device: receiver)
@@ -553,6 +564,7 @@ struct VolumeControl: View {
                 BrassSlider(value: Binding(get: { Double(model.devices.hardwareVolume ?? v) },
                                            set: { model.devices.setHardwareVolume(Float($0), for: device.id) }),
                             tint: Palette.text2, showsThumb: false, followsPointer: true, accessibilityName: String(localized: "Hardware volume"))
+                    .environment(\.layoutDirection, .leftToRight)
                     .id(device.id)
                     .frame(width: 72)
                     // The usual case says nothing beside the slider; the copper "DIG" and "FIXED" below mark the others.
@@ -561,6 +573,7 @@ struct VolumeControl: View {
                 BrassSlider(value: Binding(get: { settings.appVolumeLevel(for: device.uid) },
                                            set: { settings.setAppVolumeLevel($0, for: device.uid); model.syncEngine() }),
                             tint: Palette.copper, showsThumb: false, accessibilityName: String(localized: "Digital volume"))
+                    .environment(\.layoutDirection, .leftToRight)
                     .frame(width: 84)
                 Button { showOptions.toggle() } label: {
                     HStack(spacing: 3) {
@@ -579,7 +592,11 @@ struct VolumeControl: View {
                 // A fixed-volume output (HDMI, optical, a line-out DAC): the way to Vespertine's own volume.
                 Button { showOptions.toggle() } label: {
                     HStack(spacing: 3) {
-                        Text("FIXED · USE DAC").font(Typeface.mono(9.5)).fixedSize().foregroundStyle(Palette.text3)
+                        if compact {
+                            Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(Palette.text3)
+                        } else {
+                            Text("FIXED · USE DAC").font(Typeface.mono(9.5)).fixedSize().foregroundStyle(Palette.text3)
+                        }
                         Image(systemName: "chevron.up").font(.system(size: 7, weight: .semibold)).foregroundStyle(Palette.text3)
                     }
                     .contentShape(Rectangle())
@@ -587,10 +604,11 @@ struct VolumeControl: View {
                 .buttonStyle(.plain)
                 .help("This output has no volume control of its own. Click to set the volume in Vespertine instead (not bit-perfect below 100%).")
                 .accessibilityLabel("Volume control in Vespertine")
+                .accessibilityValue(Text("FIXED · USE DAC"))
                 .popover(isPresented: $showOptions, arrowEdge: .top) { options(device) }
             }
             if let device = model.balanceDevice { BalanceChip(device: device) }
-            if model.settings.speedControl { SpeedChip() }
+            if model.settings.speedControl { SpeedChip(compact: compact) }
         }
         // Volume Up, Down or Mute on an output with no volume to move: open the note that says where to set one.
         .onChange(of: model.volumeNoteRequests) { showOptions = true }
@@ -616,6 +634,12 @@ struct BalanceChip: View {
     let device: OutputDevice
     @State private var showBalance = false
 
+    static func spoken(_ balance: Double, bypass: BalanceBypass?) -> String {
+        let value = BalanceLaw.caption(balance)
+        guard balance != 0, let bypass else { return value }
+        return [value, String(localized: "Saved, bypassed"), bypass.explanation].joined(separator: ". ")
+    }
+
     var body: some View {
         let balance = model.settings.balance(for: device.uid)
         let points = BalanceLaw.points(balance)
@@ -636,7 +660,7 @@ struct BalanceChip: View {
             .buttonStyle(.plain)
             .help(Text("Balance"))
             .accessibilityLabel(Text("Balance"))
-            .accessibilityValue(Text(BalanceLaw.caption(balance)))
+            .accessibilityValue(Text(Self.spoken(balance, bypass: model.balanceBypass)))
             .popover(isPresented: $showBalance, arrowEdge: .top) { BalancePanel(device: device).environment(model) }
         }
     }
@@ -695,6 +719,7 @@ struct BalancePanel: View {
 /// Playback speed, beside balance: there only while Settings › Playback › Speed control is on. Away from 1 the chip shows
 /// the speed itself, because music at the wrong speed that nobody remembers setting sounds like a fault.
 struct SpeedChip: View {
+    var compact = false
     @Environment(AppModel.self) private var model
     @State private var showSpeed = false
 
@@ -706,6 +731,8 @@ struct SpeedChip: View {
             HStack(spacing: 3) {
                 if changed {
                     Text(verbatim: PlaybackSpeed.caption(speed)).font(Typeface.mono(9.5)).fixedSize()
+                } else if compact {
+                    Image(systemName: "speedometer").font(.system(size: 11))
                 } else {
                     Text("SPEED", comment: "Short label (uppercase): the playback speed button in the player.").font(Typeface.mono(9.5)).fixedSize()
                 }
