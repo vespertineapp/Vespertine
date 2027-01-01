@@ -624,3 +624,33 @@ struct ChannelHandlingTests {
         #expect(Self.path(stereo, mode: .pcm, channels: 2).channelHandling == .none)
     }
 }
+
+extension SpeakerSetupDeviceTests {
+    @Test("An eight-channel HDMI link carries each isolated 7.1 speaker in its own slot even after a 5.1 report",
+          arguments: 0..<8)
+    func isolatedHDMI(_ channel: Int) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("hdmi-\(UUID()).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let frames = 1_024
+        try ChannelID.writeWAV(to: url, channels: 8, frames: frames, rate: 48_000, mask: 0x63F) { c, f in
+            c == channel ? ChannelID.word(channel: c, frame: f) : 0
+        }
+        let labels = DeviceQuery.speakers(reported: Self.mpeg51, transport: .hdmi, maxChannels: 8)
+        var caps = TrueHDPackingTests.receiver()
+        caps.speakerLayoutChannels = labels.count
+        caps.speakerLabels = labels
+        let device = GoldenRender.Device(name: "HDMI", capabilities: caps, streamChannels: 8)
+        let output = try GoldenRender.render([PlayableItem(url: url)], device: device)
+        let session = try #require(output.sessions.first)
+        #expect(session.plan.mode == .pcm && session.plan.destinationLabels == Self.hdmi71)
+        let source = try SourceOpener.probe(url).format
+        #expect(TrueHDPacking.pack(session.plan, source: source, device: caps) == nil)
+        // WAV FL FR C LFE BL BR SL SR to HDMI FL FR LFE C SL SR BL BR.
+        let slot = [0, 1, 3, 2, 6, 7, 4, 5][channel]
+        var expected = [Int?](repeating: -1, count: 8)
+        expected[slot] = channel
+        #expect(session.frames == frames)
+        let samples = session.words.map { Float(bitPattern: $0) }
+        #expect(ChannelID.identify(samples, stride: 8, frames: frames, firstFrame: 0) == expected)
+    }
+}

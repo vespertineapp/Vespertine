@@ -20,7 +20,7 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 
 **Setup.** MacBook Pro (Apple M5 Pro) on HDMI to an Onkyo TX-NR717 with 5.1 speakers (left, centre, right, two surrounds and a subwoofer). Exclusive (hog) mode on, volume in Vespertine off unless a row says otherwise. Test files were generated for the purpose: a different tone or a spoken speaker name on each channel.
 
-**How it was checked.** A macOS process tap recorded exactly what Vespertine sent on each of the eight HDMI channels, and the channel each tone arrived on was identified. Separately, a voice was played straight onto each raw HDMI channel and the developer noted which speaker it came from: 1 front left, 2 front right, 3 subwoofer, 4 centre, 5 surround left, 6 surround right (7 and 8 are the surround back pair, which this setup doesn't have). That is the order macOS names (L R LFE C Ls Rs Lrs Rrs), so the capture shows which speaker each channel reached.
+**How it was checked.** A macOS process tap recorded exactly what Vespertine sent on each of the eight HDMI channels, and the channel each tone arrived on was identified. Separately, a voice was played straight onto each raw HDMI channel and the developer noted which speaker it came from: 1 front left, 2 front right, 3 subwoofer, 4 centre, 5 surround left, 6 surround right (7 and 8 are the surround back pair, which this setup doesn't have). That is the order macOS names (L R LFE C Ls Rs Lrs Rrs). The capture establishes the Mac’s output order for those runs. It cannot establish the receiver’s mix or the physical speaker on every start.
 
 **What the receiver advertises.** Linear PCM up to 8 channels, 16, 20 and 24 bit, at 32, 44.1, 48, 88.2, 96, 176.4 and 192 kHz. The list of sample rates macOS shows also says 768 kHz. That is the rate of its one TrueHD format (`mtat`, not PCM), so since 1.5 Vespertine lists 192 kHz as the highest.
 
@@ -37,6 +37,12 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 | DTS in WAV (DTS CD format, 14-bit, and 16-bit) | Sent as stored; the receiver's display showed DTS for both |
 | Dolby TrueHD (Matroska) | Sent untouched in MAT frames on the receiver's `mtat` format; the display and the TrueHD light showed Dolby TrueHD, and every speaker played its own channel. Before #677 Vespertine didn't know `mtat`, and decoded the song to PCM |
 | Speaker group: the receiver plus the MacBook Pro speakers | Played as one 10-channel group; rates put back afterwards |
+
+**7.1 music with 5.1 speakers.** On this eight-channel HDMI layout, decoded 7.1 stays eight-channel PCM even with **Keep speakers in place** enabled. Slots 1–8 are left, right, LFE, center, left surround, right surround, left back and right back. For a standard 7.1 WAV, those are file channels 1, 2, 4, 3, 7, 8, 5 and 6. A different explicitly named eight-channel layout follows its labels.
+
+The Mac sees the link capacity. Check that the receiver has surrounds enabled, surround backs set to None and the speakers wired to the surround terminals. In a multichannel mode that folds 7.1 to 5.1, the receiver should combine each back channel with the surround on the same side. The exact mix depends on the receiver and listening mode. Neither surround pair belongs in the center. A six-channel setting in Audio MIDI Setup alone may still be treated as eight on this link.
+
+Check the receiver’s own speaker test first. Then compare isolated channel IDs at low volume in multichannel PCM, with upmixing off, over several starts. A different speaker on different starts suggests link rotation. A consistent error calls for checking the file labels, Mac speaker order, wiring and receiver mode. For a comparison, use a known 5.1 mix, which can also use TrueHD packing on a compatible link.
 
 **Things to know about receivers.**
 
