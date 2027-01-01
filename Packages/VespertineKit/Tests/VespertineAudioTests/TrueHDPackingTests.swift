@@ -231,6 +231,33 @@ struct TrueHDPackingTests {
         return s
     }
 
+    @Test("Link planning honors the selected rate and uses native 16-bit stereo before packing")
+    func linkPlan() {
+        let caps = Self.receiver()
+        let device = OutputDevice(id: 1, uid: "hdmi", name: "Receiver", manufacturer: "", modelUID: nil, transport: .hdmi,
+                                  nominalSampleRate: 48_000, capabilities: caps, hasHardwareVolume: false, isDefault: true)
+        let item = PlayableItem(url: URL(fileURLWithPath: "song.flac"))
+        var settings = EngineSettings()
+        settings.packTrueHDDeviceUIDs = [device.uid]
+        func plan(bits: Int, policy: RatePolicy = .matchSource, channels: Int = 2) -> OutputPlan {
+            let source = Self.source(48_000, channels: channels, bits: bits)
+            let base = FormatPlanner.plan(source: source, device: caps, policy: policy)
+            return settings.linkPlan(base, source: source, item: item, device: device)
+        }
+        for channels in [2, 6] {
+            let fixed = plan(bits: 24, policy: .fixed(96_000), channels: channels)
+            #expect(fixed.deviceSampleRate == 96_000 && fixed.decodedSampleRate == 48_000 && fixed.resamples)
+            #expect(fixed.packed?.carrierRate == 768_000 && fixed.packed?.channels == channels)
+        }
+        let native = plan(bits: 24)
+        #expect(native.packed?.channels == 2 && native.deviceSampleRate == 48_000 && !native.resamples)
+        let matched = plan(bits: 16)
+        #expect(matched.sixteenBit == .requested && matched.physicalBitDepth == 16 && matched.packed == nil)
+        #expect(plan(bits: 16, policy: .fixed(96_000)).packed != nil)
+        settings.exclusive = false
+        #expect(plan(bits: 16).packed != nil)
+    }
+
     @Test("Planned: stereo as stereo TrueHD, 5.1 as 5.1, at the song's rate where the format has it; the rest stays PCM")
     func planning() throws {
         let device = Self.receiver()

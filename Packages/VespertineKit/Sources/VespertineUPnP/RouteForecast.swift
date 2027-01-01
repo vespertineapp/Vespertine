@@ -177,8 +177,9 @@ public struct RouteForecast: Sendable, Hashable {
             notes.append(String(localized: "Dolby Atmos: macOS renders the objects for this output, as it does for Apple Music."))
             return RouteForecast(sent: String(localized: "Dolby Atmos, rendered by macOS", comment: "Output list: a Dolby Atmos song is handed to macOS's own renderer."), notes: notes)
         }
-        let outputs = plan.deviceChannels
-        let sent = "\(format(rate: plan.deviceSampleRate, bits: plan.physicalBitDepth > 0 ? plan.physicalBitDepth : nil)), \(layout(outputs))"
+        let outputs = plan.packed?.channels ?? plan.deviceChannels
+        let codec = plan.packed == nil ? "" : " " + BitstreamFormat.truehd.name
+        let sent = "\(format(rate: plan.deviceSampleRate, bits: plan.physicalBitDepth > 0 ? plan.physicalBitDepth : nil))\(codec), \(layout(outputs))"
         if source.channels > 2 {
             if plan.spatial != .off {
                 notes.append(String(localized: "Surround is rendered for these headphones with Spatial Audio."))

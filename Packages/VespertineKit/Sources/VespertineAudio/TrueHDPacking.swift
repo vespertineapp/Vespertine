@@ -105,7 +105,8 @@ public enum TrueHDPacking {
         guard surround || plan.sixteenBit != .requested else { return nil }
         let channels = surround ? 6 : 2
         let carrier441 = carrier(device: device, rate: 705_600) != nil
-        let rate = packedRate(source: plan.decodedSampleRate, channels: channels, carrier441: carrier441)
+        // Use the selected output rate, including a Live Set or a transition into an existing session.
+        let rate = packedRate(source: plan.deviceSampleRate, channels: channels, carrier441: carrier441)
         guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000) else { return nil }
         var packed = plan
         packed.deviceSampleRate = rate
@@ -371,4 +372,21 @@ final class TrueHDPackStream {
     }
 
     var overlaps: Int { framer.overlaps }
+}
+
+extension EngineSettings {
+    /// Apply the same link choices to a planned format in playback and in the output list.
+    public func linkPlan(_ plan: OutputPlan, source: SourceFormat, item: PlayableItem, device: OutputDevice,
+                         allowPacking: Bool = true) -> OutputPlan {
+        guard plan.mode == .pcm, !GroupOutput.isGroupOutput(device) else { return plan }
+        let eligible = (matchSixteenBit || device.transport == .hdmi || device.transport == .displayPort)
+            && !transitions.avoidsUnmixableModes && exclusive && !device.alwaysShared
+            && digitalVolume(for: device) == nil && (item.replayGainDB ?? 0) == 0 && equalizer(for: device) == nil
+            && roomCorrection(for: device) == nil && appliedBalance(for: device, plan: plan) == nil
+            && appliedSpeed(plan: plan) == nil
+        let caps = device.planningCapabilities
+        let matched = FormatPlanner.matchSixteenBit(plan, source: source, device: caps, eligible: eligible)
+        guard allowPacking, plan.receiverFallback == nil, packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi else { return matched }
+        return TrueHDPacking.pack(matched, source: source, device: caps) ?? matched
+    }
 }

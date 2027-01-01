@@ -2206,18 +2206,16 @@ public final class PlaybackEngine: @unchecked Sendable {
                                       dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
                                       trueHDRefused: denied, linkFormatRefused: denied)
         plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
-        plan = FormatPlanner.matchSixteenBit(plan, source: source, device: caps,
-                                             eligible: mayMatchSixteenBit(plan, item: item, device: device))
-        guard allowPacking, plan.receiverFallback == nil, settings.packTrueHDDeviceUIDs.contains(device.uid),
-              device.transport == .hdmi, !GroupOutput.isGroupOutput(device),
-              let packed = TrueHDPacking.pack(plan, source: source, device: caps), let pack = packed.packed else { return plan }
+        let matched = settings.linkPlan(plan, source: source, item: item, device: device, allowPacking: allowPacking)
+        guard let pack = matched.packed else { return matched }
         let link = Link(id: pack.formatID, rate: pack.carrierRate, channels: 2)
         if failedEncoders.contains(device.uid) || refusedPacks[device.uid]?.contains(link) == true {
+            plan = settings.linkPlan(plan, source: source, item: item, device: device, allowPacking: false)
             plan.receiverFallback = .packing
             plan.reason = "TrueHD packing failed on this output. " + plan.reason
             return plan
         }
-        return packed
+        return matched
     }
 
     private func ratePolicy(for device: OutputDevice) -> RatePolicy {
@@ -2270,18 +2268,6 @@ public final class PlaybackEngine: @unchecked Sendable {
             && settings.roomCorrection(for: device) == nil && settings.appliedBalance(for: device, plan: plan) == nil
             && settings.appliedSpeed(plan: plan) == nil
             && device.planningCapabilities.physicalFormats.contains { $0.isInteger && !$0.isMixable && $0.bitDepth == 32 }
-    }
-
-    /// The engine's half of "Match 16-bit sources" (the plan's half is `FormatPlanner.matchSixteenBit`): the setting
-    /// is on, the output is held exclusively and isn't the built-in one, and nothing changes the samples. An HDMI or
-    /// DisplayPort output always may: a 16-bit link kept left and right in place on every start measured on two receivers,
-    /// where 24-bit ones swapped them on about one in four (docs/DEVICES.md).
-    private func mayMatchSixteenBit(_ plan: OutputPlan, item: PlayableItem, device: OutputDevice) -> Bool {
-        (settings.matchSixteenBit || device.transport == .hdmi || device.transport == .displayPort)
-            && !settings.transitions.avoidsUnmixableModes && settings.exclusive && !device.alwaysShared
-            && settings.digitalVolume(for: device) == nil && (item.replayGainDB ?? 0) == 0 && settings.equalizer(for: device) == nil
-            && settings.roomCorrection(for: device) == nil && settings.appliedBalance(for: device, plan: plan) == nil
-            && settings.appliedSpeed(plan: plan) == nil
     }
 
     /// The item playing (or paused), whichever path plays it.

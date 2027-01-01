@@ -59,11 +59,11 @@ extension AppModel {
         let grouped = GroupOutput.isGroupOutput(device)
         let bitstream = !grouped && engine.bitstreamDeviceUIDs.contains(device.uid)
             && SourceInspector.canBitstream(song.item.url, codec: source.codec)
-        var plan = FormatPlanner.plan(source: source, device: device.planningCapabilities, policy: engine.ratePolicies[device.uid] ?? .matchSource,
+        let policy = engine.transitions.fixedRate.map(RatePolicy.fixed) ?? engine.ratePolicies[device.uid] ?? .matchSource
+        var plan = FormatPlanner.plan(source: source, device: device.planningCapabilities, policy: policy,
                                       spatial: engine.spatialMode(for: device), bitstream: bitstream, spatializeStereo: engine.spatializesStereo(for: device),
                                       dsdToPCMForRoom: engine.convertsDSDForRoom(device), dsdToPCMForTransitions: engine.transitions.avoidsUnmixableModes)
-        // The plan asks for the deepest integer format; a device that only mixes in float still carries 24 bits exactly.
-        if plan.physicalBitDepth > 24, (source.bitDepth ?? 24) <= 24 { plan.physicalBitDepth = source.bitDepth ?? 24 }
+        plan = engine.linkPlan(plan, source: source, item: song.item, device: device)
         let link: RouteForecast.DeviceLink = switch device.profile.kind {
         case .bluetooth, .airPodsMaxBluetooth: .bluetooth
         case .airPlay: .systemAirPlay
