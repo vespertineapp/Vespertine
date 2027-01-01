@@ -118,9 +118,10 @@ enum DeviceQuery {
 
     /// macOS reports an HDMI or DisplayPort output's speakers for the channel count the link is at now, so a receiver left at
     /// 2 or 6 channels (by another app, or by its own handshake) read as a stereo or 5.1 setup and multichannel music was
-    /// folded down to it. Use the six or eight HDMI speaker slots when the current layout is narrower.
+    /// folded down to it. Only expand a stereo or 5.1 report. A configured quad or other
+    /// custom layout should keep its speaker positions even on a wider link.
     static func hdmiCorrected(_ layout: AVAudioChannelLayout, device: AudioObjectID) -> AVAudioChannelLayout {
-        guard layout.channelCount != 8 else { return layout }
+        guard layout.channelCount == 2 || layout.channelCount == 6 else { return layout }
         // The transport first: only HDMI and DisplayPort outputs have their stream formats read here.
         let transport = Transport((try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0)
         guard transport == .hdmi || transport == .displayPort else { return layout }
@@ -137,7 +138,8 @@ enum DeviceQuery {
     /// The pure rule of `hdmiCorrected`.
     static func speakers(reported: [AudioChannelLabel], transport: Transport, maxChannels: Int) -> [AudioChannelLabel] {
         guard transport == .hdmi || transport == .displayPort, maxChannels == 6 || maxChannels == 8,
-              reported.count < maxChannels else { return reported }
+              reported.count < maxChannels, reported.count == 2 || reported.count == 6,
+              Set(reported) == Set(ChannelLayouts.hdmiEightChannelLabels.prefix(reported.count)) else { return reported }
         return Array(ChannelLayouts.hdmiEightChannelLabels.prefix(maxChannels))
     }
 

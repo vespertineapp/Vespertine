@@ -52,4 +52,62 @@ struct EncodedOutputBufferTests {
         #expect(nrt_ring_readable(ring) == 0)
         #expect(nrt_context_frames_rendered(context) == 4)
     }
+
+    @Test("A PCM carrier waits for a complete, correctly routed callback", arguments: [false, true])
+    func changedPCMCarrier(_ dop: Bool) throws {
+        let ring = try #require(nrt_ring_create(32, 2))
+        defer { nrt_ring_destroy(ring) }
+        let context = try #require(nrt_context_create(ring, 32))
+        defer { nrt_context_destroy(context) }
+        nrt_context_set_passthrough(context, true)
+        nrt_context_set_dop(context, dop)
+        let samples: [Float] = dop
+            ? [0x056969, 0x056996, -0x059697, -0x05966a].map { Float($0) / 8_388_608 }
+            : [0xf872, 0x4e1f, 1, 16].map { Float(Int16(bitPattern: $0)) / 32768 }
+        let written = samples.withUnsafeBufferPointer { nrt_ring_write(ring, $0.baseAddress!, 2) }
+        try #require(written == 2)
+
+        func render(_ layout: [(channels: Int, samples: Int)]) -> [Float] {
+            let list = AudioBufferList.allocate(maximumBuffers: layout.count)
+            defer { for buffer in list { free(buffer.mData) }; free(list.unsafeMutablePointer) }
+            for (i, part) in layout.enumerated() {
+                let bytes = part.samples * MemoryLayout<Float>.size
+                let data = malloc(bytes)!
+                memset(data, 0xff, bytes)
+                list[i] = AudioBuffer(mNumberChannels: UInt32(part.channels), mDataByteSize: UInt32(bytes), mData: data)
+            }
+            var now = AudioTimeStamp(), input = AudioBufferList()
+            _ = nrt_device_ioproc(0, &now, &input, &now, list.unsafeMutablePointer, &now, UnsafeMutableRawPointer(context))
+            return list.flatMap { buffer in
+                Array(UnsafeBufferPointer(start: buffer.mData!.assumingMemoryBound(to: Float.self), count: Int(buffer.mDataByteSize) / 4))
+            }
+        }
+        if !dop {
+            // Stereo IEC over an eight-channel PCM link can play as noise.
+            #expect(render([(8, 16)]).allSatisfy { $0 == 0 })
+        }
+        #expect(render([(1, 2)]).allSatisfy { $0 == 0 })
+        #expect(render([(1, 2), (1, 1)]).allSatisfy { $0 == 0 })
+        #expect(render([(2, 3)]).allSatisfy { $0 == 0 })
+        #expect(nrt_ring_readable(ring) == 2)
+        #expect(nrt_context_frames_rendered(context) == 0)
+        #expect(render([(1, 2), (1, 2)]) == [samples[0], samples[2], samples[1], samples[3]])
+        #expect(nrt_ring_readable(ring) == 0)
+        #expect(nrt_context_frames_rendered(context) == 2)
+
+        let next = samples.withUnsafeBufferPointer { nrt_ring_write(ring, $0.baseAddress!, 2) }
+        try #require(next == 2)
+        if dop {
+            // A stereo DAC route can use the first pair on a larger interface.
+            #expect(render([(2, 4), (2, 4)]) == samples + [0, 0, 0, 0])
+        } else {
+            #expect(render([(2, 4)]) == samples)
+            nrt_context_set_words16(context, true, false)
+            let queued = samples.withUnsafeBufferPointer { nrt_ring_write(ring, $0.baseAddress!, 2) }
+            try #require(queued == 2)
+            #expect(render([(2, 2), (2, 2)]).allSatisfy { $0 == 0 })
+            #expect(nrt_ring_readable(ring) == 2)
+        }
+        #expect(nrt_context_frames_rendered(context) == 4)
+    }
 }

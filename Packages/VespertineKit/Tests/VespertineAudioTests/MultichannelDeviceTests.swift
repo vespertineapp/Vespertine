@@ -329,6 +329,17 @@ struct SpeakerSetupDeviceTests {
              speakers: [L, R, C, LFE, Ls, Rs, kAudioChannelLabel_LeftSurroundDirect, kAudioChannelLabel_RightSurroundDirect], carries: Array(0..<8)),
     ]
 
+    @Test("A configured quad, 5.0 or 6.0 layout survives a wider HDMI capability")
+    func configuredHDMI() {
+        let quad = [Self.L, Self.R, Self.Ls, Self.Rs]
+        for labels in [quad, quad + [Self.C], quad + [Self.Lrs, Self.Rrs]] {
+            for width in [6, 8] {
+                #expect(DeviceQuery.speakers(reported: labels, transport: .hdmi, maxChannels: width) == labels)
+                #expect(DeviceQuery.speakers(reported: labels, transport: .displayPort, maxChannels: width) == labels)
+            }
+        }
+    }
+
     @Test("An HDMI receiver keeps its 5.1 or 7.1 speakers when the link was left narrow")
     func hdmiLinkLeftNarrow() {
         let stereo = [Self.L, Self.R], six = [Self.L, Self.R, Self.LFE, Self.C, Self.Ls, Self.Rs]
