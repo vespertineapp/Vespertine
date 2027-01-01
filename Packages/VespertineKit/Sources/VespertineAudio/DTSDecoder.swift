@@ -71,15 +71,19 @@ final class DTSDecoder: NSObject, PCMDecoding {
         var out = [UInt8](repeating: 0, count: n * ch * 2)
         func put(_ i: Int, _ v: Int16) { out[2 * i] = UInt8(truncatingIfNeeded: v); out[2 * i + 1] = UInt8(truncatingIfNeeded: v >> 8) }
         let interleaved = buffer.format.isInterleaved
+        let bigEndian = asbd.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
         if let data = buffer.int16ChannelData {
-            for f in 0..<n { for c in 0..<ch { put(f * ch + c, interleaved ? data[0][f * ch + c] : data[c][f]) } }
+            for f in 0..<n { for c in 0..<ch {
+                let v = interleaved ? data[0][f * ch + c] : data[c][f]
+                put(f * ch + c, bigEndian ? v.byteSwapped : v)
+            } }
         } else if let data = buffer.int32ChannelData {
             // 16-bit samples in 32-bit containers: aligned high unless the format says otherwise.
             let high = asbd.mFormatFlags & kAudioFormatFlagIsAlignedHigh != 0 || asbd.mBitsPerChannel == 32
             let shift: Int32 = high ? 16 : 0
             for f in 0..<n { for c in 0..<ch {
                 let v = interleaved ? data[0][f * ch + c] : data[c][f]
-                put(f * ch + c, Int16(truncatingIfNeeded: v >> shift))
+                put(f * ch + c, Int16(truncatingIfNeeded: (bigEndian ? v.byteSwapped : v) >> shift))
             } }
         }
         return out

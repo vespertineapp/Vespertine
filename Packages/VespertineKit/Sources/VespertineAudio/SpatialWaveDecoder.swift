@@ -15,14 +15,14 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
     }
 
     private let horizontalMatrix: [[Float]]?
-    let directSpeakers: Bool
+    private(set) var directSpeakers: Bool
     var defaultChannels: Int { header.axes == 3 ? 4 : 12 }
     var bitDepth: Int? { directSpeakers && !header.floating ? header.bytes * 8 : nil }
     private let url: URL
     private let file: PlaybackFile
     private let header: Header
     private let start: UInt64
-    let processingFormat: AVAudioFormat
+    private(set) var processingFormat: AVAudioFormat
     let length: AVAudioFramePosition
     private(set) var position: AVAudioFramePosition = 0
     private(set) var isOpen = true
@@ -124,7 +124,7 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
     }
 
     private init(_ url: URL, file: PlaybackFile, header: Header, start: UInt64, bytes: Int, direct: [SpeakerRole]?, ring: HorizontalAmbisonics?) throws {
-        directSpeakers = direct != nil
+        directSpeakers = true
         self.url = url
         self.file = file
         self.header = header
@@ -134,6 +134,16 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
         horizontalMatrix = ring?.matrix(order: 1, n3d: false)
         let roles = direct ?? ring?.roles ?? (header.axes == 3 ? corners : ImmersiveLayout.surround714.roles)
         guard let layout = ChannelLayouts.layout(labels: roles.map(\.channelLabel)) else { throw DTSError.decoding }
+        // Check the original tracks before the B-format matrix mixes the axes.
+        let tracks = direct ?? Array(corners.prefix(header.axes))
+        guard let raw = ChannelLayouts.layout(labels: tracks.map(\.channelLabel)) else { throw DTSError.decoding }
+        processingFormat = AVAudioFormat(standardFormatWithSampleRate: Double(header.rate), channelLayout: raw)
+        super.init()
+        if (2...32).contains(header.axes) {
+            try PCMCarrier.requirePCM(url, stream: nil, decoder: GuardedDecoder(self))
+            if position != 0 { try seek(to: 0) }
+        }
+        directSpeakers = direct != nil
         processingFormat = AVAudioFormat(standardFormatWithSampleRate: Double(header.rate), channelLayout: layout)
     }
 

@@ -87,14 +87,23 @@ public actor StreamPreparer {
 
     public func open(client: String, id: Int64, maxSampleRate: Double?, smaller: Bool = false, dop: Double? = nil) async -> Opened {
         guard let facts = await source(id) else { return .failed(StreamWords.say(.notInLibrary)) }
-        let plan = StreamPlanner.plan(facts, maxSampleRate: maxSampleRate, smaller: smaller, dop: dop)
+        var plan = StreamPlanner.plan(facts, maxSampleRate: maxSampleRate, smaller: smaller, dop: dop)
+        if plan.kind == .original, !(await transcoder.allowsOriginal(facts)) {
+            // Older library rows can describe a carrier as stereo PCM. Only the local decoder may open it.
+            var local = facts
+            local.needsMacDecoder = true
+            if let attributes = try? FileManager.default.attributesOfItem(atPath: local.url.path) {
+                local.fileSize = (attributes[.size] as? NSNumber)?.int64Value ?? local.fileSize
+                local.modifiedAt = attributes[.modificationDate] as? Date ?? local.modifiedAt
+            }
+            plan = StreamPlanner.plan(local, maxSampleRate: maxSampleRate, smaller: smaller, dop: dop)
+        }
         guard let kind = plan.kind, var delivered = plan.delivered else { return .failed(plan.macOnlyReason ?? StreamWords.say(.cannotStream)) }
         switch kind {
         case .pcm, .decoded:
             // The phone's own way with a file it reads itself: a Mac never plans it.
             return .failed(StreamWords.say(.cannotStream))
         case .original:
-            guard await transcoder.allowsOriginal(facts) else { return .failed(StreamWords.say(.cannotStream)) }
             let url = facts.url
             guard let handle = StreamFile(url) else { return .failed(StreamWords.say(.cannotReadNow)) }
             let size = ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? NSNumber)?.int64Value ?? facts.fileSize

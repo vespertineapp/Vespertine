@@ -681,13 +681,9 @@ public final class RendererPlayback: @unchecked Sendable {
         let url = staged?.url ?? resolved
         // Given up while it was copied: nothing is probed, and no encoder made.
         if cancelled() { throw CancellationError() }
-        var described: (format: SourceFormat, decoderName: String)?
-        do {
-            described = try SourceDescription.describe(item, url: url)
-        } catch {
-            // Some players can open formats we cannot. Never let an unverified carrier pass as PCM.
-            if SourceInspector.needsCarrierCheck(url) { throw error }
-        }
+        // A failed probe requests local conversion. The converter must open the source
+        // successfully before any resource is registered.
+        var described = try? SourceDescription.describe(item, url: url)
         // A network player may decode a presentation the Mac cannot render. Never let
         // a failed AC-4 probe fall through as unknown MP4 or be labelled lossless.
         if described == nil, UndecodedFormat.undecodable(at: url) == .ac4 {

@@ -3,7 +3,60 @@ import Foundation
 
 /// Inspect the beginning of lossless audio before a PCM decoder can reach the output.
 enum PCMCarrier {
-    static func start(_ decoder: GuardedDecoder) throws -> (dts: Int64?, dolbyE: DolbyECarrier?) {
+    typealias Detection = (dts: Int64?, dolbyE: DolbyECarrier?)
+
+    /// A description, channel labels and conversion may each open the same song. Cache only
+    /// the opening result, never a decoder or a library row's guess at the codec.
+    private struct Facts: Hashable {
+        let url: URL
+        let stream: Int?
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modified, modifiedNanos, changed, changedNanos: Int
+
+        init?(_ url: URL, stream: Int?) {
+            var info = stat()
+            guard url.isFileURL, NetworkPlaybackCache.lookup(url)?.isComplete != false,
+                  stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+            self.url = url
+            self.stream = stream
+            device = info.st_dev
+            inode = info.st_ino
+            size = info.st_size
+            modified = info.st_mtimespec.tv_sec
+            modifiedNanos = info.st_mtimespec.tv_nsec
+            changed = info.st_ctimespec.tv_sec
+            changedNanos = info.st_ctimespec.tv_nsec
+        }
+    }
+
+    private static let cache = Locked<[Facts: Result<Detection, DTSError>]>([:])
+
+    static func checked(_ url: URL, stream: Int?, scan: () throws -> Detection) throws -> Detection {
+        guard let facts = Facts(url, stream: stream) else { return try scan() }
+        if let hit = cache.withLock({ $0[facts] }) { return try hit.get() }
+        let result: Result<Detection, DTSError>
+        do { result = .success(try scan()) }
+        catch DTSError.unsupported(let why) { result = .failure(.unsupported(why)) }
+        if Facts(url, stream: stream) == facts {
+            cache.withLock {
+                if $0.count >= 256 { $0.removeAll(keepingCapacity: true) }
+                $0[facts] = result
+            }
+        }
+        return try result.get()
+    }
+
+    /// Float-only decoders can expose carrier words, but cannot supply the original
+    /// integer words needed for a local DTS or Dolby E decode.
+    static func requirePCM(_ url: URL, stream: Int?, decoder: GuardedDecoder) throws {
+        let result = try checked(url, stream: stream) { try start(decoder) }
+        if result.dolbyE != nil { throw SourceOpenerError.undecodable(.dolbyE, url) }
+        if result.dts != nil { throw DTSError.unsupported("DTS") }
+    }
+
+    static func start(_ decoder: GuardedDecoder) throws -> Detection {
         // Eight consecutive nonzero frames distinguish an onset from a click. Keep earlier
         // sparse preambles too: the payload between two valid headers can be all zeros.
         let window = 16_384 + 2
@@ -48,7 +101,7 @@ enum PCMCarrier {
         return try identify(samples, skipped: position - (samples.first?.count ?? 0))
     }
 
-    private static func identify(_ samples: [[Int32]], skipped: Int) throws -> (dts: Int64?, dolbyE: DolbyECarrier?) {
+    private static func identify(_ samples: [[Int32]], skipped: Int) throws -> Detection {
         if let type = burst(samples) { throw DTSError.unsupported("IEC 61937 · \(type)") }
         if let e = DolbyECarrier.find(samples) {
             return (nil, DolbyECarrier(pair: e.pair, offset: skipped + e.offset, bits: e.bits))
