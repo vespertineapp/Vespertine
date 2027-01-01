@@ -12,7 +12,7 @@ enum SweepDAC: String, CaseIterable, Sendable {
     case dop64, dop128, dop256, missingCarrier
     case split, duplex, wide, balanced, mono
     case fixedVolume, master, perChannel, muteOnly, stepped, badDecibels
-    case slow50, slow3000, early, newFormats, refused, lostAccess
+    case slow50, slow3000, early, newFormats, refused, lostAccess, wrongRate, unplugRate
 
     var rates: [Double] {
         switch self {
@@ -165,6 +165,7 @@ final class SweepRig {
     let devices: Locked<[OutputDevice]>
     let outputs = Locked<[SimulatedOutput]>([])
     let available = Locked(true)
+    let failNextChange = Locked(false)
     let dac: SweepDAC
     let exclusive: Bool
 
@@ -177,7 +178,18 @@ final class SweepRig {
         engine = PlaybackEngine(deviceWait: 2, outputListing: { devices.withLock { $0 } })
         engine.cacheOverride = NetworkPlaybackCache(directory: directory.appendingPathComponent("cache"), gate: ShareIOGate())
         available.withLock { $0 = dac != .refused }
-        engine.sessionFactory = { [outputs, available] device, plan in
+        engine.sessionFactory = { [outputs, available, devices, failNextChange] device, plan in
+            if failNextChange.withLock({ flag in defer { flag = false }; return flag }) {
+                if dac == .wrongRate {
+                    devices.withLock { $0 = [SweepDAC.fixed48.device()] }
+                    var elapsed = 0
+                    try DeviceControl.waitForRate(plan.deviceSampleRate, now: { Double(elapsed) / 1e6 },
+                                                  sleep: { elapsed += Int($0) }) { 48_000 }
+                } else {
+                    devices.withLock { $0 = [] }
+                    throw CoreAudioError(kAudioHardwareBadDeviceError, "disconnected during a rate change")
+                }
+            }
             let session = try dac.open(device, plan, exclusive: exclusive && available.withLock { $0 })
             outputs.withLock { $0.append(session.simulated!) }
             return session
@@ -203,6 +215,13 @@ final class SweepRig {
         return (try #require(engine.snapshot.signalPath), try #require(outputs.withLock { $0.last }))
     }
 
+    func recoverChange() throws {
+        try wait { $0.state == .paused && $0.waitingForDevice != nil }
+        #expect(outputs.withLock { $0.allSatisfy(\.isShutDown) })
+        if dac == .unplugRate { devices.withLock { $0 = [dac.device(id: 992)] } }
+        engine.devicesChanged()
+    }
+
     func stop() throws {
         engine.stopAndWait()
         try wait { $0.state == .stopped }
@@ -210,6 +229,7 @@ final class SweepRig {
         #expect(engine.snapshot.lastError == nil)
         #expect(engine.snapshot.underruns == 0)
         outputs.withLock { $0.removeAll() }
+        devices.withLock { $0 = [dac.device()] }
         available.withLock { $0 = dac != .refused }
     }
 }
@@ -239,7 +259,10 @@ struct DACSweepTests {
 
     func check(_ track: SweepTrack, _ item: PlayableItem, _ rig: SweepRig) throws {
         let dac = rig.dac
+        let changing = dac == .unplugRate || dac == .wrongRate && track.rate != 48_000
+        rig.failNextChange.withLock { $0 = changing }
         rig.engine.play(item)
+        if changing { try rig.recoverChange() }
         let (path, output) = try rig.playing(item)
         let label = "\(dac.rawValue) \(track.rawValue) exclusive=\(rig.exclusive)"
         let carrier = Double(track.rate) / 16
@@ -261,7 +284,8 @@ struct DACSweepTests {
         #expect(path.isBitPerfect == (exact || dop), "\(label) \(path.statusLine)")
         #expect((path.statusLine == "BIT-PERFECT") == exact, "\(label)")
         if !track.dsd {
-            let expected = dac.rates.contains(Double(track.rate)) ? Double(track.rate) : dac.rates.last!
+            let rates = dac == .wrongRate ? [48_000.0] : dac.rates
+            let expected = rates.contains(Double(track.rate)) ? Double(track.rate) : rates.last!
             #expect(rate == expected, "\(label)")
         }
         if dop {
@@ -335,6 +359,8 @@ struct DACSweepTests {
         rig.engine.nextItemProvider = { $0.id == first.id ? second : nil }
         rig.engine.play(first)
         let (a, start) = try rig.playing(first)
+        let changing = rig.dac == .unplugRate || rig.dac == .wrongRate
+        rig.failNextChange.withLock { $0 = changing }
         let samplesA: [Float]
         if rig.dac == .lostAccess && rig.exclusive {
             let reopened = try loseAccess(first, rig, start)
@@ -345,9 +371,10 @@ struct DACSweepTests {
             samplesA = start.captured
         }
         if a.isBitPerfect { comparePCM(.cd, a, samplesA, width: start.channelCount) }
+        if rig.dac == .unplugRate { try rig.recoverChange() }
         let (b, end) = try rig.playing(second)
         #expect((start === end) == (rig.dac == .fixed48))
-        #expect(b.applied.sampleRate == (rig.dac == .fixed48 ? 48_000 : 96_000))
+        #expect(b.applied.sampleRate == (rig.dac == .fixed48 || rig.dac == .wrongRate ? 48_000 : 96_000))
         let offset = end.captured.count
         try #require(end.advance(seconds: 0.1))
         let samples = Array(end.captured.dropFirst(offset))

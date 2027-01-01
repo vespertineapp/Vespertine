@@ -3159,6 +3159,13 @@ public final class PlaybackEngine: @unchecked Sendable {
                 failedEncoders.insert(pending.device.uid)
                 teardown(releaseHog: true)
                 start(pending.item, at: 0, autoplay: true)
+            } catch where self.session == nil && settings.deviceUID == pending.device.uid
+                           && pending.plan.mode == .pcm && pending.plan.packed == nil {
+                // The chosen DAC disappeared or changed its formats during the rate switch. Open
+                // the pending song through the usual device wait and replan, keeping frame zero.
+                teardownDecoding()
+                unusedProbe = (pending.item.id, pending.probed)
+                start(pending.item, at: 0, autoplay: true)
             } catch {
                 log.error("Next song couldn't start on \(pending.device.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
                 emitFailure(pending.item, error)
