@@ -187,6 +187,20 @@ struct OutputCompatibilityTests {
         }
     }
 
+    @Test("A silent 16-bit pair cannot lower a stereo DoP or PCM readback")
+    func usedPairs() {
+        let p = GroupMemberFormatTests.pcm(24, rate: 176_400).mFormat
+        let shallow = GroupMemberFormatTests.pcm(16, rate: 176_400).mFormat
+        let v = GroupMemberFormatTests.pcm(32, integer: false, rate: 176_400).mFormat
+        let dop = OutputPlan(mode: .dop, deviceSampleRate: 176_400, decodedSampleRate: 176_400, physicalBitDepth: 24,
+                             channels: 2, dsdConvertedToPCM: false, reason: "")
+        #expect(OutputSession.pcmCarrier(dop, physicals: [p, shallow], virtuals: [v, v], rate: 176_400))
+        #expect(!OutputSession.pcmCarrier(dop, physicals: [shallow, p], virtuals: [v, v], rate: 176_400))
+        #expect(OutputSession.routeFormat([p, shallow], virtuals: [v, v], channels: 2)?.mBitsPerChannel == 24)
+        #expect(OutputSession.routeFormat([p, shallow], virtuals: [v, v], channels: 4)?.mBitsPerChannel == 16)
+        #expect(OutputSession.routeFormat([p], virtuals: [v, v], channels: 2) == nil)
+    }
+
     @Test("Reject wider, float, partial and off-clock physical readbacks before passthrough")
     func readback() {
         let plan = FormatPlanner.plan(source: song(6, 48_000, codec: "DTS"), device: TrueHDOutputTests.receiver(nil), bitstream: true)

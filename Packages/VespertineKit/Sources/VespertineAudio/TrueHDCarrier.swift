@@ -213,6 +213,9 @@ final class TrueHDCarrier: @unchecked Sendable {
         // The first bursts are ready before the device starts.
         lock.lock(); startStreamLocked(first, leadIn: 0); fillLocked(); lock.unlock()
         guard !failed else { throw TrueHDPackError.encoder }
+        guard stillCarries() else {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
         var procID: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcID(deviceID, nrt_device_ioproc, UnsafeMutableRawPointer(context), &procID)
         guard status == noErr, let procID else {

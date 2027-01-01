@@ -261,8 +261,7 @@ final class OutputSession: @unchecked Sendable {
         // Integer mode needs the device to ourselves and a non-mixable Int32 virtual format.
         let integerMode = group == nil && plan.integerSamples && hogged && plan.mode == .pcm && DeviceControl.setIntegerFormat(on: deviceID, plan: plan, rate: rate)
         let virtuals = streams.compactMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
-        // The shallowest stream decides what the device as a whole can carry.
-        let physical = physicals.min { $0.mBitsPerChannel < $1.mBitsPerChannel }
+        let physical = Self.routeFormat(physicals, virtuals: virtuals, channels: plan.deviceChannels)
         var physicalFormatKnown = !streams.isEmpty && physicals.count == streams.count
         var physicalDepth = Int(physical?.mBitsPerChannel ?? UInt32(plan.physicalBitDepth))
         var physicalInteger = (physical?.mFormatFlags ?? kAudioFormatFlagIsSignedInteger) & kAudioFormatFlagIsSignedInteger != 0
@@ -484,8 +483,14 @@ final class OutputSession: @unchecked Sendable {
             // The aggregate's streams say nothing about the depth of a member: compare each member with its own readback.
             let now = GroupApplied.members(group: group.group, plan: group.aggregate.plan, readback: group.readBack())
             if GroupApplied.changed(from: applied.members, to: now) { return true }
-        } else if let shallowest = physicals.map(\.mBitsPerChannel).min(), Int(shallowest) != applied.physicalBitDepth { return true }
+        }
         let virtuals = streams.compactMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
+        if groupResources == nil {
+            let known = !streams.isEmpty && physicals.count == streams.count
+            if known != applied.physicalFormatKnown { return true }
+            if let physical = Self.routeFormat(physicals, virtuals: virtuals, channels: plan.deviceChannels),
+               Int(physical.mBitsPerChannel) != applied.physicalBitDepth { return true }
+        }
         // Same rate and depth can still hide a switch between Float32 and Int32, or a different channel count,
         // either of which the render context would write wrongly.
         if virtuals.count != applied.streamCount
@@ -520,6 +525,20 @@ final class OutputSession: @unchecked Sendable {
         return f.mFormatID == kAudioFormatLinearPCM && f.mBitsPerChannel == 32 && f.mChannelsPerFrame > 0
             && f.mFormatFlags & (kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsFloat
             && Int(f.mBytesPerFrame) == 4 * columns
+    }
+
+    /// The shallowest stream carrying any of the routed channels limits the signal path.
+    /// Extra pairs get silence. A missing readback must never shift a later stream into its place.
+    static func routeFormat(_ physicals: [AudioStreamBasicDescription], virtuals: [AudioStreamBasicDescription],
+                            channels: Int) -> AudioStreamBasicDescription? {
+        guard physicals.count == virtuals.count else { return nil }
+        var remaining = channels
+        var result: AudioStreamBasicDescription?
+        for (physical, virtual) in zip(physicals, virtuals) where remaining > 0 {
+            if physical.mBitsPerChannel < (result?.mBitsPerChannel ?? .max) { result = physical }
+            remaining -= Int(virtual.mChannelsPerFrame)
+        }
+        return remaining <= 0 ? result : nil
     }
 
     /// Float32 delivery to an integer PCM link. Legacy IEC bursts need exactly one stereo stream.
@@ -568,11 +587,17 @@ final class OutputSession: @unchecked Sendable {
 
     func start() throws {
         if let packer {
-            guard carrier?.isAlive == true else { throw CoreAudioError(kAudioHardwareNotRunningError, "TrueHD carrier") }
+            guard carrier?.stillCarries() == true else { throw CoreAudioError(kAudioHardwareNotRunningError, "TrueHD carrier") }
             packer.start(); isRunning = true; return
         }
         if let simulated, !isRunning { simulated.start(); isRunning = true; return }
         guard !isRunning, let ioProcID else { return }
+        // Priming the decoder can outlast a change of owner or stream format.
+        if plan.isPassthrough, formatChanged(recheck: true) {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError,
+                                 plan.mode == .dop ? String(localized: "DoP requires exclusive, bit-transparent output")
+                                                   : String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
         try check(AudioDeviceStart(deviceID, ioProcID), "AudioDeviceStart")
         isRunning = true
     }
