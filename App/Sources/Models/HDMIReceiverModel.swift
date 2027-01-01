@@ -22,7 +22,7 @@ final class HDMIReceiverModel {
     /// Follow real playback even while the inspector, output menu and main window are closed.
     func observe(_ app: AppModel) {
         let (next, format) = withObservationTracking {
-            guard !app.settings.hdmiReceivers.isEmpty, let device = app.activeDevice, device.transport == .hdmi,
+            guard !app.settings.hdmiReceivers.isEmpty, let device = app.activeDevice, device.transport == .hdmi || device.transport == .displayPort,
                   let address = app.settings.receiverAddress(for: device.uid) else { return (nil as Route?, nil as ReceiverPlan?) }
             let path = app.player.signalPath
             return (Route(uid: device.uid, name: device.name, address: address),

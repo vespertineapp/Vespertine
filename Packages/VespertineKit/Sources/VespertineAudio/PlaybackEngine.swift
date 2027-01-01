@@ -140,6 +140,39 @@ public struct EngineSettings: Sendable, Equatable {
     /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"): a receiver puts each
     /// channel of an encoded stream on its own speaker, where plain PCM on some links starts rotated. Off unless turned on.
     public var packTrueHDDeviceUIDs: Set<String> = []
+    /// The app can learn of a hot plug after the engine has already begun opening the new default.
+    /// Revalidate temporary permissions against the outputs seen at open, including a receiver used only for reports.
+    public struct ReceiverChoices: Equatable, Sendable {
+        let bitstream, packing, reporting: Set<String>
+        // Even when app volume was off at the destination, its last level is a ceiling.
+        let storedLevelsDB: [String: Double]
+
+        public init(bitstream: Set<String>, packing: Set<String>, reporting: Set<String>, storedLevelsDB: [String: Double] = [:]) {
+            self.bitstream = bitstream
+            self.packing = packing
+            self.reporting = reporting
+            self.storedLevelsDB = storedLevelsDB
+        }
+
+        public func continuations(among outputs: [OutputIdentity]) -> [String: String] {
+            ReceiverIdentity.continuations(from: bitstream.union(packing).union(reporting), among: outputs)
+        }
+    }
+
+    public var receiverChoices: ReceiverChoices?
+
+    mutating func resolveReceivers(among outputs: [OutputDevice]) {
+        guard let choices = receiverChoices else { return }
+        let moves = choices.continuations(among: outputs.map(OutputIdentity.init))
+        bitstreamDeviceUIDs = ReceiverIdentity.resolved(choices.bitstream, moves: moves)
+        packTrueHDDeviceUIDs = ReceiverIdentity.resolved(choices.packing, moves: moves)
+        for (old, new) in moves {
+            guard let volume = deviceDigitalVolumes[old] ?? digitalVolumeDB else { continue }
+            let destination = deviceDigitalVolumes[new].flatMap { $0 } ?? choices.storedLevelsDB[new]
+            deviceDigitalVolumes[new] = min(volume, destination ?? volume)
+        }
+    }
+
     /// Integer mode for devices that offer it (exclusive access only): PCM that needs no processing goes
     /// to the DAC as 32-bit integers with no float step, so 32-bit sources arrive exact.
     public var integerMode = false
@@ -1501,6 +1534,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// `standIn` asks for that now (the wait for it is over).
     private func resolveDevice(standIn: Bool = false) throws -> OutputDevice? {
         let devices = listOutputs()
+        settings.resolveReceivers(among: devices)
         for device in devices { deviceNames[device.uid] = device.name }
         noteConnectedOutputs(Set(devices.map(\.uid)))
         rememberReceivers(devices)

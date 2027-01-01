@@ -58,19 +58,47 @@ struct OutputChoiceTests {
         #expect(OutputChoice.sameOutput(as: remembered, among: [bluetooth]) == nil)
     }
 
+    @Test func defaultReceiverOpensWithItsMute() {
+        let old = "412F0000-0000-0000-0017-010380502178", new = "412F0000-0000-0000-0017-010380603678"
+        var settings = EngineSettings()
+        settings.receiverChoices = .init(bitstream: [old], packing: [old], reporting: [old])
+        settings.deviceDigitalVolumes = [old: -120, new: -3]
+        let next = output(new, "SC-81", .hdmi, isDefault: true)
+        settings.resolveReceivers(among: [next])
+        #expect(settings.bitstreamDeviceUIDs.contains(new) && settings.packTrueHDDeviceUIDs.contains(new))
+        #expect(settings.playbackGain(next) == 0)
+        settings.resolveReceivers(among: [next, output(old, "SC-81", .hdmi)])
+        #expect(settings.bitstreamDeviceUIDs == [old] && settings.packTrueHDDeviceUIDs == [old])
+        settings.deviceDigitalVolumes = [old: -6, new: -30]
+        settings.resolveReceivers(among: [next])
+        #expect(settings.digitalVolume(for: next) == -30)
+        // The app had disabled volume here but still has a quieter stored level.
+        settings.receiverChoices = .init(bitstream: [old], packing: [], reporting: [], storedLevelsDB: [new: -42])
+        settings.deviceDigitalVolumes = [old: -6, new: nil]
+        settings.resolveReceivers(among: [next])
+        #expect(settings.digitalVolume(for: next) == -42)
+    }
+
     @Test("A receiver whose TV gives it another UID keeps its switches; another receiver, and a USB port, do not")
     func sameReceiver() {
         // One Pioneer SC-81, as macOS named it with two different screens behind it.
         let a = "412F0000-0000-0000-0017-010380502178_00000030", b = "412F0000-0000-0000-0017-010380603678"
         let other = "3DCB0717-0000-0000-0017-010380502178", usb = "AppleUSBAudioEngine:FIIO:FIIO KA15:2100000:2"
-        #expect(ReceiverIdentity.resolve([a], connected: [b, other, usb]) == [a, b])
-        #expect(ReceiverIdentity.resolve([usb], connected: [a, "AppleUSBAudioEngine:FIIO:FIIO KA15:1100000:2"]) == [usb])
-        #expect(ReceiverIdentity.resolve([], connected: [a, b]).isEmpty)
-        #expect(ReceiverIdentity.contains(b, in: [a]) && !ReceiverIdentity.contains(other, in: [a]))
+        func moves(_ connected: [OutputIdentity]) -> [String: String] {
+            ReceiverIdentity.continuations(from: [a, usb], among: connected)
+        }
+        let first = OutputIdentity(uid: a, name: "Pioneer", transport: .hdmi)
+        let second = OutputIdentity(uid: b, name: "Pioneer", transport: .hdmi)
+        #expect(moves([first, second]).isEmpty)
+        #expect(moves([second, OutputIdentity(uid: b + "_2", name: "Twin", transport: .usb)]).isEmpty)
+        #expect(moves([second, OutputIdentity(uid: other, name: "Other", transport: .hdmi)]) == [a: b])
+        #expect(moves([OutputIdentity(uid: b, name: "", transport: .usb)]).isEmpty)
+        #expect(moves([OutputIdentity(uid: b, name: "", transport: .displayPort)]) == [a: b])
+        #expect(moves([]).isEmpty)
         // Off with one screen stays off with the other.
         #expect(ReceiverIdentity.set(false, for: b, in: [a, other]) == [other])
         #expect(ReceiverIdentity.set(true, for: b, in: [a]) == [a, b])
         // A device that gives no maker can't be told from another one.
-        #expect(!ReceiverIdentity.contains("00000000-0000-0000-0000-010380603678", in: ["00000000-0000-0000-0000-010380502178"]))
+        #expect(ReceiverIdentity.key("00000000-0000-0000-0000-010380603678") != ReceiverIdentity.key("00000000-0000-0000-0000-010380502178"))
     }
 }

@@ -512,11 +512,11 @@ struct DeviceSettings: View {
                 }
                 .toggleStyle(.switch).controlSize(.mini)
             }
-            if device.transport == .hdmi {
+            if device.transport == .hdmi || device.transport == .displayPort {
                 HDMIReceiverControls(device: device).id(device.uid)
             }
             // Only where macOS lists a TrueHD format for the output: an HDMI receiver that decodes TrueHD.
-            if device.transport == .hdmi, TrueHDPacking.offered(by: device.planningCapabilities) {
+            if device.transport == .hdmi || device.transport == .displayPort, TrueHDPacking.offered(by: device.planningCapabilities) {
                 Toggle(isOn: Binding(get: { settings.isTrueHDPackingOn(device.uid) },
                                      set: { on in
                                          settings.setTrueHDPacking(on, for: device.uid)

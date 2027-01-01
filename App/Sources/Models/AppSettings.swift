@@ -114,9 +114,41 @@ final class AppSettings {
     }
     /// Only opted-in HDMI UIDs. An empty address means local discovery.
     var hdmiReceivers: [String: String] { didSet { defaults.set(hdmiReceivers, forKey: "hdmiReceivers") } }
-    /// Kept for the receiver, like its switches, when its TV gives it another UID (`ReceiverIdentity`).
+    /// Keep the original opt-ins. An alias expires as soon as both outputs appear.
+    private var receiverMoves: [String: String] = [:]
+
+    private var receiverChoices: EngineSettings.ReceiverChoices? {
+        guard !bitstreamDeviceUIDs.isEmpty || !packTrueHDDeviceUIDs.isEmpty || !hdmiReceivers.isEmpty else { return nil }
+        return .init(bitstream: bitstreamDeviceUIDs, packing: packTrueHDDeviceUIDs, reporting: Set(hdmiReceivers.keys),
+                     storedLevelsDB: appVolumeLevels.mapValues { Self.decibels($0) })
+    }
+
     func receiverAddress(for uid: String) -> String? {
-        hdmiReceivers[uid] ?? hdmiReceivers.first { ReceiverIdentity.key($0.key) == ReceiverIdentity.key(uid) }?.value
+        hdmiReceivers[uid] ?? hdmiReceivers.first { receiverMoves[$0.key] == uid }?.value
+    }
+
+    func followReceivers(among outputs: [OutputIdentity]) {
+        let moves = receiverChoices?.continuations(among: outputs) ?? [:]
+        guard moves != receiverMoves else { return }
+        receiverMoves = moves
+        for new in Set(moves.values) {
+            let ids = volumeUIDs(new)
+            let levels = ids.compactMap { appVolumeLevels[$0] }
+            let level = min(levels.min() ?? 1, ids.dropFirst().map { appVolumeLevel(for: $0) }.min() ?? 1)
+            let muted = ids.contains(where: isMuted)
+            let restore = (levels + ids.compactMap { appVolumeRestore[$0] }).filter { $0 > 0 }.min()
+            let choice = ids.dropFirst().contains(where: usesAppVolume) || appVolumeChoices[new] == true
+            setUsesAppVolume(choice, for: new)
+            setAppVolumeLevel(level, for: new)
+            if muted { for id in ids { appVolumeRestore[id] = restore } }
+        }
+    }
+
+    /// Edits through a temporary UID must still apply when the original screen comes back.
+    private func volumeUIDs(_ uid: String) -> [String] {
+        [uid] + receiverMoves.compactMap { old, new in
+            new == uid && (bitstreamDeviceUIDs.contains(old) || packTrueHDDeviceUIDs.contains(old) || hdmiReceivers[old] != nil) ? old : nil
+        }
     }
     func setReceiverAddress(_ address: String?, for uid: String) {
         var all = hdmiReceivers.filter { ReceiverIdentity.key($0.key) != ReceiverIdentity.key(uid) }
@@ -128,9 +160,9 @@ final class AppSettings {
     /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"). Off unless turned on.
     var packTrueHDDeviceUIDs: Set<String> { didSet { defaults.set(Array(packTrueHDDeviceUIDs), forKey: "packTrueHDDeviceUIDs") } }
     /// Both receiver switches stay with the receiver when its TV gives it another UID (`ReceiverIdentity`).
-    func isBitstreamOn(_ uid: String) -> Bool { ReceiverIdentity.contains(uid, in: bitstreamDeviceUIDs) }
+    func isBitstreamOn(_ uid: String) -> Bool { ReceiverIdentity.resolved(bitstreamDeviceUIDs, moves: receiverMoves).contains(uid) }
     func setBitstream(_ on: Bool, for uid: String) { bitstreamDeviceUIDs = ReceiverIdentity.set(on, for: uid, in: bitstreamDeviceUIDs) }
-    func isTrueHDPackingOn(_ uid: String) -> Bool { ReceiverIdentity.contains(uid, in: packTrueHDDeviceUIDs) }
+    func isTrueHDPackingOn(_ uid: String) -> Bool { ReceiverIdentity.resolved(packTrueHDDeviceUIDs, moves: receiverMoves).contains(uid) }
     func setTrueHDPacking(_ on: Bool, for uid: String) { packTrueHDDeviceUIDs = ReceiverIdentity.set(on, for: uid, in: packTrueHDDeviceUIDs) }
     /// Spatialize stereo, per device (empty = off everywhere: the original stays the default).
     var spatializeStereoUIDs: Set<String> { didSet { defaults.set(Array(spatializeStereoUIDs), forKey: "spatializeStereoUIDs") } }
@@ -516,12 +548,16 @@ final class AppSettings {
 
     /// Whether Vespertine sets the volume on `uid` (when it has no hardware volume): its own choice, else the default.
     func usesAppVolume(_ uid: String) -> Bool { appVolumeChoices[uid] ?? allowDigitalVolume }
-    func setUsesAppVolume(_ on: Bool, for uid: String) { appVolumeChoices[uid] = on }
+    func setUsesAppVolume(_ on: Bool, for uid: String) {
+        for id in volumeUIDs(uid) { appVolumeChoices[id] = on }
+    }
     func appVolumeLevel(for uid: String) -> Double { appVolumeLevels[uid] ?? digitalVolume }
     func setAppVolumeLevel(_ level: Double, for uid: String) {
-        appVolumeLevels[uid] = min(max(level, 0), 1)
-        // A level set by hand ends a mute: what Mute remembered is out of date.
-        if level > 0, appVolumeRestore[uid] != nil { appVolumeRestore[uid] = nil }
+        for id in volumeUIDs(uid) {
+            appVolumeLevels[id] = min(max(level, 0), 1)
+            // A level set by hand ends a mute: what Mute remembered is out of date.
+            if level > 0, appVolumeRestore[id] != nil { appVolumeRestore[id] = nil }
+        }
     }
 
     /// The balance of `uid`: -1 (left) ... 1 (right), 0 for an output that was never moved off center.
@@ -540,7 +576,7 @@ final class AppSettings {
     func applyVolume(_ action: VolumeControls.Action, for uid: String) {
         let next = VolumeControls.apply(action, to: VolumeControls.State(level: appVolumeLevel(for: uid), restoreLevel: appVolumeRestore[uid]))
         setAppVolumeLevel(next.level, for: uid)
-        appVolumeRestore[uid] = next.restoreLevel
+        for id in volumeUIDs(uid) { appVolumeRestore[id] = next.restoreLevel }
     }
 
     /// Whether Mute is on for `uid`: silent, with a level to come back to.
@@ -573,9 +609,9 @@ final class AppSettings {
         s.deviceName = selectedDevice.flatMap { $0.uid == selectedDeviceUID ? $0.name : nil }
         s.outputFallback = outputFallback
         s.dopDeviceUIDs = effectiveDoPUIDs
-        let connected = bitstreamDeviceUIDs.isEmpty && packTrueHDDeviceUIDs.isEmpty ? [] : Array(OutputDevices.connectedUIDs())
-        s.bitstreamDeviceUIDs = ReceiverIdentity.resolve(bitstreamDeviceUIDs, connected: connected)
-        s.packTrueHDDeviceUIDs = ReceiverIdentity.resolve(packTrueHDDeviceUIDs, connected: connected)
+        s.receiverChoices = receiverChoices
+        s.bitstreamDeviceUIDs = ReceiverIdentity.resolved(bitstreamDeviceUIDs, moves: receiverMoves)
+        s.packTrueHDDeviceUIDs = ReceiverIdentity.resolved(packTrueHDDeviceUIDs, moves: receiverMoves)
         s.spatializeStereoUIDs = spatializeStereoUIDs
         s.spatialModes = spatialModes.compactMapValues(SpatialMode.init(rawValue:))
         s.ratePolicies = rateChoices.mapValues { RateChoice(code: $0).policy }

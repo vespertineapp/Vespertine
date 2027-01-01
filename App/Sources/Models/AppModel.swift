@@ -411,8 +411,8 @@ final class AppModel {
         devices.onDevicesChanged = { [weak self] in
             self?.speakerGroups?.followUSBPorts(amongUIDs: self?.devices.devices.map(\.uid) ?? [])
             self?.followChosenOutput()
-            self?.player.engine.devicesChanged()
             self?.syncEngine()
+            self?.player.engine.devicesChanged()
         }
         followChosenOutput()
         player.wantsMultichannel = { [weak self] in self?.outputWantsMultichannel() }
@@ -734,6 +734,7 @@ final class AppModel {
     /// Keeps the chosen output chosen: remembers what it is while it's connected, and when it comes back under
     /// another UID (some USB DACs get a new one in another port), picks it again with its settings.
     private func followChosenOutput() {
+        settings.followReceivers(among: devices.devices.map(OutputIdentity.init))
         guard let uid = settings.selectedDeviceUID else { return }
         if let device = devices.devices.first(where: { $0.uid == uid }) {
             let identity = OutputIdentity(device)
