@@ -25,9 +25,13 @@ struct LinkFormatTests {
     func listed(codec: String, rate: Double, carrier: Double, id: UInt32) {
         let codec = codec == "Dolby Atmos" ? DolbyAtmos.codecName : codec
         let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(rate, codec: codec, channels: 6), device: Self.receiver, bitstream: true)
-        #expect(plan.mode == .bitstream && plan.encodedFormatID == id)
-        #expect(plan.deviceSampleRate == carrier && plan.decodedSampleRate == carrier)
-        #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+        let name = id == Self.cec3 ? "Dolby Digital Plus" : codec
+        let exact = OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier, physicalBitDepth: 16,
+                               channels: 2, dsdConvertedToPCM: false,
+                               reason: "\(name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)",
+                               encodedFormatID: id)
+        #expect(plan == exact)
+        #expect(PlaybackEngine.takesDevice(ReceiverSessionTests.output(), plan: plan, exclusiveSetting: false))
     }
 
     @Test("Missing, wrong-rate and refused links decode locally without sending bursts in PCM words")
@@ -53,9 +57,12 @@ struct LinkFormatTests {
     func receiverPlans() {
         for (rate, carrier) in [(44_100.0, 705_600.0), (48_000, 768_000)] {
             let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(rate), device: Self.receiver, bitstream: true)
-            #expect(plan.mode == .bitstream && plan.encodedFormatID == BitstreamFormat.trueHDThirdFormatID)
-            #expect(plan.deviceSampleRate == carrier && plan.decodedSampleRate == carrier)
-            #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+            let exact = OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier, physicalBitDepth: 16,
+                                   channels: 2, dsdConvertedToPCM: false,
+                                   reason: "Dolby TrueHD sent untouched to the receiver (MAT frames, IEC 61937 at \(SampleRate.format(carrier)) kHz)",
+                                   encodedFormatID: BitstreamFormat.trueHDThirdFormatID)
+            #expect(plan == exact)
+            #expect(PlaybackEngine.takesDevice(ReceiverSessionTests.output(), plan: plan, exclusiveSetting: false))
         }
     }
 
