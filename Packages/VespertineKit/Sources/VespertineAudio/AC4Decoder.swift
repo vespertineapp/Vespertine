@@ -440,7 +440,9 @@ final class AC4Decoder: NSObject, PCMDecoding {
                 return
             } catch {
                 if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
-                throw error
+                // Say what the listener lost, as the other decoder does below.
+                if stageweft.isScene { throw AC4SceneUnavailable() }
+                throw SourceOpenerError.undecodable(.ac4, url)
             }
         }
         #endif
