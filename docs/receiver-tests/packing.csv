@@ -1,0 +1,23 @@
+run,start,layout,bits,source_hz,link,link_khz,link_channels,link_bits,receiver,input_channels,stereo_sweep1,stereo_sweep2
+k2,1,stereo,24,44100,mtat,705.6,2,16,DOLBY TrueHD,L R,L,L
+k2,2,stereo,24,48000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k2,3,stereo,24,96000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k2,4,stereo,24,88200,mtat,705.6,2,16,DOLBY TrueHD,L R,L,L
+k2,5,stereo,24,192000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k2,6,stereo,24,176400,mtat,705.6,2,16,DOLBY TrueHD,L R,L,L
+k2,7,stereo,24,44100,mtat,705.6,2,16,DOLBY TrueHD,L R,L,L
+k2,8,stereo,24,192000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k2,9,stereo,24,48000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k2,10,5.1,24,48000,mtat,768,2,16,DOLBY TrueHD,L C R SL SR LFE,,
+k2,11,5.1,24,96000,mtat,768,2,16,DOLBY TrueHD,L C R SL SR LFE,,
+k2,12,stereo,16,44100,mtat,705.6,2,16,DOLBY TrueHD,L R,L,L
+k2,13,stereo,24,48000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k3,1,5.1,24,48000,mtat,768,2,16,DOLBY TrueHD,L C R SL SR LFE,,
+k3,2,stereo,24,48000,mtat,768,2,16,DOLBY TrueHD,L R,L,L
+k4,1,5.1,24,48000,lpcm,48,8,24,PCM,L C R SL SR SBL SBR LFE,,
+k4,2,5.1,24,96000,lpcm,96,8,24,PCM,L C R SL SR SBL SBR LFE,,
+k4,3,stereo,24,48000,lpcm,48,2,24,PCM,L R,L,L
+k4,4,stereo,24,44100,lpcm,44.1,2,24,PCM,L R,X,X
+k4,5,stereo,24,96000,lpcm,96,2,24,PCM,L R,X,X
+k4,6,stereo,16,44100,lpcm,44.1,2,16,PCM,L R,L,L
+k4,7,stereo,16,48000,lpcm,48,2,16,PCM,L R,L,L

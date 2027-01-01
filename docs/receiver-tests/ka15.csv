@@ -1,0 +1,5 @@
+file,output,carrier_khz,channels,link_bits,stopped_at_s,running_at_s
+dsd64.dsf,DoP,176.4,2,32,0.4,1.0
+dsd128.dsf,DoP,352.8,2,32,0.4,1.0
+dsd256.dsf,DoP,705.6,2,32,0.4,1.0
+pcm-96000-24.flac,PCM,96,2,32,0.4,1.0

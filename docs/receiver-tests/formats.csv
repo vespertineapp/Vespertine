@@ -1,0 +1,70 @@
+run,start,source,link,link_khz,link_channels,link_bits,receiver,receiver_khz,input_channels
+fmt-on,1,FLAC 5.1,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+fmt-on,2,Dolby Digital 5.1,lpcm,48,2,24,DOLBY DIGITAL,48,L C R SL SR LFE
+fmt-on,3,Dolby Digital Plus 5.1,lpcm,192,2,24,PCM,192,L R
+fmt-on,4,DTS 5.1 raw,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+fmt-on,5,DTS 5.1 Matroska,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+fmt-on,6,TrueHD 5.1,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+fmt-on,7,TrueHD 5.1,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+fmt-on,8,TrueHD 5.1,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+fmt-on,9,TrueHD 5.1,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+fmt-on,10,TrueHD Atmos 7.1 bed,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+fmt-on,11,AC-4 5.1,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+fmt-on,12,FLAC 5.1,lpcm,44.1,8,24,PCM,44.1,L C R SL SR SBL SBR LFE
+fmt-on,13,FLAC 5.1,lpcm,96,8,24,PCM,96,L C R SL SR SBL SBR LFE
+fmt-on,14,FLAC 7.1,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+fmt-on,15,FLAC 5.1,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+fmt-on,16,FLAC 5.1,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+fmt-on,17,FLAC 5.1,lpcm,192,8,24,PCM,192,L C R SL SR SBL SBR LFE
+fmt-on,18,DSD64 5.1,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+rep-103,1,Dolby Digital Plus 5.1,lpcm,192,2,24,PCM,192,L R
+rep-103,2,DTS 5.1 raw,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+rep-103,3,Dolby Digital 5.1,lpcm,48,2,24,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-103,4,Dolby Digital Plus 5.1,lpcm,192,2,24,PCM,192,L R
+rep-103,5,DTS 5.1 raw,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+rep-103,6,Dolby Digital 5.1,lpcm,48,2,24,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-103,7,Dolby Digital Plus 5.1,lpcm,192,2,24,PCM,192,L R
+rep-103,8,DTS 5.1 raw,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+rep-103,9,Dolby Digital 5.1,lpcm,48,2,24,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-103,10,Dolby Digital Plus 5.1,lpcm,192,2,24,PCM,192,L R
+rep-103,11,DTS 5.1 raw,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+rep-103,12,Dolby Digital 5.1,lpcm,48,2,24,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-103,13,Dolby Digital Plus 5.1,lpcm,192,2,24,PCM,192,L R
+rep-103,14,DTS 5.1 raw,lpcm,48,2,24,DTS,48,L C R SL SR LFE
+rep-103,15,Dolby Digital 5.1,lpcm,48,2,24,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,1,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,2,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,3,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,4,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,5,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,6,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,7,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,8,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,9,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,10,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,11,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,12,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,13,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,14,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,15,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,16,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,17,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,18,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,19,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,20,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,21,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,22,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,23,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,24,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,25,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,26,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,27,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,28,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,29,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,30,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,31,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,32,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,33,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+rep-104,34,Dolby Digital Plus 5.1,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+rep-104,35,DTS 5.1 raw,cac3,48,2,16,DTS,48,L C R SL SR LFE
+rep-104,36,Dolby Digital 5.1,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
