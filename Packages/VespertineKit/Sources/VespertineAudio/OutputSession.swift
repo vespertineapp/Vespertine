@@ -298,7 +298,8 @@ final class OutputSession: @unchecked Sendable {
         }
         let floatStreams = plan.encodedFormatID != nil || !virtuals.isEmpty && virtuals.count == streams.count
             && virtuals.allSatisfy { Self.renders(into: $0, rate: rate, integer: integerMode) }
-        guard floatStreams, totalChannels >= plan.deviceChannels, rate.isFinite, rate > 0, rate <= 3_072_000 else {
+        guard floatStreams, totalChannels >= plan.deviceChannels, rate.isFinite, rate > 0, rate <= 3_072_000,
+              abs(rate - plan.deviceSampleRate) < 0.5 else {
             throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
                                  totalChannels < plan.deviceChannels
                                     ? String(localized: "open \(plan.deviceChannels) channels (the device offers \(totalChannels))", comment: "Followed by “failed: <error code>”.")
@@ -927,14 +928,26 @@ public enum DeviceControl {
 
     static func setNominalRate(_ rate: Double, on device: AudioObjectID) throws {
         let current = try HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))
-        guard abs(current - rate) > 0.5 else { return }
+        if abs(current - rate) < 0.5 { return }
         try HAL.set(device, .global(kAudioDevicePropertyNominalSampleRate), Float64(rate))
-        // Rate changes are asynchronous; wait (bounded) until the hardware reports the new rate.
-        let deadline = Date().addingTimeInterval(3)
-        while Date() < deadline {
-            let now = (try? HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
-            if abs(now - rate) < 0.5 { settle(); return }
-            usleep(10_000)
+        try waitForRate(rate) {
+            try? HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))
+        }
+    }
+
+    /// A driver can echo the request before the clock locks. Confirm the rate after settling,
+    /// including a final poll at the deadline for a device that takes the full three seconds.
+    static func waitForRate(_ rate: Double, now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+                            sleep: (useconds_t) -> Void = { usleep($0) }, read: () -> Double?) throws {
+        let deadline = now() + 3
+        func matches() -> Bool { read().map { abs($0 - rate) < 0.5 } ?? false }
+        while true {
+            if matches() {
+                sleep(settleMicroseconds)
+                if matches() { return }
+            }
+            if now() >= deadline { break }
+            sleep(10_000)
         }
         throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
                              String(localized: "device did not switch to \(Int(rate.rounded())) Hz", comment: "Followed by “failed: <error code>”."))
@@ -943,7 +956,8 @@ public enum DeviceControl {
     /// A format or rate change reads back before macOS has finished telling this process about it (it pauses and
     /// resumes the device's I/O around each one). Starting the next change, or the device, while that is still going
     /// on is how the device ended up paused for good; a short pause lets each change finish first.
-    static func settle() { usleep(60_000) }
+    static func settle() { usleep(settleMicroseconds) }
+    private static let settleMicroseconds: useconds_t = 60_000
 
     // MARK: Hardware volume
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import CoreAudio
+import Foundation
 import Testing
 @testable import VespertineAudio
 
@@ -20,5 +21,26 @@ struct DACSweepReadbackTests {
         path.applied.exclusive = false
         #expect(!path.isBitPerfect)
         #expect(!path.statusLine.contains("NATIVE"))
+    }
+
+    @Test("Confirm the settled rate, including the final poll", arguments: [50_000, 500_000, 3_000_000])
+    func slowClock(delay: Int) throws {
+        var elapsed = 0
+        try DeviceControl.waitForRate(96_000, now: { Double(elapsed) / 1e6 }, sleep: { elapsed += Int($0) }) {
+            elapsed == 0 || elapsed >= delay ? 96_000 : 48_000
+        }
+        #expect(elapsed >= delay)
+        #expect(elapsed <= delay + 60_000)
+    }
+
+    @Test("An early success that settles elsewhere fails in bounded time")
+    func wrongClock() {
+        var elapsed = 0
+        #expect(throws: CoreAudioError.self) {
+            try DeviceControl.waitForRate(96_000, now: { Double(elapsed) / 1e6 }, sleep: { elapsed += Int($0) }) {
+                elapsed == 0 ? 96_000 : 44_100
+            }
+        }
+        #expect(elapsed == 3_000_000)
     }
 }

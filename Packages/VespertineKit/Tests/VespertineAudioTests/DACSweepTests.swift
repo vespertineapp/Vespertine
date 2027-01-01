@@ -12,6 +12,7 @@ enum SweepDAC: String, CaseIterable, Sendable {
     case dop64, dop128, dop256, missingCarrier
     case split, duplex, wide, balanced, mono
     case fixedVolume, master, perChannel, muteOnly, stepped, badDecibels
+    case slow50, slow3000, early, newFormats
 
     var rates: [Double] {
         switch self {
@@ -38,7 +39,7 @@ enum SweepDAC: String, CaseIterable, Sendable {
         switch self {
         case .uac1: [16, 24]
         case .integer768, .dop128: [32]
-        case .dop256: [24, 32]
+        case .dop256, .newFormats: [24, 32]
         default: [24]
         }
     }
@@ -99,8 +100,17 @@ enum SweepDAC: String, CaseIterable, Sendable {
         guard rates.contains(rate), plan.deviceChannels <= streams.reduce(0, +) else {
             throw CoreAudioError(-1, "unsupported simulated format")
         }
+        if let delay = [Self.slow50: 50_000, .slow3000: 3_000_000, .early: 160_000][self] {
+            var elapsed = 0
+            let previous = rate == 48_000 ? 44_100.0 : 48_000.0
+            try DeviceControl.waitForRate(rate, now: { Double(elapsed) / 1e6 }, sleep: { elapsed += Int($0) }) {
+                elapsed >= delay || self == .early && elapsed == 0 ? rate : previous
+            }
+            guard elapsed >= delay else { throw CoreAudioError(-1, "clock still moving") }
+        }
         let physical = try streams.map { count in
-            let choices = depths.map { format(rate: rate, bits: $0, channels: count) }
+            let available = self == .newFormats && rate != device.nominalSampleRate ? [24] : depths
+            let choices = available.map { format(rate: rate, bits: $0, channels: count) }
             return try #require(DeviceControl.bestPhysicalFormat(choices, rate: rate, channels: count,
                                                                   bitDepth: plan.physicalBitDepth, current: nil))
         }
@@ -239,7 +249,8 @@ struct DACSweepTests {
         #expect(path.applied.exclusive == (rig.exclusive || dop))
         #expect(path.applied.streamCount == dac.streams.count)
         #expect(path.applied.virtualChannels == dac.streams.reduce(0, +))
-        #expect(path.applied.physicalBitDepth == (dac == .uac1 && rig.exclusive && track == .cd ? 16 : dac.depths.max()!))
+        let depth = dac == .newFormats && rate != 48_000 ? 24 : dac.depths.max()!
+        #expect(path.applied.physicalBitDepth == (dac == .uac1 && rig.exclusive && track == .cd ? 16 : depth))
         #expect(path.volume == (dac.elements.isEmpty ? .fixed : .hardware))
         #expect(path.plan.deviceSampleRate == rate)
         #expect(path.plan.mode == (dop ? .dop : .pcm))
