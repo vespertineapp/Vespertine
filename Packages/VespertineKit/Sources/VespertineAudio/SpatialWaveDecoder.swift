@@ -14,7 +14,9 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
         var stride: Int { axes * bytes }
     }
 
+    private let horizontalMatrix: [[Float]]?
     let directSpeakers: Bool
+    var defaultChannels: Int { header.axes == 3 ? 4 : 12 }
     var bitDepth: Int? { directSpeakers && !header.floating ? header.bytes * 8 : nil }
     private let url: URL
     private let file: PlaybackFile
@@ -30,7 +32,7 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
 
-    static func probe(_ url: URL) throws -> SpatialWaveDecoder? {
+    static func probe(_ url: URL, ring: HorizontalAmbisonics? = nil) throws -> SpatialWaveDecoder? {
         let file = try PlaybackFile(forReadingFrom: url)
         let invalid = SourceOpenerError.unsupported(url)
         guard let head = try file.read(upToCount: 12), head.count == 12,
@@ -118,10 +120,10 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
             direct = roles
         } else if ![3, 4].contains(h.axes) { throw invalid }
         try file.seek(toOffset: data.start)
-        return try SpatialWaveDecoder(url, file: file, header: h, start: data.start, bytes: Int(data.bytes), direct: direct)
+        return try SpatialWaveDecoder(url, file: file, header: h, start: data.start, bytes: Int(data.bytes), direct: direct, ring: direct == nil ? ring : nil)
     }
 
-    private init(_ url: URL, file: PlaybackFile, header: Header, start: UInt64, bytes: Int, direct: [SpeakerRole]?) throws {
+    private init(_ url: URL, file: PlaybackFile, header: Header, start: UInt64, bytes: Int, direct: [SpeakerRole]?, ring: HorizontalAmbisonics?) throws {
         directSpeakers = direct != nil
         self.url = url
         self.file = file
@@ -129,7 +131,8 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
         self.start = start
         length = Int64(bytes / header.stride)
         let corners: [SpeakerRole] = [.frontLeft, .frontRight, .backLeft, .backRight]
-        let roles = direct ?? (header.axes == 3 ? corners : ImmersiveLayout.surround714.roles)
+        horizontalMatrix = ring?.matrix(order: 1, n3d: false)
+        let roles = direct ?? ring?.roles ?? (header.axes == 3 ? corners : ImmersiveLayout.surround714.roles)
         guard let layout = ChannelLayouts.layout(labels: roles.map(\.channelLabel)) else { throw DTSError.decoding }
         processingFormat = AVAudioFormat(standardFormatWithSampleRate: Double(header.rate), channelLayout: layout)
     }
@@ -176,6 +179,18 @@ final class SpatialWaveDecoder: NSObject, PCMDecoding {
                         let sample = axis(i * header.stride + c * width)
                         guard sample.isFinite else { throw DTSError.decoding }
                         p[c][i] = sample
+                    }
+                }
+                return
+            }
+            if let horizontalMatrix {
+                // FuMa WXY[Z] to ACN/SN3D. Validate Z even though the floor has no vertical axis.
+                for i in 0..<frames {
+                    let base = i * header.stride
+                    let w = axis(base) * Float(2).squareRoot(), x = axis(base + width), y = axis(base + 2 * width)
+                    guard w.isFinite, x.isFinite, y.isFinite, horizontal || axis(base + 3 * width).isFinite else { throw DTSError.decoding }
+                    for (s, row) in horizontalMatrix.enumerated() {
+                        p[s][i] = row[0] * w + row[1] * y + row[3] * x
                     }
                 }
                 return

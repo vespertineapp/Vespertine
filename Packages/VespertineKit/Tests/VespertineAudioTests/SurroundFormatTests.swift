@@ -160,3 +160,21 @@ struct SurroundFormatTests {
         #expect(b.frameLength == 0)
     }
 }
+
+extension SurroundFormatTests {
+    @Test("FuMa WXY and WXYZ reach the same floor speakers as ACN/SN3D", arguments: [3, 4], [false, true])
+    func fumaCircle(axes: Int, seven: Bool) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).amb")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let planes = AmbisonicTests.circle(order: 1, n3d: false)
+        var data = Data()
+        for i in planes[0].indices {
+            for sample in [planes[0][i] / Float(2).squareRoot(), planes[3][i], planes[1][i], planes[2][i]].prefix(axes) {
+                withUnsafeBytes(of: sample.bitPattern.littleEndian) { data.append(contentsOf: $0) }
+            }
+        }
+        try wave(axes, 3, 32, data).write(to: url)
+        try AmbisonicTests.checkCircle(url, order: 1, seven: seven)
+        try AmbisonicTests.checkCircle(url, order: 1, seven: seven, folded: true, fumaAxes: axes)
+    }
+}

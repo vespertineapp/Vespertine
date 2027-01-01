@@ -32,6 +32,8 @@ public struct SourceFormat: Sendable, Hashable, Codable {
     /// Count before a supported object presentation was rendered locally.
     public internal(set) var bedChannels: Int?
     var estimatedIMS: Bool?
+    /// Speaker count before choosing a horizontal Ambisonic decoder for a named layout.
+    var ambisonicDefaultChannels: Int?
 
     /// Re-evaluate scene width for the destination without opening a decoder
     /// or querying HAL from an output picker.
@@ -39,7 +41,11 @@ public struct SourceFormat: Sendable, Hashable, Codable {
         var copy = self
         let group = settings.group(forOutputUID: device.uid)
         let scene = ImmersiveLayout.resolve(on: device, group: group)
-        if codec.hasPrefix("Eclipsa Audio (IAMF)") {
+        if let ambisonicDefaultChannels {
+            let ring = HorizontalAmbisonics(IAMFOutput.resolve(device, group: group))
+            copy.channels = ring?.roles.count ?? ambisonicDefaultChannels
+            copy.channelLabels = ring?.roles.map(\.channelLabel)
+        } else if codec.hasPrefix("Eclipsa Audio (IAMF)") {
             let output = IAMFOutput.resolve(device, group: group)
             copy.channels = output.roles.count
             copy.channelLabels = output.roles.map(\.channelLabel)
