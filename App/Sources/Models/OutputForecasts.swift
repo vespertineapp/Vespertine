@@ -59,11 +59,7 @@ extension AppModel {
         let grouped = GroupOutput.isGroupOutput(device)
         let bitstream = !grouped && engine.bitstreamDeviceUIDs.contains(device.uid)
             && SourceInspector.canBitstream(song.item.url, codec: source.codec)
-        let policy = engine.transitions.fixedRate.map(RatePolicy.fixed) ?? engine.ratePolicies[device.uid] ?? .matchSource
-        var plan = FormatPlanner.plan(source: source, device: device.planningCapabilities, policy: policy,
-                                      spatial: engine.spatialMode(for: device), bitstream: bitstream, spatializeStereo: engine.spatializesStereo(for: device),
-                                      dsdToPCMForRoom: engine.convertsDSDForRoom(device), dsdToPCMForTransitions: engine.transitions.avoidsUnmixableModes)
-        plan = engine.linkPlan(plan, source: source, item: song.item, device: device)
+        let plan = player.engine.forecastPlan(source: source, item: song.item, device: device, settings: engine, bitstream: bitstream)
         let link: RouteForecast.DeviceLink = switch device.profile.kind {
         case .bluetooth, .airPodsMaxBluetooth: .bluetooth
         case .airPlay: .systemAirPlay

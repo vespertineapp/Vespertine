@@ -891,12 +891,20 @@ public final class PlaybackEngine: @unchecked Sendable {
     private var bitstreamMeter: (item: UUID, source: BedMeterSource)?
     /// One connection's refused carriers, by path. The PCM entry is for live packing only.
     /// An encoder failure can rule out packing on every link without affecting native MAT.
-    private var refusedCarriers: [String: [OutputPlan.Mode: Set<OutputCarrier>]] = [:]
-    private var failedEncoders: Set<String> = []
+    private struct OutputFailures {
+        var refused: [OutputPlan.Mode: Set<OutputCarrier>] = [:]
+        var encoderFailed = false
+    }
+
+    // The output picker takes a snapshot here. Never hold this lock during planning or I/O.
+    private let failures = Locked<[String: OutputFailures]>([:])
 
     private func forgetReceiver(_ uid: String) {
-        refusedCarriers[uid] = nil
-        failedEncoders.remove(uid)
+        failures.withLock { $0[uid] = nil }
+    }
+
+    private func encoderFailed(_ uid: String) {
+        failures.withLock { $0[uid, default: OutputFailures()].encoderFailed = true }
     }
 
     private func receiverChanged(_ old: OutputDevice, _ new: OutputDevice) -> Bool {
@@ -911,8 +919,8 @@ public final class PlaybackEngine: @unchecked Sendable {
     private func rememberReceivers(_ devices: [OutputDevice]) {
         for device in devices where settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) || settings.dopDeviceUIDs.contains(device.uid) {
             if let old = receivers[device.uid], receiverChanged(old, device) {
-                refusedCarriers[device.uid] = nil
-                if old.id != device.id { failedEncoders.remove(device.uid) }
+                if old.id != device.id { forgetReceiver(device.uid) }
+                else { failures.withLock { $0[device.uid]?.refused.removeAll() } }
             }
             receivers[device.uid] = device
         }
@@ -943,7 +951,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard device.transport == .hdmi, settings.bitstreamDeviceUIDs.contains(device.uid),
               !GroupOutput.isGroupOutput(device),
               item.regionStartFrame == nil, item.regionFrameLength == nil else { return [] }
-        return FormatPlanner.ac4Rates(device: device.planningCapabilities, refused: refusedCarriers[device.uid]?[.bitstream] ?? [])
+        let refused = failures.withLock { $0[device.uid]?.refused[.bitstream] ?? [] }
+        return FormatPlanner.ac4Rates(device: device.planningCapabilities, refused: refused)
     }
 
     /// Where the visualizer reads while macOS renders Dolby Atmos (there's no `session` then). Guarded by `sessionLock`.
@@ -996,7 +1005,7 @@ public final class PlaybackEngine: @unchecked Sendable {
 
             var didWork = false
             if state != .stopped, session?.carrier?.encodingFailed == true, let device = sessionDevice {
-                failedEncoders.insert(device.uid)
+                encoderFailed(device.uid)
                 restartFromCurrentPosition()
             } else if state == .playing, let atmos {
                 checkSystemRenderer(atmos)
@@ -1335,14 +1344,16 @@ public final class PlaybackEngine: @unchecked Sendable {
             let old = settings
             settings = new
             for uid in old.bitstreamDeviceUIDs.symmetricDifference(new.bitstreamDeviceUIDs) {
-                refusedCarriers[uid]?[.bitstream] = nil
+                failures.withLock { $0[uid]?.refused[.bitstream] = nil }
             }
             for uid in old.packTrueHDDeviceUIDs.symmetricDifference(new.packTrueHDDeviceUIDs) {
-                refusedCarriers[uid]?[.pcm] = nil
-                failedEncoders.remove(uid)
+                failures.withLock {
+                    $0[uid]?.refused[.pcm] = nil
+                    $0[uid]?.encoderFailed = false
+                }
             }
             for uid in old.dopDeviceUIDs.symmetricDifference(new.dopDeviceUIDs) {
-                refusedCarriers[uid]?[.dop] = nil
+                failures.withLock { $0[uid]?.refused[.dop] = nil }
             }
             applyGain()
             let reopens = reopensOutput(from: old, to: new)
@@ -1600,7 +1611,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 if plays {
                     do { try session?.start() } catch {
                         if session?.carrier?.encodingFailed == true, let device = sessionDevice {
-                            failedEncoders.insert(device.uid)
+                            encoderFailed(device.uid)
                             teardown(releaseHog: true)
                             continue
                         }
@@ -1876,7 +1887,9 @@ public final class PlaybackEngine: @unchecked Sendable {
                     configuredReceiver = active
                 }
                 // Don't remember a device failure if even the fallback wouldn't open.
-                if !confirmed.isEmpty { refusedCarriers[device.uid, default: [:]][path, default: []].formUnion(confirmed) }
+                if !confirmed.isEmpty {
+                    failures.withLock { $0[device.uid, default: OutputFailures()].refused[path, default: []].formUnion(confirmed) }
+                }
                 return
             } catch {
                 guard let carrier = plan.carrier, tried.insert(carrier).inserted else { throw error }
@@ -1889,7 +1902,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 // this song as PCM without ruling out DoP for the next one.
                 if status == kAudioHardwareBadDeviceError || (path == .dop && (status == kAudioHardwareIllegalOperationError || !refused && !timeout)) { throw error }
                 if refused { confirmed.insert(carrier) }
-                if error is TrueHDPackError { failedEncoders.insert(device.uid) }
+                if error is TrueHDPackError { encoderFailed(device.uid) }
 
                 // Reserve time to restore the device and open PCM. Never spend a
                 // second lock timeout walking other IDs or widths of the same link.
@@ -2198,7 +2211,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard let device = sessionDevice,
               settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) || settings.dopDeviceUIDs.contains(device.uid) else { return false }
         guard let fresh = listOutputs().first(where: { $0.uid == device.uid }) else { return true }
-        if session.carrier?.encodingFailed == true { failedEncoders.insert(device.uid) }
+        if session.carrier?.encodingFailed == true { encoderFailed(device.uid) }
         return receiverChanged(device, fresh) || session.formatChanged(recheck: true)
     }
 
@@ -2234,20 +2247,37 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private func playbackPlan(_ probed: ProbedSource, item: PlayableItem, device: OutputDevice, bitstream: Bool,
                               policy: RatePolicy? = nil, allowPacking: Bool = true, excluding tried: Set<OutputCarrier> = []) -> OutputPlan {
+        outputPlan(source: probed.format, item: item, device: device, settings: settings, bitstream: bitstream,
+                   policy: policy ?? ratePolicy(for: device), allowPacking: allowPacking, excluding: tried) {
+            wantsIntegerMode($0, source: probed, item: item, device: device)
+        }
+    }
+
+    /// The next open on this output, including known refusals and encoder failures.
+    /// No probing or access to the playback thread's mutable settings.
+    public func forecastPlan(source: SourceFormat, item: PlayableItem, device: OutputDevice,
+                             settings: EngineSettings, bitstream: Bool) -> OutputPlan {
+        let policy = settings.transitions.fixedRate.map(RatePolicy.fixed) ?? settings.ratePolicies[device.uid] ?? .matchSource
+        return outputPlan(source: source, item: item, device: device, settings: settings, bitstream: bitstream,
+                          policy: policy, allowPacking: true, excluding: []) { _ in false }
+    }
+
+    private func outputPlan(source: SourceFormat, item: PlayableItem, device: OutputDevice, settings: EngineSettings,
+                            bitstream: Bool, policy: RatePolicy, allowPacking: Bool, excluding tried: Set<OutputCarrier>,
+                            integerMode: (OutputPlan) -> Bool) -> OutputPlan {
         let caps = device.planningCapabilities
-        let source = probed.format
-        let refused = refusedCarriers[device.uid]
-        let links = refused?[source.encoding == .dsd ? .dop : .bitstream] ?? []
-        var plan = FormatPlanner.plan(source: source, device: caps, policy: policy ?? ratePolicy(for: device),
+        let history = failures.withLock { $0[device.uid] ?? OutputFailures() }
+        let links = history.refused[source.encoding == .dsd ? .dop : .bitstream] ?? []
+        var plan = FormatPlanner.plan(source: source, device: caps, policy: policy,
                                       spatial: settings.spatialMode(for: device), bitstream: bitstream,
                                       spatializeStereo: settings.spatializesStereo(for: device),
                                       dsdToPCMForRoom: settings.convertsDSDForRoom(device),
                                       dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
                                       refused: links.union(tried))
-        plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
+        plan.integerSamples = integerMode(plan)
         let matched = settings.linkPlan(plan, source: source, item: item, device: device, allowPacking: allowPacking,
-                                        refused: (refused?[.pcm] ?? []).union(tried))
-        guard matched.packed != nil, failedEncoders.contains(device.uid) else { return matched }
+                                        refused: (history.refused[.pcm] ?? []).union(tried))
+        guard matched.packed != nil, history.encoderFailed else { return matched }
         plan = settings.linkPlan(plan, source: source, item: item, device: device, allowPacking: false)
         plan.receiverFallback = .packing
         plan.reason = "TrueHD packing failed on this output. " + plan.reason
@@ -3185,7 +3215,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                     state = .paused
                 }
             } catch where self.session?.carrier?.encodingFailed == true {
-                failedEncoders.insert(pending.device.uid)
+                encoderFailed(pending.device.uid)
                 teardown(releaseHog: true)
                 start(pending.item, at: 0, autoplay: true)
             } catch where self.session == nil && settings.deviceUID == pending.device.uid && error is CoreAudioError {

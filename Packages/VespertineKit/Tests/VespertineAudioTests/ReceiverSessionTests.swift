@@ -99,6 +99,23 @@ struct ReceiverSessionTests {
         #expect(try rig.play(dd).encodedFormatID == kAudioFormat60958AC3)
     }
 
+    @Test("The picker follows a refused link for this connection and returns to the listed link on reconnect")
+    func forecastRefusal() throws {
+        let rig = Rig { $0.encodedFormatID == nil ? nil : kAudioDeviceUnsupportedFormatError }
+        let file = "dolby-digital-plus-tones.ec3"
+        let item = PlayableItem(url: TrueHDBitstreamTests.url(file))
+        let source = TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6)
+        func forecast() -> OutputPlan {
+            rig.engine.forecastPlan(source: source, item: item, device: Self.output(), settings: rig.settings, bitstream: true)
+        }
+        #expect(forecast().encodedFormatID == BitstreamFormat.eac3LinkFormatID)
+        let playing = try rig.play(file)
+        #expect(forecast().mode == playing.mode && forecast().receiverFallback == .refused)
+        try rig.plug(nil)
+        try rig.plug(Self.output())
+        #expect(forecast().encodedFormatID == BitstreamFormat.eac3LinkFormatID)
+    }
+
     @Test("A busy device decodes for this open and can take the next bitstream")
     func busy() throws {
         let busy = Locked(true)
@@ -248,6 +265,11 @@ struct ReceiverSessionTests {
         #expect(rig.engine.snapshot.signalPath?.plan.mode == .pcm && !old.isAlive)
         #expect(failures.withLock { $0 } <= 3)
         fail.withLock { $0 = false }
+        func forecast() -> OutputPlan {
+            rig.engine.forecastPlan(source: TrueHDPackingTests.source(48_000, channels: 2), item: item, device: Self.output(),
+                                    settings: rig.settings, bitstream: false)
+        }
+        #expect(forecast().packed == nil && forecast().receiverFallback == .packing)
         rig.engine.play(item)
         try rig.sync()
         #expect(rig.engine.currentSessionForTesting?.plan.packed == nil)
@@ -263,6 +285,7 @@ struct ReceiverSessionTests {
             rig.engine.update(settings: rig.settings)
             try rig.sync()
             #expect(rig.engine.currentSessionForTesting?.plan.packed != nil)
+            #expect(forecast().packed != nil)
             return
         }
         try rig.plug(nil)
