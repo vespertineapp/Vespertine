@@ -55,7 +55,7 @@ public enum FLACStreamTranscoder {
         guard target >= 8_000, target <= 655_000 else { throw Failure.unsupported("a rate of \(Int(target)) Hz") }
         guard !FileManager.default.fileExists(atPath: destination.path) else { throw Failure.unsupported("\(destination.lastPathComponent) already exists") }
 
-        let probed = try SourceOpener.probe(item.url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream)
+        let probed = try SourceOpener.probe(item.url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream, renderTrueHDObjects: false)
         let format = probed.format
         guard format.channels >= 1, format.channels <= 8 else { throw Failure.unsupported("\(format.channels) channels") }
         let isDSD = format.encoding == .dsd
@@ -210,7 +210,7 @@ public enum FLACStreamTranscoder {
     /// The speaker of each channel of `item` as the player reads it (Core Audio `AudioChannelLabel` values), for a multichannel
     /// original sent as it is. nil when the file can't be opened.
     public static func channelLabels(of item: PlayableItem) -> [UInt32]? {
-        guard let probed = try? SourceOpener.probe(item.url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream) else { return nil }
+        guard let probed = try? SourceOpener.probe(item.url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream, renderTrueHDObjects: false) else { return nil }
         return probed.format.channelLabels ?? ChannelLayouts.layout(channels: probed.format.channels)?.channelLabels
     }
 }

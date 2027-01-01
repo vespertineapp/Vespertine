@@ -55,6 +55,28 @@ struct FLACStreamTranscoderTests {
         return 10 * log10(max(power / Double(samples.count * samples.count), 1e-20))
     }
 
+    @Test("The phone gets the channel count advertised for TrueHD")
+    func trueHDChannels() throws {
+        let url = TrueHDBitstreamTests.url("truehd-tones.thd")
+        try checkTrueHD(url, channels: SourceInspector.inspectWithDuration(url).format.channels)
+    }
+
+    @Test("An Atmos stream with a twelve-channel render sends its eight-channel bed", .enabled(if: TrueHDScene.available))
+    func trueHDAtmosChannels() throws {
+        let url = try TrueHDSeekTests.song(copies: 1)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(try SourceOpener.probe(url).format.channels == 12)
+        try checkTrueHD(url, channels: 8)
+    }
+
+    private func checkTrueHD(_ url: URL, channels: Int) throws {
+        let item = PlayableItem(url: url), dst = tmp("phone.flac")
+        defer { try? FileManager.default.removeItem(at: dst) }
+        #expect(FLACStreamTranscoder.channelLabels(of: item)?.count == channels)
+        let result = try FLACStreamTranscoder.transcode(item, sampleRate: 48_000, bitDepth: 24, to: dst)
+        #expect(result.channels == channels && result.labels.count == channels && result.frames > 0)
+    }
+
     @Test("Same rate and depth: every sample comes back exactly (24-bit stereo hi-res)")
     func bitExact24() throws {
         let src = tmp("a.wav"), dst = tmp("a.flac")
