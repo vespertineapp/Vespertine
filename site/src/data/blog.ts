@@ -16,7 +16,7 @@ export const posts: BlogEntry[] = [
   {
     path: ac4Post.path,
     headline: ac4Post.crumb,
-    summary: 'Vespertine is one of the first Mac music players to play Dolby AC-4 and render Dolby Atmos objects locally. What works, what is only an estimate, and what nobody has been able to test yet, with credit to the open-source decoders it is built on.',
+    summary: 'How Vespertine plays Dolby AC-4 and renders Dolby Atmos objects on a Mac. The update covers AC-4 5.1 decoded to PCM in HDMI tests with two receivers.',
     published: '2026-12-30',
   },
 ];

@@ -15,7 +15,7 @@
     "copyFailed": "Pilih teksnya",
     "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus, dan Dolby TrueHD adalah merek dagang Dolby Laboratories. DTS, DTS-HD Master Audio, dan DTS:X adalah merek dagang DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS, dan Spatial Audio adalah merek dagang Apple Inc. TIDAL adalah merek dagang pemiliknya. Vespertine menyebut nama-nama tersebut hanya untuk menjelaskan apa yang diputarnya dan di mana; Vespertine tidak disertifikasi, dilisensikan, atau didukung oleh Dolby, DTS, Apple, maupun TIDAL.",
     "trailerLabel": "Trailer Vespertine, 55 detik",
-    "untested": "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda."
+    "untested": "Dalam pengujian Vespertine 1.5, Onkyo TX-NR717 dan Pioneer SC-81 mengenali Dolby TrueHD melalui HDMI."
   },
   "nav": {
     "label": "Utama",
@@ -70,7 +70,7 @@
       ],
       "titleBrass": "di Mac Anda.",
       "lede": "Pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, DSD, CD DTS, serta file DTS-HD MA, TrueHD, AC-4, dan Atmos berada dalam satu perpustakaan bersama album stereo Anda, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Koreksi ruangan mengukur ruangan Anda dengan mikrofon USB dan mengoreksi setiap speaker; fitur ini nonaktif hingga Anda mengaktifkannya. Jalur sinyal menampilkan setiap tahap dari file hingga output. Tersedia dalam bahasa Inggris dan {languages} bahasa lainnya.",
-      "news": "Salah satu pemutar musik Mac pertama yang memutar Dolby AC-4 dan merender objek Dolby Atmos sendiri (eksperimental).",
+      "news": "Putar Dolby AC-4 dan render objek Dolby Atmos langsung di Mac (eksperimental).",
       "newsLink": "Cara kerjanya",
       "ask": "Menyukainya?",
       "star": "Beri bintang di GitHub",
@@ -200,11 +200,11 @@
         "title": "Disk 5.1 Anda, di perpustakaan yang sama.",
         "lede": "Musik multisaluran diputar melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS), atau di-downmix sesuai tata letak salurannya di DAC stereo.",
         "body": [
-          "CD DTS didekode menjadi 5.1. Image SACD, trek SACD hasil ekstraksi, FLAC multisaluran, TrueHD, dan DTS-HD MA dirender melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS) atau di-downmix di DAC stereo. Dolby Digital Plus dengan Atmos menggunakan perender objek macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz). Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda."
+          "CD DTS didekode menjadi 5.1. Image SACD, trek SACD hasil ekstraksi, FLAC multisaluran, TrueHD, dan DTS-HD MA dirender melalui perender Audio Spasial milik Apple di AirPods (berpelacakan kepala jika disediakan macOS) atau di-downmix di DAC stereo. Dolby Digital Plus dengan Atmos menggunakan perender objek macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz)."
         ],
         "list": [
           "Versi stereo dan surround dari sebuah album ditampilkan sekali; Vespertine memutar versi yang sesuai dengan output, atau versi yang Anda sematkan.",
-          "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda. Pengujian sinyal pembawa memakai pembaca S/PDIF milik FFmpeg. Dolby TrueHD juga dapat dikirim tanpa diubah ke receiver HDMI jika macOS menawarkan formatnya; belum dikonfirmasi pada receiver. DTS-HD MA didekode ke PCM.",
+          "Dalam pengujian Vespertine 1.5, Onkyo TX-NR717 dan Pioneer SC-81 mengenali Dolby Digital / Dolby Digital Plus / Dolby TrueHD melalui HDMI. DTS-HD MA didekode ke PCM. “Pertahankan speaker di tempatnya (kemas sebagai Dolby TrueHD)” (akan hadir di versi 1.5).",
           "Ekspor untuk Audio Spasial sebagai stereo binaural untuk headphone atau ALAC multisaluran untuk perangkat Apple, lengkap dengan tag dan sampul."
         ],
         "alt": "Goodbye Yellow Brick Road karya Elton John, album 5.1 24-bit / 88,2 kHz, diputar sebagai Audio Spasial berpelacakan kepala di AirPods Max, dengan jalur sinyal dan meter untuk setiap saluran.",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "Eksperimental. Didekode dengan MacinDecode. Mix A-JOC dirender ke 7.1.4; IMS diputar sebagai stereo kompatibel, dengan perkiraan 7.1.4 opsional yang tidak dapat memulihkan posisi aslinya. AC-4 lewat HDMI belum dikonfirmasi pada receiver."
+          "text": "Eksperimental. Didekode dengan MacinDecode. Mix A-JOC dirender ke 7.1.4; IMS diputar sebagai stereo kompatibel, dengan perkiraan 7.1.4 opsional yang tidak dapat memulihkan posisi aslinya. Dalam uji HDMI versi 1.5, Onkyo memutar audio AC-4 5.1 yang didekode menjadi PCM."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Lossless, bisa bit-perfect. TrueHD Atmos memutar channel bed-nya; objeknya tidak dirender. Dolby TrueHD juga dapat dikirim tanpa diubah ke receiver HDMI jika macOS menawarkan formatnya; belum dikonfirmasi pada receiver."
+          "text": "Dekode tanpa kehilangan kualitas. Penerusan langsung · TrueHD → HDMI mtat (akan hadir di versi 1.5)."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA bersifat lossless dan bisa bit-perfect; DTS:X memutar channel bed-nya. DTS mentah didekode; bitstream DTS-CD menggunakan jalur terpisah."
+          "text": "MA bersifat lossless dan bisa bit-perfect; DTS:X memutar channel bed-nya. DTS mentah didekode; bitstream DTS-CD menggunakan jalur terpisah. Penerusan langsung · DTS (.dts, .mka, .mkv) → HDMI (akan hadir di versi 1.5)."
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "Didekode oleh macOS. Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md). Laporan dinantikan."
+          "text": "Didekode oleh macOS. Penerusan langsung · HDMI cec3 (akan hadir di versi 1.5). Pioneer mengenali Dolby Digital Plus setiap kali pemutaran dimulai dalam 12 percobaan."
         },
         {
           "name": "CD DTS dan DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ Apple Music di macOS 27 identik bit demi bit pada 16/24-bit dalam <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">tes loopback pihak ketiga yang dilaporkan di ASR</a>, pada volume 100%. Ini bukan pengukuran Vespertine; laporan aslinya tidak dapat diperiksa ulang secara independen untuk pembaruan ini. Di Mac masih belum ada peralihan laju sampel otomatis, mode hog, FLAC, maupun DSD.",
-        "² Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md). Laporan dinantikan.",
+        "² Dalam pengujian Vespertine 1.5, Onkyo TX-NR717 dan Pioneer SC-81 mengenali Dolby Digital / Dolby Digital Plus / Dolby TrueHD melalui HDMI. DAC USB multikanal belum diuji.",
         "³ Apple mendokumentasikan Audio Spasial dengan pelacakan kepala untuk trek Dolby Atmos di katalog Apple Music, bukan rendering spasial untuk file multisaluran milik Anda sendiri.",
         "⁴ Diuji pada foobar2000 2.26 (macOS 27.0.1), tanpa komponen: file DSF, DFF, dan SACD ISO gagal dengan pesan “Unsupported file format”. DSF dan DFF hanya dapat diputar sebagai PCM 352,8 kHz setelah FFmpeg dipasang secara terpisah dan kedua format itu ditambahkan ke FFmpeg Decoder Wrapper-nya; SACD ISO tetap gagal.",
-        "⁵ Eksperimental. File .ac4 mentah dan AC-4 dalam MP4 dan M4A biasa dapat diputar; stream 29,97 frame per detik dan MP4 terfragmentasi untuk sementara ditolak. Immersive Stereo (IMS) diputar sebagai stereo, dengan estimasi opsional yang tidak bisa memulihkan posisi aslinya. AC-4 lewat HDMI belum dikonfirmasi pada receiver mana pun. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cara kerjanya</a> (dalam bahasa Inggris)."
+        "⁵ Eksperimental. File .ac4 mentah dan AC-4 dalam MP4 dan M4A biasa dapat diputar; stream 29,97 frame per detik dan MP4 terfragmentasi untuk sementara ditolak. Immersive Stereo (IMS) diputar sebagai stereo, dengan estimasi opsional yang tidak bisa memulihkan posisi aslinya. Dalam uji HDMI versi 1.5, Onkyo memutar audio AC-4 5.1 yang didekode menjadi PCM. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cara kerjanya</a> (dalam bahasa Inggris)."
       ],
       "sources": "<a href=\"{href.comparison}\">Sumber dan cakupan</a>. Koreksi dipersilakan: <a href=\"{href.issues}\">buka issue</a>."
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Apakah bisa memutar Dolby Atmos?",
-          "a": "Dolby Digital Plus dengan Atmos diputar melalui perender objek macOS, sebagai Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). TrueHD Atmos dan DTS:X memutar channel bed lossless-nya; objeknya tidak dirender. Bitstream ke receiver AV telah diuji pada satu receiver, Onkyo TX-NR717 melalui HDMI. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz). Dolby AC-4, termasuk A-JOC, diputar secara eksperimental; TrueHD dan AC-4 lewat HDMI belum dikonfirmasi pada receiver mana pun."
+          "a": "Dolby Digital Plus dengan Atmos diputar melalui perender objek macOS, sebagai Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). TrueHD Atmos dan DTS:X memutar channel bed lossless-nya; objeknya tidak dirender. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz). Dolby AC-4, termasuk A-JOC, diputar secara eksperimental. Perenderan lokal objek TrueHD Atmos yang didukung (akan hadir di versi 1.5)."
         },
         {
           "q": "Apakah file saya akan diubah?",
@@ -621,7 +621,7 @@
         },
         {
           "q": "Sudah diuji pada perangkat keras apa saja?",
-          "a": "Pemutaran PCM telah diuji hingga 768 kHz dan DSD256 pada Fosi Audio ZD3, serta hingga 384 kHz dan DSD128 pada FiiO K11 (laporan pengembang; lihat docs/DEVICES.md), yang juga digunakan untuk menguji mode integer. Pemutaran juga telah diuji pada AirPods Max melalui USB-C dan Bluetooth, speaker MacBook Pro, serta TV Sony melalui HDMI dalam 5.1. Perangkat keras Intel belum diuji. Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md). <a href=\"{href.dacReport}\">Laporan dinantikan</a>."
+          "a": "Pemutaran PCM telah diuji hingga 768 kHz dan DSD256 pada Fosi Audio ZD3, serta hingga 384 kHz dan DSD128 pada FiiO K11 (laporan pengembang; lihat docs/DEVICES.md), yang juga digunakan untuk menguji mode integer. Pemutaran juga telah diuji pada AirPods Max melalui USB-C dan Bluetooth, speaker MacBook Pro, serta TV Sony melalui HDMI dalam 5.1. Perangkat keras Intel belum diuji. Dalam pengujian <a href=\"{href.receivers}\">Vespertine 1.5 (versi uji)</a>, Onkyo TX-NR717 dan Pioneer SC-81 mengenali Dolby Digital / Dolby Digital Plus / Dolby TrueHD melalui HDMI. DAC USB multikanal belum diuji. FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256. <a href=\"{href.dacReport}\">Laporan dinantikan</a>."
         },
         {
           "q": "Apakah tersedia dalam bahasa saya?",
@@ -674,7 +674,7 @@
     "eyebrow": "Kit pers",
     "heading": "Semua bahan untuk tulisan Anda tentang {name}.",
     "lede": "Vespertine adalah pemutar Mac gratis dan open source untuk koleksi musik surround dan hi-res. Image disk SACD dan DVD-Video, trek SACD 5.1 hasil ekstraksi, CD DTS, serta file DTS-HD MA, TrueHD, AC-4, dan Atmos berkumpul dalam satu perpustakaan, dengan Audio Spasial di AirPods (berpelacakan kepala jika disediakan macOS). Jalur sinyal menampilkan setiap tahap dari file hingga output, dengan kondisi dan pengujian dalam kode sumber GPL yang dapat diaudit siapa saja.",
-    "fine": "Keluaran surround dan bitstream telah diuji pada satu receiver AV, Onkyo TX-NR717 melalui HDMI, dan satu TV Sony, tetapi belum pada DAC USB multikanal (lihat docs/DEVICES.md); kami menantikan laporan Anda. Objek Dolby Digital Plus Atmos dirender oleh macOS; TrueHD Atmos dan DTS:X memutar channel bed-nya. Vespertine juga dapat merender sendiri Dolby Digital Plus dengan Atmos ke 7.1.4 (OpenJOC, file 48 kHz).",
+    "fine": "Dalam pengujian Vespertine 1.5, Onkyo TX-NR717 dan Pioneer SC-81 mengenali Dolby Digital / Dolby Digital Plus / Dolby TrueHD melalui HDMI. Bedhold · Perenderan lokal objek TrueHD Atmos yang didukung · Eclipsa Audio · “Pertahankan speaker di tempatnya (kemas sebagai Dolby TrueHD)” (akan hadir di versi 1.5).",
     "facts": {
       "eyebrow": "Lembar fakta",
       "title": "Faktanya.",
@@ -696,7 +696,7 @@
       "install": "Instalasi",
       "installValue": "<a href=\"{href.dmg}\">Unduh DMG</a> atau {brew}",
       "tested": "Diuji dengan",
-      "testedValue": "Fosi Audio ZD3 (PCM hingga 768 kHz, DSD256 melalui DoP), FiiO K11 (PCM hingga 384 kHz, DSD128 melalui DoP, mode integer), FiiO KA15 (DSD256 melalui DoP), AirPods Max melalui USB-C dan Bluetooth, speaker MacBook Pro, Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (PCM hingga 768 kHz, DSD256 melalui DoP), FiiO K11 (PCM hingga 384 kHz, DSD128 melalui DoP, mode integer), FiiO KA15 (DSD256 melalui DoP), AirPods Max melalui USB-C dan Bluetooth, speaker MacBook Pro, Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · versi uji)",
       "links": "Tautan",
       "website": "Situs web",
       "source": "Kode sumber",

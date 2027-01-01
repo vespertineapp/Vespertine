@@ -15,7 +15,7 @@
     "copyFailed": "Markiere ihn",
     "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus und Dolby TrueHD sind Marken von Dolby Laboratories. DTS, DTS-HD Master Audio und DTS:X sind Marken von DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS und 3D-Audio sind Marken von Apple Inc. TIDAL ist eine Marke des jeweiligen Inhabers. Vespertine nennt sie nur, um zu beschreiben, was es wo abspielt; es ist von Dolby, DTS, Apple und TIDAL weder zertifiziert noch lizenziert noch befürwortet.",
     "trailerLabel": "Vespertine-Trailer, 55 Sekunden",
-    "untested": "Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); Erfahrungsberichte erwünscht."
+    "untested": "In Tests mit Vespertine 1.5 erkannten Onkyo TX-NR717 und Pioneer SC-81 Dolby TrueHD über HDMI."
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -70,7 +70,7 @@
       ],
       "titleBrass": "auf deinem Mac.",
       "lede": "Der kostenlose Open-Source-Player für Surround- und Hi-Res-Musiksammlungen auf dem Mac. SACD- und DVD-Video-Disc-Images, DSD, DTS-CDs sowie Dateien in DTS-HD MA, TrueHD, AC-4 und Atmos teilen sich eine Mediathek mit deinen Stereoalben, und auf AirPods gibt es 3D-Audio (mit Kopfbewegungserkennung, wo macOS sie bietet). Die Raumkorrektur misst deinen Raum mit einem USB-Mikrofon ein und korrigiert jeden Lautsprecher; sie bleibt aus, bis du sie einschaltest. Ein Signalweg zeigt jeden Schritt von der Datei bis zur Ausgabe. Auf Englisch und in {languages} weiteren Sprachen.",
-      "news": "Einer der ersten Musikplayer für den Mac, die Dolby AC-4 abspielen und Dolby-Atmos-Objekte selbst rendern (experimentell).",
+      "news": "Dolby AC-4 abspielen und Dolby Atmos-Objekte direkt auf dem Mac rendern (experimentell).",
       "newsLink": "So funktioniert es",
       "ask": "Gefällt’s dir?",
       "star": "Auf GitHub einen Stern geben",
@@ -200,11 +200,11 @@
         "title": "Deine 5.1-Discs in derselben Mediathek.",
         "lede": "Mehrkanalmusik läuft auf AirPods über Apples 3D-Audio-Renderer (mit Kopfbewegungserkennung, wo macOS sie bietet) oder wird auf einem Stereo-DAC je nach Kanallayout heruntergemischt.",
         "body": [
-          "DTS-CDs werden zu 5.1 dekodiert. SACD-Images, extrahierte SACD-Titel, Mehrkanal-FLAC, TrueHD und DTS-HD MA werden auf AirPods über Apples 3D-Audio-Renderer (mit Kopfbewegungserkennung, wo macOS sie bietet) gerendert oder auf einem Stereo-DAC heruntergemischt. Dolby Digital Plus mit Atmos nutzt den Objekt-Renderer von macOS; TrueHD Atmos und DTS:X geben ihr Kanalbett wieder. Vespertine kann Dolby Digital Plus mit Atmos auch selbst zu 7.1.4 rendern (OpenJOC, Dateien mit 48 kHz). Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); Erfahrungsberichte erwünscht."
+          "DTS-CDs werden zu 5.1 dekodiert. SACD-Images, extrahierte SACD-Titel, Mehrkanal-FLAC, TrueHD und DTS-HD MA werden auf AirPods über Apples 3D-Audio-Renderer (mit Kopfbewegungserkennung, wo macOS sie bietet) gerendert oder auf einem Stereo-DAC heruntergemischt. Dolby Digital Plus mit Atmos nutzt den Objekt-Renderer von macOS; TrueHD Atmos und DTS:X geben ihr Kanalbett wieder. Vespertine kann Dolby Digital Plus mit Atmos auch selbst zu 7.1.4 rendern (OpenJOC, Dateien mit 48 kHz)."
         ],
         "list": [
           "Stereo- und Surround-Versionen eines Albums werden einmal aufgeführt; Vespertine spielt die Version, die zur Ausgabe passt, oder die, die du festlegst.",
-          "Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); Erfahrungsberichte erwünscht. Die Tests des Trägersignals nutzen den S/PDIF-Reader von FFmpeg. Dolby TrueHD kann auch unverändert an einen HDMI-Receiver gehen, wenn macOS das Format anbietet; an einem Receiver noch nicht bestätigt. DTS-HD MA wird zu PCM decodiert.",
+          "In Tests mit Vespertine 1.5 erkannten Onkyo TX-NR717 und Pioneer SC-81 Dolby Digital / Dolby Digital Plus / Dolby TrueHD über HDMI. DTS-HD MA wird zu PCM decodiert. “Lautsprecher an ihrem Platz halten (als Dolby TrueHD verpacken)” (ab der kommenden Version 1.5).",
           "Für 3D-Audio exportieren: als binaurales Stereo für Kopfhörer oder als Mehrkanal-ALAC für Apple-Geräte, mit Tags und Coverbildern."
         ],
         "alt": "Goodbye Yellow Brick Road von Elton John, ein 5.1-Album mit 24 Bit / 88,2 kHz, läuft als 3D-Audio mit Kopfbewegungserkennung auf AirPods Max, mit dem Signalweg und einer Pegelanzeige für jeden Kanal.",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "Experimentell. Decodiert mit MacinDecode. A-JOC-Mixe werden zu 7.1.4 gerendert; IMS läuft als kompatibles Stereo, mit einer optionalen 7.1.4-Schätzung, die die ursprünglichen Positionen nicht zurückgewinnen kann. AC-4 über HDMI ist an einem Receiver nicht bestätigt."
+          "text": "Experimentell. Decodiert mit MacinDecode. A-JOC-Mixe werden zu 7.1.4 gerendert; IMS läuft als kompatibles Stereo, mit einer optionalen 7.1.4-Schätzung, die die ursprünglichen Positionen nicht zurückgewinnen kann. Im HDMI-Test mit Version 1.5 spielte der Onkyo das zu PCM decodierte AC-4-5.1-Signal ab."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Verlustfrei, kann bit-perfekt sein; bei TrueHD Atmos wird das Kanalbett wiedergegeben, die Objekte werden nicht gerendert. Dolby TrueHD kann auch unverändert an einen HDMI-Receiver gehen, wenn macOS das Format anbietet; an einem Receiver noch nicht bestätigt."
+          "text": "Verlustfreie Decodierung. Direkte Weiterleitung · TrueHD → HDMI mtat (ab der kommenden Version 1.5)."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA ist verlustfrei und kann bit-perfekt sein; bei DTS:X wird das Kanalbett wiedergegeben. Rohes DTS wird decodiert; DTS-CD-Bitstream ist ein separater Pfad."
+          "text": "MA ist verlustfrei und kann bit-perfekt sein; bei DTS:X wird das Kanalbett wiedergegeben. Rohes DTS wird decodiert; DTS-CD-Bitstream ist ein separater Pfad. Direkte Weiterleitung · DTS (.dts, .mka, .mkv) → HDMI (ab der kommenden Version 1.5)."
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "Von macOS decodiert. Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); Erfahrungsberichte erwünscht."
+          "text": "Von macOS decodiert. Direkte Weiterleitung · HDMI cec3 (ab der kommenden Version 1.5). Der Pioneer erkannte Dolby Digital Plus bei allen 12 Wiedergabestarts."
         },
         {
           "name": "DTS-CDs und DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ Apple Music unter macOS 27 war bei 16/24 Bit bitgenau, laut <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">Loopback-Tests Dritter, über die auf ASR berichtet wurde</a>, bei 100 % Lautstärke. Das ist keine Messung von Vespertine; der ursprüngliche Bericht konnte für dieses Update nicht unabhängig nachgeprüft werden. Automatische Ratenumschaltung, Hog-Modus, FLAC und DSD gibt es auf dem Mac weiterhin nicht.",
-        "² Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); Erfahrungsberichte erwünscht.",
+        "² In Tests mit Vespertine 1.5 erkannten Onkyo TX-NR717 und Pioneer SC-81 Dolby Digital / Dolby Digital Plus / Dolby TrueHD über HDMI. Mehrkanal-USB-DACs wurden nicht getestet.",
         "³ Apple dokumentiert 3D-Audio mit Kopfbewegungserkennung für Dolby-Atmos-Titel im Katalog von Apple Music, nicht das räumliche Rendering deiner eigenen Mehrkanaldateien.",
         "⁴ Getestet mit foobar2000 2.26 (macOS 27.0.1) ohne Komponenten: DSF-, DFF- und SACD-ISO-Dateien scheitern mit „Unsupported file format“. DSF und DFF werden nur als PCM mit 352,8 kHz wiedergegeben, nachdem FFmpeg separat installiert und im FFmpeg Decoder Wrapper von foobar2000 eingetragen wurde; SACD ISO scheitert weiterhin.",
-        "⁵ Experimentell. Rohe .ac4-Dateien und AC-4 in gewöhnlichen MP4- und M4A-Dateien laufen; Streams mit 29,97 Bildern pro Sekunde und fragmentierte MP4 werden vorerst abgelehnt. Immersive Stereo (IMS) läuft als Stereo, mit einer optionalen Schätzung, die die ursprünglichen Positionen nicht zurückgewinnen kann. AC-4 über HDMI ist an einem Receiver nicht bestätigt. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">So funktioniert es</a> (auf Englisch)."
+        "⁵ Experimentell. Rohe .ac4-Dateien und AC-4 in gewöhnlichen MP4- und M4A-Dateien laufen; Streams mit 29,97 Bildern pro Sekunde und fragmentierte MP4 werden vorerst abgelehnt. Immersive Stereo (IMS) läuft als Stereo, mit einer optionalen Schätzung, die die ursprünglichen Positionen nicht zurückgewinnen kann. Im HDMI-Test mit Version 1.5 spielte der Onkyo das zu PCM decodierte AC-4-5.1-Signal ab. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">So funktioniert es</a> (auf Englisch)."
       ],
       "sources": "<a href=\"{href.comparison}\">Quellen und Umfang</a>. Korrekturen willkommen: <a href=\"{href.issues}\">Issue erstellen</a>."
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Spielt es Dolby Atmos ab?",
-          "a": "Dolby Digital Plus mit Atmos läuft über den Objekt-Renderer von macOS, auf AirPods als 3D-Audio (mit Kopfbewegungserkennung, wo macOS sie bietet). Bei TrueHD Atmos und DTS:X wird das verlustfreie Kanalbett wiedergegeben; die Objekte werden nicht gerendert. Bitstream an einen AV-Receiver wurde an einem Receiver getestet, einem Onkyo TX-NR717 über HDMI. Vespertine kann Dolby Digital Plus mit Atmos auch selbst zu 7.1.4 rendern (OpenJOC, Dateien mit 48 kHz). Dolby AC-4, auch mit A-JOC, läuft experimentell; TrueHD und AC-4 über HDMI sind an keinem Receiver bestätigt."
+          "a": "Dolby Digital Plus mit Atmos läuft über den Objekt-Renderer von macOS, auf AirPods als 3D-Audio (mit Kopfbewegungserkennung, wo macOS sie bietet). Bei TrueHD Atmos und DTS:X wird das verlustfreie Kanalbett wiedergegeben; die Objekte werden nicht gerendert. Vespertine kann Dolby Digital Plus mit Atmos auch selbst zu 7.1.4 rendern (OpenJOC, Dateien mit 48 kHz). Dolby AC-4, auch mit A-JOC, läuft experimentell. Lokales Rendern unterstützter TrueHD Atmos-Objekte (ab der kommenden Version 1.5)."
         },
         {
           "q": "Verändert es meine Dateien?",
@@ -621,7 +621,7 @@
         },
         {
           "q": "Auf welcher Hardware wurde es getestet?",
-          "a": "Die PCM-Wiedergabe wurde auf einem Fosi Audio ZD3 bis 768 kHz und DSD256 getestet und auf einem FiiO K11 bis 384 kHz und DSD128 (Berichte des Entwicklers; siehe docs/DEVICES.md), an dem auch der Integer-Modus getestet wurde. Außerdem wurde sie auf AirPods Max über USB-C und Bluetooth, auf den Lautsprechern eines MacBook Pro und auf einem Sony-Fernseher über HDMI in 5.1 getestet. Intel-Hardware ist ungetestet. Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); <a href=\"{href.dacReport}\">Berichte erwünscht</a>."
+          "a": "Die PCM-Wiedergabe wurde auf einem Fosi Audio ZD3 bis 768 kHz und DSD256 getestet und auf einem FiiO K11 bis 384 kHz und DSD128 (Berichte des Entwicklers; siehe docs/DEVICES.md), an dem auch der Integer-Modus getestet wurde. Außerdem wurde sie auf AirPods Max über USB-C und Bluetooth, auf den Lautsprechern eines MacBook Pro und auf einem Sony-Fernseher über HDMI in 5.1 getestet. Intel-Hardware ist ungetestet. In Tests mit <a href=\"{href.receivers}\">Vespertine 1.5 (Testversion)</a> erkannten Onkyo TX-NR717 und Pioneer SC-81 Dolby Digital / Dolby Digital Plus / Dolby TrueHD über HDMI. Mehrkanal-USB-DACs wurden nicht getestet. FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256. <a href=\"{href.dacReport}\">Berichte erwünscht</a>."
         },
         {
           "q": "Gibt es Vespertine in meiner Sprache?",
@@ -674,7 +674,7 @@
     "eyebrow": "Pressekit",
     "heading": "Alles, was du brauchst, um über {name} zu schreiben.",
     "lede": "Vespertine ist der kostenlose Open-Source-Player für Surround- und Hi-Res-Musiksammlungen auf dem Mac. SACD- und DVD-Video-Images, extrahierte SACD-5.1-Titel, DTS-CDs sowie DTS-HD-MA-, TrueHD-, AC-4- und Atmos-Dateien teilen sich eine Mediathek; auf AirPods laufen sie als 3D-Audio (mit Kopfbewegungserkennung, wo macOS sie bietet). Der Signalweg zeigt jeden Schritt von der Datei bis zur Ausgabe – mit Bedingungen und Tests im GPL-Quellcode, den jeder prüfen kann.",
-    "fine": "Surround-Ausgabe und Bitstream wurden an einem AV-Receiver, einem Onkyo TX-NR717 über HDMI, und an einem Sony-Fernseher getestet, an Mehrkanal-USB-DACs noch nicht (siehe docs/DEVICES.md); Erfahrungsberichte erwünscht. Atmos-Objekte in Dolby Digital Plus rendert macOS; bei TrueHD Atmos und DTS:X wird das Kanalbett wiedergegeben. Vespertine kann Dolby Digital Plus mit Atmos auch selbst zu 7.1.4 rendern (OpenJOC, Dateien mit 48 kHz).",
+    "fine": "In Tests mit Vespertine 1.5 erkannten Onkyo TX-NR717 und Pioneer SC-81 Dolby Digital / Dolby Digital Plus / Dolby TrueHD über HDMI. Bedhold · Lokales Rendern unterstützter TrueHD Atmos-Objekte · Eclipsa Audio · “Lautsprecher an ihrem Platz halten (als Dolby TrueHD verpacken)” (ab der kommenden Version 1.5).",
     "facts": {
       "eyebrow": "Datenblatt",
       "title": "Die Fakten.",
@@ -696,7 +696,7 @@
       "install": "Installation",
       "installValue": "<a href=\"{href.dmg}\">DMG herunterladen</a> oder {brew}",
       "tested": "Getestet mit",
-      "testedValue": "Fosi Audio ZD3 (PCM bis 768 kHz, DSD256 über DoP), FiiO K11 (PCM bis 384 kHz, DSD128 über DoP, Integer-Modus), FiiO KA15 (DSD256 über DoP), AirPods Max über USB-C und Bluetooth, Lautsprecher des MacBook Pro, Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (PCM bis 768 kHz, DSD256 über DoP), FiiO K11 (PCM bis 384 kHz, DSD128 über DoP, Integer-Modus), FiiO KA15 (DSD256 über DoP), AirPods Max über USB-C und Bluetooth, Lautsprecher des MacBook Pro, Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · Testversion)",
       "links": "Links",
       "website": "Website",
       "source": "Quellcode",

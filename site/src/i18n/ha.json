@@ -15,7 +15,7 @@
     "copyFailed": "Zaɓe shi",
     "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus da Dolby TrueHD alamomin kasuwanci ne na Dolby Laboratories. DTS, DTS-HD Master Audio da DTS:X alamomin kasuwanci ne na DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS da Spatial Audio alamomin kasuwanci ne na Apple Inc. TIDAL alamar kasuwanci ce ta mai ita. Vespertine yana ambatonsu ne kawai don bayyana abin da yake kunnawa da inda yake kunnawa; Dolby, DTS, Apple ko TIDAL ba su tabbatar da shi, ba shi lasisi ko amincewa da shi ba.",
     "trailerLabel": "Bidiyon gabatarwar Vespertine, daƙiƙa 55",
-    "untested": "An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni."
+    "untested": "A gwajin Vespertine 1.5, Onkyo TX-NR717 da Pioneer SC-81 sun gane Dolby TrueHD ta HDMI."
   },
   "nav": {
     "label": "Babban kewayawa",
@@ -70,7 +70,7 @@
       ],
       "titleBrass": "a kan Mac ɗinku.",
       "lede": "Mai kunna kiɗa na Mac, kyauta kuma buɗaɗɗen tushe, don tarin kiɗan kewaye da hi-res. Kwafin faifan SACD da DVD-Video, DSD, DTS CD, fayilolin DTS-HD MA, TrueHD, AC-4 da Atmos suna zama a laburare ɗaya tare da kundayenku na stereo, tare da Spatial Audio a AirPods (mai bin motsin kai a inda macOS ya samar da shi). Gyaran sautin ɗaki yana auna ɗakinku da makirufo na USB kuma yana gyara kowace lasifika; a kashe yake har sai kun kunna shi. Hanyar sigina tana nuna kowane mataki daga fayil zuwa fitarwa. A Turanci da wasu harsuna {languages}.",
-      "news": "Ɗaya daga cikin manhajojin kiɗa na farko a Mac da ke kunna Dolby AC-4 kuma suke sarrafa abubuwan Dolby Atmos da kansu (na gwaji).",
+      "news": "Kunna Dolby AC-4 kuma ku sarrafa abubuwan sautin Dolby Atmos a kan Mac ɗinku (na gwaji).",
       "newsLink": "Yadda yake aiki",
       "ask": "Ya burge ku?",
       "star": "Ba shi tauraro a GitHub",
@@ -200,11 +200,11 @@
         "title": "Faifan 5.1 ɗinku, a laburare ɗaya.",
         "lede": "Kiɗa mai tashoshi da yawa yana kunnawa ta na'urar sarrafa Spatial Audio ta Apple a AirPods (mai bin motsin kai a inda macOS ya samar da shi), ko a haɗe tashoshinsa zuwa stereo bisa tsarin tashoshin a DAC na stereo.",
         "body": [
-          "Ana warware DTS CD zuwa 5.1. Kwafin SACD, waƙoƙin da aka ciro daga SACD, FLAC mai tashoshi da yawa, TrueHD da DTS-HD MA suna kunnawa ta na'urar sarrafa Spatial Audio ta Apple a AirPods (mai bin motsin kai a inda macOS ya samar da shi) ko a haɗe tashoshinsu zuwa stereo a DAC na stereo. Dolby Digital Plus mai Atmos yana amfani da mai sarrafa abubuwan sauti na macOS; TrueHD Atmos da DTS:X suna kunna tushen tashoshinsu. Vespertine zai iya sarrafa Dolby Digital Plus mai Atmos da kansa zuwa 7.1.4 (OpenJOC, fayilolin 48 kHz). An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni."
+          "Ana warware DTS CD zuwa 5.1. Kwafin SACD, waƙoƙin da aka ciro daga SACD, FLAC mai tashoshi da yawa, TrueHD da DTS-HD MA suna kunnawa ta na'urar sarrafa Spatial Audio ta Apple a AirPods (mai bin motsin kai a inda macOS ya samar da shi) ko a haɗe tashoshinsu zuwa stereo a DAC na stereo. Dolby Digital Plus mai Atmos yana amfani da mai sarrafa abubuwan sauti na macOS; TrueHD Atmos da DTS:X suna kunna tushen tashoshinsu. Vespertine zai iya sarrafa Dolby Digital Plus mai Atmos da kansa zuwa 7.1.4 (OpenJOC, fayilolin 48 kHz)."
         ],
         "list": [
           "Nau'ukan stereo da na kewaye na kundi suna bayyana sau ɗaya; Vespertine yana kunna wanda ya dace da fitarwar, ko wanda kuka kafe.",
-          "An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni. Gwajin sigina mai ɗauka suna amfani da mai karanta S/PDIF na FFmpeg. Ana iya aika Dolby TrueHD ba tare da canji ba zuwa na'urar karɓa ta HDMI idan macOS ya ba da tsarin; ba a tabbatar da shi a na'urar karɓa ba tukuna. Ana fassara DTS-HD MA zuwa PCM.",
+          "A gwajin Vespertine 1.5, Onkyo TX-NR717 da Pioneer SC-81 sun gane Dolby Digital / Dolby Digital Plus / Dolby TrueHD ta HDMI. Ana fassara DTS-HD MA zuwa PCM. “Ajiye lasifika a wurarensu (naɗe a matsayin Dolby TrueHD)” (zai zo a sigar 1.5).",
           "Fitarwa don Spatial Audio a matsayin stereo na binaural don belun kunne ko ALAC mai tashoshi da yawa don na'urorin Apple, tare da alamomi da hotunan bangon kundi."
         ],
         "alt": "Goodbye Yellow Brick Road na Elton John, kundi na bit 24 / 88.2 kHz 5.1, yana kunnawa a matsayin Spatial Audio mai bin motsin kai a AirPods Max, tare da Hanyar Sigina da ma'aunin kowace tasha.",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "Na gwaji. Ana fassara shi da MacinDecode. Ana sarrafa gaurayen A-JOC zuwa 7.1.4; IMS yana kunnawa a matsayin sitiriyo mai dacewa, tare da kiyasin 7.1.4 na zaɓi wanda ba zai iya dawo da asalin wurare ba. Ba a tabbatar da AC-4 ta HDMI a kowane na'urar karɓa ba."
+          "text": "Na gwaji. Ana fassara shi da MacinDecode. Ana sarrafa gaurayen A-JOC zuwa 7.1.4; IMS yana kunnawa a matsayin sitiriyo mai dacewa, tare da kiyasin 7.1.4 na zaɓi wanda ba zai iya dawo da asalin wurare ba. A gwajin HDMI na 1.5, Onkyo ya kunna sautin AC-4 5.1 da aka warware zuwa PCM."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Marar asara, kuma yana iya zama bit-perfect; TrueHD Atmos yana kunna tushen tashoshinsa, ba a sarrafa abubuwan sautinsa. Ana iya aika Dolby TrueHD ba tare da canji ba zuwa na'urar karɓa ta HDMI idan macOS ya ba da tsarin; ba a tabbatar da shi a na'urar karɓa ba tukuna."
+          "text": "Ana warware sauti ba tare da asarar inganci ba. Aika sauti kai tsaye · TrueHD → HDMI mtat (zai zo a sigar 1.5)."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA marar asara ne kuma yana iya zama bit-perfect; DTS:X yana kunna tushen tashoshinsa. Ana warware ɗanyen DTS; bitstream na DTS-CD yana da wata hanya dabam."
+          "text": "MA marar asara ne kuma yana iya zama bit-perfect; DTS:X yana kunna tushen tashoshinsa. Ana warware ɗanyen DTS; bitstream na DTS-CD yana da wata hanya dabam. Aika sauti kai tsaye · DTS (.dts, .mka, .mkv) → HDMI (zai zo a sigar 1.5)."
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "macOS ne ke warware shi. An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni."
+          "text": "macOS ne ke warware shi. Aika sauti kai tsaye · HDMI cec3 (zai zo a sigar 1.5). Pioneer ya gane Dolby Digital Plus a duk lokuta 12 da aka fara kunnawa."
         },
         {
           "name": "DTS CD da DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ Apple Music a macOS 27 ya kasance daidai bit da bit a bit 16/24 a <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">gwaje-gwajen loopback na wasu masu zaman kansu da aka ruwaito a ASR</a>, da ƙarar sauti a 100%. Wannan ba ma'aunin Vespertine ba ne; ba a iya sake tantance rahoton asali ta hanya mai zaman kanta don wannan sabuntawa ba. Har yanzu babu sauya ƙimar samfuri ta atomatik, yanayin hog, FLAC ko DSD a Mac.",
-        "² An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni.",
+        "² A gwajin Vespertine 1.5, Onkyo TX-NR717 da Pioneer SC-81 sun gane Dolby Digital / Dolby Digital Plus / Dolby TrueHD ta HDMI. Ba a gwada USB DAC masu tashoshi da yawa ba.",
         "³ Apple ya bayyana Spatial Audio mai bin motsin kai don waƙoƙin Dolby Atmos a tarin waƙoƙin Apple Music, ba sarrafa fayilolinku masu tashoshi da yawa zuwa sautin sararin samaniya ba.",
         "⁴ An gwada a foobar2000 2.26 (macOS 27.0.1), ba tare da ƙarin sassa ba: fayilolin DSF, DFF da SACD ISO sun kasa kunnawa da saƙon “Ba a tallafa wa tsarin fayil ba”. DSF da DFF suna kunnawa a matsayin PCM na 352.8 kHz kaɗai bayan an girka FFmpeg dabam kuma an ƙara su cikin FFmpeg Decoder Wrapper nasa; SACD ISO har yanzu yana kasa kunnawa.",
-        "⁵ Na gwaji. Ana kunna ɗanyun fayilolin .ac4 da AC-4 a cikin MP4 da M4A na yau da kullum; a yanzu ana ƙin rafuka masu firam 29.97 a daƙiƙa da MP4 da aka yanyanka. Immersive Stereo (IMS) yana kunnawa a matsayin sitiriyo, tare da kiyasi na zaɓi wanda ba zai iya dawo da asalin wurare ba. Ba a tabbatar da AC-4 ta HDMI a kowane na'urar karɓa ba. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Yadda yake aiki</a> (da Turanci)."
+        "⁵ Na gwaji. Ana kunna ɗanyun fayilolin .ac4 da AC-4 a cikin MP4 da M4A na yau da kullum; a yanzu ana ƙin rafuka masu firam 29.97 a daƙiƙa da MP4 da aka yanyanka. Immersive Stereo (IMS) yana kunnawa a matsayin sitiriyo, tare da kiyasi na zaɓi wanda ba zai iya dawo da asalin wurare ba. A gwajin HDMI na 1.5, Onkyo ya kunna sautin AC-4 5.1 da aka warware zuwa PCM. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Yadda yake aiki</a> (da Turanci)."
       ],
       "sources": "<a href=\"{href.comparison}\">Tushe da iyakar kwatancen</a>. Ana maraba da gyara: <a href=\"{href.issues}\">buɗe batun matsala</a>."
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Yana kunna Dolby Atmos?",
-          "a": "Dolby Digital Plus mai Atmos yana kunnawa ta na'urar sarrafa abubuwan sauti ta macOS, a matsayin Spatial Audio a AirPods (mai bin motsin kai a inda macOS ya samar da shi). TrueHD Atmos da DTS:X suna kunna tushen tashoshinsu marar asara; ba a sarrafa abubuwan sautinsu. An gwada bitstream zuwa na’urar karɓa ta AV a kan na’ura guda ɗaya, Onkyo TX-NR717 ta HDMI. Vespertine zai iya sarrafa Dolby Digital Plus mai Atmos da kansa zuwa 7.1.4 (OpenJOC, fayilolin 48 kHz). Dolby AC-4, har da A-JOC, yana kunnawa a gwaji; ba a tabbatar da TrueHD da AC-4 ta HDMI a kowane na'urar karɓa ba."
+          "a": "Dolby Digital Plus mai Atmos yana kunnawa ta na'urar sarrafa abubuwan sauti ta macOS, a matsayin Spatial Audio a AirPods (mai bin motsin kai a inda macOS ya samar da shi). TrueHD Atmos da DTS:X suna kunna tushen tashoshinsu marar asara; ba a sarrafa abubuwan sautinsu. Vespertine zai iya sarrafa Dolby Digital Plus mai Atmos da kansa zuwa 7.1.4 (OpenJOC, fayilolin 48 kHz). Dolby AC-4, har da A-JOC, yana kunnawa a gwaji. Sarrafa abubuwan sautin TrueHD Atmos da ake tallafawa a kan Mac (zai zo a sigar 1.5)."
         },
         {
           "q": "Zai sauya fayilolina?",
@@ -621,7 +621,7 @@
         },
         {
           "q": "A kan waɗanne na'urori aka gwada shi?",
-          "a": "An gwada kunna PCM har zuwa 768 kHz da DSD256 a Fosi Audio ZD3, da kuma har zuwa 384 kHz da DSD128 a FiiO K11 (rahotannin mai haɓakawa; duba docs/DEVICES.md), inda aka gwada Yanayin integer ma. An kuma gwada shi a AirPods Max ta USB-C da Bluetooth, lasifikokin MacBook Pro, da TV na Sony ta HDMI a 5.1. Ba a gwada a kan na'urorin Intel ba. An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); <a href=\"{href.dacReport}\">ana neman rahotanni</a>."
+          "a": "An gwada kunna PCM har zuwa 768 kHz da DSD256 a Fosi Audio ZD3, da kuma har zuwa 384 kHz da DSD128 a FiiO K11 (rahotannin mai haɓakawa; duba docs/DEVICES.md), inda aka gwada Yanayin integer ma. An kuma gwada shi a AirPods Max ta USB-C da Bluetooth, lasifikokin MacBook Pro, da TV na Sony ta HDMI a 5.1. Ba a gwada a kan na'urorin Intel ba. A gwajin <a href=\"{href.receivers}\">Vespertine 1.5 (sigar gwaji)</a>, Onkyo TX-NR717 da Pioneer SC-81 sun gane Dolby Digital / Dolby Digital Plus / Dolby TrueHD ta HDMI. Ba a gwada USB DAC masu tashoshi da yawa ba. FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256. <a href=\"{href.dacReport}\">ana neman rahotanni</a>."
         },
         {
           "q": "Akwai shi a yarena?",
@@ -674,7 +674,7 @@
     "eyebrow": "Kayan 'yan jarida",
     "heading": "Duk abin da kuke buƙata don yin rubutu game da {name}.",
     "lede": "Vespertine manhajar Mac ce kyauta, mai buɗaɗɗen tushe, don tarin waƙoƙin kewaye da Hi-Res. Kwafin faifan SACD da DVD-Video, waƙoƙin SACD 5.1 da aka ciro, CD na DTS, da fayilolin DTS-HD MA, TrueHD, AC-4 da Atmos suna raba laburare ɗaya, tare da Spatial Audio a AirPods (mai bin motsin kai a inda macOS ya samar da shi). Hanyar Sigina tana nuna kowane mataki daga fayil zuwa fitarwa, tare da sharuɗɗa da gwaje-gwaje a cikin lambar tushe ta GPL wadda kowa zai iya bincika.",
-    "fine": "An gwada fitar surround da bitstream a kan na’urar karɓa ta AV guda ɗaya, Onkyo TX-NR717 ta HDMI, da kuma talabijin ɗin Sony guda ɗaya, amma ba a gwada su a kan USB DAC masu tashoshi da yawa ba tukuna (duba docs/DEVICES.md); ana neman rahotanni. macOS ne ke tsara sautin abubuwan Dolby Digital Plus Atmos; TrueHD Atmos da DTS:X suna kunna tushen tashoshinsu. Vespertine zai iya sarrafa Dolby Digital Plus mai Atmos da kansa zuwa 7.1.4 (OpenJOC, fayilolin 48 kHz).",
+    "fine": "A gwajin Vespertine 1.5, Onkyo TX-NR717 da Pioneer SC-81 sun gane Dolby Digital / Dolby Digital Plus / Dolby TrueHD ta HDMI. Bedhold · Sarrafa abubuwan sautin TrueHD Atmos da ake tallafawa a kan Mac · Eclipsa Audio · “Ajiye lasifika a wurarensu (naɗe a matsayin Dolby TrueHD)” (zai zo a sigar 1.5).",
     "facts": {
       "eyebrow": "Takardar bayanai",
       "title": "Bayanan gaskiya.",
@@ -696,7 +696,7 @@
       "install": "Shigarwa",
       "installValue": "<a href=\"{href.dmg}\">Sauke DMG ɗin</a> ko {brew}",
       "tested": "An gwada da",
-      "testedValue": "Fosi Audio ZD3 (PCM har zuwa 768 kHz, DSD256 ta DoP), FiiO K11 (PCM har zuwa 384 kHz, DSD128 ta DoP, Yanayin integer), FiiO KA15 (DSD256 ta DoP), AirPods Max ta USB-C da Bluetooth, lasifikokin MacBook Pro, Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (PCM har zuwa 768 kHz, DSD256 ta DoP), FiiO K11 (PCM har zuwa 384 kHz, DSD128 ta DoP, Yanayin integer), FiiO KA15 (DSD256 ta DoP), AirPods Max ta USB-C da Bluetooth, lasifikokin MacBook Pro, Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · sigar gwaji)",
       "links": "Hanyoyin haɗi",
       "website": "Shafin yanar gizo",
       "source": "Lambar tushe",

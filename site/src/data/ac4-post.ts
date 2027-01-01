@@ -7,12 +7,12 @@ export type PostSection = { title: string; blocks: PostBlock[] };
 export const ac4Post = {
   path: '/blog/playing-ac-4-and-dolby-atmos-on-a-mac/',
   title: 'Playing AC-4 and Dolby Atmos on a Mac · Vespertine',
-  description: 'How Vespertine, a free and open-source Mac music player, plays Dolby AC-4 and Atmos music from the same library as FLAC, SACD images and TrueHD rips: what works, what is only an estimate, and what has not been tested yet.',
+  description: 'How Vespertine, a free and open-source Mac music player, plays Dolby AC-4 and Atmos music from the same library as FLAC, SACD images and TrueHD rips: playback options, the spatial estimate and HDMI receiver tests.',
   crumb: 'Playing AC-4 and Dolby Atmos on a Mac',
   ogAlt: 'Vespertine, the free, open-source Mac player for surround and hi-res music: its signal path shows a 24-bit / 96 kHz FLAC playing bit-perfect on a Fosi Audio ZD3.',
   h1: `Playing AC-4 and Dolby Atmos on a Mac`,
   byline: `<em>Alexander Szeremeta</em>`,
-  intro: [`Some Dolby Atmos music now arrives as AC-4, and Mac music players mostly ignore it. Since version 1.4.7, Vespertine, my free and open-source music player, plays it from the same library as your FLACs, SACD images and TrueHD rips. It's experimental, so here is exactly what works, what is only an estimate, and what nobody has been able to test yet.`],
+  intro: [`Since version 1.4.7, Vespertine plays AC-4 music from the same library as your FLACs, SACD images and TrueHD rips. Playback is experimental. Here is how it works and where the spatial estimate has limits.`],
   sections: [
     {
       title: `Three terms, quickly`,
@@ -61,9 +61,10 @@ export const ac4Post = {
       ],
     },
     {
-      title: `Can you help test HDMI?`,
+      title: `What reached the receivers over HDMI?`,
       blocks: [
-        { p: `This is the part I can't finish alone. Vespertine can also pass AC-4 untouched over HDMI, so a receiver could do the decoding. The data has been checked in software. <strong>No physical receiver has confirmed it.</strong> macOS also has to offer an AC-4 format on that HDMI output, and I haven't seen a Mac setup that does yet.` },
+        { p: `In 1.5 test builds, Vespertine decoded AC-4 5.1 on the Mac. A listener heard the channel names at the matching speakers on the Onkyo TX-NR717. The Pioneer SC-81 reported 48 kHz PCM, or 48 kHz TrueHD with the new packing option coming in 1.5. These checks preceded the final output fixes.` },
+        { p: `Sending AC-4 itself requires a dedicated HDMI format. Software tests cover the data. Receiver decoding of AC-4 remains unverified.` },
         { p: `If you have a receiver or TV that supports AC-4, I'd love to know what happens, even if the answer is "nothing". Connect it, run <code>swift scripts/check-ac4-hdmi.swift</code> from the <a href="https://github.com/vespertineapp/Vespertine">repository</a> (it only reads settings, and needs Apple's developer tools), and send the output in a <a href="https://github.com/vespertineapp/Vespertine/issues/new?template=dac_report.yml">device report</a>.` },
       ],
     },

@@ -27,7 +27,15 @@ export const app = {
   languages: 44,
   /** Every interface language, as BCP 47 codes. */
   languageCodes: ['en', 'am', 'ar', 'bn', 'cs', 'da', 'de', 'el', 'es', 'fa', 'fi', 'fil', 'fr', 'gu', 'ha', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'kn', 'ko', 'ml', 'mr', 'ms', 'nb', 'nl', 'pa', 'pl', 'pt-BR', 'pt-PT', 'ro', 'sv', 'sw', 'ta', 'te', 'th', 'tr', 'uk', 'ur', 'vi', 'zh-HK', 'zh-Hans', 'zh-Hant'],
-  tested: ['Fosi Audio ZD3 (PCM to 768 kHz, DSD256 over DoP)', 'FiiO K11 (PCM to 384 kHz, DSD128 over DoP, integer mode)', 'FiiO KA15 (DSD256 over DoP)', 'AirPods Max over USB-C and Bluetooth', 'MacBook Pro speakers', 'Onkyo TX-NR717 AV receiver over HDMI (5.1 PCM to 192 kHz, Dolby Digital and DTS bitstream)'],
+  tested: [
+    'Fosi Audio ZD3 (PCM to 768 kHz, DSD256 over DoP)',
+    'FiiO K11 (PCM to 384 kHz, DSD128 over DoP, integer mode)',
+    'FiiO KA15 (USB, DSD64, DSD128 and DSD256 DoP carriers in a 1.5 test build)',
+    'AirPods Max over USB-C and Bluetooth',
+    'MacBook Pro speakers',
+    'Onkyo TX-NR717 (HDMI, Dolby Digital, Dolby Digital Plus, TrueHD and decoded AC-4 5.1 in 1.5 test builds)',
+    'Pioneer SC-81 (HDMI, input reports and headphone checks in 1.5 test builds)',
+  ],
   author: {
     name: 'Alexander Szeremeta',
     short: 'Alex Szeremeta',
@@ -51,6 +59,7 @@ export const links = {
   license: `${BLOB}/LICENSE`,
   notices: `${BLOB}/THIRD-PARTY-NOTICES.md`,
   features: `${BLOB}/docs/FEATURES.md`,
+  receivers: `${BLOB}/docs/RECEIVERS.md`,
   verification: `${BLOB}/docs/VERIFICATION.md`,
   comparison: `${BLOB}/docs/COMPARISON.md`,
   /** The AC-4 and Dolby Atmos blog post (English only). */
@@ -81,6 +90,9 @@ export const longDate = (iso: string) =>
 /** "2026-10-15", in Boston time. */
 export const isoDay = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+// The receiver results changed the home and press pages in every language.
+const receiverEdit = '2027-01-01';
+export const homePressUpdated = [isoDay(latest.date), receiverEdit].sort()[1];
 export const megabytes = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
 
 /** One line under the download buttons. */

@@ -1,7 +1,7 @@
 // sitemap.xml, with each page's real last change, every language's version of it (hreflang alternates), the
 // screenshots on the home page and the trailer.
 import type { APIRoute } from 'astro';
-import { SITE, latest, isoDay } from '../data/app';
+import { SITE, homePressUpdated } from '../data/app';
 import { escapeHtml as x } from '../lib/text';
 import { sceneShots, trailerPoster, TRAILER } from '../lib/shots';
 import { CODES, hreflangOf, pagePath, t, type Page } from '../i18n';
@@ -9,14 +9,9 @@ import { guides } from '../data/guides';
 
 export const GET: APIRoute = async () => {
   const poster = await trailerPoster();
-  const released = isoDay(latest.date);
-  // A home page whose words changed after the latest release (the English formats table's guide links, the Japanese
-  // and Chinese titles): its lastmod is that day, so search engines and IndexNow see the change. Dates only move on.
-  const homeEdited: Partial<Record<string, string>> = { en: '2026-12-31', ja: '2026-12-31', 'zh-Hans': '2026-12-31', 'zh-Hant': '2026-12-31' };
-  const later = (a: string, b?: string) => (b && b > a ? b : a);
   const pages: { page: Page; lastmod: string }[] = [
-    { page: 'home', lastmod: released },
-    { page: 'press', lastmod: released },
+    { page: 'home', lastmod: homePressUpdated },
+    { page: 'press', lastmod: homePressUpdated },
     { page: 'privacy', lastmod: '2026-10-29' },
     { page: 'terms', lastmod: '2026-09-29' },
   ];
@@ -36,8 +31,7 @@ export const GET: APIRoute = async () => {
         extra.push(...shots.map((s) => `<image:image><image:loc>${x(s.url)}</image:loc></image:image>`));
         extra.push(`<video:video><video:thumbnail_loc>${SITE}${poster.src}</video:thumbnail_loc><video:title>${x(seo.trailerName)}</video:title><video:description>${x(seo.trailerDescription)}</video:description><video:content_loc>${SITE}${TRAILER}</video:content_loc><video:duration>55</video:duration><video:publication_date>2026-11-01</video:publication_date><video:family_friendly>yes</video:family_friendly></video:video>`);
       }
-      const lastmod = p.page === 'home' ? later(p.lastmod, homeEdited[lang]) : p.lastmod;
-      urls.push(`<url><loc>${SITE}${pagePath(lang, p.page)}</loc><lastmod>${lastmod}</lastmod>${alternates}${extra.join('')}</url>`);
+      urls.push(`<url><loc>${SITE}${pagePath(lang, p.page)}</loc><lastmod>${p.lastmod}</lastmod>${alternates}${extra.join('')}</url>`);
     }
   }
   const body = `<?xml version="1.0" encoding="UTF-8"?>

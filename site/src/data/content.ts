@@ -61,6 +61,7 @@ export function vars(lang: Lang) {
     'href.privacy': pagePath(lang, 'privacy'),
     'href.verification': links.verification,
     'href.dacReport': links.dacReport,
+    'href.receivers': links.receivers,
     'href.roomCorrection': links.roomCorrection,
     'href.newIssue': links.newIssue,
     'href.issues': links.issues,

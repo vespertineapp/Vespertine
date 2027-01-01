@@ -1,6 +1,6 @@
 // Structured data (schema.org JSON-LD). One graph per page; the app, its author and the site have stable @ids, so
 // search engines and AI crawlers can join what the pages say about them.
-import { SITE, app, latest, links, isoDay, megabytes, releases } from '../data/app';
+import { SITE, app, latest, links, homePressUpdated, isoDay, megabytes, releases } from '../data/app';
 import { content } from '../data/content';
 import { t, fill, pagePath, ogCard, CODES, type Lang } from '../i18n';
 import { plain } from './text';
@@ -142,7 +142,7 @@ export const graph = (...nodes: object[]) => ({ '@context': 'https://schema.org'
 export function homeGraph(o: { lang: Lang; title: string; screenshots: { url: string; caption: string }[]; trailer: string; poster: string }) {
   return graph(
     website(o.lang),
-    page(o.lang, pagePath(o.lang, 'home'), o.title, content(o.lang).description, { about: { '@id': ids.app }, primaryImageOfPage: `${SITE}${ogCard(o.lang, 'home')}`, dateModified: isoDay(latest.date) }),
+    page(o.lang, pagePath(o.lang, 'home'), o.title, content(o.lang).description, { about: { '@id': ids.app }, primaryImageOfPage: `${SITE}${ogCard(o.lang, 'home')}`, dateModified: homePressUpdated }),
     appNode(o.lang, o.screenshots),
     sourceNode(o.lang),
     trailerNode(o.lang, o.trailer, o.poster),

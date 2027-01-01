@@ -24,7 +24,7 @@ export const guides: Guide[] = [
   // One page per format people search for (src/data/format-guides.ts); `updated` is each page's last real edit.
   ...formatGuides.map((g) => ({
     path: g.path,
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: g.crumb,
     summary: g.summary,
     guideColumn: true,
@@ -37,21 +37,21 @@ export const guides: Guide[] = [
   },
   {
     path: '/blog/',
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: 'Blog',
     summary: 'posts by the developer on how Vespertine works, starting with how it plays Dolby AC-4 and Atmos music',
   },
   {
-    // The post's publish date (the sitemap's lastmod and the page's JSON-LD dateModified both read it).
+    // The original publication date stays in blog.ts.
     path: '/blog/playing-ac-4-and-dolby-atmos-on-a-mac/',
-    updated: '2026-12-30',
+    updated: '2027-01-01',
     linkText: 'Playing AC-4 and Dolby Atmos on a Mac',
-    summary: 'a post on how Vespertine plays Dolby AC-4 and Atmos music: what works, what is only an estimate, and what has not been tested yet',
+    summary: 'how Vespertine plays AC-4 and Atmos music, with the receiver results and limits of the spatial estimate',
     footer: false,
   },
   ...rivals.map((r) => ({
     path: `/compare/${r.slug}/`,
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: `Vespertine compared with ${r.name}`,
     summary: r.description,
     footer: false,

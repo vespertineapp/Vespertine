@@ -15,7 +15,7 @@
     "copyFailed": "请手动选中",
     "trademarks": "Dolby、Dolby Atmos、Dolby Digital、Dolby Digital Plus 和 Dolby TrueHD 是 Dolby Laboratories 的商标。DTS、DTS-HD Master Audio 和 DTS:X 是 DTS, Inc. 的商标。Apple、AirPods、AirPods Max、Mac、macOS 和空间音频是 Apple Inc. 的商标。TIDAL 是其所有者的商标。Vespertine 提及这些名称，仅用于说明它能播放什么、在哪里播放；Vespertine 未获得 Dolby、DTS、Apple 或 TIDAL 的认证、授权或背书。",
     "trailerLabel": "Vespertine 预告片，55 秒",
-    "untested": "环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；欢迎提交测试报告。"
+    "untested": "在 Vespertine 1.5 测试中，Onkyo TX-NR717 和 Pioneer SC-81 都能识别通过 HDMI 传输的 Dolby TrueHD。"
   },
   "nav": {
     "label": "主导航",
@@ -70,7 +70,7 @@
       ],
       "titleBrass": "尽在你的 Mac。",
       "lede": "适用于 Mac 的免费开源播放器，专为环绕声与高解析度音乐收藏打造。SACD 和 DVD-Video 光盘映像、DSD、DTS CD、DTS-HD MA、TrueHD、AC-4 及 Atmos 文件与你的立体声专辑同处一个资料库，在 AirPods 上还能使用空间音频（macOS 支持时带头部追踪）。房间校正会用 USB 麦克风测量你的房间，并校正每只扬声器；在你开启之前，它一直处于关闭状态。信号路径会显示从文件到输出的每一步。支持英语及其他 {languages} 种语言。",
-      "news": "最早能播放 Dolby AC-4 并自行渲染 Dolby Atmos 对象的 Mac 音乐播放器之一（实验性功能）。",
+      "news": "在 Mac 上播放 Dolby AC-4，在本机渲染 Dolby Atmos 对象（实验性功能）。",
       "newsLink": "了解工作原理",
       "ask": "喜欢吗？",
       "star": "在 GitHub 上加星标",
@@ -200,11 +200,11 @@
         "title": "你的 5.1 光盘，同在一个资料库。",
         "lede": "多声道音乐可通过 Apple 的空间音频渲染器在 AirPods 上播放（macOS 支持时带头部追踪），或在立体声 DAC 上按声道布局缩混。",
         "body": [
-          "DTS CD 会解码为 5.1。SACD 映像、提取出的 SACD 音轨、多声道 FLAC、TrueHD 和 DTS-HD MA 可通过 Apple 的空间音频渲染器在 AirPods 上渲染（macOS 支持时带头部追踪），或在立体声 DAC 上缩混。带 Atmos 的 Dolby Digital Plus 使用 macOS 的对象渲染器；TrueHD Atmos 和 DTS:X 播放其声道床。Vespertine 也可以自行把带 Atmos 的 Dolby Digital Plus 渲染为 7.1.4（OpenJOC，48 kHz 文件）。环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；欢迎提交测试报告。"
+          "DTS CD 会解码为 5.1。SACD 映像、提取出的 SACD 音轨、多声道 FLAC、TrueHD 和 DTS-HD MA 可通过 Apple 的空间音频渲染器在 AirPods 上渲染（macOS 支持时带头部追踪），或在立体声 DAC 上缩混。带 Atmos 的 Dolby Digital Plus 使用 macOS 的对象渲染器；TrueHD Atmos 和 DTS:X 播放其声道床。Vespertine 也可以自行把带 Atmos 的 Dolby Digital Plus 渲染为 7.1.4（OpenJOC，48 kHz 文件）。"
         ],
         "list": [
           "专辑的立体声版本和环绕声版本只列出一次；Vespertine 会播放适合当前输出的版本，或你固定的版本。",
-          "环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；欢迎提交测试报告。载波测试使用 FFmpeg 的 S/PDIF 读取器。当 macOS 提供该格式时，Dolby TrueHD 也可以原样输出到 HDMI 接收机；尚未在接收机上得到确认。DTS-HD MA 解码为 PCM。",
+          "在 Vespertine 1.5 测试中，Onkyo TX-NR717 和 Pioneer SC-81 都能识别通过 HDMI 传输的 Dolby Digital / Dolby Digital Plus / Dolby TrueHD。DTS-HD MA 解码为 PCM。“保持扬声器位置（打包为 Dolby TrueHD）”（将在 1.5 中推出）。",
           "“为空间音频导出”可导出供耳机使用的双耳立体声，或供 Apple 设备使用的多声道 ALAC，并附带标签和封面。"
         ],
         "alt": "Elton John 的《Goodbye Yellow Brick Road》（24 位 / 88.2 kHz 5.1 专辑）正在 AirPods Max 上以头部追踪的空间音频播放，并显示信号路径和各声道电平表。",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "实验性功能。解码使用 MacinDecode。A-JOC 混音渲染为 7.1.4；IMS 以兼容立体声播放，另有可选的 7.1.4 估算，无法还原原始位置。HDMI 上的 AC-4 尚未在接收机上得到确认。"
+          "text": "实验性功能。解码使用 MacinDecode。A-JOC 混音渲染为 7.1.4；IMS 以兼容立体声播放，另有可选的 7.1.4 估算，无法还原原始位置。在 1.5 的 HDMI 测试中，Onkyo 播放了解码为 PCM 的 AC-4 5.1 音频。"
         },
         {
           "name": "Dolby TrueHD、MLP",
-          "text": "无损，可做到比特完美；TrueHD Atmos 播放其声道床，不渲染其中的对象。当 macOS 提供该格式时，Dolby TrueHD 也可以原样输出到 HDMI 接收机；尚未在接收机上得到确认。"
+          "text": "无损解码。源码直通 · TrueHD → HDMI mtat（将在 1.5 中推出）。"
         },
         {
           "name": "DTS-HD Master Audio、DTS-HD HR、DTS",
-          "text": "MA 为无损，可做到比特完美；DTS:X 播放其声道床。原始 DTS 可解码；DTS-CD 比特流走单独的路径。"
+          "text": "MA 为无损，可做到比特完美；DTS:X 播放其声道床。原始 DTS 可解码；DTS-CD 比特流走单独的路径。源码直通 · DTS (.dts, .mka, .mkv) → HDMI（将在 1.5 中推出）。"
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "由 macOS 解码。环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；征集测试报告。"
+          "text": "由 macOS 解码。源码直通 · HDMI cec3（将在 1.5 中推出）。Pioneer 在 12 次开始播放时均识别出 Dolby Digital Plus。"
         },
         {
           "name": "DTS CD 与 DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ 根据 <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">ASR 上发布的第三方回环测试</a>，macOS 27 上的 Apple Music 在 100% 音量下以 16/24 位播放时逐位一致。这并非 Vespertine 的测量结果；本次更新未能独立复核原始报告。Mac 上的 Apple Music 仍然没有自动采样率切换和独占（hog）模式，也不支持 FLAC 或 DSD。",
-        "² 环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；征集测试报告。",
+        "² 在 Vespertine 1.5 测试中，Onkyo TX-NR717 和 Pioneer SC-81 都能识别通过 HDMI 传输的 Dolby Digital / Dolby Digital Plus / Dolby TrueHD。尚未测试多声道 USB DAC。",
         "³ Apple 文档中说明的是 Apple Music 曲库中 Dolby Atmos 曲目的空间音频及头部追踪，而不是对你自己的多声道文件进行空间渲染。",
         "⁴ 在 foobar2000 2.26（macOS 27.0.1）上、未安装任何组件时测试：DSF、DFF 和 SACD ISO 文件均无法播放，提示“Unsupported file format”。另行安装 FFmpeg 并将这些格式添加到其 FFmpeg Decoder Wrapper 后，DSF 和 DFF 只能以 352.8 kHz PCM 播放；SACD ISO 仍然无法播放。",
-        "⁵ 实验性功能。可播放原始 .ac4 文件，以及普通 MP4 和 M4A 中的 AC-4；每秒 29.97 帧的流和分片 MP4 目前会被拒绝。Immersive Stereo（IMS）以立体声播放，另有可选的估算，但无法还原原始位置。HDMI 上的 AC-4 尚未在接收机上得到确认。<a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">工作原理</a>（英文）。"
+        "⁵ 实验性功能。可播放原始 .ac4 文件，以及普通 MP4 和 M4A 中的 AC-4；每秒 29.97 帧的流和分片 MP4 目前会被拒绝。Immersive Stereo（IMS）以立体声播放，另有可选的估算，但无法还原原始位置。在 1.5 的 HDMI 测试中，Onkyo 播放了解码为 PCM 的 AC-4 5.1 音频。<a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">工作原理</a>（英文）。"
       ],
       "sources": "<a href=\"{href.comparison}\">资料来源与范围</a>。欢迎指正：<a href=\"{href.issues}\">提交 issue</a>。"
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "支持 Dolby Atmos 吗？",
-          "a": "含 Atmos 的 Dolby Digital Plus 通过 macOS 的对象渲染器播放，在 AirPods 上呈现为空间音频（macOS 支持时带头部追踪）。TrueHD Atmos 和 DTS:X 播放其无损声道床，不渲染其中的对象。发送到 AV 功放的比特流已在一台功放（通过 HDMI 连接的 Onkyo TX-NR717）上测试过。Vespertine 也可以自行把带 Atmos 的 Dolby Digital Plus 渲染为 7.1.4（OpenJOC，48 kHz 文件）。包含 A-JOC 在内的 Dolby AC-4 以实验性方式播放；HDMI 上的 TrueHD 和 AC-4 尚未在任何接收机上得到确认。"
+          "a": "含 Atmos 的 Dolby Digital Plus 通过 macOS 的对象渲染器播放，在 AirPods 上呈现为空间音频（macOS 支持时带头部追踪）。TrueHD Atmos 和 DTS:X 播放其无损声道床，不渲染其中的对象。Vespertine 也可以自行把带 Atmos 的 Dolby Digital Plus 渲染为 7.1.4（OpenJOC，48 kHz 文件）。包含 A-JOC 在内的 Dolby AC-4 以实验性方式播放。在本机渲染受支持的 TrueHD Atmos 对象（将在 1.5 中推出）。"
         },
         {
           "q": "会改动我的文件吗？",
@@ -621,7 +621,7 @@
         },
         {
           "q": "在哪些硬件上测试过？",
-          "a": "PCM 播放已在 Fosi Audio ZD3 上测试至最高 768 kHz 及 DSD256，并在 FiiO K11 上测试至最高 384 kHz 及 DSD128（开发者报告；见 docs/DEVICES.md），整数模式也在 FiiO K11 上测试过。此外还在以下设备上测试过：通过 USB-C 和蓝牙连接的 AirPods Max、MacBook Pro 扬声器，以及通过 HDMI 以 5.1 播放的 Sony 电视。Intel 硬件尚未测试。环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；<a href=\"{href.dacReport}\">征集测试报告</a>。"
+          "a": "PCM 播放已在 Fosi Audio ZD3 上测试至最高 768 kHz 及 DSD256，并在 FiiO K11 上测试至最高 384 kHz 及 DSD128（开发者报告；见 docs/DEVICES.md），整数模式也在 FiiO K11 上测试过。此外还在以下设备上测试过：通过 USB-C 和蓝牙连接的 AirPods Max、MacBook Pro 扬声器，以及通过 HDMI 以 5.1 播放的 Sony 电视。Intel 硬件尚未测试。在 <a href=\"{href.receivers}\">Vespertine 1.5（测试版）</a> 测试中，Onkyo TX-NR717 和 Pioneer SC-81 都能识别通过 HDMI 传输的 Dolby Digital / Dolby Digital Plus / Dolby TrueHD。尚未测试多声道 USB DAC。FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256。<a href=\"{href.dacReport}\">征集测试报告</a>。"
         },
         {
           "q": "支持我的语言吗？",
@@ -674,7 +674,7 @@
     "eyebrow": "媒体资料包",
     "heading": "撰写 {name} 相关报道所需的一切。",
     "lede": "Vespertine 是一款免费开源的 Mac 播放器，专为环绕声与高解析度音乐收藏打造。SACD 和 DVD-Video 光盘映像、提取出的 SACD 5.1 音轨、DTS CD，以及 DTS-HD MA、TrueHD、AC-4 和 Atmos 文件，都汇集在同一个资料库中，并可在 AirPods 上以空间音频播放（macOS 支持时带头部追踪）。信号路径会显示从文件到输出的每一步，相关条件和测试都写在任何人都能审查的 GPL 源代码中。",
-    "fine": "环绕声输出和比特流已在一台 AV 功放（通过 HDMI 连接的 Onkyo TX-NR717）和一台 Sony 电视上测试过，尚未在多声道 USB DAC 上测试（参见 docs/DEVICES.md）；欢迎反馈测试结果。Dolby Digital Plus Atmos 的对象由 macOS 渲染；TrueHD Atmos 和 DTS:X 播放其声道床。Vespertine 也可以自行把带 Atmos 的 Dolby Digital Plus 渲染为 7.1.4（OpenJOC，48 kHz 文件）。",
+    "fine": "在 Vespertine 1.5 测试中，Onkyo TX-NR717 和 Pioneer SC-81 都能识别通过 HDMI 传输的 Dolby Digital / Dolby Digital Plus / Dolby TrueHD。Bedhold · 在本机渲染受支持的 TrueHD Atmos 对象 · Eclipsa Audio · “保持扬声器位置（打包为 Dolby TrueHD）”（将在 1.5 中推出）。",
     "facts": {
       "eyebrow": "资料表",
       "title": "基本信息。",
@@ -696,7 +696,7 @@
       "install": "安装",
       "installValue": "<a href=\"{href.dmg}\">下载 DMG</a> 或 {brew}",
       "tested": "测试设备",
-      "testedValue": "Fosi Audio ZD3（PCM 最高 768 kHz、通过 DoP 传输 DSD256）、FiiO K11（PCM 最高 384 kHz、通过 DoP 传输 DSD128、整数模式）、FiiO KA15（通过 DoP 传输 DSD256）、通过 USB-C 和蓝牙连接的 AirPods Max、MacBook Pro 扬声器、Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3（PCM 最高 768 kHz、通过 DoP 传输 DSD256）、FiiO K11（PCM 最高 384 kHz、通过 DoP 传输 DSD128、整数模式）、FiiO KA15（通过 DoP 传输 DSD256）、通过 USB-C 和蓝牙连接的 AirPods Max、MacBook Pro 扬声器、Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · 测试版)",
       "links": "链接",
       "website": "网站",
       "source": "源代码",

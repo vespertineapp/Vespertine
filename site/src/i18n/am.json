@@ -15,7 +15,7 @@
     "copyFailed": "ይምረጡት",
     "trademarks": "Dolby፣ Dolby Atmos፣ Dolby Digital፣ Dolby Digital Plus እና Dolby TrueHD የDolby Laboratories የንግድ ምልክቶች ናቸው። DTS፣ DTS-HD Master Audio እና DTS:X የDTS, Inc. የንግድ ምልክቶች ናቸው። Apple፣ AirPods፣ AirPods Max፣ Mac፣ macOS እና Spatial Audio የApple Inc. የንግድ ምልክቶች ናቸው። TIDAL የባለቤቱ የንግድ ምልክት ነው። Vespertine እነዚህን ስሞች የሚጠቅሰው ምን እንደሚያጫውትና የት እንደሚያጫውት ለመግለጽ ብቻ ነው፤ በDolby፣ በDTS፣ በApple ወይም በTIDAL የተረጋገጠ፣ ፈቃድ የተሰጠው ወይም የተደገፈ አይደለም።",
     "trailerLabel": "የVespertine ማስተዋወቂያ ቪዲዮ፣ 55 ሰከንድ",
-    "untested": "የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ ሪፖርቶች ይፈለጋሉ።"
+    "untested": "በVespertine 1.5 ሙከራዎች Onkyo TX-NR717 እና Pioneer SC-81 በHDMI Dolby TrueHD ን ለይተው አውቀዋል።"
   },
   "nav": {
     "label": "ዋና",
@@ -70,7 +70,7 @@
       ],
       "titleBrass": "በMacዎ ላይ።",
       "lede": "ለሰራውንድ እና ለhi-res የሙዚቃ ስብስቦች የተሠራ ነፃና ክፍት ምንጭ የMac ማጫወቻ። የSACD እና የDVD-Video ዲስክ ኢሜጆች፣ DSD፣ DTS ሲዲዎች፣ DTS-HD MA፣ TrueHD፣ AC-4 እና Atmos ፋይሎች ከስቴሪዮ አልበሞችዎ ጋር በአንድ ቤተ-መጻሕፍት ውስጥ ይገኛሉ፤ በAirPods ላይም Spatial Audio ይጫወታሉ (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)። የክፍል ማስተካከያ ክፍልዎን በUSB ማይክሮፎን ይለካል፣ እያንዳንዱንም ድምፅ ማጉያ ያስተካክላል፤ እርስዎ እስኪያበሩት ድረስ ጠፍቶ ይቆያል። የሲግናል መንገዱ ከፋይሉ እስከ ውፅዓቱ ያለውን እያንዳንዱን ደረጃ ያሳያል። በእንግሊዝኛ እና በሌሎች {languages} ቋንቋዎች።",
-      "news": "Dolby AC-4ን ከሚያጫውቱ እና Dolby Atmos ነገሮችን በራሳቸው ከሚሬንድሩ የመጀመሪያዎቹ የMac ሙዚቃ ማጫወቻዎች አንዱ (የሙከራ)።",
+      "news": "በMac ላይ Dolby AC-4 ያጫውቱ እና የDolby Atmos የድምፅ ነገሮችን እዚያው ያቀናብሩ (የሙከራ)።",
       "newsLink": "እንዴት እንደሚሰራ",
       "ask": "ወደዱት?",
       "star": "በGitHub ላይ ኮከብ ይስጡት",
@@ -200,11 +200,11 @@
         "title": "የ5.1 ዲስኮችዎ፣ በዚያው ቤተ-መጻሕፍት ውስጥ።",
         "lede": "ባለብዙ ቻናል ሙዚቃ በAirPods ላይ በApple Spatial Audio ሬንደረር በኩል ይጫወታል (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)፤ በስቴሪዮ DAC ላይ ደግሞ በቻናል አቀማመጡ መሠረት ተቀላቅሎ ወደ ስቴሪዮ ይቀነሳል።",
         "body": [
-          "DTS ሲዲዎች ወደ 5.1 ዲኮድ ይደረጋሉ። የSACD ኢሜጆች፣ ከSACD የወጡ ትራኮች፣ ባለብዙ ቻናል FLAC፣ TrueHD እና DTS-HD MA በAirPods ላይ በApple Spatial Audio ሬንደረር በኩል ይቀርባሉ (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)፣ ወይም በስቴሪዮ DAC ላይ ወደ ስቴሪዮ ይቀነሳሉ። Atmos ያለው Dolby Digital Plus የmacOSን የኦብጀክት ሬንደረር ይጠቀማል፤ TrueHD Atmos እና DTS:X በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅላቸውን ያጫውታሉ። Vespertine Atmos ያለውን Dolby Digital Plus ራሱም ወደ 7.1.4 ሊሬንደር ይችላል (OpenJOC፣ 48 kHz ፋይሎች)። የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ ሪፖርቶች ይፈለጋሉ።"
+          "DTS ሲዲዎች ወደ 5.1 ዲኮድ ይደረጋሉ። የSACD ኢሜጆች፣ ከSACD የወጡ ትራኮች፣ ባለብዙ ቻናል FLAC፣ TrueHD እና DTS-HD MA በAirPods ላይ በApple Spatial Audio ሬንደረር በኩል ይቀርባሉ (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)፣ ወይም በስቴሪዮ DAC ላይ ወደ ስቴሪዮ ይቀነሳሉ። Atmos ያለው Dolby Digital Plus የmacOSን የኦብጀክት ሬንደረር ይጠቀማል፤ TrueHD Atmos እና DTS:X በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅላቸውን ያጫውታሉ። Vespertine Atmos ያለውን Dolby Digital Plus ራሱም ወደ 7.1.4 ሊሬንደር ይችላል (OpenJOC፣ 48 kHz ፋይሎች)።"
         ],
         "list": [
           "የአንድ አልበም የስቴሪዮና የሰራውንድ ስሪቶች አንድ ጊዜ ይዘረዘራሉ፤ Vespertine ለውፅዓቱ የሚስማማውን ወይም እርስዎ ቋሚ ያደረጉትን ያጫውታል።",
-          "የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ ሪፖርቶች ይፈለጋሉ። የተሸካሚ ሙከራዎች የFFmpegን S/PDIF አንባቢ ይጠቀማሉ። macOS ቅርጸቱን ሲያቀርብ Dolby TrueHD ሳይለወጥ ወደ HDMI ተቀባይ ሊላክ ይችላል፤ በተቀባይ ላይ ገና አልተረጋገጠም። DTS-HD MA ወደ PCM ዲኮድ ይደረጋል።",
+          "በVespertine 1.5 ሙከራዎች Onkyo TX-NR717 እና Pioneer SC-81 በHDMI Dolby Digital / Dolby Digital Plus / Dolby TrueHD ን ለይተው አውቀዋል። DTS-HD MA ወደ PCM ዲኮድ ይደረጋል። “ድምጽ ማጉያዎችን በቦታቸው አቆይ (እንደ Dolby TrueHD አሽግ)” (በ1.5 ይመጣል)።",
           "«ለSpatial Audio ላክ»ን በመጠቀም ለጆሮ ማዳመጫዎች ባይኖራል ስቴሪዮ ወይም ለApple መሣሪያዎች ባለብዙ ቻናል ALAC አድርገው ይላኩ፣ ከመለያዎችና ከሽፋን ሥዕሎች ጋር።"
         ],
         "alt": "የElton John Goodbye Yellow Brick Road፣ 24-bit / 88.2 kHz 5.1 አልበም፣ በAirPods Max ላይ የራስ እንቅስቃሴ ክትትል ባለው Spatial Audio ሲጫወት፣ ከሲግናል መንገዱ እና ለእያንዳንዱ ቻናል ከሚታይ መለኪያ ጋር።",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "የሙከራ። ዲኮዲንግ የሚደረገው በMacinDecode ነው። የA-JOC ቅይጦች ወደ 7.1.4 ይሬንደራሉ፤ IMS እንደ ተስማሚ ስቴሪዮ ይጫወታል፤ አማራጩ የ7.1.4 ግምት የመጀመሪያዎቹን ቦታዎች መመለስ አይችልም። AC-4 በHDMI በማንኛውም ተቀባይ ላይ አልተረጋገጠም።"
+          "text": "የሙከራ። ዲኮዲንግ የሚደረገው በMacinDecode ነው። የA-JOC ቅይጦች ወደ 7.1.4 ይሬንደራሉ፤ IMS እንደ ተስማሚ ስቴሪዮ ይጫወታል፤ አማራጩ የ7.1.4 ግምት የመጀመሪያዎቹን ቦታዎች መመለስ አይችልም። በ1.5 የHDMI ሙከራ Onkyo ወደ PCM የተፈታውን AC-4 5.1 አጫውቷል።"
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "ኪሳራ አልባ፣ ቢት-ፍጹም ሊሆን ይችላል፤ TrueHD Atmos በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅሉን ያጫውታል፣ ኦብጀክቶቹ ግን ሬንደር አይደረጉም። macOS ቅርጸቱን ሲያቀርብ Dolby TrueHD ሳይለወጥ ወደ HDMI ተቀባይ ሊላክ ይችላል፤ በተቀባይ ላይ ገና አልተረጋገጠም።"
+          "text": "ያለ ጥራት መጥፋት ይፈታል። ቀጥታ ማስተላለፍ · TrueHD → HDMI mtat (በ1.5 ይመጣል)።"
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA ኪሳራ አልባ ነው፣ ቢት-ፍጹምም ሊሆን ይችላል፤ DTS:X በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅሉን ያጫውታል። ጥሬ DTS ዲኮድ ይደረጋል፤ የDTS-CD bitstream የተለየ መንገድ ነው።"
+          "text": "MA ኪሳራ አልባ ነው፣ ቢት-ፍጹምም ሊሆን ይችላል፤ DTS:X በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅሉን ያጫውታል። ጥሬ DTS ዲኮድ ይደረጋል፤ የDTS-CD bitstream የተለየ መንገድ ነው። ቀጥታ ማስተላለፍ · DTS (.dts, .mka, .mkv) → HDMI (በ1.5 ይመጣል)።"
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "በmacOS ዲኮድ ይደረጋል። የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ ሪፖርቶች ይፈለጋሉ።"
+          "text": "በmacOS ዲኮድ ይደረጋል። ቀጥታ ማስተላለፍ · HDMI cec3 (በ1.5 ይመጣል)። Pioneer በ12ቱም ጅምሮች Dolby Digital Plusን ለይቶ አውቋል።"
         },
         {
           "name": "DTS ሲዲዎች እና DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ Apple Music በmacOS 27 ላይ በ16/24-bit ቢት በቢት ትክክል ነበር፤ ይህም <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">በASR ላይ በተዘገቡ የሶስተኛ ወገን የloopback ሙከራዎች</a> ውስጥ፣ በ100% የድምፅ መጠን ነው። ይህ የVespertine ልኬት አይደለም፤ የመጀመሪያው ሪፖርት ለዚህ ዝማኔ በገለልተኛ መንገድ እንደገና ሊረጋገጥ አልቻለም። አሁንም በMac ላይ ራስ-ሰር የናሙና ፍጥነት መቀያየር፣ hog ሁነታ፣ FLAC ወይም DSD የሉም።",
-        "² የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ ሪፖርቶች ይፈለጋሉ።",
+        "² በVespertine 1.5 ሙከራዎች Onkyo TX-NR717 እና Pioneer SC-81 በHDMI Dolby Digital / Dolby Digital Plus / Dolby TrueHD ን ለይተው አውቀዋል። ባለብዙ ቻናል USB DAC አልተሞከረም።",
         "³ Apple በሰነድ የሚገልጸው በApple Music ካታሎግ ውስጥ ላሉ የDolby Atmos ትራኮች የራስ እንቅስቃሴ ክትትል ያለው Spatial Audioን ነው፤ የራስዎን ባለብዙ ቻናል ፋይሎች spatial ሬንደር ማድረግን አይደለም።",
         "⁴ በfoobar2000 2.26 (macOS 27.0.1) ላይ ያለ ምንም component ተፈትኗል፦ DSF፣ DFF እና SACD ISO ፋይሎች በ«Unsupported file format» ይከሽፋሉ። FFmpegን ለብቻው ከጫኑና ወደ FFmpeg Decoder Wrapper ካከሏቸው በኋላ DSF እና DFF የሚጫወቱት እንደ 352.8 kHz PCM ብቻ ነው፤ SACD ISO አሁንም ይከሽፋል።",
-        "⁵ የሙከራ። ጥሬ .ac4 ፋይሎች እና በተለመደ MP4 እና M4A ውስጥ ያለ AC-4 ይጫወታሉ፤ በሰከንድ 29.97 ፍሬም ያላቸው ዥረቶች እና የተከፋፈሉ MP4 ፋይሎች ለጊዜው አይቀበሉም። Immersive Stereo (IMS) እንደ ስቴሪዮ ይጫወታል፤ አማራጩ ግምት የመጀመሪያዎቹን ቦታዎች መመለስ አይችልም። AC-4 በHDMI በማንኛውም ተቀባይ ላይ አልተረጋገጠም። <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">እንዴት እንደሚሰራ</a> (በእንግሊዝኛ)።"
+        "⁵ የሙከራ። ጥሬ .ac4 ፋይሎች እና በተለመደ MP4 እና M4A ውስጥ ያለ AC-4 ይጫወታሉ፤ በሰከንድ 29.97 ፍሬም ያላቸው ዥረቶች እና የተከፋፈሉ MP4 ፋይሎች ለጊዜው አይቀበሉም። Immersive Stereo (IMS) እንደ ስቴሪዮ ይጫወታል፤ አማራጩ ግምት የመጀመሪያዎቹን ቦታዎች መመለስ አይችልም። በ1.5 የHDMI ሙከራ Onkyo ወደ PCM የተፈታውን AC-4 5.1 አጫውቷል። <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">እንዴት እንደሚሰራ</a> (በእንግሊዝኛ)።"
       ],
       "sources": "<a href=\"{href.comparison}\">ምንጮች እና ወሰን</a>። እርማቶችን በደስታ እንቀበላለን፦ <a href=\"{href.issues}\">issue ይክፈቱ</a>።"
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Dolby Atmos ያጫውታል?",
-          "a": "Atmos ያለው Dolby Digital Plus በmacOS የኦብጀክት ሬንደረር በኩል ይጫወታል፤ በAirPods ላይም Spatial Audio ሆኖ ይቀርባል (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)። TrueHD Atmos እና DTS:X ኪሳራ አልባውን፣ በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅላቸውን ያጫውታሉ፤ ኦብጀክቶቻቸው ሬንደር አይደረጉም። ወደ AV ሪሲቨር የሚላክ bitstream በአንድ ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ ተፈትኗል። Vespertine Atmos ያለውን Dolby Digital Plus ራሱም ወደ 7.1.4 ሊሬንደር ይችላል (OpenJOC፣ 48 kHz ፋይሎች)። Dolby AC-4 ከA-JOC ጋር በሙከራ ደረጃ ይጫወታል፤ TrueHD እና AC-4 በHDMI በማንኛውም ተቀባይ ላይ አልተረጋገጡም።"
+          "a": "Atmos ያለው Dolby Digital Plus በmacOS የኦብጀክት ሬንደረር በኩል ይጫወታል፤ በAirPods ላይም Spatial Audio ሆኖ ይቀርባል (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)። TrueHD Atmos እና DTS:X ኪሳራ አልባውን፣ በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅላቸውን ያጫውታሉ፤ ኦብጀክቶቻቸው ሬንደር አይደረጉም። Vespertine Atmos ያለውን Dolby Digital Plus ራሱም ወደ 7.1.4 ሊሬንደር ይችላል (OpenJOC፣ 48 kHz ፋይሎች)። Dolby AC-4 ከA-JOC ጋር በሙከራ ደረጃ ይጫወታል። የሚደገፉ የTrueHD Atmos የድምፅ ነገሮችን በMac ላይ ማቀናበር (በ1.5 ይመጣል)።"
         },
         {
           "q": "ፋይሎቼን ይቀይራል?",
@@ -621,7 +621,7 @@
         },
         {
           "q": "በየትኛው ሃርድዌር ላይ ተፈትኗል?",
-          "a": "PCM መጫወት በFosi Audio ZD3 ላይ እስከ 768 kHz እና DSD256 ድረስ፣ በFiiO K11 ላይ ደግሞ እስከ 384 kHz እና DSD128 ድረስ ተፈትኗል (የገንቢ ሪፖርቶች፤ docs/DEVICES.md ይመልከቱ)፤ በFiiO K11 ላይ የኢንቲጀር ሁነታም ተፈትኗል። በተጨማሪም በAirPods Max በUSB-C እና Bluetooth፣ በMacBook Pro ድምፅ ማጉያዎች፣ እና በSony ቲቪ በHDMI በ5.1 ተፈትኗል። Intel ሃርድዌር አልተፈተነም። የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ <a href=\"{href.dacReport}\">ሪፖርቶች ይፈለጋሉ</a>።"
+          "a": "PCM መጫወት በFosi Audio ZD3 ላይ እስከ 768 kHz እና DSD256 ድረስ፣ በFiiO K11 ላይ ደግሞ እስከ 384 kHz እና DSD128 ድረስ ተፈትኗል (የገንቢ ሪፖርቶች፤ docs/DEVICES.md ይመልከቱ)፤ በFiiO K11 ላይ የኢንቲጀር ሁነታም ተፈትኗል። በተጨማሪም በAirPods Max በUSB-C እና Bluetooth፣ በMacBook Pro ድምፅ ማጉያዎች፣ እና በSony ቲቪ በHDMI በ5.1 ተፈትኗል። Intel ሃርድዌር አልተፈተነም። በ<a href=\"{href.receivers}\">Vespertine 1.5 (የሙከራ ስሪት)</a> ሙከራዎች Onkyo TX-NR717 እና Pioneer SC-81 በHDMI Dolby Digital / Dolby Digital Plus / Dolby TrueHD ን ለይተው አውቀዋል። ባለብዙ ቻናል USB DAC አልተሞከረም። FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256። <a href=\"{href.dacReport}\">ሪፖርቶች ይፈለጋሉ</a>።"
         },
         {
           "q": "በእኔ ቋንቋ ይገኛል?",
@@ -674,7 +674,7 @@
     "eyebrow": "የፕሬስ ኪት",
     "heading": "ስለ {name} ለመጻፍ የሚያስፈልግዎ ሁሉ።",
     "lede": "Vespertine ለሰራውንድና ለHi-Res ሙዚቃ ስብስቦች የሚሆን ነፃና ክፍት ምንጭ የMac ማጫወቻ ነው። የSACD እና የDVD-Video ዲስክ ኢሜጆች፣ ተነጥለው የወጡ የSACD 5.1 ትራኮች፣ DTS ሲዲዎች፣ DTS-HD MA፣ TrueHD፣ AC-4 እና Atmos ፋይሎች በአንድ ቤተ-መጻሕፍት ውስጥ ይገኛሉ፤ በAirPods ላይም Spatial Audio አለ (macOS በሚሰጥበት ጊዜ የራስ እንቅስቃሴ ክትትል ያለው)። የሲግናል መንገዱ ከፋይል እስከ ውፅዓት እያንዳንዱን ደረጃ ያሳያል፤ ሁኔታዎቹና ሙከራዎቹ ማንም ሰው ሊመረምረው በሚችል የGPL ምንጭ ኮድ ውስጥ ይገኛሉ።",
-    "fine": "የሰራውንድ ውጤትና bitstream በአንድ AV ሪሲቨር ላይ፣ በHDMI በተገናኘ Onkyo TX-NR717፣ እና በአንድ Sony ቲቪ ላይ ተፈትነዋል፤ በባለብዙ ቻናል USB DACዎች ላይ ግን ገና አልተፈተኑም (docs/DEVICES.md ይመልከቱ)፤ ሪፖርቶች ይፈለጋሉ። የDolby Digital Plus Atmos ኦብጀክቶችን ሬንደር የሚያደርገው macOS ነው፤ TrueHD Atmos እና DTS:X በቻናል ላይ የተመሠረተ መሠረታዊ ቅልቅላቸውን ያጫውታሉ። Vespertine Atmos ያለውን Dolby Digital Plus ራሱም ወደ 7.1.4 ሊሬንደር ይችላል (OpenJOC፣ 48 kHz ፋይሎች)።",
+    "fine": "በVespertine 1.5 ሙከራዎች Onkyo TX-NR717 እና Pioneer SC-81 በHDMI Dolby Digital / Dolby Digital Plus / Dolby TrueHD ን ለይተው አውቀዋል። Bedhold · የሚደገፉ የTrueHD Atmos የድምፅ ነገሮችን በMac ላይ ማቀናበር · Eclipsa Audio · “ድምጽ ማጉያዎችን በቦታቸው አቆይ (እንደ Dolby TrueHD አሽግ)” (በ1.5 ይመጣል)።",
     "facts": {
       "eyebrow": "የእውነታ ሰነድ",
       "title": "እውነታዎቹ።",
@@ -696,7 +696,7 @@
       "install": "መጫን",
       "installValue": "<a href=\"{href.dmg}\">DMG ፋይሉን ያውርዱ</a> ወይም {brew}",
       "tested": "የተሞከረባቸው",
-      "testedValue": "Fosi Audio ZD3 (PCM እስከ 768 kHz፣ DSD256 በDoP)፣ FiiO K11 (PCM እስከ 384 kHz፣ DSD128 በDoP፣ የኢንቲጀር ሁነታ)፣ FiiO KA15 (DSD256 በDoP)፣ AirPods Max በUSB-C እና በBluetooth፣ የMacBook Pro ድምፅ ማጉያዎች፣ Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (PCM እስከ 768 kHz፣ DSD256 በDoP)፣ FiiO K11 (PCM እስከ 384 kHz፣ DSD128 በDoP፣ የኢንቲጀር ሁነታ)፣ FiiO KA15 (DSD256 በDoP)፣ AirPods Max በUSB-C እና በBluetooth፣ የMacBook Pro ድምፅ ማጉያዎች፣ Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · የሙከራ ስሪት)",
       "links": "አገናኞች",
       "website": "ድረ-ገጽ",
       "source": "ምንጭ ኮድ",

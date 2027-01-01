@@ -490,7 +490,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-DEC-01 <a id="dec-lossless"></a>Lossless decoders are exact
 
 - **Text:** `docs/ARCHITECTURE.md:58`: "A test checks TrueHD decodes identically to the 24-bit source it was encoded from."
-- **Text:** `site/src/i18n/en.json:348`: "Lossless, can be bit-perfect"
+- **Text:** `site/src/i18n/en.json:348`: "Lossless decode."
 - **Property:** decoding returns the encoder's input exactly.
 - **Governed by:** oracle (the decoders are FFmpeg's and SFBAudioEngine's).
 - **Route:** inventory.

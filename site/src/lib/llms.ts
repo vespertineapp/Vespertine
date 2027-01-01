@@ -30,6 +30,7 @@ const keyLinks = [
   `- [All features, in detail](${links.features})`,
   `- [How to verify bit-perfect playback](${links.verification})`,
   `- [Comparison sources and scope](${links.comparison})`,
+  `- [Receiver and USB DAC results by file](${links.receivers})`,
   `- [How the hi-res analysis works](${links.analysis})`,
   `- [Loopback test](${links.loopback})`,
   `- [DVD-Video LPCM](${links.dvd})`,
@@ -53,13 +54,19 @@ Vespertine plays music you own (local drives and SMB, NFS or WebDAV shares). Its
 
 ${install}
 
+## Coming in Vespertine 1.5
+
+The public download does not include Bedhold, local rendering of supported TrueHD Atmos objects, Eclipsa Audio (IAMF), expanded receiver passthrough (mtat, listed Dolby links and raw or Matroska DTS cores) or Keep speakers in place (TrueHD packing).
+
+[Receiver and DAC tests](${links.receivers}) used test builds before the final 1.5 output fixes. The Onkyo TX-NR717 and Pioneer SC-81 recognized Dolby Digital, Dolby Digital Plus and TrueHD over HDMI. The Pioneer SC-81 matched 18 of 18 inputs in each of three settings and 60 of 60 random changes with packing enabled. The FiiO KA15 ran the DoP carriers for DSD64, DSD128 and DSD256 over USB.
+
 ## What it does
 
 ${scenes.map((s) => `- ${s.kicker}: ${plain(s.lede)}`).join('\n')}
 
 ## Playing specific formats on a Mac
 
-Short answers, each from a guide page that has the steps, a table and the limits, for version ${latest.version}.
+The guides distinguish the download from upcoming changes in 1.5.
 
 ${formatGuides.map((g) => `- ${g.crumb} (${SITE}${g.path}): ${g.answer}`).join('\n')}
 
@@ -165,7 +172,7 @@ The Vespertine app has no accounts, analytics, telemetry, crash reporting or adv
 
 ${app.tested.map((t) => `- ${t}`).join('\n')}
 
-Channel-for-channel output and Dolby/DTS bitstream have been tested on one AV receiver, an Onkyo TX-NR717 over HDMI, and one Sony TV, and not yet on multichannel USB DACs (see docs/DEVICES.md); device reports are welcome: ${links.dacReport}
+[Speaker checks](${links.receivers}) on the Onkyo used TrueHD files encoded in advance. With Keep speakers in place in a 1.5 test build, stereo stayed in order on 36 of 36 Pioneer starts. Multichannel USB DACs remain untested. [Report a device](${links.dacReport}).
 
 ## The feature guide (docs/FEATURES.md)
 
