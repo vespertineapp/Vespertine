@@ -28,7 +28,7 @@ The receiver advertised PCM and one compressed link to macOS, `mtat` at 768 kHz 
 
 **Build 1.5.0 (105) matched the expected input on 18 of 18 files in each of three passes.** The receiver reported the format, sample rate and input channels. These readings do not establish where a sound was heard.
 
-Each cell shows **what Vespertine sent → what the receiver reported**, in kHz. “Original” means passthrough of the file’s named codec. “Packed” means PCM encoded as TrueHD. PCM used eight HDMI slots, including for 5.1. The [54 readings](receiver-tests/sc81-105.csv) include link clocks, word sizes and channel labels. In the CSV, `on` means passthrough on and packing off, `pack` means both on, and `off` means passthrough and packing off.
+Each cell shows **what Vespertine sent → what the receiver reported**, in kHz. “Original” means passthrough of the file’s named codec. “Packed” means PCM encoded as TrueHD. PCM used eight HDMI slots, including for 5.1. File labels are shortened. The [54 readings](receiver-tests/sc81-105.csv) include link clocks, word sizes and channel labels. In the CSV, `on` means passthrough on and packing off, `pack` means both on, and `off` means passthrough and packing off.
 
 | File | Passthrough | Passthrough + packing | Both off |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Each cell shows **what Vespertine sent → what the receiver reported**, in kHz.
 | pcm-192000.flac | PCM → PCM 192 | Packed → TrueHD 96 | PCM → PCM 192 |
 | DSD64 5.1.dsf | PCM → PCM 176.4 | Packed → TrueHD 88.2 | PCM → PCM 176.4 |
 
-**High rates.** The Pioneer reported 88.2 kHz for packed 176.4 kHz 5.1 PCM and 96 kHz for packed 192 kHz 5.1 PCM. Packing caps 5.1 at 96 kHz. Stereo can go to 192 kHz. An existing 192 kHz TrueHD stream stayed at 192 kHz. The 7.1 FLAC stayed PCM. The damaged-object file registered as TrueHD 7.1, which does not establish Atmos object playback or Bedhold recovery.
+**High rates.** The Pioneer reported 88.2 kHz for packed 176.4 kHz 5.1 PCM and 96 kHz for packed 192 kHz 5.1 PCM. The [packing rate calculation](../Packages/VespertineKit/Sources/VespertineAudio/TrueHDPacking.swift) caps 5.1 at 96 kHz. Stereo can go to 192 kHz. An existing 192 kHz TrueHD stream stayed at 192 kHz. The 7.1 FLAC stayed PCM. The damaged-object file registered as TrueHD 7.1, which does not establish Atmos object playback or Bedhold recovery.
 
 **DSD over HDMI.** macOS cannot send native DSD over HDMI. Vespertine converts it to PCM. The DSD64 5.1 file produced 176.4 kHz PCM, or 88.2 kHz TrueHD after packing that PCM.
 
@@ -59,7 +59,7 @@ Each cell shows **what Vespertine sent → what the receiver reported**, in kHz.
 
 - **60 of 60** random track-change cycles with packing enabled ended with the expected Mac link and receiver input. Each cycle switched rapidly between files before settling on one. The [settled readings](receiver-tests/sc81-changes.csv) matched the packing pass above. Median lock time was 0.8 seconds and the longest was 6.7 seconds. The packing-off run did not take place.
 - The [timing test](receiver-tests/sc81-soak.csv) measured 105 sweeps spaced 3.0000 seconds apart, with 0.0 ms of measured drift over 312 seconds.
-- With **Stageweft** built into a separate test build, [22 AC-4 IMS stereo tracks](receiver-tests/sc81-stageweft.csv) played at 48 kHz. The app logged zero underruns and zero concealed frames at startup and after all 44 seeks, to 75 and 20 seconds on each track. The receiver was muted. These are playback counters, not a listening test.
+- With **Stageweft** built into a separate test build, [22 AC-4 IMS stereo tracks](receiver-tests/sc81-stageweft.csv) played at 48 kHz. The app logged zero underruns and zero concealed frames at startup and after all 44 seeks, to 75 and 20 seconds on each track. The receiver was muted. The counters measure playback continuity. Nobody listened during this run.
 
 ### Earlier receiver checks
 
@@ -75,7 +75,7 @@ The [format survey and repeats](receiver-tests/formats.csv) explain the choice o
 
 ## FiiO KA15
 
-The [USB readback](receiver-tests/ka15.csv) shows the stereo carrier running under exclusive access. Core Audio describes DoP as PCM because its words carry the DSD data. The log records the Mac’s side of the link. It contains no DAC display readings. The [earlier listening report](DEVICES.md) covers native DSD playback.
+The [USB readback](receiver-tests/ka15.csv) shows the stereo carrier running under exclusive access. Core Audio describes DoP as PCM because its words carry the DSD data. The log records the Mac’s side of the link. It contains no DAC display readings. The [earlier listening report](DEVICES.md) covers native DSD playback. The [output planner](../Packages/VespertineKit/Sources/VespertineAudio/FormatPlanner.swift) calculates the DoP carrier by dividing the DSD bit rate by 16.
 
 | File | Sent over USB | Core Audio readback at 1 second |
 |---|---|---|

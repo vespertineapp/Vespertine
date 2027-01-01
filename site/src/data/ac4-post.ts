@@ -1,4 +1,4 @@
-// The words of the blog post "Playing AC-4 and Dolby Atmos on a Mac" (English only), exactly as approved (POST.md).
+// Playing AC-4 and Dolby Atmos on a Mac, updated with prerelease HDMI results.
 // Do not edit a sentence here without the author's say-so. Strings are trusted HTML. The page is views/Post.astro; its
 // publish date is `updated` in guides.ts. Title, description, crumb and ogAlt are page metadata, not part of the post.
 export type PostBlock = { p: string } | { ul: string[] };

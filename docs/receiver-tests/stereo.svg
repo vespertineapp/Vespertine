@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="648" height="206" viewBox="0 0 648 206" role="img" aria-labelledby="title desc">
   <title id="title">Stereo starts with left and right swapped</title>
-  <desc id="desc">Onkyo, 5 of 18 PCM starts and 0 of 14 TrueHD starts. Pioneer, 10 of 36 PCM starts and 0 of 36 TrueHD starts.</desc>
+  <desc id="desc">Core Audio tool on Onkyo, 5 of 18 PCM starts and 0 of 14 TrueHD starts. Vespertine on Pioneer, 10 of 36 PCM starts and 0 of 36 TrueHD starts.</desc>
   <style>
     text { font: 15px system-ui, sans-serif; fill: #202734 }
     .head { font-weight: 650 }
