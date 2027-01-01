@@ -26,14 +26,27 @@ enum RatingScale: Int, Codable, Sendable {
 /// stars, 0 to 5, wherever stars are wanted.
 public enum RatingStars {
     static func count(_ value: Int, scale: RatingScale?, path: String) -> Int {
-        guard value > 0 else { return 0 }
+        // 1…5 are stars in every tag: some taggers write them into Vorbis comments, and a POPM byte of 1 is one star.
+        guard value > 5 else { return max(0, value) }
         // Old libraries only have a raw number until the file is read again.
         let legacyID3 = scale == nil && TagWriter.usesID3v2(URL(fileURLWithPath: path, isDirectory: false))
         switch scale {
-        case .popm: return max(1, (min(value, 255) + 25) / 51)
-        case .percent: return max(1, (min(value, 100) + 10) / 20)
-        case .stars: return min(value, 5)
-        case nil: return legacyID3 ? max(1, (min(value, 255) + 25) / 51) : count(value)
+        case .popm: return popm(value)
+        case .percent: return value > 100 ? count(value) : max(1, (value + 10) / 20)
+        case .stars: return count(value)
+        case nil: return legacyID3 ? popm(value) : count(value)
+        }
+    }
+
+    /// The byte most taggers and Windows write: 1, 64, 128, 196 and 255 for one to five stars, with half stars between them.
+    /// Others count 51 a star; only their 51 and 102 fall into another star's range.
+    private static func popm(_ byte: Int) -> Int {
+        switch byte {
+        case ...31, 51: 1
+        case ...95, 102: 2
+        case ...159: 3
+        case ...223: 4
+        default: 5
         }
     }
 

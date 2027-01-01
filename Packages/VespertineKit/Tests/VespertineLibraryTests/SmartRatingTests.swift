@@ -118,15 +118,29 @@ struct SmartRatingTests {
         #expect(hits.compactMap(\.rating).sorted() == [153, 204, 255])
     }
 
+    @Test("POPM bytes as Windows, Mp3tag and MusicBee write them, and 51 a star, show the stars that were meant")
+    func popmConventions() {
+        func stars(_ byte: Int) -> Int { RatingStars.count(byte, scale: .popm, path: "a.mp3") }
+        #expect([1, 64, 128, 196, 255].map(stars) == [1, 2, 3, 4, 5])
+        #expect([51, 102, 153, 204, 255].map(stars) == [1, 2, 3, 4, 5])
+        #expect([54, 118, 186, 242].map(stars) == [2, 3, 4, 5])
+        for scale: RatingScale? in [.stars, .percent, .popm, nil] {
+            #expect((0...5).map { RatingStars.count($0, scale: scale, path: "a.mp3") } == [0, 1, 2, 3, 4, 5])
+        }
+    }
+
     @Test("Read the rating's tag type and leave its raw value intact")
     func ratingTags() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let flac = dir.appendingPathComponent("song.flac")
         try FileManager.default.copyItem(at: ContainerLibraryTests.fixture("stereo24.flac"), to: flac)
-        try MultiValueGenreTests.setValues("RATING", ["5"], of: flac)
+        try MultiValueGenreTests.setValues("RATING", ["20"], of: flac)
         let percent = try MetadataReader.read(url: flac, artwork: nil)
-        #expect(percent.rating == 5 && percent.ratingStarCount == 1)
+        #expect(percent.rating == 20 && percent.ratingStarCount == 1)
+        // Some players write plain stars into the same field.
+        try MultiValueGenreTests.setValues("RATING", ["4"], of: flac)
+        #expect(try MetadataReader.read(url: flac, artwork: nil).ratingStarCount == 4)
         let mp3 = dir.appendingPathComponent("song.mp3")
         var audio = try Data(contentsOf: ContainerLibraryTests.fixture("gapless.mp3"))
         if audio.starts(with: "ID3".utf8) {
@@ -149,6 +163,6 @@ struct SmartRatingTests {
             }
         }
         let rules = SmartRules(rules: [SmartRule(field: .rating, op: .equals, value: "1")])
-        #expect(try db.tracks(in: Playlist(name: "one", smartRules: rules)).compactMap(\.rating).sorted() == [5, 51])
+        #expect(try db.tracks(in: Playlist(name: "one", smartRules: rules)).compactMap(\.rating).sorted() == [20, 51])
     }
 }
