@@ -14,6 +14,7 @@ import SFBAudioEngine
 final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, ConcealingDecoder {
     let url: URL
     let stream: Int?
+    private let revision: Revision?
     fileprivate static let layout = ImmersiveLayout.surround714
     fileprivate static let channels = layout.roles.count
     let comparison = SceneComparison(layout: .surround714)
@@ -68,6 +69,7 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
     init(url: URL, stream: Int?) throws {
         self.url = url
         self.stream = stream
+        revision = Revision(url, stream: stream)
         let timeline = try TrueHDTimeline(url: url, stream: stream, knownSamples: 0)
         self.timeline = timeline
         sourceSamples = timeline.source.totalSamples
@@ -240,23 +242,37 @@ final class TrueHDObjectDecoder: NSObject, SceneMixDecoding, SceneRecoveryReport
 
     // MARK: The level the channel mix plays at
 
-    /// The level measured on this song before the seek, where there is one; otherwise the one the catching-up render has
-    /// measured so far; unity before either has a tenth of a second (as the channel mix after damage).
-    private var leadGain: Float { Self.level(of: self) ?? catchUp?.gain ?? 1 }
-
-    private static let levels = Locked<[String: Float]>([:])
-    private static func key(_ decoder: TrueHDObjectDecoder) -> String { "\(decoder.stream ?? -1) \(decoder.url.path)" }
-
-    private static func level(of decoder: TrueHDObjectDecoder) -> Float? {
-        let key = key(decoder)
-        return levels.withLock { (all: inout [String: Float]) -> Float? in all[key] }
+    /// Use the current render's measurement as soon as it has enough audio.
+    private var leadGain: Float {
+        if let gain = catchUp?.gain { return gain }
+        guard let revision else { return 1 }
+        return Self.levels.withLock { $0[revision] ?? 1 }
     }
+
+    /// Capture at open. Closing a decoder after a file replacement must not
+    /// associate the old recording's gain with the new file.
+    struct Revision: Hashable {
+        let path: String
+        let stream: Int?
+        let bytes: Int
+        let modified: Date
+
+        init?(_ url: URL, stream: Int?) {
+            guard url.isFileURL, let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+                  let bytes = attributes[.size] as? Int, let modified = attributes[.modificationDate] as? Date else { return nil }
+            path = url.path
+            self.stream = stream
+            self.bytes = bytes
+            self.modified = modified
+        }
+    }
+
+    private static let levels = Locked<[Revision: Float]>([:])
 
     /// Keeps what `timeline` has measured, for this song's next seek (a few songs at most).
     private static func remember(_ timeline: TrueHDTimeline, of decoder: TrueHDObjectDecoder) {
-        guard let gain = timeline.recovery?.measuredGain else { return }
-        let key = key(decoder)
-        levels.withLock { (all: inout [String: Float]) in
+        guard let gain = timeline.recovery?.measuredGain, let key = decoder.revision else { return }
+        levels.withLock { all in
             if all[key] == nil, all.count >= 16 { all.removeAll() }
             all[key] = gain
         }
@@ -690,7 +706,9 @@ final class TrueHDCatchUp: @unchecked Sendable {
                     // Hold for the decode worker; carry on if it has gone past, give up if cancelled.
                     handed = condition.withLock { () -> Bool in
                         held = (timeline, comparison)
-                        while !cancelled, !taken, want <= timeline.position || timeline.atEnd { condition.wait() }
+                        while !cancelled, !taken, min(want, timeline.length) <= timeline.position || timeline.atEnd {
+                            condition.wait()
+                        }
                         if !taken { held = nil }
                         return taken
                     }
