@@ -1632,16 +1632,22 @@ public final class PlaybackEngine: @unchecked Sendable {
         let layout = immersiveLayout(on: device)
         let rates = ac4Rates(item, device)
         let speakers = iamfOutput(on: device)
+        // The AC-4 alternate carrier preflight can read the whole file again.
+        // A skip or stop must be able to cancel either pass.
+        func probe(at clocks: [Double]) throws -> ProbedSource {
+            try NetworkPlaybackCache.cancellingReads(when: { [unowned self] in startSuperseded }) {
+                try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
+                                       ac4Rates: clocks, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects,
+                                       sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE)
+            }
+        }
         let carry = carried.flatMap { $0.item == item.id && $0.probed.url == url && $0.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE) ? $0 : nil }
         if carried != nil, carry == nil { carried = nil }
         if let carry { probed = carry.probed }
         else if let reuse = unusedProbe, reuse.item == item.id, reuse.probed.url == url, reuse.probed.matchesScene(layout, estimateIMS: estimate, ac4Rates: rates, renderTrueHDObjects: settings.trueHDObjects, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE) { probed = reuse.probed }
         else {
             do {
-                probed = try NetworkPlaybackCache.cancellingReads(when: { [unowned self] in startSuperseded }) {
-                    try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream,
-                                           ac4Rates: rates, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE)
-                }
+                probed = try probe(at: rates)
             } catch {
                 if startSuperseded { throw Superseded() }
                 throw error
@@ -1696,9 +1702,9 @@ public final class PlaybackEngine: @unchecked Sendable {
                             let remaining = ac4Rates(item, device).filter {
                                 $0 == probed.format.sampleRate || $0 == probed.format.sampleRate * 4
                             }
-                            if !remaining.isEmpty,
-                               let retry = try? SourceOpener.probe(url, audioStream: item.audioStream, ac4Rates: remaining, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE),
-                               retry.ac4Carrier != nil {
+                            let retry = remaining.isEmpty ? nil : try? probe(at: remaining)
+                            if startSuperseded { throw Superseded() }
+                            if let retry, retry.ac4Carrier != nil {
                                 let alternate = FormatPlanner.plan(source: retry.format, device: device.planningCapabilities, bitstream: true,
                                                                    refused: refusedCarriers[device.uid] ?? [])
                                 if alternate.encodedFormatID == DolbyAC4.formatID, remaining.contains(alternate.deviceSampleRate) {
@@ -1713,6 +1719,8 @@ public final class PlaybackEngine: @unchecked Sendable {
                         if ac4 { plan.reason = "The output refused its AC-4 carrier. " + plan.reason }
                     }
                 }
+            } catch is Superseded {
+                throw Superseded()
             } catch {
                 if let uid = settings.deviceUID, device.uid == uid {
                     throw ChosenDeviceNotReady(uid: uid, reason: "configure: \(error.localizedDescription)")

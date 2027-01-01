@@ -200,8 +200,9 @@ final class OutputSession: @unchecked Sendable {
                 throw error
             }
             let rate = plan.deviceSampleRate
-            guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
-                  let ctx = nrt_context_create(ring, 4096) else {
+            let allocated = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels))
+            guard let ring = allocated, let ctx = nrt_context_create(ring, 4096) else {
+                nrt_ring_destroy(allocated)
                 TrueHDCarrier.release(deviceID: deviceID, restore: true)
                 DeviceControl.releaseHog(deviceID)
                 throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
@@ -528,6 +529,14 @@ final class OutputSession: @unchecked Sendable {
             && Int(f.mBytesPerFrame) == 4 * columns
     }
 
+    /// Valid bits may be padded (e.g. 24 in 32), but cannot exceed their container.
+    static func integerCarrier(_ f: AudioStreamBasicDescription, minimum: UInt32) -> Bool {
+        let columns = f.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? f.mChannelsPerFrame : 1
+        return f.mFormatID == kAudioFormatLinearPCM && f.mChannelsPerFrame > 0 && f.mBitsPerChannel >= minimum
+            && f.mFormatFlags & (kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsSignedInteger
+            && UInt64(f.mBytesPerFrame) * 8 >= UInt64(f.mBitsPerChannel) * UInt64(columns)
+    }
+
     /// Float32 delivery to an integer PCM link. Legacy IEC bursts need exactly one stereo stream.
     /// DoP may span several streams, but every used channel has to survive the physical format.
     static func pcmCarrier(_ plan: OutputPlan, physicals: [AudioStreamBasicDescription], virtuals: [AudioStreamBasicDescription], rate: Double) -> Bool {
@@ -539,10 +548,8 @@ final class OutputSession: @unchecked Sendable {
         }
         var remaining = plan.deviceChannels
         for (physical, virtual) in zip(physicals, virtuals) where remaining > 0 {
-            guard physical.mFormatID == kAudioFormatLinearPCM, abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5,
-                  physical.mFormatFlags & (kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsSignedInteger,
-                  physical.mBitsPerChannel >= (plan.mode == .dop ? 24 : 16),
-                  physical.mChannelsPerFrame > 0, physical.mChannelsPerFrame == virtual.mChannelsPerFrame,
+            guard integerCarrier(physical, minimum: plan.mode == .dop ? 24 : 16),
+                  abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5, physical.mChannelsPerFrame == virtual.mChannelsPerFrame,
                   carrierFloat(virtual), abs(virtual.mSampleRate - plan.deviceSampleRate) < 0.5 else { return false }
             remaining -= Int(physical.mChannelsPerFrame)
         }
@@ -759,7 +766,7 @@ public enum DeviceControl {
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                 && $0.mFormat.mChannelsPerFrame >= channels
                 && (!exactChannels || ($0.mFormat.mChannelsPerFrame == channels
-                    && $0.mFormat.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0))
+                    && OutputSession.integerCarrier($0.mFormat, minimum: 16)))
         }
         let renegotiates = current.map {
             abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM || Int($0.mBitsPerChannel) != bitDepth
@@ -782,7 +789,7 @@ public enum DeviceControl {
 
     static func isSameFormat(_ a: AudioStreamBasicDescription, _ b: AudioStreamBasicDescription) -> Bool {
         a.mFormatID == b.mFormatID && a.mSampleRate == b.mSampleRate && a.mBitsPerChannel == b.mBitsPerChannel && a.mFormatFlags == b.mFormatFlags
-            && a.mChannelsPerFrame == b.mChannelsPerFrame
+            && a.mChannelsPerFrame == b.mChannelsPerFrame && a.mBytesPerFrame == b.mBytesPerFrame
     }
 
     /// Puts one stream in `bestPhysicalFormat` (if it isn't already) and waits for the hardware to report it. A refusal is logged,

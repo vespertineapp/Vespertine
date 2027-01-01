@@ -53,8 +53,8 @@ public enum FormatPlanner {
             // A receiver on this output decodes Dolby and DTS itself: send the frames untouched.
             let carrier = kind.carrierRate(for: source.sampleRate)
             let links = rawDevice.encodedFormats ?? []
-            if !linkFormatRefused, let id = kind.linkFormatID,
-               !refused.contains(.encoded(id, rate: carrier, channels: 2)),
+            let denied = linkFormatRefused || kind.linkFormatID.map { refused.contains(.encoded($0, rate: carrier, channels: 2)) } == true
+            if !denied, let id = kind.linkFormatID,
                links.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: carrier) }) {
                 return OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier,
                                   physicalBitDepth: 16, channels: 2, dsdConvertedToPCM: false,
@@ -62,9 +62,9 @@ public enum FormatPlanner {
                                   encodedFormatID: id)
             }
             // Older digital outputs list only PCM. Keep that opt-in route, but never substitute
-            // PCM words for a missing or refused codec on a link that advertises Dolby formats.
+            // PCM words for a missing or refused codec on a link that advertises encoded formats.
             let stereo = rawDevice.physicalFormats.filter { $0.channels == 2 && $0.isInteger && $0.bitDepth >= 16 && $0.supports(rate: carrier) }
-            if !linkFormatRefused, !links.contains(where: { BitstreamFormat.linkFormatIDs.contains($0.formatID) }),
+            if !denied, links.isEmpty,
                !refused.contains(.iecOverPCM(rate: carrier)), rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2,
                (rawDevice.streamFormats?.count ?? 1) == 1, let deepest = stereo.map(\.bitDepth).max() {
                 let depth = stereo.contains { $0.bitDepth == 16 } ? 16 : deepest
