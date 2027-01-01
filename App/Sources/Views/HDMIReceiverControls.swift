@@ -30,7 +30,7 @@ struct HDMIReceiverControls: View {
                         Text("Receiver is in standby.")
                     } else if let level = status.volumeDB, level <= 0 {
                         let session = receiver.session
-                        ReceiverVolume(level: level) { start, delta in
+                        HDMIReceiverVolume(level: level) { start, delta in
                             receiver.adjust(uid: device.uid, session: session, from: start, by: delta)
                         }
                         .id(session)
@@ -70,7 +70,7 @@ struct HDMIReceiverControls: View {
     }
 }
 
-private struct ReceiverVolume: View {
+private struct HDMIReceiverVolume: View {
     let level: Double
     let adjust: (Double, Double) -> Void
     @State private var start: Double?
