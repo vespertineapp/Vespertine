@@ -736094,6 +736094,810 @@
           }
         }
       }
+    },
+    "Couldn’t save a library backup. Free up space and retry, or continue the upgrade without a backup.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የቤተ ሙዚቃውን ምትኬ ማስቀመጥ አልተቻለም። ቦታ አስለቅቀው እንደገና ይሞክሩ ወይም ያለ ምትኬ ማሻሻሉን ይቀጥሉ።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذر حفظ نسخة احتياطية للمكتبة. حرّر مساحة وأعد المحاولة، أو تابع الترقية دون نسخة احتياطية."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লাইব্রেরির ব্যাকআপ সংরক্ষণ করা যায়নি। জায়গা খালি করে আবার চেষ্টা করুন অথবা ব্যাকআপ ছাড়াই আপগ্রেড চালিয়ে যান।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zálohu knihovny se nepodařilo uložit. Uvolněte místo a zkuste to znovu, nebo pokračujte v aktualizaci bez zálohy."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke gemme en sikkerhedskopi af biblioteket. Frigør plads og prøv igen, eller fortsæt opgraderingen uden en sikkerhedskopi."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mediathek konnte nicht gesichert werden. Gib Speicherplatz frei und versuche es erneut oder setze das Upgrade ohne Sicherung fort."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η αποθήκευση αντιγράφου ασφαλείας της βιβλιοθήκης. Ελευθερώστε χώρο και δοκιμάστε ξανά ή συνεχίστε την αναβάθμιση χωρίς αντίγραφο ασφαλείας."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar una copia de seguridad de la biblioteca. Libera espacio y vuelve a intentarlo o continúa la actualización sin copia de seguridad."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیرهٔ نسخهٔ پشتیبان کتابخانه ممکن نشد. فضا آزاد کنید و دوباره تلاش کنید یا ارتقا را بدون نسخهٔ پشتیبان ادامه دهید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjaston varmuuskopiota ei voitu tallentaa. Vapauta tilaa ja yritä uudelleen tai jatka päivitystä ilman varmuuskopiota."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi mai-save ang backup ng library. Magbakante ng espasyo at subukang muli, o ituloy ang pag-upgrade nang walang backup."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de sauvegarder la bibliothèque. Libérez de l’espace et réessayez ou poursuivez la mise à niveau sans sauvegarde."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "લાઇબ્રેરીનો બૅકઅપ સાચવી શકાયો નથી. જગ્યા ખાલી કરીને ફરી પ્રયાસ કરો અથવા બૅકઅપ વિના અપગ્રેડ ચાલુ રાખો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An kasa adana kwafin ajiyar ɗakin kiɗa. A samar da sarari a sake gwadawa ko a ci gaba da sabuntawa ba tare da kwafin ajiya ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לשמור גיבוי של הספרייה. יש לפנות מקום ולנסות שוב או להמשיך בשדרוג ללא גיבוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाइब्रेरी का बैकअप सहेजा नहीं जा सका। जगह खाली करके फिर कोशिश करें या बिना बैकअप के अपग्रेड जारी रखें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült biztonsági másolatot menteni a könyvtárról. Szabadítson fel helyet, és próbálja újra, vagy folytassa a frissítést biztonsági másolat nélkül."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cadangan perpustakaan tidak dapat disimpan. Kosongkan ruang dan coba lagi, atau lanjutkan peningkatan tanpa cadangan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare un backup della libreria. Libera spazio e riprova oppure continua l’aggiornamento senza backup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリのバックアップを保存できませんでした。空き容量を増やしてやり直すか、バックアップなしでアップグレードを続けてください。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲೈಬ್ರರಿಯ ಬ್ಯಾಕಪ್ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಬ್ಯಾಕಪ್ ಇಲ್ಲದೆ ಅಪ್‌ಗ್ರೇಡ್ ಮುಂದುವರಿಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 백업을 저장할 수 없습니다. 공간을 확보한 후 다시 시도하거나 백업 없이 업그레이드를 계속하세요."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലൈബ്രറിയുടെ ബാക്കപ്പ് സംരക്ഷിക്കാനായില്ല. ഇടം ഒഴിവാക്കി വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ ബാക്കപ്പ് ഇല്ലാതെ അപ്‌ഗ്രേഡ് തുടരുക."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लायब्ररीचा बॅकअप जतन करता आला नाही. जागा मोकळी करून पुन्हा प्रयत्न करा किंवा बॅकअपशिवाय अपग्रेड सुरू ठेवा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandaran pustaka tidak dapat disimpan. Kosongkan ruang dan cuba lagi atau teruskan naik taraf tanpa sandaran."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke lagre en sikkerhetskopi av biblioteket. Frigjør plass og prøv igjen, eller fortsett oppgraderingen uten sikkerhetskopi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De reservekopie van de bibliotheek kon niet worden bewaard. Maak ruimte vrij en probeer het opnieuw of ga door met de upgrade zonder reservekopie."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਬੈਕਅੱਪ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਥਾਂ ਖਾਲੀ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਬੈਕਅੱਪ ਤੋਂ ਬਿਨਾਂ ਅੱਪਗ੍ਰੇਡ ਜਾਰੀ ਰੱਖੋ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zapisać kopii zapasowej biblioteki. Zwolnij miejsce i spróbuj ponownie lub kontynuuj uaktualnianie bez kopii zapasowej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar um backup da biblioteca. Libere espaço e tente novamente ou continue a atualização sem backup."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível guardar uma cópia de segurança da biblioteca. Liberte espaço e tente novamente ou continue a atualização sem cópia de segurança."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu s-a putut salva o copie de siguranță a bibliotecii. Eliberați spațiu și reîncercați sau continuați actualizarea fără copie de siguranță."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att spara en säkerhetskopia av biblioteket. Frigör utrymme och försök igen eller fortsätt uppgraderingen utan säkerhetskopia."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imeshindwa kuhifadhi nakala rudufu ya maktaba. Ongeza nafasi na ujaribu tena au uendelee kusasisha bila nakala rudufu."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நூலகத்தின் காப்புப்பிரதியைச் சேமிக்க முடியவில்லை. இடத்தைக் காலி செய்து மீண்டும் முயலவும் அல்லது காப்புப்பிரதி இல்லாமல் மேம்படுத்தலைத் தொடரவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లైబ్రరీ బ్యాకప్‌ను సేవ్ చేయలేకపోయాం. స్థలాన్ని ఖాళీ చేసి మళ్లీ ప్రయత్నించండి లేదా బ్యాకప్ లేకుండా అప్‌గ్రేడ్ కొనసాగించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกข้อมูลสำรองของคลังไม่ได้ เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง หรืออัปเกรดต่อโดยไม่สำรองข้อมูล"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşivin yedeği kaydedilemedi. Yer açıp yeniden deneyin veya yükseltmeye yedek almadan devam edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зберегти резервну копію медіатеки. Звільніть місце й повторіть спробу або продовжте оновлення без резервної копії."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لائبریری کا بیک اپ محفوظ نہیں ہو سکا۔ جگہ خالی کر کے دوبارہ کوشش کریں یا بیک اپ کے بغیر اپ گریڈ جاری رکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu bản sao lưu thư viện. Hãy giải phóng dung lượng và thử lại hoặc tiếp tục nâng cấp mà không có bản sao lưu."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存資料庫備份。請騰出空間再試，或在沒有備份的情況下繼續升級。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法存储资料库备份。请腾出空间后重试，或在没有备份的情况下继续升级。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存資料庫備份。請騰出空間後再試，或在沒有備份的情況下繼續升級。"
+          }
+        }
+      }
+    },
+    "Opening library…": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ቤተ ሙዚቃውን በመክፈት ላይ…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ فتح المكتبة…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লাইব্রেরি খোলা হচ্ছে…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevírání knihovny…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbner bibliotek…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek wird geöffnet…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα βιβλιοθήκης…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abriendo la biblioteca…"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در حال باز کردن کتابخانه…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avataan kirjastoa…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binubuksan ang library…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture de la bibliothèque…"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "લાઇબ્રેરી ખૂલી રહી છે…"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana buɗe ɗakin kiɗa…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתיחת הספרייה…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाइब्रेरी खोली जा रही है…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Könyvtár megnyitása…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka perpustakaan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura della libreria…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを開いています…"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಲೈಬ್ರರಿ ತೆರೆಯಲಾಗುತ್ತಿದೆ…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 여는 중…"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ലൈബ്രറി തുറക്കുന്നു…"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लायब्ररी उघडत आहे…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka pustaka…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpner biblioteket…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotheek openen…"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਲਾਇਬ੍ਰੇਰੀ ਖੁੱਲ੍ਹ ਰਹੀ ਹੈ…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwieranie biblioteki…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrindo a biblioteca…"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A abrir a biblioteca…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se deschide biblioteca…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar biblioteket…"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inafungua maktaba…"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நூலகம் திறக்கப்படுகிறது…"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లైబ్రరీ తెరుస్తోంది…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังเปิดคลัง…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşiv açılıyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриття медіатеки…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لائبریری کھل رہی ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang mở thư viện…"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在開啟資料庫…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在打开资料库…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在打開資料庫…"
+          }
+        }
+      }
+    },
+    "Saved, bypassed": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ተቀምጧል፣ ተግባራዊ አልሆነም"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ وغير مطبّق"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষিত, এখন প্রয়োগ করা হচ্ছে না"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo, nyní se nepoužívá"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemt, ikke i brug"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeichert, derzeit umgangen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποθηκεύτηκε, παρακάμπτεται"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado, sin aplicar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذخیره شده، اعمال نمی‌شود"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tallennettu, ohitettu"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-save, hindi ginagamit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré, non appliqué"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સાચવેલ, લાગુ નથી"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An adana, ba a amfani da shi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נשמר, אינו פעיל"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजा गया, लागू नहीं है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentve, jelenleg mellőzve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disimpan, tidak diterapkan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvato, non applicato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存済み、バイパス中"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಉಳಿಸಲಾಗಿದೆ, ಅನ್ವಯಿಸಿಲ್ಲ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장됨, 적용되지 않음"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സംരക്ഷിച്ചു, പ്രയോഗിച്ചിട്ടില്ല"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जतन केले, लागू केलेले नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disimpan, tidak digunakan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagret, ikke i bruk"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaard, niet toegepast"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸੰਭਾਲਿਆ ਹੋਇਆ, ਲਾਗੂ ਨਹੀਂ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisano, pominięto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo, não aplicado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado, não aplicado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvat, neaplicat"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparad, används inte"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imehifadhiwa, haitumiki"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சேமிக்கப்பட்டது, பயன்படுத்தப்படவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సేవ్ అయింది, అమలులో లేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกแล้ว แต่ไม่ได้ใช้งาน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedildi, uygulanmıyor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережено, не застосовується"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ ہے، لاگو نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu, không áp dụng"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存，已略過"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已存储，已旁通"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存，已略過"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

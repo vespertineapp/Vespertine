@@ -648,7 +648,8 @@ enum SourceOpener {
             throw SourceOpenerError.unsupported(probed.url)
         }
         decoder = try applyingRegion(of: item, to: decoder, probed: probed)
-        if PeakGuardDecoder.guards(codec: probed.format.codec, encoding: probed.format.encoding, mode: plan.mode) {
+        if PeakGuardDecoder.guards(codec: probed.format.codec, encoding: probed.format.encoding,
+                                   mode: plan.mode, rendersTrueHD: probed.trueHDObjects != nil) {
             // ReplayGain as the engine applies it (EngineDecoding): only to PCM, after this.
             let gain = item.replayGainDB.map { Float(pow(10, $0 / 20)) } ?? 1
             decoder = PeakGuardDecoder.wrap(decoder, gain: gain)

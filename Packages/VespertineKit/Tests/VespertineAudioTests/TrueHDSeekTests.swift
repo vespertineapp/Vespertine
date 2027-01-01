@@ -227,6 +227,32 @@ struct TrueHDSeekTests {
         #expect(second == nil && secondRender == nil, "the render was still alive after the song closed")
     }
 
+    @Test("A paused worker holds the last frame across a second seek and wakes on cancellation",
+          arguments: [SceneMix.off, .channels, .objects])
+    func heldAtEnd(_ mix: SceneMix) throws {
+        let url = try Self.song(copies: 5)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try Self.open(url, mix: mix, quick: true)
+        let end = decoder.length
+        for remaining: Int64 in [0, 12_345] {
+            let worker = TrueHDCatchUp(url: url, stream: nil, sourceSamples: end, mix: mix, aim: end - 96_000)
+            worker.start()
+            defer { worker.cancel() }
+            func wait(_ ready: () -> Bool) -> Bool {
+                let until = Date().addingTimeInterval(5)
+                while !ready(), Date() < until { Thread.sleep(forTimeInterval: 0.005) }
+                return ready()
+            }
+            try #require(wait { worker.follow(end - 96_000, mix: mix) == end - 48_000 })
+            worker.aim(at: end - remaining)
+            try #require(wait { worker.reached == end })
+            Thread.sleep(forTimeInterval: 0.02)
+            #expect(worker.follow(end - remaining, mix: mix) == end)
+            worker.cancel()
+            #expect(wait { worker.renderForTesting == nil })
+        }
+    }
+
     @Test("A seek near the end plays out to the very sample the song ends on")
     func nearTheEnd() throws {
         let url = try Self.song(copies: 10)
@@ -259,5 +285,23 @@ struct TrueHDSeekTests {
             seeks.append(seek)
         }
         for problem in try Self.compare(seeks, url: url, mix: .off) { Issue.record(Comment(rawValue: problem)) }
+    }
+}
+
+struct TrueHDGainTests {
+    @Test func revision() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        typealias Revision = TrueHDObjectDecoder.Revision
+        #expect(Revision(url, stream: nil) == nil)
+        try Data([1]).write(to: url)
+        let original = try #require(Revision(url, stream: 2))
+        #expect(original == Revision(url, stream: 2))
+        #expect(original != Revision(url, stream: 3))
+        try FileManager.default.setAttributes([.modificationDate: original.modified.addingTimeInterval(10)], ofItemAtPath: url.path)
+        #expect(original != Revision(url, stream: 2))
+        try Data([1, 2]).write(to: url)
+        try FileManager.default.setAttributes([.modificationDate: original.modified], ofItemAtPath: url.path)
+        #expect(original != Revision(url, stream: 2))
     }
 }

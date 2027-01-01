@@ -2772,7 +2772,11 @@ public final class PlaybackEngine: @unchecked Sendable {
         // An overlap can write a chunk of the mix and what's left of the incoming song's last chunk.
         guard session.writableFrames >= Int(chunkFrames) * (crossfade != nil ? 2 : 1) else { return false }
         // An incoming song still waiting on a share holds the outgoing one back (see `Crossfade.incomingReady`).
-        if let crossfade, !crossfade.incomingReady(first: decoding.framesProduced, frames: Int(chunkFrames)) { return false }
+        let overlap = crossfade
+        // incomingReady can decode even while waiting. Publish after the
+        // segment is appended, including a chunk that completes the overlap.
+        defer { if let overlap, overlap.started { updateDecoderStatus(overlap.incoming) } }
+        if let overlap, !overlap.incomingReady(first: decoding.framesProduced, frames: Int(chunkFrames)) { return false }
         let first = decoding.framesProduced
         let chunk = decoding.convertChunk()
         let frames = chunk.frames
@@ -2801,6 +2805,7 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     /// The outgoing song ended inside its overlap: the rest of the overlap, a chunk at a time, then the hand-over.
     private func finishCrossfade(_ crossfade: Crossfade, session: OutputSession) -> Bool {
+        defer { updateDecoderStatus(crossfade.incoming) }
         guard session.writableFrames >= Int(chunkFrames) * 2,
               crossfade.incomingReady(first: crossfade.start + UInt64(crossfade.mixed), frames: Int(chunkFrames)) else { return false }
         crossfade.finishAlone(maxFrames: Int(chunkFrames)) { _ = nrt_ring_write(session.ring, $0, UInt32($1)) }

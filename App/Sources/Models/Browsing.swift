@@ -128,6 +128,14 @@ enum QuickChip: String, CaseIterable, Identifiable {
         }
     }
 
+    /// A partial group names the choices the panel actually made.
+    func label(in filter: LibraryFilter) -> String {
+        guard kinds.count > 1 else { return label }
+        let selected = FormatKind.allCases.filter { kinds.contains($0) && filter[.format].contains($0.rawValue) }
+        guard !selected.isEmpty, selected.count < kinds.count else { return label }
+        return selected.map(\.label).joined(separator: " / ")
+    }
+
     var symbol: String? { self == .favorite ? "heart.fill" : nil }
 
     var kinds: Set<FormatKind> {

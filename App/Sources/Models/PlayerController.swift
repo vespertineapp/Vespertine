@@ -158,9 +158,8 @@ final class PlayerController {
         (buffering && !playsWhileBuffering && state != .paused) || (requested != nil && current.map { shares.isNetwork($0.track) } == true)
     }
     var canCancelLoading: Bool { loading && requested != nil }
-    /// A song is on its way to the output: asked for and not playing yet, or playing or paused before its signal path is
-    /// known. Not once the queue has played to its end or playback was stopped: nothing is being prepared then.
-    var preparingOutput: Bool { requested != nil || state != .stopped }
+    /// A paused song can keep its place after the device has been released.
+    var preparingOutput: Bool { requested != nil || state == .playing }
     var upcoming: ArraySlice<QueueEntry> {
         guard let i = currentIndex, i + 1 < queue.count else { return [] }
         return queue[(i + 1)...]

@@ -1,11 +1,14 @@
 import AppKit
 import Observation
 import SwiftUI
+import VespertineLibrary
 
 @Observable @MainActor
 final class LibraryStartup {
     var model: AppModel?
     var error: String?
+    private(set) var opening = false
+    private(set) var backupFailed = false
     private var selectedDirectory: URL?
     /// The app's one startup, for what runs outside its windows (Shortcuts' actions).
     private(set) static weak var current: LibraryStartup?
@@ -20,10 +23,36 @@ final class LibraryStartup {
         open()
     }
 
-    func open(at directory: URL? = nil) {
+    func open(at directory: URL? = nil, withoutBackup: Bool = false) {
+        guard !opening, model == nil, !withoutBackup || backupFailed else { return }
         if let directory { selectedDirectory = directory }
-        do { model = try AppModel(dataDirectory: selectedDirectory); error = nil }
-        catch { self.error = error.localizedDescription }
+        let selected = selectedDirectory
+        opening = true
+        error = nil
+        backupFailed = false
+        Task {
+            defer { opening = false }
+            let (folder, database) = await Self.prepare(at: selected, withoutBackup: withoutBackup)
+            // Retry and Continue apply to this library, even if another
+            // instance has changed the preferred folder in the meantime.
+            selectedDirectory = folder
+            do {
+                model = try AppModel(dataDirectory: folder, openedDatabase: database.get())
+            } catch {
+                backupFailed = error is LibraryDatabase.SnapshotFailure
+                self.error = error.localizedDescription
+            }
+        }
+    }
+
+    static func prepare(at selected: URL?, withoutBackup: Bool = false) async -> (URL, Result<LibraryDatabase, Error>) {
+        await Task.detached(priority: .userInitiated) {
+            let folder = AppSettings.libraryDirectory(dataDirectory: selected)
+            return (folder, Result {
+                try LibraryDatabase(url: folder.appendingPathComponent("Library.sqlite"),
+                                    allowUpgradeWithoutBackup: withoutBackup)
+            })
+        }.value
     }
 
     func chooseLibrary() {
@@ -42,12 +71,22 @@ struct LibraryRecoveryView: View {
     let startup: LibraryStartup
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Couldn’t open the library").font(.title)
+            if startup.backupFailed {
+                Text("Couldn’t save a library backup. Free up space and retry, or continue the upgrade without a backup.")
+            } else {
+                Text("Couldn’t open the library").font(.title)
+            }
             (startup.error.map { Text($0) } ?? Text("An unexpected library error occurred.")).textSelection(.enabled)
-            Text("Your existing files have been preserved. Retry after reconnecting the drive or choose another library folder.")
+            if !startup.backupFailed {
+                Text("Your existing files have been preserved. Retry after reconnecting the drive or choose another library folder.")
+            }
             HStack {
                 Button("Retry") { startup.open() }
-                Button("Choose Library…") { startup.chooseLibrary() }
+                if startup.backupFailed {
+                    Button("Continue") { startup.open(withoutBackup: true) }
+                } else {
+                    Button("Choose Library…") { startup.chooseLibrary() }
+                }
                 Button("Quit") { NSApp.terminate(nil) }
             }
         }.padding(32).frame(minWidth: 560, minHeight: 240)
@@ -59,6 +98,8 @@ struct LibraryContent<Content: View>: View {
     @ViewBuilder let content: (AppModel) -> Content
     var body: some View {
         if let model = startup.model { content(model) }
-        else { LibraryRecoveryView(startup: startup) }
+        else if startup.opening {
+            ProgressView("Opening library…").padding(32).frame(minWidth: 320, minHeight: 160)
+        } else { LibraryRecoveryView(startup: startup) }
     }
 }

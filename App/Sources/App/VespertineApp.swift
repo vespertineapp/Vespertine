@@ -101,7 +101,7 @@ struct VespertineApp: App {
             .background(DarkWindowAppearance())
         } label: {
             if let model = startup.model { MenuBarLabel().environment(model) }
-            else { Image(systemName: "exclamationmark.triangle") }
+            else { Image(systemName: startup.opening ? "hourglass" : "exclamationmark.triangle") }
         }
         .menuBarExtraStyle(.window)
 

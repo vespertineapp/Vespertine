@@ -10,7 +10,7 @@
 // the speaker-group fold use). `limitedFrames` counts the frames changed, for the signal path. ReplayGain is applied later:
 // a song it turns down has that much more room, one it turns up that much less.
 //
-// A decoder that can compare its two mixes (JOC) gets `SceneGuardDecoder`, which compares as it does: the level matching
+// A decoder that can compare its two mixes (JOC or TrueHD) gets `SceneGuardDecoder`, which compares as it does: the level matching
 // compares the mixes as decoded, before the guard, and the guard acts on what is heard. A mix chosen during ordinary playback
 // continues from a second decoder started near the playhead (`SceneMixDecoding.continuation`). Through the guard, that one
 // starts a little earlier and runs a limiter of its own up to the frame, so from there it hands out this guard's samples bit
@@ -58,12 +58,12 @@ class PeakGuardDecoder: NSObject, PCMDecoding, PeakLimitReporting, ConcealingDec
     var concealedFrames: Int { (inner as? ConcealingDecoder)?.concealedFrames ?? 0 }
     var handoffs: SceneHandoffs { (inner as? SceneRecoveryReporting)?.handoffs ?? SceneHandoffs() }
 
-    /// Codecs whose decode here can pass full scale: Dolby's lossy ones. TrueHD is lossless integer PCM and can't; other
-    /// lossy codecs are left as they have always played.
+    /// Guard lossy Dolby PCM by codec. A TrueHD bed is lossless, but its
+    /// object renderer can scale that bed for comparison, recovery and seeks.
     static let codecs: Set<String> = ["Dolby Digital", "Dolby Digital Plus", DolbyAtmos.codecName, DolbyAC4.channelCodec, DolbyAC4.objectCodec, DolbyAC4.directCodec]
 
-    static func guards(codec: String, encoding: SourceFormat.Encoding, mode: OutputPlan.Mode) -> Bool {
-        mode == .pcm && encoding == .lossy && codecs.contains(codec)
+    static func guards(codec: String, encoding: SourceFormat.Encoding, mode: OutputPlan.Mode, rendersTrueHD: Bool = false) -> Bool {
+        mode == .pcm && (rendersTrueHD || (encoding == .lossy && codecs.contains(codec)))
     }
 
     /// `decoder` guarded, when its output is planar float (every Dolby decoder here); otherwise as it is. One that can compare
@@ -234,6 +234,7 @@ final class SceneGuardDecoder: PeakGuardDecoder, SceneMixDecoding {
     }
 
     var canCompare: Bool { scene.canCompare }
+    var catchingUp: Bool { scene.catchingUp }
     var comparison: SceneComparison { scene.comparison }
     func continuation(at frame: Int64) throws -> SceneMixDecoding? { try continued(scene, at: frame) }
 }

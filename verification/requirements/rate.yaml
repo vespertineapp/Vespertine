@@ -69,27 +69,27 @@
   claim: CLAIMS.md#dop-plan
   source:
     doc: "Vespertine docs/FEATURES.md"
-    version: "98cad1a"
+    version: "1.5 output formats"
     section: "line 77"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 77, from: "On a DAC marked DoP-capable, DSD is packed into DoP frames when the DAC supports the carrier rate.", to: "Otherwise it becomes high-rate PCM" }
-  requirement: "When the device is marked as decoding DoP and offers the carrier rate, DSD is planned as DoP at the carrier rate."
-  quote_sha256: 21d228590e49464a137f8d54ad2393667a2ed671c3148f667d09883cade40ea7
+    cache: { repo: docs/FEATURES.md, lines: 77, from: "DoP needs permission for the DAC, exclusive access and a carrier of at least 24 bits at the required rate for all source channels.", to: "high-rate PCM" }
+  requirement: "For eligible DSD playback, DoP requires permission, exclusive access and a carrier depth of at least 24 bits at the required rate for all source channels."
+  quote_sha256: 1cc0b7147b52ce314c063abd7b81af7c42b5ab09f9bdc3b6709973ca2545224e
   kind: vespertine-rule
   testable: true
-  gap: "\"Supports the carrier rate\" could also take in the bit depth: DoP needs 24-bit samples, and the docs don't mention a device that offers the rate only at 16 bits. Tests should use devices that offer 24-bit or deeper integer formats."
+  gap: "The planner contract assumes exclusive access and no processing that requires PCM."
   interface: "contracts/rate-plan.md (planDSD)"
 
 - id: RATE-006
   claim: CLAIMS.md#rate-native
   source:
     doc: "Vespertine docs/FEATURES.md"
-    version: "98cad1a"
+    version: "1.5 output formats"
     section: "line 57"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 57, from: "Vespertine switches the DAC to each track's native rate.", to: "Vespertine switches the DAC to each track's native rate." }
-  requirement: "With the match-source policy, when the device offers the source's rate, that rate is chosen."
-  quote_sha256: a5464bcc6d3545acb27e37a0cad586545fad8715fd05010c98dfc9e7a54e4f78
+    cache: { repo: docs/FEATURES.md, lines: 57, from: "By default Vespertine requests the track’s native rate when the output supports the required channels at that rate.", to: "By default Vespertine requests the track’s native rate when the output supports the required channels at that rate." }
+  requirement: "With the match-source policy, when the device offers the source's rate for the required channels, that rate is chosen."
+  quote_sha256: 638ce549f6ca1d1fcbb100506ecdf6ffb3eaa2e8bd70c738aebab68e73c28e1d
   kind: vespertine-rule
   testable: true
   gap: ""
@@ -99,45 +99,45 @@
   claim: CLAIMS.md#rate-planner-order
   source:
     doc: "Vespertine docs/FEATURES.md"
-    version: "98cad1a"
+    version: "1.5 output formats"
     section: "line 57"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 57, from: "The planner prefers the same rate family, then a higher rate, then an integer divisor at least half the device's top rate, then the device's top rate.", to: "then the device's top rate." }
+    cache: { repo: docs/FEATURES.md, lines: 57, from: "The planner prefers an integer multiple of the source rate, then the next higher rate, then an integer divisor at least half the device's top rate, then the device's top rate.", to: "then the device's top rate." }
   requirement: "With the match-source policy, when the source rate isn't offered but an integer multiple of it is (twice, four times, …), an integer multiple is chosen."
-  quote_sha256: d168af95e0d3395226f6c374a41038c0143e4df2f92e3483821ef0bdf47a09fc
+  quote_sha256: 409fe1f5fc82e7359664884814c06749fe502e3209c9596ca71825f06caf687e
   kind: vespertine-rule
   testable: true
-  gap: "\"Same rate family\" is read as an integer multiple of the source rate, since the sentence lists higher rates and integer divisors after it. The docs don't say which multiple when several are offered; tests may not require a particular one."
+  gap: "The choice between several integer multiples is unspecified."
   interface: "contracts/rate-plan.md (chooseRate)"
 
 - id: RATE-008
   claim: CLAIMS.md#rate-planner-order
   source:
     doc: "Vespertine docs/FEATURES.md"
-    version: "98cad1a"
+    version: "1.5 output formats"
     section: "line 57"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 57, from: "The planner prefers the same rate family, then a higher rate, then an integer divisor at least half the device's top rate, then the device's top rate.", to: "then the device's top rate." }
+    cache: { repo: docs/FEATURES.md, lines: 57, from: "The planner prefers an integer multiple of the source rate, then the next higher rate, then an integer divisor at least half the device's top rate, then the device's top rate.", to: "then the device's top rate." }
   requirement: "With the match-source policy, when neither the source rate nor an integer multiple is offered but some offered rate is higher than the source rate, a higher rate is chosen."
-  quote_sha256: d168af95e0d3395226f6c374a41038c0143e4df2f92e3483821ef0bdf47a09fc
+  quote_sha256: 409fe1f5fc82e7359664884814c06749fe502e3209c9596ca71825f06caf687e
   kind: vespertine-rule
   testable: true
-  gap: "Which higher rate, when several are offered, isn't said; tests may not require a particular one."
+  gap: ""
   interface: "contracts/rate-plan.md (chooseRate)"
 
 - id: RATE-009
   claim: CLAIMS.md#rate-planner-order
   source:
     doc: "Vespertine docs/FEATURES.md"
-    version: "98cad1a"
+    version: "1.5 output formats"
     section: "line 57"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 57, from: "The planner prefers the same rate family, then a higher rate, then an integer divisor at least half the device's top rate, then the device's top rate.", to: "then the device's top rate." }
+    cache: { repo: docs/FEATURES.md, lines: 57, from: "The planner prefers an integer multiple of the source rate, then the next higher rate, then an integer divisor at least half the device's top rate, then the device's top rate.", to: "then the device's top rate." }
   requirement: "With the match-source policy and every offered rate below the source rate, the largest offered exact divisor at least half the highest offered rate is chosen; with no such divisor, the highest offered rate."
-  quote_sha256: d168af95e0d3395226f6c374a41038c0143e4df2f92e3483821ef0bdf47a09fc
+  quote_sha256: 409fe1f5fc82e7359664884814c06749fe502e3209c9596ca71825f06caf687e
   kind: vespertine-rule
   testable: true
-  gap: "Which divisor, when several qualify, isn't said. What happens when no offered rate is a multiple, higher, or a divisor isn't said either. Tests may not require either. Changed 2026-10-15 (docs/FEATURES.md:57): a divisor far below the device's top rate (176.4 kHz to 44.1 kHz on a 96 kHz-max DAC) cut the bandwidth for no reason."
+  gap: "The choice between several eligible divisors is unspecified."
   interface: "contracts/rate-plan.md (chooseRate)"
 
 - id: RATE-010

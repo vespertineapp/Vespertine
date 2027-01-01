@@ -21,6 +21,7 @@ private final class SceneMemoryDecoder: NSObject, SceneMixDecoding {
     let asked: Locked<[Int64]>
     private(set) var position: AVAudioFramePosition = 0
     var canCompare: Bool { true }
+    var catchingUp = false
     var length: AVAudioFramePosition { AVAudioFramePosition(planes[0].count) }
     var sourceFormat: AVAudioFormat { processingFormat }
     var inputSource: InputSource { InputSource(data: Data()) }
@@ -72,6 +73,35 @@ struct PeakGuardSceneTests {
             let left: AVAudioFramePosition = AVAudioFramePosition(frame) - decoder.position
             try decoder.decode(into: buffer, length: AVAudioFrameCount(min(1_000, left)))
             if buffer.frameLength == 0 { break }
+        }
+    }
+
+    @Test("The guard follows seek leads and limits scaled scene peaks after a seek")
+    func lead() throws {
+        let inner = SceneMemoryDecoder(Self.peaks())
+        let scene = try #require(PeakGuardDecoder.wrap(inner, gain: 1) as? SceneMixDecoding)
+        try scene.seek(to: 4500)
+        inner.catchingUp = true
+        #expect(scene.catchingUp)
+        let samples = try PeakGuardTests.readAll(scene)
+        #expect(samples[0].count == inner.planes[0].count - 4500)
+        #expect(samples[0].map(abs).max()! <= 1)
+        #expect((scene as? PeakLimitReporting)?.limitedFrames ?? 0 > 0)
+        inner.catchingUp = false
+        #expect(!scene.catchingUp)
+    }
+
+    @Test("TrueHD guards the local render and leaves the lossless bed alone", .enabled(if: TrueHDScene.available))
+    func trueHD() throws {
+        let url = try #require(TrueHDScene.url)
+        for render in [false, true] {
+            let source = try SourceOpener.probe(url, renderTrueHDObjects: render)
+            let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000,
+                                  physicalBitDepth: 32, channels: source.format.channels, dsdConvertedToPCM: false, reason: "")
+            let decoder = try SourceOpener.decoder(for: source, plan: plan, item: PlayableItem(url: url))
+            defer { try? decoder.close() }
+            #expect((decoder is PeakLimitReporting) == render)
+            #expect((decoder is SceneMixDecoding) == render)
         }
     }
 

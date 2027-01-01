@@ -827,17 +827,7 @@ struct IdleDevicePanel: View {
                         Text("\(d.profile.tag) · \(d.manufacturer)").font(Typeface.mono(10)).foregroundStyle(Palette.text3)
                     }
                 }
-                Button { withAnimation(.easeOut(duration: 0.15)) { showsDetails.toggle() } } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold))
-                            .rotationEffect(.degrees(showsDetails ? 90 : 0))
-                        Text("Details").font(Typeface.ui(11.5, weight: .medium))
-                    }
-                    .foregroundStyle(Palette.text2)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                if showsDetails {
+                DisclosureGroup(isExpanded: $showsDetails) {
                     Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
                         GridRow { key("Sample rates"); val(d.capabilities.sampleRates.map { SampleRate.format($0) }.joined(separator: " · ") + " kHz") }
                         GridRow { key("Bit depths"); val(bitDepths(d)) }
@@ -860,6 +850,8 @@ struct IdleDevicePanel: View {
                                                               : String(localized: "Fixed", comment: "The device's volume can't be changed")) }
                         GridRow { key("DoP"); val(d.capabilities.supportsDoP ? String(localized: "Enabled", comment: "DoP is on") : String(localized: "Off", comment: "DoP is off")) }
                     }
+                } label: {
+                    Text("Details").font(Typeface.ui(11.5, weight: .medium)).foregroundStyle(Palette.text2)
                 }
                 if let note = d.profile.note {
                     Text(note).font(Typeface.ui(11.5)).foregroundStyle(Palette.text2).fixedSize(horizontal: false, vertical: true)

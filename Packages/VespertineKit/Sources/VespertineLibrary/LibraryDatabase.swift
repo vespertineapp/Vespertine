@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import Darwin
 import Foundation
 import GRDB
-import os
 import VespertineAudio
 
 public final class LibraryDatabase: Sendable {
@@ -15,10 +15,40 @@ public final class LibraryDatabase: Sendable {
     /// Whether the songs of folders, drives and network shares are left out of the queries below (see `showsFiles`).
     let filesHidden = Locked(false)
 
-    /// Opens (or creates) the library at `url`.
-    public convenience init(url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    /// A failed rollback copy leaves the working database at its old version.
+    public struct SnapshotFailure: LocalizedError {
+        public let reason: String
+        public var errorDescription: String? { reason }
+    }
+
+    public convenience init(url: URL, allowUpgradeWithoutBackup: Bool = false) throws {
+        try self.init(url: url, allowUpgradeWithoutBackup: allowUpgradeWithoutBackup) { source, destination in
+            try source.backup(to: destination)
+        }
+    }
+
+    convenience init(url: URL, allowUpgradeWithoutBackup: Bool = false,
+                     snapshot: (DatabasePool, DatabaseQueue) throws -> Void) throws {
+        let fm = FileManager.default
+        try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let url = url.resolvingSymlinksInPath()
+        // Keep the lock file in place. Removing it could split waiters across
+        // different inodes. Process exit also releases the descriptor lock.
+        let lock = open(url.path + ".upgrade.lock", O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
+        guard lock >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        defer { Darwin.close(lock) }
+        while flock(lock, LOCK_EX) != 0 {
+            // Some network and external volumes have no file locks. The library still opens there.
+            if errno == ENOTSUP || errno == EOPNOTSUPP { break }
+            if errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        }
+
+        let backup = url.deletingPathExtension().appendingPathExtension("before-1.5.sqlite")
+        try Self.cleanSnapshots(at: backup)
         var config = Configuration()
+        // A previous opener can be closing its last WAL connection after
+        // releasing the upgrade lock. Give SQLite time to finish that checkpoint.
+        config.busyMode = .timeout(1)
         config.foreignKeysEnabled = true
         config.prepareDatabase { db in
             try db.execute(sql: "PRAGMA synchronous = NORMAL")
@@ -27,38 +57,76 @@ public final class LibraryDatabase: Sendable {
         let pool = try DatabasePool(path: url.path, configuration: config)
         let applied = try pool.read { try Self.migrator.appliedIdentifiers($0) }
         if applied.contains("v28-ac4-and-dvd-audio"), !applied.contains("v29-every-genre") {
-            // No room for a copy is no reason to keep the library closed: the upgrade itself keeps everything.
-            do { try Self.saveBeforeUpgrade(pool, at: url) } catch {
-                Logger(subsystem: "org.szeremeta.vespertine.library", category: "upgrade").error(
-                    "No copy kept from before the upgrade: \(error.localizedDescription, privacy: .public)")
+            // A previous upgrade's copy cannot stand in for this one, even
+            // if this attempt runs out of space and the listener continues.
+            try Self.archiveSnapshot(at: backup)
+            if !allowUpgradeWithoutBackup {
+                do { try Self.saveBeforeUpgrade(pool, at: backup, applied: applied, snapshot: snapshot) }
+                catch let error as DatabaseError where error.resultCode == .SQLITE_FULL {
+                    // SQLite's backup API can return FULL with the message "not an error".
+                    throw SnapshotFailure(reason: CocoaError(.fileWriteOutOfSpace).localizedDescription)
+                } catch { throw SnapshotFailure(reason: error.localizedDescription) }
             }
         }
-        Self.opened(pool, at: url)
         try self.init(writer: pool)
+        Self.opened(pool, at: url)
     }
 
-    /// The 1.4.8 scanner can delete a file's original playlist entries once it sees
-    /// alternate presentations. Save a standalone database, including uncheckpointed rows.
-    private static func saveBeforeUpgrade(_ pool: DatabasePool, at url: URL) throws {
+    private static let snapshotSuffixes = ["", "-wal", "-shm", "-journal"]
+
+    private static func archiveSnapshot(at backup: URL) throws {
         let fm = FileManager.default
-        let backup = url.deletingPathExtension().appendingPathExtension("before-1.5.sqlite")
-        let temporary = backup.appendingPathExtension(UUID().uuidString)
-        defer {
-            for suffix in ["", "-wal", "-shm", "-journal"] {
-                try? fm.removeItem(atPath: temporary.path + suffix)
+        guard snapshotSuffixes.contains(where: { fm.fileExists(atPath: backup.path + $0) }) else { return }
+        let stamp = Date.now.ISO8601Format().replacingOccurrences(of: ":", with: "-")
+        let dated = backup.deletingPathExtension().appendingPathExtension("\(stamp).\(UUID().uuidString).sqlite")
+        for suffix in snapshotSuffixes where fm.fileExists(atPath: backup.path + suffix) {
+            guard try fm.attributesOfItem(atPath: backup.path + suffix)[.type] as? FileAttributeType == .typeRegular else {
+                throw CocoaError(.fileWriteFileExists)
+            }
+            try fm.moveItem(atPath: backup.path + suffix, toPath: dated.path + suffix)
+        }
+    }
+
+    /// Remove abandoned UUID copies and their journals, including orphan
+    /// journals. Leave dated copies and unrelated files alone.
+    private static func cleanSnapshots(at backup: URL) throws {
+        let fm = FileManager.default
+        let folder = backup.deletingLastPathComponent()
+        let prefix = backup.lastPathComponent + "."
+        for name in try fm.contentsOfDirectory(atPath: folder.path) where name.hasPrefix(prefix) {
+            let tail = name.dropFirst(prefix.count)
+            guard let id = UUID(uuidString: String(tail.prefix(36))), tail.hasPrefix(id.uuidString),
+                  snapshotSuffixes.contains(String(tail.dropFirst(36))) else { continue }
+            let path = folder.appendingPathComponent(name).path
+            if try fm.attributesOfItem(atPath: path)[.type] as? FileAttributeType == .typeRegular {
+                try fm.removeItem(atPath: path)
             }
         }
+    }
+
+    private static func saveBeforeUpgrade(_ pool: DatabasePool, at backup: URL, applied: Set<String>,
+                                          snapshot: (DatabasePool, DatabaseQueue) throws -> Void) throws {
+        let temporary = backup.appendingPathExtension(UUID().uuidString)
+        defer {
+            for suffix in snapshotSuffixes { try? FileManager.default.removeItem(atPath: temporary.path + suffix) }
+        }
         let copy = try DatabaseQueue(path: temporary.path)
-        try pool.backup(to: copy)
-        try copy.writeWithoutTransaction { db in
-            _ = try String.fetchOne(db, sql: "PRAGMA journal_mode = DELETE")
+        do {
+            try snapshot(pool, copy)
+            try copy.writeWithoutTransaction { db in
+                let migrations = Self.migrator
+                let expected = Set(migrations.migrations.prefix { $0 != "v29-every-genre" })
+                guard try String.fetchOne(db, sql: "PRAGMA journal_mode = DELETE") == "delete",
+                      applied == expected, try migrations.appliedIdentifiers(db) == expected else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+            }
+            try copy.close()
+        } catch {
+            try? copy.close()
+            throw error
         }
-        try copy.close()
-        if fm.fileExists(atPath: backup.path) {
-            _ = try fm.replaceItemAt(backup, withItemAt: temporary)
-        } else {
-            try fm.moveItem(at: temporary, to: backup)
-        }
+        try FileManager.default.moveItem(at: temporary, to: backup)
     }
 
     // MARK: Closing

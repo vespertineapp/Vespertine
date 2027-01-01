@@ -115,7 +115,7 @@ struct FilterBar: View {
     }
 
     private func chip(_ chip: QuickChip, _ filter: LibraryFilter) -> some View {
-        Chip(title: chip.label, symbol: chip.symbol, isOn: chip.isOn(filter)) {
+        Chip(title: chip.label(in: filter), symbol: chip.symbol, isOn: chip.isOn(filter)) {
             model.updateFilter(scope) { chip.toggle(&$0) }
         }
     }
@@ -146,28 +146,18 @@ struct QuickChipRow: View {
         let filter = model.filter(scope)
         let available = FilterAvailability(items.facts, favorite: items.favorite)
             .union(FilterAvailability(items.alsoOffering, favorite: { _ in false }))
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(.all, filter)
-                ForEach(QuickChip.formats.filter { available.offers($0, in: filter) }) { chip($0, filter) }
-                let conditions = QuickChip.conditions.filter { available.offers($0, in: filter) }
-                if !conditions.isEmpty { divider }
-                ForEach(conditions) { chip($0, filter) }
-                if scope.offersFavorites && available.offers(.favorite, in: filter) {
-                    divider
-                    chip(.favorite, filter)
-                }
-            }
-            .padding(.vertical, 1)
+        WrappingRow {
+            chip(.all, filter)
+            ForEach(QuickChip.formats.filter { available.offers($0, in: filter) }) { chip($0, filter) }
+            ForEach(QuickChip.conditions.filter { available.offers($0, in: filter) }) { chip($0, filter) }
+            if scope.offersFavorites && available.offers(.favorite, in: filter) { chip(.favorite, filter) }
         }
-    }
-
-    private var divider: some View {
-        Rectangle().fill(Palette.hairlineStrong).frame(width: 1, height: 14).padding(.horizontal, 2)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func chip(_ chip: QuickChip, _ filter: LibraryFilter) -> some View {
-        Chip(title: chip.label, symbol: chip.symbol, isOn: chip.isOn(filter)) {
+        Chip(title: chip.label(in: filter), symbol: chip.symbol, isOn: chip.isOn(filter)) {
             model.updateFilter(scope) { chip.toggle(&$0) }
         }
     }
@@ -270,11 +260,12 @@ struct FilterPanel: View {
                 .padding(.horizontal, 14).padding(.vertical, 10)
             Hairline()
             HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(facets) { f in facetRow(f, selected: f == current, count: filter[f].count) }
-                    Spacer(minLength: 0)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(facets) { f in facetRow(f, selected: f == current, count: filter[f].count) }
+                    }
+                    .padding(8)
                 }
-                .padding(8)
                 .frame(width: 176)
                 .background(Palette.panel)
                 Hairline(vertical: true)

@@ -678,3 +678,97 @@ extension SceneRecoveryTests {
         #expect(!recovery.onBed && !recovery.verifying)
     }
 }
+
+extension SceneRecoveryTests {
+    @Test("A transient shared by both mixes passes, an isolated burst or reversal does not")
+    func localAgreement() {
+        var bed = [Float](repeating: 0, count: 7680 * 12)
+        for f in 0..<7680 { bed[12 * f] = 0.01 }
+        var scene = bed
+        for f in 240..<320 { scene[12 * f] = -0.01 }
+        #expect(!SceneRecovery.consistent(scene, with: bed, gain: 1, layout: .surround714))
+        scene = bed
+        scene[6624 * 12] = 0.9
+        scene[7679 * 12 + 3] = 0.8
+        #expect(!SceneRecovery.consistent(scene, with: bed, gain: 1, layout: .surround714))
+        #expect(SceneRecovery.consistent(scene, with: scene, gain: 1, layout: .surround714))
+    }
+
+    @Test("A retry checks the last packet and leaves the gain alone on the next loss", arguments: [0, 3])
+    func lateMismatch(_ channel: Int) throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let bytes = try Data(contentsOf: url)
+        let recovery = try SceneRecovery(trueHD: false, layout: .surround714)
+        let mirror = try SceneRecovery(trueHD: false, layout: .surround714)
+        var packet = 0
+        func enqueue() throws -> [Float] {
+            let start = packet % 10 * 4096
+            packet += 1
+            let data = Array(bytes[start..<(start + 4096)])
+            try recovery.enqueue(data, frames: 1536)
+            try mirror.enqueue(data, frames: 1536)
+            return mirror.waiting()
+        }
+        for _ in 0..<5 { _ = try recovery.output(enqueue(), frames: 1536) }
+        for attempt in 1...2 {
+            _ = try enqueue()
+            _ = try recovery.output([], frames: nil)
+            while !recovery.canTry && packet < 100 {
+                _ = try enqueue()
+                _ = try recovery.output([], frames: nil)
+            }
+            try #require(recovery.canTry)
+            recovery.beginVerification(frames: 1536)
+            for index in 0..<9 {
+                let bed = try enqueue()
+                var scene = bed
+                if attempt == 2 && index == 8 {
+                    // Frame 6,624 is 480 frames into the fifth packet after warm-up.
+                    for f in 480..<1536 { scene[f * 12 + channel] = 0.8 }
+                }
+                let output = try recovery.output(scene, frames: 1536)
+                if attempt == 2 && index == 8 {
+                    #expect(output.suffix(bed.count).elementsEqual(bed))
+                }
+            }
+            #expect(recovery.handoffs.returns.count == 1)
+        }
+        let bed = try enqueue()
+        let next = try recovery.output([], frames: nil)
+        #expect(next.elementsEqual(bed))
+        #expect(recovery.measuredGain == 1)
+    }
+}
+
+extension SceneRecoveryTests {
+    @Test("A crossfade shows the incoming mix at and after the midpoint", arguments: [91, 110])
+    func overlapStatus(_ fault: Int) throws {
+        let clean = try SceneMixTests.repeatedJOC(12)
+        let damaged = try damagedJOC([fault, fault + 2], copies: 12)
+        let run = SceneMixLatencyTests.Run()
+        defer {
+            run.engine.stopAndWait()
+            for file in [clean, damaged] { try? FileManager.default.removeItem(at: file) }
+        }
+        var settings = EngineSettings()
+        settings.deviceUID = "sim-1"
+        settings.atmosBySystem = false
+        settings.transitions.enabled = true
+        settings.transitions.trimSilence = false
+        settings.transitions.crossfadeSeconds = 6
+        run.engine.update(settings: settings)
+        run.engine.setSceneMix(.objects)
+        let a = PlayableItem(url: clean), b = PlayableItem(url: damaged)
+        run.engine.nextItemProvider = { $0.id == a.id ? b : nil }
+        run.engine.play(a)
+        try #require(run.reached { $0.item?.id == a.id && $0.signalPath?.sceneMix == .objects })
+        try #require(run.reached(20) {
+            $0.item?.id == a.id && $0.signalPath?.transition?.audible == true && $0.signalPath?.channelMixHeard == false
+        })
+        #expect(run.reached(15) { snapshot in
+            guard snapshot.item?.id == b.id, snapshot.position >= max(3, Double(fault) * 0.032),
+                  snapshot.position < 5.4, let path = snapshot.signalPath else { return false }
+            return path.transition?.audible == true && path.channelMixHeard && path.sceneMix == nil
+        })
+    }
+}
