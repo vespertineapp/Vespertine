@@ -7,7 +7,7 @@ The rule everywhere: nothing is taken away without saying so. A change shows in 
 | Route | Best it carries | What Vespertine sends | Surround | Dolby Atmos |
 |---|---|---|---|---|
 | USB or Thunderbolt DAC | Whatever the DAC lists (PCM to 768 kHz, DSD as DoP) | The file's own samples at the file's own rate, bit-perfect | Every channel, on a multichannel DAC | No (plays the bed) |
-| HDMI to an AV receiver | 8 channels of 24-bit / 192 kHz PCM; Dolby Digital (Plus) as a bitstream | PCM channel for channel, or the Dolby frames untouched | Yes, discrete | Yes, from Dolby Digital Plus files, two ways (below) |
+| HDMI to an AV receiver | Up to eight PCM channels or a compatible bitstream | PCM, original frames or (in 1.5) packed TrueHD | Yes | Dolby Digital Plus or compatible TrueHD passthrough |
 | HDMI or eARC to a TV or sound bar | What the TV passes on, often less than it accepts | The same as a receiver | If the TV passes it | If the TV passes Dolby Digital Plus |
 | Sonos room (network) | Stereo, 24-bit / 48 kHz on S2 (16-bit on S1), FLAC or Apple Lossless | The file itself within that; else FLAC at 48 or 44.1 kHz, 24-bit on S2, 16-bit on S1 | No: folded to stereo | No |
 | Other network players (UPnP AV, OpenHome) | Whatever the player lists | The file itself | If the player plays the file | No |
@@ -29,14 +29,14 @@ Core Audio lets one app hold a device exclusively ("hog mode") and set its sampl
 
 A Mac's HDMI output carries up to 8 channels of PCM, and macOS shows the receiver as a Core Audio device with the channel count and rates the receiver's EDID lists. Set the speaker layout once in Audio MIDI Setup (Configure Speakers).
 
-- **Surround files** (5.1 or 7.1 FLAC, DTS-HD Master Audio and Dolby TrueHD decoded to PCM, multichannel SACD and DSD converted to PCM) go out channel for channel at the file's rate. A 7.1 file into a 5.1 room is folded by Vespertine, with the channels that have a speaker left untouched.
-- **Dolby Digital, Dolby Digital Plus and DTS** files can instead be sent as the untouched bitstream (IEC 61937) for the receiver to decode: mark the output as a receiver in its settings. Dolby Digital Plus needs HDMI; optical carries Dolby Digital and DTS only.
-- **Dolby TrueHD** (Atmos included) goes out untouched too, in MAT frames, where macOS lists a TrueHD format for the HDMI output (`mtc+`, `mtct` or `mtat`), which it does when the receiver says it takes TrueHD. Elsewhere it is decoded to PCM and the signal path says why.
-- **Dolby Atmos.** Only Atmos in Dolby Digital Plus (the kind streaming services and `.ec3` / `.m4a` files hold) can arrive as Atmos, and there are two ways. As a bitstream to an Atmos receiver, the receiver decodes the objects itself. Or macOS renders it: Vespertine hands the frames to the system renderer, which is what Apple Music does. Apple documents HDMI passthrough of Dolby formats for its own apps from macOS Sequoia on.
+- **Surround PCM.** The Mac sees the HDMI channel count. With eight slots and 5.1 speakers, the receiver may need to fold down the back pair. [Check the speaker layout](DEVICES.md#onkyo-tx-nr717).
+- **Dolby Digital, Dolby Digital Plus and DTS.** Enable **Send Dolby and DTS to a receiver** on a compatible output. Dolby Digital Plus needs HDMI. Version 1.5 adds use of advertised compressed links and passthrough of eligible raw and Matroska DTS cores. A refused link leads to local decoding.
+- **Dolby TrueHD.** Passthrough needs a compatible HDMI link. Version 1.5 adds `mtat` alongside `mtc+` and `mtct`. **Keep speakers in place** also arrives in 1.5. It packs eligible PCM as TrueHD. On the Pioneer, packing changed 176.4 and 192 kHz 5.1 to 88.2 and 96 kHz.
+- **Dolby Atmos.** A suitable receiver can decode the objects in the original bitstream. For local playback, macOS or Vespertine can render supported Dolby Digital Plus Atmos. Local rendering of supported 48 kHz TrueHD Atmos objects arrives in 1.5.
 - **Not sent untouched:** DTS-HD Master Audio. Vespertine decodes it and plays the lossless channel bed; DTS:X height objects are not rendered.
 - **A TV in the middle** often narrows the route. Many TVs accept multichannel PCM over HDMI and pass only stereo PCM or Dolby Digital on to a sound bar over optical or ARC; eARC passes multichannel PCM and Dolby Digital Plus. The Mac sees only the TV, so Vespertine can't tell what the sound bar gets.
 
-Channel-for-channel output and receiver bitstream are tested by automated tests and on one TV, not yet on a range of receivers: see [DEVICES.md](DEVICES.md).
+In [1.5 test builds](RECEIVERS.md), the Onkyo TX-NR717 and Pioneer SC-81 recognized Dolby Digital, Dolby Digital Plus and TrueHD. The checks do not establish receiver playback of Atmos objects.
 
 ## Sonos
 

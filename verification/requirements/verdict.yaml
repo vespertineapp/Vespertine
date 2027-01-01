@@ -7,9 +7,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 20"
+    section: "line 22"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 20, from: "The source is PCM", to: "no DSD is converted to PCM." }
+    cache: { repo: docs/VERIFICATION.md, lines: 22, from: "The source is PCM", to: "no DSD is converted to PCM." }
   requirement: "In PCM mode the badge is not BIT-PERFECT when the source is lossy or DSD, when the rate is converted, or when DSD is converted to PCM."
   quote_sha256: 9545e217afe30d0fa3a30b91af876701d1bcaa4e07d3888950120a5765a02cf9
   kind: vespertine-rule
@@ -22,9 +22,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 21"
+    section: "line 23"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 21, from: "The device runs at that rate.", to: "It doesn't trust its own request." }
+    cache: { repo: docs/VERIFICATION.md, lines: 23, from: "The device runs at that rate.", to: "It doesn't trust its own request." }
   requirement: "In PCM mode the badge is not BIT-PERFECT unless the nominal rate read back from the device equals the source's sample rate. The requested rate doesn't count."
   quote_sha256: b4f36fae4d657aa460c95942c33c1e5cbb39c2d4805dc5c453e62e85e9836dc4
   kind: vespertine-rule
@@ -37,9 +37,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 21"
+    section: "line 23"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 21, from: "The device runs at that rate.", to: "It doesn't trust its own request." }
+    cache: { repo: docs/VERIFICATION.md, lines: 23, from: "The device runs at that rate.", to: "It doesn't trust its own request." }
   requirement: "When the nominal rate or the physical format could not be read back, the badge is not BIT-PERFECT, NATIVE DSD · DoP or BITSTREAM: an unconfirmed format is not trusted."
   quote_sha256: b4f36fae4d657aa460c95942c33c1e5cbb39c2d4805dc5c453e62e85e9836dc4
   kind: vespertine-rule
@@ -52,9 +52,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "lines 22-24"
+    section: "lines 24-26"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: [22, 24], from: "The device's physical format holds the whole sample.", to: "A float device needs a full 32-bit float." }
+    cache: { repo: docs/VERIFICATION.md, lines: [24, 26], from: "The device's physical format holds the whole sample.", to: "A float device needs a full 32-bit float." }
   requirement: "In PCM mode the badge is not BIT-PERFECT when an integer physical format has fewer bits than the source, or when a floating-point physical format has fewer than 32 bits."
   quote_sha256: 25b9e59d1fa44328e7d4d390a943b530c9f30708f6bf1a52b283abee3d949b2a
   kind: vespertine-rule
@@ -67,9 +67,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 25"
+    section: "line 27"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 25, from: "In the normal float pipeline, up to 24 bits pass through exactly.", to: "DACs that offer an integer format." }
+    cache: { repo: docs/VERIFICATION.md, lines: 27, from: "In the normal float pipeline, up to 24 bits pass through exactly.", to: "DACs that offer an integer format." }
   requirement: "In PCM mode a source deeper than 24 bits is BIT-PERFECT only with integer mode in effect; without it, the badge is not BIT-PERFECT."
   quote_sha256: 0f283f468b721f5dcb5049135d97bc2d960a339b7a301c2041f9760988c5a6f2
   kind: vespertine-rule
@@ -82,9 +82,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "lines 26-29"
+    section: "lines 28-31"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: [26, 29], from: "No gain is applied anywhere in software.", to: "ReplayGain must be off or at 0 dB." }
+    cache: { repo: docs/VERIFICATION.md, lines: [28, 31], from: "No gain is applied anywhere in software.", to: "ReplayGain must be off or at 0 dB." }
   requirement: "The badge is not BIT-PERFECT, NATIVE DSD · DoP or BITSTREAM while digital volume or ReplayGain applies any gain other than exactly 0 dB. Hardware or fixed volume, and digital volume or ReplayGain at 0 dB, are allowed."
   quote_sha256: 4f256aa44c3b2812c76ad75d89846524950ccf2d4c3f722f56191dad86aca9f5
   kind: vespertine-rule
@@ -97,9 +97,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 30"
+    section: "line 32"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 30, from: "No spatial or channel processing is applied.", to: "at least as many channels as the file." }
+    cache: { repo: docs/VERIFICATION.md, lines: 32, from: "No spatial or channel processing is applied.", to: "at least as many channels as the file." }
   requirement: "No BIT-PERFECT, NATIVE DSD · DoP or BITSTREAM badge with spatial audio on, channels sent differing from the file's (except a multichannel file placed unmixed on more outputs), or a device carrying fewer channels."
   quote_sha256: 009a9b6b26466c0e980a16c9e12671ba6dcfb066284c468f1b9c8eccbee83e77
   kind: vespertine-rule
@@ -112,9 +112,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "lines 31-33"
+    section: "lines 33-35"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: [31, 33], from: "Nothing else is mixed in.", to: "or no other app is playing to it at the same moment." }
+    cache: { repo: docs/VERIFICATION.md, lines: [33, 35], from: "Nothing else is mixed in.", to: "or no other app is playing to it at the same moment." }
   requirement: "The badge is not BIT-PERFECT, NATIVE DSD · DoP or BITSTREAM when another app is playing to the device, unless the player holds the device exclusively."
   quote_sha256: 21eb766bcb6640b6653ea56ac5b6de0ce6b837a99769603fc18b556ddfd890c7
   kind: vespertine-rule
@@ -144,9 +144,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 35"
+    section: "line 37"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 35, from: "Bluetooth devices never can", to: "AirPlay can't either." }
+    cache: { repo: docs/VERIFICATION.md, lines: 37, from: "Bluetooth devices never can", to: "AirPlay can't either." }
   requirement: "On a Bluetooth device (AirPods Max over Bluetooth included) or an AirPlay device the badge is never BIT-PERFECT, NATIVE DSD · DoP or BITSTREAM."
   quote_sha256: 4c7a8f6461c4bfca243714c4608391e8b69d7354d4a2b267fddbef29a07ec7e5
   kind: vespertine-rule
@@ -159,9 +159,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "1.5 receiver output"
-    section: "line 47"
+    section: "line 55"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 47, from: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT.", to: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT." }
+    cache: { repo: docs/FEATURES.md, lines: 55, from: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT.", to: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT." }
   requirement: "On the computer's built-in speakers, a virtual device or an aggregate device the badge is never BIT-PERFECT."
   quote_sha256: 45f554142f8b34e64fc8a8765a55e873fd250b190d770ac9c9c47692c8bbcfb7
   kind: vespertine-rule
@@ -174,9 +174,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 36"
+    section: "line 38"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 36, from: "The one exception is AirPods Max with the USB-C cable connected.", to: "treats 48 kHz files as bit-perfect on that device." }
+    cache: { repo: docs/VERIFICATION.md, lines: 38, from: "The one exception is AirPods Max with the USB-C cable connected.", to: "treats 48 kHz files as bit-perfect on that device." }
   requirement: "AirPods Max with the USB-C cable connected can be bit-perfect: a 48 kHz file that meets every other condition gets BIT-PERFECT on them."
   quote_sha256: 541df264aba6414d5748de1d81e1e2f213c66e187325ec5c1d10ac97a1924a58
   kind: vespertine-rule
@@ -204,9 +204,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 103"
+    section: "line 111"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 103, from: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER.", to: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER." }
+    cache: { repo: docs/FEATURES.md, lines: 111, from: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER.", to: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER." }
   requirement: "On a PCM path that would otherwise be BIT-PERFECT, an active equalizer preset makes the badge exactly \"EQUALIZER\"."
   quote_sha256: 91af30f470ee9e93f90067b89d53ec5a14391dd891da113421239b9cc2c5486f
   kind: vespertine-rule
@@ -219,9 +219,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 38"
+    section: "line 40"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 38, from: "If any condition fails, the badge says what changed instead of BIT-PERFECT.", to: "If any condition fails, the badge says what changed instead of BIT-PERFECT." }
+    cache: { repo: docs/VERIFICATION.md, lines: 40, from: "If any condition fails, the badge says what changed instead of BIT-PERFECT.", to: "If any condition fails, the badge says what changed instead of BIT-PERFECT." }
   requirement: "A lossless PCM file at its own rate, on a device that can be bit-perfect, with every condition of BPV-001 to BPV-011 met and no frames concealed, gets exactly \"BIT-PERFECT\"."
   quote_sha256: f9f78bf653a7a25e6e98c77538303fb23eb3e903febc576e14386784ce10bff4
   kind: vespertine-rule
@@ -264,9 +264,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 49"
+    section: "line 57"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 49, from: "Integer mode needs exclusive access", to: "non-mixable 32-bit integer format." }
+    cache: { repo: docs/FEATURES.md, lines: 57, from: "Integer mode needs exclusive access", to: "non-mixable 32-bit integer format." }
   requirement: "Integer mode is in effect only while the player holds the device exclusively (BPV-009); a path with integer mode in effect and the device not held doesn't occur. Without exclusive access the player uses the 32-bit float path."
   quote_sha256: 4c2c4bf8e93578c6dd0e3ce1a32a8976e58cf43e10716dddd233172a8cf4e4d6
   kind: vespertine-rule

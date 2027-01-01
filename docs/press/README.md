@@ -2,7 +2,9 @@
 
 Vespertine is the free, open-source Mac player for surround and hi-res music collections. Lead with SACD images and extracted SACD 5.1 tracks, DTS CDs, DTS-HD MA, TrueHD and Atmos files in one library, with Spatial Audio on AirPods (head-tracked where macOS provides it). The source is GPL and the signal-path conditions and tests are public.
 
-Channel-for-channel output and receiver bitstream are tested on one AV receiver, an Onkyo TX-NR717 over HDMI, and one Sony TV (see docs/DEVICES.md), and untested on multichannel USB DACs; reports wanted. SACD ISO playback is new in 0.11.0. The interface is translated into 44 languages besides English; translations welcome corrections. PCM playback has been tested up to 768 kHz and DSD256 on a Fosi Audio ZD3, and up to 384 kHz and DSD128 on a FiiO K11 (developer reports). DSD file support is not proof of native DoP playback at every rate. Hi-res analysis is a feature other players offer too. Use the [feature details](../FEATURES.md), [verification guide](../VERIFICATION.md) and [comparison sources](../COMPARISON.md) when writing claims.
+[Tests before the final 1.5 output fixes](../RECEIVERS.md) verified Dolby TrueHD, Dolby Digital and Dolby Digital Plus on the Onkyo TX-NR717 and Pioneer SC-81. With **Keep speakers in place**, coming in 1.5, stereo stayed in order on 36 of 36 Pioneer starts. A listener verified AC-4 5.1 decoded to PCM on the Onkyo. The KA15 ran at all three DoP carrier rates through DSD256.
+
+SACD ISO playback is new in 0.11.0. The interface is translated into 44 languages besides English. Corrections are welcome. PCM playback has been tested up to 768 kHz and DSD256 on a Fosi Audio ZD3, and up to 384 kHz and DSD128 on a FiiO K11 (developer reports). DSD file support is not proof of native DoP playback at every rate. Hi-res analysis is a feature other players offer too. Use the [feature details](../FEATURES.md), [verification guide](../VERIFICATION.md) and [comparison sources](../COMPARISON.md) when writing claims.
 
 Each image covers one feature at three sizes:
 

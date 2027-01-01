@@ -61,9 +61,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 7"
+    section: "line 9"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 7, from: "DST is decoded to the original DSD", to: "DST is decoded to the original DSD" }
+    cache: { repo: docs/FEATURES.md, lines: 9, from: "DST is decoded to the original DSD", to: "DST is decoded to the original DSD" }
   requirement: "DST decoding is lossless: each fixture frame decodes to exactly the DSD it was encoded from."
   quote_sha256: 0a4a380315ed112e31d46f04cd71f06fd4eb5791178a8bda2d632dfc7fd98182
   kind: vespertine-rule

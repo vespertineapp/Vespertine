@@ -107,9 +107,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 60"
+    section: "line 62"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 60, from: "DSF and DSDIFF DSD bits survive DoP packing exactly", to: "DSF and DSDIFF DSD bits survive DoP packing exactly" }
+    cache: { repo: docs/VERIFICATION.md, lines: 62, from: "DSF and DSDIFF DSD bits survive DoP packing exactly", to: "DSF and DSDIFF DSD bits survive DoP packing exactly" }
   requirement: "Packing carries every DSD bit exactly once: per channel, the output has one sample per two input bytes, and no DSD bit is dropped, repeated, inverted or moved."
   quote_sha256: 48e296858551079020e3b525e5f82a7d774f75a632c8f57a543d4ce0edaf036f
   kind: vespertine-rule

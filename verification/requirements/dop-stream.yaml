@@ -71,9 +71,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 63"
+    section: "line 65"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 63, from: "mute and rebuffering never alter or skip music", to: "where playback is actually held" }
+    cache: { repo: docs/VERIFICATION.md, lines: 65, from: "mute and rebuffering never alter or skip music", to: "where playback is actually held" }
   requirement: "Silence frames go out only where playback is held: while muted, or when no written music remains. One exception is allowed, see gap."
   quote_sha256: 68de57b5fc481ef6014697b41409a3af28a71429101e03f15186dc2e054128b1
   kind: vespertine-rule
@@ -101,9 +101,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 105"
+    section: "line 113"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 105, from: "EQ does not process DoP", to: "EQ does not process DoP" }
+    cache: { repo: docs/FEATURES.md, lines: 113, from: "EQ does not process DoP", to: "EQ does not process DoP" }
   requirement: "A software gain other than 1.0, or the equalizer turned on, leaves DoP output unchanged: the same frames come out as with unity gain and no equalizer."
   quote_sha256: 572ce6e690e171601522597920d2482669acfbb4f5482d27c0a6bf75d3bf0813
   kind: vespertine-rule
