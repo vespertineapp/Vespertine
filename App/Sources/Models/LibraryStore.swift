@@ -246,7 +246,7 @@ final class LibraryStore {
             self.copyCountsReady = true
             if self.copyCounts != counts { self.copyCounts = counts }
             self.copyCountsCurrent = true
-            self.countFilesListedWithTheirSong()
+            await self.countFilesListedWithTheirSong()
         }
     }
 
@@ -256,9 +256,12 @@ final class LibraryStore {
 
     /// Only albums in several copies or editions can hold a song more than once: just those are read, grouped as the Songs
     /// page groups them (`songs(listing:)`), and the files beyond one per song counted.
-    private func countFilesListedWithTheirSong() {
+    private func countFilesListedWithTheirSong() async {
         let keys = Set(copyCounts.keys).union(combinesVersions ? Set(editions.keys) : [])
-        var tracks = keys.isEmpty ? [] : self.tracks(albumKeys: keys.sorted())
+        let database = database
+        // Read away from the main thread: a large collection in several copies is thousands of songs.
+        var tracks = keys.isEmpty ? [] : await Task.detached(priority: .utility) { (try? database.tracks(albumKeys: keys.sorted())) ?? [] }.value
+        guard !Task.isCancelled else { return }
         // As the Songs page lists them: a music server's songs are on its own page.
         if filesOn && !streamedAccounts.isEmpty { tracks = tracks.filter { !$0.isStreamed } }
         let extra = tracks.count - songs(listing: tracks).count
