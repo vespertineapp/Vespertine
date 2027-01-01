@@ -307,7 +307,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-IEC-03 <a id="iec-eac3-burst"></a>Dolby Digital Plus bursts
 
 - **Text:** `docs/ARCHITECTURE.md:68`: "It groups Dolby Digital Plus frames into six-block bursts of 6144 frames at four times the rate (Pd in bytes)."
-- **Text:** `docs/FEATURES.md:23`: "On HDMI and DisplayPort, Dolby Digital Plus requires a listed link."
+- **Text:** `docs/FEATURES.md:23`: "Dolby Digital Plus uses four times the source rate."
 - **Property:** E-AC-3 frames are grouped until they hold six audio blocks, then sent as one burst with Pd in bytes, padded to 6144 frames at 4× the stream rate.
 - **Governed by:** spec (IEC 61937-3; paywalled) for the burst; ATSC A/52 Annex E (public) for blocks per frame.
 - **Route:** blocked-on-source for the burst layout; oracle for payload identity.
@@ -328,16 +328,16 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-IEC-06 <a id="iec-receiver-fallback"></a>Receiver fallback
 
-- **Text:** `docs/ARCHITECTURE.md:70`: "An incomplete list, wrong rate or refusal means local decoding."
-- **Text:** `docs/ARCHITECTURE.md:72`: "A busy output can retry on a later play."
-- **Property:** an unavailable or rejected compressed link cannot send its bursts as PCM. The legacy option applies only with an empty list and excludes Dolby Digital Plus on HDMI and DisplayPort.
+- **Text:** `docs/ARCHITECTURE.md:70`: "A listed link at the wrong rate or a refused link means local decoding."
+- **Text:** `docs/ARCHITECTURE.md:72`: "Busy outputs and slow switches can retry on the next song."
+- **Property:** a listed Dolby Digital, DTS or Dolby Digital Plus link precludes sending those words over PCM. With that link absent, passthrough requires one integer stereo stream at the exact carrier rate. A transient timeout leaves the carrier eligible on the next open.
 - **Governed by:** vespertine-rule.
 - **Route:** inventory (`LinkFormatTests`, `ReceiverSessionTests`).
 
 ### CL-IEC-07 <a id="iec-packing-failure"></a>Packing failure
 
-- **Text:** `docs/ARCHITECTURE.md:86`: "The engine reopens the song at the heard position as PCM and suppresses packing for that connection."
-- **Property:** failing to produce bursts cannot hold the worker indefinitely or disable native passthrough.
+- **Text:** `docs/ARCHITECTURE.md:86`: "The engine resumes in PCM at the heard position and suspends packing until reconnection or a toggle of that output's packing switch."
+- **Property:** failing to produce bursts cannot hold the worker indefinitely or disable native passthrough. A mix with no listed native link can still be packed.
 - **Governed by:** vespertine-rule.
 - **Route:** inventory (`TrueHDPackingTests`, `ReceiverSessionTests`).
 
