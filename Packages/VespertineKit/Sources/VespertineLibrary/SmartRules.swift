@@ -166,7 +166,7 @@ public struct SmartRule: Codable, Sendable, Hashable, Identifiable {
         // of stars, and it is "is not" any (as before). A rating of 0 is no stars, and is 0.
         case .rating:
             // Rules saved before the star picker could compare the original tag directly.
-            column = (Self.number(value) ?? 0) > 5 ? "rating" : RatingStars.sql()
+            column = (Self.number(value) ?? 0) > 5 ? "rating" : "vesperStars(rating, ratingScale, filePath)"
         default: column = field.rawValue
         }
         if field == .isFavorite {

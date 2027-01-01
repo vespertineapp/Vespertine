@@ -57,13 +57,17 @@ struct SmartRatingTests {
 
     @Test("The SQL and the Swift conversion to stars agree on every stored value, 0…255 and beyond, and on none")
     func sqlMatchesSwift() throws {
-        let queue = try DatabaseQueue()
-        let values: [Int] = Array(-3...300) + [1_000, 100_000]
-        let fromSQL = try queue.read { db -> [Int?] in
-            try values.map { try Int.fetchOne(db, sql: "SELECT \(RatingStars.sql("rating")) FROM (SELECT ? AS rating)", arguments: [$0]) }
+        let queue = try LibraryDatabase.inMemory().writer
+        let values: [Int] = Array(-3...300) + [1_000, 100_000, .max]
+        for scale: RatingScale? in [.stars, .percent, .popm, nil] {
+            let fromSQL = try queue.read { db -> [Int?] in
+                try values.map {
+                    try Int.fetchOne(db, sql: "SELECT vesperStars(?, ?, 'a.flac')", arguments: [$0, scale?.rawValue])
+                }
+            }
+            #expect(fromSQL == values.map { RatingStars.count($0, scale: scale, path: "a.flac") })
         }
-        #expect(fromSQL == values.map { RatingStars.count($0) })
-        #expect(try queue.read { try Row.fetchOne($0, sql: "SELECT \(RatingStars.sql("rating")) AS stars FROM (SELECT NULL AS rating)") }?["stars"] == DatabaseValue.null)
+        #expect(try queue.read { try Int.fetchOne($0, sql: "SELECT vesperStars(NULL, 255, 'a.mp3')") } == nil)
     }
 
     @Test("Stars: what the song list showed before for 0…255 is unchanged, and within each scale more rating never means fewer stars")
@@ -96,5 +100,55 @@ struct SmartRatingTests {
         let db = try library()
         #expect(try names(db, .greaterOrEqual, "80") == Self.songs.filter { ($0.raw ?? 0) >= 80 }.map(\.name).sorted())
         #expect(try names(db, .lessOrEqual, "80") == Self.songs.filter { ($0.raw ?? 999) <= 80 }.map(\.name).sorted())
+    }
+
+    @Test("An ID3 byte stays on the same scale below 100")
+    func popm() throws {
+        let db = try LibraryDatabase.inMemory()
+        try db.writer.write { db in
+            for i in 1...5 {
+                var t = Track.stub(path: "/m/\(i).mp3")
+                t.rating = i * 51
+                try t.insert(db)
+                #expect(t.ratingStarCount == i)
+            }
+        }
+        let rules = SmartRules(rules: [SmartRule(field: .rating, op: .greaterOrEqual, value: "3")])
+        let hits = try db.tracks(in: Playlist(name: "t", smartRules: rules))
+        #expect(hits.compactMap(\.rating).sorted() == [153, 204, 255])
+    }
+
+    @Test("Read the rating's tag type and leave its raw value intact")
+    func ratingTags() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let flac = dir.appendingPathComponent("song.flac")
+        try FileManager.default.copyItem(at: ContainerLibraryTests.fixture("stereo24.flac"), to: flac)
+        try MultiValueGenreTests.setValues("RATING", ["5"], of: flac)
+        let percent = try MetadataReader.read(url: flac, artwork: nil)
+        #expect(percent.rating == 5 && percent.ratingStarCount == 1)
+        let mp3 = dir.appendingPathComponent("song.mp3")
+        var audio = try Data(contentsOf: ContainerLibraryTests.fixture("gapless.mp3"))
+        if audio.starts(with: "ID3".utf8) {
+            let size = audio[6..<10].reduce(0) { $0 * 128 + Int($1) }
+            audio.removeFirst(10 + size)
+        }
+        let db = try LibraryDatabase.inMemory()
+        try db.writer.write { db in
+            var p = percent
+            try p.insert(db)
+            for byte in [51, 102, 153, 204, 255] {
+                let body: [UInt8] = [120, 0, UInt8(byte), 0, 0, 0, 1]
+                var tag = Data("ID3".utf8) + Data([3, 0, 0, 0, 0, 0, 17]) + Data("POPM".utf8)
+                tag += Data([0, 0, 0, 7, 0, 0]) + Data(body)
+                try (tag + audio).write(to: mp3)
+                var t = try MetadataReader.read(url: mp3, artwork: nil)
+                #expect(t.rating == byte && t.ratingStarCount == byte / 51)
+                t.location += "-\(byte)"
+                try t.insert(db)
+            }
+        }
+        let rules = SmartRules(rules: [SmartRule(field: .rating, op: .equals, value: "1")])
+        #expect(try db.tracks(in: Playlist(name: "one", smartRules: rules)).compactMap(\.rating).sorted() == [5, 51])
     }
 }

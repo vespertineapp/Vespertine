@@ -109,6 +109,8 @@ public struct Track: Codable, Sendable, Hashable, Identifiable, FetchableRecord,
     public var lyrics: String?
     public var bpm: Int?
     public var rating: Int?
+    /// The raw value goes back to the file. Its scale is only for display and comparisons.
+    var ratingScale: RatingScale?
     public var isrc: String?
     public var label: String?
     public var musicBrainzReleaseID: String?
@@ -336,7 +338,7 @@ extension Track {
         composer = t.composer; genre = t.genre; genreAlias = t.genreAlias; releaseDate = t.releaseDate; year = t.year
         trackNumber = t.trackNumber; trackTotal = t.trackTotal; discNumber = t.discNumber; discTotal = t.discTotal
         compilation = t.compilation; grouping = t.grouping; comment = t.comment; lyrics = t.lyrics
-        bpm = t.bpm; rating = t.rating; isrc = t.isrc; label = t.label
+        bpm = t.bpm; rating = t.rating; ratingScale = t.ratingScale; isrc = t.isrc; label = t.label
         musicBrainzReleaseID = t.musicBrainzReleaseID; musicBrainzRecordingID = t.musicBrainzRecordingID
         titleSort = t.titleSort; artistSort = t.artistSort; albumSort = t.albumSort; albumArtistSort = t.albumArtistSort
         extraTags = t.extraTags; artworkKey = t.artworkKey

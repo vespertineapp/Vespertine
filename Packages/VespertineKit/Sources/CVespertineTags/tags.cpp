@@ -6,6 +6,10 @@
 #include "CVespertineTags.h"
 
 #include <taglib/fileref.h>
+#include <taglib/mpegfile.h>
+#include <taglib/flacfile.h>
+#include <taglib/id3v2tag.h>
+#include <taglib/xiphcomment.h>
 #include <taglib/tpropertymap.h>
 #include <taglib/tstringlist.h>
 
@@ -95,4 +99,20 @@ int nvt_property_get(const char *path, const char *key, char *buffer, int size) 
         buffer[n] = 0;
     }
     return static_cast<int>(it->second.size());
+}
+
+int nvt_rating_is_popm(const char *path) {
+    TagLib::FileRef file(path, false);
+    if (file.isNull()) return 0;
+    if (auto *mp3 = dynamic_cast<TagLib::MPEG::File *>(file.file())) {
+        const auto *tag = mp3->ID3v2Tag();
+        return tag && !tag->frameList("POPM").isEmpty();
+    }
+    if (auto *flac = dynamic_cast<TagLib::FLAC::File *>(file.file())) {
+        const auto *comment = flac->xiphComment();
+        if (comment && comment->fieldListMap().contains("RATING")) return 0;
+        const auto *tag = flac->ID3v2Tag();
+        return tag && !tag->frameList("POPM").isEmpty();
+    }
+    return 0;
 }

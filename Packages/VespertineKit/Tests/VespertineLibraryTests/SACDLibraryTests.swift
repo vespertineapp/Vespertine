@@ -114,6 +114,7 @@ struct SACDLibraryTests {
         // This build's scanner stands in for the older one that wrote the library: give it the columns its songs have
         // since (skips, v25) so it can write them. The tables and triggers of later migrations stay out until they run.
         try await writer.write { db in
+            try db.addReaderColumns()
             try db.execute(sql: "ALTER TABLE track ADD COLUMN skipCount INTEGER")
             try db.execute(sql: "ALTER TABLE track ADD COLUMN lastSkippedAt DATETIME")
         }

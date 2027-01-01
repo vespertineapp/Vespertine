@@ -132,6 +132,11 @@ public final class LibraryDatabase: Sendable {
         db.add(function: DatabaseFunction("vesperFolder", argumentCount: 1, pure: true) { values in
             String.fromDatabaseValue(values[0]).map(folderOf)
         })
+        db.add(function: DatabaseFunction("vesperStars", argumentCount: 3, pure: true) { values -> Int? in
+            guard let value = Int.fromDatabaseValue(values[0]) else { return nil }
+            let scale = Int.fromDatabaseValue(values[1]).flatMap(RatingScale.init(rawValue:))
+            return RatingStars.count(value, scale: scale, path: String.fromDatabaseValue(values[2]) ?? "")
+        })
         // Smart playlist rules on genre: whether a tag holding several genres has this one (see `Genres.split`).
         db.add(function: DatabaseFunction("vesperHasGenre", argumentCount: 2, pure: true) { values in
             guard let raw = String.fromDatabaseValue(values[0]), let name = String.fromDatabaseValue(values[1]) else { return false }
@@ -605,7 +610,18 @@ public final class LibraryDatabase: Sendable {
                 """)
         }
         m.registerMigration("v32-genre-alias") { db in
-            try db.execute(sql: "ALTER TABLE track ADD COLUMN genreAlias TEXT")
+            if try !db.columns(in: "track").contains(where: { $0.name == "genreAlias" }) {
+                try db.execute(sql: "ALTER TABLE track ADD COLUMN genreAlias TEXT")
+            }
+        }
+        m.registerMigration("v33-rating-scale") { db in
+            if try !db.columns(in: "track").contains(where: { $0.name == "ratingScale" }) {
+                try db.execute(sql: "ALTER TABLE track ADD COLUMN ratingScale INTEGER")
+            }
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO metadataRefresh (trackId)
+                SELECT id FROM track WHERE rating IS NOT NULL AND isMissing = 0
+                """)
         }
         return m
     }
@@ -1330,7 +1346,10 @@ Self.albumOrder(try Track.fetchAll(db, sql: "SELECT * FROM track WHERE filePath 
 
     func setRating(_ rating: Int?, trackIDs: [Int64]) throws {
         try writer.write { db in
-            for id in trackIDs { try db.execute(sql: "UPDATE track SET rating = ? WHERE id = ?", arguments: [rating, id]) }
+            let scale = rating.flatMap { $0 <= 5 ? RatingScale.stars.rawValue : nil }
+            for id in trackIDs {
+                try db.execute(sql: "UPDATE track SET rating = ?, ratingScale = ? WHERE id = ?", arguments: [rating, scale, id])
+            }
         }
     }
 
@@ -1677,6 +1696,7 @@ extension LibraryDatabase {
                 WHEN (SELECT lastSkippedAt FROM track WHERE id = :old) IS NULL THEN lastSkippedAt
                 WHEN lastSkippedAt IS NULL THEN (SELECT lastSkippedAt FROM track WHERE id = :old)
                 ELSE max(lastSkippedAt, (SELECT lastSkippedAt FROM track WHERE id = :old)) END,
+              ratingScale = CASE WHEN rating IS NULL THEN (SELECT ratingScale FROM track WHERE id = :old) ELSE ratingScale END,
               rating = coalesce(rating, (SELECT rating FROM track WHERE id = :old)),
               addedAt = min(addedAt, (SELECT addedAt FROM track WHERE id = :old))
             WHERE id = :new

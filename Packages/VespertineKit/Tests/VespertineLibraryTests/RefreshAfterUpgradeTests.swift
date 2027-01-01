@@ -21,7 +21,10 @@ import Testing
             }
         }
         try FileManager.default.copyItem(at: ContainerLibraryTests.fixture("dolby-streams.ts"), to: dir.appendingPathComponent("tv.ts"))
-        let db = try LibraryDatabase.inMemory()
+        let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
+        try LibraryDatabase.migrator.migrate(queue, upTo: "v28-ac4-and-dvd-audio")
+        try await queue.write { try $0.addReaderColumns() }
+        let db = try LibraryDatabase(writer: queue, migrate: false)
         let scanner = LibraryScanner(database: db, artwork: ArtworkStore(directory: dir.appendingPathComponent(".art")))
         await scanner.setSkipsNonMusic(false)
         let source = try db.addSource(LibrarySource(path: dir.path, mode: .reference, remoteURL: "smb://example.invalid/music"))
@@ -42,8 +45,6 @@ import Testing
                 entry.previous["__fields"] = nil
                 try entry.update(db)
             }
-            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier LIKE 'v29-%' OR identifier LIKE 'v30-%' OR identifier LIKE 'v31-%'")
-            try db.execute(sql: "DROP TABLE IF EXISTS metadataRefresh")
         }
         try LibraryDatabase.migrator.migrate(db.writer)
         let scan = try await scanner.scan(source)

@@ -132,6 +132,7 @@ public enum MetadataReader {
             compilation: md.isCompilation ?? false,
             grouping: md.grouping.flatMap(nonEmpty), comment: md.comment.flatMap(nonEmpty),
             lyrics: md.lyrics.flatMap(nonEmpty), bpm: md.bpm, rating: md.rating,
+            ratingScale: md.rating.map { _ in RatingScale.read(from: url) },
             isrc: md.isrc.flatMap(nonEmpty), label: label,
             musicBrainzReleaseID: md.musicBrainzReleaseID.flatMap(nonEmpty),
             musicBrainzRecordingID: md.musicBrainzRecordingID.flatMap(nonEmpty),

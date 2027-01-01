@@ -793,7 +793,10 @@ public actor LibraryScanner {
                     track.lastPlayedAt = existing.lastPlayedAt
                     track.skipCount = existing.skipCount
                     track.lastSkippedAt = existing.lastSkippedAt
-                    if track.rating == nil { track.rating = existing.rating }
+                    if track.rating == nil {
+                        track.rating = existing.rating
+                        if track.ratingScale == nil || existing.ratingScale == .stars { track.ratingScale = existing.ratingScale }
+                    }
                     // Re-read but unchanged (a forced re-read, a tag-only look): its analysis still holds.
                     let stored = existing.codec == track.codec ? try Data.fetchOne(db, sql: """
                         SELECT data FROM analysis WHERE trackId = ? AND fileSize = ? AND modifiedAt = ?

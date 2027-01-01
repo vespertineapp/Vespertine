@@ -468,7 +468,7 @@ public actor TagWriter {
             case .label: t.label = s
             case .lyrics: t.lyrics = s
             case .bpm: t.bpm = n
-            case .rating: t.rating = n
+            case .rating: t.rating = n; t.ratingScale = n.flatMap { $0 <= 5 ? .stars : nil }
             case .isrc: t.isrc = s
             case .titleSort: t.titleSort = s
             case .artistSort: t.artistSort = s

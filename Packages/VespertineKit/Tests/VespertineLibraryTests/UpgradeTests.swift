@@ -6,6 +6,14 @@ import GRDB
 import Testing
 @testable import VespertineLibrary
 
+extension Database {
+    /// Tests that use today's Track to seed an older schema need its optional columns.
+    func addReaderColumns() throws {
+        try execute(sql: "ALTER TABLE track ADD COLUMN genreAlias TEXT")
+        try execute(sql: "ALTER TABLE track ADD COLUMN ratingScale INTEGER")
+    }
+}
+
 @Suite struct UpgradeTests {
     @Test("The rollback copy includes committed WAL rows and stays at v28")
     func rollback() throws {
@@ -39,6 +47,7 @@ import Testing
         let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
         try LibraryDatabase.migrator.migrate(queue, upTo: privateBuild ? "v30-ac4-recheck" : "v28-ac4-and-dvd-audio")
         let track = try queue.write { db in
+            try db.addReaderColumns()
             var t = Track.stub(path: "/Share/song.flac")
             t.genre = "Folk"
             try t.insert(db)
@@ -63,6 +72,7 @@ import Testing
         let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
         try LibraryDatabase.migrator.migrate(queue, upTo: "v30-ac4-recheck")
         let original = try queue.write { db in
+            try db.addReaderColumns()
             var track = Track.stub(path: "/Share/edited.flac")
             track.genre = "Jazz"
             try track.insert(db)
@@ -86,6 +96,7 @@ import Testing
         let db = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
         try LibraryDatabase.migrator.migrate(db, upTo: "v28-ac4-and-dvd-audio")
         try db.write { db in
+            try db.addReaderColumns()
             for ext in ["ts", "M2TS", "mts", "m2t"] {
                 var t = Track.stub(path: "/TV/show." + ext)
                 t.codec = "Dolby Digital"
