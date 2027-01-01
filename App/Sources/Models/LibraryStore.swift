@@ -979,11 +979,11 @@ final class LibraryStore {
     @discardableResult
     func revert(_ tracks: [Track]) async -> Int {
         var restored = 0
-        for t in tracks {
-            guard let id = t.id else { continue }
-            do { if try await tagWriter.revertLastEdit(trackID: id) { restored += 1 } }
-            catch { lastError = error.localizedDescription }
-        }
+        do {
+            let result = try await tagWriter.revertLastEdits(trackIDs: tracks.compactMap(\.id))
+            restored = result.restored
+            if let error = result.failure { lastError = error.localizedDescription }
+        } catch { lastError = error.localizedDescription }
         revision += 1
         artworkRevision += 1
         return restored

@@ -89,4 +89,31 @@ struct TagEdgeTests {
         #expect(try sha(track.fileURL) == original)
         #expect(try db.tracks(ids: [track.id!]).first?.trackNumber == nil)
     }
+
+    @Test("Two presentations share one write and either one can undo it", arguments: [true, false])
+    func sharedFile(undoFromSecond: Bool) async throws {
+        let (db, writer, track, dir) = try await library()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let original = try sha(track.fileURL)
+        let second = try await db.writer.write { db in
+            var other = track
+            other.id = nil
+            other.location += "#audio-262144"
+            try other.insert(db)
+            return other
+        }
+        let result = try await writer.apply(TagEdit(fields: [.artist: "Someone"]), to: [track, second])
+        #expect(result.written == 1)
+        let entries = try await db.writer.read { try TagHistoryEntry.fetchCount($0) }
+        #expect(entries == 1)
+        let firstSave = try sha(track.fileURL)
+        _ = try await writer.apply(TagEdit(fields: [.artist: "Another"]), to: [second, track])
+        let reverted = try await writer.revertLastEdits(trackIDs: [track.id!, second.id!])
+        #expect(reverted.restored == 1 && reverted.failure == nil)
+        #expect(try sha(track.fileURL) == firstSave)
+        #expect(try await db.writer.read { try TagHistoryEntry.fetchCount($0) } == 1)
+        #expect(try await writer.revertLastEdit(trackID: (undoFromSecond ? second : track).id!))
+        #expect(try sha(track.fileURL) == original)
+        #expect(try await db.writer.read { try TagHistoryEntry.fetchCount($0) } == 0)
+    }
 }

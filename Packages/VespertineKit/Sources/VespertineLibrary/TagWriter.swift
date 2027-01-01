@@ -209,6 +209,7 @@ public actor TagWriter {
             }
         }
         var refreshIDs: [Int64] = []
+        var files = Set<String>()
         let readOnly = try Self.readOnlyShares(database.sources())
 
         for track in tracks {
@@ -226,6 +227,8 @@ public actor TagWriter {
                 result.databaseOnly += 1
                 continue
             }
+            // All presentations of a writable file share its tags, backup and undo.
+            guard files.insert(track.filePath).inserted else { continue }
             let url = track.fileURL
             do {
                 let backup = try makeBackup(of: url)
@@ -286,13 +289,43 @@ public actor TagWriter {
 
     /// Restores the tags saved before the most recent edit of `trackID`.
     public func revertLastEdit(trackID: Int64) async throws -> Bool {
+        let result = try await revertLastEdits(trackIDs: [trackID])
+        if let failure = result.failure { throw failure }
+        return result.restored == 1
+    }
+
+    /// Resolve the whole selection before undoing anything. Two selected versions must
+    /// never undo two successive saves. Library-only history belongs to its own row.
+    public func revertLastEdits(trackIDs: [Int64]) async throws -> (restored: Int, failure: (any Error)?) {
         await acquireMutation()
         defer { releaseMutation() }
         try Task.checkCancellation()
-        let entry = try await database.writer.read { db in
-            try TagHistoryEntry.filter(Column("trackId") == trackID).order(Column("editedAt").desc).fetchOne(db)
+        let edits = try await database.writer.read { db in
+            var seen = Set<Int64>()
+            return try trackIDs.compactMap { id -> (Track, TagHistoryEntry)? in
+                guard let track = try Track.fetchOne(db, key: id),
+                      let entry = try TagHistoryEntry.fetchOne(db, sql: """
+                        SELECT h.* FROM tagHistory h JOIN track t ON t.id = h.trackId
+                        WHERE h.trackId = ? OR (h.fileBackupPath IS NOT NULL AND t.filePath = ? AND ?)
+                        ORDER BY h.editedAt DESC, h.id DESC LIMIT 1
+                        """, arguments: [id, track.filePath, track.cueStartFrame == nil]),
+                      let key = entry.id, seen.insert(key).inserted else { return nil }
+                return (track, entry)
+            }
         }
-        guard let entry, let track = try database.tracks(ids: [trackID]).first else { return false }
+        var restored = 0
+        var failure: Error?
+        for (track, entry) in edits {
+            try Task.checkCancellation()
+            do {
+                if try await revert(entry, on: track) { restored += 1 }
+            } catch { failure = error }
+        }
+        return (restored, failure)
+    }
+
+    private func revert(_ entry: TagHistoryEntry, on track: Track) async throws -> Bool {
+        guard let trackID = track.id else { return false }
         if let encoded = entry.previous["__cueTrack"], let data = Data(base64Encoded: encoded) {
             let previous = try JSONDecoder().decode(Track.self, from: data)
             try await database.writer.write { db in
