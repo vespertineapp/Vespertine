@@ -191,17 +191,13 @@ final class OutputSession: @unchecked Sendable {
             // Packed TrueHD: the device is held, set to its TrueHD format and fed by the carrier (kept from the last song when
             // it is running there already). Never for a group or a Bluetooth link: the planner only packs for HDMI.
             let refused = CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
-            guard group == nil, !leavingFormatAlone, DeviceControl.acquireHog(deviceID) else { throw refused }
-            let carrier: TrueHDCarrier
-            do { carrier = try TrueHDCarrier.carrier(on: deviceID, pack: pack, rate: plan.deviceSampleRate) } catch {
-                DeviceControl.releaseHog(deviceID)
-                throw error
-            }
+            guard group == nil, !leavingFormatAlone else { throw refused }
+            let carrier = try TrueHDCarrier.carrier(on: deviceID, pack: pack, rate: plan.deviceSampleRate)
             let rate = plan.deviceSampleRate
-            guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
-                  let ctx = nrt_context_create(ring, 4096) else {
-                TrueHDCarrier.release(deviceID: deviceID, restore: true)
-                DeviceControl.releaseHog(deviceID)
+            let allocated = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels))
+            guard let ring = allocated, let ctx = nrt_context_create(ring, 4096) else {
+                if let allocated { nrt_ring_destroy(allocated) }
+                carrier.shutdown(restore: true) { DeviceControl.releaseHog(deviceID) }
                 throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
             }
             let layout = Self.routeLayout(plan: plan, speakers: nil)
@@ -596,11 +592,10 @@ final class OutputSession: @unchecked Sendable {
         if let packer, let carrier {
             // Kept for the next session (a song at another rate or channel count) unless the output is being let go.
             self.packer = nil
-            carrier.detach(packer, release: releaseHog || restoreFormat || idle)
+            carrier.detach(packer, release: releaseHog || restoreFormat || idle, releaseHog: releaseHog)
             isRunning = false
             nrt_context_destroy(context)
             nrt_ring_destroy(ring)
-            if releaseHog, deviceID != 0 { DeviceControl.releaseHog(deviceID) }
             return
         }
         stop()

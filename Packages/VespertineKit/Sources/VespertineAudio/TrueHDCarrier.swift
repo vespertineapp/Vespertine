@@ -128,30 +128,45 @@ final class TrueHDCarrier: @unchecked Sendable {
 
     // MARK: Opening
 
-    /// Carriers running now, by device (one each).
-    private static let open = OSAllocatedUnfairLock<[AudioObjectID: TrueHDCarrier]>(initialState: [:])
+    /// Serialize taking a parked device with the end of its timeout, including restoration and release.
+    /// The worker never waits for this lock. Shutdown can therefore join it while holding the lock.
+    private static let lifecycle = NSRecursiveLock()
+    nonisolated(unsafe) private static var open: [AudioObjectID: TrueHDCarrier] = [:]
 
-    /// The carrier on `deviceID` for `pack`: the running one when it has that format and rate, else a new one. Any other
-    /// carrier on the device is stopped first. The device must be held (hog) by this process.
     static func carrier(on deviceID: AudioObjectID, pack: TrueHDPack, rate: Double) throws -> TrueHDCarrier {
-        if let running = open.withLock({ $0[deviceID] }) {
-            if running.formatID == pack.formatID, abs(running.carrierRate - pack.carrierRate) < 0.5, running.stillCarries() {
-                return running
-            }
+        lifecycle.lock()
+        defer { lifecycle.unlock() }
+        guard DeviceControl.acquireHog(deviceID) else {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
+        if let running = open[deviceID] {
+            if running.formatID == pack.formatID, abs(running.carrierRate - pack.carrierRate) < 0.5,
+               running.stillCarries(), running.reserve() { return running }
             running.shutdown(restore: false)
         }
-        let carrier = try TrueHDCarrier(deviceID: deviceID, pack: pack, first: TrueHDStream(rate: rate, channels: pack.channels))
-        open.withLock { $0[deviceID] = carrier }
-        return carrier
+        do {
+            let carrier = try TrueHDCarrier(deviceID: deviceID, pack: pack, first: TrueHDStream(rate: rate, channels: pack.channels))
+            open[deviceID] = carrier
+            return carrier
+        } catch {
+            DeviceControl.releaseHog(deviceID)
+            throw error
+        }
     }
 
-    /// Stops a carrier left on `deviceID` with no session (before something else is set up on the device).
+    private func reserve() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !cancelled else { return false }
+        parkedAt = nil
+        return true
+    }
+
     static func release(deviceID: AudioObjectID, restore: Bool) {
-        guard let running = open.withLock({ $0[deviceID] }) else { return }
-        running.shutdown(restore: restore)
+        lifecycle.withLock { open[deviceID]?.shutdown(restore: restore) }
     }
 
-    static func running(on deviceID: AudioObjectID) -> TrueHDCarrier? { open.withLock { $0[deviceID] } }
+    static func running(on deviceID: AudioObjectID) -> TrueHDCarrier? { lifecycle.withLock { open[deviceID] } }
 
     private init(deviceID: AudioObjectID, pack: TrueHDPack, first: TrueHDStream) throws {
         self.deviceID = deviceID
@@ -259,7 +274,9 @@ final class TrueHDCarrier: @unchecked Sendable {
     var isAlive: Bool { lock.lock(); defer { lock.unlock() }; return !cancelled && !isShutDown }
 
     /// Stops the device's I/O and the worker. `restore`: put the device back on linear PCM (it is let go, or left idle).
-    func shutdown(restore: Bool) {
+    func shutdown(restore: Bool, release: () -> Void = {}) {
+        Self.lifecycle.lock()
+        defer { Self.lifecycle.unlock() }
         lock.lock()
         guard !isShutDown else { lock.unlock(); return }
         isShutDown = true
@@ -275,7 +292,8 @@ final class TrueHDCarrier: @unchecked Sendable {
             self.ioProcID = nil
         }
         if restore, simulated == nil { DeviceControl.restoreLinearPCM(deviceID) }
-        Self.open.withLock { if $0[deviceID] === self { $0[deviceID] = nil } }
+        if Self.open[deviceID] === self { Self.open[deviceID] = nil }
+        release()
     }
 
     // MARK: Sessions
@@ -304,15 +322,20 @@ final class TrueHDCarrier: @unchecked Sendable {
     /// The session is done with the carrier. `release`: the output is let go or left idle (stop, end of queue, another
     /// output): the carrier stops and the device goes back to linear PCM. Otherwise it keeps sending silence for the next
     /// session (the next song, at another rate or channel count), and stops by itself after `parkTimeout` without one.
-    func detach(_ a: Attachment, release: Bool) {
+    func detach(_ a: Attachment, release: Bool, releaseHog: Bool) {
+        Self.lifecycle.lock()
+        defer { Self.lifecycle.unlock() }
         lock.lock()
-        if attachment === a {
-            attachment = nil
-            parkedAt = Date()
-        }
+        guard attachment === a else { lock.unlock(); return }
+        attachment = nil
+        parkedAt = Date()
         a.carrier = nil
         lock.unlock()
-        if release { shutdown(restore: true) }
+        if release {
+            shutdown(restore: true) {
+                if releaseHog, simulated == nil { DeviceControl.releaseHog(deviceID) }
+            }
+        }
     }
 
     fileprivate func setRunning(_ a: Attachment, _ running: Bool) {
@@ -368,8 +391,7 @@ final class TrueHDCarrier: @unchecked Sendable {
             lock.unlock()
             if parkedTooLong {
                 DispatchQueue.global().async { [self] in
-                    self.shutdown(restore: true)
-                    if simulated == nil { DeviceControl.releaseHog(deviceID) }
+                    shutdown(restore: true) { if simulated == nil { DeviceControl.releaseHog(deviceID) } }
                 }
                 break
             }

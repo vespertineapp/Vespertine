@@ -509,6 +509,19 @@ struct TrueHDPackingTests {
         #expect(found.gaps >= 1, "the stall left no gap")
     }
 
+    @Test("A late shutdown or detach cannot release a replacement session's hold")
+    func staleShutdown() throws {
+        let rig = try Rig(rate: 48_000, channels: 2)
+        let next = try OutputSession(simulatingPacked: rig.plan, carrier: rig.carrier)
+        rig.session.invalidate(releaseHog: true)
+        #expect(rig.carrier.isAlive)
+        next.invalidate(releaseHog: true)
+        #expect(!rig.carrier.isAlive)
+        var releases = 0
+        rig.carrier.shutdown(restore: true) { releases += 1 }
+        #expect(releases == 0)
+    }
+
     @Test("The output lost: the session sees it, and won't start")
     func deviceLoss() throws {
         let rig = try Rig(rate: 48_000, channels: 2)
