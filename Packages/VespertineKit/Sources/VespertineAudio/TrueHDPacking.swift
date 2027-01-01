@@ -102,6 +102,8 @@ public enum TrueHDPacking {
               offered(by: device) else { return nil }
         let surround = fiveOne(source)
         guard source.channels <= 2 || surround else { return nil }
+        // 16-bit stereo already keeps its channels in order on a 16-bit link (docs/DEVICES.md), at its own rate.
+        guard surround || plan.sixteenBit != .requested else { return nil }
         let channels = surround ? 6 : 2
         let carrier441 = carrier(device: device, rate: 705_600) != nil
         let rate = packedRate(source: plan.decodedSampleRate, channels: channels, carrier441: carrier441)

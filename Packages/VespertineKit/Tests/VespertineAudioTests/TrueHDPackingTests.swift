@@ -206,6 +206,13 @@ struct TrueHDPackingTests {
         let both = Self.receiver(trueHD: [768_000, 705_600])
         let native = try #require(packed(Self.source(44_100, channels: 2, bits: 16), both))
         #expect(native.deviceSampleRate == 44_100 && native.packed?.carrierRate == 705_600 && !native.resamples)
+        // Going out as 16-bit stereo already ("Match 16-bit sources", always on for HDMI): left alone, at its own rate. 5.1 is packed.
+        for channels in [2, 6] {
+            let s = Self.source(44_100, channels: channels, bits: 16), dev = Self.receiver(trueHD: [768_000])
+            var plan = FormatPlanner.matchSixteenBit(FormatPlanner.plan(source: s, device: dev), source: s, device: dev, eligible: true)
+            plan.sixteenBit = .requested
+            #expect((TrueHDPacking.pack(plan, source: s, device: dev) == nil) == (channels == 2))
+        }
         // 5.1, side or back pair, named or not.
         let wide = [kAudioChannelLabel_Left, kAudioChannelLabel_Right, kAudioChannelLabel_Center, kAudioChannelLabel_LFEScreen,
                     kAudioChannelLabel_RearSurroundLeft, kAudioChannelLabel_RearSurroundRight]
