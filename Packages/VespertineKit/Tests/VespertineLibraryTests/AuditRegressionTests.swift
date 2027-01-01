@@ -643,6 +643,30 @@ private func cue(_ title: String = "Second", at url: URL) throws {
         #expect(try db.allTracks().map { $0.fileURL.deletingLastPathComponent().lastPathComponent } == ["managed"])
     }
 
+    @Test("A short clip opened on purpose is kept, on its own or in a referenced folder")
+    func openedClipIsKept() async throws {
+        let dir = try fixture(); defer { try? FileManager.default.removeItem(at: dir) }
+        let alone = dir.appendingPathComponent("alone"), folder = dir.appendingPathComponent("folder")
+        for f in [alone, folder] { try FileManager.default.createDirectory(at: f, withIntermediateDirectories: true) }
+        let single = alone.appendingPathComponent("sting.wav"), opened = folder.appendingPathComponent("prompt.wav")
+        for url in [single, opened, folder.appendingPathComponent("other.wav")] { try audio(url) }   // 2 s each, untagged
+        let db = try LibraryDatabase.inMemory()
+        let scanner = LibraryScanner(database: db, artwork: ArtworkStore(directory: dir.appendingPathComponent(".art")))
+        #expect(await scanner.skipsNonMusic)
+
+        // A source that is one file was chosen, not found: Finder, the Dock or the Add Folder panel.
+        let one = try await scanner.scan(db.addSource(LibrarySource(path: single.path, mode: .reference)))
+        #expect(one.added == 1 && one.skipped == 0)
+
+        // In a folder the library references, only the file that was opened joins; its neighbour stays out.
+        let source = try db.addSource(LibrarySource(path: folder.path, mode: .reference))
+        #expect(try await scanner.scan(source).skipped == 2)
+        await scanner.keepOpened(opened)
+        let again = try await scanner.scan(source)
+        #expect(again.added == 1 && again.skipped == 1)
+        #expect(Set(try db.allTracks().map(\.fileURL.lastPathComponent)) == ["sting.wav", "prompt.wav"])
+    }
+
     @Test func undoRefusesToOverwriteExternalChanges() async throws {
         let dir = try fixture(); defer { try? FileManager.default.removeItem(at: dir) }
         let url = dir.appendingPathComponent("song.wav"); try audio(url)
