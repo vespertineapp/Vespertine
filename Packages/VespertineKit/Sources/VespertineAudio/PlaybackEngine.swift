@@ -732,7 +732,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         if seconds > 0, Self.fades(session) {
             nrt_context_fade(session.context, true, UInt32(seconds * session.applied.sampleRate), true, false)
         }
-        guard !session.plan.isPassthrough || !shared.withLock({ $0.settings.attenuates(sessionDevice) }) else { return }
+        if session.plan.isPassthrough || session.applied.integerMode || session.plan.sixteenBit == .requested,
+           shared.withLock({ $0.settings.attenuates(sessionDevice) }) { return }
         nrt_context_set_muted(session.context, false)
     }
     /// Stops and releases the device, waiting (up to `timeout`) until it's done. For quitting.
@@ -775,7 +776,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         // Stop words that bypass gain now, even if the decoder thread is waiting for a file.
         let silenced = sessionLock.withLock {
             guard let session else { return false }
-            if newOutput || (session.plan.isPassthrough && settings.attenuates(sessionDevice)) {
+            let bypass = session.plan.isPassthrough || session.applied.integerMode || session.plan.sixteenBit == .requested
+            if newOutput || (bypass && settings.attenuates(sessionDevice)) {
                 nrt_context_set_muted(session.context, true)
                 return true
             }
@@ -3216,11 +3218,11 @@ public final class PlaybackEngine: @unchecked Sendable {
             return
         }
         if var pending = pending {
-            if pending.plan.isPassthrough || pending.plan.dsdConvertedToPCM ||
-                settings.bitstreamDeviceUIDs.contains(pending.device.uid) {
-                let send = settings.bitstreamDeviceUIDs.contains(pending.device.uid) && canBitstream(pending.probed, item: pending.item)
-                pending.plan = playbackPlan(pending.probed, item: pending.item, device: pending.device, bitstream: send)
-            }
+            // A gain or effect may have changed while the previous song drained.
+            guard !commandPending({ if case .settingsChanged = $0 { true } else { false } }) else { return }
+            let send = settings.bitstreamDeviceUIDs.contains(pending.device.uid) && canBitstream(pending.probed, item: pending.item)
+            pending.plan = groupPlan(for: pending.probed, device: pending.device)
+                ?? playbackPlan(pending.probed, item: pending.item, device: pending.device, bitstream: send)
             self.pending = nil
             let startedAt = Date()
             do {
