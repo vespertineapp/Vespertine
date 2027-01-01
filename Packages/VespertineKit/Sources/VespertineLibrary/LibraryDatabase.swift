@@ -24,8 +24,36 @@ public final class LibraryDatabase: Sendable {
             Self.addSortFunction(to: db)
         }
         let pool = try DatabasePool(path: url.path, configuration: config)
+        let applied = try pool.read { try Self.migrator.appliedIdentifiers($0) }
+        if applied.contains("v28-ac4-and-dvd-audio"), !applied.contains("v29-every-genre") {
+            try Self.saveBeforeUpgrade(pool, at: url)
+        }
         Self.opened(pool, at: url)
         try self.init(writer: pool)
+    }
+
+    /// The 1.4.8 scanner can delete a file's original playlist entries once it sees
+    /// alternate presentations. Save a standalone database, including uncheckpointed rows.
+    private static func saveBeforeUpgrade(_ pool: DatabasePool, at url: URL) throws {
+        let fm = FileManager.default
+        let backup = url.deletingPathExtension().appendingPathExtension("before-1.5.sqlite")
+        let temporary = backup.appendingPathExtension(UUID().uuidString)
+        defer {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                try? fm.removeItem(atPath: temporary.path + suffix)
+            }
+        }
+        let copy = try DatabaseQueue(path: temporary.path)
+        try pool.backup(to: copy)
+        try copy.writeWithoutTransaction { db in
+            _ = try String.fetchOne(db, sql: "PRAGMA journal_mode = DELETE")
+        }
+        try copy.close()
+        if fm.fileExists(atPath: backup.path) {
+            _ = try fm.replaceItemAt(backup, withItemAt: temporary)
+        } else {
+            try fm.moveItem(at: temporary, to: backup)
+        }
     }
 
     // MARK: Closing

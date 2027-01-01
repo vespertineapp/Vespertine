@@ -7,6 +7,33 @@ import Testing
 @testable import VespertineLibrary
 
 @Suite struct UpgradeTests {
+    @Test("The rollback copy includes committed WAL rows and stays at v28")
+    func rollback() throws {
+        let dir = try tempDir()
+        defer { LibraryDatabase.closeAll(under: dir); try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("Library.sqlite")
+        let old = try DatabasePool(path: url.path)
+        try LibraryDatabase.migrator.migrate(old, upTo: "v28-ac4-and-dvd-audio")
+        try old.write { db in
+            try db.execute(sql: "INSERT INTO playlist (name, createdAt) VALUES ('Old', datetime('now'))")
+        }
+        let library = try LibraryDatabase(url: url)
+        _ = try library.createPlaylist(name: "New")
+        library.close()
+        try old.close()
+        try LibraryDatabase(url: url).close()
+        let copies = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("Library.before") }
+        #expect(copies == ["Library.before-1.5.sqlite"])
+        let backup = try DatabaseQueue(path: dir.appendingPathComponent("Library.before-1.5.sqlite").path)
+        try backup.read { db in
+            let applied = try LibraryDatabase.migrator.appliedIdentifiers(db)
+            #expect(applied.contains("v28-ac4-and-dvd-audio"))
+            #expect(!applied.contains("v29-every-genre"))
+            #expect(try String.fetchAll(db, sql: "SELECT name FROM playlist WHERE name IN ('Old', 'New')") == ["Old"])
+        }
+        try backup.close()
+    }
+
     @Test("A genre refresh keeps the offline key and transition profile", arguments: [false, true])
     func dates(privateBuild: Bool) throws {
         let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
