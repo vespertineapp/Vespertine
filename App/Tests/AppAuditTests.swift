@@ -109,6 +109,21 @@ struct AppAuditTests {
         #expect(reloaded.eqAssignments["AirPods-Max-USB-2"] == reloaded.eqAssignments[uid])
         #expect(reloaded.engineSettings().equalizers.isEmpty)
     }
+    @Test("Receiver switches require an opt-in for each output UID")
+    func receiverSwitchesStayWithOutput() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("vespertine-output-\(UUID())")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { removeScratch(root) }
+        let (defaults, suite) = try scratchDefaults(in: root)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults, dataDirectory: root)
+        settings.bitstreamDeviceUIDs = ["old"]
+        settings.packTrueHDDeviceUIDs = ["old"]
+        settings.moveDeviceSettings(from: "old", to: "new")
+        #expect(settings.bitstreamDeviceUIDs == ["old"])
+        #expect(settings.packTrueHDDeviceUIDs == ["old"])
+    }
+
     @Test("A deleted reference preset stays deleted")
     func deletedReferencePresetStaysDeleted() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("vespertine-app-eq-delete-\(UUID())")
