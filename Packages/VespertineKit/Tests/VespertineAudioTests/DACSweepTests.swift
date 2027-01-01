@@ -71,9 +71,10 @@ enum SweepDAC: String, CaseIterable, Sendable {
             }
         }
         let count = DeviceQuery.channelCapacity(streams: streams.map { ($0, $0) }, configured: 0)
-        let caps = DeviceCapabilities(sampleRates: rates, physicalFormats: formats.flatMap { $0 }, outputChannels: count,
+        var caps = DeviceCapabilities(sampleRates: rates, physicalFormats: formats.flatMap { $0 }, outputChannels: count,
                                       supportsDoP: supportsDoP, speakerLayoutChannels: count > 2 ? 2 : nil,
                                       streamFormats: streams.count > 1 ? formats : nil)
+        if count > 2 { caps.speakerLabels = [kAudioChannelLabel_Left, kAudioChannelLabel_Right] }
         return OutputDevice(id: id, uid: uid, name: "USB DAC", manufacturer: "", modelUID: nil, transport: .usb,
                             nominalSampleRate: 48_000, capabilities: caps, hasHardwareVolume: !elements.isEmpty, isDefault: true)
     }
@@ -145,7 +146,14 @@ enum SweepTrack: String, CaseIterable, Sendable {
     var bits: Int { self == .cd ? 16 : (self == .int32 || self == .float ? 32 : 24) }
     var channels: Int { self == .surround ? 6 : 2 }
     var frames: Int { dsd ? 32_768 : rate / 10 }
-    var samples: [[Int32]] { GoldenFixtures.samples(frames: frames, channels: channels, bits: bits) }
+    var samples: [[Int32]] {
+        let source = GoldenFixtures.samples(frames: frames, channels: channels, bits: bits)
+        guard self == .surround else { return source }
+        // The first six windows isolate L, R, C, LFE, Ls and Rs.
+        return source.enumerated().map { lane, values in
+            values.indices.map { ($0 / 80) % 6 == lane ? values[$0] / 4 : 0 }
+        }
+    }
 
     func make(in directory: URL) throws -> PlayableItem {
         let url = directory.appendingPathComponent(rawValue + (dsd ? ".dsf" : ".wav"))
@@ -303,9 +311,10 @@ struct DACSweepTests {
             #expect(path.plan.reason.contains("converted to PCM"))
             if width > 1 { #expect(path.statusLine == "Converted from DSD") }
         } else if track.channels > width {
-            #expect(path.channelHandling == .downmix(channels: width))
+            let target = min(width, 2)
+            #expect(path.channelHandling == .downmix(channels: target))
             #expect(path.conversion?.downmix != nil)
-            if width == 2 { #expect(path.statusLine == "Downmixed to stereo") }
+            if target == 2 { #expect(path.statusLine == "Downmixed to stereo") }
         } else if rate != Double(track.rate) {
             #expect(path.statusLine == "RESAMPLED")
             #expect(path.plan.reason.contains("converted to \(SampleRate.format(rate)) kHz"))
@@ -331,6 +340,14 @@ struct DACSweepTests {
         } else {
             #expect(captured.allSatisfy(\.isFinite))
             #expect(captured.contains { $0 != 0 }, "\(label)")
+            if track == .surround && width >= 2 {
+                for (input, output) in [(0, 0), (1, 1), (2, 0), (2, 1), (4, 0), (5, 1)] {
+                    let heard = (0..<80).contains { captured[(80 * input + $0) * width + output] != 0 }
+                    #expect(heard, "5.1 input \(input) missing on output \(output)")
+                }
+                let unused = captured.indices.filter { $0 % width > 1 }
+                #expect(unused.allSatisfy { captured[$0] == 0 })
+            }
         }
     }
 

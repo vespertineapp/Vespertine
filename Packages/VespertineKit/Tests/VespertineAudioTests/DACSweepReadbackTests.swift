@@ -43,4 +43,17 @@ struct DACSweepReadbackTests {
         }
         #expect(elapsed == 3_000_000)
     }
+
+    @Test("Fold to the stereo pair only when there are too few discrete outputs")
+    func configuredStereo() {
+        var caps = SweepDAC.balanced.device().capabilities
+        var source = SourceFormat(encoding: .pcm, codec: "WAV", sampleRate: 48_000, bitDepth: 24, channels: 6)
+        #expect(FormatPlanner.plan(source: source, device: caps).channels == 2)
+        source.channels = 4
+        #expect(FormatPlanner.plan(source: source, device: caps).channels == 4)
+        caps.speakerLabels = nil
+        caps.speakerLayoutChannels = nil
+        source.channels = 6
+        #expect(FormatPlanner.plan(source: source, device: caps).channels == 4)
+    }
 }

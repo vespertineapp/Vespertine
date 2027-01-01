@@ -210,7 +210,11 @@ public enum FormatPlanner {
     /// "transitions first").
     static func basePlan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy, dsdToPCMForRoom: Bool = false,
                          dsdToPCMForTransitions: Bool = false) -> OutputPlan {
-        let channels = max(1, min(source.channels, max(rawDevice.outputChannels, 1)))
+        // If the source cannot go out discretely, fold to the configured stereo pair. The
+        // other outputs of a wider interface need not have speakers connected to them.
+        let stereoFold = rawDevice.speakerLayoutChannels == 2 && rawDevice.outputChannels > 2
+            && source.channels > rawDevice.outputChannels
+        let channels = stereoFold ? 2 : max(1, min(source.channels, max(rawDevice.outputChannels, 1)))
         // Ignore rates whose only formats carry fewer channels than we need (e.g. AirPods' 24 kHz mono hands-free
         // mode). A mono song counts as stereo on a device that has stereo: a call mode's mono rate would switch
         // Bluetooth headphones to their call codec for it.
