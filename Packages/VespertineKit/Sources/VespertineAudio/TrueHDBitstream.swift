@@ -400,15 +400,17 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     func close() throws { isOpen = false }
 
     func decode(into buffer: AVAudioBuffer) throws {
-        guard let pcm = buffer as? AVAudioPCMBuffer else { return }
+        guard let pcm = buffer as? AVAudioPCMBuffer else { throw DTSError.decoding }
         try decode(into: pcm, length: pcm.frameCapacity)
     }
 
     func decode(into buffer: AVAudioPCMBuffer, length: AVAudioFrameCount) throws {
+        buffer.frameLength = 0
+        guard isOpen, buffer.format == processingFormat, let out = buffer.int16ChannelData?[0] else { throw DTSError.decoding }
         let want = Int(min(length, buffer.frameCapacity))
         while pendingSamples.count < want * channels, !done { try refill() }
         let n = min(want, pendingSamples.count / channels)
-        if let out = buffer.int16ChannelData?[0], n > 0 {
+        if n > 0 {
             pendingSamples.withUnsafeBufferPointer { out.update(from: $0.baseAddress!, count: n * channels) }
         }
         pendingSamples.removeFirst(n * channels)
