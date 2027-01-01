@@ -256,10 +256,12 @@ struct SceneMixPicker: View {
             .labelsHidden()
             .help("Compare mixes")
             if pending {
+                let message = String(localized: "Switching to \(name)…",
+                                     comment: "Signal path. The selected mix is still queued. %@ is Automatic, Objects or Channel mix.")
                 ProgressView()
                     .controlSize(.mini)
-                    .help(String(localized: "Waiting for \(name)…"))
-                    .accessibilityLabel(String(localized: "Waiting for \(name)…"))
+                    .help(message)
+                    .accessibilityLabel(message)
             }
         }
     }
