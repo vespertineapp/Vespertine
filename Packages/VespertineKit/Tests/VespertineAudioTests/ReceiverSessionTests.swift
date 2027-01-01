@@ -101,7 +101,10 @@ struct ReceiverSessionTests {
 
     @Test("The picker follows a refused link for this connection and returns to the listed link on reconnect")
     func forecastRefusal() throws {
-        let rig = Rig { $0.encodedFormatID == nil ? nil : kAudioDeviceUnsupportedFormatError }
+        let reject = Locked(true)
+        let rig = Rig { plan in
+            plan.encodedFormatID != nil && reject.withLock { $0 } ? kAudioDeviceUnsupportedFormatError : nil
+        }
         let file = "dolby-digital-plus-tones.ec3"
         let item = PlayableItem(url: TrueHDBitstreamTests.url(file))
         let source = TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6)
@@ -112,7 +115,11 @@ struct ReceiverSessionTests {
         let playing = try rig.play(file)
         #expect(forecast().mode == playing.mode && forecast().receiverFallback == .refused)
         try rig.plug(nil)
+        // Reconnecting resumes playback immediately. Let the new connection accept DD+.
+        reject.withLock { $0 = false }
         try rig.plug(Self.output())
+        #expect(rig.attempts.withLock { $0.map(\.mode) } == [.bitstream, .pcm, .bitstream])
+        #expect(rig.engine.currentSessionForTesting?.plan.encodedFormatID == BitstreamFormat.eac3LinkFormatID)
         #expect(forecast().encodedFormatID == BitstreamFormat.eac3LinkFormatID)
     }
 
