@@ -18,6 +18,12 @@ typedef uint16_t UInt16;
 typedef double Float64;
 typedef UInt32 AudioObjectID;
 
+typedef struct AudioObjectPropertyAddress {
+    UInt32 mSelector;
+    UInt32 mScope;
+    UInt32 mElement;
+} AudioObjectPropertyAddress;
+
 enum { noErr = 0 };
 
 typedef struct SMPTETime {

@@ -46,6 +46,10 @@ struct AC4PresentationTests {
         let expected = try AC4TransportTests.decode(raw)
         #expect(try AC4TransportTests.decode(raw, stream: AC4Presentations.stream(pid: nil, presentation: 0)) == expected)
         Self.refused(raw, stream: AC4Presentations.stream(pid: nil, presentation: 1))
+        // Sent whole, a receiver would play the one it prefers: a picked one is never offered to the link.
+        let rates: [Double] = [48_000, 192_000, 768_000]
+        #expect(try SourceOpener.probe(raw, ac4Rates: rates).ac4Carrier != nil)
+        #expect(try SourceOpener.probe(raw, audioStream: AC4Presentations.stream(pid: nil, presentation: 0), ac4Rates: rates).ac4Carrier == nil)
 
         let packets = TSMux.mux([[.init(pid: 0x102, marking: .dvb, language: "eng", frames: AC4TransportTests.frames)]])
         let ts = try AC4TransportTests.write(packets.flatMap { $0 }, "ts")

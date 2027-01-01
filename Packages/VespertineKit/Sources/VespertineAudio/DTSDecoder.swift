@@ -42,32 +42,26 @@ final class DTSDecoder: NSObject, PCMDecoding {
     /// Frames read from the carrier per step (16 KB of bitstream).
     private let step: AVAudioFrameCount = 4096
 
-    init(carrier: PCMDecoding) {
+    private let start: AVAudioFramePosition
+
+    init(carrier: PCMDecoding, start: AVAudioFramePosition) {
         self.carrier = carrier
+        self.start = start
     }
 
     deinit { if let dts { ndts_destroy(dts) } }
 
-    // MARK: Detection
-
-    /// Whether the first frames of this 16-bit stereo lossless PCM decoder hold a DTS bitstream: two
-    /// consecutive frames with valid headers, each where the one before it says (a sync word alone is just
-    /// two sample values, which ordinary music has now and then). Seeks the decoder back to frame 0; one
-    /// that can't seek stays where the check stopped, so the caller looks at its position.
-    static func carriesDTS(_ decoder: PCMDecoding) -> Bool {
-        let asbd = decoder.processingFormat.streamDescription.pointee
-        guard decoder.processingFormat.channelCount == 2, asbd.mFormatFlags & kAudioFormatFlagIsFloat == 0,
-              decoder.decodingIsLossless, decoder.sourceFormat.streamDescription.pointee.mBitsPerChannel <= 16 || asbd.mBitsPerChannel <= 16
-        else { return false }
-        let rate = decoder.processingFormat.sampleRate
-        guard rate == 44_100 || rate == 48_000 else { return false }
-        // Long enough for a stream starting anywhere in the first 8,192 frames to show its next frame too.
-        let probe: AVAudioFrameCount = 16_384
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: probe) else { return false }
-        defer { try? decoder.seek(to: 0) }
-        guard (try? decoder.decode(into: buffer, length: probe)) != nil, buffer.frameLength > 0 else { return false }
-        let words = interleavedWords(buffer)
-        return words.withUnsafeBufferPointer { ndts_find_stream($0.baseAddress!, Int64($0.count)) >= 0 }
+    // Two consecutive headers at the distance the first one declares.
+    static func streamStart(_ samples: [[Int32]]) -> Int64? {
+        guard samples.count == 2, !samples[0].isEmpty else { return nil }
+        var words = [Int16]()
+        words.reserveCapacity(2 * samples[0].count)
+        for i in samples[0].indices {
+            words.append(Int16(truncatingIfNeeded: samples[0][i] >> 8))
+            words.append(Int16(truncatingIfNeeded: samples[1][i] >> 8))
+        }
+        let offset = words.withUnsafeBytes { ndts_find_stream($0.bindMemory(to: UInt8.self).baseAddress!, Int64($0.count)) }
+        return offset < 0 ? nil : offset / 4
     }
 
     /// The buffer's samples as 16-bit little-endian words, interleaved (the bitstream as stored).
@@ -113,8 +107,8 @@ final class DTSDecoder: NSObject, PCMDecoding {
         guard let d = ndts_create() else { throw DTSError.unavailable }
         dts = d
         carrierBuffer = AVAudioPCMBuffer(pcmFormat: carrier.processingFormat, frameCapacity: step)
-        try carrier.seek(to: 0)
-        reset(at: 0)
+        try carrier.seek(to: start)
+        reset(at: start)
         // Decode until the stream's layout is known. Detection found frames at the start, so a few seconds
         // without one ends the search instead of reading the whole file.
         var steps = 0
@@ -126,8 +120,10 @@ final class DTSDecoder: NSObject, PCMDecoding {
             throw ndts_frames_found(d) >= 2 ? DTSError.decoding : DTSError.noStream
         }
         format = Self.format(rate: rate, channels: channels, mask: ndts_channel_mask(d))
-        try carrier.seek(to: 0)
-        reset(at: 0)
+        try carrier.seek(to: start)
+        reset(at: start)
+        outPosition = 0
+        leadIn = start
         isOpen = true
     }
 
@@ -181,7 +177,7 @@ final class DTSDecoder: NSObject, PCMDecoding {
         guard dts != nil else { throw DTSError.decoding }
         let target = max(0, min(frame, length))
         // Start a little early so the DTS frame containing the target is found.
-        let start = max(0, target - 2048)
+        let start = max(self.start, target - 2048)
         try carrier.seek(to: start)
         reset(at: start)
         // Read until the first DTS frame after `start` is found; decoded audio starts there.

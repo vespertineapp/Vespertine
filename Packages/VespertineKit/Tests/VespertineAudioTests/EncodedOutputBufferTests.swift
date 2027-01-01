@@ -12,6 +12,10 @@ struct EncodedOutputBufferTests {
         defer { nrt_ring_destroy(ring) }
         let context = try #require(nrt_context_create(ring, 32))
         defer { nrt_context_destroy(context) }
+        let gate = try #require(nrt_carrier_claim())
+        defer { nrt_carrier_release(gate) }
+        nrt_context_guard_carrier(context, gate, 4)
+        nrt_carrier_confirm(gate, nrt_carrier_generation(gate))
         nrt_context_set_words16(context, true, swapped)
         var words = [UInt16](repeating: 0, count: width * 4)
         words[0...4] = [0xf872, 0x4e1f, 1, 16, 0x0b77]
@@ -29,10 +33,18 @@ struct EncodedOutputBufferTests {
             }
             return result
         }
+        let before = nrt_carrier_generation(gate)
+        var address = AudioObjectPropertyAddress()
+        _ = nrt_carrier_changed(0, 1, &address, UnsafeMutableRawPointer(gate))
+        nrt_carrier_confirm(gate, before)
+        #expect(!nrt_carrier_ready(gate))
+        #expect(render(channels: width, count: words.count).allSatisfy { $0 == 0 })
+        nrt_carrier_confirm(gate, nrt_carrier_generation(gate))
         for channels in [0, 1, width == 2 ? 8 : 2] {
             #expect(render(channels: channels, count: words.count).allSatisfy { $0 == 0 })
         }
         #expect(render(channels: width, count: words.count - 1).allSatisfy { $0 == 0 })
+        #expect(render(channels: width, count: words.count * 2).allSatisfy { $0 == 0 })
         // A second buffer invalidates even a correctly shaped first buffer.
         let split = AudioBufferList.allocate(maximumBuffers: 2)
         defer { free(split.unsafeMutablePointer) }
@@ -59,6 +71,9 @@ struct EncodedOutputBufferTests {
         defer { nrt_ring_destroy(ring) }
         let context = try #require(nrt_context_create(ring, 32))
         defer { nrt_context_destroy(context) }
+        let gate = try #require(nrt_carrier_claim())
+        defer { nrt_carrier_release(gate) }
+        nrt_context_guard_carrier(context, gate, 2)
         nrt_context_set_passthrough(context, true)
         nrt_context_set_dop(context, dop)
         let samples: [Float] = dop
@@ -82,6 +97,9 @@ struct EncodedOutputBufferTests {
                 Array(UnsafeBufferPointer(start: buffer.mData!.assumingMemoryBound(to: Float.self), count: Int(buffer.mDataByteSize) / 4))
             }
         }
+        #expect(render([(2, 4)]).allSatisfy { $0 == 0 })
+        nrt_carrier_confirm(gate, nrt_carrier_generation(gate))
+        #expect(render([(2, 8)]).allSatisfy { $0 == 0 })
         if !dop {
             // Stereo IEC over an eight-channel PCM link can play as noise.
             #expect(render([(8, 16)]).allSatisfy { $0 == 0 })

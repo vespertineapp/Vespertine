@@ -69,7 +69,8 @@ struct DolbyECarrier: Equatable {
                 let plane = format.isInterleaved ? 0 : channel
                 func at(_ i: Int) -> Int { format.isInterleaved ? i * buffer.stride + channel : i }
                 if let ints = buffer.int32ChannelData {
-                    result[c] += (0..<n).map { ints[plane][at($0)] >> 8 }
+                    let low16 = sample.mBitsPerChannel == 16 && sample.mFormatFlags & kAudioFormatFlagIsAlignedHigh == 0
+                    result[c] += (0..<n).map { low16 ? ints[plane][at($0)] << 8 : ints[plane][at($0)] >> 8 }
                 } else if let shorts = buffer.int16ChannelData {
                     result[c] += (0..<n).map { Int32(shorts[plane][at($0)]) << 8 }
                 } else if let floats = buffer.floatChannelData {

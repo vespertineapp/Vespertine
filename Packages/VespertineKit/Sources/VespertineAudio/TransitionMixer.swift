@@ -190,8 +190,11 @@ final class Crossfade {
     static func prepare(outgoing a: Decoding, total: Int64, next: PlayableItem, probed: ProbedSource, plan: OutputPlan,
                         path: SignalPath, seconds: Double, curve: TransitionCurve, trimSilence: Bool, ditherBits: Int,
                         chunk: AVAudioFrameCount, layout: AVAudioChannelLayout?,
-                        reopenOutgoing: () throws -> PCMDecoding) throws -> Crossfade? {
+                        sceneMix: SceneMix? = nil, reopenOutgoing: () throws -> PCMDecoding) throws -> Crossfade? {
         let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: next)
+        if let incoming = decoder as? SceneMixDecoding {
+            incoming.comparison.mode = sceneMix ?? (a.decoder as? SceneMixDecoding)?.comparison.mode ?? .off
+        }
         var trailing: Int64 = 0
         if trimSilence, a.decoder.supportsSeeking, !a.streaming {
             trailing = SilenceScan.trailing(of: a, open: reopenOutgoing, layout: layout) ?? 0
@@ -222,8 +225,11 @@ final class Crossfade {
                              stored: (outgoing: TransitionProfile?, incoming: TransitionProfile?),
                              beatMatch: TransitionSettings? = nil,
                              decide: ((tail: TransitionProfile.Edge?, head: TransitionProfile.Edge?), (a: Double, b: Double)) -> TransitionDecision,
-                             reopenOutgoing: () throws -> PCMDecoding) throws -> (decision: TransitionDecision, crossfade: Crossfade?) {
+                             sceneMix: SceneMix? = nil, reopenOutgoing: () throws -> PCMDecoding) throws -> (decision: TransitionDecision, crossfade: Crossfade?) {
         let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: next)
+        if let incoming = decoder as? SceneMixDecoding {
+            incoming.comparison.mode = sceneMix ?? (a.decoder as? SceneMixDecoding)?.comparison.mode ?? .off
+        }
         // The end of the outgoing song: what the library knows (at the file's own level, so its ReplayGain is added),
         // or measured now from the audio as it plays (gain included).
         var tail: TransitionProfile.Edge?, gainA = 0.0, trailing: Int64 = 0
@@ -596,7 +602,9 @@ enum SilenceScan {
     }
 
     static func reader(_ decoding: Decoding, open: () throws -> PCMDecoding, layout: AVAudioChannelLayout?) throws -> Decoding {
-        try Decoding(item: decoding.item, probed: decoding.probed, decoder: open(), path: decoding.path,
+        let decoder = try open()
+        (decoder as? SceneMixDecoding)?.comparison.mode = (decoding.decoder as? SceneMixDecoding)?.comparison.mode ?? .off
+        return try Decoding(item: decoding.item, probed: decoding.probed, decoder: decoder, path: decoding.path,
                      chunk: decoding.output.frameCapacity, layout: layout)
     }
 

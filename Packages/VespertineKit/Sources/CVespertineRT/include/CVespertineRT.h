@@ -133,6 +133,17 @@ void nrt_context_set_integer(NRTRenderContext *_Nonnull ctx, bool integer);
 /// The device stream is an encoded format carrying IEC 61937 bursts (Dolby TrueHD in MAT frames): the IOProc writes the
 /// ring's samples as 16-bit words (byte-swapped when the stream is big-endian) instead of floats. Implies passthrough.
 void nrt_context_set_words16(NRTRenderContext *_Nonnull ctx, bool on, bool swapped);
+
+/// Set up before starting I/O. A format notice invalidates the last readback.
+typedef struct NRTCarrier NRTCarrier;
+NRTCarrier *_Nullable nrt_carrier_claim(void);
+void nrt_carrier_release(NRTCarrier *_Nonnull carrier);
+void nrt_context_guard_carrier(NRTRenderContext *_Nonnull ctx, NRTCarrier *_Nonnull carrier, uint32_t frames);
+OSStatus nrt_carrier_changed(AudioObjectID object, UInt32 count, const AudioObjectPropertyAddress *_Nonnull addresses,
+                             void *_Nullable client);
+uint64_t nrt_carrier_generation(const NRTCarrier *_Nonnull carrier);
+void nrt_carrier_confirm(NRTCarrier *_Nonnull carrier, uint64_t generation);
+bool nrt_carrier_ready(const NRTCarrier *_Nonnull carrier);
 /// "Match 16-bit sources": the output's words are the file's own (float samples carrying 16-bit words), so the fader
 /// for play, pause and seek never scales them: a command applies at once, as in integer mode.
 void nrt_context_set_unscaled(NRTRenderContext *_Nonnull ctx, bool unscaled);

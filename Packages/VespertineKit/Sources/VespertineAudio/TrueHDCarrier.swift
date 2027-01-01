@@ -38,6 +38,8 @@ final class TrueHDCarrier: @unchecked Sendable {
     let bufferFrames: Int
     /// The words' byte order on the device.
     let swapped: Bool
+    private var watch: CarrierWatch?
+    var needsReadback: Bool { watch?.ready == false }
 
     /// Everything the worker and the engine thread share.
     private let lock = NSLock()
@@ -194,6 +196,7 @@ final class TrueHDCarrier: @unchecked Sendable {
         swapped = virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
         let buffer = (try? HAL.get(deviceID, .global(kAudioDevicePropertyBufferFrameSize), initial: UInt32(512))) ?? 512
         bufferFrames = Int(buffer)
+        watch = try CarrierWatch(device: deviceID, streams: streams, frames: buffer)
         let deviceLatency = (try? HAL.get(deviceID, .output(kAudioDevicePropertyLatency), initial: UInt32(0))) ?? 0
         let safetyOffset = (try? HAL.get(deviceID, .output(kAudioDevicePropertySafetyOffset), initial: UInt32(0))) ?? 0
         let streamLatency = (try? HAL.get(stream, .global(kAudioStreamPropertyLatency), initial: UInt32(0))) ?? 0
@@ -207,6 +210,7 @@ final class TrueHDCarrier: @unchecked Sendable {
         }
         self.ring = ring
         self.context = context
+        if let watch { nrt_context_guard_carrier(context, watch.gate, buffer) }
         nrt_context_set_words16(context, true, swapped)
         // Silence until the first burst is ready is expected, not an underrun.
         nrt_context_set_draining(context, true)
@@ -274,6 +278,10 @@ final class TrueHDCarrier: @unchecked Sendable {
     func stillCarries() -> Bool {
         guard isAlive else { return false }
         guard simulated == nil else { return true }
+        return watch?.verify { formatMatches() } == true
+    }
+
+    private func formatMatches() -> Bool {
         guard DeviceControl.hogOwner(deviceID) == getpid() else { return false }
         let streams = DeviceQuery.outputStreams(deviceID)
         guard streams.count == 1, let stream = streams.first,

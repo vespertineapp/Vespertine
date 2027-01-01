@@ -296,7 +296,9 @@ public struct OutputPlan: Sendable, Hashable {
 
     /// Two plans can be joined gaplessly when the device does not need to be touched.
     public func isDeviceCompatible(with other: OutputPlan) -> Bool {
+        // A matched word bypasses the fader even when ordinary PCM also uses 16 bits.
         mode == other.mode && integerSamples == other.integerSamples && abs(deviceSampleRate - other.deviceSampleRate) < 0.5
+            && (sixteenBit == .requested) == (other.sixteenBit == .requested)
             && physicalBitDepth == other.physicalBitDepth && channels == other.channels
             && deviceChannels == other.deviceChannels && spatial == other.spatial && spatialBed == other.spatialBed && upmix == other.upmix
             && encodedFormatID == other.encodedFormatID && packed == other.packed

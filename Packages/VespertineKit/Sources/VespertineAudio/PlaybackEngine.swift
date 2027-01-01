@@ -194,6 +194,13 @@ public struct EngineSettings: Sendable, Equatable {
 
     public func spatializesStereo(for device: OutputDevice) -> Bool { spatializeStereoUIDs.contains(device.uid) }
 
+    func attenuates(_ device: OutputDevice?) -> Bool { (digitalVolume(for: device) ?? 0) < 0 }
+
+    func playbackGain(_ device: OutputDevice?) -> Double {
+        let db = digitalVolume(for: device) ?? 0
+        return db <= -120 ? 0 : pow(10, db / 20)
+    }
+
     /// The digital volume (dB) applied on `device`; nil = none.
     public func digitalVolume(for device: OutputDevice?) -> Double? {
         if preferHardwareVolume && device?.hasHardwareVolume == true { return nil }
@@ -479,7 +486,11 @@ public final class PlaybackEngine: @unchecked Sendable {
         } else if nextSongHold, retryAdvance == nil {
             nextSongHold = false
         }
-        let want = active && !draining ? UInt32(session.applied.sampleRate * rebufferSeconds) : 0
+        var want = active && !draining ? UInt32(session.applied.sampleRate * rebufferSeconds) : 0
+        if want > 0, let scene = decoding?.decoder as? SceneMixDecoding,
+           let limit = sceneLead(session, scene, mix: shared.withLock({ $0.sceneMix })) {
+            want = min(want, UInt32(limit))
+        }
         if rebuffer?.context != session.context || rebuffer?.frames != want {
             nrt_context_set_rebuffer(session.context, want)
             rebuffer = (session.context, want)
@@ -725,6 +736,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         if seconds > 0, Self.fades(session) {
             nrt_context_fade(session.context, true, UInt32(seconds * session.applied.sampleRate), true, false)
         }
+        if session.plan.isPassthrough || session.applied.integerMode || session.plan.sixteenBit == .requested,
+           shared.withLock({ $0.settings.attenuates(sessionDevice) }) { return }
         nrt_context_set_muted(session.context, false)
     }
     /// Stops and releases the device, waiting (up to `timeout`) until it's done. For quitting.
@@ -763,8 +776,21 @@ public final class PlaybackEngine: @unchecked Sendable {
             s.settings = settings
             return (true, newOutput)
         }
-        if newOutput { silenceNow() }   // the old output stops now, not when the new one is ready
-        if changed { post(.settingsChanged(settings, outputSwitched: newOutput)) }
+        guard changed else { return }
+        // Stop words that bypass gain now, even if the decoder thread is waiting for a file.
+        let silenced = sessionLock.withLock {
+            guard let session else { return false }
+            let bypass = session.plan.isPassthrough || session.applied.integerMode || session.plan.sixteenBit == .requested
+            if newOutput || (bypass && settings.attenuates(sessionDevice)) {
+                nrt_context_set_muted(session.context, true)
+                return true
+            }
+            if settings.playbackGain(sessionDevice) == 0 {
+                nrt_context_set_gain(session.context, 0, 0)
+            }
+            return false
+        }
+        post(.settingsChanged(settings, outputSwitched: newOutput || silenced))
     }
 
     public var snapshot: EngineSnapshot {
@@ -949,7 +975,7 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private func ac4Rates(_ item: PlayableItem, _ device: OutputDevice) -> [Double] {
         guard device.transport == .hdmi, settings.bitstreamDeviceUIDs.contains(device.uid),
-              !GroupOutput.isGroupOutput(device),
+              !GroupOutput.isGroupOutput(device), !item.hasExplicitAC4Presentation,
               item.regionStartFrame == nil, item.regionFrameLength == nil else { return [] }
         let refused = failures.withLock { $0[device.uid]?.refused[.bitstream] ?? [] }
         return FormatPlanner.ac4Rates(device: device.planningCapabilities, refused: refused)
@@ -1009,6 +1035,9 @@ public final class PlaybackEngine: @unchecked Sendable {
                 restartFromCurrentPosition()
             } else if state == .playing, let atmos {
                 checkSystemRenderer(atmos)
+            } else if state == .paused, let session, session.plan.isPassthrough || session.carrier != nil,
+                      session.formatChanged() {
+                park()
             } else if state == .playing, session?.formatChanged() == true {
                 followFormatChange()
             } else if state == .playing {
@@ -1236,6 +1265,13 @@ public final class PlaybackEngine: @unchecked Sendable {
                 || old.packTrueHDDeviceUIDs.contains(uid) != new.packTrueHDDeviceUIDs.contains(uid)
                 || old.dopDeviceUIDs.contains(uid) != new.dopDeviceUIDs.contains(uid)
         } ?? false
+        let levelChanged = old.attenuates(sessionDevice) != new.attenuates(sessionDevice)
+        let changesCarrier = levelChanged && (session?.plan.isPassthrough == true || segments.contains { segment in
+            guard let uid = activeUID else { return false }
+            let source = segment.path.source
+            if source.encoding == .dsd { return sessionDevice?.planningCapabilities.supportsDoP == true }
+            return new.bitstreamDeviceUIDs.contains(uid) && SourceInspector.canBitstream(segment.item.url, codec: source.codec)
+        })
         let deviceChanged = old.deviceUID != new.deviceUID || old.exclusive != new.exclusive
             || old.ratePolicies != new.ratePolicies
             || old.trueHDObjects != new.trueHDObjects || old.dolbyE != new.dolbyE || old.atmosBySystem != new.atmosBySystem || (atmos != nil && old.spatialModes != new.spatialModes)
@@ -1263,7 +1299,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         // parked choice), including on/off; editing another group must not interrupt this song.
         let roomRenderChanged = old.group(forOutputUID: activeUID)?.roomRender?.clamped
             != new.group(forOutputUID: activeUID)?.roomRender?.clamped
-        return deviceChanged || leavesInteger || roomRenderChanged
+        return changesCarrier || deviceChanged || leavesInteger || roomRenderChanged
     }
 
     private func handle(_ command: Command) {
@@ -1374,7 +1410,8 @@ public final class PlaybackEngine: @unchecked Sendable {
             guard state != .stopped else { return }
             if reloadCurrent { restartFromCurrentPosition() } else { replanUpcoming() }
         case .devicesChanged:
-            let outputs = receivers.isEmpty ? nil : listOutputs()
+            let wide = (sessionDevice?.capabilities.outputChannels ?? 0) > 2 && session?.groupResources == nil
+            let outputs = receivers.isEmpty && !wide ? nil : listOutputs()
             noteConnectedOutputs(outputs.map { Set($0.map(\.uid)) })
             if let outputs { rememberReceivers(outputs) }
             if awaitingDevice != nil { checkAwaitedDevice(force: true); return }
@@ -1390,6 +1427,18 @@ public final class PlaybackEngine: @unchecked Sendable {
                receiverChanged(device, fresh) {
                 restartFromCurrentPosition()
                 return
+            }
+            if wide, let fresh = outputs?.first(where: { $0.id == device.id && $0.uid == device.uid }),
+               iamfOutput(on: device) != iamfOutput(on: fresh) {
+                let needsLayout = segments.contains {
+                    $0.path.source.codec.hasPrefix("Eclipsa Audio (IAMF)") || $0.path.source.ambisonicDefaultChannels != nil
+                } || pending?.probed.iamfOutput != nil || crossfade?.incoming.probed.iamfOutput != nil
+                if needsLayout {
+                    restartFromCurrentPosition()
+                    return
+                }
+                // The next song may need the new labels even if this one doesn't.
+                sessionLock.withLock { sessionDevice = fresh }
             }
             var alive: Bool
             if session?.groupResources == nil, let outputs = outputs ?? outputListing?() {
@@ -1764,6 +1813,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         } else {
             plan = playbackPlan(probed, item: item, device: device, bitstream: bitstream)
         }
+        if probed.format.codec == DolbyAC4.codecName && plan.mode != .bitstream {
+            throw SourceOpenerError.undecodable(.ac4, probed.url)
+        }
         if session == nil || !GroupOutput.isSameOutput(sessionDevice, device) || !(session!.plan.isDeviceCompatible(with: plan))
             || (session!.applied.exclusive && session!.formatChanged(recheck: true)) {
             do {
@@ -1812,16 +1864,12 @@ public final class PlaybackEngine: @unchecked Sendable {
                     startFrame = plan.mode == .bitstream ? decoder.position : frame
                     actualOffset = Double(startFrame) / decoder.processingFormat.sampleRate
                 }
-                Self.alignDoPMarkers(decoder, at: session.totalWritten)
+                try Self.alignDoPMarkers(decoder, at: session.totalWritten)
             }
         } catch {
             if interrupted() { throw Superseded() }
             throw error
         }
-        // Setting a DoP marker on a decoder that reads ahead can be given up on too, and that setter can't throw: it records a hold
-        // given up on (`markerGivenUp`), which leaves the marker unset, so this song must not carry on (the command that gave it
-        // up starts what is next).
-        if (decoder as? ReadAheadDecoder)?.markerGivenUp == true { throw Superseded() }
         let streaming = isStreaming(item)
         let decoding = try Decoding(item: item, probed: probed, decoder: readingAhead(decoder, item: item, streaming: streaming),
                                     path: makePath(probed: probed, plan: plan, device: device, session: session, item: item),
@@ -1985,6 +2033,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         // Moving to another output lets the old one go: it gets its own rate back (a DoP carrier rate is no music rate).
         old?.invalidate(releaseHog: !keep, restoreFormat: !keep, idle: old.map { $0.deviceID != device.id } ?? false)
         let new = try OutputSession(deviceID: device.id, plan: plan, exclusive: exclusive, leavingFormatAlone: device.isBluetoothLink)
+        if device.capabilities.outputChannels > 2 {
+            new.watchSpeakerLayout { [weak self] in self?.devicesChanged() }
+        }
         if settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) || settings.dopDeviceUIDs.contains(device.uid) {
             new.watchReceiverFormats { [weak self] in self?.devicesChanged() }
         }
@@ -2071,11 +2122,11 @@ public final class PlaybackEngine: @unchecked Sendable {
     }
 
     private func applyGain() {
-        let digital = settings.digitalVolume(for: sessionDevice)
-        atmos?.setVolume(Float(digital.map { pow(10, $0 / 20) } ?? 1))
+        let volume = settings.playbackGain(sessionDevice)
+        atmos?.setVolume(Float(volume))
         guard let session else { return }
-        let db = session.plan.isPassthrough ? 0 : (digital ?? 0)
-        nrt_context_set_gain(session.context, db == 0 ? 1.0 : pow(10, db / 20), UInt32(session.applied.physicalBitDepth))
+        let gain = session.plan.isPassthrough ? 1 : volume
+        nrt_context_set_gain(session.context, gain, gain == 0 ? 0 : UInt32(session.applied.physicalBitDepth))
         // Balance: stereo PCM Vespertine renders, and nothing else (DoP, bitstream and integer words are never scaled;
         // Spatial Audio places the channels itself). A change is ramped over about 10 ms.
         let balance = session.applied.integerMode ? nil : settings.appliedBalance(for: sessionDevice, plan: session.plan)
@@ -2265,15 +2316,22 @@ public final class PlaybackEngine: @unchecked Sendable {
     private func outputPlan(source: SourceFormat, item: PlayableItem, device: OutputDevice, settings: EngineSettings,
                             bitstream: Bool, policy: RatePolicy, allowPacking: Bool, excluding tried: Set<OutputCarrier>,
                             integerMode: (OutputPlan) -> Bool) -> OutputPlan {
-        let caps = device.planningCapabilities
+        let attenuated = settings.attenuates(device)
+        var caps = device.planningCapabilities
+        let convertDSD = attenuated && source.encoding == .dsd && caps.supportsDoP
+        if convertDSD { caps.supportsDoP = false }
         let history = failures.withLock { $0[device.uid] ?? OutputFailures() }
         let links = history.refused[source.encoding == .dsd ? .dop : .bitstream] ?? []
         var plan = FormatPlanner.plan(source: source, device: caps, policy: policy,
-                                      spatial: settings.spatialMode(for: device), bitstream: bitstream,
+                                      spatial: settings.spatialMode(for: device), bitstream: bitstream && !attenuated,
                                       spatializeStereo: settings.spatializesStereo(for: device),
                                       dsdToPCMForRoom: settings.convertsDSDForRoom(device),
                                       dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
                                       refused: links.union(tried))
+        if convertDSD {
+            plan.dopAvailable = false
+            plan.reason = "DSD converted to PCM for volume control"
+        }
         plan.integerSamples = integerMode(plan)
         let matched = settings.linkPlan(plan, source: source, item: item, device: device, allowPacking: allowPacking,
                                         refused: (history.refused[.pcm] ?? []).union(tried))
@@ -2345,7 +2403,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         // macOS's renderer needs the device to itself: drop Vespertine's own session first, leaving the device on its
         // own rate (not a DoP carrier rate the renderer would resample to).
         teardown(releaseHog: true, idle: true)
-        let volume = Float(settings.digitalVolume(for: device).map { pow(10, $0 / 20) } ?? 1)
+        let volume = Float(settings.playbackGain(device))
         let session = try SystemRendererSession(item: item, url: url, deviceUID: device.uid,
                                                 spatial: settings.spatialMode(for: device) != .off,
                                                 volume: volume)
@@ -2372,7 +2430,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard let stream else { return false }
         if startSuperseded { throw Superseded() }
         teardown(releaseHog: true, idle: true)
-        let volume = Float(settings.digitalVolume(for: device).map { pow(10, $0 / 20) } ?? 1)
+        let volume = Float(settings.playbackGain(device))
         let session = ProtectedRendererSession(item: item, stream: stream, deviceUID: device.uid,
                                                spatial: settings.spatialMode(for: device) != .off, volume: volume)
         do {
@@ -2464,9 +2522,9 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// DoP markers alternate frame by frame through the whole output buffer (one decoded frame is one buffer
     /// frame): a DoP track starting at `ringFrame` takes up that sequence, so a gapless join never sends two
     /// 0x05 in a row (a DAC drops out of DSD for a moment, a click). A fresh buffer starts on 0x05.
-    private static func alignDoPMarkers(_ decoder: PCMDecoding, at ringFrame: UInt64) {
+    private static func alignDoPMarkers(_ decoder: PCMDecoding, at ringFrame: UInt64) throws {
         let marker = AVAudioFramePosition(ringFrame & 1)
-        if let ahead = decoder as? ReadAheadDecoder { ahead.nextDoPMarker = marker }
+        if let ahead = decoder as? ReadAheadDecoder { try ahead.setNextDoPMarker(marker) }
         else { (decoder as? RawDoPDecoder)?.nextMarker = marker }
     }
 
@@ -2560,6 +2618,12 @@ public final class PlaybackEngine: @unchecked Sendable {
         max(Int(rate * 0.35), bufferFrames * 4)
     }
 
+    // A stalled join must be able to fill as far as its resume threshold.
+    private func sceneLead(_ session: OutputSession, _ scene: SceneMixDecoding, mix: SceneMix) -> Int? {
+        guard mix != .off || scene.comparison.active || scene.catchingUp else { return nil }
+        return Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
+    }
+
     /// Decodes one chunk into the ring. Returns true when it did any work.
     @discardableResult
     private func fill() -> Bool {
@@ -2572,6 +2636,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         guard let decoding else {
             return false
+        }
+        if let incoming = crossfade?.incoming.decoder as? SceneMixDecoding {
+            incoming.comparison.mode = shared.withLock { $0.sceneMix }
         }
         if decoding.finished {
             if let crossfade, crossfade.started {
@@ -2591,8 +2658,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             // next switch is heard soon. Where the queue could not be taken back, it plays out
             // before the choice, so the lead shrinks without a gap. It keeps the prefill and time for a gapless open.
             // So does the channel mix while the objects catch up after a seek, so they are heard soon after they are back.
-            if mix != .off || scene.comparison.active || scene.catchingUp {
-                let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
+            if let lead = sceneLead(session, scene, mix: mix) {
                 guard session.readableFrames < lead else { return false }
             }
             if scene.comparison.mode != mix || appliedSceneMix != mix {
@@ -2797,7 +2863,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         TransitionPlanner.decide(s, from: a.item, format: .plan(planA), to: next, format: formatB, compatible: compatible,
                                                  profiles: profiles, gains: gains)
                     },
-                    reopenOutgoing: { [self] in
+                    sceneMix: shared.withLock { $0.sceneMix }, reopenOutgoing: { [self] in
                         try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                                  plan: a.path.plan, item: a.item)
                     })
@@ -2814,7 +2880,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 crossfade = try Crossfade.prepare(outgoing: a, total: total, next: next, probed: probed, plan: planB, path: path,
                                                   seconds: seconds, curve: curve, trimSilence: s.trimSilence, ditherBits: dither,
                                                   chunk: chunkFrames, layout: session.decodedLayout,
-                                                  reopenOutgoing: { [self] in
+                                                  sceneMix: shared.withLock { $0.sceneMix }, reopenOutgoing: { [self] in
                                                       try SourceOpener.decoder(for: SourceOpener.probe(resolve(a.item), area: a.item.sacdArea, dvd: a.item.dvd, audioStream: a.item.audioStream, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: a.item.iamfMixID, decodeDolbyE: settings.dolbyE),
                                                                                plan: a.path.plan, item: a.item)
                                                   })
@@ -2921,6 +2987,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                let resampled = resampledToSession(plan, probed: probed, item: next, device: device, session: session) { plan = resampled }
             guard session.plan.isDeviceCompatible(with: plan), TransitionPlanner.cutReason(.plan(plan)) == nil else { return skipFades(session) }
             let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: next)
+            (decoder as? SceneMixDecoding)?.comparison.mode = shared.withLock { $0.sceneMix }
             let b = try Decoding(item: next, probed: probed, decoder: decoder,
                                  path: makePath(probed: probed, plan: plan, device: device, session: session, item: next),
                                  chunk: chunkFrames, layout: session.decodedLayout)
@@ -3104,7 +3171,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         if case .gap(let seconds) = decision, gapOwed == 0 { gapOwed = Int64((seconds * session.plan.deviceSampleRate).rounded()) }
                     }
                     let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: next)
-                    Self.alignDoPMarkers(decoder, at: session.totalWritten + UInt64(gapOwed))
+                    try Self.alignDoPMarkers(decoder, at: session.totalWritten + UInt64(gapOwed))
                     let streaming = isStreaming(next)
                     let d = try Decoding(item: next, probed: probed, decoder: readingAhead(decoder, item: next, streaming: streaming),
                                          path: makePath(probed: probed, plan: plan, device: device, session: session, item: next),
@@ -3179,9 +3246,17 @@ public final class PlaybackEngine: @unchecked Sendable {
             return
         }
         if var pending = pending {
+            // A gain or effect may have changed while the previous song drained.
+            guard !commandPending({ if case .settingsChanged = $0 { true } else { false } }) else { return }
+            let send = settings.bitstreamDeviceUIDs.contains(pending.device.uid) && canBitstream(pending.probed, item: pending.item)
+            pending.plan = groupPlan(for: pending.probed, device: pending.device)
+                ?? playbackPlan(pending.probed, item: pending.item, device: pending.device, bitstream: send)
             self.pending = nil
             let startedAt = Date()
             do {
+                if pending.probed.format.codec == DolbyAC4.codecName && pending.plan.mode != .bitstream {
+                    throw SourceOpenerError.undecodable(.ac4, pending.probed.url)
+                }
                 try openOutput(pending.device, item: pending.item, probed: &pending.probed, plan: &pending.plan)
                 guard let session = self.session else { return }
                 let decoder = try SourceOpener.decoder(for: pending.probed, plan: pending.plan, item: pending.item)
@@ -3204,16 +3279,16 @@ public final class PlaybackEngine: @unchecked Sendable {
                 draining = false
                 try prefill()
                 // Paused while the output was being set up: it stays set up, and the pause (queued) finds it stopped.
+                if startSuperseded { throw Superseded() }
                 if queuedTransportIntent() != .pause { try session.start() }
                 log.notice("Next song plays on \(pending.device.name, privacy: .public) at \(SampleRate.format(session.applied.sampleRate), privacy: .public) kHz after \(Int(Date().timeIntervalSince(startedAt) * 1000), privacy: .public) ms")
             } catch is Superseded {
                 // A skip or stop came while the song waited on its share: the command that follows handles it. Nothing failed.
                 log.info("Stopped opening \(pending.item.url.lastPathComponent, privacy: .public) for another command")
                 teardownDecoding()
-                if queuedTransportIntent() == .pause {
-                    parked = (pending.item, 0)
-                    state = .paused
-                }
+                // A seek or output change needs the incoming song even if its first open failed.
+                parked = (pending.item, 0)
+                if queuedTransportIntent() == .pause { state = .paused }
             } catch where self.session?.carrier?.encodingFailed == true {
                 encoderFailed(pending.device.uid)
                 teardown(releaseHog: true)
@@ -3406,9 +3481,13 @@ public final class PlaybackEngine: @unchecked Sendable {
         // The speed playing: the context's own reading (a glide under way), 1 while macOS renders or nothing plays.
         let liveSpeed = system == nil ? session.map { nrt_context_speed($0.context) } ?? 1 : 1
         let speedBypass: SpeedBypass? = system != nil && settings.chosenSpeed != nil ? .systemRenderer : path?.bypassedSpeed
-        // A bitstream that moved on to the next song (gapless) is decoded again from its start.
-        if let meter = bitstreamMeter, let segment, segment.item.id != meter.item {
-            startBitstreamMeter(segment.item, url: resolve(segment.item), at: segment.startOffsetSeconds)
+        // Follow the audible plan after negotiation, including a fallback to PCM.
+        if let segment, segment.path.plan.mode == .bitstream {
+            if bitstreamMeter?.item != segment.item.id {
+                startBitstreamMeter(segment.item, url: resolve(segment.item), at: segment.startOffsetSeconds)
+            }
+        } else {
+            dropBitstreamMeter()
         }
         sessionLock.lock()
         let bedLabels = systemTap?.channelLabels

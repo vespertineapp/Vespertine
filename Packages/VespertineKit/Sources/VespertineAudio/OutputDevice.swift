@@ -278,15 +278,19 @@ enum DeviceQuery {
     }
 
     static func volumeElements(_ device: AudioObjectID) -> [UInt32] {
-        volumeElements { HAL.has(device, $0) && HAL.isSettable(device, $0) }
+        volumeElements(channels: capabilities(device, supportsDoP: false).outputChannels) {
+            HAL.has(device, $0) && HAL.isSettable(device, $0)
+        }
     }
 
-    static func volumeElements(settable: (AudioObjectPropertyAddress) -> Bool) -> [UInt32] {
+    static func volumeElements(channels: Int = 2, settable: (AudioObjectPropertyAddress) -> Bool) -> [UInt32] {
         func available(_ element: UInt32) -> Bool {
             settable(.output(kAudioDevicePropertyVolumeScalar, element: element))
         }
         if available(kAudioObjectPropertyElementMain) { return [kAudioObjectPropertyElementMain] }
-        return [1, 2].filter(available)
+        guard channels > 0, let last = UInt32(exactly: channels) else { return [] }
+        let elements = UInt32(1)...last
+        return elements.allSatisfy(available) ? Array(elements) : []
     }
 
     /// Names some USB DACs give their output, which say nothing about which device it is.
@@ -323,6 +327,9 @@ enum DeviceQuery {
         let transport = Transport((try? HAL.get(id, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0)
         let manufacturer = HAL.getString(id, .global(kAudioObjectPropertyManufacturer)) ?? ""
         let modelUID = HAL.getString(id, .global(kAudioDevicePropertyModelUID))
+        let caps = capabilities(id, supportsDoP: dopEnabledUIDs.contains(uid),
+                                dopUnplayedCarriers: DoPDACListStore.shared.list.knownDAC(for: USBIdentity.identity(forUID: uid))?.noDoPCarriers)
+        let volume = volumeElements(channels: caps.outputChannels) { HAL.has(id, $0) && HAL.isSettable(id, $0) }
         var device = OutputDevice(
             id: id,
             uid: uid,
@@ -332,9 +339,8 @@ enum DeviceQuery {
             modelUID: modelUID,
             transport: transport,
             nominalSampleRate: (try? HAL.get(id, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0,
-            capabilities: capabilities(id, supportsDoP: dopEnabledUIDs.contains(uid),
-                                       dopUnplayedCarriers: DoPDACListStore.shared.list.knownDAC(for: USBIdentity.identity(forUID: uid))?.noDoPCarriers),
-            hasHardwareVolume: !volumeElements(id).isEmpty,
+            capabilities: caps,
+            hasHardwareVolume: !volume.isEmpty,
             isDefault: id == defaultID,
             builtInDataSource: transport == .builtIn ? try? HAL.get(id, .output(kAudioDevicePropertyDataSource), initial: UInt32(0)) : nil)
         if transport == .bluetooth || transport == .bluetoothLE {

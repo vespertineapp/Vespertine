@@ -231,7 +231,7 @@ struct ReadAheadTests {
         #expect(inner is RawDoPDecoder)
         let decoder = ReadAheadDecoder(inner, seconds: 0.25)
         decoder.waitForAudio(timeout: 1)       // decoded ahead with the sequence starting on 0x05
-        decoder.nextDoPMarker = 1              // the track before ended on 0x05
+        try decoder.setNextDoPMarker(1)        // the track before ended on 0x05
         var bytes: [[UInt8]] = []
         try drain(decoder, chunk: 1001, into: &bytes, limit: 1001)
         let first = bytes[0].withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }

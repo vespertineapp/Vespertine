@@ -491,7 +491,7 @@ final class AppSettings {
     }
 
     static func decibels(_ level: Double) -> Double {
-        if level >= 0.999 { return 0 }
+        if level >= 1 { return 0 }
         if level <= 0.001 { return -120 }
         return 60 * (pow(level, 0.5) - 1)
     }

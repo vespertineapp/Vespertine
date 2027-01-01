@@ -164,7 +164,7 @@ final class DeviceStore {
     func applyHardwareVolume(_ action: VolumeControls.Action) -> Bool {
         guard let level = (action == .mute ? hardwareVolume : volume?.stepLevel) else { return false }
         let next = VolumeControls.apply(action, to: VolumeControls.State(level: Double(level), restoreLevel: hardwareRestore.map(Double.init)))
-        setHardwareVolume(Float(next.level))
+        volume?.set(Float(next.level), restoring: isHardwareMuted && next.level > 0)
         hardwareRestore = next.restoreLevel.map(Float.init)
         return true
     }

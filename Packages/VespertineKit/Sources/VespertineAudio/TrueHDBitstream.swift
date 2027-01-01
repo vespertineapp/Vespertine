@@ -191,6 +191,7 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     let sampleRate: Double
     private(set) var totalSamples: Int64
     private var unitsRead: Int64 = 0
+    private var firstRestart: UInt16?
     private(set) var damagedPackets = 0
     private let samplesPerUnit: Int
     /// Placed by `start(near:)`: what is read from there on is not the whole stream, so it does not measure its length.
@@ -237,6 +238,7 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     func enqueue(_ bytes: [UInt8]) {
         let (units, damaged) = TrueHDUnits.split(bytes)
         if damaged { damagedPackets += 1 }
+        if unitsRead == 0, !placed, let first = units.first { firstRestart = TrueHDClock.restart(first) }
         unitsRead += Int64(units.count)
         pending += units
     }
@@ -253,6 +255,8 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
     /// sync is found within a few seconds before `sample`.
     func start(near sample: Int64) throws -> Int64? {
         guard let handle = decoder.rawHandle, sample >= 0 else { return nil }
+        if !started { _ = try next() }
+        guard let firstRestart else { return nil }
         let step = Int64(samplesPerUnit)
         for back in [Int64(4_800), 192_000] {
             if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
@@ -278,6 +282,9 @@ final class FFmpegTrueHDSource: TrueHDUnitSource {
                     if anchor != nil { history.append(unit) }
                     if unitSample + step > sample {
                         guard let anchor else { passed = true; break }
+                        // A raw index skips lost units. Use the full render if its clock disagrees.
+                        guard let first = history.first, let stamp = TrueHDClock.restart(first),
+                              stamp &- firstRestart == UInt16(truncatingIfNeeded: anchor) else { return nil }
                         pending = history + units[(i + 1)...]
                         return anchor
                     }
@@ -393,15 +400,17 @@ final class TrueHDBitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     func close() throws { isOpen = false }
 
     func decode(into buffer: AVAudioBuffer) throws {
-        guard let pcm = buffer as? AVAudioPCMBuffer else { return }
+        guard let pcm = buffer as? AVAudioPCMBuffer else { throw DTSError.decoding }
         try decode(into: pcm, length: pcm.frameCapacity)
     }
 
     func decode(into buffer: AVAudioPCMBuffer, length: AVAudioFrameCount) throws {
+        buffer.frameLength = 0
+        guard isOpen, buffer.format == processingFormat, let out = buffer.int16ChannelData?[0] else { throw DTSError.decoding }
         let want = Int(min(length, buffer.frameCapacity))
         while pendingSamples.count < want * channels, !done { try refill() }
         let n = min(want, pendingSamples.count / channels)
-        if let out = buffer.int16ChannelData?[0], n > 0 {
+        if n > 0 {
             pendingSamples.withUnsafeBufferPointer { out.update(from: $0.baseAddress!, count: n * channels) }
         }
         pendingSamples.removeFirst(n * channels)
