@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import CoreAudio
 import CVespertineRT
+import Foundation
 import Testing
 
 @Suite("Encoded output during a device change")
@@ -32,6 +33,19 @@ struct EncodedOutputBufferTests {
             #expect(render(channels: channels, count: words.count).allSatisfy { $0 == 0 })
         }
         #expect(render(channels: width, count: words.count - 1).allSatisfy { $0 == 0 })
+        // A second buffer invalidates even a correctly shaped first buffer.
+        let split = AudioBufferList.allocate(maximumBuffers: 2)
+        defer { free(split.unsafeMutablePointer) }
+        var output = [UInt16](repeating: 0xffff, count: words.count * 2)
+        output.withUnsafeMutableBytes { raw in
+            for i in 0..<2 {
+                split[i] = AudioBuffer(mNumberChannels: UInt32(width), mDataByteSize: UInt32(raw.count / 2),
+                                       mData: raw.baseAddress!.advanced(by: i * raw.count / 2))
+            }
+            var now = AudioTimeStamp(), input = AudioBufferList()
+            _ = nrt_device_ioproc(0, &now, &input, &now, split.unsafeMutablePointer, &now, UnsafeMutableRawPointer(context))
+        }
+        #expect(output.allSatisfy { $0 == 0 })
         #expect(nrt_ring_readable(ring) == 4)
         #expect(nrt_context_frames_rendered(context) == 0)
         #expect(render(channels: width, count: words.count) == (swapped ? words.map(\.byteSwapped) : words))
