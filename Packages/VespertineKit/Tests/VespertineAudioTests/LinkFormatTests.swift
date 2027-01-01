@@ -87,11 +87,45 @@ struct LinkFormatTests {
         }
     }
 
+    @Test("A shared output refuses every burst before even checking the device rate")
+    func ownership() {
+        for codec in ["Dolby Digital", "Dolby Digital Plus", "DTS", "Dolby TrueHD"] {
+            for device in [Self.receiver, TrueHDOutputTests.receiver(nil)] {
+                let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: codec), device: device, bitstream: true)
+                guard plan.mode == .bitstream else { continue }
+                do {
+                    _ = try OutputSession(deviceID: kAudioObjectUnknown, plan: plan, exclusive: false, leavingFormatAlone: true)
+                    Issue.record("Opened a shared bitstream")
+                } catch let error as CoreAudioError {
+                    #expect(error.operation == String(localized: "Bitstream requires exclusive, bit-transparent output"))
+                } catch { Issue.record(error) }
+            }
+        }
+    }
+
     @Test("Refusing these formats doesn't touch TrueHD, nor the other way round")
     func refusals() {
         let hd = TrueHDOutputTests.source(codec: "Dolby TrueHD"), dd = TrueHDOutputTests.source(codec: "Dolby Digital", channels: 6)
         #expect(FormatPlanner.plan(source: hd, device: Self.receiver, bitstream: true, linkFormatRefused: true).encodedFormatID == BitstreamFormat.trueHDThirdFormatID)
         #expect(FormatPlanner.plan(source: dd, device: Self.receiver, bitstream: true, trueHDRefused: true).encodedFormatID == kAudioFormat60958AC3)
+    }
+
+    @Test("Only a held display link narrows and matches 16 bits", arguments: [kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort])
+    func shared(transport: UInt32) throws {
+        let formats = BitstreamLinkTests.receiver()
+        let wide = try #require(formats.first { $0.mFormat.mChannelsPerFrame == 8 && $0.mFormat.mBitsPerChannel == 24 }).mFormat
+        for held in [false, true] {
+            for bits in [16, 24] {
+                var plan = OutputPlan(mode: .pcm, deviceSampleRate: 192_000, decodedSampleRate: 192_000, physicalBitDepth: bits,
+                                      channels: 2, dsdConvertedToPCM: false, reason: "")
+                if bits == 16 { plan.sixteenBit = .requested }
+                let request = DeviceControl.physicalRequest(plan, transport: transport, held: held)
+                let best = try #require(DeviceControl.bestPhysicalFormat(formats, rate: plan.deviceSampleRate, channels: 2, bitDepth: request.bits,
+                                                                         current: wide, narrowOnRateChange: request.narrow))
+                #expect(best.mChannelsPerFrame == (held ? 2 : 8))
+                #expect(best.mBitsPerChannel == (held ? UInt32(bits) : 24))
+            }
+        }
     }
 
     @Test("A change of word length renegotiates the link, so stereo takes two channels then")

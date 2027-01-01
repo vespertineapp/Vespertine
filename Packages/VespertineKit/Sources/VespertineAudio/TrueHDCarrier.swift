@@ -161,12 +161,13 @@ final class TrueHDCarrier: @unchecked Sendable {
         let streams = DeviceQuery.outputStreams(deviceID)
         // What the device was set to before Vespertine changed it, so quitting can put it back.
         DeviceRestore.remember(deviceID)
-        try DeviceControl.applyEncodedFormat(pack.formatID, stream: streams.count == 1 ? streams.first : nil, rate: pack.carrierRate, channels: 2)
+        var ready = false
+        defer { if !ready { DeviceControl.restoreLinearPCM(deviceID) } }
+        try DeviceControl.applyEncodedFormat(pack.formatID, device: deviceID, stream: streams.count == 1 ? streams.first : nil, rate: pack.carrierRate, channels: 2)
         guard let stream = streams.first,
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
               let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
               OutputSession.carries(pack.formatID, physical: physical, virtual: virtual, rate: pack.carrierRate, channels: 2) else {
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
         }
         swapped = virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
@@ -177,12 +178,10 @@ final class TrueHDCarrier: @unchecked Sendable {
         let streamLatency = (try? HAL.get(stream, .global(kAudioStreamPropertyLatency), initial: UInt32(0))) ?? 0
         latencyFrames = Int(deviceLatency) + Int(safetyOffset) + Int(streamLatency)
         guard let ring = nrt_ring_create(UInt32(Self.framesPerBurst * 8), 2) else {
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
         }
         guard let context = nrt_context_create(ring, max(buffer * 2, 4096)) else {
             nrt_ring_destroy(ring)
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(-1, String(localized: "allocate render context", comment: "Followed by “failed: <error code>”."))
         }
         self.ring = ring
@@ -195,18 +194,15 @@ final class TrueHDCarrier: @unchecked Sendable {
         var procID: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcID(deviceID, nrt_device_ioproc, UnsafeMutableRawPointer(context), &procID)
         guard status == noErr, let procID else {
-            nrt_context_destroy(context); nrt_ring_destroy(ring)
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(status, "AudioDeviceCreateIOProcID")
         }
         ioProcID = procID
         let started = AudioDeviceStart(deviceID, procID)
         guard started == noErr else {
             AudioDeviceDestroyIOProcID(deviceID, procID)
-            nrt_context_destroy(context); nrt_ring_destroy(ring)
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(started, "AudioDeviceStart")
         }
+        ready = true
         startWorker()
     }
 

@@ -48,11 +48,15 @@ public enum DeviceRestore {
             virtual: first.flatMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) })
     }
 
-    /// The device's rate before Vespertine first changed it this session, if known.
-    static func originalRate(_ device: AudioObjectID) -> Double? {
+    static func original(_ device: AudioObjectID) -> Original? {
         guard let uid = HAL.getString(device, .global(kAudioDevicePropertyDeviceUID)) else { return nil }
         lock.lock(); defer { lock.unlock() }
-        return originals[uid].flatMap { $0.rate > 0 ? $0.rate : nil }
+        return originals[uid]
+    }
+
+    /// The device's rate before Vespertine first changed it this session, if known.
+    static func originalRate(_ device: AudioObjectID) -> Double? {
+        original(device).flatMap { $0.rate > 0 ? $0.rate : nil }
     }
 
     /// Devices Vespertine changed this session (UIDs).
@@ -143,7 +147,7 @@ public enum DeviceRestore {
             io.read(selector).map { DeviceControl.isSameFormat($0, format) } ?? false
         }
         for (selector, format) in [(kAudioStreamPropertyPhysicalFormat, physical), (kAudioStreamPropertyVirtualFormat, virtual)] {
-            guard let format, !isBack(selector, format), (try? io.write(selector, format)) != nil else { continue }
+            guard let format, format.mFormatID == kAudioFormatLinearPCM, !isBack(selector, format), (try? io.write(selector, format)) != nil else { continue }
             var reads = 0
             while reads < polls, !isBack(selector, format) { io.pause(); reads += 1 }
             io.settle()

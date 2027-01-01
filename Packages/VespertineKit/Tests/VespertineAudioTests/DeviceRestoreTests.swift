@@ -67,6 +67,16 @@ struct DeviceRestoreTests {
         #expect(stream.formats[kAudioStreamPropertyVirtualFormat].map { DeviceControl.isSameFormat($0, virtual) } == true)
     }
 
+    @Test("Quit never puts back a compressed format after giving up exclusive access")
+    func noEncodedRestore() {
+        let pcm = lpcm(48_000, bits: 24, float: false)
+        var encoded = lpcm(48_000, bits: 16, float: false)
+        encoded.mFormatID = kAudioFormat60958AC3
+        let stream = SlowStream(physical: pcm, virtual: pcm, delay: 1)
+        DeviceRestore.putBack(physical: encoded, virtual: encoded, io: stream.io)
+        #expect(stream.log.isEmpty)
+    }
+
     @Test("A format already as it was isn't set again")
     func nothingToDo() {
         let physical = lpcm(48_000, bits: 24, float: false), virtual = lpcm(48_000, bits: 32, float: true)

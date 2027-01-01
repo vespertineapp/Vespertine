@@ -208,6 +208,8 @@ struct TrueHDOutputTests {
         #expect(!OutputSession.carries(Self.trueHD, physical: good, virtual: Self.asbd(kAudioFormatLinearPCM, 768_000, 2, bits: 32, flags: kAudioFormatFlagIsFloat),
                                        rate: 768_000, channels: 2))
         #expect(!OutputSession.carries(Self.trueHD, physical: good, virtual: Self.asbd(Self.trueHD, 768_000, 2, bits: 24), rate: 768_000, channels: 2))
+        #expect(!OutputSession.carries(Self.trueHD, physical: Self.asbd(Self.trueHD, 768_000, 8), virtual: good, rate: 768_000, channels: 2))
+        #expect(!OutputSession.carries(Self.trueHD, physical: Self.asbd(Self.trueHD, 768_000, 2, bits: 24), virtual: good, rate: 768_000, channels: 2))
         let eight = Self.asbd(Self.trueHD, 192_000, 8)
         #expect(OutputSession.carries(Self.trueHD, physical: eight, virtual: eight, rate: 192_000, channels: 8))
     }
