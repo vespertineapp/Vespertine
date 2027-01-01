@@ -38,6 +38,8 @@ public final class LibraryDatabase: Sendable {
         guard lock >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         defer { Darwin.close(lock) }
         while flock(lock, LOCK_EX) != 0 {
+            // Some network and external volumes have no file locks. The library still opens there.
+            if errno == ENOTSUP || errno == EOPNOTSUPP { break }
             if errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         }
 
