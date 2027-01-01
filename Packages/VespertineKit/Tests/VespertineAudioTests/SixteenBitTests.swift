@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import CVespertineRT
+import Foundation
 import Testing
 @testable import VespertineAudio
 
@@ -105,8 +107,50 @@ struct SixteenBitTests {
         #expect(matched(source(), only24, integer: true).integerSamples)
     }
 
+    @Test(arguments: [false, true])
+    func faderAfterJoin(_ exactFirst: Bool) throws {
+        let rig = ReceiverSessionTests.Rig()
+        let device = DeviceCapabilities(sampleRates: [48_000], physicalFormats: [dac.physicalFormats[0]],
+                                        outputChannels: 2, supportsDoP: false)
+        rig.listed.withLock { $0 = [ReceiverSessionTests.output(device, transport: .usb)] }
+        rig.settings.exclusive = true
+        rig.settings.matchSixteenBit = true
+        rig.settings.bitstreamDeviceUIDs = []
+        rig.engine.update(settings: rig.settings)
+        let a = try writeWAV("join-first", rate: 48_000, bits: exactFirst ? 16 : 24, seconds: 0.6) { _, _ in 0.5 }
+        let b = try writeWAV("join-next", rate: 48_000, bits: exactFirst ? 24 : 16, seconds: 1) { _, _ in 0.5 }
+        defer {
+            rig.engine.stopAndWait()
+            for url in [a, b] { try? FileManager.default.removeItem(at: url) }
+        }
+        let next = PlayableItem(url: b)
+        rig.engine.nextItemProvider = { $0.url == a ? next : nil }
+        rig.engine.play(PlayableItem(url: a))
+        try rig.sync()
+        let out = try #require(rig.engine.currentSessionForTesting?.simulated)
+        try #require(rig.wait {
+            if !out.isShutDown { _ = out.advance(seconds: 0.05) }
+            return rig.engine.snapshot.item?.id == next.id
+        })
+        let session = try #require(rig.engine.currentSessionForTesting)
+        try #require(rig.wait { session.readableFrames >= 512 })
+        nrt_context_fade(session.context, true, 512, true, false)
+        var audio = [Float](repeating: 0, count: 1024)
+        nrt_context_render_interleaved(session.context, &audio, 512, 2)
+        // Only ordinary PCM should ramp up. Matched words bypass the fader.
+        #expect(abs(audio[0] - (exactFirst ? 0 : 0.5)) < 0.01)
+        #expect(abs(audio[1022] - 0.5) < 0.01)
+    }
+
     @Test("16-bit and 24-bit plans need the device changed between them; a 16-bit file with no 16-bit mode doesn't")
     func gaplessJoins() {
+        let only16 = DeviceCapabilities(sampleRates: [44_100], physicalFormats: [dac.physicalFormats[0]],
+                                        outputChannels: 2, supportsDoP: false)
+        let exact = matched(source(), only16)
+        let ordinary = matched(source(bits: 24), only16)
+        #expect(exact.physicalBitDepth == 16 && ordinary.physicalBitDepth == 16)
+        #expect(!exact.isDeviceCompatible(with: ordinary))
+        #expect(!ordinary.isDeviceCompatible(with: exact))
         let sixteen = matched(source(), dac)
         let twentyFour = matched(source(bits: 24), dac)
         #expect(!sixteen.isDeviceCompatible(with: twentyFour))
