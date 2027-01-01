@@ -6,10 +6,10 @@
 # (.tak) and the codecs Matroska/WebM audio carries (FLAC, ALAC, AAC incl. xHE-AAC/USAC, MP3, Vorbis, Opus,
 # WavPack, TTA, Monkey's, PCM; FFmpeg's Opus decoder needs libswresample, so that is linked too). DST is not built: FFmpeg's decoder returns PCM, and `vespertine_dst.c` decodes it to
 # DSD for DoP. One encoder: Dolby TrueHD (libavcodec/mlpenc.c, mono to 5.1), which packs what
-# Vespertine plays losslessly for an HDMI receiver ("Keep speakers in place"), with one small change kept in
-# scripts/patches/ffmpeg-9.0.2-mlpenc-truehd.patch (LGPL-2.1-or-later, like the file it changes): its headers declare
-# TrueHD's own 18 Mb/s peak instead of 9.6 Mb/s (Vespertine keeps every unit within it), and stereo as plain stereo
-# instead of Lt/Rt (Dolby Surround). Only those decoders, parsers, demuxers
+# Vespertine plays losslessly for an HDMI receiver ("Keep speakers in place"). The patch in
+# scripts/patches/ffmpeg-9.0.2-mlpenc-truehd.patch (LGPL-2.1-or-later, like the file it changes) declares
+# TrueHD's 18 Mb/s peak and plain stereo. For 5.1 it includes a stereo mix, reconstructs the original fronts
+# with lossless matrices, and bounds the size of each unit. Only those decoders, parsers, demuxers
 # and that encoder (LGPL-2.1+), static, universal
 # (arm64 + x86_64), packaged as Packages/VespertineKit/Vendor/FFmpegDCA.xcframework.
 #

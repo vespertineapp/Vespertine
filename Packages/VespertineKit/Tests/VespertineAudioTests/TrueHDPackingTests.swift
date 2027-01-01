@@ -108,6 +108,47 @@ struct TrueHDPackingTests {
         print("TrueHD pack \(channels)ch \(rate) \(kind.rawValue): largest unit \(check.largestUnit) of \(TrueHDPacking.maxUnitBytes(rate: rate)) bytes, peak \(Int(check.peakRate)) b/s, FIFO \(check.largestFIFO)")
     }
 
+    @Test("The stereo presentation of 5.1 includes center and surrounds without clipping",
+          .enabled(if: FFmpegTool.path != nil), arguments: [48_000.0, 96_000.0])
+    func stereoPresentation(rate: Double) throws {
+        let unit = TrueHDUnits.samplesPerUnit(rate: rate)
+        let frames = unit * 31
+        var input = Self.signal(.random, frames: frames, channels: 6)
+        // One unit per speaker, then both full-scale extremes in phase. Leave the rest random.
+        for f in 0..<(8 * unit) {
+            let speaker = f / unit
+            for c in 0..<6 {
+                input[6 * f + c] = speaker == 7 ? -8_388_608 : (speaker == 6 || speaker == c ? 8_388_607 : 0)
+            }
+        }
+        let packed = try Self.pack(input, rate: rate, channels: 6)
+        #expect(packed.stream.check.passes)
+        #expect(packed.stream.check.stereoModifier == 0)
+        let thd = Self.temporary("thd"), out = Self.temporary("s32le")
+        defer { try? FileManager.default.removeItem(at: thd); try? FileManager.default.removeItem(at: out) }
+        try Data(packed.units.flatMap { $0 }).write(to: thd)
+        // Request substream 0 from the decoder. An output channel count would test a mixer instead.
+        let result = FFmpegTool.run(FFmpegTool.path!, ["-v", "error", "-xerror", "-y", "-f", "truehd", "-downmix", "stereo",
+                                                      "-i", thd.path, "-f", "s32le", out.path])
+        try #require(result.status == 0, "\(result.output)")
+        let pcm = try Data(contentsOf: out)
+        try #require(pcm.count == frames * 2 * 4)
+        let gain = 0.41406674501181495
+        var worst = 0.0
+        pcm.withUnsafeBytes { bytes in
+            for f in 0..<frames {
+                for side in 0..<2 {
+                    let front = Double(input[6 * f + side])
+                    let sum = Double(input[6 * f + 2] + input[6 * f + 4 + side])
+                    let expected = gain * (front + 0.7071 * sum)
+                    let sample = bytes.loadUnaligned(fromByteOffset: (2 * f + side) * 4, as: Int32.self)
+                    worst = max(worst, abs(Double(Int32(littleEndian: sample)) / 256 - expected))
+                }
+            }
+        }
+        #expect(worst < 1, "Maximum error in 24-bit steps was \(worst)")
+    }
+
     @Test("5.1 at 192 kHz would break the 18 Mb/s limit: the checker sees it, and the planner packs such a song at 96 kHz from its start")
     func oversize() throws {
         let rate = 192_000.0, spu = 160

@@ -1,20 +1,27 @@
 --- a/libavcodec/mlpenc.c
 +++ b/libavcodec/mlpenc.c
-@@ -525,7 +525,11 @@
-     }
+@@ -452,4 +452,9 @@
+
+ /****************************************************************************/
++
++static int has_stereo_mix(const MLPEncodeContext *ctx)
++{
++    return ctx->avctx->codec_id == AV_CODEC_ID_TRUEHD && ctx->avctx->ch_layout.nb_channels == 6;
++}
+
+ /** Calculates the smallest number of bits it takes to encode a given signed
+@@ -526,5 +531,9 @@
      ctx->coded_sample_rate[1] = -1 & 0xf;
- 
+
 -    ctx->coded_peak_bitrate = mlp_peak_bitrate(9600000, avctx->sample_rate);
 +    /* Vespertine: TrueHD declares the format's own limit, 18 Mb/s, which the caller keeps every access unit within
 +     * (8 x bytes x rate / samples per unit). The 9.6 Mb/s FFmpeg declares is below what 96 and 192 kHz material
 +     * needs, so the header would not be true. MLP keeps FFmpeg's value. */
 +    ctx->coded_peak_bitrate = mlp_peak_bitrate(avctx->codec_id == AV_CODEC_ID_TRUEHD ? 18000000 : 9600000,
 +                                               avctx->sample_rate);
- 
+
      ctx->substream_info |= SUBSTREAM_INFO_ALWAYS_SET;
-     if (avctx->ch_layout.nb_channels <= 2)
-@@ -590,9 +594,10 @@
-             ctx->thd_substream_info  = 0x14;
+@@ -591,7 +600,8 @@
              break;
          case AV_CH_LAYOUT_STEREO:
 -            ctx->ch2_presentation_mod= 1;
@@ -26,4 +33,173 @@
 +            ctx->ch8_presentation_mod= 0;
              ctx->thd_substream_info  = 0x14;
              break;
-         case AV_CH_LAYOUT_2POINT1:
+@@ -1211,5 +1221,6 @@
+     }
+
+-    s->b[ctx->frame_index].max_output_bits = bits;
++    /* number_sbits counts the magnitude of -2^23 as if it needed a separate sign. */
++    s->b[ctx->frame_index].max_output_bits = has_stereo_mix(ctx) ? FFMIN(bits, 24) : bits;
+
+     lossless_check_data[0] = temp_lossless_check_data;
+@@ -1316,5 +1327,6 @@
+     }
+
+-    for (int ch = 0; ch <= rh->max_channel; ch++)
++    /* Keep all bits on the two matrix outputs in substream 1. */
++    for (int ch = has_stereo_mix(ctx) ? rh->min_channel : 0; ch <= rh->max_channel; ch++)
+         dp1->quant_step_size[ch] = number_trailing_zeroes(sample_mask[ch], 15, 0);
+ }
+@@ -1790,5 +1802,6 @@
+         int32_t *sample_buffer = s->b[j].decoding_params.sample_buffer[channel];
+         unsigned int blocksize = s->b[j].decoding_params.blocksize;
+-        int32_t sample, residual;
++        int32_t sample;
++        int64_t residual;
+         int64_t accum = 0;
+
+@@ -1807,8 +1820,15 @@
+         residual = sample - (accum & mask);
+
+-        if ((codebook > 0) &&
++        if ((codebook > 0 || has_stereo_mix(ctx)) &&
+             (residual < SAMPLE_MIN(24) ||
+-             residual > SAMPLE_MAX(24)))
++             residual > SAMPLE_MAX(24))) {
++            /* Keep a 24-bit raw coding available without another LPC
++             * analysis. The original samples are still in the buffer. */
++            if (has_stereo_mix(ctx)) {
++                fp[FIR]->order = 0;
++                return 0;
++            }
+             return -1;
++        }
+
+         filter_state[FIR][i] = sample;
+@@ -2046,4 +2066,12 @@
+             cp->huff_lsbs        = cur_bo->lsb_bits + dp->quant_step_size[channel];
+             cp->codebook         = best_codebook;
++
++            /* The best path across a restart interval can still expand a
++             * single unit. Bound its payload at 6 * 24 + 4 bits per sample. */
++            if (has_stereo_mix(ctx) &&
++                (cp->huff_lsbs > 24 || cur_bo->bitcount > 24 * dp->blocksize)) {
++                cp->codebook = cp->huff_offset = 0;
++                cp->huff_lsbs = 24;
++            }
+         }
+     }
+@@ -2094,4 +2122,57 @@
+     s->major_filter_state_subblock = 1;
+     s->major_cur_subblock_index = 0;
++}
++
++/* Vespertine: a plain stereo presentation for 5.1 TrueHD. Decode each
++ * front with two primitive matrices, each with a one-bit remainder.
++ * For z = center + same-side surround, in Q14:
++ *   mid   = floor((A * mix - C * z) / Q) + bit0
++ *   front = floor((B * mid - D * z) / Q) + bit1
++ * Encode in reverse, rounding each division to nearest. Since A and B
++ * are both less than 2Q, undoing that division misses by less than one
++ * before flooring. Both remainders are therefore always zero or one.
++ * (B*C + Q*D)/Q^2 = 0.70710000023. Q^2/(A*B) attenuates by 7.66 dB. */
++static void mix_5point1(MLPEncodeContext *ctx)
++{
++    enum { Q = 1 << 14, A = 24576, B = 26379, C = 6821, D = 603 };
++    MLPBlock *stereo = ctx->s[0].b;
++    MLPBlock *full = ctx->s[1].b;
++    MatrixParams *mp = &full[1].decoding_params.matrix_params;
++
++    mp->count = 4;
++    for (int m = 0; m < 4; m++) {
++        int ch = m / 2;
++        mp->outch[m] = ch;
++        mp->fbits[m] = 14;
++        mp->lsb_bypass[m] = 1;
++        mp->coeff[m][ch] = m & 1 ? B : A;
++        mp->coeff[m][2] = mp->coeff[m][4 + ch] = m & 1 ? -D : -C;
++    }
++
++    for (int n = 0; n < ctx->number_of_frames; n++) {
++        int32_t check = 0;
++        unsigned bits = 0;
++
++        for (int i = 0; i < ctx->avctx->frame_size; i++) {
++            /* The first unit starts with a separate eight-sample block. */
++            int block = n == 0 && i < 8 ? 0 : n + 1;
++            int j = block == 1 ? i - 8 : i;
++            MatrixParams *p = &full[block].decoding_params.matrix_params;
++            for (int ch = 0; ch < 2; ch++) {
++                int front = full[n].inout_buffer[ch][i];
++                int64_t z = full[n].inout_buffer[2][i] + full[n].inout_buffer[4 + ch][i];
++                int mid = ROUNDED_DIV(front * (int64_t)Q + D * z, B);
++                int mix = ROUNDED_DIV(mid   * (int64_t)Q + C * z, A);
++
++                p->bypassed_lsbs[2 * ch    ][j] = mid   - ((A * (int64_t)mix - C * z) >> 14);
++                p->bypassed_lsbs[2 * ch + 1][j] = front - ((B * (int64_t)mid - D * z) >> 14);
++                stereo[n].inout_buffer[ch][i] = mix;
++                check ^= (mix & 0xffffff) << ch;
++                bits = FFMAX(bits, number_sbits(mix));
++            }
++        }
++        stereo[n].lossless_check_data = check;
++        stereo[n].max_output_bits = bits;
++    }
+ }
+
+@@ -2115,8 +2196,11 @@
+
+     input_to_sample_buffer   (ctx, s);
+-    determine_output_shift   (ctx, s);
+-    generate_2_noise_channels(ctx, s);
+-    lossless_matrix_coeffs   (ctx, s);
+-    rematrix_channels        (ctx, s);
++    /* Both presentations use the same unshifted samples. */
++    if (!has_stereo_mix(ctx)) {
++        determine_output_shift   (ctx, s);
++        generate_2_noise_channels(ctx, s);
++        lossless_matrix_coeffs   (ctx, s);
++        rematrix_channels        (ctx, s);
++    }
+     determine_quant_step_size(ctx, s);
+     determine_filters        (ctx, s);
+@@ -2175,6 +2259,13 @@
+         if (data)
+             goto input_and_return;
++        if (has_stereo_mix(ctx)) {
++            /* Flushing before even one restart interval was collected.
++             * Analyze the partial interval before writing its first unit. */
++            ctx->frame_index = ctx->cur_restart_interval - 1;
++            goto input_and_return;
++        }
+     }
+
++write_unit:
+     restart_frame = !ctx->frame_index;
+
+@@ -2200,6 +2291,7 @@
+         ctx->next_major_number_of_frames++;
+     }
++    /* mix_5point1 fills substream 0 from the six original channels. */
+     if (data)
+-        for (int n = 0; n < ctx->num_substreams; n++)
++        for (int n = has_stereo_mix(ctx) ? 1 : 0; n < ctx->num_substreams; n++)
+             input_data(ctx, &ctx->s[n], frame->extended_data, frame->nb_samples);
+
+@@ -2225,4 +2317,6 @@
+
+             if (number_of_samples > 0) {
++                if (has_stereo_mix(ctx))
++                    mix_5point1(ctx);
+                 for (int n = 0; n < ctx->num_substreams; n++)
+                     analyze_sample_buffer(ctx, &ctx->s[n]);
+@@ -2238,4 +2332,10 @@
+     }
+
++    if (!frame && !bytes_written) {
++        ctx->frame_index = 0;
++        /* Both the drain below and avcodec_send_frame advance the counter. */
++        avctx->frame_num = ctx->cur_restart_interval - 1;
++        goto write_unit;
++    }
+     if (!frame && ctx->last_frames < ctx->cur_restart_interval - 1)
+         avctx->frame_num++;

@@ -56,10 +56,9 @@ public enum TrueHDPacking {
     }
 
     /// The rate a song at `rate` is packed at. Its own where the format has it (44.1 kHz and its multiples only with a
-    /// 705.6 kHz carrier), else the lowest of 48, 96 and 192 kHz at or above it. Surround stops at 96 (or 88.2) kHz: five or
-    /// six channels at 192 kHz need up to 3,100 bytes a unit, over the 18 Mb/s TrueHD allows (and 4 channels up to
-    /// 2,130), while six channels of full-scale noise at 96 kHz came to 1,692 of the 1,874. So such a song is converted
-    /// from its start, never partway.
+    /// 705.6 kHz carrier), else the lowest of 48, 96 and 192 kHz at or above it. At 96 kHz, 80 samples of six raw
+    /// 24-bit channels and four matrix bits per sample take 1,480 bytes, leaving room for headers inside 1,874.
+    /// At 192 kHz the payload alone can take 2,960 bytes, so 5.1 is converted to 96 or 88.2 kHz from the start.
     public static func packedRate(source rate: Double, channels: Int, carrier441: Bool) -> Double {
         let base = SampleRate.isFamily441(rate) && carrier441 ? 44_100.0 : 48_000.0
         var multiple = 1.0
