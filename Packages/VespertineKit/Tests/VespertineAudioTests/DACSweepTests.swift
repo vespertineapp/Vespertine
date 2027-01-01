@@ -13,6 +13,7 @@ enum SweepDAC: String, CaseIterable, Sendable {
     case split, duplex, wide, balanced, mono
     case fixedVolume, master, perChannel, muteOnly, stepped, badDecibels
     case slow50, slow3000, early, newFormats, refused, lostAccess, wrongRate, unplugRate
+    case unplugPlaying, unplugPaused, unplugSeek, newUID, twins, sleepWake
 
     var rates: [Double] {
         switch self {
@@ -215,6 +216,11 @@ final class SweepRig {
         return (try #require(engine.snapshot.signalPath), try #require(outputs.withLock { $0.last }))
     }
 
+    var interrupted: Bool {
+        [.unplugPlaying, .unplugPaused, .unplugSeek, .newUID, .twins, .sleepWake].contains(dac)
+            || dac == .lostAccess && exclusive
+    }
+
     func recoverChange() throws {
         try wait { $0.state == .paused && $0.waitingForDevice != nil }
         #expect(outputs.withLock { $0.allSatisfy(\.isShutDown) })
@@ -306,8 +312,8 @@ struct DACSweepTests {
         }
         let frames = dop || exact ? track.frames : 512
         let captured: [Float]
-        if dac == .lostAccess && rig.exclusive {
-            let resumed = try loseAccess(item, rig, output)
+        if rig.interrupted {
+            let resumed = try interrupt(item, rig, output)
             if !exact { return }
             try #require(resumed.advance(seconds: 0.08))
             captured = output.captured + resumed.captured
@@ -328,12 +334,49 @@ struct DACSweepTests {
         }
     }
 
-    func loseAccess(_ item: PlayableItem, _ rig: SweepRig, _ output: SimulatedOutput) throws -> SimulatedOutput {
+    func interrupt(_ item: PlayableItem, _ rig: SweepRig, _ output: SimulatedOutput) throws -> SimulatedOutput {
+        let engine = rig.engine, dac = rig.dac
         try #require(output.advance(seconds: 0.01))
-        rig.available.withLock { $0 = false }
-        output.lostExclusive.withLock { $0 = true }
-        try rig.wait { $0.state == .playing && $0.signalPath?.applied.exclusive == false }
+        if dac == .lostAccess {
+            rig.available.withLock { $0 = false }
+            output.lostExclusive.withLock { $0 = true }
+            try rig.wait { $0.state == .playing && $0.signalPath?.applied.exclusive == false }
+        } else {
+            let paused = dac == .unplugPaused
+            if paused {
+                engine.pause()
+                try rig.wait { $0.state == .paused }
+            }
+            let other = dac.device(id: dac == .newUID ? 991 : 993, uid: "other-usb")
+            let twins = dac == .twins || dac == .newUID
+            if dac == .twins {
+                rig.devices.withLock { $0.insert(other, at: 0) }
+                engine.devicesChanged()
+                try #require(engine.waitForCommandsForTesting(timeout: 1))
+                #expect(!output.isShutDown)
+            }
+            // Sleep freezes the held clock. On wake the USB endpoint has disappeared.
+            if dac == .sleepWake {
+                let count = output.rendered
+                engine.devicesChanged()
+                try #require(engine.waitForCommandsForTesting(timeout: 1))
+                #expect(output.rendered == count)
+            }
+            rig.devices.withLock { $0 = twins ? [other] : [] }
+            if dac == .unplugSeek { engine.seek(to: 0.01) }
+            engine.devicesChanged()
+            try rig.wait { $0.state == .paused && output.isShutDown && ($0.waitingForDevice != nil) != paused }
+            #expect(rig.outputs.withLock { $0.count } == 1)
+            rig.devices.withLock { $0.append(dac.device(id: 992)) }
+            engine.devicesChanged()
+            if paused {
+                try #require(engine.waitForCommandsForTesting(timeout: 1))
+                #expect(engine.snapshot.state == .paused)
+                engine.resume()
+            }
+        }
         let (path, resumed) = try rig.playing(item)
+        #expect(path.deviceUID == "sim-usb")
         #expect(output.isShutDown)
         #expect(rig.outputs.withLock { $0.count } == 2)
         #expect(!path.applied.integerMode)
@@ -362,8 +405,8 @@ struct DACSweepTests {
         let changing = rig.dac == .unplugRate || rig.dac == .wrongRate
         rig.failNextChange.withLock { $0 = changing }
         let samplesA: [Float]
-        if rig.dac == .lostAccess && rig.exclusive {
-            let reopened = try loseAccess(first, rig, start)
+        if rig.interrupted {
+            let reopened = try interrupt(first, rig, start)
             try #require(reopened.advance(seconds: 0.08))
             samplesA = start.captured + reopened.captured
         } else {

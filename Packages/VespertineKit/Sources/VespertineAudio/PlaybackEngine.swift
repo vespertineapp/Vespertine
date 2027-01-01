@@ -1388,6 +1388,9 @@ public final class PlaybackEngine: @unchecked Sendable {
                 alive = outputs.contains { $0.id == device.id && $0.uid == device.uid }
             } else {
                 alive = DeviceQuery.allDeviceIDs().contains(device.id)
+                if alive, device.transport == .usb, let uid = HAL.getString(device.id, .global(kAudioDevicePropertyDeviceUID)) {
+                    alive = uid == device.uid
+                }
             }
             // What the listener is told names the DAC that went away, not the group.
             var lostName = device.name
