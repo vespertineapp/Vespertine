@@ -3462,9 +3462,13 @@ public final class PlaybackEngine: @unchecked Sendable {
         // The speed playing: the context's own reading (a glide under way), 1 while macOS renders or nothing plays.
         let liveSpeed = system == nil ? session.map { nrt_context_speed($0.context) } ?? 1 : 1
         let speedBypass: SpeedBypass? = system != nil && settings.chosenSpeed != nil ? .systemRenderer : path?.bypassedSpeed
-        // A bitstream that moved on to the next song (gapless) is decoded again from its start.
-        if let meter = bitstreamMeter, let segment, segment.item.id != meter.item {
-            startBitstreamMeter(segment.item, url: resolve(segment.item), at: segment.startOffsetSeconds)
+        // Follow the audible plan after negotiation, including a fallback to PCM.
+        if let segment, segment.path.plan.mode == .bitstream {
+            if bitstreamMeter?.item != segment.item.id {
+                startBitstreamMeter(segment.item, url: resolve(segment.item), at: segment.startOffsetSeconds)
+            }
+        } else {
+            dropBitstreamMeter()
         }
         sessionLock.lock()
         let bedLabels = systemTap?.channelLabels
