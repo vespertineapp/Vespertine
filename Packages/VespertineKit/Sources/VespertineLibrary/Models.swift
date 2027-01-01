@@ -95,6 +95,8 @@ public struct Track: Codable, Sendable, Hashable, Identifiable, FetchableRecord,
     public var albumArtist: String?
     public var composer: String?
     public var genre: String?
+    /// Whole spelling reported by the old reader for a confirmed multi-value field.
+    var genreAlias: String?
     public var releaseDate: String?
     public var year: Int?
     public var trackNumber: Int?
@@ -331,7 +333,7 @@ extension Track {
 extension Track {
     mutating func copyMetadata(from t: Track) {
         title = t.title; artist = t.artist; album = t.album; albumArtist = t.albumArtist
-        composer = t.composer; genre = t.genre; releaseDate = t.releaseDate; year = t.year
+        composer = t.composer; genre = t.genre; genreAlias = t.genreAlias; releaseDate = t.releaseDate; year = t.year
         trackNumber = t.trackNumber; trackTotal = t.trackTotal; discNumber = t.discNumber; discTotal = t.discTotal
         compilation = t.compilation; grouping = t.grouping; comment = t.comment; lyrics = t.lyrics
         bpm = t.bpm; rating = t.rating; isrc = t.isrc; label = t.label

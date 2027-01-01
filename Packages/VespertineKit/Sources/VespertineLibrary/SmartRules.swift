@@ -202,10 +202,14 @@ public struct SmartRule: Codable, Sendable, Hashable, Identifiable {
         }
         if field == .genre {
             // A song tagged with several genres ("Folk; Rock") is each of them; the whole tag still matches as before.
-            let matches = "(IFNULL(genre, '') = ? COLLATE NOCASE OR IFNULL(vesperHasGenre(genre, ?), 0))"
+            let matches = "(IFNULL(genre, '') = ? COLLATE NOCASE OR IFNULL(genreAlias = ? COLLATE NOCASE, 0) OR vesperHasGenre(genre, ?))"
             switch op {
-            case .equals: return (matches, [value, value])
-            case .notEquals: return ("NOT \(matches)", [value, value])
+            case .equals: return (matches, [value, value, value])
+            case .notEquals: return ("NOT \(matches)", [value, value, value])
+            case .contains, .notContains:
+                let pattern = "%\(escapeLike(value))%"
+                let found = "(IFNULL(genre, '') LIKE ? ESCAPE '\\' OR IFNULL(genreAlias, '') LIKE ? ESCAPE '\\')"
+                return (op == .contains ? found : "NOT \(found)", [pattern, pattern])
             default: break
             }
         }

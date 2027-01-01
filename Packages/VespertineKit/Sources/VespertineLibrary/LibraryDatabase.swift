@@ -576,6 +576,9 @@ public final class LibraryDatabase: Sendable {
                     (filePath LIKE '%.ts' OR filePath LIKE '%.m2ts' OR filePath LIKE '%.mts' OR filePath LIKE '%.m2t')
                 """)
         }
+        m.registerMigration("v32-genre-alias") { db in
+            try db.execute(sql: "ALTER TABLE track ADD COLUMN genreAlias TEXT")
+        }
         return m
     }
 }

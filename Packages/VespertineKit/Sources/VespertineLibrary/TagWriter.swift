@@ -456,7 +456,7 @@ public actor TagWriter {
             case .album: t.album = s
             case .albumArtist: t.albumArtist = s
             case .composer: t.composer = s
-            case .genre: t.genre = s
+            case .genre: t.genre = s; t.genreAlias = nil
             case .releaseDate: t.releaseDate = s; t.year = s.flatMap(MetadataReader.year(from:))
             case .trackNumber: t.trackNumber = n
             case .trackTotal: t.trackTotal = n

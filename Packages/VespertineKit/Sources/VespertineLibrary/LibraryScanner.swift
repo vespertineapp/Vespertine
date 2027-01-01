@@ -761,7 +761,7 @@ public actor LibraryScanner {
             t.artist = entry.performer ?? cue.sheet.performer ?? base.artist
             t.album = cue.sheet.title ?? base.album
             t.albumArtist = cue.sheet.performer ?? base.albumArtist
-            t.genre = cue.sheet.genre ?? base.genre
+            if let genre = cue.sheet.genre { t.genre = genre; t.genreAlias = nil }
             t.releaseDate = cue.sheet.date ?? base.releaseDate
             t.year = (cue.sheet.date).flatMap(MetadataReader.year(from:)) ?? base.year
             t.trackNumber = entry.number

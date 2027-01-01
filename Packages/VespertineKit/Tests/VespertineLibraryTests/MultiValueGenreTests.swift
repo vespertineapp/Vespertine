@@ -221,4 +221,20 @@ struct MultiValueGenreTests {
         #expect(try titles(.notEquals, "Rock") == ["T3", "T4", "T5"])
         #expect(try titles(.contains, "Folk") == ["T1", "T4"])
     }
+
+    @Test("A saved whole ID3 spelling still matches after the reader sees separate values")
+    func wholeGenre() async throws {
+        let dir = try tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
+        _ = try Self.song("mp3", in: dir, genres: ["Folk", "Jazz"])
+        let db = try LibraryDatabase.inMemory()
+        let scanner = LibraryScanner(database: db, artwork: ArtworkStore(directory: dir.appendingPathComponent(".art")))
+        await scanner.setSkipsNonMusic(false)
+        let source = try db.addSource(LibrarySource(path: dir.path, mode: .reference))
+        try await scanner.scan(source)
+        for op in [SmartRule.Operator.equals, .notEquals] {
+            let rule = SmartRule(field: .genre, op: op, value: "Folk / Jazz")
+            let hits = try db.tracks(in: Playlist(name: "t", smartRules: SmartRules(rules: [rule])))
+            #expect(hits.count == (op == .equals ? 1 : 0))
+        }
+    }
 }
