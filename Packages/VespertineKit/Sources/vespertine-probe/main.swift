@@ -73,6 +73,7 @@ if args.count >= 2, args[1] == "capabilities" {
         // Device enumeration deduplicates these lists using sets. Keep successive reports diffable.
         // Preserve stream order, which determines where channels go.
         var caps = device.capabilities
+        caps.isDisplayLink = device.planningCapabilities.isDisplayLink
         caps.physicalFormats.sort {
             ($0.minRate, $0.maxRate, $0.channels, $0.bitDepth, $0.isInteger ? 1 : 0, $0.isMixable ? 1 : 0)
                 < ($1.minRate, $1.maxRate, $1.channels, $1.bitDepth, $1.isInteger ? 1 : 0, $1.isMixable ? 1 : 0)
