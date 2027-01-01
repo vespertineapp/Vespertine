@@ -345,6 +345,12 @@ struct SignalPathView: View {
                 s.append(Step(title: String(localized: "Sample rate"), detail: String(localized: "Device switched to match source"),
                               value: String(localized: "\(SampleRate.format(path.applied.sampleRate)) kHz · native"), tone: .good))
             }
+            if let pack = path.plan.packed {
+                // What goes over HDMI: the PCM as played, encoded losslessly; the receiver decodes it.
+                s.append(Step(title: String(localized: "Packed as Dolby TrueHD"),
+                              detail: String(localized: "Every sample as played, encoded losslessly at 24 bits; the receiver decodes it"),
+                              value: "\(ChannelLayouts.name(channels: pack.channels)) · \(SampleRate.format(path.plan.deviceSampleRate)) kHz", tone: .good))
+            }
         }
         switch path.channelHandling {
         case .spatial:

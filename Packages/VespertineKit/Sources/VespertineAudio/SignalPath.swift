@@ -271,6 +271,10 @@ public struct SignalPath: Sendable, Hashable {
                     && (source.sampleRate == plan.deviceSampleRate || source.sampleRate * 4 == plan.deviceSampleRate)
                     && (DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName)
             }
+            if BitstreamFormat.linkFormatIDs.contains(id) {
+                guard let kind = BitstreamFormat(codec: source.codec) else { return false }
+                return kind.linkFormatID == id && plan.deviceChannels == 2 && abs(kind.carrierRate(for: source.sampleRate) - plan.deviceSampleRate) < 0.5
+            }
             let linkRate = BitstreamFormat.truehd.carrierRate(for: source.sampleRate)
             return BitstreamFormat.trueHDFormatIDs.contains(id) && BitstreamFormat(codec: source.codec) == .truehd
                 && ((plan.deviceChannels == 2 && plan.deviceSampleRate == linkRate)

@@ -42,6 +42,22 @@ public enum BitstreamFormat: String, Sendable, Hashable {
     /// All of them, in order of preference.
     public static let trueHDFormatIDs: [UInt32] = [trueHDFormatID, trueHDAlternateFormatID, trueHDThirdFormatID]
 
+    /// The Core Audio format an HDMI output lists for these bursts: 'cac3' (also used for DTS, which has none of its own) and
+    /// 'cec3'. On it the link says it carries a compressed stream. Some receivers need that: a Pioneer SC-81 played Dolby
+    /// Digital Plus sent as ordinary 192 kHz PCM as PCM, every time, and named it Dolby Digital Plus on 'cec3'. Its words
+    /// are 16 bits, which the HDMI link keeps in order (docs/DEVICES.md).
+    public var linkFormatID: UInt32? {
+        switch self {
+        case .ac3, .dts: kAudioFormat60958AC3
+        case .eac3: Self.eac3LinkFormatID
+        case .truehd: nil
+        }
+    }
+    /// 'cec3' (not in Apple's headers).
+    public static let eac3LinkFormatID: UInt32 = 0x6365_6333
+    /// The formats of `linkFormatID`.
+    public static let linkFormatIDs: [UInt32] = [kAudioFormat60958AC3, eac3LinkFormatID]
+
     /// The carrier's sample rate for a stream at `rate`: Dolby Digital Plus needs four times the rate
     /// (HDMI only); Dolby TrueHD 768 kHz whatever its own (705.6 kHz for 44.1 kHz and its multiples; HDMI only, and on a
     /// format of its own: see `FormatPlanner.trueHDCarrier`); the others run at the stream's own rate.

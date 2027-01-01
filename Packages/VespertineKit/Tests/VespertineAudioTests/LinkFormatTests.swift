@@ -1,0 +1,63 @@
+//
+// Vespertine: tests of the formats Dolby Digital, Dolby Digital Plus and DTS go out on over HDMI.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+
+import CoreAudio
+import Testing
+@testable import VespertineAudio
+
+@Suite("Dolby and DTS link formats")
+struct LinkFormatTests {
+    static let cec3 = BitstreamFormat.eac3LinkFormatID
+
+    static func encoded(_ id: UInt32, _ rates: [Double]) -> [EncodedFormat] { rates.map { EncodedFormat(formatID: id, minRate: $0, maxRate: $0, channels: 2) } }
+    /// What macOS 27.2 lists for a Pioneer SC-81 and an Onkyo TX-NR717.
+    static let receiver = TrueHDOutputTests.receiver(encoded(kAudioFormat60958AC3, [32_000, 44_100, 48_000]) + encoded(cec3, [176_400, 192_000])
+                                                     + encoded(BitstreamFormat.trueHDThirdFormatID, [705_600, 768_000]))
+
+    @Test("'cec3' is the ID macOS uses") func id() { #expect(Self.cec3 == 0x6365_6333) }
+
+    @Test("Each codec goes out on the format the receiver lists for it, in 16-bit words", arguments: [
+        ("Dolby Digital", 48_000.0, 48_000.0, kAudioFormat60958AC3), ("DTS", 48_000, 48_000, kAudioFormat60958AC3), ("DTS", 44_100, 44_100, kAudioFormat60958AC3),
+        ("Dolby Digital Plus", 48_000, 192_000, cec3), ("Dolby Atmos", 48_000, 192_000, cec3)])
+    func listed(codec: String, rate: Double, carrier: Double, id: UInt32) {
+        let codec = codec == "Dolby Atmos" ? DolbyAtmos.codecName : codec
+        let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(rate, codec: codec, channels: 6), device: Self.receiver, bitstream: true)
+        #expect(plan.mode == .bitstream && plan.encodedFormatID == id)
+        #expect(plan.deviceSampleRate == carrier && plan.decodedSampleRate == carrier)
+        #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+    }
+
+    @Test("Not listed, or refused: the same words go out as PCM, in 16 bits where the output has them")
+    func notListed() {
+        for (device, refused) in [(TrueHDOutputTests.receiver(nil), false), (Self.receiver, true)] {
+            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6), device: device, bitstream: true, linkFormatRefused: refused)
+            #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.deviceSampleRate == 192_000 && plan.physicalBitDepth == 16)
+        }
+        var only24 = TrueHDOutputTests.receiver(nil)
+        only24.physicalFormats.removeAll { $0.bitDepth == 16 }
+        #expect(FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "DTS", channels: 6), device: only24, bitstream: true).physicalBitDepth == 24)
+    }
+
+    @Test("Refusing these formats doesn't touch TrueHD, nor the other way round")
+    func refusals() {
+        let hd = TrueHDOutputTests.source(codec: "Dolby TrueHD"), dd = TrueHDOutputTests.source(codec: "Dolby Digital", channels: 6)
+        #expect(FormatPlanner.plan(source: hd, device: Self.receiver, bitstream: true, linkFormatRefused: true).encodedFormatID == BitstreamFormat.trueHDThirdFormatID)
+        #expect(FormatPlanner.plan(source: dd, device: Self.receiver, bitstream: true, trueHDRefused: true).encodedFormatID == kAudioFormat60958AC3)
+    }
+
+    @Test("A change of word length renegotiates the link, so stereo takes two channels then")
+    func narrows() throws {
+        func pcm(_ bits: UInt32, _ channels: UInt32) -> AudioStreamBasicDescription {
+            let bytes = bits == 16 ? 2 * channels : 4 * channels
+            return AudioStreamBasicDescription(mSampleRate: 48_000, mFormatID: kAudioFormatLinearPCM, mFormatFlags: kAudioFormatFlagIsSignedInteger,
+                                               mBytesPerPacket: bytes, mFramesPerPacket: 1, mBytesPerFrame: bytes, mChannelsPerFrame: channels, mBitsPerChannel: bits, mReserved: 0)
+        }
+        let all = [16, 24].flatMap { b in [2, 8].map { AudioStreamRangedDescription(mFormat: pcm(b, $0), mSampleRateRange: AudioValueRange(mMinimum: 48_000, mMaximum: 48_000)) } }
+        let changed = try #require(DeviceControl.bestPhysicalFormat(all, rate: 48_000, channels: 2, bitDepth: 16, current: pcm(24, 8), narrowOnRateChange: true))
+        #expect(changed.mBitsPerChannel == 16 && changed.mChannelsPerFrame == 2)
+        let same = try #require(DeviceControl.bestPhysicalFormat(all, rate: 48_000, channels: 2, bitDepth: 24, current: pcm(24, 8), narrowOnRateChange: true))
+        #expect(same.mBitsPerChannel == 24 && same.mChannelsPerFrame == 8)
+    }
+}

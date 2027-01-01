@@ -42,3 +42,4 @@ int ndts_frames_found(const NDTSDecoder *_Nonnull d);
 #include "CVespertineDST.h"
 #include "VespertineAC4.h"
 #include "CVespertineIAMF.h"
+#include "CVespertineTHDEncoder.h"
