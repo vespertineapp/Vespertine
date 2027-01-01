@@ -381,6 +381,8 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private var session: OutputSession?
     private var sessionDevice: OutputDevice?
+    // Some drivers expose a different set of formats while carrying encoded audio.
+    private var configuredReceiver: OutputDevice?
     /// The members of the speaker group `resolveDevice` last found, in the group's order (for opening its session), and the group
     /// they make: the chosen one, or what is left of it after followers were lost and it carries on.
     private var groupMembers: [OutputDevice] = []
@@ -1337,6 +1339,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             }
             for uid in old.packTrueHDDeviceUIDs.symmetricDifference(new.packTrueHDDeviceUIDs) {
                 refusedCarriers[uid]?[.pcm] = nil
+                failedEncoders.remove(uid)
             }
             for uid in old.dopDeviceUIDs.symmetricDifference(new.dopDeviceUIDs) {
                 refusedCarriers[uid]?[.dop] = nil
@@ -1466,7 +1469,14 @@ public final class PlaybackEngine: @unchecked Sendable {
     }
 
     private func listOutputs() -> [OutputDevice] {
-        outputListing?() ?? DeviceQuery.outputDevices(dopEnabledUIDs: settings.dopDeviceUIDs)
+        var devices = outputListing?() ?? DeviceQuery.outputDevices(dopEnabledUIDs: settings.dopDeviceUIDs)
+        // Keep planning from the full idle list. An unchanged in-use list is a
+        // consequence of our own switch, not a hot-plug or a new refusal.
+        if let active = configuredReceiver, let original = sessionDevice, session != nil,
+           let i = devices.firstIndex(where: { $0.uid == active.uid }), !receiverChanged(active, devices[i]) {
+            devices[i] = original
+        }
+        return devices
     }
 
     /// Whether the output `uid` can play now: a device that is connected, a group whose members all are.
@@ -1850,6 +1860,11 @@ public final class PlaybackEngine: @unchecked Sendable {
         while true {
             do {
                 try replaceSession(device: device, plan: plan)
+                if settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) || settings.dopDeviceUIDs.contains(device.uid),
+                   let active = listOutputs().first(where: { $0.uid == device.uid && $0.id == device.id }),
+                   receiverChanged(device, active) {
+                    configuredReceiver = active
+                }
                 // Don't remember a device failure if even the fallback wouldn't open.
                 if !confirmed.isEmpty { refusedCarriers[device.uid, default: [:]][path, default: []].formUnion(confirmed) }
                 return
@@ -1907,6 +1922,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     }
 
     private func replaceSession(device: OutputDevice, plan: OutputPlan) throws {
+        configuredReceiver = nil
         sessionLock.lock()
         let old = session
         session = nil
@@ -2133,6 +2149,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let old = session
         session = nil
         sessionDevice = nil
+        configuredReceiver = nil
         sessionLock.unlock()
         old?.invalidate(releaseHog: releaseHog, idle: idle)
     }

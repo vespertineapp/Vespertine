@@ -156,11 +156,17 @@ struct ReceiverSessionTests {
         #expect(rig.attempts.withLock { $0.map(\.mode) } == [.pcm, .bitstream, .pcm])
     }
 
-    @Test("A TV replacing the receiver at the same address gets decoded audio")
+    private static func wideOnly() -> OutputDevice {
+        var caps = TrueHDOutputTests.receiver(nil)
+        caps.physicalFormats.removeAll { $0.channels == 2 }
+        return output(caps)
+    }
+
+    @Test("A TV with only wide PCM replacing the receiver at the same address gets decoded audio")
     func replaced() throws {
         let rig = Rig()
         #expect(try rig.play("dolby-digital-plus-tones.ec3").encodedFormatID != nil)
-        try rig.plug(Self.output(TrueHDOutputTests.receiver(nil)))
+        try rig.plug(Self.wideOnly())
         #expect(rig.engine.currentSessionForTesting?.plan.mode == .pcm)
     }
 
@@ -180,10 +186,29 @@ struct ReceiverSessionTests {
         #expect(try rig.play("dolby-digital-plus-tones.ec3").encodedFormatID != nil)
         rig.engine.pause()
         try rig.sync()
-        rig.listed.withLock { $0 = [Self.output(TrueHDOutputTests.receiver(nil))] }
+        rig.listed.withLock { $0 = [Self.wideOnly()] }
         rig.engine.resume()
         try rig.sync()
         #expect(rig.engine.currentSessionForTesting?.plan.mode == .pcm)
+    }
+
+    @Test("The available list while carrying DD+ is stable across repeated notifications")
+    func configuredListing() throws {
+        let rig = Rig()
+        let active = Self.output(TrueHDOutputTests.receiver(LinkFormatTests.encoded(BitstreamFormat.eac3LinkFormatID, [192_000])))
+        rig.engine.sessionFactory = { [listed = rig.listed, attempts = rig.attempts] _, plan in
+            attempts.withLock { $0.append(plan) }
+            if plan.mode == .bitstream { listed.withLock { $0 = [active] } }
+            let session = try OutputSession(simulating: plan, rate: plan.deviceSampleRate)
+            session.simulated?.held = true
+            return session
+        }
+        #expect(try rig.play("dolby-digital-plus-tones.ec3").mode == .bitstream)
+        for _ in 0..<5 { try rig.plug(active) }
+        #expect(rig.attempts.withLock { $0.count } == 1)
+        try rig.plug(Self.wideOnly())
+        #expect(rig.engine.currentSessionForTesting?.plan.mode == .pcm)
+        #expect(rig.attempts.withLock { $0.count } == 2)
     }
 
     @Test("The packing option applies to HDMI only, including in simulation")
@@ -195,8 +220,8 @@ struct ReceiverSessionTests {
         #expect(try rig.play("truehd-source.flac").packed == nil)
     }
 
-    @Test("An encoder failure resumes the same song as PCM and packing waits for reconnection")
-    func recovery() throws {
+    @Test("An encoder failure resumes the same song as PCM and packing retries on a toggle or reconnect", arguments: [true, false])
+    func recovery(toggle: Bool) throws {
         let rig = Rig()
         let fail = Locked(false)
         let failures = Locked(0)
@@ -226,6 +251,20 @@ struct ReceiverSessionTests {
         rig.engine.play(item)
         try rig.sync()
         #expect(rig.engine.currentSessionForTesting?.plan.packed == nil)
+        if toggle {
+            rig.settings.packTrueHDDeviceUIDs.insert("other")
+            rig.engine.update(settings: rig.settings)
+            try rig.sync()
+            #expect(rig.engine.currentSessionForTesting?.plan.packed == nil)
+            rig.settings.packTrueHDDeviceUIDs.remove("port")
+            rig.engine.update(settings: rig.settings)
+            try rig.sync()
+            rig.settings.packTrueHDDeviceUIDs.insert("port")
+            rig.engine.update(settings: rig.settings)
+            try rig.sync()
+            #expect(rig.engine.currentSessionForTesting?.plan.packed != nil)
+            return
+        }
         try rig.plug(nil)
         try rig.plug(Self.output())
         try #require(rig.wait { rig.engine.currentSessionForTesting?.carrier?.isAlive == true })
