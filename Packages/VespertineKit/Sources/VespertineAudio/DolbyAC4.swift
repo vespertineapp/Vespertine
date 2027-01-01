@@ -11,7 +11,8 @@ public enum DolbyAC4 {
     public static let codecName = "Dolby AC-4"
     public static let channelCodec = "Dolby AC-4 (channel PCM)"
     public static let objectCodec = "Dolby AC-4 (A-JOC)"
-    public static func decoded(_ codec: String) -> Bool { codec == channelCodec || codec == objectCodec }
+    public static let directCodec = "Dolby AC-4 (objects)"
+    public static func decoded(_ codec: String) -> Bool { codec == channelCodec || codec == objectCodec || codec == directCodec }
     /// Core Audio's format ID: 'ac-4'.
     static let formatID: AudioFormatID = 0x6163_2D34
     static let containerExtensions: Set<String> = ["mp4", "m4a", "m4b", "m4v", "mov"]

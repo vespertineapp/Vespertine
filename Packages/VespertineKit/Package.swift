@@ -5,6 +5,21 @@
 //
 
 import PackageDescription
+import Foundation
+
+// Only an adjacent checkout with the Stageweft API enables the source build.
+// Shipped binaries remain self-contained. Numeric tables stay outside the app.
+let stageweftPath = "../../../ac4-decoder"
+let hasStageweft = FileManager.default.fileExists(atPath: URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().appendingPathComponent(stageweftPath + "/include/cac4.h").path)
+let stageweftPackage: [Package.Dependency] = hasStageweft ? [.package(path: stageweftPath)] : []
+// The decoder also supports its old Swift import name. Alias that shim
+// here so the binary target can keep its original name and module map.
+let stageweftProduct: [Target.Dependency] = hasStageweft ? [
+    .product(name: "Stageweft", package: "ac4-decoder"),
+    .product(name: "VespertineAC4", package: "ac4-decoder",
+             moduleAliases: ["VespertineAC4": "StageweftCompatibility"]),
+] : []
 
 let package = Package(
     name: "VespertineKit",
@@ -19,7 +34,7 @@ let package = Package(
         .library(name: "VespertineOpenSubsonic", targets: ["VespertineOpenSubsonic"]),
         .library(name: "VespertineTidal", targets: ["VespertineTidal"]),
     ],
-    dependencies: [
+    dependencies: stageweftPackage + [
         .package(url: "https://github.com/sbooth/SFBAudioEngine", exact: "0.14.0"),
         // TagLib itself (the copy SFBAudioEngine already builds), for the property map its writer doesn't use.
         .package(url: "https://github.com/sbooth/CXXTagLib", from: "2.3.2"),
@@ -56,7 +71,7 @@ let package = Package(
         .target(name: "CVespertineTags", dependencies: [.product(name: "taglib", package: "CXXTagLib")]),
         .target(
             name: "VespertineAudio",
-            dependencies: [
+            dependencies: stageweftProduct + [
                 "CVespertineRT",
                 "CVespertineDTS",
                 "CVespertineGuard",

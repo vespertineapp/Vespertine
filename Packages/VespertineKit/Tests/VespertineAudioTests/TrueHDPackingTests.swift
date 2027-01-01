@@ -367,7 +367,10 @@ struct TrueHDPackingTests {
 
     /// A signal with no zero sample in it (so silence can be told from it), distinct per frame and channel.
     static func ramp(frames: Int, channels: Int, from: Int32 = 1) -> [Int32] {
-        (0..<(frames * channels)).map { i in from + Int32(i % 4_000_000) * (i % 2 == 0 ? 1 : -1) + (i % 2 == 0 ? 0 : -2 * from) }
+        (0..<(frames * channels)).map { i -> Int32 in
+            let step = from + Int32(i % 4_000_000)
+            return i.isMultiple(of: 2) ? step : -step
+        }
     }
 
     @Test("Gapless: two songs written back to back decode as one run of samples, bit for bit, in whole bursts with no gap")

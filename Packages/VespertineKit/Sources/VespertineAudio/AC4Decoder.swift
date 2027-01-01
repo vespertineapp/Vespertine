@@ -2,11 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import AVFAudio
+import CoreAudio
 import Foundation
 import SFBAudioEngine
 import CVespertineDTS
+#if canImport(Stageweft)
+import Stageweft
+#endif
 
-// A synchronous Rust command may read on the decoder worker. Pass the active
+// A synchronous decoder call may read on the decoder worker. Pass the active
 // seek check across that boundary and release it before returning to the engine.
 private final class AC4Input {
     let file: PlaybackFile
@@ -67,13 +71,110 @@ private struct AC4SceneUnavailable: LocalizedError {
     }
 }
 
+#if canImport(Stageweft)
+private extension AC4Input {
+    func source(size: UInt64, raw: Bool) throws -> StageweftPlayback.Source {
+        try .init(size: size, container: raw ? .sync : .mp4, readAhead: 65_536, cancelled: {
+            NetworkPlaybackCache.readsCancelled
+        }) { offset, buffer in
+            guard let pointer = buffer.baseAddress, let n = Int32(exactly: buffer.count) else { return -1 }
+            return Int(readBytes(self, offset, pointer.assumingMemoryBound(to: UInt8.self), n))
+        }
+    }
+}
+
+private extension AC4Input {
+    /// Where the last whole frame of a raw stream ends, when the file stops inside a frame. A recording or an HLS
+    /// segment can be cut there. Stageweft refuses the partial frame, so it is given the whole ones only.
+    /// Nil when the stream ends on a frame, or doesn't look like raw AC-4.
+    func wholeFrames(of size: UInt64) -> UInt64? {
+        var position: UInt64 = 0, end: UInt64 = 0
+        var head = [UInt8](repeating: 0, count: 10)
+        while position < size, !NetworkPlaybackCache.readsCancelled {
+            let want = Int32(min(10, size - position))
+            guard readBytes(self, position, &head, want) == want else { return nil }
+            let length: UInt64
+            if want == 10, head.starts(with: [0x49, 0x44, 0x33]) {
+                // "ID3", version, flags, a 28-bit size in four 7-bit bytes, then a 10-byte footer when flagged.
+                length = 10 + head[6..<10].reduce(0) { $0 << 7 | UInt64($1 & 0x7F) } + (head[5] & 0x10 != 0 ? 10 : 0)
+            } else {
+                guard head[0] == 0xAC, want == 1 || head[1] & 0xFE == 0x40 else { return nil }
+                guard want >= 7 else { break }
+                let long = head[2] == 0xFF && head[3] == 0xFF
+                let bytes = long ? UInt64(head[4]) << 16 | UInt64(head[5]) << 8 | UInt64(head[6]) : UInt64(head[2]) << 8 | UInt64(head[3])
+                length = (long ? 7 : 4) + bytes + (head[1] == 0x41 ? 2 : 0)
+            }
+            guard length <= size - position else { break }
+            position += length
+            end = position
+        }
+        return end > 0 && end < size && !NetworkPlaybackCache.readsCancelled ? end : nil
+    }
+}
+
+private extension StageweftPlayback {
+    var format: AVAudioFormat? {
+        let labels = speakers.compactMap { speaker -> AudioChannelLabel? in
+            let role: SpeakerRole
+            switch speaker {
+            case .left: role = .frontLeft
+            case .right: role = .frontRight
+            case .center: role = .center
+            case .lfe: role = .lfe
+            case .sideLeft: role = .sideLeft
+            case .sideRight: role = .sideRight
+            case .backLeft: role = .backLeft
+            case .backRight: role = .backRight
+            case .backCenter: role = .backCenter
+            case .wideLeft: role = .wideLeft
+            case .wideRight: role = .wideRight
+            case .topFrontLeft: role = .topFrontLeft
+            case .topFrontRight: role = .topFrontRight
+            case .topSideLeft: role = .topMiddleLeft
+            case .topSideRight: role = .topMiddleRight
+            case .topBackLeft: role = .topBackLeft
+            case .topBackRight: role = .topBackRight
+            default: return nil
+            }
+            return role.channelLabel
+        }
+        guard labels.count == speakers.count, let layout = ChannelLayouts.layout(labels: labels) else { return nil }
+        return AVAudioFormat(standardFormatWithSampleRate: Double(decoder.sampleRate), channelLayout: layout)
+    }
+}
+#endif
+
 final class AC4Decoder: NSObject, PCMDecoding {
     let url: URL
     private(set) var objects = 0
     let estimateIMS: Bool
     let sceneLayout: ImmersiveLayout
     private(set) var ims: UInt32 = 0
+    #if canImport(Stageweft)
+    private var stageweft: StageweftPlayback?
+    #endif
+    var rendersObjects: Bool {
+        #if canImport(Stageweft)
+        if let stageweft { return stageweft.isScene }
+        #endif
+        return objects > 0
+    }
+    var codec: String {
+        #if canImport(Stageweft)
+        if let stageweft, stageweft.isScene, !stageweft.track.ajoc { return DolbyAC4.directCodec }
+        #endif
+        return rendersObjects ? DolbyAC4.objectCodec : DolbyAC4.channelCodec
+    }
     var decoderName: String {
+        #if canImport(Stageweft)
+        if let stageweft {
+            if stageweft.isScene {
+                let kind = stageweft.track.ajoc ? "A-JOC" : "AC-4 objects"
+                return "Stageweft · \(kind) · \(sceneLayout.rawValue) object render"
+            }
+            return stageweft.compatibleStereo ? "Stageweft · AC-4 IMS · compatible stereo" : "Stageweft · AC-4 · channel PCM"
+        }
+        #endif
         if objects > 0 { return "A-JOC · \(sceneLayout.rawValue) object render" }
         switch ims {
         case 3: return "Vespertine · AC-4 IMS · estimated \(sceneLayout.rawValue) upmix"
@@ -90,7 +191,7 @@ final class AC4Decoder: NSObject, PCMDecoding {
     private(set) var position: AVAudioFramePosition = 0
     var sourceFormat: AVAudioFormat { processingFormat }
     var inputSource: InputSource { (try? InputSource(for: url)) ?? InputSource(data: Data()) }
-    var isOpen: Bool { handle != nil }
+    var isOpen: Bool { input != nil }
     var decodingIsLossless: Bool { false }
     var supportsSeeking: Bool { true }
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
@@ -138,10 +239,57 @@ final class AC4Decoder: NSObject, PCMDecoding {
         }
         let context = AC4Input(reader, transport: transport)
         let raw = transport != nil || url.pathExtension.lowercased() == "ac4"
+        if let presentation, presentation < 0 || Int32(exactly: presentation) == nil {
+            try? reader.close()
+            throw SourceOpenerError.undecodable(.ac4, url)
+        }
+        #if canImport(Stageweft)
+        // Commit the backend only after a successful PCM preflight. Never
+        // switch engines partway through a track, even on damaged input.
+        let tables = StageweftPlayback.tables
+        var source = tables.flatMap { _ in try? context.source(size: size, raw: raw) }
+        func openStageweft(_ index: Int?) -> Bool {
+            guard let source, let tables, !NetworkPlaybackCache.readsCancelled,
+                  let candidate = try? StageweftPlayback(source: source, tables: tables, presentation: index,
+                                                          wide: sceneLayout.wide, estimateIMS: estimateIMS),
+                  let format = candidate.format, !NetworkPlaybackCache.readsCancelled else { return false }
+            input = context
+            stageweft = candidate
+            playing = Int(candidate.track.index)
+            objects = candidate.track.objects
+            ims = candidate.compatibleStereo || candidate.track.preVirtualized ? 1 : 0
+            length = Int64(candidate.decoder.frames)
+            position = 0
+            processingFormat = format
+            return true
+        }
+        if openStageweft(presentation) { return }
+        if source != nil, raw, transport == nil, let whole = context.wholeFrames(of: size) {
+            source = try? context.source(size: whole, raw: raw)
+            if openStageweft(presentation) { return }
+        }
+        if NetworkPlaybackCache.readsCancelled { try? reader.close(); throw CancellationError() }
+        #endif
         let pick = presentation.flatMap { Int32(exactly: $0) } ?? -1
         let opened = vac4_open_scene(Unmanaged.passUnretained(context).toOpaque(), readAC4, size, raw, estimateIMS, sceneLayout.wide,
                                      pick, &info)
-        guard let opened else { try? reader.close(); throw SourceOpenerError.undecodable(.ac4, url) }
+        #if canImport(Stageweft)
+        // Neither engine could open the default. An explicit selection
+        // must never silently switch languages. For the automatic choice,
+        // try later enabled presentations within the app's listing limit.
+        if opened == nil, presentation == nil, let source,
+           let available = try? Stageweft.Decoder.presentations(in: source) {
+            for track in available.prefix(AC4Presentations.limit).filter(\.enabled).dropFirst() {
+                if NetworkPlaybackCache.readsCancelled { break }
+                if openStageweft(Int(track.index)) { return }
+            }
+        }
+        #endif
+        guard let opened else {
+            try? reader.close()
+            if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+            throw SourceOpenerError.undecodable(.ac4, url)
+        }
         input = context
         handle = opened
         playing = Int(info.presentation)
@@ -191,20 +339,41 @@ final class AC4Decoder: NSObject, PCMDecoding {
     private static func presentations(_ context: UnsafeMutableRawPointer, _ size: UInt64, _ raw: Bool) -> [AC4Presentation] {
         var out = [VAC4Presentation](repeating: VAC4Presentation(), count: AC4Presentations.limit)
         let count = vac4_presentations(context, readAC4, size, raw, &out, Int32(out.count))
-        guard count > 0 else { return [] }
         func text<T>(_ field: T) -> String {
             withUnsafeBytes(of: field) { bytes in
                 String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
             }
         }
-        return out.prefix(Int(count)).map { p in
+        let listed = out.prefix(max(0, Int(count))).map { p in
             let language = text(p.language)
             return AC4Presentation(index: Int(p.index), language: language.isEmpty ? nil : language,
                                    summary: text(p.summary), kind: text(p.kind))
         }
+        #if canImport(Stageweft)
+        // Enrich a matching TOC row without losing the layout, role or
+        // complete language tag the existing inspector may have assembled.
+        if StageweftPlayback.canInspect,
+           let source = try? Unmanaged<AC4Input>.fromOpaque(context).takeUnretainedValue().source(size: size, raw: raw),
+           let tracks = try? Stageweft.Decoder.presentations(in: source), !tracks.isEmpty {
+            return tracks.prefix(AC4Presentations.limit).map { track in
+                let existing = listed.first { $0.index == Int(track.index) }
+                var summary = existing?.summary ?? ""
+                if track.associatedAudio && !summary.contains("associated_audio") {
+                    summary += summary.isEmpty ? "associated_audio" : " associated_audio"
+                }
+                let kind = track.ajoc ? "A-JOC" : track.directObjects ? "objects" : "channels"
+                return AC4Presentation(index: Int(track.index), language: track.language ?? existing?.language,
+                                       summary: summary, kind: existing?.kind ?? kind)
+            }
+        }
+        #endif
+        return listed
     }
 
     func close() throws {
+        #if canImport(Stageweft)
+        stageweft = nil
+        #endif
         if let handle { vac4_close(handle) }
         handle = nil
         try? input?.file.close()
@@ -212,11 +381,23 @@ final class AC4Decoder: NSObject, PCMDecoding {
     }
 
     func seek(to frame: AVAudioFramePosition) throws {
-        guard let handle, let input, frame >= 0, frame <= length else { throw DTSError.decoding }
+        guard let input, frame >= 0, frame <= length else { throw DTSError.decoding }
         let stop = NetworkPlaybackCache.readCancellation
         if stop?() == true { throw CancellationError() }
         input.cancellation.withLock { $0 = stop }
         defer { input.cancellation.withLock { $0 = nil } }
+        #if canImport(Stageweft)
+        if let stageweft {
+            do { try stageweft.seek(to: UInt64(frame)) }
+            catch {
+                if stop?() == true { throw CancellationError() }
+                throw error
+            }
+            position = frame
+            return
+        }
+        #endif
+        guard let handle else { throw DTSError.decoding }
         // A codec sync point may contain only dependent IMS controls. Rebuild
         // from the presentation origin, after priming, in bounded chunks.
         let origin: Int64 = ims == 3 && frame < length ? 0 : frame
@@ -245,11 +426,27 @@ final class AC4Decoder: NSObject, PCMDecoding {
 
     func decode(into buffer: AVAudioPCMBuffer, length: AVAudioFrameCount) throws {
         buffer.frameLength = 0
-        guard let handle, let planes = buffer.floatChannelData, !buffer.format.isInterleaved,
+        guard isOpen, let planes = buffer.floatChannelData, !buffer.format.isInterleaved,
               buffer.format.channelCount == processingFormat.channelCount else { throw DTSError.decoding }
         let channels = Int(processingFormat.channelCount)
         let want = Int(min(length, buffer.frameCapacity, 32_768))
         guard want > 0 else { return }
+        #if canImport(Stageweft)
+        if let stageweft {
+            do {
+                let count = try stageweft.read(into: planes, frames: want)
+                position += Int64(count)
+                buffer.frameLength = AVAudioFrameCount(count)
+                return
+            } catch {
+                if NetworkPlaybackCache.readsCancelled { throw CancellationError() }
+                // Say what the listener lost, as the other decoder does below.
+                if stageweft.isScene { throw AC4SceneUnavailable() }
+                throw SourceOpenerError.undecodable(.ac4, url)
+            }
+        }
+        #endif
+        guard let handle else { throw DTSError.decoding }
         if scratch.count < want * channels { scratch = .init(repeating: 0, count: want * channels) }
         let count = Int(vac4_read(handle, &scratch, Int32(want)))
         guard count >= 0 else {

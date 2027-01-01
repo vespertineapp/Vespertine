@@ -839,7 +839,7 @@ public actor LibraryScanner {
     /// The names the library gives files no decoder here opened, for the formats this version decodes at least in part, and
     /// decoded AC-4, whose other presentations weren't listed before.
     static var recheckedCodecs: [String] {
-        UndecodedFormat.allCases.filter { !$0.playsAsPCM && $0 != .mpegH }.map(\.name) + [DolbyAC4.channelCodec, DolbyAC4.objectCodec]
+        UndecodedFormat.allCases.filter { !$0.playsAsPCM && $0 != .mpegH }.map(\.name) + [DolbyAC4.channelCodec, DolbyAC4.objectCodec, DolbyAC4.directCodec]
     }
 
     /// Reads again, one file at a time, the songs whose rows still carry one of those names and which an upgrade marked
