@@ -394,7 +394,7 @@ final class OutputSession: @unchecked Sendable {
         var addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
             + streams.flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
-        if plan.mode == .bitstream { addresses.append((deviceID, .global(kAudioDevicePropertyHogMode))) }
+        if hogged { addresses.append((deviceID, .global(kAudioDevicePropertyHogMode))) }
         if group == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             addresses.append((deviceID, .output(kAudioDevicePropertyPreferredChannelLayout)))
         }
@@ -461,11 +461,11 @@ final class OutputSession: @unchecked Sendable {
     /// Core Audio said something changed or when rechecking a receiver before reuse.
     func formatChanged(recheck: Bool = false) -> Bool {
         if let carrier, !carrier.isAlive { return true }
+        if let simulated { return applied.exclusive && simulated.lostExclusive.withLock { $0 } }
         let noticed = formatNotice.withLock { noticed in defer { noticed = false }; return noticed }
-        guard noticed || recheck && (plan.mode == .bitstream || carrier != nil) else { return false }
+        guard noticed || recheck && (applied.exclusive || carrier != nil) else { return false }
         if let carrier { return !carrier.stillCarries() }
-        if simulated != nil { return false }
-        if plan.mode == .bitstream, DeviceControl.hogOwner(deviceID) != getpid() { return true }
+        if applied.exclusive, groupResources == nil, DeviceControl.hogOwner(deviceID) != getpid() { return true }
         if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             // A stereo preference on a wider interface leaves the discrete route unchanged.
             let current = DeviceQuery.speakerLayout(deviceID).flatMap {

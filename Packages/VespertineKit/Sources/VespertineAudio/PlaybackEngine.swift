@@ -2172,7 +2172,8 @@ public final class PlaybackEngine: @unchecked Sendable {
     private func followFormatChange(autoplay: Bool? = nil) {
         guard let device = sessionDevice, let session else { return }
         let now = Date()
-        let rate = (try? HAL.get(device.id, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
+        let rate = session.simulated != nil ? device.nominalSampleRate
+            : (try? HAL.get(device.id, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
         followedFormatChanges = followedFormatChanges.filter { now.timeIntervalSince($0) < 30 } + [now]
         if followedFormatChanges.count >= 3, rate > 0 {
             heldRate = (device.uid, rate, now.addingTimeInterval(60))
