@@ -5,9 +5,13 @@ import Foundation
 
 /// Absolute source frame. A decoder can read far ahead of the audible playhead.
 struct SceneHandoffs: Sendable {
-    var bedStart: Int64?
-    var objectStart: Int64?
-    var finalBed: Int64?
+    // At most four losses and three returns. Keep each interval because
+    // the reader can be several switches ahead of the audible frame.
+    fileprivate(set) var losses: [Int64] = []
+    fileprivate(set) var returns: [Int64] = []
+    var bedStart: Int64? { losses.first }
+    var objectStart: Int64? { returns.last }
+    var finalBed: Int64? { losses.count > 1 ? losses.last : nil }
     /// After a seek in TrueHD whose objects are rendered here: the stream's own channel mix plays from `catchUpStart` while
     /// the objects are decoded up to it in the background, until `catchUpEnd` (nil: not back yet). Not damage.
     var catchUpStart: Int64?
@@ -20,17 +24,19 @@ struct SceneHandoffs: Sendable {
     }
 
     func onBed(at seconds: Double) -> Bool {
-        if let finalBed, seconds >= Double(finalBed) / 48_000 { return true }
-        if let objectStart, seconds >= Double(objectStart + 240) / 48_000 { return false }
-        return bedStart.map { seconds >= Double($0) / 48_000 } ?? false
+        for (index, loss) in losses.enumerated() {
+            if seconds < Double(loss) / 48_000 { return false }
+            if index >= returns.count || seconds < Double(returns[index] + 240) / 48_000 { return true }
+        }
+        return false
     }
 
     func trimmed(by frames: Int64) -> Self {
-        Self(bedStart: bedStart.map { max(0, $0 - frames) },
-             objectStart: objectStart.map { $0 - frames },
-             finalBed: finalBed.map { max(0, $0 - frames) },
-             catchUpStart: catchUpStart.map { max(0, $0 - frames) },
-             catchUpEnd: catchUpEnd.map { max(0, $0 - frames) })
+        guard frames > 0 else { return self }
+        return Self(losses: losses.map { max(0, $0 - frames) },
+                    returns: returns.map { $0 - frames },
+                    catchUpStart: catchUpStart.map { max(0, $0 - frames) },
+                    catchUpEnd: catchUpEnd.map { max(0, $0 - frames) })
     }
 }
 
@@ -65,23 +71,31 @@ final class SceneRecovery: SceneRecoveryReporting {
     /// Channels of the channel mix decoded so far, nil before any.
     var bedChannels: Int? { currentMask == 0 ? nil : currentMask.nonzeroBitCount }
     private(set) var handoffs = SceneHandoffs()
-    var onBed: Bool { handoffs.finalBed != nil || (bedStart != nil && objectStart == nil) }
+    var onBed: Bool { handoffs.losses.count > handoffs.returns.count }
 
-    // One return per timeline. Require 128 ms of complete output before
-    // the return point, then verify another 128 ms beyond the reverse fade.
+    // Require 128 ms of complete output before the return point, then
+    // verify another 128 ms beyond the reverse fade.
     // Retain a further 240 frames for a possible subsequent failure.
     private static let dwell = 6144
     private static let fade = 240
+    private static let window = dwell + 2 * fade
+    private static let cooldown: Int64 = 48_000
     private var attempts = 0
+    private var confirmed = false
     private var warmFrames = 0
     private var checkedFrames = 0
     private(set) var verifying = false
-    /// The current candidate reached a window too quiet to judge.
+    /// The latest complete window was too quiet to judge.
     private var metSilence = false
     var waitingForAudio: Bool { verifying && checkedFrames == 0 }
+    private var channelFrames: Int64 { released - (handoffs.losses.last ?? released) }
+
+    // The next packet is already enqueued. Use the release cursor so
+    // unmatched bed never counts toward a restart. Leave time to warm up.
     var canTry: Bool {
-        onBed && objectStart == nil && !verifying && attempts < 3 && concealedFrames == 0
+        onBed && !verifying && attempts < 3 && concealedFrames == 0
             && scene.isEmpty && bed.count <= 1536 * channels
+            && (attempts == 0 || channelFrames >= Self.cooldown - Int64(Self.dwell))
     }
 
     /// A fresh recovery that starts at `frame` of the timeline instead of its start (nothing released yet).
@@ -92,7 +106,9 @@ final class SceneRecovery: SceneRecoveryReporting {
 
     func beginVerification(frames: Int) {
         guard canTry, (1...1536).contains(frames) else { return }
+        // Charge up front. Only a timeout following a quiet window refunds it.
         attempts += 1
+        confirmed = false
         metSilence = false
         verifying = true
         warmFrames = frames
@@ -204,29 +220,33 @@ final class SceneRecovery: SceneRecoveryReporting {
               !end || scene.count + frames * channels == bed.count else {
             return abandon()
         }
-        if scene.isEmpty && (checkedFrames < Self.dwell || !restart) {
+        let retry = attempts > 1
+        if scene.isEmpty && (checkedFrames < Self.dwell || !restart || (retry && channelFrames < Self.cooldown)) {
             if end { return abandon() }
             checkedFrames += frames
             return releaseBed(frames * channels)
         }
         scene += samples.prefix(frames * channels)
-        guard scene.count >= (Self.dwell + 2 * Self.fade) * channels else {
+        guard scene.count >= Self.window * channels else {
             return end ? abandon() : []
         }
-        // A renderer missing earlier state (trims, a programme) can still give finite, punctual
-        // samples. Its level must agree with the channel mix at the frozen gain.
-        switch level() {
+        // Preserve the original whole-packet decision until a renderer
+        // spends a slot. Retries use exactly 6,624 pairs per comparison.
+        switch level(retry: retry) {
         case .differs: return abandon()
-        case .tooQuiet:
-            // Silence proves nothing. Play the held window as channels and judge a later one.
+        case .wait(let quiet, let passed):
             let held = scene.count
-            metSilence = true
+            metSilence = quiet
+            confirmed = passed
             scene.removeAll(keepingCapacity: true)
             return releaseBed(held)
         case .agrees: break
         }
         verifying = false
-        handoffs.objectStart = released
+        handoffs.returns.append(released)
+        // As in Bedhold, ordinary pairs after the window contribute to
+        // the gain at the next loss. These samples have no effect on this fade.
+        measure(from: Self.window * channels)
         // Only the object alternative fades back. A listener who selected
         // the channel mix continues to get those channels, without a detour.
         for f in 0..<Self.fade {
@@ -239,25 +259,53 @@ final class SceneRecovery: SceneRecoveryReporting {
         return releaseScene(end: end)
     }
 
-    private enum Level { case agrees, differs, tooQuiet }
+    private enum Level {
+        case agrees, differs
+        case wait(quiet: Bool, passed: Bool)
+    }
 
-    /// Within 1.5 dB over the held window, LFE left out. Exact returns on the test scenes differed
-    /// by up to 1 dB from the frozen gain. Too quiet to judge when the channel mix is below
-    /// -70 dBFS mean square. This catches a wrong overall level, not a wrong position.
-    private func level() -> Level {
+    // Exclude LFE from the sums but include every slot in the quiet floor.
+    // A marginal retry needs two consecutive passes from the same renderer.
+    private func level(retry: Bool) -> Level {
         var candidate = 0.0, reference = 0.0
-        let frames = scene.count / channels
+        var cross = 0.0, dx = 0.0, dy = 0.0
+        let frames = retry ? Self.window : scene.count / channels
         for c in 0..<channels where layout.roles[c] != .lfe {
+            var lastX = 0.0, lastY = 0.0
             for f in 0..<frames {
                 let x = Double(scene[f * channels + c]), y = Double(bed[f * channels + c] * gain)
                 candidate += x * x
                 reference += y * y
+                if retry {
+                    cross += x * y
+                    if f > 0 {
+                        dx += (x - lastX) * (x - lastX)
+                        dy += (y - lastY) * (y - lastY)
+                    }
+                    lastX = x
+                    lastY = y
+                }
             }
         }
         let floor = 1e-7 * Double(frames * channels)
-        if reference <= floor { return candidate <= 10 * floor ? .tooQuiet : .differs }
+        if reference <= floor { return candidate <= 10 * floor ? .wait(quiet: true, passed: false) : .differs }
         guard candidate > 0 else { return .differs }
-        return abs(10 * log10(candidate / reference)) <= 1.5 ? .agrees : .differs
+        let gap = abs(10 * log10(candidate / reference))
+        guard retry else { return gap <= 1.5 ? .agrees : .differs }
+        let correlation = cross / sqrt(candidate * reference)
+        let distance = 0.5 * abs(sqrt(dx / candidate) - sqrt(dy / reference))
+        if gap > 3 || correlation < -0.5 || distance > 0.25 { return .differs }
+        if gap > 1.5 || candidate <= floor { return .wait(quiet: false, passed: false) }
+        let weak = min(candidate, reference) <= 10 * floor || gap > 1 || correlation < 0.5 || distance > 0.1
+        return weak && !confirmed ? .wait(quiet: false, passed: true) : .agrees
+    }
+
+    private func measure(from start: Int) {
+        for i in start..<scene.count {
+            let x = Double(scene[i]), y = Double(bed[i])
+            sceneEnergy += x * x
+            bedEnergy += y * y
+        }
     }
 
     private func abandon() -> [Float] {
@@ -278,16 +326,12 @@ final class SceneRecovery: SceneRecoveryReporting {
             scene += samples.prefix(frames * channels)
             // Match summed power on aligned, known-good frames. A short
             // dropout, silence or a quiet lead-in must not create a gain spike.
-            for i in start..<scene.count {
-                let x = Double(scene[i]), y = Double(bed[i])
-                sceneEnergy += x * x
-                bedEnergy += y * y
-            }
+            measure(from: start)
         }
         if frames == nil || (end && scene.count != bed.count) {
             guard rendered else { throw DTSError.decoding }
             let at = released + Int64(scene.count / channels)
-            if objectStart == nil { handoffs.bedStart = at } else { handoffs.finalBed = at }
+            handoffs.losses.append(at)
             // The initial object ramp can be much quieter than the bed.
             // Use unity until a tenth of a second has been measured.
             if released + Int64(scene.count / channels) >= 4800, sceneEnergy > 1e-7, bedEnergy > 1e-7 {

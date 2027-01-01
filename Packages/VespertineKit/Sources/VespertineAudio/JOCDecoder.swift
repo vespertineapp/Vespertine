@@ -126,10 +126,13 @@ final class JOCDecoder: NSObject, SceneMixDecoding, SceneRecoveryReporting, Conc
             if let next { try recovery.enqueue(next.bytes, frames: next.frames, gap: next.gap) }
             let data = next?.bytes ?? []
             var produced: Int?
-            let intact = (next?.gap ?? 0) == 0 && (drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))))
+            // Skip object checks and rendering during cooldown and after the last attempt.
+            let start = next?.frames == 1536 && recovery.canTry
+            let intact = (!recovery.onBed || recovery.verifying || start)
+                && (next?.gap ?? 0) == 0 && (drained || (!data.isEmpty && nff_eac3_crc(data, Int32(data.count))))
             // Keep the candidate on complete six-block units. Its output
             // starts at this packet's clock, including the delayed drain.
-            if intact, next?.frames == 1536, recovery.canTry, let candidate = vjoc_open_scene(sceneLayout.wide) {
+            if intact, start, let candidate = vjoc_open_scene(sceneLayout.wide) {
                 if let handle { vjoc_close(handle) }
                 handle = candidate
                 recovery.beginVerification(frames: 1536)

@@ -3324,7 +3324,10 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let scene = decoding.decoder as? SceneRecoveryReporting {
             segments[index].handoffs = scene.handoffs
             if let local = scene as? SceneMixDecoding {
-                segments[index].path.sceneMix = local.canCompare ? local.comparison.mode : nil
+                // A loss already decoded can still be ahead of the playhead.
+                // publishSnapshot hides the choice only during the audible loss.
+                let available = local.canCompare || segments[index].handoffs.bedStart != nil
+                segments[index].path.sceneMix = available ? local.comparison.mode : nil
             }
         }
     }
