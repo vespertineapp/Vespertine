@@ -90,6 +90,13 @@ public actor LibraryScanner {
     }
 
     public func setSkipsNonMusic(_ value: Bool) { skipsNonMusic = value }
+
+    /// Files a person opened themselves (Finder, the Dock, a drag): kept by the next scan of the source they're in, whatever
+    /// they are, as a source that is one file always is. By path, resolved as the scanner lists files.
+    private var opened: Set<String> = []
+
+    /// Keeps `url` in the library from its next scan on, though it would be left out as a clip or a recording.
+    public func keepOpened(_ url: URL) { opened.insert(url.resolvingSymlinksInPath().path) }
     func setTimeouts(response: TimeInterval, stall: TimeInterval) { responseTimeout = response; stallLimit = stall }
     func setFolderReader(_ reader: @escaping FolderReader) { readFolder = reader }
     func setReadHook(_ hook: @escaping @Sendable (URL) -> Void) { beforeRead = hook }
@@ -314,7 +321,10 @@ public actor LibraryScanner {
                     guard let url = iterator.next() else { break }
                     start(url)
                 }
-                let skipping = self.skipsNonMusic && source.mode != .managed
+                // A source that is one file was chosen, not found (Finder, the Dock, Add Folder's panel): it is kept, as are
+                // files opened on purpose in a referenced folder.
+                let chosenFile = listing.audio.count == 1 && listing.audio[0].url.path == root.resolvingSymlinksInPath().path
+                let skipping = self.skipsNonMusic && source.mode != .managed && !chosenFile
                 while let result = try await group.next() {
                     try Task.checkCancellation()
                     let url = result.url
@@ -340,7 +350,7 @@ public actor LibraryScanner {
                         for location in imageTracks[url.path] ?? [] { seen.remove(location) }
                         if imageTracks[url.path] != nil { seen.remove(url.path) }
                         for track in tracks { seen.insert(track.location) }
-                        let kept = skipping ? tracks.filter(MusicFinder.keepsInLibrary) : tracks
+                        let kept = skipping && !opened.contains(url.path) ? tracks.filter(MusicFinder.keepsInLibrary) : tracks
                         summary.skipped += tracks.count - kept.count
                         batch.append(contentsOf: kept)
                     } else if result.answered, await Self.onIOQueue(network: remote, timeout: timeout, { Self.isGone(path: url.path) }) == true {

@@ -19,12 +19,15 @@ protocol SystemRenderTap: AnyObject, Sendable {
     func takeChannelPeaks() -> [Float]?
     /// The speaker of each channel of the decoded bed, once known.
     var channelLabels: [AudioChannelLabel]? { get }
+    /// The decoding behind the tap has failed (not stalled): it gives the meters nothing until it is started again.
+    var failed: Bool { get }
 }
 
 extension SystemRenderTap {
     func setMetering(_ on: Bool) {}
     func takeChannelPeaks() -> [Float]? { nil }
     var channelLabels: [AudioChannelLabel]? { nil }
+    var failed: Bool { false }
 }
 
 import AVFoundation
@@ -493,6 +496,8 @@ final class BedMeterSource: @unchecked Sendable, SystemRenderTap {
     }
 
     var channelLabels: [AudioChannelLabel]? { decoder.tap.channelLabels }
+
+    var failed: Bool { decoder.hasFailed }
 }
 
 /// Decodes a Dolby track to a stereo downmix of its bed into a `SystemBedTap`, a little ahead of the playhead, from a
@@ -554,6 +559,14 @@ final class SystemBedDecoder: @unchecked Sendable {
 
     /// Why the last run ended before the end of the file (a reader failure or missing data) or stalled; nil otherwise.
     var error: Error? { lock.lock(); defer { lock.unlock() }; return failure }
+
+    /// The last run ended with a failure (a reader that didn't open or stopped reading); a stall, which starts over, isn't one.
+    var hasFailed: Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard let failure else { return false }
+        if case BedError.stalled = failure { return false }
+        return true
+    }
 
     /// Decodes from `seconds` into the file (the renderer's own time base) on; `playhead` says how far playback has got.
     func start(at seconds: TimeInterval, playhead: @escaping @Sendable () -> TimeInterval) {

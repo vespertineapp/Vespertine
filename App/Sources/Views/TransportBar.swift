@@ -503,6 +503,11 @@ struct DeviceSettings: View {
                         Text("Send Dolby and DTS to a receiver (bitstream)").font(Typeface.ui(12))
                         Text("For an AV receiver or soundbar on HDMI or optical: it decodes Dolby Digital, Dolby Digital Plus (Atmos included, HDMI only) and DTS itself. Only turn this on if one is connected; anything else plays the bitstream as loud noise.")
                             .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3)
+                        // Under whichever ID macOS lists it ('mtc+', 'mtct' or 'mtat'), as the engine sends it.
+                        if device.capabilities.offersTrueHD {
+                            Text("This output lists Dolby TrueHD too, so TrueHD (Atmos included) goes to the receiver untouched as well.")
+                                .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3)
+                        }
                     }
                 }
                 .toggleStyle(.switch).controlSize(.mini)

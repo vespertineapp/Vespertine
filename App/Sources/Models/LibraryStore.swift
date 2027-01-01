@@ -664,6 +664,13 @@ final class LibraryStore {
 
     // MARK: Sources and scanning
 
+    /// Adds a file opened on purpose (Finder, the Dock, a drag) as any opened file is added, kept even when a folder scan
+    /// would leave it out (a short clip, a voice recording): it was asked for by name.
+    func addOpenedFile(_ url: URL) async {
+        await scanner.keepOpened(url)
+        await addFolders([url], mode: .reference, managedRoot: url.deletingLastPathComponent())
+    }
+
     func addFolders(_ urls: [URL], mode: ImportMode, managedRoot: URL) async {
         guard filesOn else { return }   // the local library is off: nothing is added to it
         do {

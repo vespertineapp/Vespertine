@@ -107,8 +107,14 @@ struct NowPlayingPanel: View {
                         }
                         DoPSetupCard(path: path).padding(.top, 10)
                         DoPOffer(path: path).padding(.top, 10)
-                        if path.plan.mode == .bitstream, let bed = player.bedMeters, bed.names.count > 2 {
-                            ChannelMetersView(bed: bed, bitstream: true, levels: model.player.channelLevels).padding(.top, 14)
+                        if path.plan.mode == .bitstream {
+                            // The channels sent are IEC 61937 bursts: only the decode beside them has levels to show. Until it
+                            // names its channels nothing is shown, and if it fails the meters say so instead of standing still.
+                            if let bed = player.bedMeters, bed.names.count > 2 {
+                                ChannelMetersView(bed: bed, bitstream: true, levels: model.player.channelLevels).padding(.top, 14)
+                            } else if player.bedMetersUnavailable, path.source.channels > 2 {
+                                BitstreamMetersUnavailable().padding(.top, 14)
+                            }
                         } else if path.plan.channels > 2 || path.source.channels > 2 {
                             ChannelMetersView(path: path, levels: model.player.channelLevels).padding(.top, 14)
                         }
@@ -359,8 +365,9 @@ struct SignalPathView: View {
                           value: path.plan.spatial == .headTracked ? String(localized: "head tracked")
                               : String(localized: "fixed", comment: "Spatial Audio without head tracking"), tone: .changed))
         case .downmix(let channels):
-            s.append(Step(title: String(localized: "Downmix"), detail: String(localized: "Standard channel-layout mix (centre and surrounds folded in)"),
-                          value: "\(ChannelLayouts.name(channels: src.channels)) → \(ChannelLayouts.name(channels: channels))", tone: .changed))
+            // What is folded, and where: the heights of a 7.1.4 on 7.1, the back pair of a 7.1 on 5.1, centre and surrounds on stereo.
+            s.append(Step(title: String(localized: "Downmix"), detail: path.downmixDetail ?? "",
+                          value: path.downmixValue ?? "\(ChannelLayouts.name(channels: src.channels)) → \(ChannelLayouts.name(channels: channels))", tone: .changed))
         case .discrete:
             s.append(Step(title: String(localized: "Channels"), detail: String(localized: "Every channel to its speaker (device layout)"),
                           value: String(localized: "\(ChannelLayouts.name(channels: src.channels)) discrete"), tone: .good))
@@ -758,6 +765,18 @@ struct ChannelMetersView: View {
         return streams > 1
             ? String(localized: "\(channels) channels to \(device) across \(streams) outputs, each on its matching speaker; \(silent) stay silent.")
             : String(localized: "\(channels) channels to \(device), each on its matching speaker; \(silent) stay silent.")
+    }
+}
+
+/// Where the channel meters would be for a bitstream whose channels couldn't be decoded beside it.
+struct BitstreamMetersUnavailable: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel(text: String(localized: "Channels"))
+            Text("No channel meters for this song: the receiver decodes it, and Vespertine couldn’t decode it again here to measure its channels. What the receiver gets is untouched.")
+                .font(Typeface.ui(11)).foregroundStyle(Palette.text2).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

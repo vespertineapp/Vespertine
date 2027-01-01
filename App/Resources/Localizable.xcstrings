@@ -144792,6 +144792,275 @@
         }
       }
     },
+    "No channel meters for this song: the receiver decodes it, and Vespertine couldn’t decode it again here to measure its channels. What the receiver gets is untouched.": {
+      "comment": "Inspector, where the channel meters would be: a Dolby or DTS bitstream goes to an AV receiver, and the second decode used only for the meters failed.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ለዚህ ዘፈን የቻናል መለኪያዎች የሉም፦ ተቀባዩ ዲኮድ ያደርገዋል፣ እና Vespertine ቻናሎቹን ለመለካት እዚህ እንደገና ዲኮድ ማድረግ አልቻለም። ተቀባዩ የሚያገኘው ሳይነካ ነው።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مقاييس للقنوات لهذه الأغنية: جهاز الاستقبال يفك ترميزها، ولم يتمكن Vespertine من فك ترميزها مرة أخرى هنا لقياس قنواتها. ما يستلمه جهاز الاستقبال دون تعديل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই গানের জন্য কোনো চ্যানেল মিটার নেই: রিসিভার এটি ডিকোড করে, আর Vespertine এর চ্যানেলগুলো মাপতে এখানে আবার ডিকোড করতে পারেনি। রিসিভার যা পায় তা অপরিবর্তিত।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U této skladby nejsou měřiče kanálů: dekóduje ji přijímač a Vespertine ji zde nedokázal dekódovat znovu, aby změřil její kanály. To, co dostává přijímač, zůstává nedotčené."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen kanalmålere til denne sang: receiveren afkoder den, og Vespertine kunne ikke afkode den igen her for at måle dens kanaler. Det, receiveren får, er uberørt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Kanalanzeigen für diesen Song: Der Receiver dekodiert ihn, und Vespertine konnte ihn hier nicht erneut dekodieren, um seine Kanäle zu messen. Was der Receiver bekommt, bleibt unverändert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχουν μετρητές καναλιών για αυτό το τραγούδι: το αποκωδικοποιεί ο δέκτης, και το Vespertine δεν μπόρεσε να το αποκωδικοποιήσει ξανά εδώ για να μετρήσει τα κανάλια του. Ό,τι λαμβάνει ο δέκτης μένει ανέγγιχτο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay medidores de canales para esta canción: el receptor la decodifica y Vespertine no pudo decodificarla de nuevo aquí para medir sus canales. Lo que recibe el receptor no se modifica."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای این آهنگ نمایشگر کانال وجود ندارد: گیرنده آن را رمزگشایی می‌کند و Vespertine نتوانست آن را اینجا دوباره رمزگشایی کند تا کانال‌هایش را اندازه بگیرد. آنچه گیرنده دریافت می‌کند دست‌نخورده است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tälle kappaleelle ei ole kanavamittareita: vastaanotin purkaa sen, eikä Vespertine pystynyt purkamaan sitä täällä uudelleen kanavien mittaamiseksi. Vastaanottimen saama data pysyy koskemattomana."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walang channel meter para sa kantang ito: ang receiver ang nagde-decode nito, at hindi ito na-decode muli ng Vespertine dito para sukatin ang mga channel nito. Hindi nagagalaw ang natatanggap ng receiver."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d’indicateurs de canaux pour ce morceau : le récepteur le décode, et Vespertine n’a pas pu le décoder de nouveau ici pour mesurer ses canaux. Ce que reçoit le récepteur reste intact."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ ગીત માટે કોઈ ચેનલ મીટર નથી: રિસીવર તેને ડિકોડ કરે છે, અને Vespertine તેની ચેનલો માપવા માટે તેને અહીં ફરી ડિકોડ કરી શક્યું નહીં. રિસીવરને જે મળે છે તે અસ્પૃશ્ય રહે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Babu mitocin tashoshi don wannan waƙar: na'urar karɓa ce ke warware ta, kuma Vespertine bai iya sake warware ta a nan don auna tashoshinta ba. Abin da na'urar karɓa ke samu ba a taɓa shi ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין מדי ערוצים לשיר הזה: המקלט מפענח אותו, ו‑Vespertine לא הצליח לפענח אותו שוב כאן כדי למדוד את הערוצים שלו. מה שהמקלט מקבל נשאר ללא שינוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस गाने के लिए कोई चैनल मीटर नहीं: रिसीवर इसे डिकोड करता है, और Vespertine इसके चैनल मापने के लिए इसे यहाँ फिर से डिकोड नहीं कर सका। रिसीवर को जो मिलता है वह अछूता रहता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ehhez a dalhoz nincsenek csatornamérők: a vevő dekódolja, és a Vespertine nem tudta itt újra dekódolni a csatornái méréséhez. Amit a vevő kap, érintetlen marad."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada meter kanal untuk lagu ini: receiver yang mendekodenya, dan Vespertine tidak dapat mendekodenya lagi di sini untuk mengukur kanalnya. Yang diterima receiver tetap utuh."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun indicatore dei canali per questo brano: lo decodifica il ricevitore, e Vespertine non è riuscito a decodificarlo di nuovo qui per misurarne i canali. Ciò che riceve il ricevitore resta intatto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この曲のチャンネルメーターはありません。デコードはレシーバーが行い、Vespertine はチャンネルを測るためにここでもう一度デコードできませんでした。レシーバーに送られるデータはそのままです。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಹಾಡಿಗೆ ಚಾನಲ್ ಮೀಟರ್‌ಗಳಿಲ್ಲ: ರಿಸೀವರ್ ಅದನ್ನು ಡಿಕೋಡ್ ಮಾಡುತ್ತದೆ, ಮತ್ತು ಅದರ ಚಾನಲ್‌ಗಳನ್ನು ಅಳೆಯಲು Vespertine ಅದನ್ನು ಇಲ್ಲಿ ಮತ್ತೆ ಡಿಕೋಡ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ. ರಿಸೀವರ್ ಪಡೆಯುವುದು ಬದಲಾಗದೆ ಉಳಿಯುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 곡에는 채널 미터가 없습니다. 디코딩은 리시버가 하며, Vespertine은 채널을 측정하기 위해 여기서 다시 디코딩하지 못했습니다. 리시버가 받는 데이터는 그대로입니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ പാട്ടിന് ചാനൽ മീറ്ററുകളില്ല: റിസീവറാണ് ഇത് ഡീകോഡ് ചെയ്യുന്നത്, ഇതിന്റെ ചാനലുകൾ അളക്കാൻ Vespertine-ന് ഇവിടെ വീണ്ടും ഡീകോഡ് ചെയ്യാനായില്ല. റിസീവറിന് ലഭിക്കുന്നത് മാറ്റമില്ലാതെ തുടരുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या गाण्यासाठी चॅनेल मीटर नाहीत: रिसीव्हर ते डिकोड करतो, आणि त्याचे चॅनेल मोजण्यासाठी Vespertine ते येथे पुन्हा डिकोड करू शकले नाही. रिसीव्हरला जे मिळते ते अबाधित राहते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiada meter saluran untuk lagu ini: penerima yang menyahkodnya, dan Vespertine tidak dapat menyahkodnya sekali lagi di sini untuk mengukur salurannya. Apa yang diterima oleh penerima kekal tidak disentuh."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen kanalmålere for denne sangen: receiveren dekoder den, og Vespertine klarte ikke å dekode den på nytt her for å måle kanalene. Det receiveren får, er urørt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen kanaalmeters voor dit nummer: de receiver decodeert het, en Vespertine kon het hier niet opnieuw decoderen om de kanalen te meten. Wat de receiver krijgt, blijft onaangeroerd."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਸ ਗੀਤ ਲਈ ਕੋਈ ਚੈਨਲ ਮੀਟਰ ਨਹੀਂ: ਰਿਸੀਵਰ ਇਸਨੂੰ ਡੀਕੋਡ ਕਰਦਾ ਹੈ, ਅਤੇ Vespertine ਇਸਦੇ ਚੈਨਲ ਮਾਪਣ ਲਈ ਇਸਨੂੰ ਇੱਥੇ ਦੁਬਾਰਾ ਡੀਕੋਡ ਨਹੀਂ ਕਰ ਸਕਿਆ। ਰਿਸੀਵਰ ਨੂੰ ਜੋ ਮਿਲਦਾ ਹੈ ਉਹ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਰਹਿੰਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak mierników kanałów dla tego utworu: dekoduje go amplituner, a Vespertine nie zdołał zdekodować go tu ponownie, by zmierzyć jego kanały. To, co dostaje amplituner, pozostaje nietknięte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há medidores de canais para esta música: o receiver a decodifica, e o Vespertine não conseguiu decodificá-la de novo aqui para medir seus canais. O que o receiver recebe fica intacto."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há medidores de canais para esta música: o recetor descodifica-a, e o Vespertine não conseguiu descodificá-la de novo aqui para medir os seus canais. O que o recetor recebe fica intacto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu există indicatoare de canale pentru această melodie: receiverul o decodează, iar Vespertine nu a putut-o decoda din nou aici pentru a-i măsura canalele. Ce primește receiverul rămâne neatins."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga kanalmätare för den här låten: receivern avkodar den, och Vespertine kunde inte avkoda den igen här för att mäta dess kanaler. Det receivern får är orört."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakuna mita za chaneli kwa wimbo huu: kipokezi ndicho kinachousimbua, na Vespertine haikuweza kuusimbua tena hapa ili kupima chaneli zake. Kile kipokezi kinachopokea hakijaguswa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தப் பாடலுக்கு சேனல் மீட்டர்கள் இல்லை: ரிசீவர் அதை டிகோட் செய்கிறது, அதன் சேனல்களை அளக்க Vespertine-ஆல் அதை இங்கே மீண்டும் டிகோட் செய்ய முடியவில்லை. ரிசீவர் பெறுவது மாற்றமின்றி இருக்கும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ పాటకు ఛానల్ మీటర్లు లేవు: రిసీవర్ దాన్ని డీకోడ్ చేస్తుంది, దాని ఛానల్‌లను కొలవడానికి Vespertine దాన్ని ఇక్కడ మళ్లీ డీకోడ్ చేయలేకపోయింది. రిసీవర్ అందుకునేది మారదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีมาตรวัดช่องสัญญาณสำหรับเพลงนี้: เครื่องรับเป็นผู้ถอดรหัส และ Vespertine ไม่สามารถถอดรหัสซ้ำที่นี่เพื่อวัดช่องสัญญาณได้ สิ่งที่เครื่องรับได้รับไม่ถูกแตะต้อง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu şarkı için kanal göstergesi yok: şarkıyı alıcı çözüyor ve Vespertine kanallarını ölçmek için onu burada yeniden çözemedi. Alıcıya giden veri dokunulmadan kalır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для цієї пісні немає індикаторів каналів: її декодує ресивер, а Vespertine не зміг декодувати її тут ще раз, щоб виміряти канали. Те, що отримує ресивер, лишається незмінним."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس گانے کے لیے کوئی چینل میٹر نہیں: ریسیور اسے ڈی کوڈ کرتا ہے، اور Vespertine اس کے چینل ناپنے کے لیے اسے یہاں دوبارہ ڈی کوڈ نہیں کر سکا۔ ریسیور کو جو ملتا ہے وہ جوں کا توں رہتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có đồng hồ kênh cho bài hát này: bộ thu giải mã nó, và Vespertine không thể giải mã lại ở đây để đo các kênh. Những gì bộ thu nhận được vẫn nguyên vẹn."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這首歌沒有聲道電平表：由接收器解碼，而 Vespertine 未能在這裡再解碼一次來量度其聲道。接收器收到的內容保持不變。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这首歌没有声道电平表：由接收器解码，而 Vespertine 未能在这里再解码一次来测量其声道。接收器收到的内容保持不变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這首歌沒有聲道電平表：由接收器解碼，而 Vespertine 無法在這裡再解碼一次來測量其聲道。接收器收到的內容保持不變。"
+          }
+        }
+      }
+    },
     "Not the Same Song": {
       "comment": "Menu item and button: a song the library has as a file and on TIDAL was taken for one song by mistake; they become two songs.",
       "localizations": {
@@ -148552,6 +148821,275 @@
           "stringUnit": {
             "state": "translated",
             "value": "不支援此 Dolby E 節目配置或選擇。"
+          }
+        }
+      }
+    },
+    "This output lists Dolby TrueHD too, so TrueHD (Atmos included) goes to the receiver untouched as well.": {
+      "comment": "Output options, under “Send Dolby and DTS to a receiver (bitstream)”: shown when macOS lists a Dolby TrueHD format for this output.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ይህ ውጽዓት Dolby TrueHDንም ይዘረዝራል፣ ስለዚህ TrueHD (Atmosን ጨምሮ) እንዲሁ ሳይነካ ወደ ተቀባዩ ይሄዳል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُدرج هذا المخرج Dolby TrueHD أيضًا، لذا يذهب TrueHD (بما فيه Atmos) إلى جهاز الاستقبال دون تعديل كذلك."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই আউটপুট Dolby TrueHD-ও তালিকাভুক্ত করে, তাই TrueHD (Atmos সহ) রিসিভারে অপরিবর্তিত অবস্থায় যায়।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento výstup uvádí i Dolby TrueHD, takže do přijímače jde nedotčený i TrueHD (včetně Atmos)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne udgang angiver også Dolby TrueHD, så TrueHD (Atmos inkluderet) sendes også uberørt til receiveren."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Ausgang nennt auch Dolby TrueHD, daher geht auch TrueHD (Atmos eingeschlossen) unverändert an den Receiver."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η έξοδος αναφέρει και Dolby TrueHD, οπότε και το TrueHD (μαζί με το Atmos) πηγαίνει ανέγγιχτο στον δέκτη."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta salida también indica Dolby TrueHD, así que TrueHD (Atmos incluido) también llega intacto al receptor."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این خروجی Dolby TrueHD را هم فهرست می‌کند، پس TrueHD (همراه با Atmos) هم دست‌نخورده به گیرنده می‌رود."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä lähtö ilmoittaa myös Dolby TrueHD:n, joten myös TrueHD (Atmos mukaan lukien) menee vastaanottimeen koskemattomana."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakalista rin sa output na ito ang Dolby TrueHD, kaya napupunta rin sa receiver nang hindi nagagalaw ang TrueHD (kasama ang Atmos)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette sortie propose aussi le Dolby TrueHD : le TrueHD (Atmos compris) part donc lui aussi intact vers le récepteur."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ આઉટપુટ Dolby TrueHD પણ દર્શાવે છે, તેથી TrueHD (Atmos સહિત) પણ રિસીવર સુધી અસ્પૃશ્ય જાય છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wannan fitarwar ta lissafa Dolby TrueHD ma, don haka TrueHD (har da Atmos) ma yana zuwa na'urar karɓa ba tare da an taɓa shi ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "היציאה הזו מציגה גם Dolby TrueHD, כך ש‑TrueHD (כולל Atmos) נשלח גם הוא למקלט ללא שינוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आउटपुट Dolby TrueHD भी सूचीबद्ध करता है, इसलिए TrueHD (Atmos सहित) भी रिसीवर तक अछूता जाता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a kimenet Dolby TrueHD-t is felsorol, így a TrueHD (az Atmosszal együtt) is érintetlenül jut el a vevőhöz."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output ini juga mencantumkan Dolby TrueHD, jadi TrueHD (termasuk Atmos) juga dikirim ke receiver tanpa diubah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa uscita elenca anche il Dolby TrueHD, quindi anche il TrueHD (Atmos incluso) arriva intatto al ricevitore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この出力は Dolby TrueHD にも対応しているため、TrueHD（Atmos を含む）もそのままレシーバーに送られます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಔಟ್‌ಪುಟ್ Dolby TrueHD ಅನ್ನೂ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ, ಹಾಗಾಗಿ TrueHD (Atmos ಸೇರಿ) ಕೂಡ ಬದಲಾಗದೆ ರಿಸೀವರ್‌ಗೆ ಹೋಗುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 출력은 Dolby TrueHD도 지원하므로 TrueHD(Atmos 포함)도 그대로 리시버로 전송됩니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ ഔട്ട്‌പുട്ട് Dolby TrueHD-യും പട്ടികപ്പെടുത്തുന്നു, അതിനാൽ TrueHD-യും (Atmos ഉൾപ്പെടെ) മാറ്റമില്ലാതെ റിസീവറിലേക്ക് പോകുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे आउटपुट Dolby TrueHD देखील सूचीबद्ध करते, त्यामुळे TrueHD (Atmos सह) देखील रिसीव्हरकडे अबाधित जाते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output ini turut menyenaraikan Dolby TrueHD, jadi TrueHD (termasuk Atmos) juga dihantar ke penerima tanpa disentuh."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denne utgangen oppgir også Dolby TrueHD, så TrueHD (Atmos inkludert) går også urørt til receiveren."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze uitgang vermeldt ook Dolby TrueHD, dus TrueHD (Atmos inbegrepen) gaat ook onaangeroerd naar de receiver."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਹ ਆਉਟਪੁੱਟ Dolby TrueHD ਵੀ ਸੂਚੀਬੱਧ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ TrueHD (Atmos ਸਮੇਤ) ਵੀ ਰਿਸੀਵਰ ਤੱਕ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਜਾਂਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To wyjście zgłasza też Dolby TrueHD, więc TrueHD (łącznie z Atmos) również trafia do amplitunera nietknięty."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta saída também lista Dolby TrueHD, então o TrueHD (Atmos incluído) também vai intacto para o receiver."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta saída também indica Dolby TrueHD, por isso o TrueHD (Atmos incluído) também segue intacto para o recetor."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această ieșire listează și Dolby TrueHD, așa că și TrueHD (inclusiv Atmos) ajunge neatins la receiver."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här utgången anger även Dolby TrueHD, så även TrueHD (Atmos inräknat) går orört till receivern."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Towe hili linaorodhesha Dolby TrueHD pia, kwa hiyo TrueHD (pamoja na Atmos) nayo huenda kwa kipokezi bila kuguswa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்த அவுட்புட் Dolby TrueHD-யையும் பட்டியலிடுகிறது, எனவே TrueHD-யும் (Atmos உட்பட) மாற்றமின்றி ரிசீவருக்குச் செல்கிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ అవుట్‌పుట్ Dolby TrueHDని కూడా జాబితా చేస్తుంది, కాబట్టి TrueHD (Atmosతో సహా) కూడా మారకుండా రిసీవర్‌కు వెళ్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอาต์พุตนี้ระบุ Dolby TrueHD ด้วย TrueHD (รวม Atmos) จึงถูกส่งไปยังเครื่องรับโดยไม่ถูกแตะต้องเช่นกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu çıkış Dolby TrueHD’yi de listeliyor; bu yüzden TrueHD (Atmos dahil) de alıcıya dokunulmadan gider."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей вихід також зазначає Dolby TrueHD, тож TrueHD (разом з Atmos) теж надходить на ресивер без змін."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ آؤٹ پٹ Dolby TrueHD بھی درج کرتا ہے، اس لیے TrueHD (Atmos سمیت) بھی ریسیور تک جوں کا توں جاتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngõ ra này cũng liệt kê Dolby TrueHD, nên TrueHD (gồm cả Atmos) cũng được gửi nguyên vẹn đến bộ thu."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此輸出也列出 Dolby TrueHD，因此 TrueHD（包括 Atmos）也會原封不動送到接收器。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此输出也列出了 Dolby TrueHD，因此 TrueHD（包括 Atmos）也会原样送到接收器。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此輸出也列出 Dolby TrueHD，因此 TrueHD（包括 Atmos）也會原封不動送到接收器。"
           }
         }
       }
@@ -473589,274 +474127,6 @@
         }
       }
     },
-    "Standard channel-layout mix (centre and surrounds folded in)": {
-      "localizations": {
-        "am": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "መደበኛ የቻናል አቀማመጥ ሚክስ (ማዕከልና ሰራውንዶች ተደባልቀው)"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مزج قياسي حسب توزيع القنوات (مع دمج القناة الوسطى والمحيطية)"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "সাধারণ চ্যানেল-লেআউট মিক্স (সেন্টার ও সারাউন্ড মিশিয়ে)"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standardní mix podle rozložení kanálů (středový a prostorové kanály vmíchány)"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standardmiks efter kanallayout (center og surround foldet ind)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard-Downmix nach Kanalanordnung (Center und Surround-Kanäle eingemischt)"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Τυπική μίξη διάταξης καναλιών (το κεντρικό και τα surround ενσωματώνονται)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mezcla estándar según la disposición de canales (central y envolventes integrados)"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "میکس استاندارد چیدمان کانال (مرکز و فراگیرها ادغام می‌شوند)"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vakiomiksaus kanava-asettelun mukaan (keski- ja tilakanavat yhdistetty)"
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karaniwang mix ayon sa channel layout (isinama ang center at mga surround)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mixage standard selon la configuration des canaux (centre et surround intégrés)"
-          }
-        },
-        "gu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "માનક ચૅનલ-લેઆઉટ મિક્સ (સેન્ટર અને સરાઉન્ડ ભેળવેલાં)"
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haɗin tsarin tashoshi na yau da kullum (an haɗa tsakiya da na kewaye)"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מיקס סטנדרטי לפי פריסת הערוצים (המרכז והסראונד משולבים)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मानक चैनल-लेआउट मिक्स (सेंटर और सराउंड मिलाए गए)"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szabványos csatornaelrendezés szerinti keverés (a center és a surround csatornák bekeverve)"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Campuran tata letak saluran standar (tengah dan surround digabungkan)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mix standard della configurazione dei canali (centrale e surround integrati)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標準のチャンネルレイアウトによるミックス（センターとサラウンドを統合）"
-          }
-        },
-        "kn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ಪ್ರಮಾಣಿತ ಚಾನೆಲ್-ಲೇಔಟ್ ಮಿಕ್ಸ್ (ಸೆಂಟರ್ ಮತ್ತು ಸರೌಂಡ್‌ಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "표준 채널 레이아웃 믹스(센터 및 서라운드 통합)"
-          }
-        },
-        "ml": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "സാധാരണ ചാനൽ-ലേഔട്ട് മിക്സ് (സെന്ററും സറൗണ്ടുകളും ചേർത്ത്)"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मानक चॅनेल-मांडणी मिक्स (सेंटर आणि सराउंड मिसळलेले)"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Campuran susun atur saluran standard (tengah dan keliling digabungkan)"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standardmiks etter kanaloppsett (senter og surround foldet inn)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standaardmix volgens kanaalindeling (center en surrounds ingemengd)"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ਮਿਆਰੀ ਚੈਨਲ-ਲੇਆਉਟ ਮਿਕਸ (ਸੈਂਟਰ ਅਤੇ ਸਰਾਊਂਡ ਸ਼ਾਮਲ ਕੀਤੇ)"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standardowy miks układu kanałów (kanał centralny i surround wmiksowane)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mixagem padrão por layout de canais (central e surrounds incorporados)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mistura padrão da disposição de canais (central e surround integrados)"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mixaj standard al dispunerii canalelor (centrul și surround-urile incluse)"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vanlig mix efter kanallayout (center och surround inmixade)"
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mchanganyiko wa kawaida wa mpangilio wa chaneli (katikati na za kuzunguka zimeunganishwa)"
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "நிலையான சேனல் அமைப்புக் கலவை (மையமும் சரவுண்டுகளும் இணைக்கப்பட்டன)"
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ప్రామాణిక ఛానెల్-లేఅవుట్ మిక్స్ (సెంటర్, సరౌండ్‌లు కలపబడ్డాయి)"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "มิกซ์ตามรูปแบบช่องสัญญาณมาตรฐาน (รวมเซ็นเตอร์และเซอร์ราวด์เข้าด้วยกัน)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standart kanal düzeni karışımı (merkez ve surround kanalları katlanır)"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Стандартне зведення за розкладкою каналів (центральний і об’ємні канали підмішано)"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "معیاری چینل ترتیب کا مکس (سینٹر اور سراؤنڈز شامل کیے گئے)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trộn theo bố cục kênh tiêu chuẩn (kênh giữa và kênh vòm được gộp vào)"
-          }
-        },
-        "zh-HK": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標準聲道佈局混音（中置及環繞聲道併入）"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标准声道布局混音（中置和环绕声道并入）"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標準聲道配置混音（中置與環繞聲道併入）"
-          }
-        }
-      }
-    },
     "Start Listening": {
       "extractionState": "manual",
       "localizations": {
@@ -728575,6 +728845,1889 @@
           "stringUnit": {
             "state": "translated",
             "value": "最早"
+          }
+        }
+      }
+    },
+    "Back surrounds folded into the surrounds": {
+      "comment": "Signal path, Downmix step: 7.1 onto 5.1.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የኋላ ዙሪያ ቻናሎች በዙሪያ ስፒከሮች ውስጥ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت قنوات المحيط الخلفية في قنوات المحيط"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পেছনের সারাউন্ড চ্যানেলগুলো সারাউন্ডে মিশিয়ে দেওয়া হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadní prostorové kanály přimíchány do prostorových"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bageste surround-kanaler foldet ind i surround-kanalerne"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintere Surround-Kanäle in die Surround-Kanäle gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα πίσω surround αναμειγνύονται στα surround"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envolventes traseros mezclados en los envolventes"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کانال‌های فراگیر عقب در کانال‌های فراگیر ادغام شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takasurround sekoitettu surround-kanaviin"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isinama ang mga back surround sa mga surround"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surrounds arrière repliés dans les surrounds"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "પાછળની સરાઉન્ડ ચેનલો સરાઉન્ડમાં ભેળવી દેવાઈ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa tashoshin kewaye na baya cikin tashoshin kewaye"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ערוצי הסראונד האחוריים מקופלים לערוצי הסראונד"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पीछे के सराउंड चैनल सराउंड में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hátsó térhatású csatornák a térhatásúakba keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surround belakang dilipat ke surround"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surround posteriori ripiegati nei surround"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックサラウンドをサラウンドにまとめています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಹಿಂದಿನ ಸರೌಂಡ್‌ಗಳನ್ನು ಸರೌಂಡ್‌ಗಳಿಗೆ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "후면 서라운드를 서라운드로 합침"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പിൻ സറൗണ്ടുകൾ സറൗണ്ടുകളിലേക്ക് ചേർത്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मागील सराउंड चॅनेल सराउंडमध्ये मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekeliling belakang dilipat ke dalam sekeliling"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bakre surroundkanaler foldet inn i surroundkanalene"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achterste surrounds samengevoegd in de surrounds"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਪਿਛਲੇ ਸਰਾਊਂਡ ਚੈਨਲ ਸਰਾਊਂਡ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylne kanały surround wmiksowane w kanały surround"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surrounds traseiros incorporados aos surrounds"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surrounds traseiros incorporados nos surrounds"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surround-urile din spate integrate în surround-uri"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bakre surroundkanaler vikta in i surroundkanalerna"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaneli za mzunguko za nyuma zimechanganywa katika za mzunguko"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பின் சரவுண்டுகள் சரவுண்டுகளுக்குள் இணைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "వెనుక సరౌండ్‌లు సరౌండ్‌లలో కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมเซอร์ราวด์หลังเข้ากับเซอร์ราวด์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arka surround kanalları surround kanallarına katlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задні об’ємні канали зведено в об’ємні"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پچھلے سراؤنڈ چینل سراؤنڈ میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các kênh vòm sau được gộp vào kênh vòm"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "後環繞聲道併入環繞聲道"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后环绕声道并入环绕声道"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "後環繞聲道併入環繞聲道"
+          }
+        }
+      }
+    },
+    "Center and surrounds folded into left and right": {
+      "comment": "Signal path, Downmix step: 5.1 or 7.1 mixed down to stereo.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "መሃል እና ዙሪያ ቻናሎች በግራ እና በቀኝ ውስጥ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت القناة الوسطى وقنوات المحيط في اليسار واليمين"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেন্টার ও সারাউন্ড বাম ও ডানে মিশিয়ে দেওয়া হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Středový a prostorové kanály přimíchány do levého a pravého"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center og surround foldet ind i venstre og højre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center und Surround-Kanäle in links und rechts gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κεντρικό και τα surround αναμειγνύονται στο αριστερό και το δεξί"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Central y envolventes mezclados en izquierdo y derecho"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کانال مرکزی و فراگیر در چپ و راست ادغام شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keski- ja surround-kanavat sekoitettu vasempaan ja oikeaan"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isinama ang center at mga surround sa kaliwa at kanan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centre et surrounds repliés dans la gauche et la droite"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સેન્ટર અને સરાઉન્ડ ડાબી અને જમણીમાં ભેળવી દેવાયા"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa tsakiya da tashoshin kewaye cikin hagu da dama"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הערוץ המרכזי וערוצי הסראונד מקופלים לשמאל ולימין"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेंटर और सराउंड बाएँ और दाएँ में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A középső és a térhatású csatornák a bal és a jobb csatornába keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengah dan surround dilipat ke kiri dan kanan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centrale e surround ripiegati in sinistro e destro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "センターとサラウンドを左右にまとめています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸೆಂಟರ್ ಮತ್ತು ಸರೌಂಡ್‌ಗಳನ್ನು ಎಡ ಮತ್ತು ಬಲಕ್ಕೆ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "센터와 서라운드를 왼쪽과 오른쪽으로 합침"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സെന്ററും സറൗണ്ടുകളും ഇടത്തും വലത്തുമായി ചേർത്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेंटर आणि सराउंड डावीकडे व उजवीकडे मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengah dan sekeliling dilipat ke dalam kiri dan kanan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senter og surround foldet inn i venstre og høyre"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center en surrounds samengevoegd in links en rechts"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸੈਂਟਰ ਅਤੇ ਸਰਾਊਂਡ ਖੱਬੇ ਅਤੇ ਸੱਜੇ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanał centralny i surround wmiksowane w lewy i prawy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Central e surrounds incorporados à esquerda e à direita"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Central e surrounds incorporados na esquerda e na direita"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centrul și surround-urile integrate în stânga și dreapta"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center och surround vikta in i vänster och höger"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kati na za mzunguko zimechanganywa katika kushoto na kulia"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சென்டரும் சரவுண்டுகளும் இடது, வலதுக்குள் இணைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సెంటర్, సరౌండ్‌లు ఎడమ, కుడిలో కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมเซ็นเตอร์และเซอร์ราวด์เข้ากับซ้ายและขวา"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta ve surround kanalları sola ve sağa katlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Центральний і об’ємні канали зведено в лівий і правий"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سینٹر اور سراؤنڈ بائیں اور دائیں میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kênh giữa và kênh vòm được gộp vào trái và phải"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中置及環繞聲道併入左右聲道"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中置和环绕声道并入左右声道"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中置與環繞聲道併入左右聲道"
+          }
+        }
+      }
+    },
+    "Center, surrounds and height channels folded into left and right": {
+      "comment": "Signal path, Downmix step: 7.1.4 or the like mixed down to stereo.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "መሃል፣ ዙሪያ እና የከፍታ ቻናሎች በግራ እና በቀኝ ውስጥ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت القناة الوسطى وقنوات المحيط والارتفاع في اليسار واليمين"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেন্টার, সারাউন্ড ও উচ্চতার চ্যানেল বাম ও ডানে মিশিয়ে দেওয়া হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Středový, prostorové a výškové kanály přimíchány do levého a pravého"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center, surround og højdekanaler foldet ind i venstre og højre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center, Surround- und Höhenkanäle in links und rechts gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κεντρικό, τα surround και τα κανάλια ύψους αναμειγνύονται στο αριστερό και το δεξί"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Central, envolventes y canales de altura mezclados en izquierdo y derecho"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کانال مرکزی، فراگیر و ارتفاع در چپ و راست ادغام شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keski-, surround- ja korkeuskanavat sekoitettu vasempaan ja oikeaan"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isinama ang center, mga surround at mga height channel sa kaliwa at kanan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centre, surrounds et canaux de hauteur repliés dans la gauche et la droite"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સેન્ટર, સરાઉન્ડ અને ઊંચાઈની ચેનલો ડાબી અને જમણીમાં ભેળવી દેવાઈ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa tsakiya, tashoshin kewaye da na sama cikin hagu da dama"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הערוץ המרכזי, ערוצי הסראונד וערוצי הגובה מקופלים לשמאל ולימין"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेंटर, सराउंड और ऊँचाई वाले चैनल बाएँ और दाएँ में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A középső, a térhatású és a magassági csatornák a bal és a jobb csatornába keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengah, surround, dan kanal ketinggian dilipat ke kiri dan kanan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centrale, surround e canali di altezza ripiegati in sinistro e destro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "センター、サラウンド、ハイトチャンネルを左右にまとめています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸೆಂಟರ್, ಸರೌಂಡ್‌ಗಳು ಮತ್ತು ಎತ್ತರದ ಚಾನಲ್‌ಗಳನ್ನು ಎಡ ಮತ್ತು ಬಲಕ್ಕೆ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "센터, 서라운드, 높이 채널을 왼쪽과 오른쪽으로 합침"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സെന്ററും സറൗണ്ടുകളും ഉയര ചാനലുകളും ഇടത്തും വലത്തുമായി ചേർത്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेंटर, सराउंड आणि उंचीचे चॅनेल डावीकडे व उजवीकडे मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengah, sekeliling dan saluran ketinggian dilipat ke dalam kiri dan kanan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senter, surround og høydekanaler foldet inn i venstre og høyre"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center, surrounds en hoogtekanalen samengevoegd in links en rechts"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸੈਂਟਰ, ਸਰਾਊਂਡ ਅਤੇ ਉਚਾਈ ਵਾਲੇ ਚੈਨਲ ਖੱਬੇ ਅਤੇ ਸੱਜੇ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanał centralny, surround i kanały wysokości wmiksowane w lewy i prawy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Central, surrounds e canais de altura incorporados à esquerda e à direita"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Central, surrounds e canais de altura incorporados na esquerda e na direita"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centrul, surround-urile și canalele de înălțime integrate în stânga și dreapta"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Center, surround och höjdkanaler vikta in i vänster och höger"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kati, za mzunguko na za juu zimechanganywa katika kushoto na kulia"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சென்டர், சரவுண்டுகள், உயர சேனல்கள் இடது, வலதுக்குள் இணைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సెంటర్, సరౌండ్‌లు, ఎత్తు ఛానల్‌లు ఎడమ, కుడిలో కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมเซ็นเตอร์ เซอร์ราวด์ และช่องสัญญาณด้านบนเข้ากับซ้ายและขวา"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta, surround ve yükseklik kanalları sola ve sağa katlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Центральний, об’ємні канали й канали висоти зведено в лівий і правий"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سینٹر، سراؤنڈ اور اونچائی والے چینل بائیں اور دائیں میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kênh giữa, kênh vòm và kênh trần được gộp vào trái và phải"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中置、環繞及高度聲道併入左右聲道"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中置、环绕和高度声道并入左右声道"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中置、環繞與高度聲道併入左右聲道"
+          }
+        }
+      }
+    },
+    "Channels without a speaker of their own folded into the nearest ones": {
+      "comment": "Signal path, Downmix step: what the downmix does, when no more exact description fits.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የራሳቸው ስፒከር የሌላቸው ቻናሎች በአቅራቢያቸው ባሉት ውስጥ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت القنوات التي ليس لها سماعة خاصة في أقرب السماعات إليها"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যেসব চ্যানেলের নিজস্ব স্পিকার নেই সেগুলো নিকটতম স্পিকারে মিশিয়ে দেওয়া হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanály bez vlastního reproduktoru přimíchány do nejbližších"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanaler uden egen højttaler foldet ind i de nærmeste"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanäle ohne eigenen Lautsprecher in die nächstgelegenen gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα κανάλια χωρίς δικό τους ηχείο αναμειγνύονται στα πλησιέστερα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canales sin altavoz propio mezclados en los más cercanos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کانال‌هایی که بلندگوی خود را ندارند در نزدیک‌ترین بلندگوها ادغام شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanavat ilman omaa kaiutinta sekoitettu lähimpiin"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isinama ang mga channel na walang sariling speaker sa mga pinakamalapit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canaux sans enceinte propre repliés dans les plus proches"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "જેનું પોતાનું સ્પીકર નથી તે ચેનલો નજીકનામાં ભેળવી દેવાઈ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa tashoshin da ba su da lasifikansu cikin mafi kusa"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ערוצים ללא רמקול משלהם מקופלים לקרובים ביותר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जिन चैनलों का अपना स्पीकर नहीं है, वे सबसे नज़दीकी में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A saját hangszóró nélküli csatornák a legközelebbiekbe keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal tanpa speaker sendiri dilipat ke yang terdekat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canali senza un diffusore proprio ripiegati nei più vicini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "専用のスピーカーがないチャンネルを最も近いスピーカーにまとめています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ತಮ್ಮದೇ ಸ್ಪೀಕರ್ ಇಲ್ಲದ ಚಾನಲ್‌ಗಳನ್ನು ಹತ್ತಿರದವುಗಳಿಗೆ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전용 스피커가 없는 채널을 가장 가까운 스피커로 합침"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്വന്തം സ്പീക്കർ ഇല്ലാത്ത ചാനലുകൾ ഏറ്റവും അടുത്തവയിലേക്ക് ചേർത്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्वतःचा स्पीकर नसलेले चॅनेल जवळच्या स्पीकरमध्ये मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluran tanpa pembesar suara sendiri dilipat ke dalam yang terdekat"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanaler uten egen høyttaler foldet inn i de nærmeste"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanalen zonder eigen luidspreker samengevoegd in de dichtstbijzijnde"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਜਿਨ੍ਹਾਂ ਚੈਨਲਾਂ ਦਾ ਆਪਣਾ ਸਪੀਕਰ ਨਹੀਂ, ਉਹ ਸਭ ਤੋਂ ਨੇੜਲਿਆਂ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanały bez własnego głośnika wmiksowane w najbliższe"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais sem alto-falante próprio incorporados aos mais próximos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais sem coluna própria incorporados nas mais próximas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canalele fără difuzor propriu integrate în cele mai apropiate"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanaler utan egen högtalare vikta in i de närmaste"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaneli zisizo na spika zao zimechanganywa katika zilizo karibu zaidi"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சொந்த ஸ்பீக்கர் இல்லாத சேனல்கள் அருகிலுள்ளவற்றுக்குள் இணைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సొంత స్పీకర్ లేని ఛానల్‌లు దగ్గరివాటిలో కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมช่องสัญญาณที่ไม่มีลำโพงของตัวเองเข้ากับลำโพงที่ใกล้ที่สุด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi hoparlörü olmayan kanallar en yakınlarına katlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Канали без власного динаміка зведено в найближчі"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جن چینلز کا اپنا اسپیکر نہیں، وہ قریب ترین میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các kênh không có loa riêng được gộp vào loa gần nhất"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有專屬揚聲器的聲道併入最近的揚聲器"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有专属扬声器的声道并入最近的扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有專屬揚聲器的聲道併入最近的揚聲器"
+          }
+        }
+      }
+    },
+    "Every channel mixed into one": {
+      "comment": "Signal path, Downmix step: a multichannel track mixed down to mono.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ሁሉም ቻናሎች ወደ አንድ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت كل القنوات في قناة واحدة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব চ্যানেল একটিতে মেশানো হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Všechny kanály smíchány do jednoho"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle kanaler mixet sammen til én"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Kanäle zu einem gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όλα τα κανάλια αναμειγνύονται σε ένα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los canales mezclados en uno"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همهٔ کانال‌ها در یک کانال ترکیب شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaikki kanavat sekoitettu yhdeksi"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinaghalo ang lahat ng channel sa isa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les canaux mixés en un seul"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બધી ચેનલો એકમાં ભેળવી દેવાઈ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa dukkan tashoshi cikin ɗaya"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל הערוצים מעורבבים לערוץ אחד"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सभी चैनल एक में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden csatorna egybe keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua kanal dicampur menjadi satu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i canali mixati in uno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのチャンネルを 1 つにミックスしています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಎಲ್ಲಾ ಚಾನಲ್‌ಗಳನ್ನು ಒಂದರಲ್ಲಿ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 채널을 하나로 믹스함"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "എല്ലാ ചാനലുകളും ഒന്നായി മിക്സ് ചെയ്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्व चॅनेल एकात मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua saluran dicampur menjadi satu"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle kanaler mikset sammen til én"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle kanalen samengemengd tot één"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਾਰੇ ਚੈਨਲ ਇੱਕ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie kanały zmiksowane w jeden"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os canais mixados em um"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os canais misturados num só"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toate canalele mixate într-unul singur"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla kanaler mixade till en"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaneli zote zimechanganywa kuwa moja"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அனைத்து சேனல்களும் ஒன்றாகக் கலக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అన్ని ఛానల్‌లు ఒకటిగా కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผสมทุกช่องสัญญาณรวมเป็นหนึ่งเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm kanallar tek kanalda karıştırıldı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі канали зведено в один"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام چینل ایک میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi kênh được trộn thành một"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有聲道混合為一"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有声道混合为一"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有聲道混合為一"
+          }
+        }
+      }
+    },
+    "Height channels and back surrounds folded into the ear-level speakers": {
+      "comment": "Signal path, Downmix step: 7.1.4 onto 5.1.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የከፍታ ቻናሎች እና የኋላ ዙሪያ ቻናሎች በጆሮ ደረጃ ባሉት ስፒከሮች ውስጥ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت قنوات الارتفاع وقنوات المحيط الخلفية في السماعات بمستوى الأذن"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "উচ্চতার চ্যানেল ও পেছনের সারাউন্ড কানের উচ্চতার স্পিকারে মিশিয়ে দেওয়া হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výškové a zadní prostorové kanály přimíchány do reproduktorů ve výšce uší"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Højdekanaler og bageste surround foldet ind i højttalerne i ørehøjde"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhenkanäle und hintere Surround-Kanäle in die Lautsprecher auf Ohrhöhe gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα κανάλια ύψους και τα πίσω surround αναμειγνύονται στα ηχεία στο ύψος των αυτιών"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canales de altura y envolventes traseros mezclados en los altavoces a la altura del oído"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کانال‌های ارتفاع و فراگیر عقب در بلندگوهای هم‌تراز گوش ادغام شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korkeuskanavat ja takasurround sekoitettu korvan korkeudella oleviin kaiuttimiin"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isinama ang mga height channel at back surround sa mga speaker na kapantay ng tainga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canaux de hauteur et surrounds arrière repliés dans les enceintes à hauteur d’oreille"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઊંચાઈની ચેનલો અને પાછળની સરાઉન્ડ કાનની ઊંચાઈના સ્પીકરમાં ભેળવી દેવાઈ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa tashoshin sama da na kewaye na baya cikin lasifikan da ke daidai da kunne"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ערוצי הגובה והסראונד האחוריים מקופלים לרמקולים בגובה האוזניים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऊँचाई वाले चैनल और पीछे के सराउंड कान की ऊँचाई वाले स्पीकरों में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A magassági és a hátsó térhatású csatornák a fülmagasságú hangszórókba keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal ketinggian dan surround belakang dilipat ke speaker setinggi telinga"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canali di altezza e surround posteriori ripiegati nei diffusori all’altezza delle orecchie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハイトチャンネルとバックサラウンドを耳の高さのスピーカーにまとめています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಎತ್ತರದ ಚಾನಲ್‌ಗಳು ಮತ್ತು ಹಿಂದಿನ ಸರೌಂಡ್‌ಗಳನ್ನು ಕಿವಿ ಮಟ್ಟದ ಸ್ಪೀಕರ್‌ಗಳಿಗೆ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "높이 채널과 후면 서라운드를 귀 높이 스피커로 합침"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഉയര ചാനലുകളും പിൻ സറൗണ്ടുകളും ചെവി നിരപ്പിലെ സ്പീക്കറുകളിലേക്ക് ചേർത്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उंचीचे चॅनेल आणि मागील सराउंड कानाच्या पातळीवरील स्पीकरमध्ये मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluran ketinggian dan sekeliling belakang dilipat ke dalam pembesar suara paras telinga"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Høydekanaler og bakre surround foldet inn i høyttalerne i ørehøyde"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogtekanalen en achterste surrounds samengevoegd in de luidsprekers op oorhoogte"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਉਚਾਈ ਵਾਲੇ ਚੈਨਲ ਅਤੇ ਪਿਛਲੇ ਸਰਾਊਂਡ ਕੰਨ ਦੀ ਉਚਾਈ ਵਾਲੇ ਸਪੀਕਰਾਂ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanały wysokości i tylne surround wmiksowane w głośniki na wysokości uszu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais de altura e surrounds traseiros incorporados aos alto-falantes na altura dos ouvidos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais de altura e surrounds traseiros incorporados nas colunas à altura dos ouvidos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canalele de înălțime și surround-urile din spate integrate în difuzoarele de la nivelul urechilor"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höjdkanaler och bakre surround vikta in i högtalarna i öronhöjd"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaneli za juu na za mzunguko za nyuma zimechanganywa katika spika za usawa wa masikio"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உயர சேனல்களும் பின் சரவுண்டுகளும் காது மட்ட ஸ்பீக்கர்களுக்குள் இணைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఎత్తు ఛానల్‌లు, వెనుక సరౌండ్‌లు చెవి స్థాయి స్పీకర్లలో కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมช่องสัญญาณด้านบนและเซอร์ราวด์หลังเข้ากับลำโพงระดับหู"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yükseklik kanalları ve arka surround kanalları kulak hizasındaki hoparlörlere katlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Канали висоти й задні об’ємні канали зведено в динаміки на рівні вух"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اونچائی والے چینل اور پچھلے سراؤنڈ کان کی سطح کے اسپیکروں میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các kênh trần và kênh vòm sau được gộp vào loa ngang tầm tai"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度聲道及後環繞聲道併入耳朵高度的揚聲器"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度声道和后环绕声道并入耳朵高度的扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度聲道與後環繞聲道併入耳朵高度的揚聲器"
+          }
+        }
+      }
+    },
+    "Height channels folded into the ear-level speakers": {
+      "comment": "Signal path, Downmix step: 7.1.4 onto 7.1, 5.1.2 onto 5.1 and the like.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የከፍታ ቻናሎች በጆሮ ደረጃ ባሉት ስፒከሮች ውስጥ ተቀላቅለዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دُمجت قنوات الارتفاع في السماعات بمستوى الأذن"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "উচ্চতার চ্যানেলগুলো কানের উচ্চতার স্পিকারে মিশিয়ে দেওয়া হয়েছে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výškové kanály přimíchány do reproduktorů ve výšce uší"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Højdekanaler foldet ind i højttalerne i ørehøjde"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhenkanäle in die Lautsprecher auf Ohrhöhe gemischt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα κανάλια ύψους αναμειγνύονται στα ηχεία στο ύψος των αυτιών"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canales de altura mezclados en los altavoces a la altura del oído"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کانال‌های ارتفاع در بلندگوهای هم‌تراز گوش ادغام شده‌اند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korkeuskanavat sekoitettu korvan korkeudella oleviin kaiuttimiin"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isinama ang mga height channel sa mga speaker na kapantay ng tainga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canaux de hauteur repliés dans les enceintes à hauteur d’oreille"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઊંચાઈની ચેનલો કાનની ઊંચાઈના સ્પીકરમાં ભેળવી દેવાઈ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An haɗa tashoshin sama cikin lasifikan da ke daidai da kunne"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ערוצי הגובה מקופלים לרמקולים בגובה האוזניים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऊँचाई वाले चैनल कान की ऊँचाई वाले स्पीकरों में मिला दिए गए"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A magassági csatornák a fülmagasságú hangszórókba keverve"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal ketinggian dilipat ke speaker setinggi telinga"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canali di altezza ripiegati nei diffusori all’altezza delle orecchie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハイトチャンネルを耳の高さのスピーカーにまとめています"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಎತ್ತರದ ಚಾನಲ್‌ಗಳನ್ನು ಕಿವಿ ಮಟ್ಟದ ಸ್ಪೀಕರ್‌ಗಳಿಗೆ ಬೆರೆಸಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "높이 채널을 귀 높이 스피커로 합침"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഉയര ചാനലുകൾ ചെവി നിരപ്പിലെ സ്പീക്കറുകളിലേക്ക് ചേർത്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उंचीचे चॅनेल कानाच्या पातळीवरील स्पीकरमध्ये मिसळले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluran ketinggian dilipat ke dalam pembesar suara paras telinga"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Høydekanaler foldet inn i høyttalerne i ørehøyde"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogtekanalen samengevoegd in de luidsprekers op oorhoogte"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਉਚਾਈ ਵਾਲੇ ਚੈਨਲ ਕੰਨ ਦੀ ਉਚਾਈ ਵਾਲੇ ਸਪੀਕਰਾਂ ਵਿੱਚ ਮਿਲਾ ਦਿੱਤੇ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanały wysokości wmiksowane w głośniki na wysokości uszu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais de altura incorporados aos alto-falantes na altura dos ouvidos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais de altura incorporados nas colunas à altura dos ouvidos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canalele de înălțime integrate în difuzoarele de la nivelul urechilor"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höjdkanaler vikta in i högtalarna i öronhöjd"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaneli za juu zimechanganywa katika spika za usawa wa masikio"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உயர சேனல்கள் காது மட்ட ஸ்பீக்கர்களுக்குள் இணைக்கப்பட்டன"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఎత్తు ఛానల్‌లు చెవి స్థాయి స్పీకర్లలో కలపబడ్డాయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมช่องสัญญาณด้านบนเข้ากับลำโพงระดับหู"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yükseklik kanalları kulak hizasındaki hoparlörlere katlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Канали висоти зведено в динаміки на рівні вух"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اونچائی والے چینل کان کی سطح کے اسپیکروں میں ملا دیے گئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các kênh trần được gộp vào loa ngang tầm tai"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度聲道併入耳朵高度的揚聲器"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度声道并入耳朵高度的扬声器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度聲道併入耳朵高度的揚聲器"
           }
         }
       }

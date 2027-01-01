@@ -181,7 +181,7 @@ The analysis core lives in `Packages/VespertineAnalysis` (plain Swift and Founda
 ## Known limits and roadmap
 
 - **Integer mode** needs exclusive access and a DAC with a non-mixable Int32 format. Elsewhere Vespertine renders Float32, which is exact up to 24 bits.
-- **Object audio.** Atmos in Dolby Digital Plus is rendered by macOS. Atmos in TrueHD and DTS:X play their lossless channel bed; their objects are not rendered, and macOS gives apps no way to send TrueHD or DTS-HD MA over HDMI (no high-bit-rate passthrough).
+- **Object audio.** Atmos in Dolby Digital Plus is rendered by macOS. Atmos in TrueHD and DTS:X play their lossless channel bed; their objects are not rendered. DTS-HD MA is not sent to a receiver untouched; TrueHD is, where macOS lists a TrueHD format for the HDMI output (`mtc+`, `mtct` or `mtat`; `BitstreamFormat.trueHDFormatIDs`).
 - **No decoder** for MPEG-H 3D Audio (`UndecodedFormat`: named in the library and when played, not decoded), MQA unfolding or the Auro-3D height channels; MQA and Auro-3D files play as the PCM they hold. xHE-AAC, APAC and Opus multichannel have fixtures and play through Core Audio / libopus / FFmpeg.
 - **Resampler.** SRC uses Apple's mastering-quality converter. libsoxr is a candidate alternative.
 - **DoP support** can't be detected from the device, so it is opt-in per device.

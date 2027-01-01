@@ -1079,7 +1079,8 @@ final class AppModel {
         let known = library.tracks(filePath: path)
         if !known.isEmpty { player.play(known); return }
         Task {
-            await library.addFolders([url], mode: .reference, managedRoot: url.deletingLastPathComponent())
+            // Joins the library as any opened file does, even a short clip a folder scan leaves out.
+            await library.addOpenedFile(url)
             let tracks = library.tracks(filePath: path)
             if !tracks.isEmpty { player.play(tracks) }
         }
