@@ -18,6 +18,8 @@ struct DoPPackingTests {
         let planes: [[UInt8]]
         let chunk: Int
         var position = 0
+        var refuseSeek = false
+        var readLimit: Int?
         init(_ planes: [[UInt8]], chunk: Int = .max) { self.planes = planes; self.chunk = chunk }
         var channelCount: Int { planes.count }
         var dsdRate: Double { 2_822_400 }
@@ -25,6 +27,7 @@ struct DoPPackingTests {
         var isOpen: Bool { true }
         var inputSource: InputSource { InputSource(data: Data()) }
         func readDSD(into out: UnsafeMutablePointer<UnsafeMutablePointer<UInt8>>, bytes: Int) throws -> Int {
+            if let readLimit, position >= readLimit { throw CocoaError(.fileReadUnknown) }
             let n = max(0, min(bytes, chunk, planes[0].count - position))
             for (c, plane) in planes.enumerated() where n > 0 {
                 plane.withUnsafeBufferPointer { out[c].update(from: $0.baseAddress! + position, count: n) }
@@ -32,8 +35,37 @@ struct DoPPackingTests {
             position += n
             return n
         }
-        func seekDSD(to position: Int64) throws { self.position = Int(position) }
+        func seekDSD(to position: Int64) throws {
+            if refuseSeek { throw CocoaError(.fileReadUnknown) }
+            self.position = Int(position)
+        }
         func close() throws {}
+    }
+
+    @Test func failedRewind() throws {
+        let source = MemoryDSD([[UInt8]](repeating: .init(repeating: 0x69, count: 16_384), count: 2))
+        source.refuseSeek = true
+        let ahead = ReadAheadDecoder(try RawDoPDecoder(source: source), seconds: 0.25)
+        try #require(ahead.waitForAudio(timeout: 2))
+        #expect(throws: CocoaError.self) { try ahead.setNextDoPMarker(1) }
+        #expect(ahead.nextDoPMarker == 0)
+    }
+
+    @Test(arguments: [0, 8192])
+    func failedRead(_ limit: Int) throws {
+        let source = MemoryDSD([[UInt8]](repeating: .init(repeating: 0x69, count: 16_384), count: 2))
+        source.readLimit = limit
+        let ahead = ReadAheadDecoder(try RawDoPDecoder(source: source), chunk: 4096)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: ahead.processingFormat, frameCapacity: 4096))
+        if limit > 0 {
+            try #require(ahead.waitForAudio(timeout: 2))
+            try ahead.decode(into: buffer, length: 4096)
+            #expect(buffer.frameLength == 4096)
+        }
+        #expect(!ahead.waitForAudio(timeout: 2))
+        #expect(throws: CocoaError.self) { try ahead.decode(into: buffer, length: 4096) }
+        #expect(buffer.frameLength == 0)
+        #expect(ahead.position == Int64(limit / 2))
     }
 
     /// Everything a RawDoPDecoder produces, as frames[n][c] 24-bit words, read `length` frames at a time.

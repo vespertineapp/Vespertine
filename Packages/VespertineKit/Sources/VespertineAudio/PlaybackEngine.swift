@@ -1864,16 +1864,12 @@ public final class PlaybackEngine: @unchecked Sendable {
                     startFrame = plan.mode == .bitstream ? decoder.position : frame
                     actualOffset = Double(startFrame) / decoder.processingFormat.sampleRate
                 }
-                Self.alignDoPMarkers(decoder, at: session.totalWritten)
+                try Self.alignDoPMarkers(decoder, at: session.totalWritten)
             }
         } catch {
             if interrupted() { throw Superseded() }
             throw error
         }
-        // Setting a DoP marker on a decoder that reads ahead can be given up on too, and that setter can't throw: it records a hold
-        // given up on (`markerGivenUp`), which leaves the marker unset, so this song must not carry on (the command that gave it
-        // up starts what is next).
-        if (decoder as? ReadAheadDecoder)?.markerGivenUp == true { throw Superseded() }
         let streaming = isStreaming(item)
         let decoding = try Decoding(item: item, probed: probed, decoder: readingAhead(decoder, item: item, streaming: streaming),
                                     path: makePath(probed: probed, plan: plan, device: device, session: session, item: item),
@@ -2526,9 +2522,9 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// DoP markers alternate frame by frame through the whole output buffer (one decoded frame is one buffer
     /// frame): a DoP track starting at `ringFrame` takes up that sequence, so a gapless join never sends two
     /// 0x05 in a row (a DAC drops out of DSD for a moment, a click). A fresh buffer starts on 0x05.
-    private static func alignDoPMarkers(_ decoder: PCMDecoding, at ringFrame: UInt64) {
+    private static func alignDoPMarkers(_ decoder: PCMDecoding, at ringFrame: UInt64) throws {
         let marker = AVAudioFramePosition(ringFrame & 1)
-        if let ahead = decoder as? ReadAheadDecoder { ahead.nextDoPMarker = marker }
+        if let ahead = decoder as? ReadAheadDecoder { try ahead.setNextDoPMarker(marker) }
         else { (decoder as? RawDoPDecoder)?.nextMarker = marker }
     }
 
@@ -3175,7 +3171,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         if case .gap(let seconds) = decision, gapOwed == 0 { gapOwed = Int64((seconds * session.plan.deviceSampleRate).rounded()) }
                     }
                     let decoder = try SourceOpener.decoder(for: probed, plan: plan, item: next)
-                    Self.alignDoPMarkers(decoder, at: session.totalWritten + UInt64(gapOwed))
+                    try Self.alignDoPMarkers(decoder, at: session.totalWritten + UInt64(gapOwed))
                     let streaming = isStreaming(next)
                     let d = try Decoding(item: next, probed: probed, decoder: readingAhead(decoder, item: next, streaming: streaming),
                                          path: makePath(probed: probed, plan: plan, device: device, session: session, item: next),

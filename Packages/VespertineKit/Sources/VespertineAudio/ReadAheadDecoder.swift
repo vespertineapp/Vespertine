@@ -276,25 +276,16 @@ final class ReadAheadDecoder: NSObject, PCMDecoding, ConcealingDecoder, SceneRec
 
     /// DoP: the marker of the next frame handed over (see `RawDoPDecoder.nextMarker`); nil for other decoders.
     var nextDoPMarker: AVAudioFramePosition? {
-        get { marker.map { ($0.marker + position - $0.frame) & 1 } }
-        set {
-            guard let newValue, let dop = inner as? RawDoPDecoder else { return }
-            // Frames decoded ahead carry the old sequence: they're decoded again with the new one.
-            // Given up on (see `withDecoderHeld`), the marker stays as it was and `markerGivenUp` says so: the engine then
-            // abandons the song (`begin`).
-            do {
-                try withDecoderHeld {
-                    if inner.position != position { try? inner.seek(to: position) }
-                    dop.nextMarker = newValue
-                    marker = (inner.position, newValue)
-                }
-                markerGivenUp = false
-            } catch {
-                markerGivenUp = true
-            }
-        }
+        marker.map { ($0.marker + position - $0.frame) & 1 }
     }
 
-    /// The last DoP marker set (`nextDoPMarker`) was given up on, so the decoder carries on with the old sequence. Engine thread.
-    private(set) var markerGivenUp = false
+    /// Buffered words have the old markers. Rewind before making a new sequence.
+    func setNextDoPMarker(_ value: AVAudioFramePosition) throws {
+        guard let dop = inner as? RawDoPDecoder, value != nextDoPMarker else { return }
+        try withDecoderHeld {
+            if inner.position != position { try inner.seek(to: position) }
+            dop.nextMarker = value
+            marker = (inner.position, value)
+        }
+    }
 }
