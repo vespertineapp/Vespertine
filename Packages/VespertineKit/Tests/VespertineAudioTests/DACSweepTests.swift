@@ -223,7 +223,7 @@ final class SweepRig {
                 }
             }
             let allowed = available.withLock { $0 }
-            if plan.mode == .dop && !allowed { throw CoreAudioError(kAudioDeviceUnsupportedFormatError, "DoP refused") }
+            if plan.mode == .dop && !allowed { throw CoreAudioError(kAudioHardwareIllegalOperationError, "DoP hold busy") }
             let session = try dac.open(device, plan, exclusive: exclusive && allowed)
             outputs.withLock { $0.append(session.simulated!) }
             return session
