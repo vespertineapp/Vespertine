@@ -1,7 +1,7 @@
 //
 // Vespertine: Dolby's lossy decoders give samples past full scale where a master is that loud (no dialnorm, no DRC: full range,
 // as mastered). These hold that such a peak never reaches the DAC above full scale, that every sample within full scale comes
-// out exactly as decoded, that seeking gives what a straight decode gives, and that only Dolby's lossy codecs get the guard.
+// out exactly as decoded, that seeking gives what a straight decode gives, and that the guard distinguishes a rendered scene from a lossless bed.
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
@@ -130,8 +130,12 @@ struct PeakGuardTests {
         #expect(try Self.readAll(guarded).flatMap { $0 }.map(abs).max()! <= 1)
     }
 
-    @Test("Only Dolby's lossy decodes get the guard, and only when they are decoded here")
+    @Test("Guard local lossy Dolby and rendered TrueHD, never the carrier or lossless bed")
     func which() {
+        let atmos = "Dolby Atmos (TrueHD)"
+        #expect(PeakGuardDecoder.guards(codec: atmos, encoding: .pcm, mode: .pcm, rendersTrueHD: true))
+        #expect(!PeakGuardDecoder.guards(codec: atmos, encoding: .pcm, mode: .pcm))
+        #expect(!PeakGuardDecoder.guards(codec: atmos, encoding: .pcm, mode: .bitstream, rendersTrueHD: true))
         for codec in ["Dolby Digital", "Dolby Digital Plus", DolbyAtmos.codecName, DolbyAC4.channelCodec, DolbyAC4.objectCodec] {
             #expect(PeakGuardDecoder.guards(codec: codec, encoding: .lossy, mode: .pcm), "\(codec)")
             #expect(!PeakGuardDecoder.guards(codec: codec, encoding: .lossy, mode: .bitstream), "\(codec)")
