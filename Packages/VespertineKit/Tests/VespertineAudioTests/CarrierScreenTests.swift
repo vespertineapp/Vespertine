@@ -75,6 +75,39 @@ struct CarrierScreenTests {
         }
     }
 
+    @Test(arguments: [48_000, 528_000, 32_767])
+    func quietLeadIn(_ offset: Int) throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var channels = [[Int32]](repeating: .init(repeating: 0, count: offset + 16_386), count: 2)
+        if offset == 48_000 { channels[0][0] = 1 }
+        if offset == 32_767 {
+            for i in 0..<7 { channels[0][i] = 1 }
+            for i in 2..<8 { channels[1][offset + i] = 1 }
+        }
+        for i in [offset, offset + 16_384] {
+            channels[0][i] = -1934
+            channels[1][i] = 0x4e1f
+            channels[0][i + 1] = 17
+        }
+        try GoldenFixtures.writeWAV(ints: channels, bits: 16, rate: 48_000, to: url)
+        #expect(throws: DTSError.self) { _ = try SourceOpener.probe(url) }
+    }
+
+    @Test func finiteWindowAfterOnset() throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var channels = [[Int32]](repeating: .init(repeating: 0, count: 20_000), count: 2)
+        for i in 0..<8 { channels[0][i] = 1 }
+        for i in [16_386, 16_386 + 1536] {
+            channels[0][i] = -1934
+            channels[1][i] = 0x4e1f
+            channels[0][i + 1] = 1
+        }
+        try GoldenFixtures.writeWAV(ints: channels, bits: 16, rate: 48_000, to: url)
+        #expect(try SourceOpener.probe(url).format.channels == 2)
+    }
+
     @Test(arguments: [0, 8191, 24_000, 320_000])
     func leader(_ offset: Int) throws {
         let url = TrueHDPackingTests.temporary("wav")

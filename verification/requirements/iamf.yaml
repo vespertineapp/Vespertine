@@ -5,7 +5,7 @@
     version: "IAMF playback"
     section: "Eclipsa Audio (IAMF) on Mac"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 200, from: "Vespertine renders IAMF", to: "BIT-PERFECT." }
+    cache: { repo: docs/FEATURES.md, lines: 202, from: "Vespertine renders IAMF", to: "BIT-PERFECT." }
   requirement: "A speaker render of IAMF must never be marked BIT-PERFECT."
   quote_sha256: 64a4885258291af5ac7eeb748aae4aacdc5e682a5544376a7542c783a2a25524
   kind: vespertine-rule
