@@ -296,6 +296,7 @@ final class OutputSession: @unchecked Sendable {
                 throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
                                      String(localized: "Bitstream requires exclusive, bit-transparent output"))
             }
+            if physicalDepth == 0 { physicalDepth = Int(virtual.mBitsPerChannel) }
         }
         let floatStreams = plan.encodedFormatID != nil || !virtuals.isEmpty && virtuals.count == streams.count
             && virtuals.allSatisfy { Self.renders(into: $0, rate: rate, integer: integerMode) }
@@ -508,15 +509,19 @@ final class OutputSession: @unchecked Sendable {
     }
 
     /// The I/O proc can swap the byte order of packed words, but cannot repack or mix a carrier.
-    static func encodedWords(_ f: AudioStreamBasicDescription, id: UInt32, channels: Int) -> Bool {
+    /// Some drivers omit the physical bit depth or stride. The virtual layout is what we write.
+    static func encodedWords(_ f: AudioStreamBasicDescription, id: UInt32, channels: Int, physical: Bool = false) -> Bool {
         if id == DolbyAC4.formatID { return channels == 2 && ac4Words(f) }
-        return f.mFormatID == id && f.mBitsPerChannel == 16 && Int(f.mChannelsPerFrame) == channels
-            && Int(f.mBytesPerFrame) == 2 * channels
+        return f.mFormatID == id && Int(f.mChannelsPerFrame) == channels
+            && (f.mBitsPerChannel == 16 || physical && f.mBitsPerChannel == 0)
+            && (Int(f.mBytesPerFrame) == 2 * channels || physical && f.mBytesPerFrame == 0)
             && f.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsFloat) == 0
     }
 
     static func carries(_ id: UInt32, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription, rate: Double, channels: Int) -> Bool {
-        [physical, virtual].allSatisfy { encodedWords($0, id: id, channels: channels) && abs($0.mSampleRate - rate) < 0.5 }
+        abs(physical.mSampleRate - rate) < 0.5 && abs(virtual.mSampleRate - rate) < 0.5
+            && encodedWords(physical, id: id, channels: channels, physical: true)
+            && encodedWords(virtual, id: id, channels: channels)
     }
 
     /// The IOProc reads one native Float32 per sample. A planar stream has one channel per buffer.
@@ -525,6 +530,14 @@ final class OutputSession: @unchecked Sendable {
         return f.mFormatID == kAudioFormatLinearPCM && f.mBitsPerChannel == 32 && f.mChannelsPerFrame > 0
             && f.mFormatFlags & (kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsFloat
             && Int(f.mBytesPerFrame) == 4 * columns
+    }
+
+    /// Valid bits may be padded (e.g. 24 in 32), but cannot exceed their container.
+    static func integerCarrier(_ f: AudioStreamBasicDescription, minimum: UInt32) -> Bool {
+        let columns = f.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? f.mChannelsPerFrame : 1
+        return f.mFormatID == kAudioFormatLinearPCM && f.mChannelsPerFrame > 0 && f.mBitsPerChannel >= minimum
+            && f.mFormatFlags & (kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsSignedInteger
+            && UInt64(f.mBytesPerFrame) * 8 >= UInt64(f.mBitsPerChannel) * UInt64(columns)
     }
 
     /// The shallowest stream carrying any of the routed channels limits the signal path.
@@ -552,10 +565,8 @@ final class OutputSession: @unchecked Sendable {
         }
         var remaining = plan.deviceChannels
         for (physical, virtual) in zip(physicals, virtuals) where remaining > 0 {
-            guard physical.mFormatID == kAudioFormatLinearPCM, abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5,
-                  physical.mFormatFlags & (kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsSignedInteger,
-                  physical.mBitsPerChannel >= (plan.mode == .dop ? 24 : 16),
-                  physical.mChannelsPerFrame > 0, physical.mChannelsPerFrame == virtual.mChannelsPerFrame,
+            guard integerCarrier(physical, minimum: plan.mode == .dop ? 24 : 16),
+                  abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5, physical.mChannelsPerFrame == virtual.mChannelsPerFrame,
                   carrierFloat(virtual), abs(virtual.mSampleRate - plan.deviceSampleRate) < 0.5 else { return false }
             remaining -= Int(physical.mChannelsPerFrame)
         }
@@ -789,7 +800,7 @@ public enum DeviceControl {
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                 && $0.mFormat.mChannelsPerFrame >= channels
                 && (!exactChannels || ($0.mFormat.mChannelsPerFrame == channels
-                    && $0.mFormat.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0))
+                    && OutputSession.integerCarrier($0.mFormat, minimum: 16)))
         }
         let renegotiates = current.map {
             abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM || Int($0.mBitsPerChannel) != bitDepth
@@ -812,7 +823,7 @@ public enum DeviceControl {
 
     static func isSameFormat(_ a: AudioStreamBasicDescription, _ b: AudioStreamBasicDescription) -> Bool {
         a.mFormatID == b.mFormatID && a.mSampleRate == b.mSampleRate && a.mBitsPerChannel == b.mBitsPerChannel && a.mFormatFlags == b.mFormatFlags
-            && a.mChannelsPerFrame == b.mChannelsPerFrame
+            && a.mChannelsPerFrame == b.mChannelsPerFrame && a.mBytesPerFrame == b.mBytesPerFrame
     }
 
     /// Puts one stream in `bestPhysicalFormat` (if it isn't already) and waits for the hardware to report it. A refusal is logged,
@@ -845,7 +856,7 @@ public enum DeviceControl {
     /// `channels` channels, at `rate`. Nil: the stream doesn't offer it.
     static func encodedFormat(_ available: [AudioStreamRangedDescription], id: UInt32, rate: Double, channels: Int) -> AudioStreamBasicDescription? {
         guard var format = available.first(where: {
-            OutputSession.encodedWords($0.mFormat, id: id, channels: channels)
+            OutputSession.encodedWords($0.mFormat, id: id, channels: channels, physical: true)
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
         })?.mFormat else { return nil }
         format.mSampleRate = rate
@@ -867,7 +878,7 @@ public enum DeviceControl {
             try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription())
         }
         func took() -> Bool {
-            current().map { OutputSession.encodedWords($0, id: id, channels: channels) && abs($0.mSampleRate - rate) < 0.5 } ?? false
+            current().map { OutputSession.encodedWords($0, id: id, channels: channels, physical: true) && abs($0.mSampleRate - rate) < 0.5 } ?? false
         }
         if took() { return }   // kept from the previous song
         try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)

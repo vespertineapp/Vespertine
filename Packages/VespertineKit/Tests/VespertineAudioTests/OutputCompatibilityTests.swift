@@ -91,12 +91,12 @@ struct OutputCompatibilityTests {
         #expect(legacy.mode == .bitstream && legacy.physicalBitDepth == 24)
     }
 
-    @Test("A receiver listing only Dolby Digital never gets Dolby Digital Plus as PCM words")
+    @Test("A receiver listing only Dolby Digital can still use a 192 kHz integer pair for Dolby Digital Plus")
     func specificFormat() {
         var receiver = device([pcm(2, 192_000), pcm(8, 48_000)])
         receiver.encodedFormats = [EncodedFormat(formatID: kAudioFormat60958AC3, minRate: 48_000, maxRate: 48_000, channels: 2)]
         let plan = FormatPlanner.plan(source: song(6, 48_000, codec: "Dolby Digital Plus"), device: receiver, bitstream: true)
-        #expect(plan.mode == .pcm && plan.deviceSampleRate == 48_000)
+        #expect(plan.carrier == .iecOverPCM(rate: 192_000))
     }
 
     @Test("A capability report replays the advertised codecs and stream order without device identifiers")
@@ -165,6 +165,37 @@ struct OutputCompatibilityTests {
         #expect(FormatPlanner.plan(source: TrueHDOutputTests.source(44_100), device: device, bitstream: true, refused: refused).deviceSampleRate == 705_600)
     }
 
+    @Test("The physical description may omit word size or stride, the virtual one must state both")
+    func encodedLayout() throws {
+        for (id, rate, frames) in [(kAudioFormat60958AC3, 48_000.0, UInt32(1536)),
+                                   (BitstreamFormat.eac3LinkFormatID, 192_000, 6144),
+                                   (BitstreamFormat.trueHDThirdFormatID, 768_000, 15360)] {
+            var format = GroupMemberFormatTests.pcm(16, rate: rate)
+            format.mFormat.mFormatID = id
+            format.mFormat.mFormatFlags = 0x4c
+            format.mFormat.mFramesPerPacket = frames
+            format.mFormat.mBytesPerPacket = frames * 4
+            let full = format.mFormat
+            for (bits, bytes) in [(16, 4), (0, 4), (16, 0), (0, 0), (24, 0), (0, 8)] {
+                var physical = full
+                physical.mBitsPerChannel = UInt32(bits)
+                physical.mBytesPerFrame = UInt32(bytes)
+                format.mFormat = physical
+                let usable = bits <= 16 && bytes <= 4
+                #expect((DeviceControl.encodedFormat([format], id: id, rate: rate, channels: 2) != nil) == usable)
+                #expect(OutputSession.carries(id, physical: physical, virtual: full, rate: rate, channels: 2) == usable)
+                #expect(OutputSession.carries(id, physical: full, virtual: physical, rate: rate, channels: 2) == (bits == 16 && bytes == 4))
+                physical.mSampleRate = rate / 2
+                #expect(!OutputSession.carries(id, physical: physical, virtual: full, rate: rate, channels: 2))
+            }
+        }
+        var strict = GroupMemberFormatTests.pcm(16, rate: 48_000).mFormat
+        strict.mFormatID = DolbyAC4.formatID
+        let virtual = strict
+        strict.mBitsPerChannel = 0
+        #expect(!OutputSession.carries(DolbyAC4.formatID, physical: strict, virtual: virtual, rate: 48_000, channels: 2))
+    }
+
     @Test("Both descriptions must carry packed words. Ignore unusable duplicates and exclude MAT from PCM capacity.")
     func descriptions() throws {
         let id = BitstreamFormat.trueHDFormatID
@@ -212,6 +243,16 @@ struct OutputCompatibilityTests {
         for bad in [wide.mFormat, virtual, GroupMemberFormatTests.pcm(16, rate: 44_100).mFormat] {
             #expect(!OutputSession.pcmCarrier(plan, physicals: [bad], virtuals: [virtual], rate: 48_000))
         }
+        var tooNarrow = pair
+        tooNarrow.mBytesPerFrame = 2
+        #expect(!OutputSession.pcmCarrier(plan, physicals: [tooNarrow], virtuals: [virtual], rate: 48_000))
+        let valid = GroupMemberFormatTests.pcm(16, rate: 48_000)
+        var broken = valid
+        broken.mFormat = tooNarrow
+        let chosen = DeviceControl.bestPhysicalFormat([broken, valid], rate: 48_000, channels: 2, bitDepth: 16,
+                                                      current: tooNarrow, exactChannels: true)
+        #expect(chosen?.mBytesPerFrame == 4)
+        #expect(!DeviceControl.isSameFormat(tooNarrow, pair))
         var swapped = virtual
         swapped.mFormatFlags |= kAudioFormatFlagIsBigEndian
         #expect(!OutputSession.pcmCarrier(plan, physicals: [pair], virtuals: [swapped], rate: 48_000))
@@ -224,6 +265,13 @@ struct OutputCompatibilityTests {
                              channels: 6, dsdConvertedToPCM: false, reason: "")
         let p = GroupMemberFormatTests.pcm(24, rate: 176_400).mFormat
         let v = GroupMemberFormatTests.pcm(32, integer: false, rate: 176_400).mFormat
+        var truncated = p
+        truncated.mBytesPerFrame = 4
+        #expect(!OutputSession.pcmCarrier(dop, physicals: [p, truncated, p], virtuals: [v, v, v], rate: 176_400))
+        var padded = p
+        padded.mBytesPerFrame = 8
+        padded.mBytesPerPacket = 8
+        #expect(OutputSession.pcmCarrier(dop, physicals: [p, padded, p], virtuals: [v, v, v], rate: 176_400))
         #expect(OutputSession.pcmCarrier(dop, physicals: [p, p, p], virtuals: [v, v, v], rate: 176_400))
         #expect(!OutputSession.pcmCarrier(dop, physicals: [p, v, p], virtuals: [v, v, v], rate: 176_400))
         #expect(!OutputSession.pcmCarrier(dop, physicals: [p, p], virtuals: [v, v, v], rate: 176_400))
