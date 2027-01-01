@@ -66,10 +66,6 @@ public struct SignalPath: Sendable, Hashable {
         return nil
     }
 
-    private var damageBadge: String {
-        source.encoding == .dsd ? String(localized: "DAMAGED FRAMES SILENCED", comment: "Status badge (short, uppercase).")
-            : String(localized: "Damaged audio").localizedUppercase
-    }
     /// Frames of this track in which a decoded Dolby peak that would have passed full scale was turned down (`PeakGuardDecoder`).
     /// Every other sample is as decoded.
     public var limitedFrames = 0
@@ -339,7 +335,7 @@ public struct SignalPath: Sendable, Hashable {
         if let transition, transition.audible { return transition.badge }
         if let group {
             if isBitPerfect { return String(localized: "BIT-PERFECT", comment: "Status badge (short, uppercase).") }
-            if concealedFrames > 0 { return damageBadge }
+            if concealedFrames > 0 { return String(localized: "DAMAGED FRAMES SILENCED", comment: "Status badge (short, uppercase).") }
             if speed != 1 { return Self.speedBadge(speed) }
             if faderRamping || modifiesSamples, group.stage == .none { return String(localized: "DIGITAL GAIN", comment: "Status badge (short, uppercase).") }
             return group.badges.first { $0 != "BIT-PERFECT" && $0 != "SPEAKER GROUP" } ?? "SPEAKER GROUP"
@@ -353,7 +349,7 @@ public struct SignalPath: Sendable, Hashable {
             case .pcm: return String(localized: "BIT-PERFECT", comment: "Status badge (short, uppercase).")
             }
         }
-        if concealedFrames > 0 { return damageBadge }
+        if concealedFrames > 0 { return String(localized: "DAMAGED FRAMES SILENCED", comment: "Status badge (short, uppercase).") }
         if plan.spatial != .off {
             return plan.spatial == .headTracked ? String(localized: "SPATIAL · HEAD TRACKED", comment: "Status badge (short, uppercase).") : String(localized: "SPATIAL AUDIO", comment: "Status badge (short, uppercase).")
         }
