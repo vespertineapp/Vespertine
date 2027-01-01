@@ -19,6 +19,20 @@ struct AC4OutputTests {
             + [UInt8](repeating: 0xa5, count: count - 3)
     }
 
+    @Test func mutedCarrierWithoutDecoder() throws {
+        let url = try fixture(frame() + frame())
+        defer { try? FileManager.default.removeItem(at: url) }
+        let rig = ReceiverSessionTests.Rig()
+        let links = [EncodedFormat(formatID: DolbyAC4.formatID, minRate: 48_000, maxRate: 48_000, channels: 2)]
+        rig.listed.withLock { $0 = [ReceiverSessionTests.output(TrueHDOutputTests.receiver(links))] }
+        rig.settings.digitalVolumeDB = -120
+        rig.engine.update(settings: rig.settings)
+        rig.engine.play(PlayableItem(url: url))
+        try rig.sync()
+        #expect(rig.attempts.withLock { $0.isEmpty })
+        #expect(rig.engine.snapshot.lastError != nil)
+    }
+
     @Test("Only a fixed-width AC-4 link can carry IEC 61937-14")
     func routing() throws {
         let url = try fixture(frame() + frame(independent: false))
