@@ -83,6 +83,35 @@ private extension AC4Input {
     }
 }
 
+private extension AC4Input {
+    /// Where the last whole frame of a raw stream ends, when the file stops inside a frame. A recording or an HLS
+    /// segment can be cut there. Stageweft refuses the partial frame, so it is given the whole ones only.
+    /// Nil when the stream ends on a frame, or doesn't look like raw AC-4.
+    func wholeFrames(of size: UInt64) -> UInt64? {
+        var position: UInt64 = 0, end: UInt64 = 0
+        var head = [UInt8](repeating: 0, count: 10)
+        while position < size, !NetworkPlaybackCache.readsCancelled {
+            let want = Int32(min(10, size - position))
+            guard readBytes(self, position, &head, want) == want else { return nil }
+            let length: UInt64
+            if want == 10, head.starts(with: [0x49, 0x44, 0x33]) {
+                // "ID3", version, flags, a 28-bit size in four 7-bit bytes, then a 10-byte footer when flagged.
+                length = 10 + head[6..<10].reduce(0) { $0 << 7 | UInt64($1 & 0x7F) } + (head[5] & 0x10 != 0 ? 10 : 0)
+            } else {
+                guard head[0] == 0xAC, want == 1 || head[1] & 0xFE == 0x40 else { return nil }
+                guard want >= 7 else { break }
+                let long = head[2] == 0xFF && head[3] == 0xFF
+                let bytes = long ? UInt64(head[4]) << 16 | UInt64(head[5]) << 8 | UInt64(head[6]) : UInt64(head[2]) << 8 | UInt64(head[3])
+                length = (long ? 7 : 4) + bytes + (head[1] == 0x41 ? 2 : 0)
+            }
+            guard length <= size - position else { break }
+            position += length
+            end = position
+        }
+        return end > 0 && end < size && !NetworkPlaybackCache.readsCancelled ? end : nil
+    }
+}
+
 private extension StageweftPlayback {
     var format: AVAudioFormat? {
         let labels = speakers.compactMap { speaker -> AudioChannelLabel? in
@@ -218,7 +247,7 @@ final class AC4Decoder: NSObject, PCMDecoding {
         // Commit the backend only after a successful PCM preflight. Never
         // switch engines partway through a track, even on damaged input.
         let tables = StageweftPlayback.tables
-        let source = tables.flatMap { _ in try? context.source(size: size, raw: raw) }
+        var source = tables.flatMap { _ in try? context.source(size: size, raw: raw) }
         func openStageweft(_ index: Int?) -> Bool {
             guard let source, let tables, !NetworkPlaybackCache.readsCancelled,
                   let candidate = try? StageweftPlayback(source: source, tables: tables, presentation: index,
@@ -235,6 +264,10 @@ final class AC4Decoder: NSObject, PCMDecoding {
             return true
         }
         if openStageweft(presentation) { return }
+        if source != nil, raw, transport == nil, let whole = context.wholeFrames(of: size) {
+            source = try? context.source(size: whole, raw: raw)
+            if openStageweft(presentation) { return }
+        }
         if NetworkPlaybackCache.readsCancelled { try? reader.close(); throw CancellationError() }
         #endif
         let pick = presentation.flatMap { Int32(exactly: $0) } ?? -1

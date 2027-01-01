@@ -69,11 +69,13 @@ final class StageweftPlayback {
         if !render, estimateIMS, chosen.version == 2 || chosen.preVirtualized { return nil }
         let layout: Stageweft.Decoder.Layout = render ? (wide ? .nineOneSix : .sevenOneFour) : .native
         let selection: Stageweft.Decoder.Selection
-        var options: Stageweft.Decoder.Options = []
+        // Some packagers mark every MP4 sample but the first as dependent. The frames say which ones really are,
+        // so they win. Without a conflict this changes nothing.
+        var options: Stageweft.Decoder.Options = source.container == .mp4 ? [.repairSync] : []
         if chosen.version == 2 {
             guard source.container == .mp4, !render, available.count == 1 else { return nil }
             selection = .index(0)
-            options = [.stereoDescription]
+            options.insert(.stereoDescription)
         } else if let id = chosen.id, available.filter({ $0.enabled && $0.id == id }).count == 1 {
             // Follow the same language across TOC reordering.
             selection = .id(id)
