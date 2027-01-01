@@ -8,6 +8,8 @@ enum PCMCarrier {
         var samples = [[Int32]]()
         // Keep the full window after silence, including a preamble split across reads.
         let window = 16_384 + 2
+        // A song can open with minutes of silence. Ten seconds is past any lead-in of a capture, and quick to read from a share.
+        let longest = Int64(10 * decoder.processingFormat.sampleRate)
         while samples.isEmpty || samples[0].count < window {
             let n = min(8192, window - (samples.first?.count ?? 0))
             let chunk = try DolbyECarrier.read(decoder, frames: n)
@@ -15,7 +17,10 @@ enum PCMCarrier {
             if samples.isEmpty {
                 let first = chunk.compactMap { $0.firstIndex(where: { $0 != 0 }) }.min() ?? chunk[0].count
                 skipped += Int64(first)
-                if first == chunk[0].count { continue }
+                if first == chunk[0].count {
+                    if skipped >= longest { break }
+                    continue
+                }
                 samples = chunk.map { Array($0.dropFirst(first)) }
             } else {
                 for c in chunk.indices { samples[c] += chunk[c] }
