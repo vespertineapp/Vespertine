@@ -1148,9 +1148,23 @@ public enum DeviceControl {
             saved.withLock { $0.removeAll() }
         }
 
-        func levels(_ value: Float, restoring: Bool, elements: [UInt32], current: [Float]?) -> [Float] {
+        func levels(_ value: Float, restoring: Bool, step: VolumeControls.Action? = nil, elements: [UInt32], current: [Float]?) -> [Float] {
             saved.withLock { previous in
                 if !previous.isEmpty, Set(previous.keys) != Set(elements) { previous.removeAll() }
+                if let step, elements.count > 1, value > 0, !restoring {
+                    guard let current, current.count == elements.count else { return [] }
+                    // A step down to zero kept the balance for the first step back up.
+                    let silent = !current.contains(where: { $0 > 0 })
+                    if silent, step == .down { return current }
+                    let basis = silent ? elements.map { previous[$0] ?? 0 } : current
+                    let mean = basis.reduce(0, +) / Float(basis.count)
+                    guard mean > 0, let peak = basis.max() else { return current }
+                    let scale = min(value / mean, 1 / peak)
+                    // The knob may have moved while this key was queued.
+                    let factor = silent ? scale : (step == .down ? min(1, scale) : max(1, scale))
+                    previous.removeAll()
+                    return basis.map { $0 * factor }
+                }
                 if value == 0 {
                     if let current, current.contains(where: { $0 > 0 }) {
                         previous = Dictionary(uniqueKeysWithValues: zip(elements, current))
@@ -1167,10 +1181,10 @@ public enum DeviceControl {
             }
         }
 
-        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool) {
+        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool, step: VolumeControls.Action? = nil) {
             let elements = DeviceQuery.volumeElements(device)
-            let current = value == 0 || restoring ? channelLevels(device, elements: elements) : nil
-            let next = levels(value, restoring: restoring, elements: elements, current: current)
+            let current = value == 0 || restoring || step != nil && elements.count > 1 ? channelLevels(device, elements: elements) : nil
+            let next = levels(value, restoring: restoring, step: step, elements: elements, current: current)
             setLevels(device, elements: elements, levels: next)
         }
     }

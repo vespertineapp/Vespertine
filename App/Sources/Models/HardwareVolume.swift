@@ -27,11 +27,11 @@ final class HardwareVolume {
     var onUnmute: (() -> Void)?
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
-    private let write: @Sendable (AudioObjectID, Float, Bool) -> Void
+    private let write: @Sendable (AudioObjectID, Float, Bool, VolumeControls.Action?) -> Void
     private var reading = false
     private var readAgain = false
     private var writing = false
-    private let requested = OSAllocatedUnfairLock(initialState: (level: Float.zero, restoring: false))
+    private let requested = OSAllocatedUnfairLock(initialState: (level: Float.zero, restoring: false, step: VolumeControls.Action?.none))
     private var settle: Task<Void, Never>?
     private var lastWrite: (level: Float, until: ContinuousClock.Instant)?
 
@@ -43,7 +43,7 @@ final class HardwareVolume {
         let writer = DeviceControl.VolumeWriter()
         self.writer = writer
         self.read = read
-        if let write { self.write = { id, value, _ in write(id, value) } }
+        if let write { self.write = { id, value, _, _ in write(id, value) } }
         else { self.write = writer.set }
     }
 
@@ -84,12 +84,12 @@ final class HardwareVolume {
         }
     }
 
-    func set(_ value: Float, restoring: Bool = false) {
+    func set(_ value: Float, restoring: Bool = false, step: VolumeControls.Action? = nil) {
         guard value.isFinite else { return }
         let value = min(1, max(0, value))
         level = value
         conflicting = nil
-        requested.withLock { $0 = (value, restoring) }
+        requested.withLock { $0 = (value, restoring, step) }
         readAgain = false
         lastWrite = nil
         settle?.cancel()
@@ -104,8 +104,8 @@ final class HardwareVolume {
         // held it up for the entire drag. Never hold the lock across a Core Audio call.
         hal.async { [weak self, id, write, requested] in
             guard self != nil else { return }
-            let (sent, restoring) = requested.withLock { $0 }
-            write(id, sent, restoring)
+            let (sent, restoring, step) = requested.withLock { $0 }
+            write(id, sent, restoring, step)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 guard self.level == sent else {
