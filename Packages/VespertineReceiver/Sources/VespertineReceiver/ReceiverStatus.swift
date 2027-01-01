@@ -26,6 +26,11 @@ public enum ReceiverCodec: String, Sendable, CaseIterable {
 }
 
 public struct ReceiverStatus: Equatable, Sendable {
+    public internal(set) var address: String?
+    public internal(set) var volumeTrusted = false
+    public var canAdjustVolume: Bool {
+        volumeTrusted && poweredOn == true && input != nil && muted != nil && volumeDB != nil
+    }
     public internal(set) var model: String?
     public internal(set) var poweredOn: Bool?
     public internal(set) var input: String?

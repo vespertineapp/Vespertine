@@ -16,7 +16,7 @@ final class HDMIReceiverModel {
     private var route: Route?
     private var plan: ReceiverPlan?
     private(set) var state: ReceiverState = .off
-    private(set) var session = UUID()
+    var session: UUID { link.volumeSession }
     @ObservationIgnored private lazy var link = ReceiverLink { [weak self] in self?.state = $0 }
 
     /// Follow real playback even while the inspector, output menu and main window are closed.
@@ -24,7 +24,7 @@ final class HDMIReceiverModel {
         let (next, format) = withObservationTracking {
             guard !app.settings.hdmiReceivers.isEmpty, let device = app.activeDevice, device.transport == .hdmi || device.transport == .displayPort,
                   let address = app.settings.receiverAddress(for: device.uid) else { return (nil as Route?, nil as ReceiverPlan?) }
-            let path = app.player.signalPath
+            let path = app.player.isPlaying && !app.player.buffering ? app.player.signalPath : nil
             return (Route(uid: device.uid, name: device.name, address: address),
                     path?.deviceUID == device.uid ? path.flatMap(Self.format) : nil)
         } onChange: { [weak self, weak app] in
@@ -42,20 +42,18 @@ final class HDMIReceiverModel {
     }
 
     func reconnect() {
-        session = UUID()
         guard let route else { link.stop(); return }
         link.configure(enabled: true, hdmiName: route.name, address: route.address.isEmpty ? nil : route.address, plan: plan)
     }
 
     func disconnect() {
-        session = UUID()
         route = nil
         link.stop()
     }
 
     func adjust(uid: String, session: UUID, from: Double, by: Double) {
         guard self.session == session, route?.uid == uid else { return }
-        link.adjustVolume(from: from, by: by)
+        link.adjustVolume(session: session, from: from, by: by)
     }
 
     static func format(_ path: SignalPath) -> ReceiverPlan? {

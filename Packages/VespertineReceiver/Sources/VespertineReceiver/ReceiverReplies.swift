@@ -20,8 +20,10 @@ struct ReceiverReplies {
     mutating func accept(_ line: String) throws -> ReceiverQuery? {
         let previous = status
         let field = try family == .pioneer ? pioneer(line) : onkyo(line)
-        if field == .power, status.poweredOn == false {
+        if field == .power, status.poweredOn != true {
             status.clearSignal()
+            status.input = nil
+            status.muted = nil
             status.volumeDB = nil
             rawVolume = nil
         }

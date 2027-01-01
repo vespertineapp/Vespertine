@@ -735826,6 +735826,274 @@
           }
         }
       }
+    },
+    "Volume unlocks when the receiver confirms playback.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ተቀባዩ መጫወቱን ሲያረጋግጥ የድምፅ መጠን መቆጣጠሪያው ይከፈታል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن ضبط مستوى الصوت عندما يؤكد جهاز الاستقبال التشغيل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রিসিভার প্লেব্যাক নিশ্চিত করলে ভলিউম বদলানো যাবে।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasitost lze měnit, až přijímač potvrdí přehrávání."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lydstyrken kan ændres, når receiveren bekræfter afspilningen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Lautstärke lässt sich ändern, sobald der Receiver die Wiedergabe bestätigt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η ένταση ξεκλειδώνει όταν ο δέκτης επιβεβαιώσει την αναπαραγωγή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El volumen se desbloquea cuando el receptor confirma la reproducción."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پس از تأیید پخش توسط گیرنده، می‌توانید بلندی صدا را تغییر دهید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Äänenvoimakkuutta voi säätää, kun vastaanotin vahvistaa toiston."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mababago ang lakas ng tunog kapag kinumpirma ng receiver ang pag-play."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le volume se déverrouille quand le récepteur confirme la lecture."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "રિસીવર પ્લેબૅકની પુષ્ટિ કરે પછી વૉલ્યૂમ બદલી શકાશે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za a iya canza ƙarfin sauti idan na’urar karɓa ta tabbatar da kunnawa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניתן לשנות את עוצמת הקול כשהמקלט מאשר את ההשמעה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिसीवर के प्लेबैक की पुष्टि करने पर वॉल्यूम बदला जा सकेगा।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hangerő akkor állítható, ha a vevő megerősíti a lejátszást."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume dapat diubah setelah penerima mengonfirmasi pemutaran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il volume si sblocca quando il ricevitore conferma la riproduzione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レシーバーが再生を確認すると音量を調整できます。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ರಿಸೀವರ್ ಪ್ಲೇಬ್ಯಾಕ್ ಖಚಿತಪಡಿಸಿದ ನಂತರ ವಾಲ್ಯೂಮ್ ಬದಲಿಸಬಹುದು."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "리시버가 재생을 확인하면 음량을 조절할 수 있습니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "റിസീവർ പ്ലേബാക്ക് സ്ഥിരീകരിച്ചാൽ ശബ്ദനില മാറ്റാം."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिसीव्हरने प्लेबॅकची पुष्टी केल्यावर आवाजाची पातळी बदलता येईल."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelantangan boleh diubah selepas penerima mengesahkan main balik."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumet kan justeres når receiveren bekrefter avspillingen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt het volume aanpassen zodra de receiver het afspelen bevestigt."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਰਿਸੀਵਰ ਵੱਲੋਂ ਪਲੇਬੈਕ ਦੀ ਪੁਸ਼ਟੀ ਕਰਨ ਮਗਰੋਂ ਆਵਾਜ਼ ਬਦਲੀ ਜਾ ਸਕੇਗੀ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głośność można zmienić, gdy amplituner potwierdzi odtwarzanie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O volume é liberado quando o receptor confirma a reprodução."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O volume fica desbloqueado quando o recetor confirma a reprodução."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumul se deblochează când receptorul confirmă redarea."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volymen kan ändras när receivern bekräftar uppspelningen."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unaweza kubadili sauti kipokezi kikithibitisha uchezaji."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ரிசீவர் இயக்கத்தை உறுதிப்படுத்தியதும் ஒலியளவை மாற்றலாம்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రిసీవర్ ప్లేబ్యాక్‌ను నిర్ధారించిన తర్వాత వాల్యూమ్ మార్చవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปรับระดับเสียงได้เมื่อเครื่องรับยืนยันการเล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alıcı çalmayı doğruladığında ses düzeyi ayarlanabilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гучність можна змінити, коли ресивер підтвердить відтворення."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ریسیور کی جانب سے پلے بیک کی تصدیق کے بعد والیوم بدلا جا سکے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thể chỉnh âm lượng khi bộ thu xác nhận đang phát."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接收机确认播放后即可调节音量。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接收器確認播放後即可調整音量。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接收器確認播放後即可調校音量。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
