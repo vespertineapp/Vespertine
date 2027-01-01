@@ -357,6 +357,21 @@ struct SpeakerSetupDeviceTests {
         #expect(DeviceQuery.speakers(reported: Self.mpeg71, transport: .hdmi, maxChannels: 8) == Self.mpeg71)
     }
 
+    @Test("A link that carries Dolby or DTS names no speakers: the next surround song still gets the receiver's own")
+    func hdmiLinkLeftEncoded() {
+        // Read from a Pioneer SC-81 while it played Dolby Digital and TrueHD: two channels, both "unknown".
+        let unknown = kAudioChannelLabel_Unknown
+        for count in [2, 8] {
+            let reported = [AudioChannelLabel](repeating: unknown, count: count)
+            #expect(DeviceQuery.speakers(reported: reported, transport: .hdmi, maxChannels: 8) == Self.hdmi71)
+            #expect(DeviceQuery.speakers(reported: reported, transport: .hdmi, maxChannels: 6) == Array(Self.hdmi71.prefix(6)))
+            // A stereo TV has no surround speakers to name, and on USB the labels are the driver's own.
+            #expect(DeviceQuery.speakers(reported: reported, transport: .hdmi, maxChannels: 2) == reported)
+            #expect(DeviceQuery.speakers(reported: reported, transport: .usb, maxChannels: 8) == reported)
+        }
+        #expect(DeviceQuery.speakers(reported: [Self.L, unknown], transport: .hdmi, maxChannels: 8) == [Self.L, unknown])
+    }
+
     @Test("A driver's placeholder layout (channel n named label n) is no speaker setup; a real one is")
     func placeholder() throws {
         let numbered = try #require(ChannelLayouts.layout(labels: (1...16).map { AudioChannelLabel($0) }))
