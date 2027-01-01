@@ -46,9 +46,15 @@ final class TrueHDCarrier: @unchecked Sendable {
     /// The last stream's format, kept for silence between sessions.
     private var thread: Thread?
     private var cancelled = false
+    private var failed = false
+    private var emptyBatches = 0
+    private static let failureLimit = 3
+    var encodingFailed: Bool { lock.withLock { failed } }
     private let done = DispatchSemaphore(value: 0)
     /// Manual: no worker thread, `pump()` does its work (tests).
     private let manual: Bool
+    /// Replaces a single encoder call on a simulated output.
+    private var addUnit: (@Sendable (TrueHDPackStream, UnsafePointer<Int32>) throws -> [[Int16]])?
     /// Parked: no session attached since `parkedAt`; let go after `parkTimeout`.
     private var parkedAt: Date?
     static let parkTimeout: TimeInterval = 5
@@ -206,6 +212,7 @@ final class TrueHDCarrier: @unchecked Sendable {
         nrt_context_set_draining(context, true)
         // The first bursts are ready before the device starts.
         lock.lock(); startStreamLocked(first, leadIn: 0); fillLocked(); lock.unlock()
+        guard !failed else { throw TrueHDPackError.encoder }
         var procID: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcID(deviceID, nrt_device_ioproc, UnsafeMutableRawPointer(context), &procID)
         guard status == noErr, let procID else {
@@ -223,7 +230,9 @@ final class TrueHDCarrier: @unchecked Sendable {
 
     /// Tests: a carrier with no device. `SimulatedOutput` stands in for the device at the carrier's rate (paced, or `held`
     /// and advanced by the test); with `manual`, there is no worker thread and the test calls `pump()`.
-    init(simulating pack: TrueHDPack, rate: Double, bufferFrames: Int = 512, manual: Bool = false) throws {
+    init(simulating pack: TrueHDPack, rate: Double, bufferFrames: Int = 512, manual: Bool = false,
+         addUnit: (@Sendable (TrueHDPackStream, UnsafePointer<Int32>) throws -> [[Int16]])? = nil) throws {
+        self.addUnit = addUnit
         deviceID = 0
         formatID = pack.formatID
         carrierRate = pack.carrierRate
@@ -262,6 +271,7 @@ final class TrueHDCarrier: @unchecked Sendable {
     func stillCarries() -> Bool {
         guard isAlive else { return false }
         guard simulated == nil else { return true }
+        guard DeviceControl.hogOwner(deviceID) == getpid() else { return false }
         let streams = DeviceQuery.outputStreams(deviceID)
         guard streams.count == 1, let stream = streams.first,
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
@@ -387,9 +397,10 @@ final class TrueHDCarrier: @unchecked Sendable {
             let parkedTooLong = attachment == nil && parkedAt.map { Date().timeIntervalSince($0) > Self.parkTimeout } ?? false
             // No session came back for it: it stops (a session can no longer attach) and lets the device go, as stopping
             // playback would have.
-            if parkedTooLong { cancelled = true }
+            let abandoned = parkedTooLong || (failed && attachment == nil)
+            if abandoned { cancelled = true }
             lock.unlock()
-            if parkedTooLong {
+            if abandoned {
                 DispatchQueue.global().async { [self] in
                     shutdown(restore: true) { if simulated == nil { DeviceControl.releaseHog(deviceID) } }
                 }
@@ -411,35 +422,53 @@ final class TrueHDCarrier: @unchecked Sendable {
     /// gets part of one (it gets zeros between bursts if the worker falls behind, which IEC 61937 allows).
     @discardableResult
     private func fillLocked() -> Bool {
+        guard !cancelled else { return false }
         var wrote = false
+        var batches = 0
         // The device ran out of bursts: the worker fell behind by more than the ready ones, and the receiver heard a gap
         // (zeros between whole bursts, never part of one). The stream so far is finished and a new one starts at a major
         // sync, so the receiver's decoder starts again cleanly rather than on units that arrive late.
         if nrt_context_take_underruns(context) > 0, stream?.startCarrier != nil { restartLocked() }
-        while Int(nrt_ring_readable(ring)) < Self.framesPerBurst * Self.readyBursts,
+        while !cancelled, batches < Self.readyBursts + Self.failureLimit,
+              Int(nrt_ring_readable(ring)) < Self.framesPerBurst * Self.readyBursts,
               Int(nrt_ring_writable(ring)) >= Self.framesPerBurst * 2 {
-            if stream == nil { startStreamLocked(attachment?.format ?? TrueHDStream(rate: 48_000, channels: 2), leadIn: 0) }
-            if stream == nil { break }
             guard let stream else { break }
             let began = Date()
+            batches += 1
+            let before = stats.bursts
             encodeLocked(stream, units: MATFramer.unitsPerFrame)
             stats.workSeconds += Date().timeIntervalSince(began)
-            wrote = true
+            if stats.bursts == before {
+                // Encoder lookahead can delay the first burst. It cannot consume PCM indefinitely.
+                emptyBatches += 1
+                if emptyBatches >= Self.failureLimit { failLocked() }
+            } else {
+                emptyBatches = 0
+                wrote = true
+            }
         }
         return wrote
     }
 
+    private func failLocked() {
+        failed = true
+        cancelled = true
+    }
+
     private func startStreamLocked(_ format: TrueHDStream, leadIn: Double) {
-        do {
-            let s = try Stream(pack: format)
-            stream = s
-            stats.streams += 1
-            s.leadIn = Int((leadIn * format.rate / Double(s.encoder.samplesPerUnit)).rounded(.up))
-            if unitLog != nil { s.encoder.keptUnits = [] }
-        } catch {
-            stats.encodeErrors += 1
-            stream = nil
+        guard !cancelled else { return }
+        emptyBatches = 0
+        for _ in 0..<Self.failureLimit {
+            do {
+                let s = try Stream(pack: format)
+                stream = s
+                stats.streams += 1
+                s.leadIn = Int((leadIn * format.rate / Double(s.encoder.samplesPerUnit)).rounded(.up))
+                if unitLog != nil { s.encoder.keptUnits = [] }
+                return
+            } catch { stats.encodeErrors += 1 }
         }
+        failLocked()
     }
 
     /// After a gap: the stream ends as at a change of format, and the same format starts again with no lead-in. The
@@ -462,7 +491,14 @@ final class TrueHDCarrier: @unchecked Sendable {
     private func endStreamLocked() {
         guard let s = stream else { return }
         stream = nil
-        do { write(try s.encoder.finish(), stream: s) } catch { stats.encodeErrors += 1 }
+        do {
+            let tail = try s.encoder.finish()
+            if s.encoder.oversize > 0 || s.encoder.refused > 0 { failLocked() }
+            else { write(tail, stream: s) }
+        } catch {
+            stats.encodeErrors += 1
+            failLocked()
+        }
         record(s)
     }
 
@@ -494,13 +530,21 @@ final class TrueHDCarrier: @unchecked Sendable {
         var bursts: [[Int16]] = []
         words.withUnsafeBufferPointer { p in
             for u in 0..<units {
-                do { bursts += try s.encoder.add(p.baseAddress! + u * spu * channels) } catch { stats.encodeErrors += 1 }
+                let input = p.baseAddress! + u * spu * channels
+                do { bursts += try addUnit?(s.encoder, input) ?? s.encoder.add(input) }
+                catch {
+                    stats.encodeErrors += 1
+                    // The encoder may already have consumed the input. Never frame a stream with a missing unit.
+                    failLocked()
+                    break
+                }
+                if s.encoder.oversize > 0 || s.encoder.refused > 0 { failLocked(); break }
             }
         }
         a?.words = words
         s.frames += Int64(frames)
         stats.audioSeconds += Double(frames) / s.pack.rate
-        write(bursts, stream: s)
+        if !failed { write(bursts, stream: s) }
         record(s)
     }
 
@@ -520,7 +564,7 @@ final class TrueHDCarrier: @unchecked Sendable {
             for i in burst.indices { floats[i] = Float(burst[i]) / 32_768 }
             if s.startCarrier == nil { s.startCarrier = nrt_ring_total_written(ring) }
             // Whole bursts only. The ring holds 8; the worker keeps at most 4 in it, and the end of a stream adds at most 2.
-            guard Int(nrt_ring_writable(ring)) >= burst.count / 2 else { stats.droppedBursts += 1; continue }
+            guard Int(nrt_ring_writable(ring)) >= burst.count / 2 else { stats.droppedBursts += 1; failLocked(); return }
             _ = floats.withUnsafeBufferPointer { nrt_ring_write(ring, $0.baseAddress!, UInt32(burst.count / 2)) }
             stats.bursts += 1
         }

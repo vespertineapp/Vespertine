@@ -176,6 +176,7 @@ final class TrueHDUnitEncoder {
             let n = out.withUnsafeMutableBufferPointer { nthd_encoder_encode(encoder, nil, $0.baseAddress!, Int32($0.count)) }
             guard n >= 0 else { throw TrueHDPackError.encoder }
             guard n > 0 else { return units }
+            guard unitsOut < unitsIn else { throw TrueHDPackError.encoder }
             unitsOut += 1
             units.append(Array(out[0..<Int(n)]))
         }
@@ -319,7 +320,7 @@ final class TrueHDPackStream {
     private let encoder: TrueHDUnitEncoder
     private var framer = MATFramer()
     private(set) var check = TrueHDStreamCheck()
-    /// Units over `maxUnitBytes` (sent all the same: a unit never goes missing), and units the framer refused.
+    /// A unit over the limit or a framing error invalidates the rest of the stream.
     private(set) var oversize = 0
     private(set) var refused = 0
     private(set) var bursts = 0
@@ -348,7 +349,8 @@ final class TrueHDPackStream {
         var out: [[Int16]] = []
         for unit in try encoder.flush() { out += frame(unit) }
         check.finish()
-        if let last = framer.finish(), let burst = try? MATFramer.burst(last) { out.append(burst); bursts += 1 }
+        guard oversize == 0, refused == 0 else { return [] }
+        if let last = framer.finish() { out.append(try MATFramer.burst(last)); bursts += 1 }
         return out
     }
 
@@ -356,9 +358,10 @@ final class TrueHDPackStream {
         check.add(unit)
         keptUnits?.append(unit)
         if unit.count > maxUnitBytes { oversize += 1 }
-        do throws(BurstError) {
+        guard oversize == 0, refused == 0 else { return [] }
+        do {
             let frames = try framer.add(unit)
-            let bursts = frames.compactMap { try? MATFramer.burst($0) }
+            let bursts = try frames.map { try MATFramer.burst($0) }
             self.bursts += bursts.count
             return bursts
         } catch {

@@ -157,8 +157,8 @@ struct TrueHDPackingTests {
         var check = packed.stream.check
         check.finish()
         #expect(packed.stream.oversize > 0 && check.over18 > 0 && check.overDeclared > 0 && !check.passes)
-        // Still decodes exactly: nothing is dropped, it is only too fast for the format.
-        #expect(try Self.decode(packed.units).samples == input)
+        // No burst from the invalid stream can reach the receiver.
+        #expect(packed.bursts.isEmpty)
         #expect(TrueHDPacking.packedRate(source: 192_000, channels: 6, carrier441: false) == 96_000)
         #expect(TrueHDPacking.packedRate(source: 176_400, channels: 6, carrier441: true) == 88_200)
         #expect(TrueHDPacking.packedRate(source: 192_000, channels: 2, carrier441: false) == 192_000)
@@ -520,6 +520,50 @@ struct TrueHDPackingTests {
         var releases = 0
         rig.carrier.shutdown(restore: true) { releases += 1 }
         #expect(releases == 0)
+    }
+
+    @Test("Errors and a silent encoder stop after bounded work", arguments: [false, true])
+    func encoderFailure(stall: Bool) throws {
+        let attempts = Locked(0)
+        let pack = try #require(Rig.plan(rate: 48_000, channels: 2).packed)
+        let carrier = try TrueHDCarrier(simulating: pack, rate: 48_000, manual: true) { encoder, samples in
+            // Even an unbounded loop eventually completes, so a regression can't hang the test process.
+            if attempts.withLock({ $0 += 1; return $0 }) > 144 { return try encoder.add(samples) }
+            if stall { return [] }
+            throw TrueHDPackError.encoder
+        }
+        defer { carrier.shutdown(restore: false) }
+        for _ in 0..<10 { carrier.pump() }
+        #expect(!carrier.isAlive)
+        #expect(carrier.statistics.bursts == 0)
+        #expect(attempts.withLock { $0 } <= 3 * MATFramer.unitsPerFrame)
+    }
+
+    @Test("A damaged batch cannot reach the output even if the next encoder call succeeds")
+    func damagedBatch() throws {
+        let first = Locked(true)
+        let pack = try #require(Rig.plan(rate: 48_000, channels: 2).packed)
+        let carrier = try TrueHDCarrier(simulating: pack, rate: 48_000, manual: true) { encoder, samples in
+            if first.withLock({ flag in defer { flag = false }; return flag }) { throw TrueHDPackError.encoder }
+            return try encoder.add(samples)
+        }
+        defer { carrier.shutdown(restore: false) }
+        #expect(!carrier.isAlive)
+        #expect(carrier.statistics.bursts == 0)
+    }
+
+    @Test("Repeated encoder creation failure stops the carrier instead of retrying forever")
+    func allocationFailure() throws {
+        let rig = try Rig(rate: 48_000, channels: 2)
+        var bad = Rig.plan(rate: 48_000, channels: 3)
+        bad.packed?.channels = 3
+        rig.session.invalidate(releaseHog: false, restoreFormat: false)
+        let next = try OutputSession(simulatingPacked: bad, carrier: rig.carrier)
+        defer { next.invalidate(releaseHog: true) }
+        rig.run(0.5)
+        #expect(!rig.carrier.isAlive)
+        #expect((1...4).contains(rig.carrier.statistics.encodeErrors))
+        #expect(next.formatChanged())
     }
 
     @Test("The output lost: the session sees it, and won't start")
