@@ -230,8 +230,6 @@ final class SceneRecovery: SceneRecoveryReporting {
         guard scene.count >= Self.window * channels else {
             return end ? abandon() : []
         }
-        // Preserve the original whole-packet decision until a renderer
-        // spends a slot. Retries use exactly 6,624 pairs per comparison.
         switch level(retry: retry) {
         case .differs: return abandon()
         case .wait(let quiet, let passed):
@@ -244,9 +242,8 @@ final class SceneRecovery: SceneRecoveryReporting {
         }
         verifying = false
         handoffs.returns.append(released)
-        // As in Bedhold, ordinary pairs after the window contribute to
-        // the gain at the next loss. These samples have no effect on this fade.
-        measure(from: Self.window * channels)
+        // Resume measuring on the next ordinary packet. A candidate
+        // (including the held tail) never trains its own fallback.
         // Only the object alternative fades back. A listener who selected
         // the channel mix continues to get those channels, without a detour.
         for f in 0..<Self.fade {
@@ -269,7 +266,8 @@ final class SceneRecovery: SceneRecoveryReporting {
     private func level(retry: Bool) -> Level {
         var candidate = 0.0, reference = 0.0
         var cross = 0.0, dx = 0.0, dy = 0.0
-        let frames = retry ? Self.window : scene.count / channels
+        let frames = scene.count / channels
+        if retry && !Self.consistent(scene, with: bed, gain: gain, layout: layout) { return .differs }
         for c in 0..<channels where layout.roles[c] != .lfe {
             var lastX = 0.0, lastY = 0.0
             for f in 0..<frames {
@@ -298,6 +296,39 @@ final class SceneRecovery: SceneRecoveryReporting {
         if gap > 1.5 || candidate <= floor { return .wait(quiet: false, passed: false) }
         let weak = min(candidate, reference) <= 10 * floor || gap > 1 || correlation < 0.5 || distance > 0.1
         return weak && !confirmed ? .wait(quiet: false, passed: true) : .agrees
+    }
+
+    /// Compare one millisecond at a time so a short burst or reversal
+    /// cannot hide in a whole packet's average. Objects can move between
+    /// speakers, so compare their combined energy, keeping LFE separate.
+    static func consistent(_ scene: [Float], with bed: [Float], gain: Float, layout: ImmersiveLayout) -> Bool {
+        let channels = layout.roles.count
+        let frames = scene.count / channels
+        for start in stride(from: 0, to: frames, by: 48) {
+            let end = min(start + 48, frames)
+            var x = 0.0, y = 0.0, xy = 0.0, bassX = 0.0, bassY = 0.0
+            for c in 0..<channels {
+                let bass = layout.roles[c] == .lfe
+                for f in start..<end {
+                    let i = f * channels + c
+                    let a = Double(scene[i]), b = Double(bed[i] * gain)
+                    if bass {
+                        bassX += a * a
+                        bassY += b * b
+                    } else {
+                        x += a * a
+                        y += b * b
+                        xy += a * b
+                    }
+                }
+            }
+            // Allow 12 dB of local variation above the noise floor.
+            let floor = 1e-7 * Double(end - start)
+            if max(x, y) > 16 * max(min(x, y), floor * Double(channels))
+                || max(bassX, bassY) > 16 * max(min(bassX, bassY), floor) { return false }
+            if min(x, y) > floor * Double(channels), xy < -0.9 * sqrt(x * y) { return false }
+        }
+        return true
     }
 
     private func measure(from start: Int) {
