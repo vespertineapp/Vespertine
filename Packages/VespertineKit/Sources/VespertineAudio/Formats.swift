@@ -56,7 +56,7 @@ public struct SourceFormat: Sendable, Hashable, Codable {
             copy.channels = 2
             copy.channelLabels = nil
             copy.estimatedIMS = false
-        } else if codec == DolbyAC4.objectCodec || estimatedIMS == true ||
+        } else if codec == DolbyAC4.objectCodec || codec == DolbyAC4.directCodec || estimatedIMS == true ||
                   (codec == DolbyAtmos.codecName && (channels == 12 || channels == 16)) {
             copy.channels = scene.roles.count
             copy.channelLabels = scene.roles.map(\.channelLabel)

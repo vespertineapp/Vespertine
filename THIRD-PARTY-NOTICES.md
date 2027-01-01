@@ -47,6 +47,8 @@ oadec's synthetic Atmos scene is not in this repository. It was encoded with Dol
 
 ## AC-4 and E-AC-3 JOC
 
+Source builds can link [Stageweft](https://github.com/vespertineapp/ac4-decoder), Vespertine’s independent AC-4 decoder (GPL-3.0-or-later). For such a build, include the exact Stageweft source revision and any local changes in the corresponding source offer. Its ETSI inputs and locally generated numeric data are separate from the code and are excluded from the application and source archives. See [developer setup](docs/DEVELOPMENT.md#stageweft).
+
 The [JOC adapter](scripts/ac4/src/joc.rs) uses the OpenJOC packet API. Cargo verifies the crate checksums in [Cargo.lock](scripts/ac4/Cargo.lock). The app includes the [Rust dependency and license list](App/Licenses/OpenJOC.txt). [JOCForge](https://github.com/chyinan/JOCForge) 1.3.0 generated the synthetic test signal from [this script](scripts/make-joc-fixture.py) and is not included in the app.
 
 The Mac build links a static universal library built by [build-ac4-decoder.sh](scripts/build-ac4-decoder.sh). The [adapter](scripts/ac4/src/lib.rs) uses MacinDecode's bounded media reader and scene API. The upstream build generates tables from its checksum-pinned ETSI TS 103 190 inputs. The upstream MIT notice, Rust library notices and libm license are in `App/Licenses`. This is an independent experimental decoder. Review redistribution and patent licensing before publishing binaries.

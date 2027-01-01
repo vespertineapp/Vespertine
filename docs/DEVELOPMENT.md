@@ -49,6 +49,67 @@ From `Packages/VespertineKit`, run `swift test --filter 'ExpandedPlaybackTests|C
 
 The WavPack with DSD support (SFBAudioEngine's has none) ships prebuilt in `Vendor/WavPackDSD.xcframework`; `scripts/build-wavpack-dsd.sh` rebuilds it from WavPack's release tarball the same way. The new-format fixtures in `Tests/VespertineAudioTests/Fixtures/Formats` are described in the README beside them and made by the scripts in `docs/fixtures`.
 
+### Stageweft
+
+[Stageweft](https://github.com/vespertineapp/ac4-decoder) is Vespertine’s
+own AC-4 decoder and speaker renderer. Place a trusted checkout of the
+Stageweft sources at `../ac4-decoder` beside this repository before
+opening the project. VespertineKit looks for its SwiftPM header there.
+The package remains buildable without the sibling. If adding or removing
+it in an open project, resolve packages again.
+
+For playback, install Poppler (`brew install poppler`) and use Python
+3.10 or newer to generate the private numeric data once on the Mac.
+Run this from the Vespertine root.
+
+```sh
+python3 ../ac4-decoder/tools/books.py --fetch --output "$HOME/Library/Application Support/Vespertine/Stageweft"
+```
+
+The generator checks all four publications by digest. To use local copies,
+replace `--fetch` with `--offline /path/to/publications`. The
+[decoder build guide](https://github.com/vespertineapp/ac4-decoder/blob/main/docs/build.md)
+lists the exact editions. The app never downloads the tables. Set
+`VESPERTINE_STAGEWEFT_TABLES` in the process environment to use an
+alternate directory, or set it to an empty string to disable this backend.
+Keep the data out of the app bundle and source archives.
+
+The presentation list can read language and associated audio flags
+before the numeric tables are installed. The signal path names Stageweft
+after a successful preflight of up to
+4,096 sample frames. The decoder uses the existing local, cached network
+or transport reader. It follows an unambiguous presentation ID, routes
+active speakers by name and stores up to four exact seek states for
+channels or two for a scene. It leaves level processing off. If setup,
+selection, layout or priming fails, the existing decoder gets a chance
+to open the track. If both fail and no version was requested, the worker
+tries the remaining enabled presentations within the listing limit.
+An explicit choice never falls through to another language. Estimated
+IMS and HDMI keep their existing paths.
+During playback an error stops the read. It never swaps decoders mid-song.
+
+The portable integration check builds the actual worker and the decoder
+together on macOS or Linux. It tests cancellation and compares every
+output column with the original order on generated signals. Give it the
+complete output of `tools/books.py`, including `tables.json`, to encode
+those signals with the ETSI tables. It also follows the bundled A-JOC signal
+from centre to top back right in 7.1.4 and 9.1.6. It checks levels,
+silent speakers, the first sample of the move and an exact seek across
+the transition on every output. Relative paths start in the directory
+where you run the script.
+The macOS run below additionally exercises Core Audio and requires the
+signal path to identify Stageweft on that fixture.
+
+```sh
+python3 scripts/check-stageweft.py
+export VESPERTINE_STAGEWEFT_TABLES="$HOME/Library/Application Support/Vespertine/Stageweft"
+python3 scripts/check-stageweft.py
+swift test --package-path Packages/VespertineKit --filter 'AC4OutputTests|AC4PresentationTests|AC4TransportTests'
+```
+
+A release that links Stageweft needs the exact corresponding decoder
+source. See [the notices](../THIRD-PARTY-NOTICES.md#ac-4-and-e-ac-3-joc).
+
 ## Try it without your own music
 
 `vespertine-demo` synthesizes an original demo library of 13 fictional albums in every supported container, including DSD64, a CUE-split album and a 24-bit album with one track that is really 16-bit:
