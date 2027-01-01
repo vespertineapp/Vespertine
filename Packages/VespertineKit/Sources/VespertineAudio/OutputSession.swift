@@ -1127,15 +1127,24 @@ public enum DeviceControl {
         return values.reduce(0, +) / Float(values.count)
     }
 
-    public static func setHardwareVolume(_ device: AudioObjectID, _ value: Float) {
+    @discardableResult
+    public static func setHardwareVolume(_ device: AudioObjectID, _ value: Float) -> Bool {
         let elements = DeviceQuery.volumeElements(device)
-        setLevels(device, elements: elements, levels: Array(repeating: value, count: elements.count))
+        return setLevels(device, elements: elements, levels: Array(repeating: value, count: elements.count))
     }
 
-    private static func setLevels(_ device: AudioObjectID, elements: [UInt32], levels: [Float]) {
+    static func setLevels(_ device: AudioObjectID, elements: [UInt32], levels: [Float],
+                          write: (AudioObjectID, UInt32, Float) throws -> Void = {
+                              try HAL.set($0, .output(kAudioDevicePropertyVolumeScalar, element: $1), $2)
+                          }) -> Bool {
+        guard !elements.isEmpty, elements.count == levels.count else { return false }
+        var complete = true
+        // A failed channel must not prevent the remaining speakers from being muted.
         for (element, level) in zip(elements, levels) {
-            try? HAL.set(device, .output(kAudioDevicePropertyVolumeScalar, element: element), max(0, min(1, level)))
+            do { try write(device, element, max(0, min(1, level))) }
+            catch { complete = false }
         }
+        return complete
     }
 
     /// One output watch, called on its serial device queue. A slider move discards the old balance.
@@ -1144,15 +1153,36 @@ public enum DeviceControl {
 
         public init() {}
 
-        func levels(_ value: Float, restoring: Bool, elements: [UInt32], current: [Float]?) -> [Float] {
+        public func discardRestore() {
+            saved.withLock { $0.removeAll() }
+        }
+
+        func levels(_ value: Float, restoring: Bool, step: VolumeControls.Action? = nil, elements: [UInt32], current: [Float]?) -> [Float] {
             saved.withLock { previous in
+                if !previous.isEmpty, Set(previous.keys) != Set(elements) { previous.removeAll() }
+                if let step, elements.count > 1, value > 0, !restoring {
+                    guard let current, current.count == elements.count else { return [] }
+                    // A step down to zero kept the balance for the first step back up.
+                    let silent = !current.contains(where: { $0 > 0 })
+                    if silent, step == .down { return current }
+                    let basis = silent ? elements.map { previous[$0] ?? 0 } : current
+                    let mean = basis.reduce(0, +) / Float(basis.count)
+                    guard mean > 0, let peak = basis.max() else { return current }
+                    let scale = min(value / mean, 1 / peak)
+                    // The knob may have moved while this key was queued.
+                    let factor = silent ? scale : (step == .down ? min(1, scale) : max(1, scale))
+                    previous.removeAll()
+                    return basis.map { $0 * factor }
+                }
                 if value == 0 {
-                    if previous.isEmpty, let current { previous = Dictionary(uniqueKeysWithValues: zip(elements, current)) }
+                    if let current, current.contains(where: { $0 > 0 }) {
+                        previous = Dictionary(uniqueKeysWithValues: zip(elements, current))
+                    }
                 } else {
                     defer { previous.removeAll() }
                     if restoring {
                         // A quick unmute can overtake a mute still waiting in the queue.
-                        if previous.isEmpty, let current { return current }
+                        if let current, previous.isEmpty || current.contains(where: { $0 > 0 }) { return current }
                         return elements.map { previous[$0] ?? 0 }
                     }
                 }
@@ -1160,11 +1190,11 @@ public enum DeviceControl {
             }
         }
 
-        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool) {
+        public func set(_ device: AudioObjectID, _ value: Float, restoring: Bool, step: VolumeControls.Action? = nil) -> Bool {
             let elements = DeviceQuery.volumeElements(device)
-            let current = value == 0 || restoring ? channelLevels(device, elements: elements) : nil
-            let next = levels(value, restoring: restoring, elements: elements, current: current)
-            setLevels(device, elements: elements, levels: next)
+            let current = value == 0 || restoring || step != nil && elements.count > 1 ? channelLevels(device, elements: elements) : nil
+            let next = levels(value, restoring: restoring, step: step, elements: elements, current: current)
+            return setLevels(device, elements: elements, levels: next)
         }
     }
 

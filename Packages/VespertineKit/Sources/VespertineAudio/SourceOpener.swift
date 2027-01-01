@@ -382,9 +382,19 @@ enum SourceOpener {
         func openFFmpeg() throws -> ProbedSource {
             let decoder = FFmpegDecoder(url: url, stream: audioStream)
             try decoder.open()
+            let d = decoder.describe
+            // The fallback decoder can open lossless streams in CAF, MP4, Ogg and other containers.
+            // Its float samples can reveal a carrier but cannot feed the integer DTS-CD reader.
+            if d.lossless, (2...32).contains(d.channels), !d.codec.hasPrefix("DTS"),
+               !d.codec.contains("TrueHD"), !d.codec.hasPrefix("MLP") {
+                try PCMCarrier.requirePCM(url, stream: audioStream, decoder: GuardedDecoder(decoder))
+                if decoder.position != 0 {
+                    try decoder.close()
+                    try decoder.open()
+                }
+            }
             // Short CAF files can reach this fallback. Their axes must never become speaker feeds.
             if let ambisonics { return try soundField(decoder, ambisonics) }
-            let d = decoder.describe
             let format = SourceFormat(encoding: d.lossless ? .pcm : .lossy, codec: d.codec, sampleRate: d.sampleRate,
                                       bitDepth: d.bits, channels: d.channels)
             if d.codec == "Dolby Digital Plus", !["ec3", "eac3"].contains(ext),
@@ -485,7 +495,6 @@ enum SourceOpener {
             if FFmpegDecoder.fallbackExtensions.contains(ext), let source = try? openFFmpeg() { return source }
             throw error
         }
-        if let ambisonics { return try soundField(decoder, ambisonics) }
         let processing = decoder.processingFormat.streamDescription.pointee
         let source = decoder.sourceFormat.streamDescription.pointee
         let lossless = decoder.decodingIsLossless
@@ -515,8 +524,12 @@ enum SourceOpener {
         // libsndfile also marks floating-point WAV and AIFF as lossy.
         let floatPCM = processing.mFormatFlags & kAudioFormatFlagIsFloat != 0
             && ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff", "aifc", "caf"].contains(ext)
-        if (2...32).contains(format.channels), floatPCM || lossless && [16, 20, 24, 32].contains(bits ?? 0) {
-            let start = try PCMCarrier.start(decoder)
+        if (2...32).contains(format.channels), floatPCM || source.mFormatID == kAudioFormatLinearPCM || lossless && (bits ?? 16) >= 16 {
+            var scanned = false
+            let start = try PCMCarrier.checked(url, stream: audioStream) {
+                scanned = true
+                return try PCMCarrier.start(decoder)
+            }
             if let carrier = start.dolbyE {
                 guard decodeDolbyE else { throw SourceOpenerError.undecodable(.dolbyE, url) }
                 let player = try DolbyEDecoder(reader: decoder, carrier: carrier, programme: audioStream ?? 0)
@@ -537,10 +550,11 @@ enum SourceOpener {
                 return ProbedSource(url: url, format: stream, decoderName: "FFmpeg DTS (DCA)", pcm: dts, dsd: nil)
             }
             // Reopen a decoder without a seek table. Never start after the probe.
-            if !decoder.supportsSeeking || (try? decoder.seek(to: 0)) == nil || decoder.position != 0 {
+            if scanned, !decoder.supportsSeeking || (try? decoder.seek(to: 0)) == nil || decoder.position != 0 {
                 (raw, decoder) = try openDecoder()
             }
         }
+        if let ambisonics { return try soundField(decoder, ambisonics) }
         // MQA and Auro-3D are ordinary PCM to everything here: it plays as that, and the signal path says so.
         if lossless, let carried = pcmCarriedFormat(url: url, ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
             name = carried.decoderName(name)

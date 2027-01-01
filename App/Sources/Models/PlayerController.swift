@@ -1016,6 +1016,10 @@ final class PlayerController {
 
     func stop() { requested = nil; requestedPosition = nil; seekRestart = nil; requestedState = nil; if let renderer { renderer.stop() } else { engine.stop() } }
 
+    func volumeWriteFailed() {
+        lastError = String(localized: "Couldn’t set the volume on every channel.")
+    }
+
     func clearError() { lastError = nil }
 
     /// What the phone remote is told went wrong. The banner's message while there is one; after it was dismissed (it goes by

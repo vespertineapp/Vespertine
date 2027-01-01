@@ -63,6 +63,19 @@ struct SurroundFormatTests {
         return out
     }
 
+    @Test func checkCarrierBeforeMixingAxes() throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var data = Data(count: 3072 * 8)
+        for offset in [0, 1536 * 8] {
+            data.replaceSubrange(offset..<(offset + 4), with: [0x72, 0xf8, 0x1f, 0x4e])
+            data[offset + 8] = 1
+        }
+        try wave(4, 1, 16, data).write(to: url)
+        #expect(throws: DTSError.self) { _ = try SourceOpener.probe(url) }
+        #expect(!SourceInspector.allowsOriginal(url))
+    }
+
     @Test("First-order B-format channels are axes, never four independent speakers", arguments: [16, 24, 32])
     func ambisonics(_ depth: Int) throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + (depth == 16 ? ".amb" : ".wav"))
@@ -154,10 +167,8 @@ struct SurroundFormatTests {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".wav")
         defer { try? FileManager.default.removeItem(at: url) }
         try wave(4, 3, 32, Data([0, 0, 0x80, 0x7f]) + Data(count: 12)).write(to: url)
-        let decoder = try SourceOpener.pcmDecoder(for: url)
-        let b = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 8))
-        #expect(throws: (any Error).self) { try decoder.decode(into: b) }
-        #expect(b.frameLength == 0)
+        // The carrier check now reads the unmixed axes during open.
+        #expect(throws: DTSError.self) { _ = try SourceOpener.pcmDecoder(for: url) }
     }
 }
 

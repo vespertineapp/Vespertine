@@ -44,8 +44,7 @@ public enum GroupVolume {
     @discardableResult
     public static func setLevel(_ level: Float, ofDeviceUID uid: String) -> Bool {
         guard let value = clamped(level), let device = GroupAggregateDevice.deviceID(uid: uid), DeviceControl.hardwareVolume(device) != nil else { return false }
-        DeviceControl.setHardwareVolume(device, value)
-        return true
+        return DeviceControl.setHardwareVolume(device, value)
     }
 
     public static let note = String(localized: "Each DAC's own volume is set once, here or on the DAC, and Vespertine never changes it by itself. The speakers' level trims and a master volume are digital: they stop playback being bit-perfect. The Mac's volume keys do not control a group.")

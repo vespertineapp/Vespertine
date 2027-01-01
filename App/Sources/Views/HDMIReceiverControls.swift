@@ -36,14 +36,30 @@ struct HDMIReceiverControls: View {
                     Text(verbatim: message(reason, searched: saved.isEmpty)).fixedSize(horizontal: false, vertical: true)
                     addressField(saved)
                 case .linked(let status, _):
+                    if let name = status.model, let host = status.address {
+                        Text(verbatim: "\(name) · \(host)").textSelection(.enabled)
+                    }
                     if status.poweredOn == false {
                         Text("Receiver is in standby.")
                     } else if let level = status.volumeDB, level <= 0 {
-                        let session = receiver.session
-                        HDMIReceiverVolume(level: level, muted: status.muted == true) { start, delta in
-                            receiver.adjust(uid: device.uid, session: session, from: start, by: delta)
+                        if status.canAdjustVolume, let muted = status.muted {
+                            let session = receiver.session
+                            HDMIReceiverVolume(level: level, muted: muted) { start, delta in
+                                receiver.adjust(uid: device.uid, session: session, from: start, by: delta)
+                            }
+                            .id(session)
+                        } else {
+                            HStack {
+                                Text("Receiver volume")
+                                Spacer()
+                                Text(verbatim: "\(level.formatted(.number.precision(.fractionLength(1)))) dB")
+                                if status.muted == true { Text("Muted") }
+                            }
+                            if !status.volumeTrusted {
+                                Text("Volume unlocks when the receiver confirms playback.")
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
-                        .id(session)
                     } else {
                         Text("Connected")
                     }

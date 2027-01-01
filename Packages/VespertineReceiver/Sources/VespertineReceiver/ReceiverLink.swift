@@ -86,7 +86,12 @@ public final class ReceiverLink {
     private var plan: ReceiverPlan?
     private var changedAt = ContinuousClock.now
     private var lastGesture: ContinuousClock.Instant?
-    private var pending: (start: Double, movement: Double)?
+    /// A drag belongs to a particular input, power and mute state, even before release.
+    public private(set) var volumeSession = UUID()
+    private var address: String?
+    private var manualAddress: String?
+    private var volumeTrusted = false
+    private var pending: (session: UUID, input: String, start: Double, movement: Double, awaiting: ReceiverQuery)?
     private var waitingForVolume = false
     private var audioReady = false
 
@@ -108,6 +113,7 @@ public final class ReceiverLink {
         guard enabled else { return }
         guard let (family, model) = ReceiverFamily.identify(hdmiName) else { return fail(.unsupported) }
         self.plan = plan
+        manualAddress = address
         expected = model
         changedAt = .now
         publish(.connecting)
@@ -130,12 +136,17 @@ public final class ReceiverLink {
         discovery = nil
         disconnect()
         plan = nil
+        manualAddress = nil
         expected = ""
         publish(.off)
     }
 
     private func disconnect() {
         generation = UUID()
+        volumeSession = UUID()
+        volumeTrusted = false
+        address = nil
+        lastGesture = nil
         timeout?.cancel()
         snapshot?.cancel()
         lock?.cancel()
@@ -160,6 +171,8 @@ public final class ReceiverLink {
     private func open(_ family: ReceiverFamily, _ endpoint: ReceiverEndpoint, index: Int) {
         disconnect()
         let token = generation
+        address = endpoint.host
+        volumeTrusted = manualAddress == endpoint.host
         replies = ReceiverReplies(family)
         stream = ReplyStream(family)
         let client = connect(endpoint.host, family.ports[index])
@@ -223,7 +236,12 @@ public final class ReceiverLink {
             if !verified { beginSnapshot() }
         }
         guard verified else { return }
-        if field == .power, let on = replies.status.poweredOn {
+        let status = replies.status
+        if old.input != status.input || old.poweredOn != status.poweredOn || old.muted != status.muted {
+            volumeSession = UUID()
+            if pending != nil { clearGesture() }
+        }
+        if field == .power, let on = status.poweredOn {
             timeout?.cancel()
             if !on {
                 clearGesture()
@@ -235,8 +253,18 @@ public final class ReceiverLink {
                 beginSnapshot()
             }
         }
-        if field == .input, old.input != replies.status.input { clearGesture() }
-        if field == .volume { volumeReadback() }
+        if pending?.awaiting == field {
+            switch field {
+            case .input:
+                pending?.awaiting = .mute
+                query(.mute)
+            case .mute:
+                pending?.awaiting = .volume
+                query(.volume)
+            case .volume: volumeReadback()
+            default: break
+            }
+        } else if field == .volume, waitingForVolume { clearGesture() }
         refresh()
     }
 
@@ -246,6 +274,9 @@ public final class ReceiverLink {
         if report.model == nil { report.model = expected }
         let elapsed = changedAt.duration(to: .now)
         let verdict = plan.map { ReceiverVerdict.compare($0, with: report, elapsed: elapsed) } ?? .unknown
+        if verdict == .confirmed { volumeTrusted = true }
+        report.volumeTrusted = volumeTrusted
+        report.address = address
         publish(.linked(report, verdict))
     }
 
@@ -275,15 +306,16 @@ public final class ReceiverLink {
         }
     }
 
-    /// Re-read the level before a single write. Never queue repeats, replay a gesture
+    /// Re-read input, mute and level before a single write. Never queue repeats, replay a gesture
     /// after reconnecting, or send another adjustment without receiver feedback.
-    public func adjustVolume(from start: Double, by movement: Double) {
+    public func adjustVolume(session: UUID, from start: Double, by movement: Double) {
         let now = ContinuousClock.now
-        guard verified, audioReady, replies.status.poweredOn == true, pending == nil, !waitingForVolume,
+        guard session == volumeSession, verified, audioReady, volumeTrusted, pending == nil, !waitingForVolume,
+              let input = replies.status.input, replies.status.muted != nil, replies.status.poweredOn == true,
               lastGesture.map({ $0.duration(to: now) >= .milliseconds(250) }) ?? true,
               replies.scale?.adjustment(start: start, current: replies.status.volumeDB, movement: movement) != nil else { return }
         lastGesture = now
-        pending = (start, movement)
+        pending = (session, input, start, movement, .input)
         volumeTimeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled, let self else { return }
@@ -292,14 +324,16 @@ public final class ReceiverLink {
             if self.waitingForVolume { self.fail(.disconnected) }
             else { self.clearGesture() }
         }
-        query(.volume)
+        query(.input)
     }
 
     private func volumeReadback() {
         guard let gesture = pending else { clearGesture(); return }
         pending = nil
-        guard let bytes = replies.scale?.adjustment(start: gesture.start, current: replies.status.volumeDB,
-                                                     movement: gesture.movement) else { clearGesture(); return }
+        guard volumeTrusted, gesture.session == volumeSession, replies.status.poweredOn == true,
+              gesture.input == replies.status.input, replies.status.muted != nil,
+              let bytes = replies.scale?.adjustment(start: gesture.start, current: replies.status.volumeDB,
+                                                    movement: gesture.movement) else { clearGesture(); return }
         waitingForVolume = true
         socket?.write(bytes)
     }

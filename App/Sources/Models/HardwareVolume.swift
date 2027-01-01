@@ -23,13 +23,16 @@ final class HardwareVolume {
     /// stepping from its own last level.
     var stepLevel: Float? { level.map { min($0, conflicting ?? $0) } }
 
+    private let writer: DeviceControl.VolumeWriter
+    var onUnmute: (() -> Void)?
+    var onWriteFailure: (() -> Void)?
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
-    private let write: @Sendable (AudioObjectID, Float, Bool) -> Void
+    private let write: @Sendable (AudioObjectID, Float, Bool, VolumeControls.Action?) -> Bool
     private var reading = false
     private var readAgain = false
     private var writing = false
-    private let requested = OSAllocatedUnfairLock(initialState: (level: Float.zero, restoring: false))
+    private let requested = OSAllocatedUnfairLock(initialState: (level: Float.zero, restoring: false, step: VolumeControls.Action?.none))
     private var settle: Task<Void, Never>?
     private var lastWrite: (level: Float, until: ContinuousClock.Instant)?
 
@@ -38,9 +41,11 @@ final class HardwareVolume {
          write: (@Sendable (AudioObjectID, Float) -> Void)? = nil) {
         self.id = id
         self.hal = hal
+        let writer = DeviceControl.VolumeWriter()
+        self.writer = writer
         self.read = read
-        if let write { self.write = { id, value, _ in write(id, value) } }
-        else { self.write = DeviceControl.VolumeWriter().set }
+        if let write { self.write = { id, value, _, _ in write(id, value); return true } }
+        else { self.write = writer.set }
     }
 
     func refresh() {
@@ -67,6 +72,10 @@ final class HardwareVolume {
                     return
                 }
                 self.conflicting = nil
+                if let value, value > 0 {
+                    self.writer.discardRestore()
+                    self.onUnmute?()
+                }
                 self.level = value
                 if self.readAgain {
                     self.readAgain = false
@@ -76,12 +85,12 @@ final class HardwareVolume {
         }
     }
 
-    func set(_ value: Float, restoring: Bool = false) {
+    func set(_ value: Float, restoring: Bool = false, step: VolumeControls.Action? = nil) {
         guard value.isFinite else { return }
         let value = min(1, max(0, value))
         level = value
         conflicting = nil
-        requested.withLock { $0 = (value, restoring) }
+        requested.withLock { $0 = (value, restoring, step) }
         readAgain = false
         lastWrite = nil
         settle?.cancel()
@@ -96,15 +105,21 @@ final class HardwareVolume {
         // held it up for the entire drag. Never hold the lock across a Core Audio call.
         hal.async { [weak self, id, write, requested] in
             guard self != nil else { return }
-            let (sent, restoring) = requested.withLock { $0 }
-            write(id, sent, restoring)
+            let (sent, restoring, step) = requested.withLock { $0 }
+            let complete = write(id, sent, restoring, step)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
+                if !complete { self.onWriteFailure?() }
                 guard self.level == sent else {
                     self.sendLatest()
                     return
                 }
                 self.writing = false
+                guard complete else {
+                    self.level = nil
+                    self.refresh()
+                    return
+                }
                 self.lastWrite = (sent, .now + .seconds(1))
                 self.scheduleRead()
             }

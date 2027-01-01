@@ -366,11 +366,12 @@ struct RendererPlaybackTests {
     func modeDecision() throws {
         let item = PlayableItem(url: URL(fileURLWithPath: "/music/a.flac"))
         let caps = RendererCapabilities.parse(sink: "http-get:*:audio/flac:*")
-        #expect(RendererMode.decide(item: item, url: item.url, source: nil, settings: .init(), capabilities: caps) == .passThrough(mime: "audio/flac"))
+        let flac = SourceFormat(encoding: .pcm, codec: "FLAC", sampleRate: 48_000, bitDepth: 16, channels: 2)
+        #expect(RendererMode.decide(item: item, url: item.url, source: flac, settings: .init(), capabilities: caps) == .passThrough(mime: "audio/flac"))
         let eq = EQPreset(name: "Warm", preampDB: -3, bands: [])
         #expect(RendererMode.decide(item: item, url: item.url, source: nil, settings: .init(equalizer: eq), capabilities: caps) == .processed([.equalizer]))
         #expect(RendererMode.decide(item: item, url: item.url, source: nil, settings: .init(digitalVolumeDB: -6), capabilities: caps) == .processed([.volume]))
-        #expect(RendererMode.decide(item: item, url: item.url, source: nil, settings: .init(digitalVolumeDB: 0), capabilities: caps) == .passThrough(mime: "audio/flac"))
+        #expect(RendererMode.decide(item: item, url: item.url, source: flac, settings: .init(digitalVolumeDB: 0), capabilities: caps) == .passThrough(mime: "audio/flac"))
         let gain = PlayableItem(url: item.url, replayGainDB: -4)
         #expect(RendererMode.decide(item: gain, url: item.url, source: nil, settings: .init(), capabilities: caps) == .processed([.replayGain]))
         let cue = PlayableItem(url: item.url, regionStartFrame: 100, regionFrameLength: 1000)
@@ -379,8 +380,10 @@ struct RendererPlaybackTests {
         #expect(RendererMode.decide(item: wav, url: wav.url, source: nil, settings: .init(), capabilities: caps) == .processed([.format]))
         let none = RendererCapabilities.parse(sink: "http-get:*:audio/mpeg:*")
         if case .unplayable = RendererMode.decide(item: wav, url: wav.url, source: nil, settings: .init(), capabilities: none) {} else { Issue.record("expected unplayable") }
-        // A renderer that says nothing accepts everything.
-        #expect(RendererMode.decide(item: wav, url: wav.url, source: nil, settings: .init(), capabilities: .init()) == .passThrough(mime: "audio/wav"))
+        // An empty capability list still requires a verified source.
+        #expect(RendererMode.decide(item: wav, url: wav.url, source: nil, settings: .init(), capabilities: .init()) == .processed([.format]))
+        let pcm = SourceFormat(encoding: .pcm, codec: "WAV", sampleRate: 48_000, bitDepth: 16, channels: 2)
+        #expect(RendererMode.decide(item: wav, url: wav.url, source: pcm, settings: .init(), capabilities: .init()) == .passThrough(mime: "audio/wav"))
     }
 
     @Test("A poll interval of 0, below 0 or not a number, given to the public initialiser, still polls the player: the song is seen to start",
@@ -481,5 +484,20 @@ struct RendererTransientTests {
         #expect(h.fake.transportState == "Paused")
         #expect(h.playback.snapshot.state == .paused)
         #expect(!h.playback.wantsPlaying)
+    }
+}
+
+struct CarrierDeliveryTests {
+    @Test func plainFilesRequireVerifiedAudio() {
+        let caps = RendererCapabilities.parse(sink: "http-get:*:audio/wav:*,http-get:*:audio/flac:*,http-get:*:audio/aiff:*")
+        let dts = SourceFormat(encoding: .lossy, codec: "DTS", sampleRate: 48_000, bitDepth: nil, channels: 6)
+        for ext in ["wav", "flac", "aiff", "aifc", "caf", "wv", "ape", "m4a"] {
+            let url = URL(fileURLWithPath: "/missing/song." + ext)
+            #expect(!SourceInspector.allowsOriginal(url))
+            for format in [nil, dts] {
+                let result = RendererMode.decide(item: PlayableItem(url: url), url: url, source: format, settings: .init(), capabilities: caps)
+                #expect(result == .processed([.format]))
+            }
+        }
     }
 }

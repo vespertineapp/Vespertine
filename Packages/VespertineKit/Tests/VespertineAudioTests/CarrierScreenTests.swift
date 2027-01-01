@@ -5,6 +5,58 @@ import Testing
 @testable import VespertineAudio
 
 struct CarrierScreenTests {
+    @Test func checkOncePerFileRevision() throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data([1]).write(to: url)
+        var scans = 0
+        func check() throws {
+            _ = try PCMCarrier.checked(url, stream: nil) { scans += 1; return (nil, nil) }
+        }
+        try check()
+        try check()
+        #expect(scans == 1)
+        try Data([2]).write(to: url, options: .atomic)
+        try check()
+        #expect(scans == 2)
+    }
+
+    @Test func burstsInsideLosslessFLAC() throws {
+        // Two 1,536-frame stereo blocks. Each starts with F872 4E1F 0001 0000, followed by zeros.
+        let flac = try #require(Bundle.module.url(forResource: "iec61937", withExtension: "flac", subdirectory: "Fixtures"))
+        #expect(!SourceInspector.allowsOriginal(flac))
+        #expect(throws: DTSError.self) { _ = try SourceOpener.probe(flac) }
+    }
+
+    @Test(arguments: ["aiff", "aifc", "caf"])
+    func containerDoesNotDecideSafety(_ ext: String) throws {
+        let url = TrueHDPackingTests.temporary(ext)
+        defer { try? FileManager.default.removeItem(at: url) }
+        func write(_ encoded: Bool) throws {
+            let format = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 48_000, channels: 2, interleaved: true))
+            var settings = format.settings
+            settings[AVLinearPCMIsBigEndianKey] = ext == "aiff"
+            let file = try AVAudioFile(forWriting: url, settings: settings)
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 3072))
+            buffer.frameLength = 3072
+            let planes = try #require(buffer.floatChannelData)
+            for c in 0...1 { planes[c].initialize(repeating: 0, count: 3072) }
+            if encoded {
+                for i in [0, 1536] {
+                    planes[0][i] = -1934.0 / 32768
+                    planes[1][i] = 0x4e1f / 32768.0
+                    planes[0][i + 1] = 1.0 / 32768
+                }
+            }
+            try file.write(from: buffer)
+        }
+        try write(false)
+        #expect(SourceInspector.allowsOriginal(url))
+        try write(true)
+        #expect(!SourceInspector.allowsOriginal(url))
+        #expect(throws: DTSError.self) { _ = try SourceOpener.probe(url) }
+    }
+
     @Test func ordinarySamples() {
         var rng = SplitMix(seed: 487)
         for index in 0..<1002 {
@@ -73,6 +125,39 @@ struct CarrierScreenTests {
             #expect(PCMCarrier.burst(samples) != nil)
             samples = [[Int32]](repeating: .init(repeating: 0, count: 16_384), count: 2)
         }
+    }
+
+    @Test(arguments: [48_000, 528_000, 32_767])
+    func quietLeadIn(_ offset: Int) throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var channels = [[Int32]](repeating: .init(repeating: 0, count: offset + 16_386), count: 2)
+        if offset == 48_000 { channels[0][0] = 1 }
+        if offset == 32_767 {
+            for i in 0..<7 { channels[0][i] = 1 }
+            for i in 2..<8 { channels[1][offset + i] = 1 }
+        }
+        for i in [offset, offset + 16_384] {
+            channels[0][i] = -1934
+            channels[1][i] = 0x4e1f
+            channels[0][i + 1] = 17
+        }
+        try GoldenFixtures.writeWAV(ints: channels, bits: 16, rate: 48_000, to: url)
+        #expect(throws: DTSError.self) { _ = try SourceOpener.probe(url) }
+    }
+
+    @Test func finiteWindowAfterOnset() throws {
+        let url = TrueHDPackingTests.temporary("wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var channels = [[Int32]](repeating: .init(repeating: 0, count: 20_000), count: 2)
+        for i in 0..<8 { channels[0][i] = 1 }
+        for i in [16_386, 16_386 + 1536] {
+            channels[0][i] = -1934
+            channels[1][i] = 0x4e1f
+            channels[0][i + 1] = 1
+        }
+        try GoldenFixtures.writeWAV(ints: channels, bits: 16, rate: 48_000, to: url)
+        #expect(try SourceOpener.probe(url).format.channels == 2)
     }
 
     @Test(arguments: [0, 8191, 24_000, 320_000])

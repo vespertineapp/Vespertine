@@ -70,12 +70,20 @@ struct DolbyECarrier: Equatable {
                 func at(_ i: Int) -> Int { format.isInterleaved ? i * buffer.stride + channel : i }
                 if let ints = buffer.int32ChannelData {
                     let low16 = sample.mBitsPerChannel == 16 && sample.mFormatFlags & kAudioFormatFlagIsAlignedHigh == 0
-                    result[c] += (0..<n).map { low16 ? ints[plane][at($0)] << 8 : ints[plane][at($0)] >> 8 }
+                    result[c] += (0..<n).map {
+                        let raw = ints[plane][at($0)]
+                        let word = bigEndian ? raw.byteSwapped : raw
+                        return low16 ? word << 8 : word >> 8
+                    }
                 } else if let shorts = buffer.int16ChannelData {
-                    result[c] += (0..<n).map { Int32(shorts[plane][at($0)]) << 8 }
+                    result[c] += (0..<n).map {
+                        let word = shorts[plane][at($0)]
+                        return Int32(bigEndian ? word.byteSwapped : word) << 8
+                    }
                 } else if let floats = buffer.floatChannelData {
                     for i in 0..<n {
-                        let x = floats[plane][at(i)]
+                        let raw = floats[plane][at(i)]
+                        let x = bigEndian ? Float(bitPattern: raw.bitPattern.byteSwapped) : raw
                         guard x.isFinite else { throw DolbyEError.damaged }
                         result[c].append(Int32(max(-8388608, min(8388607, (x * 8388608).rounded()))))
                     }

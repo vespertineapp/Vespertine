@@ -111,8 +111,9 @@ private func chunk(_ result: StreamPreparer.Read) -> StreamFrame? {
     @Test func refusedCarrierNeverOpensAsStereo() async throws {
         let rig = try Rig.make(); defer { rig.cleanup() }
         try rig.addFile(777, ext: "wav", bytes: 1000)
-        let reply = await rig.preparer.open(client: "a", id: 777, maxSampleRate: nil)
-        guard case .failed = reply else { Issue.record("A refused carrier reached the phone"); return }
+        let reply = await settle { await rig.preparer.open(client: "a", id: 777, maxSampleRate: nil) }
+        #expect(reply?.kind == .flac)
+        #expect(rig.transcoder.calls.count == 1)
     }
 
     @Test func aRangeIsExactlyTheFilesBytes() async throws {

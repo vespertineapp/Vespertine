@@ -3,32 +3,108 @@ import Foundation
 
 /// Inspect the beginning of lossless audio before a PCM decoder can reach the output.
 enum PCMCarrier {
-    static func start(_ decoder: GuardedDecoder) throws -> (dts: Int64?, dolbyE: DolbyECarrier?) {
-        var skipped: Int64 = 0
-        var samples = [[Int32]]()
-        // Keep the full window after silence, including a preamble split across reads.
-        let window = 16_384 + 2
-        // A song can open with minutes of silence. Ten seconds is past any lead-in of a capture, and quick to read from a share.
-        let longest = Int64(10 * decoder.processingFormat.sampleRate)
-        while samples.isEmpty || samples[0].count < window {
-            let n = min(8192, window - (samples.first?.count ?? 0))
-            let chunk = try DolbyECarrier.read(decoder, frames: n)
-            guard !chunk[0].isEmpty else { break }
-            if samples.isEmpty {
-                let first = chunk.compactMap { $0.firstIndex(where: { $0 != 0 }) }.min() ?? chunk[0].count
-                skipped += Int64(first)
-                if first == chunk[0].count {
-                    if skipped >= longest { break }
-                    continue
-                }
-                samples = chunk.map { Array($0.dropFirst(first)) }
-            } else {
-                for c in chunk.indices { samples[c] += chunk[c] }
+    typealias Detection = (dts: Int64?, dolbyE: DolbyECarrier?)
+
+    /// A description, channel labels and conversion may each open the same song. Cache only
+    /// the opening result, never a decoder or a library row's guess at the codec.
+    private struct Facts: Hashable {
+        let url: URL
+        let stream: Int?
+        let device: dev_t
+        let inode: ino_t
+        let size: off_t
+        let modified, modifiedNanos, changed, changedNanos: Int
+
+        init?(_ url: URL, stream: Int?) {
+            var info = stat()
+            guard url.isFileURL, NetworkPlaybackCache.lookup(url)?.isComplete != false,
+                  stat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+            self.url = url
+            self.stream = stream
+            device = info.st_dev
+            inode = info.st_ino
+            size = info.st_size
+            modified = info.st_mtimespec.tv_sec
+            modifiedNanos = info.st_mtimespec.tv_nsec
+            changed = info.st_ctimespec.tv_sec
+            changedNanos = info.st_ctimespec.tv_nsec
+        }
+    }
+
+    private static let cache = Locked<[Facts: Result<Detection, DTSError>]>([:])
+
+    static func checked(_ url: URL, stream: Int?, scan: () throws -> Detection) throws -> Detection {
+        guard let facts = Facts(url, stream: stream) else { return try scan() }
+        if let hit = cache.withLock({ $0[facts] }) { return try hit.get() }
+        let result: Result<Detection, DTSError>
+        do { result = .success(try scan()) }
+        catch DTSError.unsupported(let why) { result = .failure(.unsupported(why)) }
+        if Facts(url, stream: stream) == facts {
+            cache.withLock {
+                if $0.count >= 256 { $0.removeAll(keepingCapacity: true) }
+                $0[facts] = result
             }
         }
+        return try result.get()
+    }
+
+    /// Float-only decoders can expose carrier words, but cannot supply the original
+    /// integer words needed for a local DTS or Dolby E decode.
+    static func requirePCM(_ url: URL, stream: Int?, decoder: GuardedDecoder) throws {
+        let result = try checked(url, stream: stream) { try start(decoder) }
+        if result.dolbyE != nil { throw SourceOpenerError.undecodable(.dolbyE, url) }
+        if result.dts != nil { throw DTSError.unsupported("DTS") }
+    }
+
+    static func start(_ decoder: GuardedDecoder) throws -> Detection {
+        // Eight consecutive nonzero frames distinguish an onset from a click. Keep earlier
+        // sparse preambles too: the payload between two valid headers can be all zeros.
+        let window = 16_384 + 2
+        let sustained = 8
+        let lead = Int(min(30 * decoder.processingFormat.sampleRate, 3_000_000))
+        var end: Int?
+        var position = 0, run = 0
+        var samples = [[Int32]]()
+        while position < (end ?? lead) {
+            let chunk = try DolbyECarrier.read(decoder, frames: min(8192, (end ?? lead) - position))
+            let count = chunk[0].count
+            guard count > 0 else { break }
+            if end == nil {
+                let first = chunk.compactMap { $0.firstIndex(where: { $0 != 0 }) }.min() ?? count
+                if first > 0 { run = 0 }
+                for i in first..<count {
+                    run = chunk.contains { $0[i] != 0 } ? run + 1 : 0
+                    if run == sustained {
+                        end = position + i + 1 - sustained + window
+                        break
+                    }
+                }
+                if samples.isEmpty, first == count {
+                    position += count
+                    continue
+                }
+            }
+            position += count
+            if samples.isEmpty { samples = chunk }
+            else { for c in chunk.indices { samples[c] += chunk[c] } }
+
+            if end == nil, samples[0].count >= window {
+                let found = try identify(samples, skipped: position - samples[0].count)
+                if found.dts != nil || found.dolbyE != nil { return found }
+                // Leave enough overlap for even the longest DTS-HD repeat across reads.
+                let drop = samples[0].count - window + 1
+                let first = samples.compactMap { $0[drop...].firstIndex(where: { $0 != 0 }) }.min()
+                if let first { samples = samples.map { Array($0.dropFirst(first)) } }
+                else { samples.removeAll() }
+            }
+        }
+        return try identify(samples, skipped: position - (samples.first?.count ?? 0))
+    }
+
+    private static func identify(_ samples: [[Int32]], skipped: Int) throws -> Detection {
         if let type = burst(samples) { throw DTSError.unsupported("IEC 61937 · \(type)") }
         if let e = DolbyECarrier.find(samples) {
-            return (nil, DolbyECarrier(pair: e.pair, offset: Int(skipped) + e.offset, bits: e.bits))
+            return (nil, DolbyECarrier(pair: e.pair, offset: skipped + e.offset, bits: e.bits))
         }
         if samples.count > 2 {
             for c in 1..<samples.count where DTSDecoder.streamStart([samples[c - 1], samples[c]]) != nil {
@@ -36,7 +112,7 @@ enum PCMCarrier {
             }
             return (nil, nil)
         }
-        return (DTSDecoder.streamStart(samples).map { skipped + $0 }, nil)
+        return (DTSDecoder.streamStart(samples).map { Int64(skipped) + $0 }, nil)
     }
 
     /// Pa and Pb alone are ordinary sample values. Require the same type at the next burst.

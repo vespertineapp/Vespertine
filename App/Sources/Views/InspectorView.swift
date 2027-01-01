@@ -855,8 +855,8 @@ struct IdleDevicePanel: View {
                             let carrier = !d.capabilities.supports(rate: rate) && d.capabilities.encodedFormats?.contains { $0.supports(rate: rate) } == true
                             val(carrier ? String(localized: "\(SampleRate.format(rate)) kHz carrier") : "\(SampleRate.format(rate)) kHz")
                         }
-                        GridRow { key("Volume"); val(d.hasHardwareVolume ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
-                                                              : model.settings.usesAppVolume(d.uid) ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
+                        GridRow { key("Volume"); val(model.volumeRoute == .hardware ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
+                                                              : model.volumeRoute == .software ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
                                                               : String(localized: "Fixed", comment: "The device's volume can't be changed")) }
                         GridRow { key("DoP"); val(d.capabilities.supportsDoP ? String(localized: "Enabled", comment: "DoP is on") : String(localized: "Off", comment: "DoP is off")) }
                     }

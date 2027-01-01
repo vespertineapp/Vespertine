@@ -109,18 +109,26 @@ public enum ReceiverIdentity {
         return String(uid.prefix(23))
     }
 
-    /// Whether a switch stored for the outputs in `stored` is on for `uid`.
-    public static func contains(_ uid: String, in stored: Set<String>) -> Bool {
-        stored.contains(uid) || stored.contains { key($0) == key(uid) }
+    /// A different UID can stand in only while it is the sole output with this key.
+    /// Count every transport, including the original UID, before accepting the replacement.
+    public static func continuations(from stored: Set<String>, among outputs: [OutputIdentity]) -> [String: String] {
+        guard !stored.isEmpty else { return [:] }
+        let groups = Dictionary(grouping: outputs, by: { key($0.uid) })
+        var moves = [String: String]()
+        for old in stored {
+            guard key(old) != old, let matches = groups[key(old)], matches.count == 1, let output = matches.first,
+                  output.uid != old, key(output.uid) != output.uid, output.transport == .hdmi || output.transport == .displayPort else { continue }
+            moves[old] = output.uid
+        }
+        return moves
+    }
+
+    public static func resolved(_ stored: Set<String>, moves: [String: String]) -> Set<String> {
+        stored.union(stored.compactMap { moves[$0] })
     }
 
     /// Switches `uid` on or off in `stored`. Off covers every UID the receiver has had, so it can't come back on.
     public static func set(_ on: Bool, for uid: String, in stored: Set<String>) -> Set<String> {
         on ? stored.union([uid]) : stored.filter { key($0) != key(uid) }
-    }
-
-    /// `stored` with the connected outputs it also covers.
-    public static func resolve(_ stored: Set<String>, connected: [String]) -> Set<String> {
-        stored.isEmpty ? stored : stored.union(connected.filter { contains($0, in: stored) })
     }
 }

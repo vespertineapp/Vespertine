@@ -228,12 +228,19 @@ enum MP4 {
 }
 
 extension SourceInspector {
-    /// A library row can predate Dolby E detection. Never offer an unverified PCM carrier to another decoder.
-    public static func needsCarrierCheck(_ url: URL) -> Bool {
-        ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(url.pathExtension.lowercased())
+    public enum OriginalDelivery: Sendable, Equatable {
+        case safe, encoded, unverified
+    }
+
+    /// Both destinations must use a live probe. A successful local decode of DTS-in-PCM
+    /// says nothing about what a plain WAV or FLAC reader would play.
+    public static func originalDelivery(verified source: SourceFormat?) -> OriginalDelivery {
+        guard let source else { return .unverified }
+        if source.codec.hasPrefix("DTS") || source.codec == "Dolby E" { return .encoded }
+        return .safe
     }
 
     public static func allowsOriginal(_ url: URL) -> Bool {
-        !needsCarrierCheck(url) || (try? inspectWithDuration(url)) != nil
+        originalDelivery(verified: try? inspectWithDuration(url).format) == .safe
     }
 }

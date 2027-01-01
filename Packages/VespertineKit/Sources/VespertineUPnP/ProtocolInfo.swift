@@ -44,6 +44,7 @@ public enum MediaType {
     /// A generic MP4 or wildcard entry says nothing about AC-4. Use only the
     /// specific HTTP representation the renderer lists, within that entry's limits.
     static func originalMime(url: URL, source: SourceFormat?, capabilities: RendererCapabilities) -> String? {
+        guard SourceInspector.originalDelivery(verified: source) == .safe else { return nil }
         let ext = url.pathExtension.lowercased()
         guard let source, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName else {
             return mime(forExtension: ext)

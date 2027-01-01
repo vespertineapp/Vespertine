@@ -76,6 +76,8 @@ enum QueueTab: String, CaseIterable, Identifiable {
 final class DeviceStore {
     private(set) var devices: [OutputDevice] = []
     var hardwareVolume: Float? { volume?.level }
+    func knowsVolume(of device: OutputDevice) -> Bool { volume?.id == device.id && hardwareVolume != nil }
+    var onVolumeWriteFailure: (() -> Void)?
     private var monitor: DeviceMonitor?
     /// Called on the main thread once a changed device list has been read.
     var onDevicesChanged: (() -> Void)?
@@ -85,6 +87,7 @@ final class DeviceStore {
     private var refreshQueued = false
     private var refreshAgain = false
     private var volume: HardwareVolume?
+    private var volumeUID: String?
 
     init() {
         devices = OutputDevices.list() // at launch, before anything plays: the HAL is idle
@@ -119,7 +122,12 @@ final class DeviceStore {
 
     private func finishRefresh(_ list: [OutputDevice]) {
         refreshQueued = false
-        if devices != list { devices = list }
+        if devices != list {
+            if let volumeUID, devices.first(where: { $0.uid == volumeUID })?.hasHardwareVolume != list.first(where: { $0.uid == volumeUID })?.hasHardwareVolume {
+                pendingNotify = true
+            }
+            devices = list
+        }
         if refreshAgain {
             refreshAgain = false
             refresh()
@@ -138,8 +146,11 @@ final class DeviceStore {
 
     func watchVolume(of device: OutputDevice?) {
         let id = device?.id
-        guard id != volume?.id || monitor == nil else { return }
+        guard id != volume?.id || volumeUID != device?.uid || monitor == nil else { return }
+        volumeUID = device?.uid
         volume = id.map { HardwareVolume(id: $0, hal: hal) }
+        volume?.onWriteFailure = { [weak self] in self?.onVolumeWriteFailure?() }
+        volume?.onUnmute = { [weak self] in self?.hardwareRestore = nil }
         hardwareRestore = nil
         let monitor = self.monitor
         hal.async { monitor?.watchVolume(of: id) }
@@ -156,6 +167,18 @@ final class DeviceStore {
     /// The level Mute brings back while the device is muted from the Controls menu (kept for this run only).
     private var hardwareRestore: Float?
 
+    /// A change of format can remove a muted output's hardware control.
+    func carryMute(to device: OutputDevice?, settings: AppSettings) {
+        guard let device, device.uid == volumeUID, !device.hasHardwareVolume, let restore = hardwareRestore,
+              hardwareVolume == 0 else { return }
+        hardwareRestore = nil
+        settings.setUsesAppVolume(true, for: device.uid)
+        if !settings.isMuted(device.uid) {
+            settings.setAppVolumeLevel(min(Double(restore), settings.appVolumeLevel(for: device.uid)), for: device.uid)
+            if settings.appVolumeLevel(for: device.uid) > 0 { settings.applyVolume(.mute, for: device.uid) }
+        }
+    }
+
     /// Whether the device's volume is down because Mute did it.
     var isHardwareMuted: Bool { hardwareVolume == 0 && hardwareRestore != nil }
 
@@ -164,7 +187,7 @@ final class DeviceStore {
     func applyHardwareVolume(_ action: VolumeControls.Action) -> Bool {
         guard let level = (action == .mute ? hardwareVolume : volume?.stepLevel) else { return false }
         let next = VolumeControls.apply(action, to: VolumeControls.State(level: Double(level), restoreLevel: hardwareRestore.map(Double.init)))
-        volume?.set(Float(next.level), restoring: isHardwareMuted && next.level > 0)
+        volume?.set(Float(next.level), restoring: isHardwareMuted && next.level > 0, step: action == .mute ? nil : action)
         hardwareRestore = next.restoreLevel.map(Float.init)
         return true
     }
@@ -407,11 +430,12 @@ final class AppModel {
         }
         devices.dopUIDs = settings.effectiveDoPUIDs
         library.setSkipsNonMusic(settings.skipNonMusic)
+        devices.onVolumeWriteFailure = { [weak self] in self?.player.volumeWriteFailed() }
         devices.onDevicesChanged = { [weak self] in
             self?.speakerGroups?.followUSBPorts(amongUIDs: self?.devices.devices.map(\.uid) ?? [])
             self?.followChosenOutput()
-            self?.player.engine.devicesChanged()
             self?.syncEngine()
+            self?.player.engine.devicesChanged()
         }
         followChosenOutput()
         player.wantsMultichannel = { [weak self] in self?.outputWantsMultichannel() }
@@ -673,6 +697,7 @@ final class AppModel {
             settings.setAppVolumeLevel(level, for: device.uid)
             syncEngine()
         case .fixed:
+            guard !device.hasHardwareVolume else { return }
             settings.setUsesAppVolume(true, for: device.uid)
             settings.setAppVolumeLevel(level, for: device.uid)
             syncEngine()
@@ -733,6 +758,7 @@ final class AppModel {
     /// Keeps the chosen output chosen: remembers what it is while it's connected, and when it comes back under
     /// another UID (some USB DACs get a new one in another port), picks it again with its settings.
     private func followChosenOutput() {
+        settings.followReceivers(among: devices.devices.map(OutputIdentity.init))
         guard let uid = settings.selectedDeviceUID else { return }
         if let device = devices.devices.first(where: { $0.uid == uid }) {
             let identity = OutputIdentity(device)
@@ -797,7 +823,9 @@ final class AppModel {
     /// one, else Vespertine's volume for it when it uses that, else nothing.
     var volumeRoute: VolumeControls.Route {
         guard let device = activeDevice else { return .fixed }
-        return VolumeControls.route(for: device, usesAppVolume: settings.usesAppVolume(device.uid), hardwareLevelKnown: devices.hardwareVolume != nil)
+        return VolumeControls.route(for: device, usesAppVolume: settings.usesAppVolume(device.uid),
+                                    hardwareLevelKnown: devices.knowsVolume(of: device),
+                                    softwareMuted: AppSettings.decibels(settings.appVolumeLevel(for: device.uid)) <= -120)
     }
 
     /// Whether the volume is down because Mute did it, for the menu's wording.
@@ -835,7 +863,7 @@ final class AppModel {
         case .hardware:
             devices.applyHardwareVolume(action)
         case .fixed:
-            volumeNoteRequests += 1
+            if !device.hasHardwareVolume { volumeNoteRequests += 1 }
         }
     }
 
@@ -894,6 +922,7 @@ final class AppModel {
         defer { receiver?.volumeMayHaveChanged() }
         devices.dopUIDs = settings.effectiveDoPUIDs
         let device = plannedDevice
+        devices.carryMute(to: device, settings: settings)
         var engineSettings = settings.engineSettings(groups: speakerGroups?.groups ?? [])
         engineSettings.systemOutputGroupIDs = Set(engineSettings.speakerGroups.map(\.id).filter { systemOutput.choice(for: $0).published })
         player.engine.update(settings: engineSettings)

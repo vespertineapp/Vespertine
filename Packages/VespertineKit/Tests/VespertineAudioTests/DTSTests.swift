@@ -40,6 +40,8 @@ struct DTSTests {
     func decodesToSurround() throws {
         let probed = try SourceOpener.probe(fixture)
         #expect(probed.format.codec == "DTS")
+        #expect(SourceInspector.originalDelivery(verified: probed.format) == .encoded)
+        #expect(!SourceInspector.allowsOriginal(fixture))
         #expect(probed.format.encoding == .lossy)
         #expect(probed.format.channels == 6)
         #expect(probed.format.sampleRate == 44_100)
