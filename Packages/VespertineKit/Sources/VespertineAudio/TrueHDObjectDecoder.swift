@@ -716,7 +716,7 @@ final class TrueHDCatchUp: @unchecked Sendable {
 /// The input timing word describes delivery to a receiver and varies even on
 /// intact tracks. The restart header carries the output sample modulo 65536.
 /// Only bridge short, whole-unit forward jumps. A splice can reset the clock.
-private struct TrueHDClock {
+struct TrueHDClock {
     private var next: UInt16?
     private(set) var missing: Int64 = 0
     private(set) var samples: Int64 = 0
@@ -736,7 +736,7 @@ private struct TrueHDClock {
         return gap
     }
 
-    private static func restart(_ unit: [UInt8]) -> UInt16? {
+    static func restart(_ unit: [UInt8]) -> UInt16? {
         guard TrueHDUnits.hasMajorSync(unit), unit.count >= 32 else { return nil }
         let count = Int(unit[20] >> 4)
         guard (1...4).contains(count) else { return nil }

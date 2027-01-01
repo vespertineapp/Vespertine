@@ -20,5 +20,9 @@ struct LeadClockTests {
         #expect(read == frames - 40 * 32)
         #expect((640..<3200).allSatisfy { output[0][$0] == 0 })
         #expect(abs(output[0][3200]) > 0.5)
+        // A raw index counts only surviving units. A seek after the gap can land ahead of the render.
+        if let later = try TrueHDChannelLead(source: source, at: 40 * 120, gain: 1) {
+            #expect(try later.read(into: output, frames: frames) == frames - 40 * 120)
+        }
     }
 }
