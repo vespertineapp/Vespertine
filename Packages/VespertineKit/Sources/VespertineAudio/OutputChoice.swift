@@ -94,3 +94,33 @@ public enum OutputChoice {
         return matches.count == 1 ? matches[0] : nil
     }
 }
+
+/// Tells that two UIDs are one HDMI receiver.
+///
+/// macOS builds an HDMI output's UID from what the device says about itself: maker, model, serial number and year, then
+/// the picture size. A receiver passes on the size of the screen behind it, so the same receiver gets another UID when
+/// its TV is switched on, off or changed. Only the picture size (and the port after it) may differ.
+public enum ReceiverIdentity {
+    /// What stays the same for one receiver. Any other kind of UID is its own key.
+    public static func key(_ uid: String) -> String {
+        let groups = uid.prefix(36).split(separator: "-", omittingEmptySubsequences: false)
+        guard groups.map(\.count) == [8, 4, 4, 4, 12], groups.allSatisfy({ $0.allSatisfy(\.isHexDigit) }),
+              uid.count == 36 || uid.dropFirst(36).first == "_", !uid.hasPrefix("0000") else { return uid }
+        return String(uid.prefix(23))
+    }
+
+    /// Whether a switch stored for the outputs in `stored` is on for `uid`.
+    public static func contains(_ uid: String, in stored: Set<String>) -> Bool {
+        stored.contains(uid) || stored.contains { key($0) == key(uid) }
+    }
+
+    /// Switches `uid` on or off in `stored`. Off covers every UID the receiver has had, so it can't come back on.
+    public static func set(_ on: Bool, for uid: String, in stored: Set<String>) -> Set<String> {
+        on ? stored.union([uid]) : stored.filter { key($0) != key(uid) }
+    }
+
+    /// `stored` with the connected outputs it also covers.
+    public static func resolve(_ stored: Set<String>, connected: [String]) -> Set<String> {
+        stored.isEmpty ? stored : stored.union(connected.filter { contains($0, in: stored) })
+    }
+}

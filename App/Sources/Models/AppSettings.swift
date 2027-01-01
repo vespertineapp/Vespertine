@@ -116,6 +116,11 @@ final class AppSettings {
     var bitstreamDeviceUIDs: Set<String> { didSet { defaults.set(Array(bitstreamDeviceUIDs), forKey: "bitstreamDeviceUIDs") } }
     /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"). Off unless turned on.
     var packTrueHDDeviceUIDs: Set<String> { didSet { defaults.set(Array(packTrueHDDeviceUIDs), forKey: "packTrueHDDeviceUIDs") } }
+    /// Both receiver switches stay with the receiver when its TV gives it another UID (`ReceiverIdentity`).
+    func isBitstreamOn(_ uid: String) -> Bool { ReceiverIdentity.contains(uid, in: bitstreamDeviceUIDs) }
+    func setBitstream(_ on: Bool, for uid: String) { bitstreamDeviceUIDs = ReceiverIdentity.set(on, for: uid, in: bitstreamDeviceUIDs) }
+    func isTrueHDPackingOn(_ uid: String) -> Bool { ReceiverIdentity.contains(uid, in: packTrueHDDeviceUIDs) }
+    func setTrueHDPacking(_ on: Bool, for uid: String) { packTrueHDDeviceUIDs = ReceiverIdentity.set(on, for: uid, in: packTrueHDDeviceUIDs) }
     /// Spatialize stereo, per device (empty = off everywhere: the original stays the default).
     var spatializeStereoUIDs: Set<String> { didSet { defaults.set(Array(spatializeStereoUIDs), forKey: "spatializeStereoUIDs") } }
     /// Spatial Audio for multichannel music, per device (unset = head tracked on AirPods/Beats, off elsewhere).
@@ -467,7 +472,8 @@ final class AppSettings {
     func moveDeviceSettings(from old: String, to new: String) {
         if dopDeviceUIDs.contains(old) { dopDeviceUIDs.insert(new) }
         if dopOffDeviceUIDs.contains(old) { dopOffDeviceUIDs.insert(new) }
-        // A name and model match can't tell us what decodes bursts on a new port. Keep both receiver switches per UID.
+        // A name and model match can't tell us what decodes bursts on a new port. Both receiver switches stay with the
+        // receiver they were turned on for, which `ReceiverIdentity` recognizes by itself.
         if spatializeStereoUIDs.contains(old) { spatializeStereoUIDs.insert(new) }
         if spatialModes[new] == nil, let mode = spatialModes[old] { spatialModes[new] = mode }
         if rateChoices[new] == nil, let choice = rateChoices[old] { rateChoices[new] = choice }
@@ -555,8 +561,9 @@ final class AppSettings {
         s.deviceName = selectedDevice.flatMap { $0.uid == selectedDeviceUID ? $0.name : nil }
         s.outputFallback = outputFallback
         s.dopDeviceUIDs = effectiveDoPUIDs
-        s.bitstreamDeviceUIDs = bitstreamDeviceUIDs
-        s.packTrueHDDeviceUIDs = packTrueHDDeviceUIDs
+        let connected = bitstreamDeviceUIDs.isEmpty && packTrueHDDeviceUIDs.isEmpty ? [] : Array(OutputDevices.connectedUIDs())
+        s.bitstreamDeviceUIDs = ReceiverIdentity.resolve(bitstreamDeviceUIDs, connected: connected)
+        s.packTrueHDDeviceUIDs = ReceiverIdentity.resolve(packTrueHDDeviceUIDs, connected: connected)
         s.spatializeStereoUIDs = spatializeStereoUIDs
         s.spatialModes = spatialModes.compactMapValues(SpatialMode.init(rawValue:))
         s.ratePolicies = rateChoices.mapValues { RateChoice(code: $0).policy }

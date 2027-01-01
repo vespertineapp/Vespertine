@@ -122,6 +122,13 @@ struct AppAuditTests {
         settings.moveDeviceSettings(from: "old", to: "new")
         #expect(settings.bitstreamDeviceUIDs == ["old"])
         #expect(settings.packTrueHDDeviceUIDs == ["old"])
+        // The same HDMI receiver with another screen behind it is not a new output, on or off.
+        let receiver = "412F0000-0000-0000-0017-010380502178", otherScreen = "412F0000-0000-0000-0017-010380603678"
+        settings.setBitstream(true, for: receiver)
+        settings.setTrueHDPacking(true, for: receiver)
+        #expect(settings.isBitstreamOn(otherScreen) && settings.isTrueHDPackingOn(otherScreen))
+        settings.setBitstream(false, for: otherScreen)
+        #expect(!settings.isBitstreamOn(receiver) && settings.isTrueHDPackingOn(receiver) && settings.isBitstreamOn("old"))
     }
 
     @Test("A deleted reference preset stays deleted")

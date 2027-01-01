@@ -494,9 +494,9 @@ struct DeviceSettings: View {
                 .toggleStyle(.switch).controlSize(.mini)
             }
             if [.hdmi, .displayPort, .usb, .thunderbolt, .pci, .fireWire].contains(device.transport) {
-                Toggle(isOn: Binding(get: { settings.bitstreamDeviceUIDs.contains(device.uid) },
+                Toggle(isOn: Binding(get: { settings.isBitstreamOn(device.uid) },
                                      set: { on in
-                                         if on { settings.bitstreamDeviceUIDs.insert(device.uid) } else { settings.bitstreamDeviceUIDs.remove(device.uid) }
+                                         settings.setBitstream(on, for: device.uid)
                                          model.syncEngine()
                                      })) {
                     VStack(alignment: .leading, spacing: 1) {
@@ -514,9 +514,9 @@ struct DeviceSettings: View {
             }
             // Only where macOS lists a TrueHD format for the output: an HDMI receiver that decodes TrueHD.
             if device.transport == .hdmi, TrueHDPacking.offered(by: device.planningCapabilities) {
-                Toggle(isOn: Binding(get: { settings.packTrueHDDeviceUIDs.contains(device.uid) },
+                Toggle(isOn: Binding(get: { settings.isTrueHDPackingOn(device.uid) },
                                      set: { on in
-                                         if on { settings.packTrueHDDeviceUIDs.insert(device.uid) } else { settings.packTrueHDDeviceUIDs.remove(device.uid) }
+                                         settings.setTrueHDPacking(on, for: device.uid)
                                          model.syncEngine()
                                      })) {
                     VStack(alignment: .leading, spacing: 1) {

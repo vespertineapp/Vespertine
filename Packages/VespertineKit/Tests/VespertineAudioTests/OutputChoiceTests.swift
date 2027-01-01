@@ -57,4 +57,20 @@ struct OutputChoiceTests {
         let bluetooth = output("K11-BT", "FiiO K11", .bluetooth)
         #expect(OutputChoice.sameOutput(as: remembered, among: [bluetooth]) == nil)
     }
+
+    @Test("A receiver whose TV gives it another UID keeps its switches; another receiver, and a USB port, do not")
+    func sameReceiver() {
+        // One Pioneer SC-81, as macOS named it with two different screens behind it.
+        let a = "412F0000-0000-0000-0017-010380502178_00000030", b = "412F0000-0000-0000-0017-010380603678"
+        let other = "3DCB0717-0000-0000-0017-010380502178", usb = "AppleUSBAudioEngine:FIIO:FIIO KA15:2100000:2"
+        #expect(ReceiverIdentity.resolve([a], connected: [b, other, usb]) == [a, b])
+        #expect(ReceiverIdentity.resolve([usb], connected: [a, "AppleUSBAudioEngine:FIIO:FIIO KA15:1100000:2"]) == [usb])
+        #expect(ReceiverIdentity.resolve([], connected: [a, b]).isEmpty)
+        #expect(ReceiverIdentity.contains(b, in: [a]) && !ReceiverIdentity.contains(other, in: [a]))
+        // Off with one screen stays off with the other.
+        #expect(ReceiverIdentity.set(false, for: b, in: [a, other]) == [other])
+        #expect(ReceiverIdentity.set(true, for: b, in: [a]) == [a, b])
+        // A device that gives no maker can't be told from another one.
+        #expect(!ReceiverIdentity.contains("00000000-0000-0000-0000-010380603678", in: ["00000000-0000-0000-0000-010380502178"]))
+    }
 }
