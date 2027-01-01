@@ -516,26 +516,67 @@ public final class LibraryDatabase: Sendable {
                 )
                 """)
         }
-        m.registerMigration("v29-every-genre") { db in try db.execute(sql: Self.everyGenreRecheckSQL) }
-        m.registerMigration("v30-ac4-recheck") { db in
-            // 1.4.8 still named the AC-4 files it refused (fragmented MP4) "Dolby AC-4", with their real dates, so v28 never
-            // reached them; most play now. Those it decoded may hold several presentations, which are now listed as versions.
-            // Stale, both are read again (`LibraryScanner.recheckUndecoded`, or the next scan).
+        // Private builds used these identifiers to invalidate dates. Keep the identifiers
+        // so both those libraries and public v28 libraries reach the same repair below.
+        m.registerMigration("v29-every-genre") { db in try Self.createRefreshTable(db) }
+        m.registerMigration("v30-ac4-recheck") { _ in }
+        m.registerMigration("v31-metadata-refresh") { db in
+            let privateBuild = try !db.tableExists("metadataRefresh")
+            if privateBuild { try Self.createRefreshTable(db) }
+            try db.execute(sql: Self.everyGenreRecheckSQL)
             try db.execute(sql: """
-                UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
-                WHERE isMissing = 0 AND codec LIKE 'Dolby AC-4%' AND location = filePath
+                INSERT OR REPLACE INTO metadataRefresh (trackId, inventory)
+                SELECT id, 1 FROM track WHERE isMissing = 0 AND codec LIKE 'Dolby AC-4%' AND location = filePath
                 """)
+            // Only a private upgrade lost these dates. Recover a unique recorded timestamp
+            // for this very track and size, even if the share is offline. Keep it queued.
+            if privateBuild {
+                try db.execute(sql: """
+                    WITH dates AS (
+                        SELECT trackId, fileSize, modifiedAt FROM analysis
+                        UNION ALL SELECT trackId, fileSize, modifiedAt FROM transitionProfile
+                    ), recovered AS (
+                        SELECT t.id, min(d.modifiedAt) AS modifiedAt FROM track t
+                        JOIN metadataRefresh r ON r.trackId = t.id
+                        JOIN dates d ON d.trackId = t.id AND d.fileSize = t.fileSize
+                        WHERE t.modifiedAt = '1970-01-01 00:00:00.000' AND d.modifiedAt != t.modifiedAt
+                        GROUP BY t.id HAVING count(DISTINCT d.modifiedAt) = 1
+                    )
+                    UPDATE track SET modifiedAt = recovered.modifiedAt FROM recovered WHERE track.id = recovered.id
+                    """)
+                // A library-only edit also kept a dated snapshot. Use it only for the
+                // same row and file, and never to break a tie between other dates.
+                let edits = try Row.fetchAll(db, sql: """
+                    SELECT t.id, t.filePath, t.fileSize, o.metadata FROM track t
+                    JOIN metadataRefresh r ON r.trackId = t.id
+                    JOIN cueTagOverride o ON o.trackId = t.id
+                    WHERE t.modifiedAt = '1970-01-01 00:00:00.000'
+                      AND NOT EXISTS (SELECT 1 FROM analysis WHERE trackId = t.id AND fileSize = t.fileSize)
+                      AND NOT EXISTS (SELECT 1 FROM transitionProfile WHERE trackId = t.id AND fileSize = t.fileSize)
+                    """)
+                for row in edits {
+                    guard let saved = try? JSONDecoder().decode(Track.self, from: row["metadata"]),
+                          let id = saved.id, id == row["id"], saved.filePath == row["filePath"],
+                          saved.fileSize == row["fileSize"] else { continue }
+                    try db.execute(sql: "UPDATE track SET modifiedAt = ? WHERE id = ?", arguments: [saved.modifiedAt, id])
+                }
+            }
         }
         return m
     }
 }
 
 extension LibraryDatabase {
-    /// After 1.4.8, every value of a genre tag holding several is read (#645); before, only the first of a Vorbis comment's
-    /// (FLAC, Ogg, Opus), ID3v2 and APE values joined with " / " as one name, MP4 values with ", ". Marks those tracks
-    /// stale (a changed date makes the next scan read the file again), without changing their identity or history.
+    private static func createRefreshTable(_ db: Database) throws {
+        try db.create(table: "metadataRefresh") { t in
+            t.primaryKey("trackId", .integer).references("track", onDelete: .cascade)
+            t.column("inventory", .boolean).notNull().defaults(to: false)
+        }
+    }
+
+    /// Older readers kept just the first genre or joined the names into one.
     static let everyGenreRecheckSQL = """
-        UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
+        INSERT OR IGNORE INTO metadataRefresh (trackId) SELECT id FROM track
         WHERE isMissing = 0 AND cueStartFrame IS NULL AND location = filePath AND genre IS NOT NULL AND (
             genre LIKE '% / %' OR genre LIKE '%, %' OR lower(filePath) LIKE '%.flac' OR lower(filePath) LIKE '%.ogg'
             OR lower(filePath) LIKE '%.oga' OR lower(filePath) LIKE '%.opus' OR lower(filePath) LIKE '%.spx')

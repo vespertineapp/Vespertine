@@ -78,7 +78,7 @@ struct StaleUndecodedTests {
             }
         }
         try LibraryDatabase.migrator.migrate(queue)
-        let stale = try queue.read { try String.fetchAll($0, sql: "SELECT filePath FROM track WHERE modifiedAt = '1970-01-01 00:00:00.000'") }
+        let stale = try queue.read { try String.fetchAll($0, sql: "SELECT filePath FROM track JOIN metadataRefresh ON id = trackId WHERE inventory") }
         #expect(Set(stale) == ["/Share/fragmented.m4a", "/Share/decoded.m4a"])
     }
 

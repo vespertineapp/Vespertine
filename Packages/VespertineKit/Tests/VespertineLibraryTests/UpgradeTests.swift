@@ -7,6 +7,53 @@ import Testing
 @testable import VespertineLibrary
 
 @Suite struct UpgradeTests {
+    @Test("A genre refresh keeps the offline key and transition profile", arguments: [false, true])
+    func dates(privateBuild: Bool) throws {
+        let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
+        try LibraryDatabase.migrator.migrate(queue, upTo: privateBuild ? "v30-ac4-recheck" : "v28-ac4-and-dvd-audio")
+        let track = try queue.write { db in
+            var t = Track.stub(path: "/Share/song.flac")
+            t.genre = "Folk"
+            try t.insert(db)
+            try db.execute(sql: "INSERT INTO transitionProfile VALUES (?, ?, ?, 2, X'01')",
+                           arguments: [t.id, t.fileSize, t.modifiedAt])
+            if privateBuild { try db.execute(sql: "DROP TABLE metadataRefresh; UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'") }
+            return t
+        }
+        try LibraryDatabase.migrator.migrate(queue)
+        try queue.read { db in
+            let after = try #require(try Track.fetchOne(db, key: track.id))
+            #expect(NetworkCache.key(for: after) == NetworkCache.key(for: track))
+            #expect(try Int.fetchOne(db, sql: """
+                SELECT count(*) FROM transitionProfile p JOIN track t ON p.trackId = t.id
+                WHERE p.fileSize = t.fileSize AND p.modifiedAt = t.modifiedAt
+                """) == 1)
+        }
+    }
+
+    @Test("An edited offline file can recover its date from its own saved row", arguments: [true, false])
+    func privateOverride(sameFile: Bool) throws {
+        let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
+        try LibraryDatabase.migrator.migrate(queue, upTo: "v30-ac4-recheck")
+        let original = try queue.write { db in
+            var track = Track.stub(path: "/Share/edited.flac")
+            track.genre = "Jazz"
+            try track.insert(db)
+            var saved = track
+            if !sameFile { saved.fileSize += 1 }
+            try db.execute(sql: "INSERT INTO cueTagOverride (trackId, metadata) VALUES (?, ?)",
+                           arguments: [track.id, try JSONEncoder().encode(saved)])
+            try db.execute(sql: "DROP TABLE metadataRefresh; UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'")
+            return track
+        }
+        try LibraryDatabase.migrator.migrate(queue)
+        try queue.read { db in
+            let after = try #require(try Track.fetchOne(db, key: original.id))
+            #expect((NetworkCache.key(for: after) == NetworkCache.key(for: original)) == sameFile)
+            #expect(try Int.fetchOne(db, sql: "SELECT count(*) FROM metadataRefresh") == 1)
+        }
+    }
+
     @Test("An incomplete inventory cannot drop a presentation or its playlist")
     func incompleteInventory() async throws {
         let dir = try tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
