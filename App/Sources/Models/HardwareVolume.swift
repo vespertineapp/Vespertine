@@ -15,6 +15,16 @@ import VespertineAudio
 final class HardwareVolume {
     let id: AudioObjectID
     private(set) var level: Float?
+    private var reported: Float?
+    private var confirmed: Float?
+
+    /// The slider may be ahead of the device. A conflicting read can lower the starting
+    /// point for a key without pulling the slider back to an earlier drag position.
+    var stepLevel: Float? {
+        guard let level, let reported, let confirmed else { return nil }
+        return min(level, reported, confirmed)
+    }
+
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
     private let write: @Sendable (AudioObjectID, Float) -> Void
@@ -47,6 +57,7 @@ final class HardwareVolume {
                 self.reading = false
                 // Both queues are serial. A read queued before a write finishes here before that
                 // write's completion, so it can never replace a newer slider position.
+                self.reported = value
                 guard !self.writing else { return }
                 // A slow DAC can report earlier drag positions even after acknowledging the key.
                 // Recheck conflicts, including a missing value, without writing the level back.
@@ -56,6 +67,7 @@ final class HardwareVolume {
                     self.scheduleRead()
                     return
                 }
+                self.confirmed = value
                 self.level = value
                 if self.readAgain {
                     self.readAgain = false

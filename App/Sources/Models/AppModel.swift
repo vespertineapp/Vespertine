@@ -162,7 +162,7 @@ final class DeviceStore {
     /// Volume Up, Volume Down or Mute on the device's own volume. False when its level isn't known.
     @discardableResult
     func applyHardwareVolume(_ action: VolumeControls.Action) -> Bool {
-        guard let level = hardwareVolume else { return false }
+        guard let level = (action == .mute ? hardwareVolume : volume?.stepLevel) else { return false }
         let next = VolumeControls.apply(action, to: VolumeControls.State(level: Double(level), restoreLevel: hardwareRestore.map(Double.init)))
         setHardwareVolume(Float(next.level))
         hardwareRestore = next.restoreLevel.map(Float.init)
