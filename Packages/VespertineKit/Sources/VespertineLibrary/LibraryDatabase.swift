@@ -5,6 +5,7 @@
 
 import Foundation
 import GRDB
+import os
 import VespertineAudio
 
 public final class LibraryDatabase: Sendable {
@@ -26,7 +27,11 @@ public final class LibraryDatabase: Sendable {
         let pool = try DatabasePool(path: url.path, configuration: config)
         let applied = try pool.read { try Self.migrator.appliedIdentifiers($0) }
         if applied.contains("v28-ac4-and-dvd-audio"), !applied.contains("v29-every-genre") {
-            try Self.saveBeforeUpgrade(pool, at: url)
+            // No room for a copy is no reason to keep the library closed: the upgrade itself keeps everything.
+            do { try Self.saveBeforeUpgrade(pool, at: url) } catch {
+                Logger(subsystem: "org.szeremeta.vespertine.library", category: "upgrade").error(
+                    "No copy kept from before the upgrade: \(error.localizedDescription, privacy: .public)")
+            }
         }
         Self.opened(pool, at: url)
         try self.init(writer: pool)
