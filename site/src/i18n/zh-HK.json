@@ -70,7 +70,7 @@
       ],
       "titleBrass": "盡在你的 Mac。",
       "lede": "免費開源的 Mac 播放器，專為環繞聲及 Hi-Res 音樂收藏而設。SACD 及 DVD-Video 光碟映像、DSD、DTS CD、DTS-HD MA、TrueHD、AC-4 及 Atmos 檔案，與你的立體聲專輯共用同一個資料庫，並可在 AirPods 上以空間音訊播放（macOS 支援時具頭部追蹤）。房間校正會使用 USB 咪高峰測量你的房間，並校正每個揚聲器；此功能預設關閉，須由你自行開啟。訊號路徑會顯示由檔案到輸出的每一步。提供英文及另外 {languages} 種語言。",
-      "news": "在 Mac 上播放 Dolby AC-4，並在本機渲染 Dolby Atmos 物件（實驗功能）。",
+      "news": "最早能播放 Dolby AC-4 並自行渲染 Dolby Atmos 物件的 Mac 音樂播放器之一（實驗性功能）。",
       "newsLink": "了解運作方式",
       "ask": "喜歡嗎？",
       "star": "在 GitHub 上加星",

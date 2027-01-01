@@ -70,7 +70,7 @@
       ],
       "titleBrass": "på din Mac.",
       "lede": "Den gratis open source-afspiller til Mac for samlinger af surround- og hi-res-musik. SACD- og DVD-Video-diskbilleder, DSD, DTS-cd'er samt DTS-HD MA-, TrueHD-, AC-4- og Atmos-filer deler ét bibliotek med dine stereoalbum, med rumlig lyd på AirPods (hovedsporet, hvor macOS tilbyder det). Rumkorrektion måler dit rum med en USB-mikrofon og korrigerer hver højttaler; den er slået fra, indtil du slår den til. En signalvej viser hvert trin fra fil til output. På engelsk og {languages} andre sprog.",
-      "news": "Afspil Dolby AC-4, og gengiv Dolby Atmos-objekter lokalt på Mac (eksperimentelt).",
+      "news": "En af de første musikafspillere til Mac, der afspiller Dolby AC-4 og selv renderer Dolby Atmos-objekter (eksperimentelt).",
       "newsLink": "Sådan virker det",
       "ask": "Kan du lide den?",
       "star": "Giv den en stjerne på GitHub",

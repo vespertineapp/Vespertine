@@ -70,7 +70,7 @@
       ],
       "titleBrass": "on your Mac.",
       "lede": "The free, open-source Mac player for surround and hi-res music collections. SACD and DVD-Video disc images, DSD, DTS CDs, DTS-HD MA, TrueHD, AC-4 and Atmos files share one library with your stereo albums, with Spatial Audio on AirPods (head-tracked where macOS provides it). Room correction measures your room with a USB microphone and corrects each speaker; it’s off until you turn it on. A signal path shows each step from file to output. In English and {languages} other languages.",
-      "news": "Play Dolby AC-4 and render Dolby Atmos objects locally on Mac (experimental).",
+      "news": "One of the first Mac music players to play Dolby AC-4 and render Dolby Atmos objects locally (experimental).",
       "newsLink": "How it works",
       "ask": "Like it?",
       "star": "Star it on GitHub",

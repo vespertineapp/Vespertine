@@ -37,16 +37,16 @@ export const guides: Guide[] = [
   },
   {
     path: '/blog/',
-    updated: '2027-01-01',
+    updated: '2026-12-31',
     linkText: 'Blog',
     summary: 'posts by the developer on how Vespertine works, starting with how it plays Dolby AC-4 and Atmos music',
   },
   {
-    // The original publication date stays in blog.ts.
+    // The post's publish date (the sitemap's lastmod and the page's JSON-LD dateModified both read it).
     path: '/blog/playing-ac-4-and-dolby-atmos-on-a-mac/',
-    updated: '2027-01-01',
+    updated: '2026-12-30',
     linkText: 'Playing AC-4 and Dolby Atmos on a Mac',
-    summary: 'how Vespertine plays AC-4 and Atmos music, with the receiver results and limits of the spatial estimate',
+    summary: 'a post on how Vespertine plays Dolby AC-4 and Atmos music: what works, what is only an estimate, and what has not been tested yet',
     footer: false,
   },
   ...rivals.map((r) => ({

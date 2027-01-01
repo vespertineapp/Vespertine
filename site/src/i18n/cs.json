@@ -70,7 +70,7 @@
       ],
       "titleBrass": "na vašem Macu.",
       "lede": "Bezplatný open-source přehrávač sbírek surround a hi-res hudby pro Mac. Obrazy disků SACD a DVD-Video, DSD, DTS CD a soubory DTS-HD MA, TrueHD, AC-4 a Atmos sdílejí jednu knihovnu s vašimi stereo alby a na AirPods hrají jako prostorový zvuk (se sledováním hlavy tam, kde ho macOS nabízí). Korekce místnosti změří vaši místnost USB mikrofonem a koriguje každý reproduktor; dokud ji nezapnete, je vypnutá. Signálová cesta ukazuje každý krok od souboru po výstup. V angličtině a ve {languages} dalších jazycích.",
-      "news": "Přehrávejte Dolby AC-4 a vykreslujte objekty Dolby Atmos přímo na Macu (experimentální).",
+      "news": "Jeden z prvních hudebních přehrávačů pro Mac, který přehrává Dolby AC-4 a sám renderuje objekty Dolby Atmos (experimentálně).",
       "newsLink": "Jak to funguje",
       "ask": "Líbí se vám?",
       "star": "Dejte mu hvězdičku na GitHubu",

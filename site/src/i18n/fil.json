@@ -70,7 +70,7 @@
       ],
       "titleBrass": "sa Mac mo.",
       "lede": "Ang libre at open-source na Mac player para sa mga koleksyon ng surround at hi-res na musika. Nasa iisang library kasama ng mga stereo album mo ang mga disc image ng SACD at DVD-Video, DSD, mga DTS CD, at mga file na DTS-HD MA, TrueHD, AC-4 at Atmos, na may Spatial Audio sa AirPods (head-tracked kung saan ito ibinibigay ng macOS). Sinusukat ng room correction ang kuwarto mo gamit ang USB microphone at itinatama ang bawat speaker; naka-off ito hangga't hindi mo ito ino-on. Ipinapakita ng signal path ang bawat hakbang mula file hanggang output. Sa Ingles at sa {languages} pang wika.",
-      "news": "Magpatugtog ng Dolby AC-4 at mag-render ng mga Dolby Atmos object sa Mac mismo (eksperimental).",
+      "news": "Isa sa mga unang music player sa Mac na nagpe-play ng Dolby AC-4 at mismong nagre-render ng mga Dolby Atmos object (pang-eksperimento).",
       "newsLink": "Paano ito gumagana",
       "ask": "Gusto mo?",
       "star": "I-star sa GitHub",

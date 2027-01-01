@@ -1,8 +1,8 @@
 # HDMI receiver and USB DAC tests
 
-**The Onkyo TX-NR717 and Pioneer SC-81 both recognized Dolby Digital, Dolby Digital Plus and TrueHD over HDMI.** The Pioneer also identified DTS from raw and Matroska files. On USB, the FiiO KA15 ran at all three DoP carrier rates for DSD64 through DSD256.
+**The Onkyo TX-NR717 and Pioneer SC-81 both recognized Dolby Digital, Dolby Digital Plus and TrueHD over HDMI.** The Pioneer also identified DTS from raw and Matroska files. On USB, the FiiO KA15 matched every PCM rate tested, from 44.1 to 768 kHz, and ran at all three DoP carrier rates for DSD64 through DSD256.
 
-These were **Vespertine 1.5 test builds**. The final output fixes came later. These results do not cover the final 1.5 build. The [device notes](DEVICES.md) also record earlier tests.
+These runs used **Vespertine 1.5 test builds** from before the last output fixes. The [device notes](DEVICES.md) also record earlier tests.
 
 **Passthrough** sends the file’s compressed audio to the receiver. **Keep speakers in place** arrives in 1.5 and is off by default. It packs eligible PCM into a new TrueHD stream with a speaker map. The encoder preserves the rendered 24-bit samples after processing and any rate conversion. We tested this option on the Pioneer. The Onkyo trials used TrueHD files encoded ahead of time.
 
@@ -82,7 +82,19 @@ The [USB readback](receiver-tests/ka15.csv) shows the stereo carrier running und
 | dsd64.dsf | DSD64 over DoP | Running at 176.4 kHz, 32-bit |
 | dsd128.dsf | DSD128 over DoP | Running at 352.8 kHz, 32-bit |
 | dsd256.dsf | DSD256 over DoP | Running at 705.6 kHz, 32-bit |
+| pcm-44100-16.flac | 16-bit PCM | Running at 44.1 kHz, 16-bit |
+| pcm-48000-24.flac | 24-bit PCM | Running at 48 kHz, 32-bit |
+| pcm-88200-24.flac | 24-bit PCM | Running at 88.2 kHz, 32-bit |
 | pcm-96000-24.flac | 24-bit PCM | Running at 96 kHz, 32-bit |
+| pcm-176400-24.flac | 24-bit PCM | Running at 176.4 kHz, 32-bit |
+| pcm-192000-24.flac | 24-bit PCM | Running at 192 kHz, 32-bit |
+| pcm-352800-24.flac | 24-bit PCM | Running at 352.8 kHz, 32-bit |
+| pcm-384000-24.flac | 24-bit PCM | Running at 384 kHz, 32-bit |
+| pcm-705600-32.wav | 32-bit PCM | Running at 705.6 kHz, 32-bit |
+| pcm-768000-32.wav | 32-bit PCM | Running at 768 kHz, 32-bit |
+| pcm-96000-32f.wav | 32-bit float PCM | Running at 96 kHz, 32-bit |
+
+All ten sample rates from 44.1 to 768 kHz matched their files. In a separate run, **20 of 20** random changes among 13 PCM and DSD files ended at the right rate.
 
 ## Scope and repeat checks
 

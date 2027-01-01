@@ -51,11 +51,11 @@ const atmos: FormatGuide = {
   description: 'How to play Dolby Atmos music files you own on a Mac: Dolby Digital Plus with Atmos (.ec3, .m4a, .mp4) through macOS’s renderer or rendered to 7.1.4, TrueHD Atmos and AC-4, on AirPods, speakers or a receiver.',
   crumb: 'Dolby Atmos music on a Mac',
   summary: 'how to play Dolby Atmos music files you own on a Mac: Dolby Digital Plus with Atmos, TrueHD Atmos and AC-4, on AirPods, speakers or an AV receiver, and the limits',
-  answer: 'Vespertine plays unprotected Dolby Digital Plus Atmos files through macOS or its own 7.1.4 renderer for supported 48 kHz streams. The public download plays the TrueHD Atmos channel bed. Local rendering of supported TrueHD Atmos objects and Bedhold recovery arrive in 1.5. Two receivers recognized standard Dolby Digital Plus 5.1 in prerelease tests. Receiver decoding of Atmos objects remains unverified.',
+  answer: 'To play Dolby Atmos music files you own on a Mac, you need a player that opens them: Apple documents Dolby Atmos in the Music app for the Apple Music catalog. Vespertine (free, open source, macOS 14.4 or later) plays Dolby Digital Plus with Atmos (.ec3, .m4a, .mp4) either through macOS’s own object renderer (Spatial Audio on AirPods, height channels on a multichannel device) or rendered by Vespertine itself to 7.1.4 with OpenJOC (supported 48 kHz streams); it plays the lossless channel bed of Dolby TrueHD Atmos (rendering its objects locally arrives in 1.5), and plays Dolby AC-4 experimentally. Choose the renderer in Settings › Playback › Surround formats › Dolby Atmos. With "Send Dolby and DTS to a receiver (bitstream)" on, Dolby Digital Plus goes to an HDMI receiver untouched; an Onkyo TX-NR717 and a Pioneer SC-81 both recognized Dolby Digital Plus 5.1 in 1.5 test builds. DRM-protected files, such as Apple Music downloads, do not play.',
   ogAlt,
   eyebrow: 'Dolby Atmos on a Mac',
   h1: 'Play your own Dolby Atmos music on a Mac.',
-  lede: 'Vespertine plays Dolby Digital Plus with Atmos through macOS or renders it to 7.1.4 on the Mac. The public download plays the lossless bed of TrueHD Atmos. Local rendering of supported TrueHD Atmos objects arrives in 1.5.',
+  lede: 'To play Dolby Atmos music files you own on a Mac, you need a player that opens them: Apple documents Dolby Atmos in the Music app for the Apple Music catalog. Vespertine, a free and open-source Mac music player, plays Dolby Digital Plus with Atmos through macOS’s own object renderer or renders it to 7.1.4 itself, plays the lossless bed of TrueHD Atmos, and plays Dolby AC-4 experimentally.',
 
   need: {
     title: 'What you need',
@@ -153,7 +153,7 @@ const atmos: FormatGuide = {
     },
     {
       q: 'Does it play Dolby AC-4?',
-      a: `Experimentally. Vespertine plays AC-4 and renders Dolby Atmos objects locally. A-JOC mixes render to 7.1.4 and Immersive Stereo plays as stereo. <a href="${links.ac4Post}">AC-4 formats and limits</a>.`,
+      a: `Experimentally. Vespertine is one of the first Mac music players to play AC-4 and render Dolby Atmos objects locally. A-JOC mixes render to 7.1.4 and Immersive Stereo plays as stereo. <a href="${links.ac4Post}">AC-4 formats and limits</a>.`,
     },
     {
       q: 'Is Vespertine made or licensed by Dolby?',
@@ -169,11 +169,11 @@ const truehd: FormatGuide = {
   description: 'Play Dolby TrueHD and DTS-HD Master Audio music on a Mac, lossless: .thd, .mka, .dts, .dtshd and Blu-ray .m2ts streams, to a receiver over HDMI, a stereo DAC or AirPods. Free and open source.',
   crumb: 'TrueHD and DTS-HD on a Mac',
   summary: 'how to play Dolby TrueHD and DTS-HD Master Audio files on a Mac losslessly, from .thd, .mka, .dts and Blu-ray .m2ts files, to a receiver, a DAC or AirPods, and the limits',
-  answer: 'Vespertine decodes Dolby TrueHD, MLP and DTS-HD Master Audio losslessly on a Mac. It plays .thd, .mlp, .mka, .dts and .dtshd files and selectable streams in Blu-ray .m2ts files. Use multichannel PCM over HDMI, Spatial Audio on AirPods or a stereo downmix. TrueHD passthrough on HDMI outputs listed as mtat arrives in 1.5. Both the Onkyo TX-NR717 and Pioneer SC-81 recognized TrueHD in 1.5 tests. DTS-HD Master Audio goes to the receiver as decoded PCM. No Blu-ray menus or playlists.',
+  answer: 'To play Dolby TrueHD or DTS-HD Master Audio music on a Mac, you need a player that decodes them: Apple’s HDMI passthrough list for the Mac names Dolby Digital, Dolby Digital Plus and Dolby Atmos in E-AC-3, and neither TrueHD nor DTS. Vespertine (free, open source, macOS 14.4 or later) decodes Dolby TrueHD, MLP and DTS-HD Master Audio losslessly from .thd, .mlp, .mka, .dts and .dtshd files and from selectable streams in Blu-ray .m2ts files, and plays them as multichannel PCM to an AV receiver over HDMI, as Spatial Audio on AirPods, or as a stereo downmix; lossless playback can be bit-perfect. TrueHD Atmos and DTS:X play their channel bed; rendering supported TrueHD Atmos objects arrives in 1.5. TrueHD can go to a receiver untouched where macOS offers a TrueHD format, and 1.5 adds the mtat format. In test builds, an Onkyo TX-NR717 and a Pioneer SC-81 both recognized it; DTS-HD Master Audio passthrough is not supported. No Blu-ray menus or playlists.',
   ogAlt,
   eyebrow: 'TrueHD and DTS-HD on a Mac',
   h1: 'Dolby TrueHD and DTS-HD Master Audio on a Mac, lossless.',
-  lede: 'Vespertine decodes TrueHD and DTS-HD Master Audio losslessly on a Mac. TrueHD passthrough on HDMI outputs listed as mtat arrives in 1.5. In test builds, the Onkyo TX-NR717 and Pioneer SC-81 both recognized TrueHD.',
+  lede: 'To play Dolby TrueHD or DTS-HD Master Audio music on a Mac, you need a player that decodes them: Apple’s HDMI passthrough list for the Mac names Dolby Digital, Dolby Digital Plus and Atmos in Dolby Digital Plus, and neither TrueHD nor DTS. Vespertine, a free and open-source Mac music player, decodes both losslessly from .thd, .mka, .dts and .dtshd files and from Blu-ray .m2ts streams, and plays every channel to a receiver, a DAC or AirPods.',
 
   need: {
     title: 'What you need',
@@ -285,7 +285,7 @@ const sacd: FormatGuide = {
   description: 'Play SACD ISO images and DSD files on a Mac: straight from the image, stereo and multichannel, DSF and DFF from DSD64 to DSD512, as DoP to your DAC or converted to PCM. Free and open source.',
   crumb: 'SACD ISO and DSD on a Mac',
   summary: 'how to play SACD ISO images and DSF and DFF files on a Mac, stereo and multichannel, as DoP or PCM, with the DACs it has been tried on',
-  answer: 'Vespertine plays SACD images, DSF, DSDIFF and DSD in WavPack. A compatible USB DAC can take DSD over DoP. On the FiiO KA15, 1.5 test builds ran the DSD64, DSD128 and DSD256 carriers at 176.4, 352.8 and 705.6 kHz. The Pioneer SC-81 reported 176.4 kHz PCM for a DSD64 5.1 file over HDMI with packing off.',
+  answer: 'To play SACD ISO images and DSD files on a Mac, you need a player that reads them and a way to get DSD to your DAC: packed as DoP if the DAC decodes it, otherwise converted to PCM. Vespertine (free, open source, macOS 14.4 or later) plays SACD ISO images straight from the image, stereo and multichannel areas, DST-compressed or plain, each song listed once with its stereo and 5.1 versions; DSF and DSDIFF (.dff) files from DSD64 to DSD512; and DSD in WavPack. DoP is turned on per DAC ("DSD over PCM (DoP)" in the output panel; on from the start for DACs on its known list). DoP works up to DSD256 on a Fosi Audio ZD3 and a FiiO KA15 and up to DSD128 on a FiiO K11 (developer reports, plus a USB readback on the KA15). Over HDMI, DSD goes out as PCM: a Pioneer SC-81 reported 176.4 kHz for a DSD64 5.1 file; DSD512 over DoP is untested on hardware. SACD images are tested with synthesized images.',
   ogAlt,
   eyebrow: 'SACD ISO and DSD on a Mac',
   h1: 'SACD ISO and DSD on a Mac, straight from the image.',
@@ -397,11 +397,11 @@ const surround: FormatGuide = {
   description: 'Play 5.1 and 7.1 music on a Mac: multichannel FLAC, WAV and ALAC, SACD 5.1, DTS CDs and Blu-ray audio, to an AV receiver over HDMI, a multichannel interface, or AirPods with Spatial Audio. Free and open source.',
   crumb: 'Surround music on a Mac',
   summary: 'how to play 5.1 and 7.1 music on a Mac (multichannel FLAC, SACD 5.1, DTS CDs) to an AV receiver, a multichannel interface or AirPods with Spatial Audio, and what has been tested',
-  answer: 'Vespertine plays 5.1 and 7.1 files on HDMI receivers, multichannel interfaces or AirPods. The Onkyo TX-NR717 and Pioneer SC-81 recognized Dolby Digital, Dolby Digital Plus and TrueHD in 1.5 test builds. The Pioneer matched all 18 inputs in each of three passes. Keep speakers in place arrives in 1.5 for compatible TrueHD receivers.',
+  answer: 'To play 5.1 or 7.1 music on a Mac, you need a player that keeps every channel and sends each one to its speaker, or renders the mix for headphones. Vespertine (free, open source, macOS 14.4 or later) plays multichannel FLAC, WAV, ALAC and AIFF, SACD 5.1, DTS CDs and DTS-WAV (detected and decoded to 5.1), Dolby Digital, TrueHD and DTS-HD; it sends each channel to its own output channel on an AV receiver or multichannel interface, renders surround as Apple Spatial Audio on AirPods (head-tracked where macOS provides it), or folds it to stereo on a stereo DAC. Channel-for-channel output over HDMI was checked with a capture on one AV receiver (Onkyo TX-NR717, 5.1, unchanged samples at matched rates to 192 kHz) and a Pioneer SC-81 named the right input for all 18 test files in each of three settings (1.5 test builds). Multichannel USB DACs are untested. Dolby Digital, Dolby Digital Plus and DTS-CD can be sent to a receiver as a bitstream.',
   ogAlt,
   eyebrow: 'Surround music on a Mac',
   h1: 'Surround music on a Mac: to a receiver, speakers or AirPods.',
-  lede: 'Play multichannel FLAC, SACD 5.1, DTS CDs, TrueHD and DTS-HD over HDMI or listen with Spatial Audio on AirPods. In 1.5 test builds, the Pioneer SC-81 identified all 18 inputs with passthrough, with packing enabled and with both options off.',
+  lede: 'To play 5.1 or 7.1 music on a Mac, you need a player that keeps every channel and sends each one to its speaker, or renders the mix for headphones. Vespertine, a free and open-source Mac music player, plays multichannel FLAC, SACD 5.1, DTS CDs, TrueHD and DTS-HD, sends every channel to an AV receiver or multichannel interface, and plays surround as Spatial Audio on AirPods.',
 
   need: {
     title: 'What you need',

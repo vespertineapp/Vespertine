@@ -70,7 +70,7 @@
       ],
       "titleBrass": "en tu Mac.",
       "lede": "El reproductor para Mac gratuito y de código abierto para colecciones de música envolvente y en alta resolución. Imágenes de disco SACD y DVD-Video, DSD, CD DTS y archivos DTS-HD MA, TrueHD, AC-4 y Atmos comparten biblioteca con tus álbumes estéreo, con Audio espacial en AirPods (con seguimiento de la cabeza donde macOS lo ofrece). La corrección de sala mide tu sala con un micrófono USB y corrige cada altavoz; está desactivada hasta que la activas. Una ruta de señal muestra cada paso, del archivo a la salida. En inglés y {languages} idiomas más.",
-      "news": "Reproduce Dolby AC-4 y renderiza objetos Dolby Atmos en tu Mac (experimental).",
+      "news": "Uno de los primeros reproductores de música para Mac que reproducen Dolby AC-4 y renderizan por sí mismos objetos Dolby Atmos (experimental).",
       "newsLink": "Cómo funciona",
       "ask": "¿Te gusta?",
       "star": "Dale una estrella en GitHub",

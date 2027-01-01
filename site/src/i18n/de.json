@@ -70,7 +70,7 @@
       ],
       "titleBrass": "auf deinem Mac.",
       "lede": "Der kostenlose Open-Source-Player für Surround- und Hi-Res-Musiksammlungen auf dem Mac. SACD- und DVD-Video-Disc-Images, DSD, DTS-CDs sowie Dateien in DTS-HD MA, TrueHD, AC-4 und Atmos teilen sich eine Mediathek mit deinen Stereoalben, und auf AirPods gibt es 3D-Audio (mit Kopfbewegungserkennung, wo macOS sie bietet). Die Raumkorrektur misst deinen Raum mit einem USB-Mikrofon ein und korrigiert jeden Lautsprecher; sie bleibt aus, bis du sie einschaltest. Ein Signalweg zeigt jeden Schritt von der Datei bis zur Ausgabe. Auf Englisch und in {languages} weiteren Sprachen.",
-      "news": "Dolby AC-4 abspielen und Dolby Atmos-Objekte direkt auf dem Mac rendern (experimentell).",
+      "news": "Einer der ersten Musikplayer für den Mac, die Dolby AC-4 abspielen und Dolby-Atmos-Objekte selbst rendern (experimentell).",
       "newsLink": "So funktioniert es",
       "ask": "Gefällt’s dir?",
       "star": "Auf GitHub einen Stern geben",
