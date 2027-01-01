@@ -88,6 +88,8 @@ final class PlayerController {
     private(set) var systemRendering: SystemRendering?
     /// The channels of the bed decoded beside the output while macOS renders Atmos or a receiver decodes a bitstream.
     private(set) var bedMeters: BedMeterLayout?
+    /// A receiver gets the song as a bitstream and its channels couldn't be decoded beside it: the meters say so.
+    private(set) var bedMetersUnavailable = false
     /// The speed the music plays at right now (1 = as recorded; a glide to a new speed shows on its way). The playhead,
     /// Now Playing and the Vinyl visualizer's platter move at it.
     private(set) var playbackSpeed: Double = 1
@@ -916,6 +918,7 @@ final class PlayerController {
         signalPath = nil
         systemRendering = nil
         bedMeters = nil
+        bedMetersUnavailable = false
         channelLevels = []
         shares.skipped(to: entry.track, upcoming: upcoming.map(\.track))
         let described = trackInfo(for: entry.track)
@@ -1357,6 +1360,7 @@ final class PlayerController {
             reportServerAnswering(snap)
             if systemRendering != snap.systemRendering { systemRendering = snap.systemRendering }
             if bedMeters != snap.bedMeters { bedMeters = snap.bedMeters }
+            if bedMetersUnavailable != snap.bedMetersUnavailable { bedMetersUnavailable = snap.bedMetersUnavailable }
             if abs(playbackSpeed - snap.playbackSpeed) > 0.0005 {
                 let settled = abs(snap.playbackSpeed - PlaybackSpeed.rounded(snap.playbackSpeed)) < 0.0005
                 playbackSpeed = snap.playbackSpeed
@@ -1388,7 +1392,9 @@ final class PlayerController {
             let peaks = engine.takeChannelPeaks()
             if channelLevels.count != peaks.count { channelLevels = peaks }
             else { channelLevels = zip(channelLevels, peaks).map { max($1, $0 * 0.82) } }
-        } else if state == .playing, requested == nil, let path = signalPath, path.plan.channels > 2 || path.source.channels > 2 {
+        } else if state == .playing, requested == nil, let path = signalPath, path.plan.mode != .bitstream,
+                  path.plan.channels > 2 || path.source.channels > 2 {
+            // Not a bitstream's: the channels sent are IEC 61937 bursts, whose levels say nothing (the bed above is its meters).
             let peaks = engine.takeChannelPeaks()
             if channelLevels.count != peaks.count { channelLevels = peaks }
             else { channelLevels = zip(channelLevels, peaks).map { max($1, $0 * 0.82) } }

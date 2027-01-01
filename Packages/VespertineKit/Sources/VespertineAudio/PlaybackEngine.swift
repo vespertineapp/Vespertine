@@ -52,6 +52,9 @@ public struct EngineSnapshot: Sendable {
     /// The channels of the bed Vespertine decodes beside the output while macOS renders the track or a receiver gets it
     /// as a bitstream (the meters' own channels then; `takeChannelPeaks` reads their levels). nil otherwise.
     public var bedMeters: BedMeterLayout?
+    /// A receiver gets the track as a bitstream and the decode beside it for the meters has failed: there are no channels to
+    /// show, and the meters say so rather than stand still.
+    public var bedMetersUnavailable = false
     /// The speed the music plays at right now (1 = as recorded): where a glide to a new speed has got to, and 1 while the
     /// speed chosen can't be applied. The playhead moves through the song at this rate.
     public var playbackSpeed: Double = 1
@@ -239,6 +242,12 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// test that has just made the engine sets it: a closure is two words, and a read between their two writes calls one
     /// closure's code with the other's context (ThreadSanitizer: SceneMixLatencyTests, 31 Dec).
     private let testHooksLock = NSLock()
+    /// For tests: the reader the meters' decode beside a bitstream uses, for a start at the given second, instead of the file's.
+    var bedReaderForTesting: (@Sendable (TimeInterval) throws -> BedReading)? {
+        get { testHooksLock.withLock { bedReaderHook } }
+        set { testHooksLock.withLock { bedReaderHook = newValue } }
+    }
+    private var bedReaderHook: (@Sendable (TimeInterval) throws -> BedReading)?
     /// For tests: the output session now, and the item the engine thread has been given to play.
     var currentSessionForTesting: OutputSession? { sessionLock.withLock { session } }
 
@@ -774,7 +783,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     public func takeChannelPeaks() -> [Float] {
         sessionLock.lock(); defer { sessionLock.unlock() }
         // macOS renders, or a receiver decodes: the bed decoded beside the output, in the order of `bedMeters`.
-        if let systemTap { return systemTap.takeChannelPeaks() ?? [] }
+        if let systemTap { return systemTap.failed ? [] : systemTap.takeChannelPeaks() ?? [] }
         guard let session else { return [] }
         return session.takePeaks(channels: min(session.plan.channels, Int(NRT_METER_CHANNELS)))
     }
@@ -1800,7 +1809,8 @@ public final class PlaybackEngine: @unchecked Sendable {
         dropBitstreamMeter()
         sessionLock.lock()
         let shared = shared
-        let source = BedMeterSource(decoder: SystemBedDecoder(decodingWith: url, item: item), tapping: visualizerTap, metering: meterTap,
+        let decoder = bedReaderForTesting.map { SystemBedDecoder(makeReader: $0) } ?? SystemBedDecoder(decodingWith: url, item: item)
+        let source = BedMeterSource(decoder: decoder, tapping: visualizerTap, metering: meterTap,
                                     position: { shared.withLock { $0.snapshot.position } })
         bitstreamMeter = (item.id, source)
         systemTap = source
@@ -3259,8 +3269,10 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         sessionLock.lock()
         let bedLabels = systemTap?.channelLabels
+        // A bitstream's meters have only the decode beside it: when that fails, the meters say so.
+        let bedFailed = bitstreamMeter != nil && systemTap?.failed == true
         sessionLock.unlock()
-        let bed = bedLabels.map(BedMeterLayout.init(labels:))
+        let bed = bedFailed ? nil : bedLabels.map(BedMeterLayout.init(labels:))
         let sourceItem = segment?.item ?? system?.item
         let localSource = sourceItem.flatMap { item -> URL? in
             guard stagedFolder == nil else { return nil }
@@ -3278,6 +3290,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             }
             s.snapshot.systemRendering = system?.rendering
             s.snapshot.bedMeters = bed
+            s.snapshot.bedMetersUnavailable = bedFailed
             s.snapshot.signalPath = path
             if path?.sceneMix != nil {
                 s.snapshot.signalPath?.sceneMix = s.sceneMix

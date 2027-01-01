@@ -337,6 +337,87 @@ struct BedMeterTests {
         #expect(source.channelLabels.map(BedMeterLayout.init(labels:))?.layout == "5.1")
     }
 
+    // MARK: Sent to a receiver untouched
+
+    /// Plays `name` through the engine to a simulated HDMI receiver that takes it untouched (`trueHD`: one that lists TrueHD
+    /// at 192 kHz on 8 channels too), and returns the bed the engine names for the meters and the highest level each meter
+    /// reached while the song played, with the plan it played on.
+    private static func receiverMeters(_ name: String, trueHD: Bool = false) throws -> (plan: OutputPlan?, bed: BedMeterLayout?, peaks: [Float]) {
+        let encoded = trueHD ? [TrueHDOutputTests.mat(192_000, channels: 8)] : nil
+        let device = OutputDevice(id: 4260, uid: "sim-receiver", name: "Receiver", manufacturer: "", modelUID: nil,
+                                  transport: .hdmi, nominalSampleRate: 48_000, capabilities: TrueHDOutputTests.receiver(encoded),
+                                  hasHardwareVolume: false, isDefault: true)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        engine.outputListing = { [device] }
+        engine.sessionFactory = { _, plan in try OutputSession(simulating: plan, rate: plan.deviceSampleRate, bufferFrames: 512) }
+        var settings = EngineSettings()
+        settings.deviceUID = device.uid
+        settings.bitstreamDeviceUIDs = [device.uid]
+        engine.update(settings: settings)
+        engine.play(PlayableItem(url: fixture(name)))
+        var highest: [Float] = []
+        var plan: OutputPlan?, bed: BedMeterLayout?
+        let deadline = Date().addingTimeInterval(20)
+        repeat {
+            Thread.sleep(forTimeInterval: 0.03)
+            let snapshot = engine.snapshot
+            if snapshot.state == .playing { plan = snapshot.signalPath?.plan ?? plan; bed = snapshot.bedMeters ?? bed }
+            let peaks = engine.takeChannelPeaks()
+            if highest.count != peaks.count, !peaks.isEmpty { highest = peaks }
+            else if !peaks.isEmpty { highest = zip(highest, peaks).map(max) }
+            if snapshot.state == .stopped, plan != nil { break }
+        // Until the bed is named too: the peaks are read straight from the decode, the snapshot names the bed a beat later.
+        } while Date() < deadline && !(bed != nil && highest.count == 6 && highest.allSatisfy { $0 > 0.01 })
+        return (plan, bed, highest)
+    }
+
+    @Test("Sent to a receiver untouched, the song's six channels still move the meters", arguments: [
+        "dts-tones.dts", "dts-tones.mka", "dolby-digital-plus-tones.ec3", "dolby-digital-tones.ac3",
+    ])
+    func receiverBitstreamMeters(name: String) throws {
+        let (plan, bed, peaks) = try Self.receiverMeters(name)
+        #expect(plan?.mode == .bitstream, "\(name): \(plan?.reason ?? "never played")")
+        #expect(bed?.layout == "5.1", "\(name)")
+        #expect(peaks.count == 6 && peaks.allSatisfy { $0 > 0.01 }, "\(name): \(peaks)")
+    }
+
+    @Test("When the decode beside the bitstream fails, the snapshot says the meters can't be shown, and names no channels")
+    func receiverMetersUnavailable() throws {
+        struct Refused: Error {}
+        let device = OutputDevice(id: 4262, uid: "sim-receiver", name: "Receiver", manufacturer: "", modelUID: nil,
+                                  transport: .hdmi, nominalSampleRate: 48_000, capabilities: TrueHDOutputTests.receiver(nil),
+                                  hasHardwareVolume: false, isDefault: true)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        engine.outputListing = { [device] }
+        engine.sessionFactory = { _, plan in try OutputSession(simulating: plan, rate: plan.deviceSampleRate, bufferFrames: 512) }
+        engine.bedReaderForTesting = { _ in throw Refused() }
+        var settings = EngineSettings()
+        settings.deviceUID = device.uid
+        settings.bitstreamDeviceUIDs = [device.uid]
+        engine.update(settings: settings)
+        engine.play(PlayableItem(url: fixture("dolby-digital-tones.ac3")))
+        var seen: EngineSnapshot?
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline {
+            let s = engine.snapshot
+            if s.state == .playing, s.signalPath?.plan.mode == .bitstream, s.bedMetersUnavailable { seen = s; break }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        let snapshot = try #require(seen, "the failed decode was never reported")
+        #expect(snapshot.bedMeters == nil)
+        #expect(engine.takeChannelPeaks().isEmpty)
+    }
+
+    @Test("TrueHD sent to a receiver untouched moves the meters too")
+    func receiverTrueHDMeters() throws {
+        let (plan, bed, peaks) = try Self.receiverMeters("truehd-tones.mka", trueHD: true)
+        #expect(plan?.mode == .bitstream, "\(plan?.reason ?? "never played")")
+        #expect(bed?.layout == "5.1")
+        #expect(peaks.count == 6 && peaks.allSatisfy { $0 > 0.01 }, "\(peaks)")
+    }
+
     // MARK: The output isn't touched
 
     /// What macOS's renderer was handed for the fixture: a digest of every compressed buffer, and whether it took them all.

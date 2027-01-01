@@ -144792,6 +144792,275 @@
         }
       }
     },
+    "No channel meters for this song: the receiver decodes it, and Vespertine couldn’t decode it again here to measure its channels. What the receiver gets is untouched.": {
+      "comment": "Inspector, where the channel meters would be: a Dolby or DTS bitstream goes to an AV receiver, and the second decode used only for the meters failed.",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ለዚህ ዘፈን የቻናል መለኪያዎች የሉም፦ ተቀባዩ ዲኮድ ያደርገዋል፣ እና Vespertine ቻናሎቹን ለመለካት እዚህ እንደገና ዲኮድ ማድረግ አልቻለም። ተቀባዩ የሚያገኘው ሳይነካ ነው።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مقاييس للقنوات لهذه الأغنية: جهاز الاستقبال يفك ترميزها، ولم يتمكن Vespertine من فك ترميزها مرة أخرى هنا لقياس قنواتها. ما يستلمه جهاز الاستقبال دون تعديل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই গানের জন্য কোনো চ্যানেল মিটার নেই: রিসিভার এটি ডিকোড করে, আর Vespertine এর চ্যানেলগুলো মাপতে এখানে আবার ডিকোড করতে পারেনি। রিসিভার যা পায় তা অপরিবর্তিত।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U této skladby nejsou měřiče kanálů: dekóduje ji přijímač a Vespertine ji zde nedokázal dekódovat znovu, aby změřil její kanály. To, co dostává přijímač, zůstává nedotčené."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen kanalmålere til denne sang: receiveren afkoder den, og Vespertine kunne ikke afkode den igen her for at måle dens kanaler. Det, receiveren får, er uberørt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Kanalanzeigen für diesen Song: Der Receiver dekodiert ihn, und Vespertine konnte ihn hier nicht erneut dekodieren, um seine Kanäle zu messen. Was der Receiver bekommt, bleibt unverändert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν υπάρχουν μετρητές καναλιών για αυτό το τραγούδι: το αποκωδικοποιεί ο δέκτης, και το Vespertine δεν μπόρεσε να το αποκωδικοποιήσει ξανά εδώ για να μετρήσει τα κανάλια του. Ό,τι λαμβάνει ο δέκτης μένει ανέγγιχτο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay medidores de canales para esta canción: el receptor la decodifica y Vespertine no pudo decodificarla de nuevo aquí para medir sus canales. Lo que recibe el receptor no se modifica."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای این آهنگ نمایشگر کانال وجود ندارد: گیرنده آن را رمزگشایی می‌کند و Vespertine نتوانست آن را اینجا دوباره رمزگشایی کند تا کانال‌هایش را اندازه بگیرد. آنچه گیرنده دریافت می‌کند دست‌نخورده است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tälle kappaleelle ei ole kanavamittareita: vastaanotin purkaa sen, eikä Vespertine pystynyt purkamaan sitä täällä uudelleen kanavien mittaamiseksi. Vastaanottimen saama data pysyy koskemattomana."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walang channel meter para sa kantang ito: ang receiver ang nagde-decode nito, at hindi ito na-decode muli ng Vespertine dito para sukatin ang mga channel nito. Hindi nagagalaw ang natatanggap ng receiver."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d’indicateurs de canaux pour ce morceau : le récepteur le décode, et Vespertine n’a pas pu le décoder de nouveau ici pour mesurer ses canaux. Ce que reçoit le récepteur reste intact."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ ગીત માટે કોઈ ચેનલ મીટર નથી: રિસીવર તેને ડિકોડ કરે છે, અને Vespertine તેની ચેનલો માપવા માટે તેને અહીં ફરી ડિકોડ કરી શક્યું નહીં. રિસીવરને જે મળે છે તે અસ્પૃશ્ય રહે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Babu mitocin tashoshi don wannan waƙar: na'urar karɓa ce ke warware ta, kuma Vespertine bai iya sake warware ta a nan don auna tashoshinta ba. Abin da na'urar karɓa ke samu ba a taɓa shi ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין מדי ערוצים לשיר הזה: המקלט מפענח אותו, ו‑Vespertine לא הצליח לפענח אותו שוב כאן כדי למדוד את הערוצים שלו. מה שהמקלט מקבל נשאר ללא שינוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस गाने के लिए कोई चैनल मीटर नहीं: रिसीवर इसे डिकोड करता है, और Vespertine इसके चैनल मापने के लिए इसे यहाँ फिर से डिकोड नहीं कर सका। रिसीवर को जो मिलता है वह अछूता रहता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ehhez a dalhoz nincsenek csatornamérők: a vevő dekódolja, és a Vespertine nem tudta itt újra dekódolni a csatornái méréséhez. Amit a vevő kap, érintetlen marad."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada meter kanal untuk lagu ini: receiver yang mendekodenya, dan Vespertine tidak dapat mendekodenya lagi di sini untuk mengukur kanalnya. Yang diterima receiver tetap utuh."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun indicatore dei canali per questo brano: lo decodifica il ricevitore, e Vespertine non è riuscito a decodificarlo di nuovo qui per misurarne i canali. Ciò che riceve il ricevitore resta intatto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この曲のチャンネルメーターはありません。デコードはレシーバーが行い、Vespertine はチャンネルを測るためにここでもう一度デコードできませんでした。レシーバーに送られるデータはそのままです。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಈ ಹಾಡಿಗೆ ಚಾನಲ್ ಮೀಟರ್‌ಗಳಿಲ್ಲ: ರಿಸೀವರ್ ಅದನ್ನು ಡಿಕೋಡ್ ಮಾಡುತ್ತದೆ, ಮತ್ತು ಅದರ ಚಾನಲ್‌ಗಳನ್ನು ಅಳೆಯಲು Vespertine ಅದನ್ನು ಇಲ್ಲಿ ಮತ್ತೆ ಡಿಕೋಡ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ. ರಿಸೀವರ್ ಪಡೆಯುವುದು ಬದಲಾಗದೆ ಉಳಿಯುತ್ತದೆ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 곡에는 채널 미터가 없습니다. 디코딩은 리시버가 하며, Vespertine은 채널을 측정하기 위해 여기서 다시 디코딩하지 못했습니다. 리시버가 받는 데이터는 그대로입니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഈ പാട്ടിന് ചാനൽ മീറ്ററുകളില്ല: റിസീവറാണ് ഇത് ഡീകോഡ് ചെയ്യുന്നത്, ഇതിന്റെ ചാനലുകൾ അളക്കാൻ Vespertine-ന് ഇവിടെ വീണ്ടും ഡീകോഡ് ചെയ്യാനായില്ല. റിസീവറിന് ലഭിക്കുന്നത് മാറ്റമില്ലാതെ തുടരുന്നു."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या गाण्यासाठी चॅनेल मीटर नाहीत: रिसीव्हर ते डिकोड करतो, आणि त्याचे चॅनेल मोजण्यासाठी Vespertine ते येथे पुन्हा डिकोड करू शकले नाही. रिसीव्हरला जे मिळते ते अबाधित राहते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiada meter saluran untuk lagu ini: penerima yang menyahkodnya, dan Vespertine tidak dapat menyahkodnya sekali lagi di sini untuk mengukur salurannya. Apa yang diterima oleh penerima kekal tidak disentuh."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen kanalmålere for denne sangen: receiveren dekoder den, og Vespertine klarte ikke å dekode den på nytt her for å måle kanalene. Det receiveren får, er urørt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen kanaalmeters voor dit nummer: de receiver decodeert het, en Vespertine kon het hier niet opnieuw decoderen om de kanalen te meten. Wat de receiver krijgt, blijft onaangeroerd."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਸ ਗੀਤ ਲਈ ਕੋਈ ਚੈਨਲ ਮੀਟਰ ਨਹੀਂ: ਰਿਸੀਵਰ ਇਸਨੂੰ ਡੀਕੋਡ ਕਰਦਾ ਹੈ, ਅਤੇ Vespertine ਇਸਦੇ ਚੈਨਲ ਮਾਪਣ ਲਈ ਇਸਨੂੰ ਇੱਥੇ ਦੁਬਾਰਾ ਡੀਕੋਡ ਨਹੀਂ ਕਰ ਸਕਿਆ। ਰਿਸੀਵਰ ਨੂੰ ਜੋ ਮਿਲਦਾ ਹੈ ਉਹ ਬਿਨਾਂ ਬਦਲਾਅ ਦੇ ਰਹਿੰਦਾ ਹੈ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak mierników kanałów dla tego utworu: dekoduje go amplituner, a Vespertine nie zdołał zdekodować go tu ponownie, by zmierzyć jego kanały. To, co dostaje amplituner, pozostaje nietknięte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há medidores de canais para esta música: o receiver a decodifica, e o Vespertine não conseguiu decodificá-la de novo aqui para medir seus canais. O que o receiver recebe fica intacto."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há medidores de canais para esta música: o recetor descodifica-a, e o Vespertine não conseguiu descodificá-la de novo aqui para medir os seus canais. O que o recetor recebe fica intacto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu există indicatoare de canale pentru această melodie: receiverul o decodează, iar Vespertine nu a putut-o decoda din nou aici pentru a-i măsura canalele. Ce primește receiverul rămâne neatins."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga kanalmätare för den här låten: receivern avkodar den, och Vespertine kunde inte avkoda den igen här för att mäta dess kanaler. Det receivern får är orört."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakuna mita za chaneli kwa wimbo huu: kipokezi ndicho kinachousimbua, na Vespertine haikuweza kuusimbua tena hapa ili kupima chaneli zake. Kile kipokezi kinachopokea hakijaguswa."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தப் பாடலுக்கு சேனல் மீட்டர்கள் இல்லை: ரிசீவர் அதை டிகோட் செய்கிறது, அதன் சேனல்களை அளக்க Vespertine-ஆல் அதை இங்கே மீண்டும் டிகோட் செய்ய முடியவில்லை. ரிசீவர் பெறுவது மாற்றமின்றி இருக்கும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ పాటకు ఛానల్ మీటర్లు లేవు: రిసీవర్ దాన్ని డీకోడ్ చేస్తుంది, దాని ఛానల్‌లను కొలవడానికి Vespertine దాన్ని ఇక్కడ మళ్లీ డీకోడ్ చేయలేకపోయింది. రిసీవర్ అందుకునేది మారదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีมาตรวัดช่องสัญญาณสำหรับเพลงนี้: เครื่องรับเป็นผู้ถอดรหัส และ Vespertine ไม่สามารถถอดรหัสซ้ำที่นี่เพื่อวัดช่องสัญญาณได้ สิ่งที่เครื่องรับได้รับไม่ถูกแตะต้อง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu şarkı için kanal göstergesi yok: şarkıyı alıcı çözüyor ve Vespertine kanallarını ölçmek için onu burada yeniden çözemedi. Alıcıya giden veri dokunulmadan kalır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для цієї пісні немає індикаторів каналів: її декодує ресивер, а Vespertine не зміг декодувати її тут ще раз, щоб виміряти канали. Те, що отримує ресивер, лишається незмінним."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس گانے کے لیے کوئی چینل میٹر نہیں: ریسیور اسے ڈی کوڈ کرتا ہے، اور Vespertine اس کے چینل ناپنے کے لیے اسے یہاں دوبارہ ڈی کوڈ نہیں کر سکا۔ ریسیور کو جو ملتا ہے وہ جوں کا توں رہتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có đồng hồ kênh cho bài hát này: bộ thu giải mã nó, và Vespertine không thể giải mã lại ở đây để đo các kênh. Những gì bộ thu nhận được vẫn nguyên vẹn."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這首歌沒有聲道電平表：由接收器解碼，而 Vespertine 未能在這裡再解碼一次來量度其聲道。接收器收到的內容保持不變。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这首歌没有声道电平表：由接收器解码，而 Vespertine 未能在这里再解码一次来测量其声道。接收器收到的内容保持不变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這首歌沒有聲道電平表：由接收器解碼，而 Vespertine 無法在這裡再解碼一次來測量其聲道。接收器收到的內容保持不變。"
+          }
+        }
+      }
+    },
     "Not the Same Song": {
       "comment": "Menu item and button: a song the library has as a file and on TIDAL was taken for one song by mistake; they become two songs.",
       "localizations": {
