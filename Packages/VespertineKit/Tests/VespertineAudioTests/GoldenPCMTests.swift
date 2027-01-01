@@ -214,6 +214,8 @@ enum GoldenCases {
     static let folder: URL = {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("vespertine-golden-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        // Every suite shares it until the run ends, so it goes then: it holds several hundred megabytes.
+        atexit { try? FileManager.default.removeItem(at: GoldenCases.folder) }
         return url
     }()
 

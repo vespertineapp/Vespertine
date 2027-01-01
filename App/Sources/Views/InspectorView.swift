@@ -219,13 +219,9 @@ struct StatusBadges: View {
     // What the status leaves out: "Converted from DSD" beside SPATIAL or a downmix.
     private var notices: some View { ForEach(path.renderer?.transport == .airPlay ? path.renderer?.stepBadges ?? [] : path.conversionBadges, id: \.self) { StatusBadge(text: $0, kind: .converted) } }
     private var status: some View { HStack(spacing: 8) { statusBadge; notices } }
+    // Shared or exclusive, and the rate and depth the device runs at, are said by the output chip below and by the
+    // signal path's last step; here they were a third time. Only what neither says stays.
     @ViewBuilder private var details: some View {
-        if let renderer = path.renderer {
-            StatusBadge(text: renderer.protocolName.localizedUppercase)
-        } else {
-            StatusBadge(text: path.applied.exclusive ? String(localized: "EXCLUSIVE") : String(localized: "SHARED", comment: "Badge: the output device is shared with other apps"))
-        }
-        StatusBadge(text: "\(path.applied.physicalBitDepth) / \(SampleRate.format(path.applied.sampleRate))")
         if let receivedFrom { StatusBadge(text: ReceiverText.chip(receivedFrom)) }
     }
 }
@@ -815,6 +811,8 @@ struct SpeakerSetupHint: View {
 /// Shown when nothing is playing: what the current device can do.
 struct IdleDevicePanel: View {
     @Environment(AppModel.self) private var model
+    /// The device's formats and controls, for whoever asks: a first look shows the device and what happens next.
+    @State private var showsDetails = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -827,27 +825,39 @@ struct IdleDevicePanel: View {
                         Text("\(d.profile.tag) · \(d.manufacturer)").font(Typeface.mono(10)).foregroundStyle(Palette.text3)
                     }
                 }
-                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
-                    GridRow { key("Sample rates"); val(d.capabilities.sampleRates.map { SampleRate.format($0) }.joined(separator: " · ") + " kHz") }
-                    GridRow { key("Bit depths"); val(bitDepths(d)) }
-                    GridRow { key("Channels"); val("\(d.capabilities.outputChannels)") }
-                    if d.capabilities.outputChannels > 2 {
-                        let speakers = d.speakerNames
-                        GridRow {
-                            key("Speakers")
-                            val(speakers.isEmpty ? String(localized: "Not set up") : "\(ChannelLayouts.name(channels: speakers.count)) · \(speakers.joined(separator: " "))")
+                Button { withAnimation(.easeOut(duration: 0.15)) { showsDetails.toggle() } } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.right").font(.system(size: 8, weight: .semibold))
+                            .rotationEffect(.degrees(showsDetails ? 90 : 0))
+                        Text("Details").font(Typeface.ui(11.5, weight: .medium))
+                    }
+                    .foregroundStyle(Palette.text2)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if showsDetails {
+                    Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+                        GridRow { key("Sample rates"); val(d.capabilities.sampleRates.map { SampleRate.format($0) }.joined(separator: " · ") + " kHz") }
+                        GridRow { key("Bit depths"); val(bitDepths(d)) }
+                        GridRow { key("Channels"); val("\(d.capabilities.outputChannels)") }
+                        if d.capabilities.outputChannels > 2 {
+                            let speakers = d.speakerNames
+                            GridRow {
+                                key("Speakers")
+                                val(speakers.isEmpty ? String(localized: "Not set up") : "\(ChannelLayouts.name(channels: speakers.count)) · \(speakers.joined(separator: " "))")
+                            }
                         }
+                        GridRow {
+                            key("Current rate")
+                            let rate = d.nominalSampleRate
+                            let carrier = !d.capabilities.supports(rate: rate) && d.capabilities.encodedFormats?.contains { $0.supports(rate: rate) } == true
+                            val(carrier ? String(localized: "\(SampleRate.format(rate)) kHz carrier") : "\(SampleRate.format(rate)) kHz")
+                        }
+                        GridRow { key("Volume"); val(d.hasHardwareVolume ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
+                                                              : model.settings.usesAppVolume(d.uid) ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
+                                                              : String(localized: "Fixed", comment: "The device's volume can't be changed")) }
+                        GridRow { key("DoP"); val(d.capabilities.supportsDoP ? String(localized: "Enabled", comment: "DoP is on") : String(localized: "Off", comment: "DoP is off")) }
                     }
-                    GridRow {
-                        key("Current rate")
-                        let rate = d.nominalSampleRate
-                        let carrier = !d.capabilities.supports(rate: rate) && d.capabilities.encodedFormats?.contains { $0.supports(rate: rate) } == true
-                        val(carrier ? String(localized: "\(SampleRate.format(rate)) kHz carrier") : "\(SampleRate.format(rate)) kHz")
-                    }
-                    GridRow { key("Volume"); val(d.hasHardwareVolume ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
-                                                          : model.settings.usesAppVolume(d.uid) ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
-                                                          : String(localized: "Fixed", comment: "The device's volume can't be changed")) }
-                    GridRow { key("DoP"); val(d.capabilities.supportsDoP ? String(localized: "Enabled", comment: "DoP is on") : String(localized: "Off", comment: "DoP is off")) }
                 }
                 if let note = d.profile.note {
                     Text(note).font(Typeface.ui(11.5)).foregroundStyle(Palette.text2).fixedSize(horizontal: false, vertical: true)

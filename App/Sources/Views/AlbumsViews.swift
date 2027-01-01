@@ -190,9 +190,10 @@ struct AlbumsGridView: View {
         let count = families.count
         if !filter.isEmpty { return String(localized: "\(count) of \(AlbumFamilies.group(base).count) albums") }
         guard isLibrary else { return String(localized: "\(count) albums") }
+        // The editions only when some albums have more than one; the songs are counted beside Songs in the sidebar.
         let s = model.library.libraryStats
-        return [String(localized: "\(count) albums"), String(localized: "\(s.albums) editions"),
-                String(localized: "\(s.tracks) tracks"), s.bytes.byteString].joined(separator: " · ")
+        guard s.albums != count else { return String(localized: "\(count) albums") }
+        return [String(localized: "\(count) albums"), String(localized: "\(s.albums) editions")].joined(separator: " · ")
     }
 }
 
