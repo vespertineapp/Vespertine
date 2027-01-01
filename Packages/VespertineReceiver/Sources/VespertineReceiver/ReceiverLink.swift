@@ -56,7 +56,11 @@ final class ControlSocket: ReceiverSocket {
         }
     }
 
-    func write(_ bytes: Data) { connection.send(content: bytes, completion: .idempotent) }
+    func write(_ bytes: Data) {
+        connection.send(content: bytes, completion: .contentProcessed { [weak connection] error in
+            if error != nil { connection?.cancel() }
+        })
+    }
     func close() { connection.cancel() }
     deinit { connection.cancel() }
 }
@@ -226,7 +230,10 @@ public final class ReceiverLink {
                 snapshot?.cancel()
                 lock?.cancel()
                 audioReady = false
-            } else if old.poweredOn == false { beginSnapshot() }
+            } else if old.poweredOn == false {
+                changedAt = .now
+                beginSnapshot()
+            }
         }
         if field == .input, old.input != replies.status.input { clearGesture() }
         if field == .volume { volumeReadback() }
@@ -272,14 +279,18 @@ public final class ReceiverLink {
     /// after reconnecting, or send another adjustment without receiver feedback.
     public func adjustVolume(from start: Double, by movement: Double) {
         let now = ContinuousClock.now
-        guard verified, replies.status.poweredOn == true, pending == nil, !waitingForVolume,
+        guard verified, audioReady, replies.status.poweredOn == true, pending == nil, !waitingForVolume,
               lastGesture.map({ $0.duration(to: now) >= .milliseconds(250) }) ?? true,
               replies.scale?.adjustment(start: start, current: replies.status.volumeDB, movement: movement) != nil else { return }
         lastGesture = now
         pending = (start, movement)
         volumeTimeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))
-            if !Task.isCancelled { self?.clearGesture() }
+            guard !Task.isCancelled, let self else { return }
+            // A missing acknowledgment leaves the actual level uncertain. Reconnect
+            // explicitly for a fresh snapshot, without repeating the write.
+            if self.waitingForVolume { self.fail(.disconnected) }
+            else { self.clearGesture() }
         }
         query(.volume)
     }

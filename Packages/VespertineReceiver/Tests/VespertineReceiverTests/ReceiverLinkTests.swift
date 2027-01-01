@@ -141,6 +141,35 @@ struct ReceiverLinkTests {
         #expect(link.state == .failed(.disconnected))
     }
 
+    @Test func uncertainVolumeIsNeverReplayed() async throws {
+        let server = FakeReceiver(.pioneer)
+        let link = server.link()
+        link.configure(enabled: true, hdmiName: "SC-81")
+        try await eventually { server.writes.last == "?AST" }
+        link.adjustVolume(from: -20, by: 30)
+        #expect(server.writes.last == "161VL")
+        try await eventually { link.state == .failed(.disconnected) }
+        link.adjustVolume(from: -20, by: 1)
+        link.configure(enabled: true, hdmiName: "SC-81")
+        try await eventually { server.writes.last == "?AST" }
+        #expect(server.writes.filter { $0.hasSuffix("VL") } == ["161VL"])
+        link.stop()
+    }
+
+    @Test func cancelPendingReadAcrossOutputSwitch() async throws {
+        let server = FakeReceiver(.pioneer)
+        let link = server.link()
+        link.configure(enabled: true, hdmiName: "SC-81")
+        try await eventually { server.writes.last == "?AST" }
+        server.ignoreVolume = true
+        link.adjustVolume(from: -20, by: 5)
+        #expect(server.writes.last == "?V")
+        let oldEvent = server.event
+        link.configure(enabled: false, hdmiName: "SC-81")
+        oldEvent?(.bytes(Data("VOL121\r\n".utf8)))
+        #expect(link.state == .off && server.writes.last == "?V")
+    }
+
     @Test func oneQueryAfterFormatSettles() async throws {
         let server = FakeReceiver(.onkyo)
         let link = server.link()

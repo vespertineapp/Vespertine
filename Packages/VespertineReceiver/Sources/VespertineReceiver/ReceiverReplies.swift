@@ -113,11 +113,12 @@ struct ReceiverReplies {
         case "NRI":
             guard value != "N/A" else { return nil }
             let info = ZoneInfo()
+            guard !value.contains("<!DOCTYPE"), !value.contains("<!ENTITY") else { throw ReceiverFailure.invalidReply }
             let parser = XMLParser(data: Data(value.utf8))
             parser.shouldResolveExternalEntities = false
             parser.delegate = info
             guard parser.parse(), let model = info.model else { throw ReceiverFailure.invalidReply }
-            status.model = model.uppercased()
+            status.model = model.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
             scale = info.scale
             return .identity
         case "PWR": status.poweredOn = ["01": true, "00": false][value]; return .power
