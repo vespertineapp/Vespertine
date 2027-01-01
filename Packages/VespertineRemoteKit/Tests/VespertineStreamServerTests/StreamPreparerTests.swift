@@ -54,6 +54,7 @@ private final class FakeTranscoder: StreamTranscoding, @unchecked Sendable {
         }
         g?.resume()
     }
+    func allowsOriginal(_ facts: StreamSourceFacts) async -> Bool { facts.id != 777 }
     func channelLabels(of request: StreamSourceFacts) async -> [UInt32]? { request.channels == 6 ? [1, 2, 3, 4, 5, 6] : nil }
 }
 
@@ -107,6 +108,13 @@ private func chunk(_ result: StreamPreparer.Read) -> StreamFrame? {
 }
 
 @Suite struct OriginalStreams {
+    @Test func refusedCarrierNeverOpensAsStereo() async throws {
+        let rig = try Rig.make(); defer { rig.cleanup() }
+        try rig.addFile(777, ext: "wav", bytes: 1000)
+        let reply = await rig.preparer.open(client: "a", id: 777, maxSampleRate: nil)
+        guard case .failed = reply else { Issue.record("A refused carrier reached the phone"); return }
+    }
+
     @Test func aRangeIsExactlyTheFilesBytes() async throws {
         let rig = try Rig.make(); defer { rig.cleanup() }
         let url = try rig.addFile(1, ext: "flac", bytes: 10_000)

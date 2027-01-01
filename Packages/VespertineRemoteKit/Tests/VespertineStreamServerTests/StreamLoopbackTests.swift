@@ -14,6 +14,7 @@ import VespertineRemoteClient
 @testable import VespertineStreamServer
 
 struct FlacMaker: StreamTranscoding {
+    func allowsOriginal(_ facts: StreamSourceFacts) async -> Bool { true }
     static let bytes = Data((0..<300_000).map { UInt8(truncatingIfNeeded: $0 &* 7 &+ 3) })
     func transcode(_ request: TranscodeRequest, to destination: URL, progress: @Sendable (Double) -> Void) async throws -> TranscodeResult {
         try Self.bytes.write(to: destination)

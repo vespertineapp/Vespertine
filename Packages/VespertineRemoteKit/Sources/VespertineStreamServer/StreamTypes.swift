@@ -140,6 +140,8 @@ public struct TranscodeFailure: Error, Sendable, Equatable {
 
 /// The Mac's decoders, as the stream channel uses them. The app implements it over VespertineAudio.
 public protocol StreamTranscoding: Sendable {
+    /// Check the file at open time, even for stereo songs indexed by older versions.
+    func allowsOriginal(_ facts: StreamSourceFacts) async -> Bool
     /// Writes a FLAC of the request to `destination` (which doesn't exist yet), reporting 0…1 as it goes.
     func transcode(_ request: TranscodeRequest, to destination: URL, progress: @Sendable (Double) -> Void) async throws -> TranscodeResult
     /// The speakers of a multichannel original's channels (Core Audio `AudioChannelLabel` values, in the file's order), if the

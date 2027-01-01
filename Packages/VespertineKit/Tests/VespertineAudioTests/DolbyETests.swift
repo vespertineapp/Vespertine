@@ -65,6 +65,7 @@ struct DolbyETests {
     func refused(bits: Int) throws {
         let url = try Self.wave(bits: bits)
         defer { try? FileManager.default.removeItem(at: url) }
+        #expect(!SourceInspector.allowsOriginal(url))
         let error = #expect(throws: SourceOpenerError.self) { _ = try SourceOpener.probe(url) }
         guard case .undecodable(.dolbyE, _)? = error else { Issue.record("\(String(describing: error))"); return }
         #expect(error?.localizedDescription.contains("Dolby E") == true)
@@ -82,6 +83,7 @@ struct DolbyETests {
     func ordinary(bits: Int) throws {
         let url = try Self.wave(bits: bits, bursts: false)
         defer { try? FileManager.default.removeItem(at: url) }
+        #expect(SourceInspector.allowsOriginal(url))
         #expect(try SourceOpener.probe(url).format.channels == 2)
     }
 

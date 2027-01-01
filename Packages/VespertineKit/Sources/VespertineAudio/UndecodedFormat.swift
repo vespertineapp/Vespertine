@@ -226,3 +226,14 @@ enum MP4 {
         return nil
     }
 }
+
+extension SourceInspector {
+    /// A library row can predate Dolby E detection. Never offer an unverified PCM carrier to another decoder.
+    public static func needsCarrierCheck(_ url: URL) -> Bool {
+        ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(url.pathExtension.lowercased())
+    }
+
+    public static func allowsOriginal(_ url: URL) -> Bool {
+        !needsCarrierCheck(url) || (try? inspectWithDuration(url)) != nil
+    }
+}
