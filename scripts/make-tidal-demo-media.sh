@@ -7,7 +7,7 @@
 #   aac/song.m4a            AAC-LC 320 kb/s, one file (TIDAL's High)
 #   covers/<n>.jpg          eight 640 x 640 gradients
 # Needs ffmpeg (FLAC, E-AC-3, the dash muxer and the gradients source) and afconvert.
-#   scripts/make-tidal-demo-media.sh ~/Workspace/scratch/tidal-demo-media
+#   scripts/make-tidal-demo-media.sh /tmp/tidal-demo-media
 set -euo pipefail
 (( $# == 1 )) || { print -u2 "usage: scripts/make-tidal-demo-media.sh <dir>"; exit 2; }
 OUT=${1:A}

@@ -1,6 +1,6 @@
 # Addendum to the iPhone plan: multichannel and Spatial Audio on AirPods Max
 
-Date: 2026-11-13. Addendum to `~/Workspace/scratch/2026-11-12-vt-ios-full/PLAN.md` (read that first). Planning and API research only; no iOS audio code has run on a device. Based on `szeremeta1/Vespertine` main at `cad7f47`.
+Date: 2026-11-13. Planning and API research only; no iOS audio code has run on a device. Based on `szeremeta1/Vespertine` main at `cad7f47`.
 
 Labels (as in the plan): **[repo]** read in the Vespertine code or docs. **[sdk]** read in the iPhoneOS 27.1 SDK headers on this hub (confirms the API exists and its documented behaviour, not how it sounds). **[known]** Apple platform behaviour I'm confident of. **[unverified]** needs a bench test on a real iPhone and real AirPods Max before we rely on it.
 
