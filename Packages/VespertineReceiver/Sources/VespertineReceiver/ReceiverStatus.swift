@@ -58,12 +58,16 @@ public struct ReceiverStatus: Equatable, Sendable {
 public struct ReceiverPlan: Equatable, Sendable {
     public let codec: ReceiverCodec
     public let rateHz: Int
+    /// The channels a receiver decodes without the objects: 8 for a 7.1 stream that also carries Atmos.
     public let channels: Int
+    /// The stream carries Atmos objects. Receivers that play them report Dolby Atmos.
+    public let atmos: Bool
 
-    public init(codec: ReceiverCodec, rateHz: Int, channels: Int) {
+    public init(codec: ReceiverCodec, rateHz: Int, channels: Int, atmos: Bool = false) {
         self.codec = codec
         self.rateHz = rateHz
         self.channels = channels
+        self.atmos = atmos
     }
 }
 
@@ -77,15 +81,17 @@ public enum ReceiverVerdict: Sendable, Equatable {
               plan.channels > 0, plan.rateHz > 0 else { return .unknown }
         if let port = report.audioPort, !port.uppercased().hasPrefix("HDMI") { return .unknown }
         let codecMatch: Bool?
-        if report.inputCodec == .atmos && [.trueHD, .dolbyDigitalPlus].contains(plan.codec) {
-            // Atmos by itself does not identify the underlying stream.
-            codecMatch = nil
+        let objects = report.inputCodec == .atmos && [.trueHD, .dolbyDigitalPlus].contains(plan.codec)
+        if objects {
+            // Atmos by itself does not identify the underlying stream, unless Atmos was sent.
+            codecMatch = plan.atmos ? true : nil
         } else {
             codecMatch = report.inputCodec.map { $0 == plan.codec }
         }
         // Compare exact nominal rates, including multiples within either clock family.
         let rateMatch = report.rateHz.map { $0 == plan.rateHz }
-        let countMatch = report.channelsIn.map { $0 == plan.channels }
+        // A receiver playing the objects counts their speakers, not the channels in the stream.
+        let countMatch = objects && plan.atmos ? true : report.channelsIn.map { $0 == plan.channels }
         let checks = [codecMatch, rateMatch, countMatch]
         if checks.allSatisfy({ $0 == true }) { return .confirmed }
         if elapsed >= .seconds(4), checks.contains(false),

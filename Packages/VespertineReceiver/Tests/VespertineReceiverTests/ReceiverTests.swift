@@ -193,6 +193,18 @@ struct VerdictTests {
         }
     }
 
+    /// An SC-81 decodes the 7.1 bed of an Atmos song and calls it TrueHD. An Atmos receiver names the objects.
+    @Test func atmosSong() throws {
+        let sent = ReceiverPlan(codec: .trueHD, rateHz: 48000, channels: 8, atmos: true)
+        for (report, expected) in [("Dolby TrueHD,48 kHz,7.1", ReceiverVerdict.confirmed), ("Atmos,48 kHz,7.1.4", .confirmed),
+                                   ("Atmos,48 kHz,---", .confirmed), ("Atmos,44.1 kHz,7.1.4", .different),
+                                   ("PCM,48 kHz,7.1", .different), ("Dolby TrueHD,48 kHz,2.0", .different)] {
+            var r = ReceiverReplies(.onkyo)
+            try r.accept("IFAHDMI,\(report) ch,Stereo,2 ch")
+            #expect(ReceiverVerdict.compare(sent, with: r.status, elapsed: .seconds(5)) == expected, "\(report)")
+        }
+    }
+
     @Test func noInferenceFromListeningMode() throws {
         var r = ReceiverReplies(.onkyo)
         try r.accept("IFAHDMI,Atmos,48 kHz,5.1,Dolby D+,5.1")

@@ -40,7 +40,7 @@ struct HDMIReceiverControls: View {
                         Text("Receiver is in standby.")
                     } else if let level = status.volumeDB, level <= 0 {
                         let session = receiver.session
-                        HDMIReceiverVolume(level: level) { start, delta in
+                        HDMIReceiverVolume(level: level, muted: status.muted == true) { start, delta in
                             receiver.adjust(uid: device.uid, session: session, from: start, by: delta)
                         }
                         .id(session)
@@ -91,6 +91,8 @@ struct HDMIReceiverControls: View {
 
 private struct HDMIReceiverVolume: View {
     let level: Double
+    /// The receiver’s own mute. Its next volume step lifts it, so the row says so first.
+    let muted: Bool
     let adjust: (Double, Double) -> Void
     @State private var start: Double?
     @State private var preview: Double?
@@ -110,11 +112,12 @@ private struct HDMIReceiverVolume: View {
                 .focusable()
                 .onKeyPress(.leftArrow) { adjust(level, -1); return .handled }
                 .onKeyPress(.rightArrow) { adjust(level, 1); return .handled }
-            Text(verbatim: label).font(Typeface.mono(10)).frame(width: 60, alignment: .trailing)
+            Text(verbatim: label).font(Typeface.mono(10)).lineLimit(1).minimumScaleFactor(0.6).frame(width: 60, alignment: .trailing)
         }
     }
 
     private var label: String {
-        "\((preview ?? level).formatted(.number.precision(.fractionLength(1)))) dB"
+        if muted, preview == nil { return String(localized: "Muted", comment: "Receiver volume: the receiver itself is muted") }
+        return "\((preview ?? level).formatted(.number.precision(.fractionLength(1)))) dB"
     }
 }

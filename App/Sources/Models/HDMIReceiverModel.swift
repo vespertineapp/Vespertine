@@ -64,6 +64,7 @@ final class HDMIReceiverModel {
         let codec: ReceiverCodec
         let rate: Double
         let channels: Int
+        var atmos = false
         switch plan.mode {
         case .dop: return nil
         case .pcm:
@@ -79,10 +80,12 @@ final class HDMIReceiverModel {
             case nil: return nil
             }
             rate = path.source.sampleRate
-            channels = path.source.channels
+            // With Atmos the source counts the speakers Vespertine would render. The stream itself carries the bed.
+            channels = path.source.bedChannels ?? path.source.channels
+            atmos = path.source.codec.hasPrefix(DolbyAtmos.codecName)
         }
         guard (1...12000000).contains(rate), channels > 0 else { return nil }
-        return ReceiverPlan(codec: codec, rateHz: Int(rate.rounded()), channels: channels)
+        return ReceiverPlan(codec: codec, rateHz: Int(rate.rounded()), channels: channels, atmos: atmos)
     }
 
     func step(for path: SignalPath) -> SignalPathView.Step? {

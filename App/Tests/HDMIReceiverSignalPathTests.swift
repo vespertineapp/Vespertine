@@ -29,6 +29,19 @@ struct HDMIReceiverSignalPathTests {
         #expect(HDMIReceiverModel.format(path) == ReceiverPlan(codec: .trueHD, rateHz: 48_000, channels: 6))
     }
 
+    /// Rendered locally an Atmos song counts 7.1.4 speakers. Sent as is, the stream still carries its 7.1 bed.
+    @Test func atmosSentAsIs() {
+        var path = path()
+        path.renderer = nil
+        path.plan.mode = .bitstream
+        path.source.codec = "Dolby Atmos (TrueHD)"
+        path.source.channels = 8
+        #expect(HDMIReceiverModel.format(path) == ReceiverPlan(codec: .trueHD, rateHz: 48_000, channels: 8, atmos: true))
+        path.source.codec = "Dolby Atmos"
+        path.source.channels = 6
+        #expect(HDMIReceiverModel.format(path) == ReceiverPlan(codec: .dolbyDigitalPlus, rateHz: 48_000, channels: 6, atmos: true))
+    }
+
     @Test func pcmAndPackedOutput() {
         var path = path()
         path.renderer = nil
