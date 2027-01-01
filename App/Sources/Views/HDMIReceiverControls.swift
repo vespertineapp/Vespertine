@@ -12,10 +12,10 @@ struct HDMIReceiverControls: View {
     var body: some View {
         let settings = model.settings
         let receiver = model.hdmiReceiver
-        let saved = settings.hdmiReceivers[device.uid]
+        let saved = settings.receiverAddress(for: device.uid)
         Toggle(isOn: Binding(get: { saved != nil }, set: { enabled in
             if !enabled { receiver.disconnect() }
-            settings.hdmiReceivers[device.uid] = enabled ? address : nil
+            settings.setReceiverAddress(enabled ? address : nil, for: device.uid)
         })) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Show what the receiver gets").font(Typeface.ui(12))
@@ -71,7 +71,7 @@ struct HDMIReceiverControls: View {
     private func connect(_ saved: String) {
         address = address.trimmingCharacters(in: .whitespacesAndNewlines)
         if saved == address { model.hdmiReceiver.reconnect() }
-        else { model.settings.hdmiReceivers[device.uid] = address }
+        else { model.settings.setReceiverAddress(address, for: device.uid) }
     }
 
     private func message(_ failure: ReceiverFailure, searched: Bool) -> String {

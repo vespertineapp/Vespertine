@@ -114,6 +114,15 @@ final class AppSettings {
     }
     /// Only opted-in HDMI UIDs. An empty address means local discovery.
     var hdmiReceivers: [String: String] { didSet { defaults.set(hdmiReceivers, forKey: "hdmiReceivers") } }
+    /// Kept for the receiver, like its switches, when its TV gives it another UID (`ReceiverIdentity`).
+    func receiverAddress(for uid: String) -> String? {
+        hdmiReceivers[uid] ?? hdmiReceivers.first { ReceiverIdentity.key($0.key) == ReceiverIdentity.key(uid) }?.value
+    }
+    func setReceiverAddress(_ address: String?, for uid: String) {
+        var all = hdmiReceivers.filter { ReceiverIdentity.key($0.key) != ReceiverIdentity.key(uid) }
+        all[uid] = address
+        hdmiReceivers = all
+    }
     /// Outputs with an AV receiver: Dolby and DTS are sent to them untouched.
     var bitstreamDeviceUIDs: Set<String> { didSet { defaults.set(Array(bitstreamDeviceUIDs), forKey: "bitstreamDeviceUIDs") } }
     /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"). Off unless turned on.
