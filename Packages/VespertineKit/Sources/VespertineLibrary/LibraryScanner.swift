@@ -863,9 +863,9 @@ public actor LibraryScanner {
         if ids?.isEmpty == true { return 0 }
         let names = Self.recheckedCodecs
         var sql = """
-            SELECT * FROM track WHERE isMissing = 0 AND location = filePath AND (
+            SELECT * FROM track WHERE isMissing = 0 AND cueStartFrame IS NULL AND (
                 id IN (SELECT trackId FROM metadataRefresh WHERE inventory)
-                OR (modifiedAt = '1970-01-01 00:00:00.000' AND codec IN (\(names.map { _ in "?" }.joined(separator: ", "))))
+                OR (location = filePath AND modifiedAt = '1970-01-01 00:00:00.000' AND codec IN (\(names.map { _ in "?" }.joined(separator: ", "))))
             )
             """
         var arguments = StatementArguments(names)
@@ -876,7 +876,9 @@ public actor LibraryScanner {
         let rows = try await database.writer.read { [sql, arguments] db in try Track.fetchAll(db, sql: sql, arguments: arguments) }
         let timeout = responseTimeout, artwork = artwork, hook = beforeRead
         var read = 0
+        var visited = Set<String>()
         for row in rows {
+            guard visited.insert(row.filePath).inserted else { continue }
             try Task.checkCancellation()
             // A scan of its source reads it anyway.
             guard let sourceID = row.sourceId, activeScans[sourceID] == nil else { continue }

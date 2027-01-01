@@ -561,6 +561,12 @@ public final class LibraryDatabase: Sendable {
                     try db.execute(sql: "UPDATE track SET modifiedAt = ? WHERE id = ?", arguments: [saved.modifiedAt, id])
                 }
             }
+            // A recording previously indexed as Dolby Digital can also carry AC-4.
+            try db.execute(sql: """
+                INSERT OR REPLACE INTO metadataRefresh (trackId, inventory)
+                SELECT id, 1 FROM track WHERE isMissing = 0 AND cueStartFrame IS NULL AND
+                    (filePath LIKE '%.ts' OR filePath LIKE '%.m2ts' OR filePath LIKE '%.mts' OR filePath LIKE '%.m2t')
+                """)
         }
         return m
     }

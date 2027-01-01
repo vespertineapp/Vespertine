@@ -54,6 +54,24 @@ import Testing
         }
     }
 
+    @Test("The upgrade queues every transport stream regardless of its old codec")
+    func transport() throws {
+        let db = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
+        try LibraryDatabase.migrator.migrate(db, upTo: "v28-ac4-and-dvd-audio")
+        try db.write { db in
+            for ext in ["ts", "M2TS", "mts", "m2t"] {
+                var t = Track.stub(path: "/TV/show." + ext)
+                t.codec = "Dolby Digital"
+                try t.insert(db)
+                t.id = nil
+                t.location += "#audio-1"
+                try t.insert(db)
+            }
+        }
+        try LibraryDatabase.migrator.migrate(db)
+        #expect(try db.read { try Int.fetchOne($0, sql: "SELECT count(*) FROM metadataRefresh WHERE inventory") } == 8)
+    }
+
     @Test("An incomplete inventory cannot drop a presentation or its playlist")
     func incompleteInventory() async throws {
         let dir = try tempDir(); defer { try? FileManager.default.removeItem(at: dir) }
