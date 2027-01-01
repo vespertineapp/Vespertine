@@ -329,7 +329,18 @@ struct SpeakerSetupDeviceTests {
              speakers: [L, R, C, LFE, Ls, Rs, kAudioChannelLabel_LeftSurroundDirect, kAudioChannelLabel_RightSurroundDirect], carries: Array(0..<8)),
     ]
 
-    @Test("An HDMI receiver keeps its 7.1 speakers when the link was left at 2 or 6 channels; other outputs are read as they are")
+    @Test("A configured quad, 5.0 or 6.0 layout survives a wider HDMI capability")
+    func configuredHDMI() {
+        let quad = [Self.L, Self.R, Self.Ls, Self.Rs]
+        for labels in [quad, quad + [Self.C], quad + [Self.Lrs, Self.Rrs]] {
+            for width in [6, 8] {
+                #expect(DeviceQuery.speakers(reported: labels, transport: .hdmi, maxChannels: width) == labels)
+                #expect(DeviceQuery.speakers(reported: labels, transport: .displayPort, maxChannels: width) == labels)
+            }
+        }
+    }
+
+    @Test("An HDMI receiver keeps its 5.1 or 7.1 speakers when the link was left narrow")
     func hdmiLinkLeftNarrow() {
         let stereo = [Self.L, Self.R], six = [Self.L, Self.R, Self.LFE, Self.C, Self.Ls, Self.Rs]
         for reported in [stereo, six] {
@@ -337,6 +348,10 @@ struct SpeakerSetupDeviceTests {
             #expect(DeviceQuery.speakers(reported: reported, transport: .displayPort, maxChannels: 8) == Self.hdmi71)
             #expect(DeviceQuery.speakers(reported: reported, transport: .usb, maxChannels: 8) == reported)
         }
+        #expect(DeviceQuery.speakers(reported: stereo, transport: .hdmi, maxChannels: 6) == six)
+        #expect(DeviceQuery.speakers(reported: stereo, transport: .displayPort, maxChannels: 6) == six)
+        #expect(DeviceQuery.speakers(reported: Self.mpeg51, transport: .hdmi, maxChannels: 6) == Self.mpeg51)
+        #expect(DeviceQuery.speakers(reported: stereo, transport: .usb, maxChannels: 6) == stereo)
         // A TV that takes six channels at most keeps its 5.1, and an eight-channel report is taken as it is.
         #expect(DeviceQuery.speakers(reported: six, transport: .hdmi, maxChannels: 6) == six)
         #expect(DeviceQuery.speakers(reported: Self.mpeg71, transport: .hdmi, maxChannels: 8) == Self.mpeg71)
@@ -622,5 +637,35 @@ struct ChannelHandlingTests {
         #expect(Self.path(fiveOne, mode: .pcm, channels: 6, spatial: .fixed).channelHandling == .spatial)
         let stereo = SourceFormat(encoding: .pcm, codec: "FLAC", sampleRate: 48_000, bitDepth: 24, channels: 2)
         #expect(Self.path(stereo, mode: .pcm, channels: 2).channelHandling == .none)
+    }
+}
+
+extension SpeakerSetupDeviceTests {
+    @Test("An eight-channel HDMI link carries each isolated 7.1 speaker in its own slot even after a 5.1 report",
+          arguments: 0..<8)
+    func isolatedHDMI(_ channel: Int) throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("hdmi-\(UUID()).wav")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let frames = 1_024
+        try ChannelID.writeWAV(to: url, channels: 8, frames: frames, rate: 48_000, mask: 0x63F) { c, f in
+            c == channel ? ChannelID.word(channel: c, frame: f) : 0
+        }
+        let labels = DeviceQuery.speakers(reported: Self.mpeg51, transport: .hdmi, maxChannels: 8)
+        var caps = TrueHDPackingTests.receiver()
+        caps.speakerLayoutChannels = labels.count
+        caps.speakerLabels = labels
+        let device = GoldenRender.Device(name: "HDMI", capabilities: caps, streamChannels: 8)
+        let output = try GoldenRender.render([PlayableItem(url: url)], device: device)
+        let session = try #require(output.sessions.first)
+        #expect(session.plan.mode == .pcm && session.plan.destinationLabels == Self.hdmi71)
+        let source = try SourceOpener.probe(url).format
+        #expect(TrueHDPacking.pack(session.plan, source: source, device: caps) == nil)
+        // WAV FL FR C LFE BL BR SL SR to HDMI FL FR LFE C SL SR BL BR.
+        let slot = [0, 1, 3, 2, 6, 7, 4, 5][channel]
+        var expected = [Int?](repeating: -1, count: 8)
+        expected[slot] = channel
+        #expect(session.frames == frames)
+        let samples = session.words.map { Float(bitPattern: $0) }
+        #expect(ChannelID.identify(samples, stride: 8, frames: frames, firstFrame: 0) == expected)
     }
 }

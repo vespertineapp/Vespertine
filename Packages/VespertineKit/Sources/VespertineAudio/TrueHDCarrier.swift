@@ -46,9 +46,15 @@ final class TrueHDCarrier: @unchecked Sendable {
     /// The last stream's format, kept for silence between sessions.
     private var thread: Thread?
     private var cancelled = false
+    private var failed = false
+    private var emptyBatches = 0
+    private static let failureLimit = 3
+    var encodingFailed: Bool { lock.withLock { failed } }
     private let done = DispatchSemaphore(value: 0)
     /// Manual: no worker thread, `pump()` does its work (tests).
     private let manual: Bool
+    /// Replaces a single encoder call on a simulated output.
+    private var addUnit: (@Sendable (TrueHDPackStream, UnsafePointer<Int32>) throws -> [[Int16]])?
     /// Parked: no session attached since `parkedAt`; let go after `parkTimeout`.
     private var parkedAt: Date?
     static let parkTimeout: TimeInterval = 5
@@ -128,30 +134,45 @@ final class TrueHDCarrier: @unchecked Sendable {
 
     // MARK: Opening
 
-    /// Carriers running now, by device (one each).
-    private static let open = OSAllocatedUnfairLock<[AudioObjectID: TrueHDCarrier]>(initialState: [:])
+    /// Serialize taking a parked device with the end of its timeout, including restoration and release.
+    /// The worker never waits for this lock. Shutdown can therefore join it while holding the lock.
+    private static let lifecycle = NSRecursiveLock()
+    nonisolated(unsafe) private static var open: [AudioObjectID: TrueHDCarrier] = [:]
 
-    /// The carrier on `deviceID` for `pack`: the running one when it has that format and rate, else a new one. Any other
-    /// carrier on the device is stopped first. The device must be held (hog) by this process.
     static func carrier(on deviceID: AudioObjectID, pack: TrueHDPack, rate: Double) throws -> TrueHDCarrier {
-        if let running = open.withLock({ $0[deviceID] }) {
-            if running.formatID == pack.formatID, abs(running.carrierRate - pack.carrierRate) < 0.5, running.stillCarries() {
-                return running
-            }
+        lifecycle.lock()
+        defer { lifecycle.unlock() }
+        guard DeviceControl.acquireHog(deviceID) else {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
+        if let running = open[deviceID] {
+            if running.formatID == pack.formatID, abs(running.carrierRate - pack.carrierRate) < 0.5,
+               running.stillCarries(), running.reserve() { return running }
             running.shutdown(restore: false)
         }
-        let carrier = try TrueHDCarrier(deviceID: deviceID, pack: pack, first: TrueHDStream(rate: rate, channels: pack.channels))
-        open.withLock { $0[deviceID] = carrier }
-        return carrier
+        do {
+            let carrier = try TrueHDCarrier(deviceID: deviceID, pack: pack, first: TrueHDStream(rate: rate, channels: pack.channels))
+            open[deviceID] = carrier
+            return carrier
+        } catch {
+            DeviceControl.releaseHog(deviceID)
+            throw error
+        }
     }
 
-    /// Stops a carrier left on `deviceID` with no session (before something else is set up on the device).
+    private func reserve() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !cancelled else { return false }
+        parkedAt = nil
+        return true
+    }
+
     static func release(deviceID: AudioObjectID, restore: Bool) {
-        guard let running = open.withLock({ $0[deviceID] }) else { return }
-        running.shutdown(restore: restore)
+        lifecycle.withLock { open[deviceID]?.shutdown(restore: restore) }
     }
 
-    static func running(on deviceID: AudioObjectID) -> TrueHDCarrier? { open.withLock { $0[deviceID] } }
+    static func running(on deviceID: AudioObjectID) -> TrueHDCarrier? { lifecycle.withLock { open[deviceID] } }
 
     private init(deviceID: AudioObjectID, pack: TrueHDPack, first: TrueHDStream) throws {
         self.deviceID = deviceID
@@ -161,13 +182,14 @@ final class TrueHDCarrier: @unchecked Sendable {
         let streams = DeviceQuery.outputStreams(deviceID)
         // What the device was set to before Vespertine changed it, so quitting can put it back.
         DeviceRestore.remember(deviceID)
-        try DeviceControl.applyEncodedFormat(pack.formatID, stream: streams.count == 1 ? streams.first : nil, rate: pack.carrierRate, channels: 2)
+        var ready = false
+        defer { if !ready { DeviceControl.restoreLinearPCM(deviceID) } }
+        try DeviceControl.applyEncodedFormat(pack.formatID, device: deviceID, stream: streams.count == 1 ? streams.first : nil, rate: pack.carrierRate, channels: 2)
         guard let stream = streams.first,
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
               let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
               OutputSession.carries(pack.formatID, physical: physical, virtual: virtual, rate: pack.carrierRate, channels: 2) else {
-            DeviceControl.restoreLinearPCM(deviceID)
-            throw CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+            throw CoreAudioError(DeviceControl.switchTimedOut, String(localized: "Bitstream requires exclusive, bit-transparent output"))
         }
         swapped = virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
         let buffer = (try? HAL.get(deviceID, .global(kAudioDevicePropertyBufferFrameSize), initial: UInt32(512))) ?? 512
@@ -177,12 +199,10 @@ final class TrueHDCarrier: @unchecked Sendable {
         let streamLatency = (try? HAL.get(stream, .global(kAudioStreamPropertyLatency), initial: UInt32(0))) ?? 0
         latencyFrames = Int(deviceLatency) + Int(safetyOffset) + Int(streamLatency)
         guard let ring = nrt_ring_create(UInt32(Self.framesPerBurst * 8), 2) else {
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
         }
         guard let context = nrt_context_create(ring, max(buffer * 2, 4096)) else {
             nrt_ring_destroy(ring)
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(-1, String(localized: "allocate render context", comment: "Followed by “failed: <error code>”."))
         }
         self.ring = ring
@@ -192,27 +212,30 @@ final class TrueHDCarrier: @unchecked Sendable {
         nrt_context_set_draining(context, true)
         // The first bursts are ready before the device starts.
         lock.lock(); startStreamLocked(first, leadIn: 0); fillLocked(); lock.unlock()
+        guard !failed else { throw TrueHDPackError.encoder }
+        guard stillCarries() else {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
         var procID: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcID(deviceID, nrt_device_ioproc, UnsafeMutableRawPointer(context), &procID)
         guard status == noErr, let procID else {
-            nrt_context_destroy(context); nrt_ring_destroy(ring)
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(status, "AudioDeviceCreateIOProcID")
         }
         ioProcID = procID
         let started = AudioDeviceStart(deviceID, procID)
         guard started == noErr else {
             AudioDeviceDestroyIOProcID(deviceID, procID)
-            nrt_context_destroy(context); nrt_ring_destroy(ring)
-            DeviceControl.restoreLinearPCM(deviceID)
             throw CoreAudioError(started, "AudioDeviceStart")
         }
+        ready = true
         startWorker()
     }
 
     /// Tests: a carrier with no device. `SimulatedOutput` stands in for the device at the carrier's rate (paced, or `held`
     /// and advanced by the test); with `manual`, there is no worker thread and the test calls `pump()`.
-    init(simulating pack: TrueHDPack, rate: Double, bufferFrames: Int = 512, manual: Bool = false) throws {
+    init(simulating pack: TrueHDPack, rate: Double, bufferFrames: Int = 512, manual: Bool = false,
+         addUnit: (@Sendable (TrueHDPackStream, UnsafePointer<Int32>) throws -> [[Int16]])? = nil) throws {
+        self.addUnit = addUnit
         deviceID = 0
         formatID = pack.formatID
         carrierRate = pack.carrierRate
@@ -251,11 +274,13 @@ final class TrueHDCarrier: @unchecked Sendable {
     func stillCarries() -> Bool {
         guard isAlive else { return false }
         guard simulated == nil else { return true }
+        guard DeviceControl.hogOwner(deviceID) == getpid() else { return false }
         let streams = DeviceQuery.outputStreams(deviceID)
         guard streams.count == 1, let stream = streams.first,
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
               let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) else { return false }
-        return OutputSession.carries(formatID, physical: physical, virtual: virtual, rate: carrierRate, channels: 2)
+        return swapped == (virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0)
+            && OutputSession.carries(formatID, physical: physical, virtual: virtual, rate: carrierRate, channels: 2)
     }
 
     private(set) var isShutDown = false
@@ -263,7 +288,9 @@ final class TrueHDCarrier: @unchecked Sendable {
     var isAlive: Bool { lock.lock(); defer { lock.unlock() }; return !cancelled && !isShutDown }
 
     /// Stops the device's I/O and the worker. `restore`: put the device back on linear PCM (it is let go, or left idle).
-    func shutdown(restore: Bool) {
+    func shutdown(restore: Bool, release: () -> Void = {}) {
+        Self.lifecycle.lock()
+        defer { Self.lifecycle.unlock() }
         lock.lock()
         guard !isShutDown else { lock.unlock(); return }
         isShutDown = true
@@ -279,7 +306,8 @@ final class TrueHDCarrier: @unchecked Sendable {
             self.ioProcID = nil
         }
         if restore, simulated == nil { DeviceControl.restoreLinearPCM(deviceID) }
-        Self.open.withLock { if $0[deviceID] === self { $0[deviceID] = nil } }
+        if Self.open[deviceID] === self { Self.open[deviceID] = nil }
+        release()
     }
 
     // MARK: Sessions
@@ -308,15 +336,20 @@ final class TrueHDCarrier: @unchecked Sendable {
     /// The session is done with the carrier. `release`: the output is let go or left idle (stop, end of queue, another
     /// output): the carrier stops and the device goes back to linear PCM. Otherwise it keeps sending silence for the next
     /// session (the next song, at another rate or channel count), and stops by itself after `parkTimeout` without one.
-    func detach(_ a: Attachment, release: Bool) {
+    func detach(_ a: Attachment, release: Bool, releaseHog: Bool) {
+        Self.lifecycle.lock()
+        defer { Self.lifecycle.unlock() }
         lock.lock()
-        if attachment === a {
-            attachment = nil
-            parkedAt = Date()
-        }
+        guard attachment === a else { lock.unlock(); return }
+        attachment = nil
+        parkedAt = Date()
         a.carrier = nil
         lock.unlock()
-        if release { shutdown(restore: true) }
+        if release {
+            shutdown(restore: true) {
+                if releaseHog, simulated == nil { DeviceControl.releaseHog(deviceID) }
+            }
+        }
     }
 
     fileprivate func setRunning(_ a: Attachment, _ running: Bool) {
@@ -368,12 +401,12 @@ final class TrueHDCarrier: @unchecked Sendable {
             let parkedTooLong = attachment == nil && parkedAt.map { Date().timeIntervalSince($0) > Self.parkTimeout } ?? false
             // No session came back for it: it stops (a session can no longer attach) and lets the device go, as stopping
             // playback would have.
-            if parkedTooLong { cancelled = true }
+            let abandoned = parkedTooLong || (failed && attachment == nil)
+            if abandoned { cancelled = true }
             lock.unlock()
-            if parkedTooLong {
+            if abandoned {
                 DispatchQueue.global().async { [self] in
-                    self.shutdown(restore: true)
-                    if simulated == nil { DeviceControl.releaseHog(deviceID) }
+                    shutdown(restore: true) { if simulated == nil { DeviceControl.releaseHog(deviceID) } }
                 }
                 break
             }
@@ -393,35 +426,53 @@ final class TrueHDCarrier: @unchecked Sendable {
     /// gets part of one (it gets zeros between bursts if the worker falls behind, which IEC 61937 allows).
     @discardableResult
     private func fillLocked() -> Bool {
+        guard !cancelled else { return false }
         var wrote = false
+        var batches = 0
         // The device ran out of bursts: the worker fell behind by more than the ready ones, and the receiver heard a gap
         // (zeros between whole bursts, never part of one). The stream so far is finished and a new one starts at a major
         // sync, so the receiver's decoder starts again cleanly rather than on units that arrive late.
         if nrt_context_take_underruns(context) > 0, stream?.startCarrier != nil { restartLocked() }
-        while Int(nrt_ring_readable(ring)) < Self.framesPerBurst * Self.readyBursts,
+        while !cancelled, batches < Self.readyBursts + Self.failureLimit,
+              Int(nrt_ring_readable(ring)) < Self.framesPerBurst * Self.readyBursts,
               Int(nrt_ring_writable(ring)) >= Self.framesPerBurst * 2 {
-            if stream == nil { startStreamLocked(attachment?.format ?? TrueHDStream(rate: 48_000, channels: 2), leadIn: 0) }
-            if stream == nil { break }
             guard let stream else { break }
             let began = Date()
+            batches += 1
+            let before = stats.bursts
             encodeLocked(stream, units: MATFramer.unitsPerFrame)
             stats.workSeconds += Date().timeIntervalSince(began)
-            wrote = true
+            if stats.bursts == before {
+                // Encoder lookahead can delay the first burst. It cannot consume PCM indefinitely.
+                emptyBatches += 1
+                if emptyBatches >= Self.failureLimit { failLocked() }
+            } else {
+                emptyBatches = 0
+                wrote = true
+            }
         }
         return wrote
     }
 
+    private func failLocked() {
+        failed = true
+        cancelled = true
+    }
+
     private func startStreamLocked(_ format: TrueHDStream, leadIn: Double) {
-        do {
-            let s = try Stream(pack: format)
-            stream = s
-            stats.streams += 1
-            s.leadIn = Int((leadIn * format.rate / Double(s.encoder.samplesPerUnit)).rounded(.up))
-            if unitLog != nil { s.encoder.keptUnits = [] }
-        } catch {
-            stats.encodeErrors += 1
-            stream = nil
+        guard !cancelled else { return }
+        emptyBatches = 0
+        for _ in 0..<Self.failureLimit {
+            do {
+                let s = try Stream(pack: format)
+                stream = s
+                stats.streams += 1
+                s.leadIn = Int((leadIn * format.rate / Double(s.encoder.samplesPerUnit)).rounded(.up))
+                if unitLog != nil { s.encoder.keptUnits = [] }
+                return
+            } catch { stats.encodeErrors += 1 }
         }
+        failLocked()
     }
 
     /// After a gap: the stream ends as at a change of format, and the same format starts again with no lead-in. The
@@ -444,7 +495,14 @@ final class TrueHDCarrier: @unchecked Sendable {
     private func endStreamLocked() {
         guard let s = stream else { return }
         stream = nil
-        do { write(try s.encoder.finish(), stream: s) } catch { stats.encodeErrors += 1 }
+        do {
+            let tail = try s.encoder.finish()
+            if s.encoder.oversize > 0 || s.encoder.refused > 0 { failLocked() }
+            else { write(tail, stream: s) }
+        } catch {
+            stats.encodeErrors += 1
+            failLocked()
+        }
         record(s)
     }
 
@@ -476,13 +534,21 @@ final class TrueHDCarrier: @unchecked Sendable {
         var bursts: [[Int16]] = []
         words.withUnsafeBufferPointer { p in
             for u in 0..<units {
-                do { bursts += try s.encoder.add(p.baseAddress! + u * spu * channels) } catch { stats.encodeErrors += 1 }
+                let input = p.baseAddress! + u * spu * channels
+                do { bursts += try addUnit?(s.encoder, input) ?? s.encoder.add(input) }
+                catch {
+                    stats.encodeErrors += 1
+                    // The encoder may already have consumed the input. Never frame a stream with a missing unit.
+                    failLocked()
+                    break
+                }
+                if s.encoder.oversize > 0 || s.encoder.refused > 0 { failLocked(); break }
             }
         }
         a?.words = words
         s.frames += Int64(frames)
         stats.audioSeconds += Double(frames) / s.pack.rate
-        write(bursts, stream: s)
+        if !failed { write(bursts, stream: s) }
         record(s)
     }
 
@@ -502,7 +568,7 @@ final class TrueHDCarrier: @unchecked Sendable {
             for i in burst.indices { floats[i] = Float(burst[i]) / 32_768 }
             if s.startCarrier == nil { s.startCarrier = nrt_ring_total_written(ring) }
             // Whole bursts only. The ring holds 8; the worker keeps at most 4 in it, and the end of a stream adds at most 2.
-            guard Int(nrt_ring_writable(ring)) >= burst.count / 2 else { stats.droppedBursts += 1; continue }
+            guard Int(nrt_ring_writable(ring)) >= burst.count / 2 else { stats.droppedBursts += 1; failLocked(); return }
             _ = floats.withUnsafeBufferPointer { nrt_ring_write(ring, $0.baseAddress!, UInt32(burst.count / 2)) }
             stats.bursts += 1
         }

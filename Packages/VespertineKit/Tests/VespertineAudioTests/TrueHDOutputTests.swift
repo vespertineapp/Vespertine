@@ -77,6 +77,8 @@ struct TrueHDOutputTests {
         // The same plan as with the switch off, but for the explanation.
         var off = FormatPlanner.plan(source: Self.source(), device: Self.receiver(encoded), bitstream: false)
         #expect(!off.reason.contains("TrueHD"))
+        #expect(plan.receiverFallback == .unlisted)
+        off.receiverFallback = plan.receiverFallback
         off.reason = plan.reason
         #expect(off == plan)
     }
@@ -139,10 +141,12 @@ struct TrueHDOutputTests {
         let plan = FormatPlanner.plan(source: Self.source(), device: device, bitstream: true, trueHDRefused: true)
         #expect(plan.mode == .pcm && plan.encodedFormatID == nil)
         #expect(plan.reason.hasPrefix("The output didn't take its Dolby TrueHD format"))
-        // Dolby Digital on the same output is sent as before.
-        let ac3 = FormatPlanner.plan(source: SourceFormat(encoding: .lossy, codec: "Dolby Digital", sampleRate: 48_000, bitDepth: nil, channels: 6),
-                                     device: device, bitstream: true, trueHDRefused: true)
-        #expect(ac3.mode == .bitstream && ac3.encodedFormatID == nil && ac3.deviceSampleRate == 48_000)
+        // A MAT refusal affects neither stereo IEC nor the listed Dolby Digital link.
+        let dd = SourceFormat(encoding: .lossy, codec: "Dolby Digital", sampleRate: 48_000, bitDepth: nil, channels: 6)
+        let missing = FormatPlanner.plan(source: dd, device: device, bitstream: true, trueHDRefused: true)
+        #expect(missing.mode == .bitstream && missing.carrier == .iecOverPCM(rate: 48_000))
+        let ac3 = FormatPlanner.plan(source: dd, device: LinkFormatTests.receiver, bitstream: true, trueHDRefused: true)
+        #expect(ac3.mode == .bitstream && ac3.encodedFormatID == kAudioFormat60958AC3 && ac3.deviceSampleRate == 48_000)
     }
 
     @Test("With the bitstream switch off, or for MLP, nothing changes")
@@ -206,6 +210,8 @@ struct TrueHDOutputTests {
         #expect(!OutputSession.carries(Self.trueHD, physical: good, virtual: Self.asbd(kAudioFormatLinearPCM, 768_000, 2, bits: 32, flags: kAudioFormatFlagIsFloat),
                                        rate: 768_000, channels: 2))
         #expect(!OutputSession.carries(Self.trueHD, physical: good, virtual: Self.asbd(Self.trueHD, 768_000, 2, bits: 24), rate: 768_000, channels: 2))
+        #expect(!OutputSession.carries(Self.trueHD, physical: Self.asbd(Self.trueHD, 768_000, 8), virtual: good, rate: 768_000, channels: 2))
+        #expect(!OutputSession.carries(Self.trueHD, physical: Self.asbd(Self.trueHD, 768_000, 2, bits: 24), virtual: good, rate: 768_000, channels: 2))
         let eight = Self.asbd(Self.trueHD, 192_000, 8)
         #expect(OutputSession.carries(Self.trueHD, physical: eight, virtual: eight, rate: 192_000, channels: 8))
     }

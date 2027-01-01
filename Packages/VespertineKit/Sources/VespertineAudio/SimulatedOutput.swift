@@ -20,6 +20,8 @@ final class SimulatedOutput: @unchecked Sendable {
     private let flags = Locked((running: false, cancelled: false))
     /// For tests: while held the device's clock stands still (nothing is rendered or consumed), as if the output waited on its first buffer.
     private let holding = Locked(false)
+    /// A change in exclusive access with the clock and stream formats unchanged.
+    let lostExclusive = Locked(false)
     private let counts = Locked((rendered: 0, audible: 0))
     private let finished = DispatchSemaphore(value: 0)
     /// For tests that compare what came out with what went in: while not nil, every buffer rendered is kept here (interleaved).

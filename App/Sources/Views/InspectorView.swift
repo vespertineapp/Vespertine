@@ -322,6 +322,16 @@ struct SignalPathView: View {
             s.append(Step(title: String(localized: "Decoder"), detail: path.decoderLine,
                           value: src.encoding == .lossy ? String(localized: "decoded") : String(localized: "lossless")))
         }
+        if let fallback = path.plan.receiverFallback {
+            let packing = fallback == .packing
+            let detail: String = switch fallback {
+            case .unlisted: String(localized: "No format matches “\(src.codec)”.")
+            case .unavailable: String(localized: "Bitstream requires exclusive, bit-transparent output")
+            case .refused, .packing: "\(packing ? "Dolby TrueHD" : src.codec) · \(String(localized: "failed"))"
+            }
+            s.append(Step(title: packing ? String(localized: "Packed as Dolby TrueHD") : String(localized: "Bitstream"),
+                          detail: detail, value: "PCM", tone: .changed))
+        }
         if path.concealedFrames > 0 {
             s.append(Step(title: String(localized: "Damaged audio"), detail: String(localized: "Frames missing or damaged in the image, played as silence"),
                           value: "\(path.concealedFrames) × 1/75 s", tone: .changed))
@@ -825,7 +835,12 @@ struct IdleDevicePanel: View {
                             val(speakers.isEmpty ? String(localized: "Not set up") : "\(ChannelLayouts.name(channels: speakers.count)) · \(speakers.joined(separator: " "))")
                         }
                     }
-                    GridRow { key("Current rate"); val("\(SampleRate.format(d.nominalSampleRate)) kHz") }
+                    GridRow {
+                        key("Current rate")
+                        let rate = d.nominalSampleRate
+                        let carrier = !d.capabilities.supports(rate: rate) && d.capabilities.encodedFormats?.contains { $0.supports(rate: rate) } == true
+                        val(carrier ? String(localized: "\(SampleRate.format(rate)) kHz carrier") : "\(SampleRate.format(rate)) kHz")
+                    }
                     GridRow { key("Volume"); val(d.hasHardwareVolume ? String(localized: "Hardware", comment: "Volume is set by the device's hardware control")
                                                           : model.settings.usesAppVolume(d.uid) ? String(localized: "In Vespertine", comment: "Volume is set by Vespertine's digital volume")
                                                           : String(localized: "Fixed", comment: "The device's volume can't be changed")) }

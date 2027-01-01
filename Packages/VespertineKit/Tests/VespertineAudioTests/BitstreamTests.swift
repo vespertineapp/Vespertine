@@ -25,7 +25,8 @@ struct BitstreamTests {
             var w = i + 4
             while payload.count < bytes { let v = UInt16(bitPattern: samples[w]); payload += [UInt8(v >> 8), UInt8(v & 0xFF)]; w += 1 }
             out.append((type, Array(payload.prefix(bytes))))
-            i = w
+            // Pa starts on the left channel, even after an odd number of payload words.
+            i = w + w % 2
         }
         return out
     }
@@ -108,18 +109,19 @@ struct BitstreamTests {
         #expect(Int64(samples.count / 2) == played.length)
     }
 
-    @Test("Seeking lands on the requested carrier frame, inside the burst that holds it")
+    @Test("Seeking begins with the complete Dolby Digital burst containing the requested frame")
     func seek() throws {
         let url = Bundle.module.url(forResource: "dolby-digital-tones.ac3", withExtension: nil, subdirectory: "Fixtures")!
         let whole = try Self.carrier(try BitstreamDecoder.open(url: url))
         let decoder = try BitstreamDecoder.open(url: url)
-        for target in [0, 1536, 5000, 30_000] {
+        for target in [0, 1, 1535, 1536, 1537, 5000, 30_000] {
             try decoder.seek(to: AVAudioFramePosition(target))
-            #expect(decoder.position == AVAudioFramePosition(target))
+            let start = target / 1536 * 1536
+            #expect(decoder.position == AVAudioFramePosition(start))
             let buffer = AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 3072)!
             try decoder.decode(into: buffer, length: 3072)
             let got = Array(UnsafeBufferPointer(start: buffer.int16ChannelData![0], count: Int(buffer.frameLength) * 2))
-            #expect(got == Array(whole[(target * 2)..<(target * 2 + got.count)]))
+            #expect(got == Array(whole[(start * 2)..<(start * 2 + got.count)]))
         }
     }
 
@@ -183,12 +185,196 @@ struct BitstreamTests {
         #expect(decoder.length == 10 * 6144 && Int64(whole.count / 2) == decoder.length)
         for target in [6144 * 3, 6144 * 7 + 100] {
             try decoder.seek(to: AVAudioFramePosition(target))
-            #expect(decoder.position == AVAudioFramePosition(target))
+            let start = target / 6144 * 6144
+            #expect(decoder.position == AVAudioFramePosition(start))
             let buffer = AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 6144)!
             try decoder.decode(into: buffer, length: 6144)
             let got = Array(UnsafeBufferPointer(start: buffer.int16ChannelData![0], count: Int(buffer.frameLength) * 2))
-            #expect(!got.isEmpty && got == Array(whole[(target * 2)..<(target * 2 + got.count)]))
+            #expect(!got.isEmpty && got == Array(whole[(start * 2)..<(start * 2 + got.count)]))
         }
+    }
+
+    @Test("Seeking within a short-block DD+ group preserves its preamble and every dependent", arguments: [1, 2, 3])
+    func seekShortBlocks(blocks: Int) throws {
+        let url = try temporaryFile(dependentStream(units: 36, blocks: blocks))
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let whole = try Self.carrier(decoder)
+        for target in [1, 6143, 6144, 6145, 12287] {
+            try decoder.seek(to: Int64(target))
+            let start = target / 6144 * 6144
+            #expect(decoder.position == Int64(start))
+            let samples = try Self.carrier(decoder)
+            #expect(samples.prefix(2).map(UInt16.init(bitPattern:)) == [0xf872, 0x4e1f])
+            #expect(samples.elementsEqual(whole.dropFirst(start * 2)))
+        }
+    }
+
+    @Test("Reserved headers, orphan dependents and mixed clocks cannot form DD+ bursts")
+    func enhancedHeader() throws {
+        let good = eac3Frame(bytes: 200, blocks: 6, tag: 1)
+        let dependent = eac3Frame(bytes: 120, blocks: 6, dependent: true, tag: 2)
+        var wrongRate = dependent
+        wrongRate[4] |= 0x40
+        #expect(throws: BurstError.notAFrame) { try IEC61937.eac3Burst([good + wrongRate]) }
+        #expect(throws: BurstError.notAFrame) { try IEC61937.eac3Burst([dependent, good]) }
+        for (index, value) in [(2, UInt8(0xc0)), (3, 0), (4, 0xf0)] {
+            var bad = good
+            bad[index] = value
+            #expect(DolbyFrames.frame(in: bad, at: 0) == nil)
+            let url = try temporaryFile(good + bad + good)
+            defer { try? FileManager.default.removeItem(at: url) }
+            let samples = try Self.carrier(try BitstreamDecoder.open(url: url))
+            #expect(unpack(samples, lengthInBytes: true).map(\.payload) == [good, good])
+        }
+        var changed = good
+        changed[4] |= 0x40
+        let url = try temporaryFile(good + changed + good)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        let samples = try Self.carrier(decoder)
+        #expect(samples.count == 3 * 6144 * 2 && decoder.concealedFrames == 1)
+        #expect(samples[(6144 * 2)..<(6144 * 4)].allSatisfy { $0 == 0 })
+    }
+
+    @Test("Seeking in 44.1 kHz AC-3 follows frame padding, including on a fresh decoder")
+    func seekPaddedAC3() throws {
+        let frames = (0..<140).map { index -> [UInt8] in
+            let code = index.isMultiple(of: 2) ? 17 : 16
+            var bytes = [UInt8](repeating: UInt8(index), count: 2 * DolbyFrames.ac3Words[code][1])
+            bytes[0] = 0x0b; bytes[1] = 0x77; bytes[4] = 0x40 | UInt8(code); bytes[5] = 8 << 3
+            return bytes
+        }
+        let url = try temporaryFile(frames.flatMap { $0 })
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        for index in [130, 2, 65, 139, 0] {
+            try decoder.seek(to: Int64(index * 1536 + 57))
+            #expect(decoder.position == Int64(index * 1536))
+            let output = try Self.carrier(decoder)
+            let payloads = unpack(output, lengthInBytes: false)
+            #expect(decoder.length == Int64(frames.count * 1536))
+            #expect(payloads.count == frames.count - index)
+            #expect(payloads.first?.payload == frames[index])
+        }
+    }
+
+    @Test("DD+ seeks use the audio clock across varying frame sizes, block counts and dependent slots")
+    func seekVariableDDP() throws {
+        var groups = [[UInt8]]()
+        for b in 0..<8 {
+            let blocks = [6, 1, 3, 2][b % 4]
+            var bytes = [UInt8]()
+            for i in 0..<(6 / blocks) {
+                let tag = UInt8(8 * b + i)
+                bytes += eac3Frame(bytes: 96 + 2 * i, blocks: blocks, tag: tag)
+                bytes += eac3Frame(bytes: 60 + b * 2, blocks: blocks, dependent: true, tag: tag)
+            }
+            groups.append(bytes)
+        }
+        let url = try temporaryFile(groups.flatMap { $0 })
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url)
+        #expect(decoder.length == Int64(groups.count * 6144))
+        for index in [7, 2, 4, 1] {
+            try decoder.seek(to: Int64(index * 6144 + 123))
+            let payloads = unpack(try Self.carrier(decoder), lengthInBytes: true)
+            #expect(decoder.length == Int64(groups.count * 6144))
+            #expect(payloads.count == groups.count - index)
+            #expect(payloads.first?.payload == groups[index])
+        }
+    }
+
+    private final class PacketSource: DolbyFrameSource {
+        var packets: [DolbyFrames.Frame] = []
+        var totalSamples: Int64 { 1536 * 3 }
+        let sampleRate = 48_000.0
+        let isEnhanced = true
+        func next() throws -> DolbyFrames.Frame? { packets.isEmpty ? nil : packets.removeFirst() }
+        func seek(toSample sample: Int64) throws -> Int64 { throw BurstError.notAFrame }
+    }
+
+    @Test("Packed DD+ samples count every independent frame and validate the dependent sets inside a packet")
+    func bundledDDP() throws {
+        let source = PacketSource()
+        let pair = dependentStream(units: 3, blocks: 2)
+        let missing = Array(pair.dropLast(120))
+        for bytes in [pair, missing, pair] {
+            var packet = try #require(DolbyFrames.frame(in: bytes, at: 0))
+            packet.bytes = bytes
+            source.packets.append(packet)
+        }
+        let decoder = BitstreamDecoder(url: URL(fileURLWithPath: "/sample.m4a"), source: source)
+        try decoder.open()
+        let words = try Self.carrier(decoder)
+        try #require(words.count == 3 * 6144 * 2)
+        #expect(decoder.concealedFrames == 1)
+        #expect(words[(6144 * 2)..<(6144 * 4)].allSatisfy { $0 == 0 })
+        #expect(unpack(words, lengthInBytes: true).map(\.payload) == [pair, pair])
+        let short = eac3Frame(bytes: 100, blocks: 1, dependent: true, tag: 7)
+        let parent = eac3Frame(bytes: 200, blocks: 6, tag: 4)
+        #expect(throws: BurstError.notAFrame) { try IEC61937.eac3Burst([parent, short]) }
+    }
+
+    @Test("An offset Matroska seek plays the same DD+ group as uninterrupted playback")
+    func offsetMatroska() throws {
+        let raw = TrueHDBitstreamTests.url("dolby-digital-plus-tones.ec3")
+        let frames = DolbyFrames.frames(in: Array(try Data(contentsOf: raw)))
+        try #require(frames.allSatisfy { $0.startsAudio && $0.blocks == 6 })
+        let url = try SceneRegressionTests.offsetContainer(frames.map(\.bytes), samples: 1536, codec: "A_EAC3")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url, stream: 1)
+        for index in [0, 8, 3] {
+            try decoder.seek(to: Int64(index * 6144 + 17))
+            #expect(decoder.position == Int64(index * 6144))
+            let payloads = unpack(try Self.carrier(decoder), lengthInBytes: true)
+            #expect(payloads.first?.payload == frames[index].bytes)
+            #expect(payloads.count == frames.count - index)
+        }
+    }
+
+    @Test("Short DD+ frames and dependents in an offset track keep their original groups", arguments: [1, 2, 3])
+    func offsetDependents(blocks: Int) throws {
+        let frames = DolbyFrames.frames(in: dependentStream(units: 36, blocks: blocks))
+        let packets = stride(from: 0, to: frames.count, by: 2).map { frames[$0].bytes + frames[$0 + 1].bytes }
+        let url = try SceneRegressionTests.offsetContainer(packets, samples: blocks * 256, codec: "A_EAC3")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = try BitstreamDecoder.open(url: url, stream: 1)
+        let groups = BitstreamPacker.eac3Groups(frames).map { $0.flatMap(\.bytes) }
+        try decoder.seek(to: 4 * 6144 + 41)
+        #expect(decoder.position == 4 * 6144)
+        let payloads = unpack(try Self.carrier(decoder), lengthInBytes: true)
+        #expect(payloads.map(\.payload).elementsEqual(groups.dropFirst(4)))
+    }
+
+    @Test("A sparse DD+ index landing inside an earlier group keeps the requested burst and its dependents")
+    func sparseSeek() throws {
+        final class SparseSource: DolbyFrameSource {
+            let sampleRate = 48_000.0, isEnhanced = true
+            let frames: [DolbyFrames.Frame]
+            var totalSamples: Int64 { Int64(frames.count / 2 * 256) }
+            var index = 0
+            init(_ frames: [DolbyFrames.Frame]) { self.frames = frames }
+            func next() -> DolbyFrames.Frame? {
+                guard index < frames.count else { return nil }
+                defer { index += 1 }
+                return frames[index]
+            }
+            func seek(toSample sample: Int64) -> Int64 {
+                index = sample == 0 ? 0 : 2
+                return sample == 0 ? 0 : 256
+            }
+        }
+        let stream = dependentStream(units: 24, blocks: 1)
+        let url = try temporaryFile(stream)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = BitstreamDecoder(url: url, source: SparseSource(DolbyFrames.frames(in: stream)))
+        try decoder.open()
+        let whole = try Self.carrier(decoder)
+        try decoder.seek(to: 2 * 6144 + 17)
+        #expect(decoder.position == 2 * 6144)
+        let tail = try Self.carrier(decoder)
+        #expect(!tail.isEmpty && tail.elementsEqual(whole.dropFirst(2 * 6144 * 2)))
     }
 
     @Test("A seek drops a burst that was half collected")
@@ -241,8 +427,7 @@ struct BitstreamTests {
 
     @Test("7.1: a seek into a stream with an earlier incomplete set starts at an independent frame, never an orphan dependent")
     func seekAfterIncompleteSet() throws {
-        // Unit 2 lacks its dependent, so the constant unit size puts unit 6's offset 120 bytes into its independent frame;
-        // the next sync word there is unit 6's dependent frame.
+        // Unit 2 lacks its dependent. It still occupies 1536 samples, so unit 6 must play at 6 × 6144.
         let url = try temporaryFile(brokenStream(units: 10, drop: 2, independent: false))
         defer { try? FileManager.default.removeItem(at: url) }
         let decoder = try BitstreamDecoder.open(url: url)
@@ -252,7 +437,7 @@ struct BitstreamTests {
         let got = Array(UnsafeBufferPointer(start: buffer.int16ChannelData![0], count: Int(buffer.frameLength) * 2))
         let first = try #require(unpack(got, lengthInBytes: true).first)
         let complete = BitstreamPacker.eac3Groups(DolbyFrames.frames(in: dependentStream(units: 10, blocks: 6))).map { $0.flatMap(\.bytes) }
-        #expect(first.payload == complete[7])
+        #expect(first.payload == complete[6])
         #expect(decoder.concealedFrames == 0)
     }
 

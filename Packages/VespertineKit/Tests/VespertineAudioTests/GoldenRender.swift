@@ -142,7 +142,7 @@ enum GoldenRender {
             nrt_context_set_passthrough(context, plan.isPassthrough)
             nrt_context_set_dop(context, plan.mode == .dop)
             nrt_context_set_integer(context, integerMode)
-            layout = OutputSession.routeLayout(plan: plan, speakers: nil)
+            layout = OutputSession.routeLayout(plan: plan, speakers: plan.destinationLabels.flatMap { ChannelLayouts.layout(labels: $0) })
             // applyGain: digital volume on PCM only, dither at the device's word length.
             let db = plan.isPassthrough ? 0 : (settings.digitalVolumeDB ?? 0)
             nrt_context_set_gain(context, db == 0 ? 1.0 : pow(10, db / 20), UInt32(plan.physicalBitDepth))

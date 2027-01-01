@@ -47,6 +47,7 @@ final class OutputSession: @unchecked Sendable {
     /// Apple's spatial mixer, run on the I/O thread (Spatial Audio plans only).
     private(set) var spatial: SpatialRenderer?
     private var ioProcID: AudioDeviceIOProcID?
+    private var swappedWords = false
     /// Tests: what stands in for the device (see `init(simulating:rate:)`).
     private(set) var simulated: SimulatedOutput?
     private(set) var isRunning = false
@@ -191,17 +192,13 @@ final class OutputSession: @unchecked Sendable {
             // Packed TrueHD: the device is held, set to its TrueHD format and fed by the carrier (kept from the last song when
             // it is running there already). Never for a group or a Bluetooth link: the planner only packs for HDMI.
             let refused = CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
-            guard group == nil, !leavingFormatAlone, DeviceControl.acquireHog(deviceID) else { throw refused }
-            let carrier: TrueHDCarrier
-            do { carrier = try TrueHDCarrier.carrier(on: deviceID, pack: pack, rate: plan.deviceSampleRate) } catch {
-                DeviceControl.releaseHog(deviceID)
-                throw error
-            }
+            guard group == nil, !leavingFormatAlone else { throw refused }
+            let carrier = try TrueHDCarrier.carrier(on: deviceID, pack: pack, rate: plan.deviceSampleRate)
             let rate = plan.deviceSampleRate
-            guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
-                  let ctx = nrt_context_create(ring, 4096) else {
-                TrueHDCarrier.release(deviceID: deviceID, restore: true)
-                DeviceControl.releaseHog(deviceID)
+            let allocated = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels))
+            guard let ring = allocated, let ctx = nrt_context_create(ring, 4096) else {
+                if let allocated { nrt_ring_destroy(allocated) }
+                carrier.shutdown(restore: true) { DeviceControl.releaseHog(deviceID) }
                 throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
             }
             let layout = Self.routeLayout(plan: plan, speakers: nil)
@@ -218,7 +215,8 @@ final class OutputSession: @unchecked Sendable {
             if plan.channels > 2, let labels = layout?.channelLabels, labels.count == plan.channels { applyTapMix(ctx, labels: labels) }
             packer = carrier.attach(ring: ring, context: ctx, rate: rate, channels: pack.channels)
             let notice: @Sendable () -> Void = { [formatNotice] in formatNotice.withLock { (noticed: inout Bool) in noticed = true } }
-            let addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
+            let addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate)),
+                             (deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyHogMode))]
                 + DeviceQuery.outputStreams(deviceID).flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
             formatListeners = addresses.compactMap { PropertyListener($0.0, $0.1, queue: Self.formatQueue, notice) }
@@ -228,9 +226,18 @@ final class OutputSession: @unchecked Sendable {
         if group == nil { TrueHDCarrier.release(deviceID: deviceID, restore: false) }
 
         let hogged = exclusive && group == nil && !leavingFormatAlone ? DeviceControl.acquireHog(deviceID) : false
-        if plan.encodedFormatID == DolbyAC4.formatID, !hogged {
-            throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
-                                 String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        if (plan.isPassthrough || plan.encodedFormatID != nil), !hogged {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError,
+                                 plan.mode == .dop ? String(localized: "DoP requires exclusive, bit-transparent output")
+                                                   : String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
+        // Every later failure, including allocation and I/O setup, unwinds a partially changed link before giving it up.
+        var ready = false
+        defer {
+            if hogged, !ready {
+                DeviceControl.restoreLinearPCM(deviceID)
+                DeviceControl.releaseHog(deviceID)
+            }
         }
         if exclusive, !hogged, group == nil, !leavingFormatAlone {
             log.notice("Exclusive access unavailable (another process holds the device); continuing shared")
@@ -243,14 +250,7 @@ final class OutputSession: @unchecked Sendable {
                                             comment: "Followed by “failed: <error code>”."))
             }
         } else {
-            do {
-                try DeviceControl.apply(plan: plan, to: deviceID)
-            } catch {
-                // An encoded format half taken is put back: nothing else plays on it.
-                if plan.encodedFormatID != nil { DeviceControl.restoreLinearPCM(deviceID) }
-                if hogged { DeviceControl.releaseHog(deviceID) }
-                throw error
-            }
+            try DeviceControl.apply(plan: plan, to: deviceID, held: hogged)
         }
 
         let streams = DeviceQuery.outputStreams(deviceID)
@@ -261,8 +261,7 @@ final class OutputSession: @unchecked Sendable {
         // Integer mode needs the device to ourselves and a non-mixable Int32 virtual format.
         let integerMode = group == nil && plan.integerSamples && hogged && plan.mode == .pcm && DeviceControl.setIntegerFormat(on: deviceID, plan: plan, rate: rate)
         let virtuals = streams.compactMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
-        // The shallowest stream decides what the device as a whole can carry.
-        let physical = physicals.min { $0.mBitsPerChannel < $1.mBitsPerChannel }
+        let physical = Self.routeFormat(physicals, virtuals: virtuals, channels: plan.deviceChannels)
         var physicalFormatKnown = !streams.isEmpty && physicals.count == streams.count
         var physicalDepth = Int(physical?.mBitsPerChannel ?? UInt32(plan.physicalBitDepth))
         var physicalInteger = (physical?.mFormatFlags ?? kAudioFormatFlagIsSignedInteger) & kAudioFormatFlagIsSignedInteger != 0
@@ -294,27 +293,23 @@ final class OutputSession: @unchecked Sendable {
             // The words are written as they are: one stream, held, in that format, 16-bit words, at the plan's rate.
             guard hogged, streams.count == 1, let physical, let virtual = virtuals.first,
                   Self.carries(encoded, physical: physical, virtual: virtual, rate: plan.deviceSampleRate, channels: plan.deviceChannels) else {
-                if hogged {
-                    DeviceControl.restoreLinearPCM(deviceID)
-                    DeviceControl.releaseHog(deviceID)
-                }
-                throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
+                throw CoreAudioError(DeviceControl.switchTimedOut,
                                      String(localized: "Bitstream requires exclusive, bit-transparent output"))
             }
+            if physicalDepth == 0 { physicalDepth = Int(virtual.mBitsPerChannel) }
         }
         let floatStreams = plan.encodedFormatID != nil || !virtuals.isEmpty && virtuals.count == streams.count
             && virtuals.allSatisfy { Self.renders(into: $0, rate: rate, integer: integerMode) }
-        guard floatStreams, totalChannels >= plan.deviceChannels, rate.isFinite, rate > 0, rate <= 3_072_000 else {
-            if hogged { DeviceControl.releaseHog(deviceID) }
-            throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
+        guard floatStreams, totalChannels >= plan.deviceChannels, rate.isFinite, rate > 0, rate <= 3_072_000,
+              abs(rate - plan.deviceSampleRate) < 0.5 else {
+            throw CoreAudioError(DeviceControl.switchTimedOut,
                                  totalChannels < plan.deviceChannels
                                     ? String(localized: "open \(plan.deviceChannels) channels (the device offers \(totalChannels))", comment: "Followed by “failed: <error code>”.")
                                     : String(localized: "set the device to Float32 at \(SampleRate.format(plan.deviceSampleRate)) kHz", comment: "Followed by “failed: <error code>”."))
         }
-        if plan.isPassthrough, (!hogged || (physical?.mBitsPerChannel ?? 0) < (plan.mode == .dop ? 24 : 16)
-            || abs(rate - plan.deviceSampleRate) >= 0.5) {
-            if hogged { DeviceControl.releaseHog(deviceID) }
-            throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
+        if plan.isPassthrough, plan.encodedFormatID == nil,
+           !Self.pcmCarrier(plan, physicals: physicals, virtuals: virtuals, rate: rate) {
+            throw CoreAudioError(DeviceControl.switchTimedOut,
                                  plan.mode == .dop ? String(localized: "DoP requires exclusive, bit-transparent output")
                                                     : String(localized: "Bitstream requires exclusive, bit-transparent output"))
         }
@@ -323,7 +318,6 @@ final class OutputSession: @unchecked Sendable {
         // The device can change between enumeration and opening the streams.
         // Let the engine replan before a sample reaches the wrong speaker.
         if group == nil, let expected = plan.destinationLabels, speakers?.channelLabels != expected {
-            if hogged { DeviceControl.releaseHog(deviceID) }
             throw CoreAudioError(kAudioHardwareIllegalOperationError, "Speaker layout changed during setup")
         }
         let routeLayout = Self.routeLayout(plan: plan, speakers: speakers)
@@ -342,12 +336,10 @@ final class OutputSession: @unchecked Sendable {
             members: memberFormats)
 
         guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)) else {
-            if hogged { DeviceControl.releaseHog(deviceID) }
             throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
         }
         guard let ctx = nrt_context_create(ring, max(bufferFrames * 2, 4096)) else {
             nrt_ring_destroy(ring)
-            if hogged { DeviceControl.releaseHog(deviceID) }
             throw CoreAudioError(-1, String(localized: "allocate render context", comment: "Followed by “failed: <error code>”."))
         }
         self.ring = ring
@@ -358,7 +350,8 @@ final class OutputSession: @unchecked Sendable {
         nrt_context_set_integer(ctx, integerMode)
         nrt_context_set_unscaled(ctx, plan.sixteenBit == .requested)
         if plan.encodedFormatID != nil {
-            nrt_context_set_words16(ctx, true, (virtuals.first?.mFormatFlags ?? 0) & kAudioFormatFlagIsBigEndian != 0)
+            swappedWords = (virtuals.first?.mFormatFlags ?? 0) & kAudioFormatFlagIsBigEndian != 0
+            nrt_context_set_words16(ctx, true, swappedWords)
         }
 
         // Multichannel routing.
@@ -375,7 +368,6 @@ final class OutputSession: @unchecked Sendable {
             } catch {
                 nrt_context_destroy(ctx)
                 nrt_ring_destroy(ring)
-                if hogged { DeviceControl.releaseHog(deviceID) }
                 throw error
             }
         }
@@ -385,7 +377,6 @@ final class OutputSession: @unchecked Sendable {
         guard status == noErr, let procID else {
             nrt_context_destroy(ctx)
             nrt_ring_destroy(ring)
-            if hogged { DeviceControl.releaseHog(deviceID) }
             throw CoreAudioError(status, "AudioDeviceCreateIOProcID")
         }
         ioProcID = procID
@@ -399,6 +390,7 @@ final class OutputSession: @unchecked Sendable {
         var addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
             + streams.flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
+        if hogged { addresses.append((deviceID, .global(kAudioDevicePropertyHogMode))) }
         if group == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             addresses.append((deviceID, .output(kAudioDevicePropertyPreferredChannelLayout)))
         }
@@ -410,6 +402,7 @@ final class OutputSession: @unchecked Sendable {
         formatListeners = addresses.compactMap { (watched: (AudioObjectID, AudioObjectPropertyAddress)) -> PropertyListener? in
             PropertyListener(watched.0, watched.1, queue: Self.formatQueue, notice)
         }
+        ready = true
     }
 
     /// Tests: a packed session on a simulated carrier (`TrueHDCarrier(simulating:)`), as the device init sets one up.
@@ -435,7 +428,7 @@ final class OutputSession: @unchecked Sendable {
 
     /// Tests: a session with no device behind it. Its ring and render context are the real ones, driven by `SimulatedOutput`
     /// while it is started, so what the engine does to them (mute, fade, flush, start, stop) is what a device would get.
-    init(simulating plan: OutputPlan, rate: Double, bufferFrames: Int = 480) throws {
+    init(simulating plan: OutputPlan, rate: Double, bufferFrames: Int = 480, readback: AppliedFormat? = nil) throws {
         deviceID = 0
         self.plan = plan
         guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
@@ -444,25 +437,31 @@ final class OutputSession: @unchecked Sendable {
         }
         self.ring = ring
         self.context = ctx
-        applied = AppliedFormat(sampleRate: rate, physicalBitDepth: 32, physicalIsInteger: false, virtualChannels: plan.deviceChannels,
+        applied = readback ?? AppliedFormat(sampleRate: rate, physicalBitDepth: 32, physicalIsInteger: false, virtualChannels: plan.deviceChannels,
                                 exclusive: true, bufferFrames: bufferFrames, channelNames: plan.channels == 1 ? ["M"] : ["L", "R"],
                                 speakerNames: [], streamCount: 1, integerMode: false)
-        decodedLayout = nil
+        decodedLayout = readback == nil ? nil : Self.routeLayout(plan: plan, speakers: nil)
         latencyFrames = 0
         // As the real session sets them: a DoP plan's silence is idle frames behind the markers, never zeros.
         nrt_context_set_passthrough(ctx, plan.isPassthrough)
         nrt_context_set_dop(ctx, plan.mode == .dop)
-        simulated = SimulatedOutput(context: ctx, channels: plan.channels, rate: rate, bufferFrames: bufferFrames)
+        nrt_context_set_integer(ctx, applied.integerMode)
+        nrt_context_set_unscaled(ctx, plan.sixteenBit == .requested)
+        simulated = SimulatedOutput(context: ctx, channels: readback?.virtualChannels ?? plan.channels, rate: rate, bufferFrames: bufferFrames)
     }
 
     /// Whether the device has left the format this session set up under it: another app, Audio MIDI Setup or an
     /// AirPods microphone switch changed its rate, a stream's physical format (the bit depth the signal path names)
     /// or the format the I/O proc is handed. The I/O proc would go on sending samples made for the old rate, so the
     /// song plays too fast or too slow while the signal path still names the old format. Reads the device only after
-    /// Core Audio said something changed.
-    func formatChanged() -> Bool {
-        if let carrier { return !carrier.isAlive || formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) && !carrier.stillCarries() }
-        guard formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) else { return false }
+    /// Core Audio said something changed or when rechecking a receiver before reuse.
+    func formatChanged(recheck: Bool = false) -> Bool {
+        if let carrier, !carrier.isAlive { return true }
+        if let simulated { return applied.exclusive && simulated.lostExclusive.withLock { $0 } }
+        let noticed = formatNotice.withLock { noticed in defer { noticed = false }; return noticed }
+        guard noticed || recheck && (applied.exclusive || carrier != nil) else { return false }
+        if let carrier { return !carrier.stillCarries() }
+        if applied.exclusive, groupResources == nil, DeviceControl.hogOwner(deviceID) != getpid() { return true }
         if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             // A stereo preference on a wider interface leaves the discrete route unchanged.
             let current = DeviceQuery.speakerLayout(deviceID).flatMap {
@@ -476,7 +475,8 @@ final class OutputSession: @unchecked Sendable {
             // An encoded format: still that format, as it was set up (anything else would be written wrongly).
             let virtual = streams.first.flatMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
             guard streams.count == 1, let physical = physicals.first, let virtual else { return true }
-            return !Self.carries(encoded, physical: physical, virtual: virtual, rate: applied.sampleRate, channels: plan.deviceChannels)
+            return swappedWords != (virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0)
+                || !Self.carries(encoded, physical: physical, virtual: virtual, rate: applied.sampleRate, channels: plan.deviceChannels)
         }
         let rate = (try? HAL.get(deviceID, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
         if abs(rate - applied.sampleRate) >= 0.5 { return true }
@@ -484,12 +484,19 @@ final class OutputSession: @unchecked Sendable {
             // The aggregate's streams say nothing about the depth of a member: compare each member with its own readback.
             let now = GroupApplied.members(group: group.group, plan: group.aggregate.plan, readback: group.readBack())
             if GroupApplied.changed(from: applied.members, to: now) { return true }
-        } else if let shallowest = physicals.map(\.mBitsPerChannel).min(), Int(shallowest) != applied.physicalBitDepth { return true }
+        }
         let virtuals = streams.compactMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
+        if groupResources == nil {
+            let known = !streams.isEmpty && physicals.count == streams.count
+            if known != applied.physicalFormatKnown { return true }
+            if let physical = Self.routeFormat(physicals, virtuals: virtuals, channels: plan.deviceChannels),
+               Int(physical.mBitsPerChannel) != applied.physicalBitDepth { return true }
+        }
         // Same rate and depth can still hide a switch between Float32 and Int32, or a different channel count,
         // either of which the render context would write wrongly.
         if virtuals.count != applied.streamCount
             || virtuals.reduce(0, { $0 + Int($1.mChannelsPerFrame) }) != applied.virtualChannels { return true }
+        if plan.isPassthrough, !Self.pcmCarrier(plan, physicals: physicals, virtuals: virtuals, rate: rate) { return true }
         return !virtuals.allSatisfy { Self.renders(into: $0, rate: rate, integer: applied.integerMode) }
     }
 
@@ -501,13 +508,69 @@ final class OutputSession: @unchecked Sendable {
             && f.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsFloat) == 0
     }
 
-    /// Whether a stream is set to the encoded format `id` the way the render context writes it: that format (physical, and
-    /// the virtual format the IOProc's buffer is in), packed 16-bit words, `channels` of them to a frame, at `rate`.
+    /// The I/O proc can swap the byte order of packed words, but cannot repack or mix a carrier.
+    /// Some drivers omit the physical bit depth or stride. The virtual layout is what we write.
+    static func encodedWords(_ f: AudioStreamBasicDescription, id: UInt32, channels: Int, physical: Bool = false) -> Bool {
+        if id == DolbyAC4.formatID { return channels == 2 && ac4Words(f) }
+        return f.mFormatID == id && Int(f.mChannelsPerFrame) == channels
+            && (f.mBitsPerChannel == 16 || physical && f.mBitsPerChannel == 0)
+            && (Int(f.mBytesPerFrame) == 2 * channels || physical && f.mBytesPerFrame == 0)
+            && f.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsFloat) == 0
+    }
+
     static func carries(_ id: UInt32, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription, rate: Double, channels: Int) -> Bool {
-        if id == DolbyAC4.formatID, !ac4Words(virtual) || !ac4Words(physical) { return false }
-        return physical.mFormatID == id && virtual.mFormatID == id && abs(physical.mSampleRate - rate) < 0.5 && abs(virtual.mSampleRate - rate) < 0.5
-            && virtual.mBitsPerChannel == 16 && Int(virtual.mChannelsPerFrame) == channels && Int(virtual.mBytesPerFrame) == 2 * channels
-            && virtual.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
+        abs(physical.mSampleRate - rate) < 0.5 && abs(virtual.mSampleRate - rate) < 0.5
+            && encodedWords(physical, id: id, channels: channels, physical: true)
+            && encodedWords(virtual, id: id, channels: channels)
+    }
+
+    /// The IOProc reads one native Float32 per sample. A planar stream has one channel per buffer.
+    static func carrierFloat(_ f: AudioStreamBasicDescription) -> Bool {
+        let columns = f.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? Int(f.mChannelsPerFrame) : 1
+        return f.mFormatID == kAudioFormatLinearPCM && f.mBitsPerChannel == 32 && f.mChannelsPerFrame > 0
+            && f.mFormatFlags & (kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsFloat
+            && Int(f.mBytesPerFrame) == 4 * columns
+    }
+
+    /// Valid bits may be padded (e.g. 24 in 32), but cannot exceed their container.
+    static func integerCarrier(_ f: AudioStreamBasicDescription, minimum: UInt32) -> Bool {
+        let columns = f.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? f.mChannelsPerFrame : 1
+        return f.mFormatID == kAudioFormatLinearPCM && f.mChannelsPerFrame > 0 && f.mBitsPerChannel >= minimum
+            && f.mFormatFlags & (kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsSignedInteger
+            && UInt64(f.mBytesPerFrame) * 8 >= UInt64(f.mBitsPerChannel) * UInt64(columns)
+    }
+
+    /// The shallowest stream carrying any of the routed channels limits the signal path.
+    /// Extra pairs get silence. A missing readback must never shift a later stream into its place.
+    static func routeFormat(_ physicals: [AudioStreamBasicDescription], virtuals: [AudioStreamBasicDescription],
+                            channels: Int) -> AudioStreamBasicDescription? {
+        guard physicals.count == virtuals.count else { return nil }
+        var remaining = channels
+        var result: AudioStreamBasicDescription?
+        for (physical, virtual) in zip(physicals, virtuals) where remaining > 0 {
+            if physical.mBitsPerChannel < (result?.mBitsPerChannel ?? .max) { result = physical }
+            remaining -= Int(virtual.mChannelsPerFrame)
+        }
+        return remaining <= 0 ? result : nil
+    }
+
+    /// Float32 delivery to an integer PCM link. Legacy IEC bursts need exactly one stereo stream.
+    /// DoP may span several streams, but every used channel has to survive the physical format.
+    static func pcmCarrier(_ plan: OutputPlan, physicals: [AudioStreamBasicDescription], virtuals: [AudioStreamBasicDescription], rate: Double) -> Bool {
+        guard plan.isPassthrough, plan.encodedFormatID == nil, abs(rate - plan.deviceSampleRate) < 0.5,
+              physicals.count == virtuals.count else { return false }
+        if plan.mode == .bitstream {
+            guard physicals.count == 1, physicals[0].mChannelsPerFrame == 2, plan.deviceChannels == 2,
+                  Int(physicals[0].mBitsPerChannel) == plan.physicalBitDepth else { return false }
+        }
+        var remaining = plan.deviceChannels
+        for (physical, virtual) in zip(physicals, virtuals) where remaining > 0 {
+            guard integerCarrier(physical, minimum: plan.mode == .dop ? 24 : 16),
+                  abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5, physical.mChannelsPerFrame == virtual.mChannelsPerFrame,
+                  carrierFloat(virtual), abs(virtual.mSampleRate - plan.deviceSampleRate) < 0.5 else { return false }
+            remaining -= Int(physical.mChannelsPerFrame)
+        }
+        return remaining <= 0
     }
 
     /// Whether the render context can write `virtual` as set up: 32-bit linear PCM at `rate`, float, or
@@ -519,6 +582,15 @@ final class OutputSession: @unchecked Sendable {
                         : virtual.mFormatFlags & kAudioFormatFlagIsFloat != 0)
     }
 
+    /// The display on a port can change without removing the Core Audio device or changing its current format.
+    func watchReceiverFormats(_ changed: @escaping @Sendable () -> Void) {
+        for stream in DeviceQuery.outputStreams(deviceID) {
+            if let listener = PropertyListener(stream, .global(kAudioStreamPropertyAvailablePhysicalFormats), queue: Self.formatQueue, changed) {
+                formatListeners.append(listener)
+            }
+        }
+    }
+
     private func unwatchFormats() {
         for listener in formatListeners { listener.cancel() }
         formatListeners = []
@@ -526,11 +598,17 @@ final class OutputSession: @unchecked Sendable {
 
     func start() throws {
         if let packer {
-            guard carrier?.isAlive == true else { throw CoreAudioError(kAudioHardwareNotRunningError, "TrueHD carrier") }
+            guard carrier?.stillCarries() == true else { throw CoreAudioError(kAudioHardwareNotRunningError, "TrueHD carrier") }
             packer.start(); isRunning = true; return
         }
         if let simulated, !isRunning { simulated.start(); isRunning = true; return }
         guard !isRunning, let ioProcID else { return }
+        // Priming the decoder can outlast a change of owner or stream format.
+        if plan.isPassthrough, formatChanged(recheck: true) {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError,
+                                 plan.mode == .dop ? String(localized: "DoP requires exclusive, bit-transparent output")
+                                                   : String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
         try check(AudioDeviceStart(deviceID, ioProcID), "AudioDeviceStart")
         isRunning = true
     }
@@ -597,11 +675,10 @@ final class OutputSession: @unchecked Sendable {
         if let packer, let carrier {
             // Kept for the next session (a song at another rate or channel count) unless the output is being let go.
             self.packer = nil
-            carrier.detach(packer, release: releaseHog || restoreFormat || idle)
+            carrier.detach(packer, release: releaseHog || restoreFormat || idle, releaseHog: releaseHog)
             isRunning = false
             nrt_context_destroy(context)
             nrt_ring_destroy(ring)
-            if releaseHog, deviceID != 0 { DeviceControl.releaseHog(deviceID) }
             return
         }
         stop()
@@ -610,6 +687,7 @@ final class OutputSession: @unchecked Sendable {
         ioProcID = nil
         nrt_context_destroy(context)
         nrt_ring_destroy(ring)
+        if simulated != nil { return }
         if let group = groupResources {
             // A group: the aggregate goes (a new rate gets a new one) and the members are freed, or kept held for the next
             // session. There is no device format of its own to put back, and no hog on the aggregate.
@@ -618,12 +696,14 @@ final class OutputSession: @unchecked Sendable {
             group.release(keepHolding: !releaseHog && !restoreFormat)
             return
         }
+        // A lost hold can mean a different client or even a new DAC now owns this ID.
+        guard !applied.exclusive || DeviceControl.hogOwner(deviceID) == getpid() else { return }
         // Leave the device on an ordinary (mixable Float32) format for whoever uses it next, and at its full depth after
         // "Match 16-bit sources": other apps' audio would otherwise be cut to 16 bits.
         // An encoded format (Dolby TrueHD) whenever the output is let go or left idle: on it, nothing else can play. A session
         // that follows at once sets the format it needs itself, PCM included (one change of the HDMI link, not two).
         if plan.encodedFormatID != nil, restoreFormat || releaseHog || idle { DeviceControl.restoreLinearPCM(deviceID) }
-        if applied.integerMode || plan.sixteenBit == .requested, restoreFormat {
+        if applied.exclusive, applied.integerMode || plan.sixteenBit == .requested, restoreFormat, simulated == nil {
             try? DeviceControl.apply(plan: OutputPlan(mode: .pcm, deviceSampleRate: applied.sampleRate,
                 decodedSampleRate: applied.sampleRate, physicalBitDepth: plan.sixteenBit == .requested ? 32 : applied.physicalBitDepth,
                 channels: plan.deviceChannels, dsdConvertedToPCM: false, reason: ""), to: deviceID)
@@ -706,7 +786,7 @@ public enum DeviceControl {
     /// song's word length (`bitDepth`) before any other, then the deepest; the current channel count, mixable. Nil: none fits.
     /// `exactChannels`: bitstream. Its words go out on two channels, and an HDMI receiver reads an IEC 61937 burst
     /// (Dolby, DTS) only from a two-channel signal: sent inside an eight-channel link left over from a surround song, it was
-    /// taken as PCM and played as hiss. So the link is set to exactly that many channels when the device offers it.
+    /// taken as PCM and played as hiss. Refuse any wider link.
     /// `narrowOnRateChange`: stereo or mono to an HDMI receiver. PCM keeps the width it finds so that songs at the same rate
     /// don't renegotiate the link (a receiver takes a second or two to lock, and on some links each new lock can start the
     /// channels in another order). When the rate changes the link renegotiates anyway: then stereo goes out on two channels,
@@ -719,6 +799,8 @@ public enum DeviceControl {
             $0.mFormat.mFormatID == kAudioFormatLinearPCM
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                 && $0.mFormat.mChannelsPerFrame >= channels
+                && (!exactChannels || ($0.mFormat.mChannelsPerFrame == channels
+                    && OutputSession.integerCarrier($0.mFormat, minimum: 16)))
         }
         let renegotiates = current.map {
             abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM || Int($0.mBitsPerChannel) != bitDepth
@@ -730,7 +812,7 @@ public enum DeviceControl {
             if r.mFormat.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0 { s += 1000 }
             if Int(r.mFormat.mBitsPerChannel) == bitDepth { s += 500 }
             s += Int(r.mFormat.mBitsPerChannel)
-            if r.mFormat.mChannelsPerFrame == wantedChannels { s += exactChannels ? 5000 : 200 }
+            if r.mFormat.mChannelsPerFrame == wantedChannels { s += 200 }
             if r.mFormat.mFormatFlags & kAudioFormatFlagIsNonMixable == 0 { s += 50 } // we render Float32 through the mixer-less HAL path
             return s
         }
@@ -741,32 +823,45 @@ public enum DeviceControl {
 
     static func isSameFormat(_ a: AudioStreamBasicDescription, _ b: AudioStreamBasicDescription) -> Bool {
         a.mFormatID == b.mFormatID && a.mSampleRate == b.mSampleRate && a.mBitsPerChannel == b.mBitsPerChannel && a.mFormatFlags == b.mFormatFlags
-            && a.mChannelsPerFrame == b.mChannelsPerFrame
+            && a.mChannelsPerFrame == b.mChannelsPerFrame && a.mBytesPerFrame == b.mBytesPerFrame
     }
 
-    /// Puts one stream in `bestPhysicalFormat` (if it isn't already) and waits for the hardware to report it. A refusal is logged,
-    /// not thrown: the stream then plays in the format it had, and the path says so from what is read back.
+    // An accepted request with no matching readback is inconclusive. A slow switch
+    // must not become a permanent format refusal. Share the polling budget across
+    // the attempts, restoration and PCM fallback of one synchronous open.
+    static let switchTimedOut = OSStatus(ETIMEDOUT)
+    @TaskLocal static var switchDeadline: TimeInterval = .infinity
+
+    static func waitForFormat(now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+                              sleep: (useconds_t) -> Void = { usleep($0) }, matches: () -> Bool) throws {
+        let deadline = min(now() + 2, switchDeadline)
+        while !matches() {
+            guard now() < deadline else {
+                throw CoreAudioError(switchTimedOut, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+            }
+            sleep(10_000)
+        }
+        sleep(settleMicroseconds)
+    }
+
+    /// A depth preference is best effort for music. Passthrough needs the actual
+    /// integer carrier, so let its caller distinguish a refusal from a timeout.
     static func applyBestPhysicalFormat(stream: AudioStreamID, rate: Double, channels: Int, bitDepth: Int, exactChannels: Bool = false,
-                                        narrowOnRateChange: Bool = false) {
+                                        narrowOnRateChange: Bool = false, required: Bool = false) throws {
         let current = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription())
         guard let best = bestPhysicalFormat(DeviceQuery.physicalFormats(stream), rate: rate, channels: channels, bitDepth: bitDepth, current: current,
                                             exactChannels: exactChannels, narrowOnRateChange: narrowOnRateChange),
               !(current.map { isSameFormat($0, best) } ?? false) else { return }
         do {
             try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), best)
-            // Physical format changes are asynchronous: wait until the hardware reports it.
-            let deadline = Date().addingTimeInterval(2)
-            while Date() < deadline {
-                let now = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription())
-                // The channel count only when bitstream asked for it: a device that keeps its own (a virtual one) would
-                // otherwise hold every song for the whole wait.
-                if let now, now.mBitsPerChannel == best.mBitsPerChannel, !exactChannels || now.mChannelsPerFrame == best.mChannelsPerFrame,
-                   abs(now.mSampleRate - rate) < 0.5 { break }
-                usleep(10_000)
+            try waitForFormat {
+                guard let now = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()) else { return false }
+                return now.mFormatID == kAudioFormatLinearPCM && now.mBitsPerChannel == best.mBitsPerChannel
+                    && (!exactChannels || now.mChannelsPerFrame == best.mChannelsPerFrame) && abs(now.mSampleRate - rate) < 0.5
             }
-            settle()
         } catch {
-            log.error("physical format change refused: \(String(describing: error))")
+            if required { throw error }
+            log.error("physical format change failed: \(String(describing: error))")
         }
     }
 
@@ -774,8 +869,7 @@ public enum DeviceControl {
     /// `channels` channels, at `rate`. Nil: the stream doesn't offer it.
     static func encodedFormat(_ available: [AudioStreamRangedDescription], id: UInt32, rate: Double, channels: Int) -> AudioStreamBasicDescription? {
         guard var format = available.first(where: {
-            $0.mFormat.mFormatID == id && Int($0.mFormat.mChannelsPerFrame) == channels
-                && (id != DolbyAC4.formatID || OutputSession.ac4Words($0.mFormat))
+            OutputSession.encodedWords($0.mFormat, id: id, channels: channels, physical: true)
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
         })?.mFormat else { return nil }
         format.mSampleRate = rate
@@ -784,41 +878,53 @@ public enum DeviceControl {
 
     /// Sets a single-stream device to an encoded format (Dolby TrueHD in MAT frames) and waits for the hardware to report
     /// it. Thrown, not logged: nothing but that format may be written the words.
-    static func applyEncodedFormat(_ id: UInt32, stream: AudioStreamID?, rate: Double, channels: Int) throws {
+    static func applyEncodedFormat(_ id: UInt32, device: AudioObjectID, stream: AudioStreamID?, rate: Double, channels: Int) throws {
         func refused() -> CoreAudioError {
             log.error("encoded format \(id, privacy: .public) at \(rate, privacy: .public) Hz on \(channels, privacy: .public) channels: not offered, or not taken")
             return CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
         }
-        guard let stream, let format = encodedFormat(DeviceQuery.physicalFormats(stream), id: id, rate: rate, channels: channels) else { throw refused() }
+        guard hogOwner(device) == getpid() else {
+            throw CoreAudioError(kAudioHardwareIllegalOperationError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        }
+        guard let stream else { throw CoreAudioError(switchTimedOut, String(localized: "Bitstream requires exclusive, bit-transparent output")) }
+        let available = try HAL.getArray(stream, .global(kAudioStreamPropertyAvailablePhysicalFormats), of: AudioStreamRangedDescription.self)
+        guard let format = encodedFormat(available, id: id, rate: rate, channels: channels) else { throw refused() }
         func current() -> AudioStreamBasicDescription? {
             try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription())
         }
         func took() -> Bool {
-            current().map { $0.mFormatID == id && Int($0.mChannelsPerFrame) == channels && abs($0.mSampleRate - rate) < 0.5 } ?? false
+            current().map { OutputSession.encodedWords($0, id: id, channels: channels, physical: true) && abs($0.mSampleRate - rate) < 0.5 } ?? false
         }
         if took() { return }   // kept from the previous song
-        do { try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format) } catch { throw refused() }
-        let deadline = Date().addingTimeInterval(2)
-        while Date() < deadline, !took() { usleep(10_000) }
-        guard took() else { throw refused() }
-        settle()
+        try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)
+        try waitForFormat(matches: took)
     }
 
     /// Puts a single-stream device left in an encoded format back on linear PCM: the format it had before Vespertine
     /// changed it when that is known, else its best two-channel one at 48 kHz.
     static func restoreLinearPCM(_ device: AudioObjectID) {
         let streams = DeviceQuery.outputStreams(device)
-        guard streams.count == 1, let stream = streams.first,
-              let now = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
-              now.mFormatID != kAudioFormatLinearPCM else { return }
-        let rate = DeviceRestore.originalRate(device) ?? 48_000
-        applyBestPhysicalFormat(stream: stream, rate: rate, channels: 2, bitDepth: 24, exactChannels: false)
+        guard streams.count == 1, let stream = streams.first, hogOwner(device) == getpid() else { return }
+        let io = DeviceRestore.StreamFormatIO.hal(stream)
+        guard io.read(kAudioStreamPropertyPhysicalFormat)?.mFormatID != kAudioFormatLinearPCM else { return }
+        if let original = DeviceRestore.original(device), original.physical?.mFormatID == kAudioFormatLinearPCM {
+            DeviceRestore.putBack(physical: original.physical, virtual: original.virtual, io: io)
+            if io.read(kAudioStreamPropertyPhysicalFormat)?.mFormatID == kAudioFormatLinearPCM { return }
+        }
+        try? applyBestPhysicalFormat(stream: stream, rate: 48_000, channels: 2, bitDepth: 24)
+    }
+
+    static func physicalRequest(_ plan: OutputPlan, transport: UInt32, held: Bool) -> (bits: Int, narrow: Bool) {
+        let receiver = transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort
+        // The engine requests 16 bits before taking the device. If the hold failed, use full depth and keep the width.
+        let bits = !held && plan.sixteenBit == .requested ? 32 : plan.physicalBitDepth
+        return (bits, held && receiver && plan.mode == .pcm && plan.deviceChannels <= 2)
     }
 
     /// Switches the device's nominal rate (and, for single-stream devices, the physical format) to
     /// match `plan`. Multi-stream devices (aggregates, many interfaces and receivers) keep each
     /// stream's channel layout; channels are spread across the streams in order.
-    static func apply(plan: OutputPlan, to device: AudioObjectID) throws {
+    static func apply(plan: OutputPlan, to device: AudioObjectID, held: Bool = false) throws {
         DeviceRestore.remember(device)
         let rate = plan.deviceSampleRate
         let streams = DeviceQuery.outputStreams(device)
@@ -830,16 +936,15 @@ public enum DeviceControl {
                                          String(localized: "Bitstream requires exclusive, bit-transparent output"))
                 }
             }
-            try applyEncodedFormat(encoded, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels)
+            try applyEncodedFormat(encoded, device: device, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels)
             return
         }
         if streams.count == 1, let stream = streams.first {
             // Stereo and mono PCM to an HDMI or DisplayPort receiver: two channels when the link renegotiates anyway.
             let transport = (try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0
-            let receiverLink = transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort
-            applyBestPhysicalFormat(stream: stream, rate: rate, channels: plan.deviceChannels, bitDepth: plan.physicalBitDepth,
-                                    exactChannels: plan.mode == .bitstream,
-                                    narrowOnRateChange: receiverLink && plan.mode == .pcm && plan.deviceChannels <= 2)
+            let request = physicalRequest(plan, transport: transport, held: held)
+            try applyBestPhysicalFormat(stream: stream, rate: rate, channels: plan.deviceChannels, bitDepth: request.bits,
+                                        exactChannels: plan.mode == .bitstream, narrowOnRateChange: request.narrow, required: plan.isPassthrough)
         }
 
         try setNominalRate(rate, on: device)
@@ -847,11 +952,17 @@ public enum DeviceControl {
         // The IOProc writes Float32; make sure every stream's virtual format is Float32 at the new rate.
         let single = streams.count == 1
         for stream in streams {
-            guard let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
-                  !(virtual.mFormatFlags & kAudioFormatFlagIsFloat != 0 && virtual.mBitsPerChannel == 32) else { continue }
-            let available = (try? HAL.getArray(stream, .global(kAudioStreamPropertyAvailableVirtualFormats), of: AudioStreamRangedDescription.self)) ?? []
+            guard let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) else { continue }
+            func usable(_ format: AudioStreamBasicDescription) -> Bool {
+                if plan.isPassthrough {
+                    return OutputSession.carrierFloat(format) && (plan.mode != .bitstream || format.mChannelsPerFrame == 2)
+                }
+                return format.mFormatID == kAudioFormatLinearPCM && format.mFormatFlags & kAudioFormatFlagIsFloat != 0 && format.mBitsPerChannel == 32
+            }
+            if usable(virtual), !plan.isPassthrough || abs(virtual.mSampleRate - rate) < 0.5 { continue }
+            let available = try HAL.getArray(stream, .global(kAudioStreamPropertyAvailableVirtualFormats), of: AudioStreamRangedDescription.self)
             if var float = available.first(where: {
-                $0.mFormat.mFormatFlags & kAudioFormatFlagIsFloat != 0 && $0.mFormat.mBitsPerChannel == 32
+                usable($0.mFormat)
                     && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                     && (!single || $0.mFormat.mChannelsPerFrame >= plan.deviceChannels)
                     && $0.mFormat.mChannelsPerFrame == (single ? $0.mFormat.mChannelsPerFrame : virtual.mChannelsPerFrame)
@@ -895,31 +1006,44 @@ public enum DeviceControl {
         for (selector, format) in [(kAudioStreamPropertyPhysicalFormat, physical), (kAudioStreamPropertyVirtualFormat, virtual)] {
             guard let format, (try? HAL.set(stream, .global(selector), format)) != nil else { continue }
             // Format changes are asynchronous: wait (bounded) for the device to report it.
-            let deadline = Date().addingTimeInterval(1.5)
-            while Date() < deadline { if took() { settle(); return true }; usleep(10_000) }
+            let deadline = min(ProcessInfo.processInfo.systemUptime + 1.5, switchDeadline)
+            while ProcessInfo.processInfo.systemUptime < deadline { if took() { settle(); return true }; usleep(10_000) }
         }
         return took()
     }
 
     static func setNominalRate(_ rate: Double, on device: AudioObjectID) throws {
         let current = try HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))
-        guard abs(current - rate) > 0.5 else { return }
+        if abs(current - rate) < 0.5 { return }
         try HAL.set(device, .global(kAudioDevicePropertyNominalSampleRate), Float64(rate))
-        // Rate changes are asynchronous; wait (bounded) until the hardware reports the new rate.
-        let deadline = Date().addingTimeInterval(3)
-        while Date() < deadline {
-            let now = (try? HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
-            if abs(now - rate) < 0.5 { settle(); return }
-            usleep(10_000)
+        try waitForRate(rate) {
+            try? HAL.get(device, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))
         }
-        throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
+    }
+
+    /// A driver can echo the request before the clock locks. Confirm the rate after settling,
+    /// including a final poll at the deadline for a device that takes the full three seconds.
+    static func waitForRate(_ rate: Double, now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+                            sleep: (useconds_t) -> Void = { usleep($0) }, read: () -> Double?) throws {
+        let deadline = min(now() + 3, switchDeadline)
+        func matches() -> Bool { read().map { abs($0 - rate) < 0.5 } ?? false }
+        while true {
+            if matches() {
+                sleep(settleMicroseconds)
+                if matches() { return }
+            }
+            if now() >= deadline { break }
+            sleep(10_000)
+        }
+        throw CoreAudioError(switchTimedOut,
                              String(localized: "device did not switch to \(Int(rate.rounded())) Hz", comment: "Followed by “failed: <error code>”."))
     }
 
     /// A format or rate change reads back before macOS has finished telling this process about it (it pauses and
     /// resumes the device's I/O around each one). Starting the next change, or the device, while that is still going
     /// on is how the device ended up paused for good; a short pause lets each change finish first.
-    static func settle() { usleep(60_000) }
+    static func settle() { usleep(settleMicroseconds) }
+    private static let settleMicroseconds: useconds_t = 60_000
 
     // MARK: Hardware volume
 

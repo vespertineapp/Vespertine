@@ -1814,6 +1814,35 @@ void nrt_context_render_interleaved(NRTRenderContext *ctx, float *out, uint32_t 
     atomic_fetch_add_explicit(&ctx->framesRendered, frames, memory_order_relaxed);
 }
 
+static void silence_outputs(AudioBufferList *outputs) {
+    for (uint32_t i = 0; i < outputs->mNumberBuffers; i++) {
+        AudioBuffer *b = &outputs->mBuffers[i];
+        if (b->mData) memset(b->mData, 0, b->mDataByteSize);
+    }
+}
+
+// The physical and virtual formats were checked at open, but a new layout can reach the
+// callback first. Legacy IEC needs exactly its stereo pair (interleaved or planar).
+// DoP may use the first channels of a wider interface. Every used buffer must cover
+// the same whole frames or the channels will lose their common marker sequence.
+static bool pcm_carrier_buffers(const AudioBufferList *outputs, uint32_t remaining, bool dop) {
+    uint32_t frames = 0;
+    for (uint32_t i = 0; i < outputs->mNumberBuffers; i++) {
+        const AudioBuffer *b = &outputs->mBuffers[i];
+        const uint32_t channels = b->mNumberChannels;
+        if (channels > UINT32_MAX / sizeof(float)) return false;
+        if (dop && !remaining) continue;
+        if (!channels || !b->mData || (!dop && channels > remaining)) return false;
+        const uint32_t stride = (uint32_t)sizeof(float) * channels;
+        if (b->mDataByteSize % stride) return false;
+        const uint32_t count = b->mDataByteSize / stride;
+        if (i && count != frames) return false;
+        frames = count;
+        remaining = channels < remaining ? remaining - channels : 0;
+    }
+    return !remaining;
+}
+
 OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, const AudioBufferList *inInputData,
                            const AudioTimeStamp *inInputTime, AudioBufferList *outOutputData,
                            const AudioTimeStamp *inOutputTime, void *inClientData) {
@@ -1826,9 +1855,15 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
         // An encoded stream (IEC 61937 bursts on a format of its own): the buffer holds 16-bit words, not floats. The ring
         // carries each word as the float it would be as PCM (word / 32768, exact), so this gives back the same word.
         AudioBuffer *b = &outOutputData->mBuffers[0];
-        const uint32_t outCh = b->mNumberChannels ? b->mNumberChannels : 1;
         const uint32_t ch = nrt_ring_channels(ctx->ring);
-        const uint32_t frames = b->mDataByteSize / (uint32_t)(sizeof(int16_t) * outCh);
+        const size_t stride = sizeof(int16_t) * ch;
+        // The callback can see a new layout before the format listener runs. Never scatter a
+        // burst across it or consume part of the preamble while the engine reopens the link.
+        if (outOutputData->mNumberBuffers != 1 || b->mNumberChannels != ch || b->mDataByteSize % stride != 0) {
+            silence_outputs(outOutputData);
+            return noErr;
+        }
+        const uint32_t frames = (uint32_t)(b->mDataByteSize / stride);
         int16_t *out = (int16_t *)b->mData;
         if (!out) return noErr;
         uint32_t done = 0;
@@ -1837,10 +1872,10 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
             if (n > ctx->scratchFrames) n = ctx->scratchFrames;
             pull(ctx, n);
             for (uint32_t f = 0; f < n; f++) {
-                int16_t *o = out + (size_t)(done + f) * outCh;
+                int16_t *o = out + (size_t)(done + f) * ch;
                 const float *s = ctx->scratch + (size_t)f * ch;
-                for (uint32_t c = 0; c < outCh; c++) {
-                    float v = c < ch ? s[c] * 32768.f : 0.f;
+                for (uint32_t c = 0; c < ch; c++) {
+                    float v = s[c] * 32768.f;
                     if (v > 32767.f) v = 32767.f; else if (v < -32768.f) v = -32768.f;
                     const uint16_t w = (uint16_t)(int16_t)lrintf(v);
                     o[c] = (int16_t)(words16 == 2 ? (uint16_t)(w << 8 | w >> 8) : w);
@@ -1848,13 +1883,18 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
             }
             done += n;
         }
-        // Other buffers (there should be none on a device set to an encoded format): silence.
-        for (uint32_t bi = 1; bi < outOutputData->mNumberBuffers; bi++) {
-            AudioBuffer *other = &outOutputData->mBuffers[bi];
-            if (other->mData) memset(other->mData, 0, other->mDataByteSize);
-        }
         atomic_fetch_add_explicit(&ctx->framesRendered, frames, memory_order_relaxed);
         return noErr;
+    }
+
+    // Plain integer PCM is also marked passthrough and keeps normal channel mapping.
+    if (atomic_load_explicit(&ctx->passthrough, memory_order_relaxed)) {
+        const bool dop = atomic_load_explicit(&ctx->dop, memory_order_relaxed);
+        if ((dop || !atomic_load_explicit(&ctx->integer, memory_order_relaxed)) &&
+            !pcm_carrier_buffers(outOutputData, nrt_ring_channels(ctx->ring), dop)) {
+            silence_outputs(outOutputData);
+            return noErr;
+        }
     }
 
     // Fast path: one interleaved buffer (the common case for USB DACs).

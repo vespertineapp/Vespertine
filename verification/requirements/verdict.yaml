@@ -158,12 +158,12 @@
   claim: CLAIMS.md#bp-device-class
   source:
     doc: "Vespertine docs/FEATURES.md"
-    version: "98cad1a"
-    section: "line 39"
+    version: "1.5 receiver output"
+    section: "line 47"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 39, from: "Speakers and virtual or aggregate devices are not labelled BIT-PERFECT.", to: "Speakers and virtual or aggregate devices are not labelled BIT-PERFECT." }
+    cache: { repo: docs/FEATURES.md, lines: 47, from: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT.", to: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT." }
   requirement: "On the computer's built-in speakers, a virtual device or an aggregate device the badge is never BIT-PERFECT."
-  quote_sha256: e59a38699f1bb4c6a269cf1430289123135aa957ab31384b503031207bdda8d0
+  quote_sha256: 45f554142f8b34e64fc8a8765a55e873fd250b190d770ac9c9c47692c8bbcfb7
   kind: vespertine-rule
   testable: true
   gap: "The docs say BIT-PERFECT; they don't say whether NATIVE DSD · DoP or BITSTREAM could appear on these devices."
@@ -204,9 +204,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 95"
+    section: "line 103"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 95, from: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER.", to: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER." }
+    cache: { repo: docs/FEATURES.md, lines: 103, from: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER.", to: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER." }
   requirement: "On a PCM path that would otherwise be BIT-PERFECT, an active equalizer preset makes the badge exactly \"EQUALIZER\"."
   quote_sha256: 91af30f470ee9e93f90067b89d53ec5a14391dd891da113421239b9cc2c5486f
   kind: vespertine-rule
@@ -236,7 +236,7 @@
     version: "98cad1a, with the F-05 docs change"
     section: "line 106"
     availability: repository
-    cache: { repo: docs/ARCHITECTURE.md, lines: 124, from: "For DoP: the device is held exclusively", to: "with at least 24 bits." }
+    cache: { repo: docs/ARCHITECTURE.md, lines: 130, from: "For DoP: the device is held exclusively", to: "with at least 24 bits." }
   requirement: "For DoP the badge is \"NATIVE DSD · DoP\" exactly when the player holds the device (BPV-009), the nominal rate read back equals the planned carrier rate, the physical format has ≥24 bits, and BPV-006 to BPV-011 and BPV-013 hold."
   quote_sha256: fce73c5cb9df36e13899619fc5f4b472bb7577033b28222c70ad87ffd5a712e1
   kind: vespertine-rule
@@ -248,12 +248,12 @@
   claim: CLAIMS.md#bp-bitstream-conditions
   source:
     doc: "Vespertine docs/ARCHITECTURE.md"
-    version: "98cad1a, with the F-05 docs change"
-    section: "line 64"
+    version: "1.5 receiver output"
+    section: "line 68"
     availability: repository
-    cache: { repo: docs/ARCHITECTURE.md, lines: 68, from: "Dolby and DTS-CD sources plan as mode", to: "integer ≥ 16-bit, no gain." }
+    cache: { repo: docs/ARCHITECTURE.md, lines: 68, from: "Bitstream requires exclusive access", to: "at least 16 bits and no gain." }
   requirement: "For bitstream the badge starts \"BITSTREAM · \" only when the player holds the device (BPV-009), the nominal rate read back equals the planned rate, the physical format is integer with at least 16 bits, and the shared conditions hold."
-  quote_sha256: 6a25cb3ab7bc7c5aef0215c836dcc95cfa7cbb48e78d3b6321d1cd0da1546d8d
+  quote_sha256: 5625cd7d013fd776fc9478a28256b22eb218fd1eb784d1e3d09c9114d7143c37
   kind: vespertine-rule
   testable: true
   gap: "Bitstream always takes the device exclusively and doesn't play without it, as DoP does (BPV-016), so shared mode with no other app playing is not enough. The codec name after the dot isn't specified."
@@ -264,9 +264,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 41"
+    section: "line 49"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 41, from: "Integer mode needs exclusive access", to: "non-mixable 32-bit integer format." }
+    cache: { repo: docs/FEATURES.md, lines: 49, from: "Integer mode needs exclusive access", to: "non-mixable 32-bit integer format." }
   requirement: "Integer mode is in effect only while the player holds the device exclusively (BPV-009); a path with integer mode in effect and the device not held doesn't occur. Without exclusive access the player uses the 32-bit float path."
   quote_sha256: 4c2c4bf8e93578c6dd0e3ce1a32a8976e58cf43e10716dddd233172a8cf4e4d6
   kind: vespertine-rule

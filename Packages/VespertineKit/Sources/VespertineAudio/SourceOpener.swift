@@ -90,6 +90,9 @@ final class ProbedSource: @unchecked Sendable {
     private let carrierRates: Set<Double>
     func matchesScene(_ layout: ImmersiveLayout, estimateIMS: Bool, ac4Rates: [Double] = [], renderTrueHDObjects: Bool = true,
                       iamfOutput: IAMFOutput? = nil, iamfMixID: Int? = nil, decodeDolbyE: Bool = false) -> Bool {
+        if let fallback = format.ambisonicDefaultChannels {
+            return format.channels == (HorizontalAmbisonics(iamfOutput)?.roles.count ?? fallback)
+        }
         if let iamf = pcm as? IAMFDecoder { return iamf.output == iamfOutput && iamf.matches(mixID: iamfMixID) }
         if format.codec == "Dolby E", !decodeDolbyE { return false }
         if format.codec == "Dolby Atmos (TrueHD)", trueHDRequested != renderTrueHDObjects { return false }
@@ -100,7 +103,13 @@ final class ProbedSource: @unchecked Sendable {
         if decoder.ims != 0 && decoder.estimateIMS != estimateIMS { return false }
         return (!decoder.rendersObjects && decoder.ims != 3) || decoder.sceneLayout == layout
     }
-    var iamfOutput: IAMFOutput? { (pcm as? IAMFDecoder)?.output }
+    /// Reopen a cached copy with the same speaker render as the streaming copy.
+    var iamfOutput: IAMFOutput? {
+        if format.ambisonicDefaultChannels != nil {
+            return [.surround51, .surround71].first { (output: IAMFOutput) in output.roles.count == format.channels }
+        }
+        return (pcm as? IAMFDecoder)?.output
+    }
     var systemAtmos: Bool { format.canUseSystemAtmos }
     /// The TrueHD object render this source plays through, if it is one.
     var trueHDObjects: TrueHDObjectDecoder? { pcm as? TrueHDObjectDecoder }
@@ -229,12 +238,16 @@ enum SourceOpener {
         }
         let waveFile = ["wav", "wave", "bwf", "amb", "bw64", "rf64"].contains(ext)
         if waveFile {
-            if let decoder = try SpatialWaveDecoder.probe(url) {
+            if let decoder = try SpatialWaveDecoder.probe(url, ring: HorizontalAmbisonics(iamfOutput)) {
                 let pcm = decoder.processingFormat
                 let codec = decoder.directSpeakers ? "ADM DirectSpeakers" : "Ambisonics B-Format"
                 let name = decoder.directSpeakers ? "PCM · ADM DirectSpeakers (CHNA)" : "FuMa · first-order speaker render"
-                let format = SourceFormat(encoding: .pcm, codec: codec, sampleRate: pcm.sampleRate,
+                var format = SourceFormat(encoding: .pcm, codec: codec, sampleRate: pcm.sampleRate,
                                           bitDepth: decoder.bitDepth, channels: Int(pcm.channelCount))
+                if !decoder.directSpeakers {
+                    format.ambisonicDefaultChannels = decoder.defaultChannels
+                    format.channelLabels = pcm.channelLayout?.channelLabels
+                }
                 return ProbedSource(url: url, format: format, decoderName: name, pcm: decoder, dsd: nil)
             }
             if ext == "amb" { throw SourceOpenerError.unsupported(url) }
@@ -352,9 +365,24 @@ enum SourceOpener {
         if ["ec3", "eac3"].contains(ext) || (DolbyAC4.containerExtensions.contains(ext)
             && MP4.audioDescription(url, configuration: false)?.entry == "ec-3"),
            let objects = try objectRender() { return objects }
+        // Ambisonics only where the CAF declares ACN order and normalization, never by channel count.
+        let ambisonics = ext == "caf" ? AmbisonicCAF.declared(url) : nil
+        func soundField(_ decoder: PCMDecoding, _ declared: AmbisonicCAF.Declared) throws -> ProbedSource {
+            guard declared.order <= AmbisonicDecoder.maxOrder else { throw SourceOpenerError.unsupported(url) }
+            let field = try AmbisonicDecoder(decoder, declared: declared, ring: HorizontalAmbisonics(iamfOutput))
+            var format = SourceFormat(encoding: .pcm, codec: "Ambisonics (ACN/\(declared.n3d ? "N3D" : "SN3D"))",
+                                      sampleRate: field.processingFormat.sampleRate, bitDepth: nil,
+                                      channels: Int(field.processingFormat.channelCount))
+            format.ambisonicDefaultChannels = 12
+            format.channelLabels = field.processingFormat.channelLayout?.channelLabels
+            return ProbedSource(url: url, format: format, decoderName: "Ambisonics order \(declared.order)",
+                                pcm: field, dsd: nil)
+        }
         func openFFmpeg() throws -> ProbedSource {
             let decoder = FFmpegDecoder(url: url, stream: audioStream)
             try decoder.open()
+            // Short CAF files can reach this fallback. Their axes must never become speaker feeds.
+            if let ambisonics { return try soundField(decoder, ambisonics) }
             let d = decoder.describe
             let format = SourceFormat(encoding: d.lossless ? .pcm : .lossy, codec: d.codec, sampleRate: d.sampleRate,
                                       bitDepth: d.bits, channels: d.channels)
@@ -456,6 +484,7 @@ enum SourceOpener {
             if FFmpegDecoder.fallbackExtensions.contains(ext), let source = try? openFFmpeg() { return source }
             throw error
         }
+        if let ambisonics { return try soundField(decoder, ambisonics) }
         // A DTS CD / DTS-WAV: 16-bit stereo "PCM" that is really a DTS bitstream (noise if played as PCM).
         if DTSDecoder.carriesDTS(decoder) {
             let dts = DTSDecoder(carrier: decoder)
@@ -469,16 +498,6 @@ enum SourceOpener {
                 // FFmpeg found no DTS frames after all: the file is the ordinary PCM it looks like.
                 try? decoder.seek(to: 0)
             }
-        }
-        // Ambisonics only where the CAF declares ACN order and normalisation; never by channel count.
-        if ext == "caf", let declared = AmbisonicCAF.declared(url) {
-            guard declared.order <= AmbisonicDecoder.maxOrder else { throw SourceOpenerError.unsupported(url) }
-            let field = try AmbisonicDecoder(decoder, declared: declared)
-            let format = SourceFormat(encoding: .pcm, codec: "Ambisonics (ACN/\(declared.n3d ? "N3D" : "SN3D"))",
-                                      sampleRate: field.processingFormat.sampleRate, bitDepth: nil,
-                                      channels: Int(field.processingFormat.channelCount))
-            return ProbedSource(url: url, format: format, decoderName: "Ambisonics order \(declared.order) · basic 7.1.4 speaker decode",
-                                pcm: field, dsd: nil)
         }
         // The DTS check reads the first frames. A decoder that can't seek back to the start (Shorten without
         // a seek table) is opened again, so playback doesn't begin a fraction of a second in.

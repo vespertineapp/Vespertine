@@ -68,9 +68,10 @@ public enum TrueHDPacking {
     }
 
     /// The output's TrueHD format at `rate` on two channels (768 or 705.6 kHz), nil when it has none.
-    static func carrier(device: DeviceCapabilities, rate: Double) -> (id: UInt32, rate: Double)? {
+    static func carrier(device: DeviceCapabilities, rate: Double, refused: Set<OutputCarrier> = []) -> (id: UInt32, rate: Double)? {
         let formats = device.encodedFormats ?? []
-        for id in BitstreamFormat.trueHDFormatIDs where formats.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: rate) }) {
+        for id in BitstreamFormat.trueHDFormatIDs where !refused.contains(.encoded(id, rate: rate, channels: 2))
+            && formats.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: rate) }) {
             return (id, rate)
         }
         return nil
@@ -96,7 +97,7 @@ public enum TrueHDPacking {
     /// `plan` packed as TrueHD for `device`, or nil when it stays as it is: the output offers no TrueHD format at
     /// 768 kHz, the plan isn't plain PCM (DoP, bitstream, Spatial Audio, upmix), or the source is neither mono, stereo nor 5.1.
     /// The ring then carries PCM at the packed rate in the stream's channel order (5.1 by speaker, not by HDMI slot).
-    public static func pack(_ plan: OutputPlan, source: SourceFormat, device: DeviceCapabilities) -> OutputPlan? {
+    public static func pack(_ plan: OutputPlan, source: SourceFormat, device: DeviceCapabilities, refused: Set<OutputCarrier> = []) -> OutputPlan? {
         guard plan.mode == .pcm, plan.spatial == .off, !plan.upmix, plan.encodedFormatID == nil,
               offered(by: device) else { return nil }
         let surround = fiveOne(source)
@@ -104,9 +105,10 @@ public enum TrueHDPacking {
         // 16-bit stereo already keeps its channels in order on a 16-bit link (docs/DEVICES.md), at its own rate.
         guard surround || plan.sixteenBit != .requested else { return nil }
         let channels = surround ? 6 : 2
-        let carrier441 = carrier(device: device, rate: 705_600) != nil
-        let rate = packedRate(source: plan.decodedSampleRate, channels: channels, carrier441: carrier441)
-        guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000) else { return nil }
+        let carrier441 = carrier(device: device, rate: 705_600, refused: refused) != nil
+        // Include a fixed output, a Live Set or a transition into an existing session.
+        let rate = packedRate(source: plan.deviceSampleRate, channels: channels, carrier441: carrier441)
+        guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000, refused: refused) else { return nil }
         var packed = plan
         packed.deviceSampleRate = rate
         packed.physicalBitDepth = 24
@@ -176,6 +178,7 @@ final class TrueHDUnitEncoder {
             let n = out.withUnsafeMutableBufferPointer { nthd_encoder_encode(encoder, nil, $0.baseAddress!, Int32($0.count)) }
             guard n >= 0 else { throw TrueHDPackError.encoder }
             guard n > 0 else { return units }
+            guard unitsOut < unitsIn else { throw TrueHDPackError.encoder }
             unitsOut += 1
             units.append(Array(out[0..<Int(n)]))
         }
@@ -319,7 +322,7 @@ final class TrueHDPackStream {
     private let encoder: TrueHDUnitEncoder
     private var framer = MATFramer()
     private(set) var check = TrueHDStreamCheck()
-    /// Units over `maxUnitBytes` (sent all the same: a unit never goes missing), and units the framer refused.
+    /// A unit over the limit or a framing error invalidates the rest of the stream.
     private(set) var oversize = 0
     private(set) var refused = 0
     private(set) var bursts = 0
@@ -348,7 +351,8 @@ final class TrueHDPackStream {
         var out: [[Int16]] = []
         for unit in try encoder.flush() { out += frame(unit) }
         check.finish()
-        if let last = framer.finish(), let burst = try? MATFramer.burst(last) { out.append(burst); bursts += 1 }
+        guard oversize == 0, refused == 0 else { return [] }
+        if let last = framer.finish() { out.append(try MATFramer.burst(last)); bursts += 1 }
         return out
     }
 
@@ -356,9 +360,10 @@ final class TrueHDPackStream {
         check.add(unit)
         keptUnits?.append(unit)
         if unit.count > maxUnitBytes { oversize += 1 }
-        do throws(BurstError) {
+        guard oversize == 0, refused == 0 else { return [] }
+        do {
             let frames = try framer.add(unit)
-            let bursts = frames.compactMap { try? MATFramer.burst($0) }
+            let bursts = try frames.map { try MATFramer.burst($0) }
             self.bursts += bursts.count
             return bursts
         } catch {
@@ -368,4 +373,28 @@ final class TrueHDPackStream {
     }
 
     var overlaps: Int { framer.overlaps }
+}
+
+extension EngineSettings {
+    /// Apply the same link choices to a planned format in playback and in the output list.
+    public func linkPlan(_ plan: OutputPlan, source: SourceFormat, item: PlayableItem, device: OutputDevice,
+                         allowPacking: Bool = true, refused: Set<OutputCarrier> = []) -> OutputPlan {
+        guard plan.mode == .pcm, !GroupOutput.isGroupOutput(device) else { return plan }
+        let eligible = (matchSixteenBit || device.transport == .hdmi || device.transport == .displayPort)
+            && !transitions.avoidsUnmixableModes && exclusive && !device.alwaysShared
+            && digitalVolume(for: device) == nil && (item.replayGainDB ?? 0) == 0 && equalizer(for: device) == nil
+            && roomCorrection(for: device) == nil && appliedBalance(for: device, plan: plan) == nil
+            && appliedSpeed(plan: plan) == nil
+        let caps = device.planningCapabilities
+        let matched = FormatPlanner.matchSixteenBit(plan, source: source, device: caps, eligible: eligible)
+        // A missing link involved no failed attempt. Its decoded mix still benefits from packing.
+        guard allowPacking, plan.receiverFallback == nil || plan.receiverFallback == .unlisted,
+              packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi else { return matched }
+        if let packed = TrueHDPacking.pack(matched, source: source, device: caps, refused: refused) { return packed }
+        guard !refused.isEmpty, TrueHDPacking.pack(matched, source: source, device: caps) != nil else { return matched }
+        var local = matched
+        local.receiverFallback = .packing
+        local.reason = "TrueHD packing failed on this output. " + local.reason
+        return local
+    }
 }

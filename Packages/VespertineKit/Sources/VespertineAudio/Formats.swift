@@ -32,6 +32,8 @@ public struct SourceFormat: Sendable, Hashable, Codable {
     /// Count before a supported object presentation was rendered locally.
     public internal(set) var bedChannels: Int?
     var estimatedIMS: Bool?
+    /// Speaker count before choosing a horizontal Ambisonic decoder for a named layout.
+    var ambisonicDefaultChannels: Int?
 
     /// Re-evaluate scene width for the destination without opening a decoder
     /// or querying HAL from an output picker.
@@ -39,7 +41,11 @@ public struct SourceFormat: Sendable, Hashable, Codable {
         var copy = self
         let group = settings.group(forOutputUID: device.uid)
         let scene = ImmersiveLayout.resolve(on: device, group: group)
-        if codec.hasPrefix("Eclipsa Audio (IAMF)") {
+        if let ambisonicDefaultChannels {
+            let ring = HorizontalAmbisonics(IAMFOutput.resolve(device, group: group))
+            copy.channels = ring?.roles.count ?? ambisonicDefaultChannels
+            copy.channelLabels = ring?.roles.map(\.channelLabel)
+        } else if codec.hasPrefix("Eclipsa Audio (IAMF)") {
             let output = IAMFOutput.resolve(device, group: group)
             copy.channels = output.roles.count
             copy.channelLabels = output.roles.map(\.channelLabel)
@@ -145,6 +151,8 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
     /// Whether it lists a format for Dolby TrueHD, under any of the IDs macOS uses for one (`BitstreamFormat.trueHDFormatIDs`):
     /// what the planner sends TrueHD on, so what is said about the output's formats has to ask this too.
     public var offersTrueHD: Bool { encodedFormats?.contains { BitstreamFormat.trueHDFormatIDs.contains($0.formatID) } == true }
+    /// HDMI or DisplayPort transport, retained in capability reports. Older snapshots omit this field.
+    public var isDisplayLink: Bool?
 
     public init(sampleRates: [Double], physicalFormats: [PhysicalFormat], outputChannels: Int, supportsDoP: Bool,
                 speakerLayoutChannels: Int? = nil, streamFormats: [[PhysicalFormat]]? = nil, dopUnplayedCarriers: [Double]? = nil) {
@@ -169,7 +177,32 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
 
     /// Whether a real integer `bits`-bit format exists at `rate` for `channels` channels.
     public func offersInteger(bits: Int, at rate: Double, channels: Int) -> Bool {
-        physicalFormats.contains { $0.isInteger && $0.bitDepth == bits && $0.supports(rate: rate) && $0.channels >= channels }
+        routeDepth(at: rate, channels: channels, requiredInteger: bits) != nil
+    }
+
+    /// Depth available at this clock for the channels actually written. On a multi-stream interface
+    /// the first channels always go to the first stream, even if a later stream could hold them all.
+    /// A missing result means the listed formats don't cover the route.
+    func routeDepth(at rate: Double, channels: Int, dop: Bool = false, requiredInteger: Int? = nil) -> Int? {
+        let streams = streamFormats ?? [physicalFormats]
+        var remaining = channels, depth = Int.max
+        for stream in streams where remaining > 0 {
+            let available = stream.filter { $0.supports(rate: rate) && $0.channels > 0 }
+            guard let width = available.map(\.channels).max() else { return nil }
+            let used = min(remaining, width)
+            let formats = available.filter { $0.channels >= used }
+            if let requiredInteger {
+                guard formats.contains(where: { $0.isInteger && $0.bitDepth == requiredInteger }) else { return nil }
+                depth = requiredInteger
+                remaining -= used
+                continue
+            }
+            let integer = formats.filter(\.isInteger).map(\.bitDepth).max()
+            guard let bits = integer ?? (dop ? nil : formats.map(\.bitDepth).max()), !dop || bits >= 24 else { return nil }
+            depth = min(depth, bits)
+            remaining -= used
+        }
+        return remaining == 0 && channels > 0 ? depth : nil
     }
 
     /// Highest integer bit depth available at `rate` (falls back to 24).
@@ -187,6 +220,14 @@ public enum RatePolicy: Sendable, Hashable, Codable {
     case fixed(Double)
     /// Always run at the device maximum.
     case maximum
+}
+
+/// A single carrier an output can refuse. The same hardware may accept another clock,
+/// width or format ID. A packed TrueHD song uses the link's two channels, even for 5.1.
+public enum OutputCarrier: Hashable, Sendable {
+    case encoded(UInt32, rate: Double, channels: Int)
+    case iecOverPCM(rate: Double)
+    case dop(rate: Double, channels: Int)
 }
 
 /// Everything the engine will do between file and DAC.
@@ -236,9 +277,22 @@ public struct OutputPlan: Sendable, Hashable {
     /// "Keep speakers in place": the PCM (at `deviceSampleRate`, `channels`, after every step Vespertine applies) is packed
     /// losslessly into Dolby TrueHD and sent on the output's TrueHD format (`TrueHDPacking`). nil: sent as it is.
     public var packed: TrueHDPack? = nil
+    /// Why an enabled receiver option fell back to local playback.
+    public enum ReceiverFallback: Sendable, Hashable { case unlisted, refused, unavailable, packing }
+    public var receiverFallback: ReceiverFallback? = nil
 
     /// Channels the decoded stream (and ring) carries: `channels`. Channels written to the device:
     public var deviceChannels: Int { deviceChannelCount ?? channels }
+
+    var carrier: OutputCarrier? {
+        if let packed { return .encoded(packed.formatID, rate: packed.carrierRate, channels: 2) }
+        if let encodedFormatID { return .encoded(encodedFormatID, rate: deviceSampleRate, channels: deviceChannels) }
+        switch mode {
+        case .dop: return .dop(rate: deviceSampleRate, channels: deviceChannels)
+        case .bitstream: return .iecOverPCM(rate: deviceSampleRate)
+        case .pcm: return nil
+        }
+    }
 
     /// Two plans can be joined gaplessly when the device does not need to be touched.
     public func isDeviceCompatible(with other: OutputPlan) -> Bool {

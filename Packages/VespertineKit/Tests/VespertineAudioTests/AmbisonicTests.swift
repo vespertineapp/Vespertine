@@ -146,3 +146,118 @@ struct AmbisonicTests {
         }
     }
 }
+
+extension AmbisonicTests {
+    // A unit plane wave at every degree, scaled down for PCM. Compute ACN independently of the decoder.
+    static func circle(order: Int, n3d: Bool) -> [[Float]] {
+        var planes = [[Float]](repeating: [], count: (order + 1) * (order + 1))
+        for degree in 0..<360 {
+            let a = Double(degree) * .pi / 180
+            let k = sqrt(3.0) / 2, h = sqrt(5.0 / 8), b = sqrt(3.0 / 8)
+            let y: [Double] = [1, sin(a), 0, cos(a), k * sin(2*a), 0, -0.5, 0, k * cos(2*a),
+                               h * sin(3*a), 0, -b * sin(a), 0, -b * cos(a), 0, h * cos(3*a)]
+            for i in planes.indices {
+                let n = Int(sqrt(Double(i)))
+                planes[i].append(Float(y[i] * (n3d ? sqrt(Double(2*n + 1)) : 1) / 4))
+            }
+        }
+        return planes
+    }
+
+    // Signed gains from scripts/ambisonic-directions.py. FL FR C SL SR [BL BR], front/left/back.
+    static let reference: [[[Double]]] = [
+        [[0.543052, 0.543052, 0.602101, 0.153478, 0.153478],
+         [0.450877, 0.014944, 0.272511, 0.845543, 0.010862],
+         [-0.077231, -0.077231, -0.057078, 0.702927, 0.702927]],
+        [[0.553884, 0.553884, 0.61987, 0.013715, 0.013715],
+         [0.502021, -0.072497, -0.130706, 0.825872, 0.209676],
+         [-0.002677, -0.002677, 0.062018, 0.706557, 0.706557]],
+        [[0.554307, 0.554307, 0.622587, 0.016731, 0.016731],
+         [0.502418, 0.01297, -0.129991, 0.843017, 0.138443],
+         [-0.036845, -0.036845, 0.007973, 0.705774, 0.705774]],
+        [[0.543113, 0.543113, 0.599284, 0.144389, 0.144389, 0.036561, 0.036561],
+         [0.42981, 0.031273, 0.242629, 0.630067, -0.217752, 0.540596, 0.139961],
+         [-0.08203, -0.08203, -0.114026, 0.267926, 0.267926, 0.643996, 0.643996]],
+        [[0.554792, 0.554792, 0.619111, 0.02677, 0.02677, -0.012131, -0.012131],
+         [0.394132, -0.071485, -0.086057, 0.782954, 0.014034, 0.465632, 0.07506],
+         [0.005336, 0.005336, 0.036487, -0.030854, -0.030854, 0.708141, 0.708141]],
+        [[0.553324, 0.553324, 0.622732, 0.004269, 0.004269, 0.001432, 0.001432],
+         [0.309576, 0.000834, -0.077409, 0.875716, 0.010895, 0.362312, 0.000532],
+         [-0.000663, -0.000663, -0.016153, -0.027005, -0.027005, 0.706568, 0.706568]],
+    ]
+
+    static func checkCircle(_ url: URL, order: Int, seven: Bool, folded: Bool = false, fumaAxes: Int? = nil) throws {
+        let labels = seven ? SpeakerSetupDeviceTests.hdmi71 : SpeakerSetupDeviceTests.mpeg51
+        var caps = TrueHDPackingTests.receiver()
+        caps.speakerLabels = labels
+        caps.speakerLayoutChannels = labels.count
+        let item = PlayableItem(url: url)
+        let device = GoldenRender.Device(name: "Speakers", capabilities: caps, streamChannels: labels.count)
+        let output: IAMFOutput = seven ? .surround71 : .surround51
+        let probe = try SourceOpener.probe(url, iamfOutput: folded ? nil : output)
+        if !folded {
+            #expect(probe.format.channels == labels.count)
+            #expect(!probe.matchesScene(.surround714, estimateIMS: false, iamfOutput: seven ? .surround51 : .surround71))
+        }
+        let plan = GoldenRender.plan(probe, item: item, device: device, settings: .init())
+        let decoder = try SourceOpener.decoder(for: probe, plan: plan, item: item)
+        if !folded {
+            let reopened = try PlaybackEngine.reopen(probe, decoder: decoder, at: url, plan: plan, item: item)
+            #expect(reopened?.0.format == probe.format)
+        }
+        let session = try GoldenRender.Session(plan: plan, device: device, settings: .init())
+        let decoding = try GoldenRender.decoding(item, probed: probe, decoder: decoder, session: session, settings: .init())
+        let chunk = decoding.convertChunk()
+        try #require(chunk.frames == 360)
+        let samples = try #require(chunk.data)
+        let angles = seven ? [30, -30, 0, 90, -90, 135, -135] : [30, -30, 0, 110, -110]
+        let slots = seven ? [0, 1, 3, 4, 5, 6, 7] : [0, 1, 2, 4, 5]
+        let index = (seven ? 3 : 0) + order - 1
+        var squaredError = 0.0
+        for degree in 0..<360 {
+            let start = degree * labels.count
+            #expect(samples[start + (seven ? 2 : 3)] == 0)
+            let gains = slots.map { Double(samples[start + $0]) * 4 }
+            var energy = 0.0, x = 0.0, y = 0.0
+            for (angle, gain) in zip(angles, gains) {
+                let relative = Double(angle - degree) * .pi / 180
+                energy += gain * gain
+                x += gain * gain * cos(relative)
+                y += gain * gain * sin(relative)
+            }
+            let error = abs(atan2(y, x)) * 180 / .pi
+            squaredError += error * error
+            if folded { continue }
+            #expect(abs(10 * log10(energy)) < 0.04 && gains.allSatisfy { abs($0) < 0.94 })
+            if degree % 90 == 0 {
+                let expected = reference[index][degree == 270 ? 1 : degree / 90]
+                let mirror = [1, 0, 2, 4, 3, 6, 5]
+                for i in gains.indices {
+                    #expect(abs(gains[i] - expected[degree == 270 ? mirror[i] : i]) < 0.00001)
+                }
+                let dominant = [2, 3, seven ? 5 : 3, 4][degree / 90]
+                #expect(abs(gains[dominant]) == gains.map(abs).max())
+                #expect(error < 1.1)
+            }
+        }
+        let rms = sqrt(squaredError / 360)
+        let expected = folded ? [17.537, 22.504, 25.151, 7.844, 10.433, 11.647] : [14.420, 3.465, 2.870, 6.681, 2.797, 0.943]
+        if let fumaAxes {
+            let original = seven ? [7.938, 8.054] : [20.515, 28.799]
+            #expect(abs(rms - original[fumaAxes - 3]) < 0.01)
+        } else {
+            #expect(abs(rms - expected[index]) < 0.01)
+        }
+    }
+
+    @Test("ACN floor decode and the original height fold agree with independent energy vectors", arguments: [1, 2, 3], [false, true])
+    func horizontal(order: Int, seven: Bool) throws {
+        for n3d in [false, true] {
+            let planes = Self.circle(order: order, n3d: n3d)
+            let url = try Self.caf(planes, tag: (UInt32(n3d ? 191 : 190) << 16) | UInt32(planes.count))
+            defer { try? FileManager.default.removeItem(at: url) }
+            try Self.checkCircle(url, order: order, seven: seven)
+            if !n3d { try Self.checkCircle(url, order: order, seven: seven, folded: true) }
+        }
+    }
+}

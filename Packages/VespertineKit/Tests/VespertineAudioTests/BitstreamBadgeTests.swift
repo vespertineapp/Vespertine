@@ -13,13 +13,13 @@ struct BitstreamBadgeTests {
     func noDownmixForBitstream(codec: String) throws {
         let source = SourceFormat(encoding: .lossy, codec: codec, sampleRate: 48_000, bitDepth: nil, channels: 6)
         let hdmi = DeviceCapabilities(sampleRates: [44_100, 48_000, 96_000, 192_000],
-                                      physicalFormats: [PhysicalFormat(minRate: 32_000, maxRate: 192_000, bitDepth: 24, isInteger: true, isMixable: true, channels: 8)],
+                                      physicalFormats: [PhysicalFormat(minRate: 32_000, maxRate: 192_000, bitDepth: 24, isInteger: true, isMixable: true, channels: 2)],
                                       outputChannels: 8, supportsDoP: false)
         let plan = FormatPlanner.plan(source: source, device: hdmi, bitstream: true)
         try #require(plan.mode == .bitstream && plan.channels == 2)
         let path = SignalPath(source: source, decoderName: "test", plan: plan,
                               applied: AppliedFormat(sampleRate: plan.deviceSampleRate, physicalBitDepth: 24, physicalIsInteger: true,
-                                                     virtualChannels: 8, exclusive: true, bufferFrames: 512),
+                                                     virtualChannels: 2, exclusive: true, bufferFrames: 512),
                               deviceName: "Receiver", deviceUID: "test",
                               deviceProfile: DeviceProfile(kind: .usbDAC, tag: "", canBeBitPerfect: true, symbol: "x"), volume: .fixed)
         #expect(path.statusLine != "Downmixed to stereo", "\(codec): \(path.statusLine)")

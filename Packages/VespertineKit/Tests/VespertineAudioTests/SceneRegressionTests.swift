@@ -89,11 +89,13 @@ struct SceneRegressionTests {
     func carrierBadge(_ width: Int) {
         let channels = width == 16 ? 2 : width
         let rate = channels == 2 && width != 16 ? 768_000.0 : 192_000
-        let device = TrueHDOutputTests.receiver([TrueHDOutputTests.mat(rate, channels: channels)])
+        // The 16-channel bed comes from Dolby Digital Plus, using a listed two-word cec3 link.
+        let device = width == 16 ? LinkFormatTests.receiver : TrueHDOutputTests.receiver([TrueHDOutputTests.mat(rate, channels: channels)])
         let source = SourceFormat(encoding: width == 16 ? .lossy : .pcm,
                                   codec: width == 16 ? DolbyAtmos.codecName : "Dolby Atmos (TrueHD)",
                                   sampleRate: 48_000, bitDepth: nil, channels: width == 16 ? 16 : 12)
         let plan = FormatPlanner.plan(source: source, device: device, bitstream: true)
+        #expect(plan.encodedFormatID == (width == 16 ? BitstreamFormat.eac3LinkFormatID : BitstreamFormat.trueHDFormatID))
         let link = AppliedFormat(sampleRate: rate, physicalBitDepth: 16, physicalIsInteger: true,
                                  virtualChannels: channels, exclusive: true, bufferFrames: 512)
         let path = SignalPath(source: source, decoderName: "", plan: plan, applied: link, deviceName: "AVR", deviceUID: "test",
@@ -155,6 +157,10 @@ extension SceneRegressionTests {
     // keeps presentation time distinct from the decoded sample ordinal.
     private func container(_ source: URL) throws -> URL {
         let units = TrueHDUnits.split(Array(try Data(contentsOf: source))).units
+        return try Self.offsetContainer(units, samples: 40, codec: "A_TRUEHD")
+    }
+
+    static func offsetContainer(_ units: [[UInt8]], samples: Int, codec: String) throws -> URL {
         func element(_ id: [UInt8], _ data: [UInt8]) -> [UInt8] {
             let n = data.count
             let size: [UInt8] = [0x10, UInt8(n >> 16), UInt8(truncatingIfNeeded: n >> 8), UInt8(truncatingIfNeeded: n)]
@@ -162,20 +168,20 @@ extension SceneRegressionTests {
         }
         let header = element([0x1a, 0x45, 0xdf, 0xa3], element([0x42, 0x82], Array("matroska".utf8)))
         let scale = element([0x2a, 0xd7, 0xb1], [0x0f, 0x42, 0x40])
-        let duration = withUnsafeBytes(of: Double(units.count * 40 / 48 + 171).bitPattern.bigEndian) { Array($0) }
+        let duration = withUnsafeBytes(of: Double(units.count * samples / 48 + 171).bitPattern.bigEndian) { Array($0) }
         let info = element([0x15, 0x49, 0xa9, 0x66], scale + element([0x44, 0x89], duration))
         let rate = withUnsafeBytes(of: Double(48_000).bitPattern.bigEndian) { Array($0) }
         let audio = element([0xe1], element([0xb5], rate) + element([0x9f], [8]))
         func track(_ id: UInt8) -> [UInt8] {
             let fields = element([0xd7], [id]) + element([0x73, 0xc5], [id]) + element([0x83], [2])
-            return element([0xae], fields + element([0x86], Array("A_TRUEHD".utf8)) + audio)
+            return element([0xae], fields + element([0x86], Array(codec.utf8)) + audio)
         }
         let tracks = element([0x16, 0x54, 0xae, 0x6b], track(1) + track(2))
         var blocks = element([0xe7], [171])
         let broken = units.count * 19 / 24
         for (i, unit) in units.enumerated() {
-            let time = (i * 40 + 24) / 48
-            let flags: UInt8 = TrueHDUnits.hasMajorSync(unit) ? 128 : 0
+            let time = (i * samples + 24) / 48
+            let flags: UInt8 = codec == "A_EAC3" || TrueHDUnits.hasMajorSync(unit) ? 128 : 0
             for id: UInt8 in [0x81, 0x82] {
                 let bytes = id == 0x81 && i == broken ? units[broken - 1] : unit
                 let prefix: [UInt8] = [id, UInt8(time >> 8), UInt8(truncatingIfNeeded: time), flags]

@@ -54,11 +54,11 @@ public enum GroupOutput {
             .filter { group in group.members.allSatisfy { connected.contains($0.deviceUID) } }.map(\.outputUID))
     }
 
-    /// The same output: a single device by its ID, a group by its UID (its aggregate's ID changes whenever it is remade).
+    /// The same output: a single device by ID and UID, a group by its UID (its aggregate's ID changes whenever it is remade).
     static func isSameOutput(_ a: OutputDevice?, _ b: OutputDevice) -> Bool {
         guard let a else { return false }
         if isGroupOutput(a) || isGroupOutput(b) { return a.uid == b.uid }
-        return a.id == b.id
+        return a.id == b.id && a.uid == b.uid
     }
 
     public static func isGroupOutput(_ device: OutputDevice) -> Bool { device.uid.hasPrefix(SpeakerGroup.outputUIDPrefix) }

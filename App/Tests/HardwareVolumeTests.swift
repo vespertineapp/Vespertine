@@ -6,6 +6,7 @@
 import Foundation
 import os
 import Testing
+import VespertineAudio
 @testable import Vespertine
 
 @Suite("Hardware volume during a drag") @MainActor
@@ -91,5 +92,39 @@ struct HardwareVolumeTests {
         hal.resume()
         try await waitUntil { volume.level == 0.2 }
         #expect(writes.withLock { $0.isEmpty })
+    }
+}
+
+extension HardwareVolumeTests {
+    @Test("A key immediately after a drag survives delayed and reordered DAC readings", arguments: [false, true])
+    func slowDAC(reordered: Bool) async throws {
+        let hal = DispatchQueue(label: "test.volume.slow")
+        let writes = OSAllocatedUnfairLock(initialState: [Float]())
+        let reads = OSAllocatedUnfairLock(initialState: 0)
+        let key: Float = 0.5625
+        let replies: [Float] = reordered ? [key, 0.5, 0.25, 0.56] : [0.25, 0.5, 0.5, 0.56]
+        let volume = HardwareVolume(id: 1, hal: hal, read: { _ in
+            reads.withLock { n in
+                defer { n += 1 }
+                return replies[min(n, replies.count - 1)]
+            }
+        }, write: { _, value in writes.withLock { $0.append(value) } })
+
+        volume.set(0.25)
+        hal.sync {}
+        volume.set(0.5)
+        try await waitUntil { writes.withLock { $0.count == 2 } }
+        let level = try #require(volume.level)
+        volume.set(Float(VolumeControls.apply(.up, to: .init(level: Double(level))).level))
+        try await waitUntil { reads.withLock { $0 > 0 } }
+        if reordered { volume.refresh() }
+        // The DAC eventually returns its rounded level without another notification.
+        for _ in 0..<150 {
+            if volume.level == 0.56 { break }
+            try #require(volume.level == key)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(volume.level == 0.56)
+        #expect(writes.withLock { $0 } == [0.25, 0.5, key])
     }
 }

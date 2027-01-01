@@ -276,7 +276,7 @@ struct BitstreamPlanningTests {
     }
     /// An HDMI output to a receiver: 32–192 kHz, 16/24-bit, 8 channels.
     private let hdmi = DeviceCapabilities(sampleRates: [32_000, 44_100, 48_000, 88_200, 96_000, 176_400, 192_000],
-                                          physicalFormats: [16, 24].map { PhysicalFormat(minRate: 32_000, maxRate: 192_000, bitDepth: $0, isInteger: true, isMixable: true, channels: 8) },
+                                          physicalFormats: [2, 8].flatMap { width in [16, 24].map { PhysicalFormat(minRate: 32_000, maxRate: 192_000, bitDepth: $0, isInteger: true, isMixable: true, channels: width) } },
                                           outputChannels: 8, supportsDoP: false)
     /// S/PDIF (optical): up to 96 kHz, stereo.
     private let spdif = DeviceCapabilities(sampleRates: [44_100, 48_000, 96_000],

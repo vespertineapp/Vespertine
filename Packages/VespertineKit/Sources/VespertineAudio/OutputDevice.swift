@@ -118,21 +118,29 @@ enum DeviceQuery {
 
     /// macOS reports an HDMI or DisplayPort output's speakers for the channel count the link is at now, so a receiver left at
     /// 2 or 6 channels (by another app, or by its own handshake) read as a stereo or 5.1 setup and multichannel music was
-    /// folded down to it. An output that takes eight channels is given its eight-channel speakers, whatever the link is at.
+    /// folded down to it. Only expand a stereo or 5.1 report. A configured quad or other
+    /// custom layout should keep its speaker positions even on a wider link.
     static func hdmiCorrected(_ layout: AVAudioChannelLayout, device: AudioObjectID) -> AVAudioChannelLayout {
-        guard layout.channelCount != 8 else { return layout }
+        guard layout.channelCount == 2 || layout.channelCount == 6 else { return layout }
         // The transport first: only HDMI and DisplayPort outputs have their stream formats read here.
         let transport = Transport((try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0)
         guard transport == .hdmi || transport == .displayPort else { return layout }
-        let maxChannels = outputStreams(device).flatMap(physicalFormats).map { Int($0.mFormat.mChannelsPerFrame) }.max() ?? 0
+        let maxChannels = widestPCM(outputStreams(device).flatMap(physicalFormats))
         let labels = speakers(reported: layout.channelLabels, transport: transport, maxChannels: maxChannels)
         return labels == layout.channelLabels ? layout : ChannelLayouts.layout(labels: labels) ?? layout
     }
 
+    /// An eight-channel MAT carrier doesn't give a stereo TV eight PCM speakers.
+    static func widestPCM(_ formats: [AudioStreamRangedDescription]) -> Int {
+        formats.filter { $0.mFormat.mFormatID == kAudioFormatLinearPCM }.map { Int($0.mFormat.mChannelsPerFrame) }.max() ?? 0
+    }
+
     /// The pure rule of `hdmiCorrected`.
     static func speakers(reported: [AudioChannelLabel], transport: Transport, maxChannels: Int) -> [AudioChannelLabel] {
-        guard transport == .hdmi || transport == .displayPort, maxChannels == 8, reported.count != 8 else { return reported }
-        return ChannelLayouts.hdmiEightChannelLabels
+        guard transport == .hdmi || transport == .displayPort, maxChannels == 6 || maxChannels == 8,
+              reported.count < maxChannels, reported.count == 2 || reported.count == 6,
+              Set(reported) == Set(ChannelLayouts.hdmiEightChannelLabels.prefix(reported.count)) else { return reported }
+        return Array(ChannelLayouts.hdmiEightChannelLabels.prefix(maxChannels))
     }
 
     /// The device's speaker arrangement (Audio MIDI Setup → Configure Speakers) for `channels` channels.
@@ -202,9 +210,11 @@ enum DeviceQuery {
     static func capabilities(_ device: AudioObjectID, supportsDoP: Bool, dopUnplayedCarriers: [Double]? = nil) -> DeviceCapabilities {
         var formats: [PhysicalFormat] = []
         var perStream: [[PhysicalFormat]] = []
-        for stream in outputStreams(device) {
+        let all = outputStreams(device)
+        let available = all.map(physicalFormats)
+        for stream in available {
             var own: [PhysicalFormat] = []
-            for ranged in physicalFormats(stream) where ranged.mFormat.mFormatID == kAudioFormatLinearPCM {
+            for ranged in stream where ranged.mFormat.mFormatID == kAudioFormatLinearPCM {
                 let f = ranged.mFormat
                 own.append(PhysicalFormat(
                     minRate: ranged.mSampleRateRange.mMinimum,
@@ -218,12 +228,15 @@ enum DeviceQuery {
             perStream.append(own)
         }
         // Capacity, not the current setting: an HDMI receiver left in 2-channel mode still offers 8.
-        let streams = outputStreams(device).map { stream in
-            (widest: physicalFormats(stream).map { Int($0.mFormat.mChannelsPerFrame) }.max() ?? 0,
-             current: (try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()))
-                .map { Int($0.mChannelsPerFrame) } ?? 0)
+        let current = all.map { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
+        let streams = zip(available, current).map { listed, format in
+            (widest: widestPCM(listed), current: format?.mFormatID == kAudioFormatLinearPCM ? Int(format?.mChannelsPerFrame ?? 0) : 0)
         }
-        let channels = channelCapacity(streams: streams, configured: outputChannelCount(device))
+        // A compressed format can also be the *current* stream configuration. In that case
+        // use the PCM list alone, keeping the old fallback for drivers without a list.
+        let encodedNow = current.count == 1 && current[0].map { $0.mFormatID != kAudioFormatLinearPCM } == true
+        let configured = encodedNow && !formats.isEmpty ? 0 : outputChannelCount(device)
+        let channels = channelCapacity(streams: streams, configured: configured)
         let labels = speakerLayout(device).flatMap { $0.hasSpeakerPositions ? $0.channelLabels : nil }
         var capabilities = DeviceCapabilities(sampleRates: nominalRates(device), physicalFormats: Array(Set(formats)),
                                   outputChannels: channels, supportsDoP: supportsDoP,
@@ -231,10 +244,9 @@ enum DeviceQuery {
                                   streamFormats: perStream.count > 1 ? perStream : nil, dopUnplayedCarriers: dopUnplayedCarriers)
         capabilities.speakerLabels = labels
         // Formats for compressed streams (an HDMI output's): only a single stream's, which is where they are set.
-        let all = outputStreams(device)
         if all.count == 1 {
             let transport = try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))
-            let encoded = physicalFormats(all[0]).filter {
+            let encoded = available[0].filter {
                 if $0.mFormat.mFormatID == DolbyAC4.formatID {
                     return transport == kAudioDeviceTransportTypeHDMI && OutputSession.ac4Words($0.mFormat)
                 }
@@ -266,13 +278,15 @@ enum DeviceQuery {
     }
 
     static func volumeElements(_ device: AudioObjectID) -> [UInt32] {
-        let main = AudioObjectPropertyAddress.output(kAudioDevicePropertyVolumeScalar, element: kAudioObjectPropertyElementMain)
-        if HAL.has(device, main), HAL.isSettable(device, main) { return [kAudioObjectPropertyElementMain] }
-        let channels = (1...2).map { UInt32($0) }.filter {
-            let a = AudioObjectPropertyAddress.output(kAudioDevicePropertyVolumeScalar, element: $0)
-            return HAL.has(device, a) && HAL.isSettable(device, a)
+        volumeElements { HAL.has(device, $0) && HAL.isSettable(device, $0) }
+    }
+
+    static func volumeElements(settable: (AudioObjectPropertyAddress) -> Bool) -> [UInt32] {
+        func available(_ element: UInt32) -> Bool {
+            settable(.output(kAudioDevicePropertyVolumeScalar, element: element))
         }
-        return channels
+        if available(kAudioObjectPropertyElementMain) { return [kAudioObjectPropertyElementMain] }
+        return [1, 2].filter(available)
     }
 
     /// Names some USB DACs give their output, which say nothing about which device it is.

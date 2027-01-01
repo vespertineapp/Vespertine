@@ -44,3 +44,9 @@ body:
     attributes:
       label: Rates, formats and anything odd
       description: Which rates and formats you tried, and anything that didn't behave. If your DAC shows the incoming format or has a bit-perfect test, what it reported.
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Output capabilities (optional)
+      description: If you build from source, paste the JSON from `vespertine-probe capabilities "device name"` for this connection. See docs/DEVICES.md. The full device listing can include personal names and UIDs, so please leave it out.
+      render: json

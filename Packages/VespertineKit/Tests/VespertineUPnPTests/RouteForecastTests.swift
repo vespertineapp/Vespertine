@@ -137,3 +137,23 @@ extension RouteForecastTests {
         }
     }
 }
+
+extension RouteForecastTests {
+    @Test("The output list names the packed stream and the music rate, including a fixed rate")
+    func packedLink() throws {
+        var device = dac(rates: [48_000, 96_000])
+        device.encodedFormats = [EncodedFormat(formatID: BitstreamFormat.trueHDFormatID, minRate: 768_000, maxRate: 768_000, channels: 2)]
+        let source = pcm(48_000)
+        func forecast(_ policy: RatePolicy) throws -> String {
+            let plan = FormatPlanner.plan(source: source, device: device, policy: policy)
+            let packed = try #require(TrueHDPacking.pack(plan, source: source, device: device))
+            return RouteForecast.device(source: source, plan: packed).line
+        }
+        #expect(try forecast(.matchSource) == "24-bit / 48 kHz Dolby TrueHD, stereo")
+        #expect(try forecast(.fixed(96_000)) == "24-bit / 96 kHz Dolby TrueHD, stereo (source 24/48)")
+        let cd = pcm(48_000, 16)
+        device.physicalFormats += dac(rates: [48_000], bits: 16).physicalFormats
+        let matched = FormatPlanner.matchSixteenBit(FormatPlanner.plan(source: cd, device: device), source: cd, device: device, eligible: true)
+        #expect(RouteForecast.device(source: cd, plan: matched).line == "16-bit / 48 kHz, stereo")
+    }
+}

@@ -463,12 +463,11 @@ final class AppSettings {
         catch { NSLog("Vespertine: the room correction library couldn't be saved: \(error.localizedDescription)") }
     }
 
-    /// Carries an output's own settings (rate, DoP, receiver, Spatial Audio, equalizer) over to its new UID.
+    /// Carries an output's own settings (rate, DoP, Spatial Audio, equalizer) over to its new UID.
     func moveDeviceSettings(from old: String, to new: String) {
         if dopDeviceUIDs.contains(old) { dopDeviceUIDs.insert(new) }
         if dopOffDeviceUIDs.contains(old) { dopOffDeviceUIDs.insert(new) }
-        if bitstreamDeviceUIDs.contains(old) { bitstreamDeviceUIDs.insert(new) }
-        if packTrueHDDeviceUIDs.contains(old) { packTrueHDDeviceUIDs.insert(new) }
+        // A name and model match can't tell us what decodes bursts on a new port. Keep both receiver switches per UID.
         if spatializeStereoUIDs.contains(old) { spatializeStereoUIDs.insert(new) }
         if spatialModes[new] == nil, let mode = spatialModes[old] { spatialModes[new] = mode }
         if rateChoices[new] == nil, let choice = rateChoices[old] { rateChoices[new] = choice }

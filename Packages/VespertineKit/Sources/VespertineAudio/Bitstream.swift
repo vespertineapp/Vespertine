@@ -136,12 +136,27 @@ public enum IEC61937 {
     /// (an MP4 sample: the independent frame and its dependent substreams); every byte must belong to a frame.
     public static func eac3Burst(_ frames: [[UInt8]]) throws(BurstError) -> [Int16] {
         var blocks = 0
+        var clock: Double?
+        var parentBlocks = 0
         for bytes in frames {
             var offset = 0
             repeat {
                 let frame = try dolbyFrame(bytes, at: offset)
                 guard frame.isEnhanced else { throw .wrongCodec }
-                if frame.startsAudio { blocks += frame.blocks }
+                // A single MP4 sample can hide a second frame from the grouping pass. Check
+                // its clock too, and never start a burst with another program or an orphan.
+                if let clock {
+                    guard frame.sampleRate == clock else { throw .notAFrame }
+                } else {
+                    guard frame.startsAudio else { throw .notAFrame }
+                    clock = frame.sampleRate
+                }
+                if frame.isDependent {
+                    guard frame.blocks == parentBlocks else { throw .notAFrame }
+                } else {
+                    parentBlocks = frame.blocks
+                    if frame.startsAudio { blocks += frame.blocks }
+                }
                 offset += frame.bytes.count
             } while offset < bytes.count
         }
@@ -198,9 +213,17 @@ public enum DolbyFrames {
         var startsAudio: Bool { !isDependent && substream == 0 }
     }
 
+    /// The caller has read six header bytes. Reserved stream type or half-rate code,
+    /// or a length shorter than the header, cannot be repaired by reading more bytes.
+    static func invalidEnhancedHeader(_ data: [UInt8], at offset: Int) -> Bool {
+        let stream = data[offset + 2]
+        return stream >> 6 == 3 || data[offset + 4] >> 4 == 0xF
+            || (stream & 7 == 0 && data[offset + 3] < 2)
+    }
+
     /// The frame starting at `offset`, or nil if there's no valid frame header there.
     public static func frame(in data: [UInt8], at offset: Int) -> Frame? {
-        guard offset + 6 <= data.count, data[offset] == 0x0B, data[offset + 1] == 0x77 else { return nil }
+        guard offset >= 0, offset <= data.count - 6, data[offset] == 0x0B, data[offset + 1] == 0x77 else { return nil }
         let bsid = data[offset + 5] >> 3
         if bsid <= 10 {
             let fscod = Int(data[offset + 4] >> 6), frmsizecod = Int(data[offset + 4] & 0x3F)
@@ -209,13 +232,13 @@ public enum DolbyFrames {
             guard offset + size <= data.count else { return nil }
             return Frame(bytes: Array(data[offset..<(offset + size)]), isEnhanced: false, blocks: 6,
                          sampleRate: [48_000, 44_100, 32_000][fscod])
-        } else if bsid <= 16 {
+        } else if bsid <= 16, !invalidEnhancedHeader(data, at: offset) {
             let frmsiz = (Int(data[offset + 2] & 0x07) << 8) | Int(data[offset + 3])
             let size = (frmsiz + 1) * 2
             let fscod = Int(data[offset + 4] >> 6)
             let numblkscod = Int(data[offset + 4] >> 4) & 0x03
             let blocks = fscod == 3 ? 6 : [1, 2, 3, 6][numblkscod]
-            let rate: Double = fscod == 3 ? [24_000, 22_050, 16_000, 48_000][numblkscod] : [48_000, 44_100, 32_000][fscod]
+            let rate: Double = fscod == 3 ? [24_000, 22_050, 16_000][numblkscod] : [48_000, 44_100, 32_000][fscod]
             guard offset + size <= data.count else { return nil }
             return Frame(bytes: Array(data[offset..<(offset + size)]), isEnhanced: true, blocks: blocks, sampleRate: rate,
                          isDependent: data[offset + 2] >> 6 == 1, substream: Int(data[offset + 2] >> 3) & 0x07)
@@ -328,15 +351,17 @@ final class ElementaryDolbySource: DolbyFrameSource {
     private var buffer: [UInt8] = []
     private var fileOffset: UInt64 = 0
     private var eof = false
-    /// After a seek: frames are dropped until one starts audio. The offset assumes every unit is the size of the
-    /// first, so after an incomplete set it can land inside a unit, where the next frame may be a dependent one.
+    /// After repositioning, discard dependents of the previous independent frame.
     private var aligning = false
+    /// A sparse index for receiver playback. The renderer has its own bounded pre-roll path.
+    private var burstIndex: [(sample: Int64, offset: UInt64)] = []
     /// Only the local object path uses this. The receiver still gets the
     /// original syncframes, with no fabricated compressed packets.
     private(set) var gapBeforeFrame = 0
     let sampleRate: Double
     let isEnhanced: Bool
     let totalSamples: Int64
+    let bufferedSamples: Int64?
     private let start: UInt64
     /// Bytes from one frame starting audio to the next (dependent and other substreams included), and its samples.
     private let unitBytes: Int
@@ -348,7 +373,7 @@ final class ElementaryDolbySource: DolbyFrameSource {
         self.onRead = onRead
         handle = try FileHandle(forReadingFrom: url)
         let head = [UInt8](try handle.read(upToCount: 65_536) ?? Data())
-        guard let start = (0..<max(0, head.count - 6)).first(where: { DolbyFrames.frame(in: head, at: $0)?.startsAudio == true }),
+        guard let start = (0..<max(0, head.count - 5)).first(where: { DolbyFrames.frame(in: head, at: $0)?.startsAudio == true }),
               let first = DolbyFrames.frame(in: head, at: start) else { throw SourceOpenerError.unsupported(url) }
         sampleRate = first.sampleRate
         isEnhanced = first.isEnhanced
@@ -360,8 +385,17 @@ final class ElementaryDolbySource: DolbyFrameSource {
         samplesPerUnit = first.blocks * 256
         self.start = UInt64(start)
         let size = Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
-        // Dolby streams are constant bit rate: units × samples per unit.
-        totalSamples = Int64(max(0, size - Int64(start))) / Int64(unitBytes) * Int64(samplesPerUnit)
+        totalSamples = max(0, size - Int64(start)) / Int64(unitBytes) * Int64(samplesPerUnit)
+        // Short files are already in memory. Count actual blocks for passthrough so
+        // the engine doesn't clamp a seek to an estimate based on the first unit.
+        // Local object rendering retains its own clock, including recoverable holes.
+        if size == head.count {
+            bufferedSamples = DolbyFrames.frames(in: head).reduce(Int64(0)) {
+                $0 + ($1.startsAudio ? Int64($1.blocks * 256) : 0)
+            }
+        } else {
+            bufferedSamples = nil
+        }
         try handle.seek(toOffset: UInt64(start))
         fileOffset = UInt64(start)
     }
@@ -416,13 +450,43 @@ final class ElementaryDolbySource: DolbyFrameSource {
         guard buffer.count >= 6, buffer[0] == 0x0B, buffer[1] == 0x77 else { return false }
         let bsid = buffer[5] >> 3
         if bsid <= 10 { return buffer[4] >> 6 == 3 || Int(buffer[4] & 0x3F) >= DolbyFrames.ac3Words.count }
-        return bsid > 16
+        return bsid > 16 || DolbyFrames.invalidEnhancedHeader(buffer, at: 0)
+    }
+
+    private func reposition(_ offset: UInt64) throws {
+        try handle.seek(toOffset: offset)
+        fileOffset = offset
+        buffer.removeAll(keepingCapacity: true)
+        eof = false
+        aligning = true
+    }
+
+    /// Scan compressed frames up to the requested burst. A byte offset extrapolated
+    /// from the first frame can be inside the target frame, skipping the whole burst.
+    /// Cache one position per 64 bursts for subsequent seeks, even for variable-size units.
+    func seekToBurst(_ sample: Int64) throws -> Int64 {
+        let anchor = burstIndex.last { $0.sample <= sample }
+        try reposition(anchor?.offset ?? start)
+        var at = anchor?.sample ?? 0
+        while at < sample, let frame = try next() {
+            guard frame.startsAudio else { continue }
+            let end = at + Int64(frame.blocks * 256)
+            if end > sample {
+                try reposition(fileOffset - UInt64(buffer.count + frame.bytes.count))
+                return at
+            }
+            at = end
+            if at.isMultiple(of: 64 * 1536), at > (burstIndex.last?.sample ?? 0) {
+                burstIndex.append((at, fileOffset - UInt64(buffer.count)))
+            }
+        }
+        aligning = true
+        return at
     }
 
     func seek(toSample sample: Int64) throws -> Int64 {
         let unit = max(0, sample) / Int64(samplesPerUnit)
-        try handle.seek(toOffset: start + UInt64(unit) * UInt64(unitBytes))
-        buffer.removeAll(); eof = false; aligning = true
+        try reposition(start + UInt64(unit) * UInt64(unitBytes))
         return unit * Int64(samplesPerUnit)
     }
 }
@@ -486,9 +550,8 @@ final class MP4DolbySource: DolbyFrameSource, @unchecked Sendable {
                 offset += size
             }
         }
-        // The whole sample goes out: an MP4 sample is one stretch of audio, the independent frame and any dependent
-        // substreams after it, so the first header gives its blocks and rate. A sample that doesn't parse keeps its
-        // place in time (as many blocks as the last good one); the framer refuses it and its burst plays as silence.
+        // Keep the whole sample. Receiver playback unpacks the independent and dependent
+        // syncframes in it. A damaged sample keeps its place in time as silence.
         let bytes = pending.removeFirst()
         guard var frame = DolbyFrames.frame(in: bytes, at: 0) else {
             return DolbyFrames.Frame(bytes: bytes, isEnhanced: isEnhanced, blocks: lastBlocks, sampleRate: sampleRate)
@@ -536,6 +599,7 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         self.source = source
         format = source.isEnhanced ? .eac3 : .ac3
         ratio = source.isEnhanced ? 4 : 1
+        if let samples = (source as? ElementaryDolbySource)?.bufferedSamples { measuredLength = samples * (source.isEnhanced ? 4 : 1) }
         outFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: format.carrierRate(for: source.sampleRate), channels: 2, interleaved: true)!
     }
 
@@ -562,7 +626,8 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     var properties: [AudioDecodingPropertiesKey: Any] { [:] }
     var supportsSeeking: Bool { true }
     var position: AVAudioFramePosition { position_ }
-    var length: AVAudioFramePosition { source.totalSamples * ratio }
+    private var measuredLength: AVAudioFramePosition?
+    var length: AVAudioFramePosition { measuredLength ?? source.totalSamples * ratio }
 
     func open() throws { isOpen = true }
     func close() throws { isOpen = false }
@@ -585,25 +650,44 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     }
 
     func seek(to frame: AVAudioFramePosition) throws {
-        let sample = max(0, frame) / ratio
-        let start = try source.seek(toSample: sample)
+        // A receiver needs Pa/Pb before the payload. Seeking inside a burst and dropping its
+        // first words would send compressed bytes without a preamble. Start at the enclosing
+        // 1536-sample boundary, including for E-AC-3 made of one-, two- or three-block frames.
+        let target = max(0, frame)
+        let sample = target / ratio / 1536 * 1536
+        let start = try (source as? ElementaryDolbySource)?.seekToBurst(sample) ?? source.seek(toSample: sample)
         pendingSamples.removeAll(); eac3Group.reset(); eac3Sets.reset(); done = false
         position_ = start * ratio
-        // Land on the exact carrier frame (bursts are silent after their payload, so this is safe).
-        let skip = Int(frame - position_)
-        if skip > 0 {
-            // A sparse container index can land far before the target. Discard a burst at a time.
-            var remaining = skip
-            while remaining > 0 {
-                if pendingSamples.isEmpty {
-                    if done { break }
-                    try refill()
+        // A sparse index may land partway through an earlier group, even on a
+        // dependent frame. Count only independent audio, retaining the first full
+        // group and its dependents. A six-block frame always starts a group.
+        if format == .eac3 {
+            var aligning = true
+            while aligning, let packet = try source.next() {
+                for part in Self.syncframes(in: packet) {
+                    if aligning {
+                        guard part.startsAudio else { continue }
+                        let cursor = position_ / ratio
+                        let remaining = 1536 - cursor % 1536
+                        let samples = Int64(part.blocks * 256)
+                        if remaining < 1536, samples <= remaining, cursor < sample {
+                            position_ += samples * ratio
+                            continue
+                        }
+                        aligning = false
+                    }
+                    addEnhanced(part)
                 }
-                let n = min(remaining, pendingSamples.count / 2)
-                pendingSamples.removeFirst(n * 2)
-                position_ += AVAudioFramePosition(n)
-                remaining -= n
             }
+        }
+        // A compound packet can complete several bursts. Drop only whole ones
+        // before the target, preserving the preamble under the playhead.
+        while position_ < target, !done || !pendingSamples.isEmpty {
+            if pendingSamples.isEmpty { try refill() }
+            let frames = min(1536 * ratio, Int64(pendingSamples.count / 2))
+            if frames > target - position_ { break }
+            position_ += frames
+            pendingSamples.removeFirst(Int(frames) * 2)
         }
     }
 
@@ -613,15 +697,43 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
     private func refill() throws {
         guard let frame = try source.next() else {
             if let group = eac3Group.finish() { pendingSamples += eac3Carrier(group, last: true) }
+            if source is ElementaryDolbySource { measuredLength = position_ + Int64(pendingSamples.count / 2) }
             done = true
             return
         }
         if format == .ac3 {
-            do throws(BurstError) { pendingSamples += try IEC61937.ac3Burst(frame.bytes) }
+            do throws(BurstError) {
+                guard frame.sampleRate == source.sampleRate else { throw .notAFrame }
+                pendingSamples += try IEC61937.ac3Burst(frame.bytes)
+            }
             catch { pendingSamples += IEC61937.silence(frames: 1536); concealedFrames += 1 }
-        } else if let group = eac3Group.add(frame) {
+        } else {
+            // A demuxer can give us several syncframes as one sample. Let the same
+            // block counter and dependent-set check see every one, as on a raw stream.
+            // A damaged packet stays intact for the framer to conceal in its time slot.
+            for part in Self.syncframes(in: frame) { addEnhanced(part) }
+        }
+    }
+
+    private func addEnhanced(_ part: DolbyFrames.Frame) {
+        if let group = eac3Group.add(part) {
             pendingSamples += eac3Carrier(group, last: false)
         }
+    }
+
+    private static func syncframes(in packet: DolbyFrames.Frame) -> [DolbyFrames.Frame] {
+        let bytes = packet.bytes
+        guard packet.isEnhanced, bytes.count >= 6 else { return [packet] }
+        let size = 2 * ((Int(bytes[2] & 7) << 8 | Int(bytes[3])) + 1)
+        guard size < bytes.count else { return [packet] }
+        var frames: [DolbyFrames.Frame] = []
+        var offset = 0
+        while offset < bytes.count {
+            guard let part = DolbyFrames.frame(in: bytes, at: offset), part.isEnhanced else { return [packet] }
+            frames.append(part)
+            offset += part.bytes.count
+        }
+        return frames
     }
 
     /// One Dolby Digital Plus group's burst, or silence for as long as its audio blocks last (four carrier frames per
@@ -630,7 +742,7 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         let blocks = group.filter(\.startsAudio).reduce(0) { $0 + $1.blocks }
         // The stream's set changes only with a burst that goes out.
         var sets = eac3Sets
-        guard sets.accepts(group) else {
+        guard group.first?.sampleRate == source.sampleRate, sets.accepts(group) else {
             eac3Sets = sets
             concealedFrames += 1
             return IEC61937.silence(frames: blocks * 256 * Int(ratio))

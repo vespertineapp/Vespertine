@@ -343,7 +343,9 @@ struct BedMeterTests {
     /// at 192 kHz on 8 channels too), and returns the bed the engine names for the meters and the highest level each meter
     /// reached while the song played, with the plan it played on.
     private static func receiverMeters(_ name: String, trueHD: Bool = false) throws -> (plan: OutputPlan?, bed: BedMeterLayout?, peaks: [Float]) {
-        let encoded = trueHD ? [TrueHDOutputTests.mat(192_000, channels: 8)] : nil
+        // Exercise the listed DD+ link. Keep AC-3 and DTS on the legacy stereo path.
+        var encoded = trueHD ? [TrueHDOutputTests.mat(192_000, channels: 8)] : nil
+        if name.hasSuffix(".ec3") { encoded = LinkFormatTests.encoded(BitstreamFormat.eac3LinkFormatID, [192_000]) }
         let device = OutputDevice(id: 4260, uid: "sim-receiver", name: "Receiver", manufacturer: "", modelUID: nil,
                                   transport: .hdmi, nominalSampleRate: 48_000, capabilities: TrueHDOutputTests.receiver(encoded),
                                   hasHardwareVolume: false, isDefault: true)
@@ -378,6 +380,7 @@ struct BedMeterTests {
     func receiverBitstreamMeters(name: String) throws {
         let (plan, bed, peaks) = try Self.receiverMeters(name)
         #expect(plan?.mode == .bitstream, "\(name): \(plan?.reason ?? "never played")")
+        if name.hasSuffix(".ec3") { #expect(plan?.encodedFormatID == BitstreamFormat.eac3LinkFormatID) }
         #expect(bed?.layout == "5.1", "\(name)")
         #expect(peaks.count == 6 && peaks.allSatisfy { $0 > 0.01 }, "\(name): \(peaks)")
     }

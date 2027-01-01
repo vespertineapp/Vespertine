@@ -191,7 +191,7 @@ public final class GroupMemberSession: @unchecked Sendable {
                 if streams.count == 1, let stream = streams.first {
                     let channels = (try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()))
                         .map { Int($0.mChannelsPerFrame) } ?? device.capabilities.outputChannels
-                    DeviceControl.applyBestPhysicalFormat(stream: stream, rate: rate, channels: channels, bitDepth: Self.memberBitDepth)
+                    try? DeviceControl.applyBestPhysicalFormat(stream: stream, rate: rate, channels: channels, bitDepth: Self.memberBitDepth)
                 }
                 done[done.count - 1].readBack(from: device.id)
             }

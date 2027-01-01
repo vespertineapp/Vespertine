@@ -157,8 +157,8 @@ struct TrueHDPackingTests {
         var check = packed.stream.check
         check.finish()
         #expect(packed.stream.oversize > 0 && check.over18 > 0 && check.overDeclared > 0 && !check.passes)
-        // Still decodes exactly: nothing is dropped, it is only too fast for the format.
-        #expect(try Self.decode(packed.units).samples == input)
+        // No burst from the invalid stream can reach the receiver.
+        #expect(packed.bursts.isEmpty)
         #expect(TrueHDPacking.packedRate(source: 192_000, channels: 6, carrier441: false) == 96_000)
         #expect(TrueHDPacking.packedRate(source: 176_400, channels: 6, carrier441: true) == 88_200)
         #expect(TrueHDPacking.packedRate(source: 192_000, channels: 2, carrier441: false) == 192_000)
@@ -231,6 +231,49 @@ struct TrueHDPackingTests {
         return s
     }
 
+    @Test("Decoded 5.1 can pack when no link was listed, but never after a failed attempt")
+    func unlistedPacking() {
+        let device = ReceiverSessionTests.output()
+        let item = PlayableItem(url: URL(fileURLWithPath: "track.ac4"))
+        var settings = EngineSettings()
+        settings.packTrueHDDeviceUIDs = [device.uid]
+        let source = TrueHDOutputTests.source(codec: DolbyAC4.channelCodec, channels: 6)
+        var base = FormatPlanner.plan(source: source, device: device.planningCapabilities, bitstream: true)
+        #expect(base.receiverFallback == .unlisted)
+        #expect(settings.linkPlan(base, source: source, item: item, device: device).packed?.channels == 6)
+        for failure in [OutputPlan.ReceiverFallback.refused, .unavailable, .packing] {
+            base.receiverFallback = failure
+            #expect(settings.linkPlan(base, source: source, item: item, device: device).packed == nil)
+        }
+    }
+
+    @Test("Link planning honors the selected rate and uses native 16-bit stereo before packing")
+    func linkPlan() {
+        let caps = Self.receiver()
+        let device = OutputDevice(id: 1, uid: "hdmi", name: "Receiver", manufacturer: "", modelUID: nil, transport: .hdmi,
+                                  nominalSampleRate: 48_000, capabilities: caps, hasHardwareVolume: false, isDefault: true)
+        let item = PlayableItem(url: URL(fileURLWithPath: "song.flac"))
+        var settings = EngineSettings()
+        settings.packTrueHDDeviceUIDs = [device.uid]
+        func plan(bits: Int, policy: RatePolicy = .matchSource, channels: Int = 2) -> OutputPlan {
+            let source = Self.source(48_000, channels: channels, bits: bits)
+            let base = FormatPlanner.plan(source: source, device: caps, policy: policy)
+            return settings.linkPlan(base, source: source, item: item, device: device)
+        }
+        for channels in [2, 6] {
+            let fixed = plan(bits: 24, policy: .fixed(96_000), channels: channels)
+            #expect(fixed.deviceSampleRate == 96_000 && fixed.decodedSampleRate == 48_000 && fixed.resamples)
+            #expect(fixed.packed?.carrierRate == 768_000 && fixed.packed?.channels == channels)
+        }
+        let native = plan(bits: 24)
+        #expect(native.packed?.channels == 2 && native.deviceSampleRate == 48_000 && !native.resamples)
+        let matched = plan(bits: 16)
+        #expect(matched.sixteenBit == .requested && matched.physicalBitDepth == 16 && matched.packed == nil)
+        #expect(plan(bits: 16, policy: .fixed(96_000)).packed != nil)
+        settings.exclusive = false
+        #expect(plan(bits: 16).packed != nil)
+    }
+
     @Test("Planned: stereo as stereo TrueHD, 5.1 as 5.1, at the song's rate where the format has it; the rest stays PCM")
     func planning() throws {
         let device = Self.receiver()
@@ -249,9 +292,9 @@ struct TrueHDPackingTests {
         #expect(native.deviceSampleRate == 44_100 && native.packed?.carrierRate == 705_600 && !native.resamples)
         // Going out as 16-bit stereo already ("Match 16-bit sources", always on for HDMI): left alone, at its own rate. 5.1 is packed.
         for channels in [2, 6] {
-            let s = Self.source(44_100, channels: channels, bits: 16), dev = Self.receiver(trueHD: [768_000])
-            var plan = FormatPlanner.matchSixteenBit(FormatPlanner.plan(source: s, device: dev), source: s, device: dev, eligible: true)
-            plan.sixteenBit = .requested
+            let s = Self.source(44_100, channels: channels, bits: 16), dev = LinkFormatTests.receiver
+            let plan = FormatPlanner.matchSixteenBit(FormatPlanner.plan(source: s, device: dev), source: s, device: dev, eligible: true)
+            #expect(plan.sixteenBit == .requested && plan.physicalBitDepth == 16)
             #expect((TrueHDPacking.pack(plan, source: s, device: dev) == nil) == (channels == 2))
         }
         // 5.1, side or back pair, named or not.
@@ -510,6 +553,63 @@ struct TrueHDPackingTests {
         let found = Self.bursts(in: rig.words)
         #expect(found.broken == 0, "a burst was cut")
         #expect(found.gaps >= 1, "the stall left no gap")
+    }
+
+    @Test("A late shutdown or detach cannot release a replacement session's hold")
+    func staleShutdown() throws {
+        let rig = try Rig(rate: 48_000, channels: 2)
+        let next = try OutputSession(simulatingPacked: rig.plan, carrier: rig.carrier)
+        rig.session.invalidate(releaseHog: true)
+        #expect(rig.carrier.isAlive)
+        next.invalidate(releaseHog: true)
+        #expect(!rig.carrier.isAlive)
+        var releases = 0
+        rig.carrier.shutdown(restore: true) { releases += 1 }
+        #expect(releases == 0)
+    }
+
+    @Test("Errors and a silent encoder stop after bounded work", arguments: [false, true])
+    func encoderFailure(stall: Bool) throws {
+        let attempts = Locked(0)
+        let pack = try #require(Rig.plan(rate: 48_000, channels: 2).packed)
+        let carrier = try TrueHDCarrier(simulating: pack, rate: 48_000, manual: true) { encoder, samples in
+            // Even an unbounded loop eventually completes, so a regression can't hang the test process.
+            if attempts.withLock({ $0 += 1; return $0 }) > 144 { return try encoder.add(samples) }
+            if stall { return [] }
+            throw TrueHDPackError.encoder
+        }
+        defer { carrier.shutdown(restore: false) }
+        for _ in 0..<10 { carrier.pump() }
+        #expect(!carrier.isAlive)
+        #expect(carrier.statistics.bursts == 0)
+        #expect(attempts.withLock { $0 } <= 3 * MATFramer.unitsPerFrame)
+    }
+
+    @Test("A damaged batch cannot reach the output even if the next encoder call succeeds")
+    func damagedBatch() throws {
+        let first = Locked(true)
+        let pack = try #require(Rig.plan(rate: 48_000, channels: 2).packed)
+        let carrier = try TrueHDCarrier(simulating: pack, rate: 48_000, manual: true) { encoder, samples in
+            if first.withLock({ flag in defer { flag = false }; return flag }) { throw TrueHDPackError.encoder }
+            return try encoder.add(samples)
+        }
+        defer { carrier.shutdown(restore: false) }
+        #expect(!carrier.isAlive)
+        #expect(carrier.statistics.bursts == 0)
+    }
+
+    @Test("Repeated encoder creation failure stops the carrier instead of retrying forever")
+    func allocationFailure() throws {
+        let rig = try Rig(rate: 48_000, channels: 2)
+        var bad = Rig.plan(rate: 48_000, channels: 3)
+        bad.packed?.channels = 3
+        rig.session.invalidate(releaseHog: false, restoreFormat: false)
+        let next = try OutputSession(simulatingPacked: bad, carrier: rig.carrier)
+        defer { next.invalidate(releaseHog: true) }
+        rig.run(0.5)
+        #expect(!rig.carrier.isAlive)
+        #expect((1...4).contains(rig.carrier.statistics.encodeErrors))
+        #expect(next.formatChanged())
     }
 
     @Test("The output lost: the session sees it, and won't start")

@@ -20,7 +20,7 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 
 **Setup.** MacBook Pro (Apple M5 Pro) on HDMI to an Onkyo TX-NR717 with 5.1 speakers (left, centre, right, two surrounds and a subwoofer). Exclusive (hog) mode on, volume in Vespertine off unless a row says otherwise. Test files were generated for the purpose: a different tone or a spoken speaker name on each channel.
 
-**How it was checked.** A macOS process tap recorded exactly what Vespertine sent on each of the eight HDMI channels, and the channel each tone arrived on was identified. Separately, a voice was played straight onto each raw HDMI channel and the developer noted which speaker it came from: 1 front left, 2 front right, 3 subwoofer, 4 centre, 5 surround left, 6 surround right (7 and 8 are the surround back pair, which this setup doesn't have). That is the order macOS names (L R LFE C Ls Rs Lrs Rrs), so the capture shows which speaker each channel reached.
+**How it was checked.** A macOS process tap recorded exactly what Vespertine sent on each of the eight HDMI channels, and the channel each tone arrived on was identified. Separately, a voice was played straight onto each raw HDMI channel and the developer noted which speaker it came from: 1 front left, 2 front right, 3 subwoofer, 4 centre, 5 surround left, 6 surround right (7 and 8 are the surround back pair, which this setup doesn't have). That is the order macOS names (L R LFE C Ls Rs Lrs Rrs). The capture establishes the Mac’s output order for those runs. It cannot establish the receiver’s mix or the physical speaker on every start.
 
 **What the receiver advertises.** Linear PCM up to 8 channels, 16, 20 and 24 bit, at 32, 44.1, 48, 88.2, 96, 176.4 and 192 kHz. The list of sample rates macOS shows also says 768 kHz. That is the rate of its one TrueHD format (`mtat`, not PCM), so since 1.5 Vespertine lists 192 kHz as the highest.
 
@@ -33,10 +33,16 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 | Three files played back to back | No discontinuity at either boundary |
 | Volume in Vespertine at -10 dB | Every channel exactly 10 dB lower, badged DIGITAL GAIN |
 | Spatialize stereo | Stereo upmixed to 5.1: a centred voice went to the centre channel only, side sounds stayed on the fronts, ambience to the surrounds |
-| Dolby Digital, Dolby Digital Plus | Sent untouched as IEC 61937; the receiver's display showed Dolby D and Dolby D+. Before the fix in #476 the burst went out inside an eight-channel link left by a surround song and the receiver played hiss; it now goes out on two channels |
+| Dolby Digital, Dolby Digital Plus | The receiver displayed Dolby D and Dolby D+ for IEC 61937 words in one 16-bit stereo PCM stream. macOS listed only `mtat`. Before the fix in #476 the burst went out inside an eight-channel link left by a surround song and the receiver played hiss; it now goes out on two channels |
 | DTS in WAV (DTS CD format, 14-bit, and 16-bit) | Sent as stored; the receiver's display showed DTS for both |
 | Dolby TrueHD (Matroska) | Sent untouched in MAT frames on the receiver's `mtat` format; the display and the TrueHD light showed Dolby TrueHD, and every speaker played its own channel. Before #677 Vespertine didn't know `mtat`, and decoded the song to PCM |
 | Speaker group: the receiver plus the MacBook Pro speakers | Played as one 10-channel group; rates put back afterwards |
+
+**7.1 music with 5.1 speakers.** On this eight-channel HDMI layout, decoded 7.1 stays eight-channel PCM even with **Keep speakers in place** enabled. Slots 1–8 are left, right, LFE, center, left surround, right surround, left back and right back. For a standard 7.1 WAV, those are file channels 1, 2, 4, 3, 7, 8, 5 and 6. A different explicitly named eight-channel layout follows its labels.
+
+The Mac sees the link capacity. Check that the receiver has surrounds enabled, surround backs set to None and the speakers wired to the surround terminals. In a multichannel mode that folds 7.1 to 5.1, the receiver should combine each back channel with the surround on the same side. The exact mix depends on the receiver and listening mode. Neither surround pair belongs in the center. A six-channel setting in Audio MIDI Setup alone may still be treated as eight on this link.
+
+Check the receiver’s own speaker test first. Then compare isolated channel IDs at low volume in multichannel PCM, with upmixing off, over several starts. A different speaker on different starts suggests link rotation. A consistent error calls for checking the file labels, Mac speaker order, wiring and receiver mode. For a comparison, use a known 5.1 mix, which can also use TrueHD packing on a compatible link.
 
 **Things to know about receivers.**
 
@@ -49,6 +55,22 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 - Speakers wired to the wrong terminals (surrounds on the surround back terminals) sound like a channel-mapping fault. The receiver's own level calibration test tone tells them apart.
 
 **What this does not show.** One receiver, one Mac. The Speakers sheet, Fill the Room, Mac Sound Output, the equalizer and room correction were not exercised on it, and the measured timing between the receiver and another output in a group was not obtained.
+
+## Pioneer SC-81 over HDMI
+
+The SC-81 played Dolby Digital Plus sent as ordinary 192 kHz PCM as PCM. Its own `cec3` link gave Dolby Digital Plus. The reported physical and virtual descriptions matched, with two channels, 16 bits, four bytes per frame and flags `0x4c`.
+
+| Link | Rates in kHz | Frames per packet |
+|---|---|---|
+| `cac3` | 48, 44.1, 32 | 1,536 |
+| `cec3` | 192, 176.4 | 6,144 |
+| `mtat` | 768, 705.6 | 15,360 |
+
+With passthrough on, Vespertine uses the listed link for the codec. Dolby Digital and DTS share `cac3`. A refused link or a missing rate leads to local decoding. Only an absent link permits stereo IEC words at the exact clock, as on the Onkyo. An eight-channel PCM link cannot substitute for that pair.
+
+Shared HDMI and DisplayPort playback deliberately keeps the current link width when switching rates. Only an exclusively held output can request a narrower stereo link.
+
+If macOS assigns a new output identifier, passthrough and **Keep speakers in place** deliberately stay off until you enable them for the new output.
 
 ## Sony TV over HDMI (first multichannel result)
 
@@ -83,3 +105,20 @@ Vespertine's output device panel showed the same facts: 6 channels, speakers L R
 - No loopback or HDMI capture is recorded for this test, so it is the developer's report and the app's own signal-path readout, not a measurement of the samples at the TV. What the TV does after HDMI (speakers, processing, room correction) is outside Vespertine.
 - A TV is a multichannel HDMI sink, not a multichannel USB DAC or an AV receiver. Multichannel USB DACs remain untested on real hardware. Receiver bitstream has since been tried on an AV receiver for Dolby Digital, Dolby Digital Plus, DTS and Dolby TrueHD (see the Onkyo section above), but Dolby Atmos (in Dolby Digital Plus or in TrueHD) and Dolby AC-4 over HDMI have not been confirmed on any receiver.
 - One TV, one Mac, one macOS version.
+
+## Capturing a receiver or DAC for a compatibility test
+
+A Mac can see different formats on a direct HDMI connection, through a TV or dock, and after the receiver switches inputs. Keep one report per connection. For a Denon, Marantz, Yamaha, Pioneer or another receiver, record the exact model, input, firmware, intervening devices and macOS version separately. A report describes what Core Audio offered on that path. Only playback can confirm what the receiver accepted.
+
+From the checkout on a Mac, with the receiver on and the desired input selected, run
+
+```sh
+swift run --package-path Packages/VespertineKit vespertine-probe list
+swift run --package-path Packages/VespertineKit vespertine-probe capabilities "HDMI" > receiver.json
+```
+
+Replace `HDMI` with a unique name or the UID from the first command. Both commands only read the device. Keep the listing private if it contains identifying names or UIDs. The JSON contains rates, physical formats, channel counts, speaker labels and encoded formats where available, without the device name or UID. The probe uses default preferences, so `supportsDoP: false` says nothing about whether a DAC understands DoP.
+
+To reproduce a decision in a test, decode the JSON with `JSONDecoder().decode(DeviceCapabilities.self, from: data)` and pass the result to `FormatPlanner.plan`. Compare the clock, channel count, word length and encoded format ID. The two channels in a compressed link describe the carrier, not the number of speakers. The probe lists these IDs as four-character codes and stores them as numbers in JSON.
+
+For a playback report, start with low receiver volume and ordinary stereo PCM. Check a quiet channel-identification file before trying 5.1 or 7.1. Record the receiver's **input** format and rate alongside Vespertine's signal path. Only enable passthrough or DoP on equipment known to support it. Check switching back to PCM, seeking and reconnecting. Stop immediately on noise. An HDMI or optical path carrying compressed data as stereo PCM can sound like full-scale noise on a device that treats it as audio.

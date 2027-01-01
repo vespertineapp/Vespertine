@@ -4,6 +4,7 @@
 //
 
 import CoreAudio
+import Foundation
 import Testing
 @testable import VespertineAudio
 
@@ -12,7 +13,7 @@ struct LinkFormatTests {
     static let cec3 = BitstreamFormat.eac3LinkFormatID
 
     static func encoded(_ id: UInt32, _ rates: [Double]) -> [EncodedFormat] { rates.map { EncodedFormat(formatID: id, minRate: $0, maxRate: $0, channels: 2) } }
-    /// What macOS 27.2 lists for a Pioneer SC-81 and an Onkyo TX-NR717.
+    /// What macOS 27.2 lists for a Pioneer SC-81.
     static let receiver = TrueHDOutputTests.receiver(encoded(kAudioFormat60958AC3, [32_000, 44_100, 48_000]) + encoded(cec3, [176_400, 192_000])
                                                      + encoded(BitstreamFormat.trueHDThirdFormatID, [705_600, 768_000]))
 
@@ -24,20 +25,103 @@ struct LinkFormatTests {
     func listed(codec: String, rate: Double, carrier: Double, id: UInt32) {
         let codec = codec == "Dolby Atmos" ? DolbyAtmos.codecName : codec
         let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(rate, codec: codec, channels: 6), device: Self.receiver, bitstream: true)
-        #expect(plan.mode == .bitstream && plan.encodedFormatID == id)
-        #expect(plan.deviceSampleRate == carrier && plan.decodedSampleRate == carrier)
-        #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+        let name = id == Self.cec3 ? "Dolby Digital Plus" : codec
+        let exact = OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier, physicalBitDepth: 16,
+                               channels: 2, dsdConvertedToPCM: false,
+                               reason: "\(name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)",
+                               encodedFormatID: id)
+        #expect(plan == exact)
+        #expect(PlaybackEngine.takesDevice(ReceiverSessionTests.output(), plan: plan, exclusiveSetting: false))
     }
 
-    @Test("Not listed, or refused: the same words go out as PCM, in 16 bits where the output has them")
+    @Test("Listed links at the wrong rate and refused links decode locally without sending bursts in PCM words")
+    func localDecode() throws {
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus", DolbyAtmos.codecName] {
+            let source = TrueHDOutputTests.source(codec: codec, channels: 6)
+            let id = try #require(BitstreamFormat(codec: codec)?.linkFormatID)
+            for (listed, refused) in [(Self.encoded(id, [44_100]), false), (Self.receiver.encodedFormats, true)] {
+                let device = TrueHDOutputTests.receiver(listed)
+                let plan = FormatPlanner.plan(source: source, device: device, bitstream: true, linkFormatRefused: refused)
+                var local = FormatPlanner.plan(source: source, device: device)
+                #expect(plan.reason.contains("decoded here"))
+                #expect(plan.receiverFallback == (refused ? .refused : .unlisted))
+                local.receiverFallback = plan.receiverFallback
+                local.reason = plan.reason
+                #expect(plan == local)
+            }
+        }
+    }
+
+    @Test("The tested MAT receiver plans stay unchanged")
+    func receiverPlans() {
+        for (rate, carrier) in [(44_100.0, 705_600.0), (48_000, 768_000)] {
+            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(rate), device: Self.receiver, bitstream: true)
+            let exact = OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier, physicalBitDepth: 16,
+                                   channels: 2, dsdConvertedToPCM: false,
+                                   reason: "Dolby TrueHD sent untouched to the receiver (MAT frames, IEC 61937 at \(SampleRate.format(carrier)) kHz)",
+                                   encodedFormatID: BitstreamFormat.trueHDThirdFormatID)
+            #expect(plan == exact)
+            #expect(PlaybackEngine.takesDevice(ReceiverSessionTests.output(), plan: plan, exclusiveSetting: false))
+        }
+    }
+
+    @Test("With no compressed formats, legacy carriers prefer 16 bits and allow 24-bit adapters")
     func notListed() {
-        for (device, refused) in [(TrueHDOutputTests.receiver(nil), false), (Self.receiver, true)] {
-            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6), device: device, bitstream: true, linkFormatRefused: refused)
-            #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.deviceSampleRate == 192_000 && plan.physicalBitDepth == 16)
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus"] {
+            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: codec, channels: 6), device: TrueHDOutputTests.receiver(nil), bitstream: true)
+            #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.physicalBitDepth == 16)
         }
         var only24 = TrueHDOutputTests.receiver(nil)
         only24.physicalFormats.removeAll { $0.bitDepth == 16 }
         #expect(FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "DTS", channels: 6), device: only24, bitstream: true).physicalBitDepth == 24)
+    }
+
+    private func checkLinks(_ ids: [UInt32], display: Bool = true) throws {
+        var device = TrueHDOutputTests.receiver(Self.receiver.encodedFormats?.filter { ids.contains($0.formatID) })
+        device.isDisplayLink = display
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus", DolbyAtmos.codecName] {
+            let source = TrueHDOutputTests.source(codec: codec, channels: 6)
+            let id = try #require(BitstreamFormat(codec: codec)?.linkFormatID)
+            let rate = id == Self.cec3 ? 192_000.0 : 48_000.0
+            let listed = OutputCarrier.encoded(id, rate: rate, channels: 2)
+            let plan = FormatPlanner.plan(source: source, device: device, bitstream: true)
+            #expect(plan.mode == .bitstream && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+            #expect(plan.carrier == (ids.contains(id) ? listed : .iecOverPCM(rate: rate)))
+            #expect(FormatPlanner.plan(source: source, device: device).mode == .pcm)
+            let refused = FormatPlanner.plan(source: source, device: device, bitstream: true, refused: [listed])
+            #expect(refused.mode == .pcm && refused.receiverFallback == .refused)
+        }
+    }
+
+    @Test("Onkyo TX-NR717 lists only MAT and uses stereo IEC for DD, DTS and DD+")
+    func onkyoLinks() throws { try checkLinks([BitstreamFormat.trueHDThirdFormatID]) }
+
+    @Test("A Dolby Digital link carries DD and DTS, leaving stereo IEC for DD+")
+    func ac3Links() throws { try checkLinks([kAudioFormat60958AC3]) }
+
+    @Test("Pioneer SC-81 always uses the matching link and never substitutes PCM words")
+    func pioneerLinks() throws { try checkLinks([kAudioFormat60958AC3, Self.cec3, BitstreamFormat.trueHDThirdFormatID]) }
+
+    @Test("An optical output with no compressed list uses stereo IEC at the exact clock")
+    func opticalLinks() throws { try checkLinks([], display: false) }
+
+    @Test("An empty list also permits stereo IEC on display links")
+    func noFormats() throws { try checkLinks([]) }
+
+    @Test("A shared output refuses every burst before even checking the device rate")
+    func ownership() {
+        for codec in ["Dolby Digital", "Dolby Digital Plus", "DTS", "Dolby TrueHD"] {
+            for device in [Self.receiver, TrueHDOutputTests.receiver(nil)] {
+                let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: codec), device: device, bitstream: true)
+                guard plan.mode == .bitstream else { continue }
+                do {
+                    _ = try OutputSession(deviceID: kAudioObjectUnknown, plan: plan, exclusive: false, leavingFormatAlone: true)
+                    Issue.record("Opened a shared bitstream")
+                } catch let error as CoreAudioError {
+                    #expect(error.operation == String(localized: "Bitstream requires exclusive, bit-transparent output"))
+                } catch { Issue.record(error) }
+            }
+        }
     }
 
     @Test("Refusing these formats doesn't touch TrueHD, nor the other way round")
@@ -45,6 +129,24 @@ struct LinkFormatTests {
         let hd = TrueHDOutputTests.source(codec: "Dolby TrueHD"), dd = TrueHDOutputTests.source(codec: "Dolby Digital", channels: 6)
         #expect(FormatPlanner.plan(source: hd, device: Self.receiver, bitstream: true, linkFormatRefused: true).encodedFormatID == BitstreamFormat.trueHDThirdFormatID)
         #expect(FormatPlanner.plan(source: dd, device: Self.receiver, bitstream: true, trueHDRefused: true).encodedFormatID == kAudioFormat60958AC3)
+    }
+
+    @Test("Only a held display link narrows and matches 16 bits", arguments: [kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort])
+    func shared(transport: UInt32) throws {
+        let formats = BitstreamLinkTests.receiver()
+        let wide = try #require(formats.first { $0.mFormat.mChannelsPerFrame == 8 && $0.mFormat.mBitsPerChannel == 24 }).mFormat
+        for held in [false, true] {
+            for bits in [16, 24] {
+                var plan = OutputPlan(mode: .pcm, deviceSampleRate: 192_000, decodedSampleRate: 192_000, physicalBitDepth: bits,
+                                      channels: 2, dsdConvertedToPCM: false, reason: "")
+                if bits == 16 { plan.sixteenBit = .requested }
+                let request = DeviceControl.physicalRequest(plan, transport: transport, held: held)
+                let best = try #require(DeviceControl.bestPhysicalFormat(formats, rate: plan.deviceSampleRate, channels: 2, bitDepth: request.bits,
+                                                                         current: wide, narrowOnRateChange: request.narrow))
+                #expect(best.mChannelsPerFrame == (held ? 2 : 8))
+                #expect(best.mBitsPerChannel == (held ? UInt32(bits) : 24))
+            }
+        }
     }
 
     @Test("A change of word length renegotiates the link, so stereo takes two channels then")

@@ -158,6 +158,8 @@ struct SceneMixLatencyTests {
         // Rapid repeated choices, ending on the channel mix.
         var rapid = 0
         clearOfJoin(4_800)
+        // On a busy Mac the sleeps stretch, so the first of them can be heard before the last is made.
+        let rapidBegan = run.output.rendered
         for mix in [SceneMix.channels, .objects, .off, .channels, .off, .objects, .channels] {
             rapid = run.output.rendered
             engine.setSceneMix(mix)
@@ -197,8 +199,9 @@ struct SceneMixLatencyTests {
         }
         // Back on objects or Automatic after each choice: the same samples at the same place as the uninterrupted decode.
         for (n, choice) in firstChoices.enumerated() where n + 1 < firstChoices.count {
-            let settled = firstChoices[n + 1].at - 2 * 48_000 / 10
-            let window = settled ..< firstChoices[n + 1].at
+            let next = firstChoices[n + 1]
+            let end = next.label == "rapid" ? rapidBegan : next.at
+            let window = (end - 2 * 48_000 / 10) ..< end
             let wrong = window.filter { Self.differs(captured, reference, map, $0) }.count
             #expect(wrong == 0, "\(choice.label): \(wrong) frames differ before the next choice")
         }
