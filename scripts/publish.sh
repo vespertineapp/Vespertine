@@ -146,8 +146,11 @@ ffmpeg_source="$out/ffmpeg-$ffmpeg_version.tar.xz"
 [[ -f $ffmpeg_source ]] || curl -sSfL "https://ffmpeg.org/releases/ffmpeg-$ffmpeg_version.tar.xz" -o "$ffmpeg_source"
 print "$ffmpeg_sha  $ffmpeg_source" | shasum -a 256 -c - >/dev/null \
   || { print -u2 "$ffmpeg_source doesn't match the SHA-256 in scripts/build-dts-decoder.sh."; exit 1; }
-# The patches build-dts-decoder.sh applies to that tarball (the TrueHD encoder's) go up beside it.
-ffmpeg_patches=( scripts/patches/ffmpeg-$ffmpeg_version-*.patch(N) )
+# The TrueHD encoder patch must come from the same commit as the DMG.
+patch_name="ffmpeg-$ffmpeg_version-mlpenc-truehd.patch"
+ffmpeg_patch="$out/$patch_name"
+git show "${built}:scripts/patches/$patch_name" > "$ffmpeg_patch" && [[ -s $ffmpeg_patch ]] \
+  || { print -u2 "Missing $patch_name in $built."; exit 1; }
 # The AC-4, TrueHD object and JOC decoders are built from MacinDecode-AC4-Core, oadec (GPL-3.0-only) and OpenJOC.
 # Their exact sources, as pinned at the commit the app was built from, go up with every release too.
 decoder_sources=$(scripts/decoder-sources.sh "$built" "$out/decoder-sources") \
@@ -160,7 +163,7 @@ fi
 [[ "$(git rev-parse "v$version^{commit}")" == "$built" ]] \
   || { print -u2 "Tag v$version doesn't point at the commit this app was built from ($built)."; exit 1; }
 git push -q origin "v$version"
-gh release create "v$version" "$dmg" "$feed/appcast.xml" "$ffmpeg_source" "${ffmpeg_patches[@]}" "${decoder_sources[@]}" --repo "$repo" --verify-tag --latest \
+gh release create "v$version" "$dmg" "$feed/appcast.xml" "$ffmpeg_source" "$ffmpeg_patch" "${decoder_sources[@]}" --repo "$repo" --verify-tag --latest \
   --title "Vespertine $version" --notes-file "$notes"
 
 # Homebrew: point the cask in szeremeta1/homebrew-tap at this release (a commit through GitHub's API).
