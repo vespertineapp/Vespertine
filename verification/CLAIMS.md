@@ -93,9 +93,9 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-09 <a id="bp-airpods-usbc"></a>AirPods Max on USB-C
 
 - **Text:** `docs/VERIFICATION.md:38`: "Vespertine detects the cable through the IORegistry (`DeviceProfile.swift`) and treats 48 kHz files as bit-perfect on that device."
-- **Text:** `docs/FEATURES.md:81`: "AirPods Max on USB-C are recognized as a lossless 24-bit / 48 kHz device. Unprocessed 48 kHz tracks meet the app's bit-perfect conditions; other rates are converted to 48 kHz."
+- **Text:** `docs/FEATURES.md:81`: "Lossless 48 kHz material up to 24 bits qualifies for BIT-PERFECT when the other PCM checks pass."
 - **Text:** `site/src/i18n/en.json:261`: "48 kHz music plays bit-perfect"
-- **Property:** with the cable connected, the device profile allows bit-perfect and 48 kHz unprocessed PCM gets the badge.
+- **Property:** with the cable connected, the device profile allows bit-perfect and eligible lossless 48 kHz PCM up to 24 bits gets the badge.
 - **Governed by:** vespertine-rule, resting on Apple's description of the USB-C path. The docs already say a loopback cannot confirm it.
 - **Route:** inventory. Detection needs the hardware, and no standard or loopback can check what happens inside the headphones.
 
@@ -135,7 +135,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-14 <a id="bp-speaker-group"></a>A speaker group is BIT-PERFECT only on channels no drift correction touches
 
 - **Text:** `docs/SPEAKER-GROUPS.md:15`: "Only the leader can be bit-perfect."
-- **Text:** `docs/FEATURES.md:184`: "so only the leader's channels can be bit-perfect, and the signal path says which."
+- **Text:** `docs/FEATURES.md:182`: "The whole song gets BIT-PERFECT when every device it uses passes the checks."
 - **Property:** a Vespertine speaker group is labelled BIT-PERFECT only when every channel the song uses lands on a DAC that is not resampled (the clock leader, or DACs sharing a hardware clock), each used DAC passes the single-DAC format rules at the song's rate, and nothing mixes, changes the level, filters or applies a digital volume (a whole-frame delay only shifts samples). A resampled follower, a fold, a trim, a polarity flip or a lowered preamp on an output that carries music gives the badge the single-DAC rules would (ROOM CORRECTION, RESAMPLED…). A user's own aggregate stays CL-BP-08.
 - **Governed by:** vespertine-rule.
 - **Route:** inventory (`GroupSignalPath` has its own unit tests, `GroupSignalPathTests` and `GroupBitPerfectTests`, and an opt-in loopback check on virtual devices; not one of the seven groups); hardware (`hardware/SPEAKER-GROUPS.md`, the leader's samples on a real DAC).
@@ -214,7 +214,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-INT-03 <a id="int-conditions"></a>When integer mode applies
 
-- **Text:** `docs/FEATURES.md:61`: "Integer mode needs exclusive access and a DAC with a non-mixable 32-bit integer format."
+- **Text:** `docs/FEATURES.md:61`: "Integer mode needs exclusive access and a DAC with a non-mixable 32-bit integer format at the required rate and channel count."
 - **Text:** `docs/ARCHITECTURE.md:90`: "no resampling, Spatial Audio, downmix, digital volume or ReplayGain, on a device with a non-mixable Int32 physical format."
 - **Property:** the planner chooses integer samples only when every one of those conditions holds; integer mode is in effect only while the player holds the device.
 - **Governed by:** vespertine-rule.
@@ -348,7 +348,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-DTSCD-01 <a id="dtscd-detect"></a>Detection needs two consecutive valid frames
 
 - **Text:** `docs/ARCHITECTURE.md:50`: "it looks in the first 16,384 frames for two consecutive DTS frames, each with a valid core header and each where the one before it says (`ndts_find_stream`)"
-- **Text:** `docs/FEATURES.md:27`: "Vespertine detects the stream and decodes it to 5.1, including CUE-split albums."
+- **Text:** `docs/FEATURES.md:27`: "Vespertine detects the stream and decodes the channels in the stream, including CUE-split albums."
 - **Property:** a 16-bit stereo file is treated as DTS only when a sync word with a valid core header is followed, exactly one frame later, by another one; ordinary PCM with a stray sync word is left alone.
 - **Governed by:** spec for the sync words and core header fields (ETSI TS 102 114, public); vespertine-rule for "two consecutive frames" and the 16,384-frame window.
 - **Route:** inventory for this run (see `REPORT.md`: not one of the seven groups the brief names; the ETSI text is cached for a follow-up).
@@ -401,14 +401,14 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-SACD-05 <a id="sacd-areas"></a>Stereo and multichannel areas, DST or plain
 
-- **Text:** `docs/FEATURES.md:9`: "stereo and multichannel areas, DST-compressed or plain, each song listed once with both versions"
-- **Property:** both areas are found and played.
+- **Text:** `docs/FEATURES.md:9`: "Vespertine reads stereo and multichannel areas, DST-compressed or plain."
+- **Property:** the stereo and multichannel areas present on the disc are found and played.
 - **Governed by:** Scarlet Book (not public).
 - **Route:** oracle.
 
 ### CL-SACD-06 <a id="sacd-readonly"></a>The image is never written
 
-- **Text:** `docs/FEATURES.md:9`: "The image is read in place and never written to."
+- **Text:** `docs/FEATURES.md:9`: "The image is never written to."
 - **Property:** the image's bytes and modification time are unchanged after playback.
 - **Governed by:** vespertine-rule.
 - **Route:** oracle procedure step (hash before and after).
@@ -426,7 +426,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-RATE-01 <a id="rate-native"></a>The DAC runs at the track's own rate
 
-- **Text:** `docs/FEATURES.md:57`: "Vespertine switches the DAC to each track's native rate."
+- **Text:** `docs/FEATURES.md:57`: "By default Vespertine requests the track’s native rate when the output supports the required channels at that rate."
 - **Text:** `README.md:162`: "Switches your DAC to each file's sample rate"
 - **Text:** `site/src/i18n/en.json:131`: "Vespertine switches the device to each file’s rate and resamples"
 - **Property:** when the device lists the source rate and the policy is "match source", the planned device rate equals the source rate and nothing is resampled.
@@ -435,7 +435,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-RATE-02 <a id="rate-planner-order"></a>Fallback order when the rate isn't offered
 
-- **Text:** `docs/FEATURES.md:57`: "The planner prefers the same rate family, then a higher rate, then an integer divisor at least half the device's top rate, then the device's top rate."
+- **Text:** `docs/FEATURES.md:57`: "The planner prefers an integer multiple of the source rate, then the next higher rate, then an integer divisor at least half the device's top rate, then the device's top rate."
 - **Text:** `docs/FEATURES.md:57`: "Per-device settings can match the source, use the device maximum, or force a rate."
 - **Property:** when the source rate is not offered, the planner picks the smallest offered integer multiple of it, then the smallest offered rate above it, then the largest offered integer divisor if it is at least half the highest offered rate, otherwise the highest offered rate.
 - **Governed by:** vespertine-rule. The docs' "same rate family, then a higher rate" is less precise than the code; the requirement records the gap.
@@ -463,7 +463,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-GAP-01 <a id="gapless"></a>Gapless, including CUE albums
 
-- **Text:** `docs/FEATURES.md:73`: "Tracks with the same output format play gaplessly, including CUE-sheet albums."
+- **Text:** `docs/FEATURES.md:73`: "Gapless joins, including on CUE albums, need compatible formats, an open output and no intervening transition."
 - **Text:** `site/src/i18n/en.json:137`: "Gapless, including CUE-sheet albums split from one file."
 - **Text:** `docs/ARCHITECTURE.md:41`: "If the new plan is device-compatible (same rate, depth, mode and channels), decoding simply continues into the same ring buffer"
 - **Property:** two consecutive device-compatible tracks (or CUE regions of one file) produce the same samples as the file played straight through, with no inserted or dropped frame at the boundary.
@@ -562,7 +562,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-HIRES-01 <a id="hires-padding"></a>Zero padding is detected exactly
 
-- **Text:** `docs/FEATURES.md:87`: "Analysis detects zero-padded bit depth exactly."
+- **Text:** `docs/FEATURES.md:87`: "For supported integer PCM up to 24 bits, padding detection is exact for the samples examined, normally the opening ten minutes."
 - **Text:** `site/src/i18n/en.json:240`: "Only zero padding is exact"
 - **Text:** `docs/ANALYSIS.md:13`: "Every sample's lowest bits are zero. Exact."
 - **Property:** the reported effective bit depth is 24 minus the number of low bits that are zero in every sample.
@@ -581,7 +581,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-IAMF-01 <a id="iamf-speakers"></a>Speaker rendering changes the signal path
 
-- **Text:** `docs/FEATURES.md:202`: "Vespertine renders IAMF to speakers and never marks that render BIT-PERFECT."
+- **Text:** `docs/FEATURES.md:200`: "Vespertine renders IAMF to speakers and never marks that render BIT-PERFECT."
 - **Property:** An IAMF presentation cannot earn BIT-PERFECT even with an integer LPCM input and a matching exclusive output.
 - **Governed by:** vespertine-rule
 - **Route:** `IAMFPlaybackTests.iamfRenderedSignalIsNeverBitPerfect` checks the verdict for a synthetic USB output. Reference WAV comparisons check the decoder separately.
