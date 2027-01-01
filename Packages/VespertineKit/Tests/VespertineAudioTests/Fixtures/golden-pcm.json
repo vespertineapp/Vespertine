@@ -3,17 +3,17 @@
     "bitstream-ac3" : {
       "portable" : true,
       "sessions" : [
-        "session mode=bitstream rate=48000 channels=2 out=2 depth=24 integer=false frames=72192"
+        "session mode=bitstream rate=48000 channels=2 out=2 depth=16 integer=false frames=72192"
       ],
-      "sha256" : "e472ef08b70a61a422da4983d6a8f68a36e52873a39460dc4f69cd15dc21328f",
+      "sha256" : "a893db5a26e95bf06d5d7811c55c67cb512972dff930528889ff486f6f841a4a",
       "summary" : "Dolby Digital sent to a receiver as IEC 61937"
     },
     "bitstream-dts-cd" : {
       "portable" : true,
       "sessions" : [
-        "session mode=bitstream rate=44100 channels=2 out=2 depth=24 integer=false frames=110592"
+        "session mode=bitstream rate=44100 channels=2 out=2 depth=16 integer=false frames=110592"
       ],
-      "sha256" : "431d2eead355644950cb07d063fdba1f7ff2b184628b8ca67e0a734f4ed71976",
+      "sha256" : "044e31fd6dad40cc5bb94801a9b7876ed4c91ac204d8394acfd2b4e99373ec12",
       "summary" : "a DTS CD (DTS in a 16-bit WAV) sent to a receiver as stored"
     },
     "cue-3-tracks-16-44k1" : {
