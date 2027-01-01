@@ -660,6 +660,8 @@ final class OutputSession: @unchecked Sendable {
             group.release(keepHolding: !releaseHog && !restoreFormat)
             return
         }
+        // A lost hold can mean a different client or even a new DAC now owns this ID.
+        guard !applied.exclusive || DeviceControl.hogOwner(deviceID) == getpid() else { return }
         // Leave the device on an ordinary (mixable Float32) format for whoever uses it next, and at its full depth after
         // "Match 16-bit sources": other apps' audio would otherwise be cut to 16 bits.
         // An encoded format (Dolby TrueHD) whenever the output is let go or left idle: on it, nothing else can play. A session
