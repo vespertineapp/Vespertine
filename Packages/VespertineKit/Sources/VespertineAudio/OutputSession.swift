@@ -47,6 +47,7 @@ final class OutputSession: @unchecked Sendable {
     /// Apple's spatial mixer, run on the I/O thread (Spatial Audio plans only).
     private(set) var spatial: SpatialRenderer?
     private var ioProcID: AudioDeviceIOProcID?
+    private var swappedWords = false
     /// Tests: what stands in for the device (see `init(simulating:rate:)`).
     private(set) var simulated: SimulatedOutput?
     private(set) var isRunning = false
@@ -225,9 +226,10 @@ final class OutputSession: @unchecked Sendable {
         if group == nil { TrueHDCarrier.release(deviceID: deviceID, restore: false) }
 
         let hogged = exclusive && group == nil && !leavingFormatAlone ? DeviceControl.acquireHog(deviceID) : false
-        if (plan.mode == .bitstream || plan.encodedFormatID != nil), !hogged {
+        if (plan.isPassthrough || plan.encodedFormatID != nil), !hogged {
             throw CoreAudioError(kAudioHardwareIllegalOperationError,
-                                 String(localized: "Bitstream requires exclusive, bit-transparent output"))
+                                 plan.mode == .dop ? String(localized: "DoP requires exclusive, bit-transparent output")
+                                                   : String(localized: "Bitstream requires exclusive, bit-transparent output"))
         }
         // Every later failure, including allocation and I/O setup, unwinds a partially changed link before giving it up.
         var ready = false
@@ -305,15 +307,8 @@ final class OutputSession: @unchecked Sendable {
                                     ? String(localized: "open \(plan.deviceChannels) channels (the device offers \(totalChannels))", comment: "Followed by “failed: <error code>”.")
                                     : String(localized: "set the device to Float32 at \(SampleRate.format(plan.deviceSampleRate)) kHz", comment: "Followed by “failed: <error code>”."))
         }
-        if plan.mode == .bitstream, plan.encodedFormatID == nil {
-            // Legacy bursts need an actual two-channel integer link, even if the driver ignored our request.
-            guard streams.count == 1, totalChannels == 2, let physical, physical.mFormatID == kAudioFormatLinearPCM,
-                  physical.mChannelsPerFrame == 2, physicalInteger, abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5 else {
-                throw CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
-            }
-        }
-        if plan.isPassthrough, (!hogged || (physical?.mBitsPerChannel ?? 0) < (plan.mode == .dop ? 24 : 16)
-            || abs(rate - plan.deviceSampleRate) >= 0.5) {
+        if plan.isPassthrough, plan.encodedFormatID == nil,
+           !Self.pcmCarrier(plan, physicals: physicals, virtuals: virtuals, rate: rate) {
             throw CoreAudioError(kAudioDeviceUnsupportedFormatError,
                                  plan.mode == .dop ? String(localized: "DoP requires exclusive, bit-transparent output")
                                                     : String(localized: "Bitstream requires exclusive, bit-transparent output"))
@@ -355,7 +350,8 @@ final class OutputSession: @unchecked Sendable {
         nrt_context_set_integer(ctx, integerMode)
         nrt_context_set_unscaled(ctx, plan.sixteenBit == .requested)
         if plan.encodedFormatID != nil {
-            nrt_context_set_words16(ctx, true, (virtuals.first?.mFormatFlags ?? 0) & kAudioFormatFlagIsBigEndian != 0)
+            swappedWords = (virtuals.first?.mFormatFlags ?? 0) & kAudioFormatFlagIsBigEndian != 0
+            nrt_context_set_words16(ctx, true, swappedWords)
         }
 
         // Multichannel routing.
@@ -479,7 +475,8 @@ final class OutputSession: @unchecked Sendable {
             // An encoded format: still that format, as it was set up (anything else would be written wrongly).
             let virtual = streams.first.flatMap { try? HAL.get($0, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) }
             guard streams.count == 1, let physical = physicals.first, let virtual else { return true }
-            return !Self.carries(encoded, physical: physical, virtual: virtual, rate: applied.sampleRate, channels: plan.deviceChannels)
+            return swappedWords != (virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0)
+                || !Self.carries(encoded, physical: physical, virtual: virtual, rate: applied.sampleRate, channels: plan.deviceChannels)
         }
         let rate = (try? HAL.get(deviceID, .global(kAudioDevicePropertyNominalSampleRate), initial: Float64(0))) ?? 0
         if abs(rate - applied.sampleRate) >= 0.5 { return true }
@@ -493,6 +490,7 @@ final class OutputSession: @unchecked Sendable {
         // either of which the render context would write wrongly.
         if virtuals.count != applied.streamCount
             || virtuals.reduce(0, { $0 + Int($1.mChannelsPerFrame) }) != applied.virtualChannels { return true }
+        if plan.isPassthrough, !Self.pcmCarrier(plan, physicals: physicals, virtuals: virtuals, rate: rate) { return true }
         return !virtuals.allSatisfy { Self.renders(into: $0, rate: rate, integer: applied.integerMode) }
     }
 
@@ -504,14 +502,45 @@ final class OutputSession: @unchecked Sendable {
             && f.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsFloat) == 0
     }
 
-    /// Whether a stream is set to the encoded format `id` the way the render context writes it: that format (physical, and
-    /// the virtual format the IOProc's buffer is in), packed 16-bit words, `channels` of them to a frame, at `rate`.
+    /// The I/O proc can swap the byte order of packed words, but cannot repack or mix a carrier.
+    static func encodedWords(_ f: AudioStreamBasicDescription, id: UInt32, channels: Int) -> Bool {
+        if id == DolbyAC4.formatID { return channels == 2 && ac4Words(f) }
+        return f.mFormatID == id && f.mBitsPerChannel == 16 && Int(f.mChannelsPerFrame) == channels
+            && Int(f.mBytesPerFrame) == 2 * channels
+            && f.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsFloat) == 0
+    }
+
     static func carries(_ id: UInt32, physical: AudioStreamBasicDescription, virtual: AudioStreamBasicDescription, rate: Double, channels: Int) -> Bool {
-        if id == DolbyAC4.formatID, !ac4Words(virtual) || !ac4Words(physical) { return false }
-        return physical.mFormatID == id && virtual.mFormatID == id && abs(physical.mSampleRate - rate) < 0.5 && abs(virtual.mSampleRate - rate) < 0.5
-            && physical.mBitsPerChannel == 16 && Int(physical.mChannelsPerFrame) == channels
-            && virtual.mBitsPerChannel == 16 && Int(virtual.mChannelsPerFrame) == channels && Int(virtual.mBytesPerFrame) == 2 * channels
-            && virtual.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0
+        [physical, virtual].allSatisfy { encodedWords($0, id: id, channels: channels) && abs($0.mSampleRate - rate) < 0.5 }
+    }
+
+    /// The IOProc reads one native Float32 per sample. A planar stream has one channel per buffer.
+    static func carrierFloat(_ f: AudioStreamBasicDescription) -> Bool {
+        let columns = f.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? Int(f.mChannelsPerFrame) : 1
+        return f.mFormatID == kAudioFormatLinearPCM && f.mBitsPerChannel == 32 && f.mChannelsPerFrame > 0
+            && f.mFormatFlags & (kAudioFormatFlagIsBigEndian | kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsFloat
+            && Int(f.mBytesPerFrame) == 4 * columns
+    }
+
+    /// Float32 delivery to an integer PCM link. Legacy IEC bursts need exactly one stereo stream.
+    /// DoP may span several streams, but every used channel has to survive the physical format.
+    static func pcmCarrier(_ plan: OutputPlan, physicals: [AudioStreamBasicDescription], virtuals: [AudioStreamBasicDescription], rate: Double) -> Bool {
+        guard plan.isPassthrough, plan.encodedFormatID == nil, abs(rate - plan.deviceSampleRate) < 0.5,
+              physicals.count == virtuals.count else { return false }
+        if plan.mode == .bitstream {
+            guard physicals.count == 1, physicals[0].mChannelsPerFrame == 2, plan.deviceChannels == 2,
+                  Int(physicals[0].mBitsPerChannel) == plan.physicalBitDepth else { return false }
+        }
+        var remaining = plan.deviceChannels
+        for (physical, virtual) in zip(physicals, virtuals) where remaining > 0 {
+            guard physical.mFormatID == kAudioFormatLinearPCM, abs(physical.mSampleRate - plan.deviceSampleRate) < 0.5,
+                  physical.mFormatFlags & (kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsFloat) == kAudioFormatFlagIsSignedInteger,
+                  physical.mBitsPerChannel >= (plan.mode == .dop ? 24 : 16),
+                  physical.mChannelsPerFrame > 0, physical.mChannelsPerFrame == virtual.mChannelsPerFrame,
+                  carrierFloat(virtual), abs(virtual.mSampleRate - plan.deviceSampleRate) < 0.5 else { return false }
+            remaining -= Int(physical.mChannelsPerFrame)
+        }
+        return remaining <= 0
     }
 
     /// Whether the render context can write `virtual` as set up: 32-bit linear PCM at `rate`, float, or
@@ -719,7 +748,7 @@ public enum DeviceControl {
     /// song's word length (`bitDepth`) before any other, then the deepest; the current channel count, mixable. Nil: none fits.
     /// `exactChannels`: bitstream. Its words go out on two channels, and an HDMI receiver reads an IEC 61937 burst
     /// (Dolby, DTS) only from a two-channel signal: sent inside an eight-channel link left over from a surround song, it was
-    /// taken as PCM and played as hiss. So the link is set to exactly that many channels when the device offers it.
+    /// taken as PCM and played as hiss. Refuse any wider link.
     /// `narrowOnRateChange`: stereo or mono to an HDMI receiver. PCM keeps the width it finds so that songs at the same rate
     /// don't renegotiate the link (a receiver takes a second or two to lock, and on some links each new lock can start the
     /// channels in another order). When the rate changes the link renegotiates anyway: then stereo goes out on two channels,
@@ -732,6 +761,8 @@ public enum DeviceControl {
             $0.mFormat.mFormatID == kAudioFormatLinearPCM
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                 && $0.mFormat.mChannelsPerFrame >= channels
+                && (!exactChannels || ($0.mFormat.mChannelsPerFrame == channels
+                    && $0.mFormat.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0))
         }
         let renegotiates = current.map {
             abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM || Int($0.mBitsPerChannel) != bitDepth
@@ -743,7 +774,7 @@ public enum DeviceControl {
             if r.mFormat.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0 { s += 1000 }
             if Int(r.mFormat.mBitsPerChannel) == bitDepth { s += 500 }
             s += Int(r.mFormat.mBitsPerChannel)
-            if r.mFormat.mChannelsPerFrame == wantedChannels { s += exactChannels ? 5000 : 200 }
+            if r.mFormat.mChannelsPerFrame == wantedChannels { s += 200 }
             if r.mFormat.mFormatFlags & kAudioFormatFlagIsNonMixable == 0 { s += 50 } // we render Float32 through the mixer-less HAL path
             return s
         }
@@ -787,8 +818,7 @@ public enum DeviceControl {
     /// `channels` channels, at `rate`. Nil: the stream doesn't offer it.
     static func encodedFormat(_ available: [AudioStreamRangedDescription], id: UInt32, rate: Double, channels: Int) -> AudioStreamBasicDescription? {
         guard var format = available.first(where: {
-            $0.mFormat.mFormatID == id && Int($0.mFormat.mChannelsPerFrame) == channels
-                && (id != DolbyAC4.formatID || OutputSession.ac4Words($0.mFormat))
+            OutputSession.encodedWords($0.mFormat, id: id, channels: channels)
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
         })?.mFormat else { return nil }
         format.mSampleRate = rate
@@ -810,7 +840,7 @@ public enum DeviceControl {
             try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription())
         }
         func took() -> Bool {
-            current().map { $0.mFormatID == id && Int($0.mChannelsPerFrame) == channels && abs($0.mSampleRate - rate) < 0.5 } ?? false
+            current().map { OutputSession.encodedWords($0, id: id, channels: channels) && abs($0.mSampleRate - rate) < 0.5 } ?? false
         }
         if took() { return }   // kept from the previous song
         try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)
@@ -872,11 +902,17 @@ public enum DeviceControl {
         // The IOProc writes Float32; make sure every stream's virtual format is Float32 at the new rate.
         let single = streams.count == 1
         for stream in streams {
-            guard let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
-                  !(virtual.mFormatFlags & kAudioFormatFlagIsFloat != 0 && virtual.mBitsPerChannel == 32) else { continue }
+            guard let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) else { continue }
+            func usable(_ format: AudioStreamBasicDescription) -> Bool {
+                if plan.isPassthrough {
+                    return OutputSession.carrierFloat(format) && (plan.mode != .bitstream || format.mChannelsPerFrame == 2)
+                }
+                return format.mFormatID == kAudioFormatLinearPCM && format.mFormatFlags & kAudioFormatFlagIsFloat != 0 && format.mBitsPerChannel == 32
+            }
+            if usable(virtual), !plan.isPassthrough || abs(virtual.mSampleRate - rate) < 0.5 { continue }
             let available = (try? HAL.getArray(stream, .global(kAudioStreamPropertyAvailableVirtualFormats), of: AudioStreamRangedDescription.self)) ?? []
             if var float = available.first(where: {
-                $0.mFormat.mFormatFlags & kAudioFormatFlagIsFloat != 0 && $0.mFormat.mBitsPerChannel == 32
+                usable($0.mFormat)
                     && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                     && (!single || $0.mFormat.mChannelsPerFrame >= plan.deviceChannels)
                     && $0.mFormat.mChannelsPerFrame == (single ? $0.mFormat.mChannelsPerFrame : virtual.mChannelsPerFrame)

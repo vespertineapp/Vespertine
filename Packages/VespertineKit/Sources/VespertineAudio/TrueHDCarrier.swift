@@ -276,7 +276,8 @@ final class TrueHDCarrier: @unchecked Sendable {
         guard streams.count == 1, let stream = streams.first,
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
               let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()) else { return false }
-        return OutputSession.carries(formatID, physical: physical, virtual: virtual, rate: carrierRate, channels: 2)
+        return swapped == (virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0)
+            && OutputSession.carries(formatID, physical: physical, virtual: virtual, rate: carrierRate, channels: 2)
     }
 
     private(set) var isShutDown = false
