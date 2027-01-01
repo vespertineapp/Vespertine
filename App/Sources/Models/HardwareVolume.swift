@@ -23,6 +23,8 @@ final class HardwareVolume {
     /// stepping from its own last level.
     var stepLevel: Float? { level.map { min($0, conflicting ?? $0) } }
 
+    private let writer: DeviceControl.VolumeWriter
+    var onUnmute: (() -> Void)?
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
     private let write: @Sendable (AudioObjectID, Float, Bool) -> Void
@@ -38,9 +40,11 @@ final class HardwareVolume {
          write: (@Sendable (AudioObjectID, Float) -> Void)? = nil) {
         self.id = id
         self.hal = hal
+        let writer = DeviceControl.VolumeWriter()
+        self.writer = writer
         self.read = read
         if let write { self.write = { id, value, _ in write(id, value) } }
-        else { self.write = DeviceControl.VolumeWriter().set }
+        else { self.write = writer.set }
     }
 
     func refresh() {
@@ -67,6 +71,10 @@ final class HardwareVolume {
                     return
                 }
                 self.conflicting = nil
+                if let value, value > 0 {
+                    self.writer.discardRestore()
+                    self.onUnmute?()
+                }
                 self.level = value
                 if self.readAgain {
                     self.readAgain = false

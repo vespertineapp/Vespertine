@@ -13,6 +13,18 @@ struct ChannelLevelTests {
         #expect(DeviceQuery.volumeElements(channels: 2) { $0.mElement == 1 }.isEmpty)
     }
 
+    @Test func externalUnmuteBeforeSecondMute() {
+        let writer = DeviceControl.VolumeWriter()
+        let elements: [UInt32] = [1, 2]
+        _ = writer.levels(0, restoring: false, elements: elements, current: [0.9, 0.7])
+        let quiet: [Float] = [0.1, 0.1]
+        let muted = writer.levels(0, restoring: false, elements: elements, current: quiet)
+        _ = writer.levels(0, restoring: false, elements: elements, current: muted)
+        #expect(writer.levels(0.1, restoring: true, elements: elements, current: muted) == quiet)
+        _ = writer.levels(0, restoring: false, elements: elements, current: quiet)
+        #expect(writer.levels(0.1, restoring: true, elements: [1, 3], current: [0, 0]) == [0, 0])
+    }
+
     @Test func restoreEachSpeaker() {
         let writer = DeviceControl.VolumeWriter()
         let elements: [UInt32] = [1, 2, 3, 4, 5, 6]

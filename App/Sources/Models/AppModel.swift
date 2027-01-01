@@ -140,6 +140,7 @@ final class DeviceStore {
         let id = device?.id
         guard id != volume?.id || monitor == nil else { return }
         volume = id.map { HardwareVolume(id: $0, hal: hal) }
+        volume?.onUnmute = { [weak self] in self?.hardwareRestore = nil }
         hardwareRestore = nil
         let monitor = self.monitor
         hal.async { monitor?.watchVolume(of: id) }

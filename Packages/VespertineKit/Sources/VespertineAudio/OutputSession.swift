@@ -1144,15 +1144,22 @@ public enum DeviceControl {
 
         public init() {}
 
+        public func discardRestore() {
+            saved.withLock { $0.removeAll() }
+        }
+
         func levels(_ value: Float, restoring: Bool, elements: [UInt32], current: [Float]?) -> [Float] {
             saved.withLock { previous in
+                if !previous.isEmpty, Set(previous.keys) != Set(elements) { previous.removeAll() }
                 if value == 0 {
-                    if previous.isEmpty, let current { previous = Dictionary(uniqueKeysWithValues: zip(elements, current)) }
+                    if let current, current.contains(where: { $0 > 0 }) {
+                        previous = Dictionary(uniqueKeysWithValues: zip(elements, current))
+                    }
                 } else {
                     defer { previous.removeAll() }
                     if restoring {
                         // A quick unmute can overtake a mute still waiting in the queue.
-                        if previous.isEmpty, let current { return current }
+                        if let current, previous.isEmpty || current.contains(where: { $0 > 0 }) { return current }
                         return elements.map { previous[$0] ?? 0 }
                     }
                 }
