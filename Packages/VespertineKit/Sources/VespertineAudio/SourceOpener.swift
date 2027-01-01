@@ -119,7 +119,7 @@ final class ProbedSource: @unchecked Sendable {
     // before opening the device. The original PCM decoder is still at the start on failure.
     fileprivate var dtsCore: DTSCoreCarrierDecoder?
     func canBitstream(_ item: PlayableItem) -> Bool {
-        guard SourceInspector.canBitstream(url, codec: format.codec) else { return false }
+        guard SourceInspector.canBitstream(url, codec: format.codec), !item.hasExplicitAC4Presentation else { return false }
         guard format.codec == "DTS", !(pcm is DTSDecoder) else { return true }
         guard pcm is FFmpegDecoder, item.regionStartFrame == nil, item.regionFrameLength == nil else { return false }
         if dtsCore == nil {
@@ -289,9 +289,10 @@ enum SourceOpener {
             // A presentation picked as a version (`AC4Presentations`); none plays the first that decodes.
             let picked = AC4Presentations.presentation(forStream: audioStream)
             let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, presentation: picked)
-            let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
+            // A receiver gets the whole stream and plays the presentation it prefers, so a picked one is decoded here.
+            let carrier = picked == nil ? AC4CarrierDecoder(url: url, rates: ac4Rates) : nil
             do { try decoder.open() } catch is CancellationError { throw CancellationError() } catch {
-                guard let carrier, picked == nil else { throw error }
+                guard let carrier else { throw error }
                 var format = DolbyAC4.format(of: url) ?? SourceFormat(encoding: .lossy, codec: DolbyAC4.codecName,
                     sampleRate: carrier.baseRate, bitDepth: nil, channels: 0)
                 format.sampleRate = carrier.baseRate

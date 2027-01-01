@@ -975,7 +975,7 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     private func ac4Rates(_ item: PlayableItem, _ device: OutputDevice) -> [Double] {
         guard device.transport == .hdmi, settings.bitstreamDeviceUIDs.contains(device.uid),
-              !GroupOutput.isGroupOutput(device),
+              !GroupOutput.isGroupOutput(device), !item.hasExplicitAC4Presentation,
               item.regionStartFrame == nil, item.regionFrameLength == nil else { return [] }
         let refused = failures.withLock { $0[device.uid]?.refused[.bitstream] ?? [] }
         return FormatPlanner.ac4Rates(device: device.planningCapabilities, refused: refused)
