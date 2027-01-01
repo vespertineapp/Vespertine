@@ -348,9 +348,11 @@ final class TrueHDTimeline {
                 let gap = clock.advance(unit)
                 try recovery.enqueue(unit, frames: 40, gap: gap)
                 let sync = TrueHDUnits.hasMajorSync(unit)
+                // Track evolution field lengths even while the object renderer rests.
                 let intact = gap == 0 && source.damagedPackets == 0 && (10...8190).contains(unit.count)
                     && validObjectSubstream(unit, requireCheck: recovery.onBed)
-                if intact, sync, recovery.canTry, let candidate = vthd_open() {
+                let start = intact && sync && recovery.canTry
+                if start, let candidate = vthd_open() {
                     if let handle { vthd_close(handle) }
                     handle = candidate
                     recovery.beginVerification(frames: 40)

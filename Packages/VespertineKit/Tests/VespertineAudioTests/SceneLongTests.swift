@@ -321,19 +321,19 @@ struct SceneLongTests {
             let late = marks.count > 2 ? (marks.last! - marks[1]) / 1024 : 0
             let handoffs = try #require(run.decoder as? SceneRecoveryReporting).handoffs
             var tail: Float = 0
-            if let back = handoffs.objectStart {
-                // A later fault fades to channels over the 240 frames before it.
-                let end = handoffs.finalBed.map { Int($0) - 240 } ?? frames
-                if Int(back) + 240 < end { tail = error[(Int(back) + 240)..<end].max() ?? 0 }
+            for (i, back) in handoffs.returns.enumerated() {
+                let end = handoffs.losses.dropFirst(i + 1).first.map { Int($0) - 240 } ?? frames
+                try #require(Int(back) + 240 <= end)
+                tail = max(tail, error[(Int(back) + 240)..<end].max() ?? 0)
             }
             var ignored: [String] = []
             let (worst, _) = Self.windows(reference.segments, run.segments, lines: &ignored, label: nil)
-            func at(_ v: Int64?) -> String { v.map { String(format: "%.2f s", Double($0) / 48_000) } ?? "-" }
+            func at(_ v: [Int64]) -> String { v.map { String(format: "%.2f s", Double($0) / 48_000) }.joined(separator: ", ") }
             let places: [String] = plan.map { (part: Double) -> String in
                 let seconds: Double = part * Double(frames) / 48_000
                 return String(format: "%.1f s", seconds)
             }
-            lines.append("damage at \(places.joined(separator: ", ")): channels from \(at(handoffs.bedStart)), objects back at \(at(handoffs.objectStart)), channels to the end from \(at(handoffs.finalBed)); largest error after the return \(tail); largest 10 s loudness change against the clean input \(String(format: "%.4f", worst)) LU; allocated memory change from 20 s to the end \(late) KiB; cpu \(String(format: "%.2f", run.cpu * 1000 / (Double(frames) / 48_000))) ms per audio second")
+            lines.append("damage at \(places.joined(separator: ", ")): channels at \(at(handoffs.losses)), objects back at \(at(handoffs.returns)); largest error after the return \(tail); largest 10 s loudness change against the clean input \(String(format: "%.4f", worst)) LU; allocated memory change from 20 s to the end \(late) KiB; cpu \(String(format: "%.2f", run.cpu * 1000 / (Double(frames) / 48_000))) ms per audio second")
             #expect(handoffs.bedStart != nil)
             #expect(tail < 1e-6)
         }

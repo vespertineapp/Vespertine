@@ -421,7 +421,7 @@ extension SceneRecoveryTests {
         let recovery = try SceneRecovery(trueHD: false, layout: .surround714)
         var index = 0
         func packet() throws {
-            let start = index * 4096
+            let start = (index % 25) * 4096
             try #require(start <= bytes.count - 4096)
             try recovery.enqueue(Array(bytes[start..<(start + 4096)]), frames: 1536)
             index += 1
@@ -441,6 +441,14 @@ extension SceneRecoveryTests {
         try packet()
         let released = try recovery.output([], frames: 0)
         try #require(!recovery.verifying && released.count == 3 * 1536 * 12)
+        // Count released frames from the original loss. No new renderer
+        // while even a full warm-up would leave the next check too early.
+        while index < 29 {
+            #expect(!recovery.canTry)
+            try packet()
+            _ = try recovery.output([], frames: nil)
+        }
+        try #require(recovery.canTry)
         var seed: UInt32 = 511
         var corrupt = block
         for i in corrupt.indices {
@@ -450,6 +458,7 @@ extension SceneRecoveryTests {
         for bad in [Array(block.dropLast()), corrupt] {
             try packet()
             recovery.beginVerification(frames: 1536)
+            try #require(recovery.verifying)
             let result = try recovery.output(bad, frames: 1536)
             try #require(result.count == block.count && !recovery.verifying)
             #expect(result.allSatisfy { $0.isFinite })
@@ -504,5 +513,168 @@ extension SceneRecoveryTests {
         } else {
             #expect(recovery.objectStart == nil, "returned to a candidate scaled by \(scale)")
         }
+    }
+}
+
+extension SceneRecoveryTests {
+    private func damagedJOC(_ packets: [Int], copies: Int) throws -> URL {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let clip = try Data(contentsOf: url)
+        var bytes = Data()
+        for _ in 0..<copies { bytes.append(clip) }
+        for packet in packets { bytes[(packet + 1) * 4096 - 1] ^= 1 }
+        return try copy(bytes, ext: "ec3")
+    }
+
+    private func checkBudget(_ decoder: PCMDecoding, losses: Int, returns: Int) throws {
+        let view = try #require(decoder as? SceneRecoveryReporting)
+        let pcm = try #require(AVAudioPCMBuffer(pcmFormat: decoder.processingFormat, frameCapacity: 997))
+        func drain() throws {
+            while decoder.position < decoder.length {
+                try decoder.decode(into: pcm)
+                try #require(pcm.frameLength > 0)
+            }
+        }
+        try drain()
+        let marks = view.handoffs
+        try #require(marks.losses.count == losses && marks.returns.count == returns)
+        for trim: Int64 in [0, 113] {
+            let timeline = marks.trimmed(by: trim)
+            for (i, loss) in timeline.losses.enumerated() {
+                #expect(!timeline.onBed(at: Double(loss - 1) / 48_000))
+                #expect(timeline.onBed(at: Double(loss) / 48_000))
+                guard i < returns else { continue }
+                let back = timeline.returns[i]
+                if i > 0 || returns < 3 { #expect(back - loss >= 48_000) }
+                #expect(timeline.onBed(at: Double(back + 239) / 48_000))
+                #expect(!timeline.onBed(at: Double(back + 240) / 48_000))
+            }
+            #expect(timeline.onBed(at: Double(decoder.length - trim - 1) / 48_000))
+        }
+        try decoder.seek(to: 0)
+        #expect(view.handoffs.losses.isEmpty && view.handoffs.returns.isEmpty)
+        try drain()
+        #expect(view.handoffs.losses == marks.losses)
+        #expect(view.handoffs.returns == marks.returns)
+    }
+
+    @Test("JOC rests through clustered faults, returns three times and resets on seek")
+    func jocBudget() throws {
+        let file = try damagedJOC([25, 87, 95, 150, 212, 275], copies: 13)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let decoder = JOCDecoder(url: file, source: try ElementaryDolbySource(url: file), stream: nil)
+        try decoder.open()
+        try checkBudget(decoder, losses: 4, returns: 3)
+        #expect(decoder.handoffs.losses == [25, 87, 150, 212].map { Int64($0 * 1536 - 1568) })
+    }
+
+    @Test("A fault in the pending JOC window spends a slot without releasing the candidate")
+    func interruption() throws {
+        let file = try damagedJOC([25, 34, 87, 150, 212], copies: 11)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let decoder = JOCDecoder(url: file, source: try ElementaryDolbySource(url: file), stream: nil)
+        try decoder.open()
+        try checkBudget(decoder, losses: 3, returns: 2)
+        #expect(decoder.handoffs.losses == [25, 87, 150].map { Int64($0 * 1536 - 1568) })
+    }
+
+    @Test("TrueHD returns on later major syncs, stops after three charges and resets on seek",
+          .enabled(if: TrueHDScene.available))
+    func trueHDBudget() throws {
+        let clip = try Data(contentsOf: try #require(TrueHDScene.url))
+        let units = TrueHDUnits.split(Array(clip)).units
+        var bytes = Data()
+        for _ in 0..<6 { bytes.append(clip) }
+        for packet in [480, 2400, 4320, 7200, 9600] {
+            let base = (packet / units.count) * clip.count
+            let end = units.prefix(packet % units.count + 1).reduce(base) { $0 + $1.count }
+            bytes[end - 1] ^= 1
+        }
+        let file = try copy(bytes, ext: "mlp")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let decoder = try #require(SourceOpener.pcmDecoder(for: file) as? TrueHDObjectDecoder)
+        try checkBudget(decoder, losses: 4, returns: 3)
+        #expect(decoder.handoffs.losses == [480, 2400, 4320, 7200].map { Int64($0 * 40) })
+    }
+
+    @Test("The signal path follows every return and starts a new budget at a gapless join")
+    func gaplessBudget() throws {
+        let file = try damagedJOC([25, 87, 150, 212], copies: 10)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let run = SceneMixLatencyTests.Run()
+        defer { run.engine.stopAndWait() }
+        let a = PlayableItem(url: file), b = PlayableItem(url: file)
+        run.engine.nextItemProvider = { $0.id == a.id ? b : nil }
+        run.engine.play(a)
+        func heard(_ item: PlayableItem, after start: Double, before end: Double, bed: Bool) -> Bool {
+            run.reached(15) { snapshot in
+                guard snapshot.item?.id == item.id, snapshot.position >= start, snapshot.position < end,
+                      let path = snapshot.signalPath else { return false }
+                if bed { return path.channelMixHeard && path.sceneMix == nil && path.decoderName.contains("channel bed") }
+                return SceneMixWordingTests.renders(path) && path.sceneMix == .off
+            }
+        }
+        try #require(heard(a, after: 0.8, before: 0.96, bed: true))
+        try #require(heard(a, after: 1.3, before: 2.5, bed: false))
+        try #require(heard(a, after: 2.9, before: 3.7, bed: true))
+        try #require(heard(a, after: 4.1, before: 4.7, bed: false))
+        try #require(heard(a, after: 5.0, before: 5.7, bed: true))
+        try #require(heard(a, after: 6.2, before: 6.7, bed: false))
+        try #require(heard(a, after: 7.2, before: 7.9, bed: true))
+        try #require(heard(b, after: 0.8, before: 0.96, bed: true))
+        try #require(heard(b, after: 1.3, before: 2.5, bed: false))
+        #expect(run.outputs.withLock { $0.count } == 1)
+    }
+}
+
+extension SceneRecoveryTests {
+    @Test("An initial level failure spends a slot, and a marginal retry needs consecutive passes")
+    func evidence() throws {
+        let url = try #require(Bundle.module.url(forResource: "joc-714.ec3", withExtension: nil, subdirectory: "Fixtures/Formats"))
+        let bytes = try Data(contentsOf: url)
+        let recovery = try SceneRecovery(trueHD: false, layout: .surround714)
+        let mirror = try SceneRecovery(trueHD: false, layout: .surround714)
+        let initial = [Float](repeating: 0.05, count: 1536 * 12)
+        // The mirror supplies the same decoded channels at the frozen gain.
+        // Use a repeated active stretch so silence cannot qualify a window.
+        var cursor = 0
+        func send(_ count: Int, scale: Float, begin: Bool = false) throws {
+            for i in 0..<count {
+                let start = (cursor % 10) * 4096
+                let packet = Array(bytes[start..<(start + 4096)])
+                try recovery.enqueue(packet, frames: 1536)
+                try mirror.enqueue(packet, frames: 1536)
+                if cursor < 4 {
+                    _ = try recovery.output(initial, frames: 1536)
+                    _ = try mirror.output(initial, frames: 1536)
+                } else {
+                    let bed = try mirror.output([], frames: nil)
+                    if begin && i == 0 {
+                        try #require(recovery.canTry)
+                        recovery.beginVerification(frames: 1536)
+                    }
+                    if recovery.verifying {
+                        _ = try recovery.output(bed.map { $0 * scale }, frames: 1536)
+                    } else {
+                        _ = try recovery.output([], frames: nil)
+                    }
+                }
+                cursor += 1
+            }
+        }
+        try send(5, scale: 1)
+        try send(9, scale: 1.25, begin: true)
+        try #require(!recovery.verifying && recovery.onBed && !recovery.canTry)
+        try send(18, scale: 1)
+        try send(9, scale: 1.15, begin: true)
+        try #require(recovery.verifying && recovery.onBed)
+        // A 1.94 dB gap now defers the decision and clears the earlier pass.
+        try send(5, scale: 1.25)
+        try send(5, scale: 1.15)
+        try #require(recovery.verifying && recovery.onBed)
+        let marker = Int64(cursor * 1536)
+        try send(5, scale: 1.15)
+        #expect(recovery.objectStart == marker)
+        #expect(!recovery.onBed && !recovery.verifying)
     }
 }
