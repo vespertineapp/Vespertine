@@ -582,6 +582,14 @@ final class OutputSession: @unchecked Sendable {
                         : virtual.mFormatFlags & kAudioFormatFlagIsFloat != 0)
     }
 
+    // A stereo render on a wider device may gain speakers without a stream change.
+    func watchSpeakerLayout(_ changed: @escaping @Sendable () -> Void) {
+        if let listener = PropertyListener(deviceID, .output(kAudioDevicePropertyPreferredChannelLayout),
+                                           queue: Self.formatQueue, changed) {
+            formatListeners.append(listener)
+        }
+    }
+
     /// The display on a port can change without removing the Core Audio device or changing its current format.
     func watchReceiverFormats(_ changed: @escaping @Sendable () -> Void) {
         for stream in DeviceQuery.outputStreams(deviceID) {

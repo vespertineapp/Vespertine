@@ -1407,7 +1407,8 @@ public final class PlaybackEngine: @unchecked Sendable {
             guard state != .stopped else { return }
             if reloadCurrent { restartFromCurrentPosition() } else { replanUpcoming() }
         case .devicesChanged:
-            let outputs = receivers.isEmpty ? nil : listOutputs()
+            let wide = (sessionDevice?.capabilities.outputChannels ?? 0) > 2 && session?.groupResources == nil
+            let outputs = receivers.isEmpty && !wide ? nil : listOutputs()
             noteConnectedOutputs(outputs.map { Set($0.map(\.uid)) })
             if let outputs { rememberReceivers(outputs) }
             if awaitingDevice != nil { checkAwaitedDevice(force: true); return }
@@ -1423,6 +1424,18 @@ public final class PlaybackEngine: @unchecked Sendable {
                receiverChanged(device, fresh) {
                 restartFromCurrentPosition()
                 return
+            }
+            if wide, let fresh = outputs?.first(where: { $0.id == device.id && $0.uid == device.uid }),
+               iamfOutput(on: device) != iamfOutput(on: fresh) {
+                let needsLayout = segments.contains {
+                    $0.path.source.codec.hasPrefix("Eclipsa Audio (IAMF)") || $0.path.source.ambisonicDefaultChannels != nil
+                } || pending?.probed.iamfOutput != nil || crossfade?.incoming.probed.iamfOutput != nil
+                if needsLayout {
+                    restartFromCurrentPosition()
+                    return
+                }
+                // The next song may need the new labels even if this one doesn't.
+                sessionLock.withLock { sessionDevice = fresh }
             }
             var alive: Bool
             if session?.groupResources == nil, let outputs = outputs ?? outputListing?() {
@@ -2021,6 +2034,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         // Moving to another output lets the old one go: it gets its own rate back (a DoP carrier rate is no music rate).
         old?.invalidate(releaseHog: !keep, restoreFormat: !keep, idle: old.map { $0.deviceID != device.id } ?? false)
         let new = try OutputSession(deviceID: device.id, plan: plan, exclusive: exclusive, leavingFormatAlone: device.isBluetoothLink)
+        if device.capabilities.outputChannels > 2 {
+            new.watchSpeakerLayout { [weak self] in self?.devicesChanged() }
+        }
         if settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) || settings.dopDeviceUIDs.contains(device.uid) {
             new.watchReceiverFormats { [weak self] in self?.devicesChanged() }
         }

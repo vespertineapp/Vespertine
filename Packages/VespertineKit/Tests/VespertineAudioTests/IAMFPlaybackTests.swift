@@ -32,6 +32,26 @@ struct IAMFPlaybackTests {
         return data
     }
 
+    @Test func layoutDuringPlayback() throws {
+        let file = TrueHDPackingTests.temporary("iamf")
+        let rig = ReceiverSessionTests.Rig()
+        defer { rig.engine.stopAndWait(); try? FileManager.default.removeItem(at: file) }
+        try fixture().write(to: file)
+        rig.settings.bitstreamDeviceUIDs = []
+        rig.engine.update(settings: rig.settings)
+        var caps = DeviceCapabilities(sampleRates: [48_000], physicalFormats: [], outputChannels: 6, supportsDoP: false)
+        rig.listed.withLock { $0 = [ReceiverSessionTests.output(caps, transport: .usb)] }
+        rig.engine.play(PlayableItem(url: file))
+        try rig.sync()
+        try #require(rig.engine.currentSessionForTesting != nil)
+        caps.speakerLabels = ChannelLayouts.standardLabels(channels: 2)
+        try rig.plug(ReceiverSessionTests.output(caps, transport: .usb))
+        #expect(rig.attempts.withLock { $0.count } == 1)
+        caps.speakerLabels = ChannelLayouts.standardLabels(channels: 6)
+        try rig.plug(ReceiverSessionTests.output(caps, transport: .usb))
+        #expect(rig.attempts.withLock { $0.count } == 2)
+    }
+
     @Test func iamfScanAndGaplessRender() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".iamf")
         try fixture().write(to: file)
