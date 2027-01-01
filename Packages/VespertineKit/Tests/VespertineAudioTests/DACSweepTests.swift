@@ -199,7 +199,9 @@ final class SweepRig {
                     throw CoreAudioError(kAudioHardwareBadDeviceError, "disconnected during a rate change")
                 }
             }
-            let session = try dac.open(device, plan, exclusive: exclusive && available.withLock { $0 })
+            let allowed = available.withLock { $0 }
+            if plan.mode == .dop && !allowed { throw CoreAudioError(kAudioDeviceUnsupportedFormatError, "DoP refused") }
+            let session = try dac.open(device, plan, exclusive: exclusive && allowed)
             outputs.withLock { $0.append(session.simulated!) }
             return session
         }
@@ -221,7 +223,15 @@ final class SweepRig {
 
     func playing(_ item: PlayableItem) throws -> (SignalPath, SimulatedOutput) {
         try wait { $0.state == .playing && $0.item?.id == item.id && $0.signalPath != nil }
-        return (try #require(engine.snapshot.signalPath), try #require(outputs.withLock { $0.last }))
+        let output = try #require(outputs.withLock { $0.last })
+        let path = try #require(engine.snapshot.signalPath)
+        // Unmute posts a zero-length fade. Let the renderer take it before judging the badge.
+        // Count this first frame in every comparison.
+        if path.faderRamping {
+            try #require(output.advance(seconds: 1 / path.applied.sampleRate))
+            try wait { $0.signalPath?.faderRamping == false }
+        }
+        return (try #require(engine.snapshot.signalPath), output)
     }
 
     var interrupted: Bool {
@@ -263,8 +273,11 @@ struct DACSweepTests {
             let rig = SweepRig(dac, exclusive: exclusive, directory: directory)
             defer { rig.engine.stopAndWait() }
             for (track, item) in zip(tracks, items) {
-                try check(track, item, rig)
-                try rig.stop()
+                // Each loss is independent. Three changes on one engine activate its rate override.
+                let current = dac == .lostAccess ? SweepRig(dac, exclusive: exclusive, directory: directory) : rig
+                defer { if current !== rig { current.engine.stopAndWait() } }
+                try check(track, item, current)
+                try current.stop()
             }
             try pair(items[0], items[1], rig)
             try rig.stop()
@@ -327,7 +340,7 @@ struct DACSweepTests {
             try #require(resumed.advance(seconds: 0.08))
             captured = output.captured + resumed.captured
         } else {
-            try #require(output.advance(seconds: Double(frames) / rate))
+            try #require(output.advance(seconds: Double(frames - output.rendered) / rate))
             captured = output.captured
         }
         try #require(captured.count == frames * width)
@@ -338,7 +351,7 @@ struct DACSweepTests {
         } else if exact {
             comparePCM(track, path, captured, width: width)
         } else {
-            #expect(captured.allSatisfy(\.isFinite))
+            #expect(captured.allSatisfy { $0.isFinite })
             #expect(captured.contains { $0 != 0 }, "\(label)")
             if track == .surround && width >= 2 {
                 for (input, output) in [(0, 0), (1, 1), (2, 0), (2, 1), (4, 0), (5, 1)] {
@@ -353,7 +366,8 @@ struct DACSweepTests {
 
     func interrupt(_ item: PlayableItem, _ rig: SweepRig, _ output: SimulatedOutput) throws -> SimulatedOutput {
         let engine = rig.engine, dac = rig.dac
-        try #require(output.advance(seconds: 0.01))
+        let rate = try #require(engine.snapshot.signalPath?.applied.sampleRate)
+        try #require(output.advance(seconds: 0.01 - Double(output.rendered) / rate))
         if dac == .lostAccess {
             rig.available.withLock { $0 = false }
             output.lostExclusive.withLock { $0 = true }
@@ -398,7 +412,7 @@ struct DACSweepTests {
         #expect(rig.outputs.withLock { $0.count } == 2)
         #expect(!path.applied.integerMode)
         #expect(abs(rig.engine.snapshot.position - 0.01) < 0.001)
-        try #require(resumed.advance(seconds: 0.01))
+        try #require(resumed.advance(seconds: 0.01 - Double(resumed.rendered) / path.applied.sampleRate))
         #expect(resumed.audible > 0)
         return resumed
     }
@@ -427,7 +441,7 @@ struct DACSweepTests {
             try #require(reopened.advance(seconds: 0.08))
             samplesA = start.captured + reopened.captured
         } else {
-            try #require(start.advance(seconds: 0.1))
+            try #require(start.advance(seconds: 0.1 - Double(start.rendered) / a.applied.sampleRate))
             samplesA = start.captured
         }
         if a.isBitPerfect { comparePCM(.cd, a, samplesA, width: start.channelCount) }
@@ -435,8 +449,9 @@ struct DACSweepTests {
         let (b, end) = try rig.playing(second)
         #expect((start === end) == (rig.dac == .fixed48))
         #expect(b.applied.sampleRate == (rig.dac == .fixed48 || rig.dac == .wrongRate ? 48_000 : 96_000))
-        let offset = end.captured.count
-        try #require(end.advance(seconds: 0.1))
+        let offset = start === end ? samplesA.count : 0
+        let already = end.rendered - offset / end.channelCount
+        try #require(end.advance(seconds: 0.1 - Double(already) / b.applied.sampleRate))
         let samples = Array(end.captured.dropFirst(offset))
         if b.isBitPerfect { comparePCM(.hi96, b, samples, width: end.channelCount) }
         else { #expect(samples.contains { $0 != 0 }) }
@@ -445,6 +460,42 @@ struct DACSweepTests {
 }
 
 extension DACSweepTests {
+    @Test("A refused or lost DoP hold waits for exclusive access before sending another word", arguments: [false, true])
+    func dopHold(exclusive: Bool) throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("dop-hold-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let rig = SweepRig(.dop64, exclusive: exclusive, directory: directory)
+        defer { rig.engine.stopAndWait() }
+        let item = try SweepTrack.dsd64.make(in: directory)
+        rig.available.withLock { $0 = false }
+        rig.engine.play(item)
+        try rig.wait { $0.state == .paused && $0.waitingForDevice != nil }
+        #expect(rig.outputs.withLock { $0.isEmpty })
+        #expect(rig.engine.snapshot.signalPath == nil)
+        rig.available.withLock { $0 = true }
+        rig.engine.devicesChanged()
+        let (before, first) = try rig.playing(item)
+        #expect(before.isBitPerfect && before.applied.exclusive)
+        try #require(first.advance(seconds: 0.01))
+        rig.available.withLock { $0 = false }
+        first.lostExclusive.withLock { $0 = true }
+        try rig.wait { $0.state == .paused && $0.waitingForDevice != nil }
+        #expect(first.isShutDown)
+        #expect(rig.engine.snapshot.signalPath == nil)
+        rig.available.withLock { $0 = true }
+        rig.engine.devicesChanged()
+        let (after, next) = try rig.playing(item)
+        #expect(after.isBitPerfect && after.applied.exclusive)
+        try #require(next.advance(seconds: 0.01))
+        for (output, index) in [(first, 0), (next, 1764)] {
+            let seen = DoPEngineStreamTests.read(output.captured)
+            #expect(seen.badMarkers + seen.repeatedMarkers + seen.channelsDisagree == 0)
+            #expect(seen.runs.count == 1 && seen.runs.first?.first == index && seen.runs.first?.count == 1764)
+        }
+        try rig.stop()
+    }
+
     @Test("The physical selector preserves the driver's 24-bit container", arguments: [SweepDAC.packed24, .low24, .high24])
     func container(_ dac: SweepDAC) throws {
         let physical = dac.format(rate: 96_000, bits: 24, channels: 2)
