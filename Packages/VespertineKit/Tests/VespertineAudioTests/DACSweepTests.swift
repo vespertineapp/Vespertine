@@ -15,6 +15,14 @@ enum SweepDAC: String, CaseIterable, Sendable {
     case slow50, slow3000, early, newFormats, refused, lostAccess, wrongRate, unplugRate
     case unplugPlaying, unplugPaused, unplugSeek, newUID, twins, sleepWake
 
+    var changesDuringPlayback: Bool {
+        switch self {
+        case .slow50, .slow3000, .early, .newFormats, .refused, .lostAccess, .wrongRate, .unplugRate,
+             .unplugPlaying, .unplugPaused, .unplugSeek, .newUID, .twins, .sleepWake: true
+        default: false
+        }
+    }
+
     var rates: [Double] {
         switch self {
         case .fixed48: [48_000]
@@ -47,12 +55,22 @@ enum SweepDAC: String, CaseIterable, Sendable {
 
     var supportsDoP: Bool { [.dop64, .dop128, .dop256, .missingCarrier, .split].contains(self) }
 
+    // A stepped scalar can round a key press back to its previous value. A bogus dB
+    // range must never participate in discovering or moving the scalar control.
+    func readScalar(after request: Double) -> Double {
+        self == .stepped ? (request * 4).rounded() / 4 : request
+    }
+
     var elements: [UInt32] {
         DeviceQuery.volumeElements { address in
             guard address.mScope == kAudioObjectPropertyScopeOutput else { return false }
             switch self {
             case .muteOnly: return address.mSelector == kAudioDevicePropertyMute
             case .master, .stepped, .badDecibels:
+                if self == .badDecibels && address.mSelector == kAudioDevicePropertyVolumeDecibels {
+                    Issue.record("Scalar discovery queried the dB control")
+                    return false
+                }
                 return address.mSelector == kAudioDevicePropertyVolumeScalar && address.mElement == 0
             case .perChannel:
                 return address.mSelector == kAudioDevicePropertyVolumeScalar && (1...2).contains(address.mElement)
@@ -75,6 +93,10 @@ enum SweepDAC: String, CaseIterable, Sendable {
                                       supportsDoP: supportsDoP, speakerLayoutChannels: count > 2 ? 2 : nil,
                                       streamFormats: streams.count > 1 ? formats : nil)
         if count > 2 { caps.speakerLabels = [kAudioChannelLabel_Left, kAudioChannelLabel_Right] }
+        if self == .dop128 {
+            let identity = DoPDeviceIdentity(uid: "AppleUSBAudioEngine:FIIO:FiiO K11:0000000:2")
+            caps.dopUnplayedCarriers = DoPDACList.bundled.knownDAC(for: identity)?.noDoPCarriers
+        }
         return OutputDevice(id: id, uid: uid, name: "USB DAC", manufacturer: "", modelUID: nil, transport: .usb,
                             nominalSampleRate: 48_000, capabilities: caps, hasHardwareVolume: !elements.isEmpty, isDefault: true)
     }
@@ -128,7 +150,7 @@ enum SweepDAC: String, CaseIterable, Sendable {
 }
 
 enum SweepTrack: String, CaseIterable, Sendable {
-    case cd, hi96, hi192, float, dsd64, dsd128, surround, dsd256, dsd512, int32
+    case cd, hi96, hi192, float, dsd64, dsd128, surround, dsd256, dsd512, dsd48Family, int32
     var rate: Int {
         switch self {
         case .cd: 44_100
@@ -136,6 +158,7 @@ enum SweepTrack: String, CaseIterable, Sendable {
         case .hi192: 192_000
         case .float, .surround: 48_000
         case .dsd64: 2_822_400
+        case .dsd48Family: 3_072_000
         case .dsd128: 5_644_800
         case .dsd256: 11_289_600
         case .dsd512: 22_579_200
@@ -229,6 +252,7 @@ final class SweepRig {
         // Count this first frame in every comparison.
         if path.faderRamping {
             try #require(output.advance(seconds: 1 / path.applied.sampleRate))
+            try #require(engine.waitForCommandsForTesting(timeout: 1))
             try wait { $0.signalPath?.faderRamping == false }
         }
         return (try #require(engine.snapshot.signalPath), output)
@@ -258,14 +282,21 @@ final class SweepRig {
     }
 }
 
-@Suite("USB DAC sweep", .serialized, .enabled(if: ProcessInfo.processInfo.environment["VT_SIM"] == "1"))
+@Suite("USB DAC sweep", .enabled(if: ProcessInfo.processInfo.environment["VT_SIM"] == "1"))
 struct DACSweepTests {
-    @Test("Rendered samples and signal path", arguments: SweepDAC.allCases)
-    func matrix(_ dac: SweepDAC) throws {
+    // Two independent sequences bound the number of live engines and their rings.
+    @Test("Rendered samples and signal path", .serialized, arguments: SweepDAC.allCases.filter { !$0.changesDuringPlayback })
+    func reports(_ dac: SweepDAC) throws { try matrix(dac) }
+
+    @Test("Device changes during playback", .serialized, arguments: SweepDAC.allCases.filter(\.changesDuringPlayback))
+    func changes(_ dac: SweepDAC) throws { try matrix(dac) }
+
+    private func matrix(_ dac: SweepDAC) throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("dac-\(UUID())")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         var tracks: [SweepTrack] = [.cd, .hi96, .hi192, .float, .dsd64, .dsd128, .surround]
+        if dac == .dop128 { tracks += [.dsd256, .dsd48Family] }
         if dac == .dop256 { tracks += [.dsd256, .dsd512] }
         if dac == .integer768 { tracks.append(.int32) }
         let items = try tracks.map { try $0.make(in: directory) }
@@ -293,7 +324,7 @@ struct DACSweepTests {
         let (path, output) = try rig.playing(item)
         let label = "\(dac.rawValue) \(track.rawValue) exclusive=\(rig.exclusive)"
         let carrier = Double(track.rate) / 16
-        let dop = track.dsd && dac.supportsDoP && dac.rates.contains(carrier)
+        let dop = track.dsd && dac.supportsDoP && dac.rates.contains(carrier) && track != .dsd48Family
         let rate = path.applied.sampleRate
         let width = output.channelCount
         let exact = !track.dsd && track != .float && track.channels == path.plan.channels && rate == Double(track.rate)
@@ -304,8 +335,11 @@ struct DACSweepTests {
         #expect(path.applied.virtualChannels == dac.streams.reduce(0, +))
         let depth = dac == .newFormats && rate != 48_000 ? 24 : dac.depths.max()!
         #expect(path.applied.physicalBitDepth == (dac == .uac1 && rig.exclusive && track == .cd ? 16 : depth))
-        #expect(path.volume == (dac.elements.isEmpty ? .fixed : .hardware))
+        let hardware = [SweepDAC.master, .perChannel, .stepped, .badDecibels].contains(dac)
+        #expect(path.volume == (hardware ? .hardware : .fixed))
         #expect(path.plan.deviceSampleRate == rate)
+        if track == .int32 { #expect(path.applied.integerMode == rig.exclusive) }
+        if dac == .newFormats && rate != 48_000 { #expect(path.plan.physicalBitDepth == 32) }
         #expect(path.plan.mode == (dop ? .dop : .pcm))
         #expect(path.plan.dsdConvertedToPCM == (track.dsd && !dop))
         #expect(path.isBitPerfect == (exact || dop), "\(label) \(path.statusLine)")
@@ -322,6 +356,10 @@ struct DACSweepTests {
         } else if track.dsd {
             #expect(path.conversion?.dsdToPCM == true)
             #expect(path.plan.reason.contains("converted to PCM"))
+            if track == .dsd48Family { #expect(path.plan.reason.contains("doesn't play DSD natively at 192 kHz")) }
+            if dac == .missingCarrier || track == .dsd512 {
+                #expect(path.plan.reason.contains("DoP needs \(SampleRate.format(carrier)) kHz"))
+            }
             if width > 1 { #expect(path.statusLine == "Converted from DSD") }
         } else if track.channels > width {
             let target = min(width, 2)
@@ -337,19 +375,20 @@ struct DACSweepTests {
         if rig.interrupted {
             let resumed = try interrupt(item, rig, output)
             if !exact { return }
-            try #require(resumed.advance(seconds: 0.08))
+            try #require(resumed.advance(seconds: dac == .unplugSeek ? 0.07 : 0.08))
             captured = output.captured + resumed.captured
         } else {
             try #require(output.advance(seconds: Double(frames - output.rendered) / rate))
             captured = output.captured
         }
-        try #require(captured.count == frames * width)
+        let skipped = dac == .unplugSeek ? Int(rate / 100) : 0
+        try #require(captured.count == (frames - skipped) * width)
         if dop {
             let read = DoPEngineStreamTests.read(captured)
             #expect(read.badMarkers + read.repeatedMarkers + read.channelsDisagree == 0)
             #expect(read.runs.count == 1 && read.runs.first?.first == 0 && read.runs.first?.count == frames, "\(label)")
         } else if exact {
-            comparePCM(track, path, captured, width: width)
+            comparePCM(track, path, captured, width: width, skipped: skipped)
         } else {
             #expect(captured.allSatisfy { $0.isFinite })
             #expect(captured.contains { $0 != 0 }, "\(label)")
@@ -394,7 +433,7 @@ struct DACSweepTests {
                 #expect(output.rendered == count)
             }
             rig.devices.withLock { $0 = twins ? [other] : [] }
-            if dac == .unplugSeek { engine.seek(to: 0.01) }
+            if dac == .unplugSeek { engine.seek(to: 0.02) }
             engine.devicesChanged()
             try rig.wait { $0.state == .paused && output.isShutDown && ($0.waitingForDevice != nil) != paused }
             #expect(rig.outputs.withLock { $0.count } == 1)
@@ -411,18 +450,25 @@ struct DACSweepTests {
         #expect(output.isShutDown)
         #expect(rig.outputs.withLock { $0.count } == 2)
         #expect(!path.applied.integerMode)
-        #expect(abs(rig.engine.snapshot.position - 0.01) < 0.001)
+        let target = dac == .unplugSeek ? 0.02 : 0.01
+        #expect(abs(rig.engine.snapshot.position - target) < 0.001)
         try #require(resumed.advance(seconds: 0.01 - Double(resumed.rendered) / path.applied.sampleRate))
         #expect(resumed.audible > 0)
         return resumed
     }
 
-    func comparePCM(_ track: SweepTrack, _ path: SignalPath, _ captured: [Float], width: Int) {
+    func comparePCM(_ track: SweepTrack, _ path: SignalPath, _ captured: [Float], width: Int, skipped: Int = 0) {
         let samples = track.samples
         let scale = Float(1 << (track.bits - 1))
+        guard captured.count == (track.frames - skipped) * width else {
+            Issue.record("Expected \(track.frames - skipped) frames for \(track.rawValue), captured \(captured.count / width)")
+            return
+        }
         let mismatch = captured.indices.first { i in
             let lane = i % width
-            let word: Int32 = lane < 2 ? samples[lane][i / width] : 0
+            let frame = i / width
+            let source = frame < skipped ? frame : frame + skipped
+            let word: Int32 = lane < 2 ? samples[lane][source] : 0
             if path.applied.integerMode { return captured[i].bitPattern != UInt32(bitPattern: word << (32 - track.bits)) }
             return captured[i] != Float(word) / scale
         }
@@ -438,13 +484,16 @@ struct DACSweepTests {
         let samplesA: [Float]
         if rig.interrupted {
             let reopened = try interrupt(first, rig, start)
-            try #require(reopened.advance(seconds: 0.08))
+            try #require(reopened.advance(seconds: rig.dac == .unplugSeek ? 0.07 : 0.08))
             samplesA = start.captured + reopened.captured
         } else {
             try #require(start.advance(seconds: 0.1 - Double(start.rendered) / a.applied.sampleRate))
             samplesA = start.captured
         }
-        if a.isBitPerfect { comparePCM(.cd, a, samplesA, width: start.channelCount) }
+        #expect(a.isBitPerfect == (rig.dac != .fixed48 && rig.dac != .mono))
+        if a.isBitPerfect {
+            comparePCM(.cd, a, samplesA, width: start.channelCount, skipped: rig.dac == .unplugSeek ? 441 : 0)
+        }
         if rig.dac == .unplugRate { try rig.recoverChange() }
         let (b, end) = try rig.playing(second)
         #expect((start === end) == (rig.dac == .fixed48))
@@ -453,6 +502,7 @@ struct DACSweepTests {
         let already = end.rendered - offset / end.channelCount
         try #require(end.advance(seconds: 0.1 - Double(already) / b.applied.sampleRate))
         let samples = Array(end.captured.dropFirst(offset))
+        #expect(b.isBitPerfect == (rig.dac != .fixed48 && rig.dac != .wrongRate && rig.dac != .mono))
         if b.isBitPerfect { comparePCM(.hi96, b, samples, width: end.channelCount) }
         else { #expect(samples.contains { $0 != 0 }) }
         #expect(rig.engine.snapshot.underruns == 0)
@@ -538,7 +588,10 @@ extension DACSweepTests {
         for dac in [SweepDAC.fixedVolume, .muteOnly, .master, .perChannel, .stepped, .badDecibels] {
             let device = dac.device()
             let level = VolumeControls.apply(.down, to: .init(level: 0.75)).level
-            let reported = dac == .stepped ? (level * 4).rounded() / 4 : level
+            let reported = dac.readScalar(after: level)
+            let muted = VolumeControls.apply(.mute, to: .init(level: reported))
+            let restored = VolumeControls.apply(.mute, to: muted)
+            #expect(restored.level == (dac == .stepped ? 0.75 : 0.6875))
             let route = VolumeControls.route(for: device, usesAppVolume: false, hardwareLevelKnown: reported.isFinite)
             #expect(route == (dac == .muteOnly || dac == .fixedVolume ? .fixed : .hardware))
             #expect(VolumeControls.route(for: device, usesAppVolume: true, hardwareLevelKnown: false) == .software)
