@@ -137,9 +137,11 @@ struct GroupOutputTests {
 
     // MARK: The same output
 
-    @Test("A group's output is the same output while its UID is; a single device by its ID")
+    @Test("A group's output is the same output while its UID is; a single device by ID and UID")
     func sameOutput() {
         let a = device(fosi, "Fosi", id: 10), b = device(fosi, "Fosi", id: 10), c = device(fiio, "FiiO", id: 11)
+        #expect(!GroupOutput.isSameOutput(a, device(fiio, "Fosi", id: 10)))
+        #expect(!GroupOutput.isSameOutput(a, device(fosi, "Fosi", id: 11)))
         #expect(GroupOutput.isSameOutput(a, b) && !GroupOutput.isSameOutput(a, c) && !GroupOutput.isSameOutput(nil, a))
         let g = group()
         let output = GroupOutput.presented(g, members: [a, c])

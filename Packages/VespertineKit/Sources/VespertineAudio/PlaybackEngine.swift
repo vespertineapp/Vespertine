@@ -901,7 +901,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         old.id != new.id || old.uid != new.uid || old.transport != new.transport || old.modelUID != new.modelUID
             || old.name != new.name || Set(old.capabilities.encodedFormats ?? []) != Set(new.capabilities.encodedFormats ?? [])
             || Set(old.capabilities.physicalFormats) != Set(new.capabilities.physicalFormats)
-            || old.capabilities.streamFormats != new.capabilities.streamFormats
+            || old.capabilities.streamFormats?.map { Set($0) } != new.capabilities.streamFormats?.map { Set($0) }
     }
 
     private var receivers: [String: OutputDevice] = [:]
@@ -1445,7 +1445,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let uid = settings.deviceUID {
             if let chosen = devices.first(where: { $0.uid == uid }) { standingIn = nil; return chosen }
             // Already standing in: stay on that output (taking it exclusively can move the Mac's sound output away).
-            if standingIn == uid, let current = sessionDevice, let alive = devices.first(where: { $0.id == current.id }) { return alive }
+            if standingIn == uid, let current = sessionDevice, let alive = devices.first(where: { GroupOutput.isSameOutput(current, $0) }) { return alive }
             if standIn || !recentlyLost(uid), let other = OutputChoice.substitute(among: devices, fallback: settings.outputFallback) {
                 if standingIn != uid {
                     log.notice("\(self.deviceName(uid), privacy: .public) isn't connected; playing on \(other.name, privacy: .public) instead")
@@ -1457,7 +1457,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         standingIn = nil
         // Following the default: stay on the device we already hold (our hog moved the system default away from it).
-        if settings.deviceUID == nil, let current = sessionDevice, let alive = devices.first(where: { $0.id == current.id }) { return alive }
+        if settings.deviceUID == nil, let current = sessionDevice, let alive = devices.first(where: { GroupOutput.isSameOutput(current, $0) }) { return alive }
         if let isDefault = devices.first(where: \.isDefault) { return isDefault }
         // The Mac's sound output is a speaker group published with Mac Sound Output: Vespertine plays that group itself.
         if let group = SystemOutput.defaultOutputGroup(among: settings.speakerGroups) { return try resolveGroup(group, among: devices) }
@@ -1912,7 +1912,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         session = nil
         sessionLock.unlock()
         if let sessionFactory {
-            let keep = sessionDevice?.id == device.id && plan.packed != nil
+            let keep = GroupOutput.isSameOutput(sessionDevice, device) && plan.packed != nil
             old?.invalidate(releaseHog: !keep, restoreFormat: !keep)
             let new = try sessionFactory(device, plan)
             transitionWindows.removeAll()
@@ -1933,7 +1933,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         // to the new session. Letting go and taking it back reconfigures the device several times in a row, and
         // macOS can lose track of its own pause/resume pairs then: the device stays paused for this process and
         // never starts again (AudioDeviceStart times out with error 35) until the app quits.
-        let keep = old.map { $0.deviceID == device.id && $0.applied.exclusive && exclusive } ?? false
+        let keep = GroupOutput.isSameOutput(sessionDevice, device) && old?.applied.exclusive == true && exclusive
         // Moving to another output lets the old one go: it gets its own rate back (a DoP carrier rate is no music rate).
         old?.invalidate(releaseHog: !keep, restoreFormat: !keep, idle: old.map { $0.deviceID != device.id } ?? false)
         let new = try OutputSession(deviceID: device.id, plan: plan, exclusive: exclusive, leavingFormatAlone: device.isBluetoothLink)
