@@ -195,6 +195,9 @@ jobs:
         run: scripts/run-with-watchdog.sh 600 swift test --package-path Packages/VespertineKit -c release --skip-build --filter 'VespertineUPnPTests|VespertineAirPlayTests'
       - name: Analysis core tests (macOS, with the app-parity tests)
         run: swift test --package-path Packages/VespertineAnalysis
+      # What the app asks a Pioneer or Onkyo receiver, against recorded replies and pretend receivers on the loopback.
+      - name: Receiver protocol tests (macOS)
+        run: scripts/run-with-watchdog.sh 300 swift test --package-path Packages/VespertineReceiver
       # The phone remote's protocol, with its TLS pre-shared-key WebSocket tested end to end on the loopback, and the
       # phone's player, shares and stream server.
       # Built outside the watchdog, as the kit is: build and tests together had come within 20 s of its 300 s.

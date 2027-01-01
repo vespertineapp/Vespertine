@@ -38,6 +38,10 @@ Packing follows the selected output rate within the limits of the encoder and th
 
 Short pauses and seeks keep the carrier running. A long pause releases it after the configured interval, at most ten minutes. A locally decoded mix can still be packed when the receiver lists no link for the original format. If a link fails, Vespertine can play unpacked PCM. If encoding fails, playback resumes as PCM at the position you heard. Reconnect the output or switch **Keep speakers in place** off and on to retry. In [Pioneer stereo tests](RECEIVERS.md#earlier-receiver-checks), 24-bit PCM swapped left and right on 10 of 36 starts. Packed TrueHD kept both channels in place on all 36.
 
+**Show what the receiver gets** is a switch in the output menu for a Pioneer or Onkyo receiver on HDMI and on your network. It is off by default. The last step of the signal path then shows what the receiver itself reports: the format, sample rate, channels and how it plays them. It says **confirmed** when that matches what Vespertine sent and **different** after four seconds if it doesn't. A 5.1 song sent as PCM reads 7.1 because HDMI carries it in eight slots. A receiver without Atmos reports an Atmos song as Dolby TrueHD or Dolby Digital Plus, and that counts as a match.
+
+The receiver's volume appears in the same menu. Dragging moves it from its current level, and it never goes above 0 dB. If the receiver is muted the row says so, and a volume change can lift the mute. Vespertine looks for the receiver on your network, reading the public description of the players that answer, or uses the address you type. Once linked it talks only to that receiver, sends nothing but status questions and volume, and doesn't reconnect by itself after an error. The HDMI name has to include the model, such as SC-81 or TX-NR717.
+
 Export for Spatial Audio makes binaural stereo for headphones or multichannel ALAC for Apple devices. It copies tags and artwork, handles CUE tracks, and leaves the originals in place.
 
 ## Signal path and DAC output

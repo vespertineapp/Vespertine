@@ -129,6 +129,10 @@ struct AppAuditTests {
         #expect(settings.isBitstreamOn(otherScreen) && settings.isTrueHDPackingOn(otherScreen))
         settings.setBitstream(false, for: otherScreen)
         #expect(!settings.isBitstreamOn(receiver) && settings.isTrueHDPackingOn(receiver) && settings.isBitstreamOn("old"))
+        settings.setReceiverAddress("10.0.0.5", for: receiver)
+        #expect(settings.receiverAddress(for: otherScreen) == "10.0.0.5" && settings.receiverAddress(for: "old") == nil)
+        settings.setReceiverAddress(nil, for: otherScreen)
+        #expect(settings.hdmiReceivers.isEmpty)
     }
 
     @Test("A deleted reference preset stays deleted")

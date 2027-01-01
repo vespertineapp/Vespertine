@@ -159,9 +159,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "1.5 receiver output"
-    section: "line 55"
+    section: "line 59"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 55, from: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT.", to: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT." }
+    cache: { repo: docs/FEATURES.md, lines: 59, from: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT.", to: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT." }
   requirement: "On the computer's built-in speakers, a virtual device or an aggregate device the badge is never BIT-PERFECT."
   quote_sha256: 45f554142f8b34e64fc8a8765a55e873fd250b190d770ac9c9c47692c8bbcfb7
   kind: vespertine-rule
@@ -204,9 +204,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 111"
+    section: "line 115"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 111, from: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER.", to: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER." }
+    cache: { repo: docs/FEATURES.md, lines: 115, from: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER.", to: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER." }
   requirement: "On a PCM path that would otherwise be BIT-PERFECT, an active equalizer preset makes the badge exactly \"EQUALIZER\"."
   quote_sha256: 91af30f470ee9e93f90067b89d53ec5a14391dd891da113421239b9cc2c5486f
   kind: vespertine-rule
@@ -264,9 +264,9 @@
   source:
     doc: "Vespertine docs/FEATURES.md"
     version: "98cad1a"
-    section: "line 57"
+    section: "line 61"
     availability: repository
-    cache: { repo: docs/FEATURES.md, lines: 57, from: "Integer mode needs exclusive access", to: "non-mixable 32-bit integer format." }
+    cache: { repo: docs/FEATURES.md, lines: 61, from: "Integer mode needs exclusive access", to: "non-mixable 32-bit integer format." }
   requirement: "Integer mode is in effect only while the player holds the device exclusively (BPV-009); a path with integer mode in effect and the device not held doesn't occur. Without exclusive access the player uses the 32-bit float path."
   quote_sha256: 4c2c4bf8e93578c6dd0e3ce1a32a8976e58cf43e10716dddd233172a8cf4e4d6
   kind: vespertine-rule

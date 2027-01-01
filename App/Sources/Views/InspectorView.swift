@@ -100,7 +100,7 @@ struct NowPlayingPanel: View {
                         StatusBadges(path: path, receivedFrom: sender).padding(.top, 16)
                         Hairline().padding(.top, 18)
                         SignalPathView(path: path, loopback: model.loopback.result(for: path), callMode: model.bluetoothCallMode, receivedFrom: sender,
-                                       streamedFrom: player.streamDelivery).padding(.top, 14)
+                                       streamedFrom: player.streamDelivery, receiverStep: model.hdmiReceiver.step(for: path)).padding(.top, 14)
                         if let mix = path.sceneMix {
                             SceneMixPicker(selection: Binding(get: { mix }, set: { player.engine.setSceneMix($0) }), pending: path.sceneMixPending)
                                 .padding(.top, 10)
@@ -275,6 +275,7 @@ struct SignalPathView: View {
     var receivedFrom: ReceiverControlApp? = nil
     /// What a service that sends tiers (TIDAL) sent: the path then begins with the service, the tier and how it arrived.
     var streamedFrom: StreamDelivery? = nil
+    var receiverStep: Step? = nil
 
     struct Step: Identifiable {
         let id = UUID()
@@ -480,6 +481,7 @@ struct SignalPathView: View {
                 break
             }
         }
+        if let receiverStep { s.append(receiverStep) }
         return s
     }
 

@@ -84,7 +84,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-08 <a id="bp-device-class"></a>Bluetooth, AirPlay, speakers, virtual and aggregate devices are never BIT-PERFECT
 
 - **Text:** `docs/VERIFICATION.md:37`: "Bluetooth devices never can, because macOS re-encodes the audio for the radio link. AirPlay can't either."
-- **Text:** `docs/FEATURES.md:55`: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT."
+- **Text:** `docs/FEATURES.md:59`: "Speakers and virtual or aggregate devices are not labeled BIT-PERFECT."
 - **Text:** `docs/ARCHITECTURE.md:124`: "The device profile can be bit-perfect (i.e. not Bluetooth or AirPlay)."
 - **Property:** verdict false whenever the device class cannot be bit-perfect, regardless of every other condition.
 - **Governed by:** vespertine-rule. How a device's class is detected (`DeviceProfile`) is inventory: it reads Core Audio transport types and the IORegistry, which need real devices.
@@ -93,7 +93,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-09 <a id="bp-airpods-usbc"></a>AirPods Max on USB-C
 
 - **Text:** `docs/VERIFICATION.md:38`: "Vespertine detects the cable through the IORegistry (`DeviceProfile.swift`) and treats 48 kHz files as bit-perfect on that device."
-- **Text:** `docs/FEATURES.md:77`: "AirPods Max on USB-C are recognized as a lossless 24-bit / 48 kHz device. Unprocessed 48 kHz tracks meet the app's bit-perfect conditions; other rates are converted to 48 kHz."
+- **Text:** `docs/FEATURES.md:81`: "AirPods Max on USB-C are recognized as a lossless 24-bit / 48 kHz device. Unprocessed 48 kHz tracks meet the app's bit-perfect conditions; other rates are converted to 48 kHz."
 - **Text:** `site/src/i18n/en.json:261`: "48 kHz music plays bit-perfect"
 - **Property:** with the cable connected, the device profile allows bit-perfect and 48 kHz unprocessed PCM gets the badge.
 - **Governed by:** vespertine-rule, resting on Apple's description of the USB-C path. The docs already say a loopback cannot confirm it.
@@ -118,7 +118,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-12 <a id="bp-dop-conditions"></a>DoP has its own badge and conditions
 
 - **Text:** `docs/ARCHITECTURE.md:130`: "For DoP: the device is held exclusively (DoP always takes it, whatever the exclusive setting, and doesn't play without it), and the carrier runs at the planned rate with at least 24 bits."
-- **Text:** `docs/FEATURES.md:55`: "DoP, bitstream and TrueHD packing always require exclusive access."
+- **Text:** `docs/FEATURES.md:59`: "DoP, bitstream and TrueHD packing always require exclusive access."
 - **Text:** `docs/VERIFICATION.md:40`: "DSD over DoP and the Dolby/DTS bitstream path have their own badges and their own conditions"
 - **Property:** NATIVE DSD · DoP only when the common conditions hold, the player holds the device exclusively, the device rate read back equals the planned carrier rate, and the physical format is at least 24 bits.
 - **Governed by:** vespertine-rule.
@@ -127,7 +127,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-13 <a id="bp-bitstream-conditions"></a>Bitstream conditions
 
 - **Text:** `docs/ARCHITECTURE.md:68`: "Bitstream requires exclusive access, the exact carrier rate, at least 16 bits and no gain."
-- **Text:** `docs/FEATURES.md:55`: "DoP, bitstream and TrueHD packing always require exclusive access."
+- **Text:** `docs/FEATURES.md:59`: "DoP, bitstream and TrueHD packing always require exclusive access."
 - **Property:** BITSTREAM · … only when the common conditions hold, the player holds the device exclusively, the device rate read back equals the planned rate, and the physical format is integer and at least 16 bits.
 - **Governed by:** vespertine-rule.
 - **Route:** spec-traced (verdict group).
@@ -135,7 +135,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-BP-14 <a id="bp-speaker-group"></a>A speaker group is BIT-PERFECT only on channels no drift correction touches
 
 - **Text:** `docs/SPEAKER-GROUPS.md:15`: "Only the leader can be bit-perfect."
-- **Text:** `docs/FEATURES.md:178`: "so only the leader's channels can be bit-perfect, and the signal path says which."
+- **Text:** `docs/FEATURES.md:182`: "so only the leader's channels can be bit-perfect, and the signal path says which."
 - **Property:** a Vespertine speaker group is labelled BIT-PERFECT only when every channel the song uses lands on a DAC that is not resampled (the clock leader, or DACs sharing a hardware clock), each used DAC passes the single-DAC format rules at the song's rate, and nothing mixes, changes the level, filters or applies a digital volume (a whole-frame delay only shifts samples). A resampled follower, a fold, a trim, a polarity flip or a lowered preamp on an output that carries music gives the badge the single-DAC rules would (ROOM CORRECTION, RESAMPLED…). A user's own aggregate stays CL-BP-08.
 - **Governed by:** vespertine-rule.
 - **Route:** inventory (`GroupSignalPath` has its own unit tests, `GroupSignalPathTests` and `GroupBitPerfectTests`, and an opt-in loopback check on virtual devices; not one of the seven groups); hardware (`hardware/SPEAKER-GROUPS.md`, the leader's samples on a real DAC).
@@ -146,7 +146,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-EQ-01 <a id="eq-label"></a>An active preset replaces BIT-PERFECT with EQUALIZER
 
-- **Text:** `docs/FEATURES.md:111`: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER."
+- **Text:** `docs/FEATURES.md:115`: "An active preset that changes samples replaces BIT-PERFECT with EQUALIZER."
 - **Text:** `site/src/i18n/en.json:278`: "Off by default; when it’s on, the signal path says"
 - **Text:** `README.md:163`: "when it is on the signal path says EQUALIZER."
 - **Property:** with an equalizer preset applied, the verdict is false; and when no earlier reason applies (resampling, DSD → PCM, lossy source, mixing, device class, spatial, channels), the status line is EQUALIZER.
@@ -162,7 +162,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-EQ-03 <a id="eq-not-dop"></a>EQ does not touch DoP or bitstream
 
-- **Text:** `docs/FEATURES.md:113`: "EQ does not process DoP, system-rendered Atmos, or the receiver bitstream path"
+- **Text:** `docs/FEATURES.md:117`: "EQ does not process DoP, system-rendered Atmos, or the receiver bitstream path"
 - **Property:** with DoP mode on in the render stage, an equalizer bank set on the context leaves the DoP words unchanged.
 - **Governed by:** vespertine-rule.
 - **Route:** spec-traced (DoP render group).
@@ -176,7 +176,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 - **Text:** `docs/VERIFICATION.md:59`: "the float path carries every possible 24-bit sample unchanged at unity gain"
 - **Text:** `docs/ARCHITECTURE.md:14`: "integer PCM up to 24 bits maps exactly into Float32, which a unit test verifies sample-for-sample."
 - **Text:** `docs/ARCHITECTURE.md:15`: "Gain of exactly 1.0 with no equalizer is a straight copy."
-- **Text:** `docs/FEATURES.md:57`: "The float path preserves up to 24 significant bits."
+- **Text:** `docs/FEATURES.md:61`: "The float path preserves up to 24 significant bits."
 - **Text:** `docs/ARCHITECTURE.md:189`: "Elsewhere Vespertine renders Float32, which is exact up to 24 bits."
 - **Text:** `docs/VERIFICATION.md:27`: "In the normal float pipeline, up to 24 bits pass through exactly."
 - **Property:** for each of the 2^24 values k in [-2^23, 2^23 − 1], the Float32 k / 2^23 written into the ring comes out of the render stage with the identical bit pattern, at unity gain with no equalizer, on every channel and at every position in a buffer. Separately, the int → Float32 mapping (Apple's `AVAudioConverter`) is exact and invertible for 24-bit input.
@@ -200,7 +200,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 - **Text:** `docs/ARCHITECTURE.md:90`: "the IOProc copies them as integers, including ones that would be NaN as floats"
 - **Text:** `docs/ARCHITECTURE.md:90`: "So 32-bit sources are bit-perfect."
 - **Text:** `site/src/i18n/en.json:135`: "Integer mode sends unprocessed 32-bit PCM straight to DACs that take integers."
-- **Text:** `docs/FEATURES.md:57`: "It sends unprocessed PCM as integers, including 32-bit recordings that the normal Float32 path would round."
+- **Text:** `docs/FEATURES.md:61`: "It sends unprocessed PCM as integers, including 32-bit recordings that the normal Float32 path would round."
 - **Property:** with integer mode on, every 32-bit word written to the ring (including all signalling and quiet NaN bit patterns, ±0, ±infinity and denormal patterns when read as Float32) comes out of the render stage with the same 32 bits, in order, per channel.
 - **Governed by:** vespertine-rule.
 - **Route:** spec-traced (integer group).
@@ -214,7 +214,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-INT-03 <a id="int-conditions"></a>When integer mode applies
 
-- **Text:** `docs/FEATURES.md:57`: "Integer mode needs exclusive access and a DAC with a non-mixable 32-bit integer format."
+- **Text:** `docs/FEATURES.md:61`: "Integer mode needs exclusive access and a DAC with a non-mixable 32-bit integer format."
 - **Text:** `docs/ARCHITECTURE.md:90`: "no resampling, Spatial Audio, downmix, digital volume or ReplayGain, on a device with a non-mixable Int32 physical format."
 - **Property:** the planner chooses integer samples only when every one of those conditions holds; integer mode is in effect only while the player holds the device.
 - **Governed by:** vespertine-rule.
@@ -258,7 +258,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 ### CL-DOP-05 <a id="dop-plan"></a>DoP only when the DAC is marked capable and supports the carrier rate
 
 - **Text:** `docs/ARCHITECTURE.md:23`: "DoP is planned only when the DAC is marked DoP-capable and supports that carrier rate; otherwise FFmpeg converts DSD to PCM at an eighth of the DSD rate and the planner resamples as needed."
-- **Text:** `docs/FEATURES.md:73`: "DoP is off until enabled for a device because a non-DoP DAC would play the carrier as noise."
+- **Text:** `docs/FEATURES.md:77`: "DoP is off until enabled for a device because a non-DoP DAC would play the carrier as noise."
 - **Property:** DoP mode only when the device is marked DoP-capable and lists the carrier rate; DSD → PCM otherwise, at DSD rate / 8.
 - **Governed by:** vespertine-rule; DoP 1.1 §4 advises the host to check DSD capability first.
 - **Route:** spec-traced (rate group).
@@ -426,7 +426,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-RATE-01 <a id="rate-native"></a>The DAC runs at the track's own rate
 
-- **Text:** `docs/FEATURES.md:53`: "Vespertine switches the DAC to each track's native rate."
+- **Text:** `docs/FEATURES.md:57`: "Vespertine switches the DAC to each track's native rate."
 - **Text:** `README.md:162`: "Switches your DAC to each file's sample rate"
 - **Text:** `site/src/i18n/en.json:131`: "Vespertine switches the device to each file’s rate and resamples"
 - **Property:** when the device lists the source rate and the policy is "match source", the planned device rate equals the source rate and nothing is resampled.
@@ -435,15 +435,15 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-RATE-02 <a id="rate-planner-order"></a>Fallback order when the rate isn't offered
 
-- **Text:** `docs/FEATURES.md:53`: "The planner prefers the same rate family, then a higher rate, then an integer divisor at least half the device's top rate, then the device's top rate."
-- **Text:** `docs/FEATURES.md:53`: "Per-device settings can match the source, use the device maximum, or force a rate."
+- **Text:** `docs/FEATURES.md:57`: "The planner prefers the same rate family, then a higher rate, then an integer divisor at least half the device's top rate, then the device's top rate."
+- **Text:** `docs/FEATURES.md:57`: "Per-device settings can match the source, use the device maximum, or force a rate."
 - **Property:** when the source rate is not offered, the planner picks the smallest offered integer multiple of it, then the smallest offered rate above it, then the largest offered integer divisor if it is at least half the highest offered rate, otherwise the highest offered rate.
 - **Governed by:** vespertine-rule. The docs' "same rate family, then a higher rate" is less precise than the code; the requirement records the gap.
 - **Route:** spec-traced (rate group).
 
 ### CL-RATE-03 <a id="rate-handback"></a>The device is handed back on quit
 
-- **Text:** `docs/FEATURES.md:69`: "At quit, each device is restored to its earlier rate and depth, or your chosen default."
+- **Text:** `docs/FEATURES.md:73`: "At quit, each device is restored to its earlier rate and depth, or your chosen default."
 - **Text:** `site/src/i18n/en.json:140`: "Hands your DAC back at the rate and depth it had before, when Vespertine quits."
 - **Text:** `docs/ARCHITECTURE.md:13`: "`DeviceRestore` remembers each device's format before the first change, so it can be put back when Vespertine quits."
 - **Property:** after quit, the device's nominal rate and physical format read back equal what they were before Vespertine first changed them (or the chosen default).
@@ -463,7 +463,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-GAP-01 <a id="gapless"></a>Gapless, including CUE albums
 
-- **Text:** `docs/FEATURES.md:69`: "Tracks with the same output format play gaplessly, including CUE-sheet albums."
+- **Text:** `docs/FEATURES.md:73`: "Tracks with the same output format play gaplessly, including CUE-sheet albums."
 - **Text:** `site/src/i18n/en.json:137`: "Gapless, including CUE-sheet albums split from one file."
 - **Text:** `docs/ARCHITECTURE.md:41`: "If the new plan is device-compatible (same rate, depth, mode and channels), decoding simply continues into the same ring buffer"
 - **Property:** two consecutive device-compatible tracks (or CUE regions of one file) produce the same samples as the file played straight through, with no inserted or dropped frame at the boundary.
@@ -562,7 +562,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-HIRES-01 <a id="hires-padding"></a>Zero padding is detected exactly
 
-- **Text:** `docs/FEATURES.md:83`: "Analysis detects zero-padded bit depth exactly."
+- **Text:** `docs/FEATURES.md:87`: "Analysis detects zero-padded bit depth exactly."
 - **Text:** `site/src/i18n/en.json:240`: "Only zero padding is exact"
 - **Text:** `docs/ANALYSIS.md:13`: "Every sample's lowest bits are zero. Exact."
 - **Property:** the reported effective bit depth is 24 minus the number of low bits that are zero in every sample.
@@ -571,7 +571,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-HIRES-02 <a id="hires-heuristics"></a>The other verdicts are estimates
 
-- **Text:** `docs/FEATURES.md:83`: "Possible upsampling, lossy origin and synthetic high frequencies are spectral estimates, shown as questions with measurements and alternative explanations."
+- **Text:** `docs/FEATURES.md:87`: "Possible upsampling, lossy origin and synthetic high frequencies are spectral estimates, shown as questions with measurements and alternative explanations."
 - **Text:** `docs/ANALYSIS.md:7`: "Only zero padding is exact."
 - **Property:** none to test against a standard; the docs list the known false positives and misses (`docs/ANALYSIS.md#limits`).
 - **Governed by:** heuristic.
@@ -581,7 +581,7 @@ Requirement records point back to these anchors (`claim: CLAIMS.md#<anchor>`).
 
 ### CL-IAMF-01 <a id="iamf-speakers"></a>Speaker rendering changes the signal path
 
-- **Text:** `docs/FEATURES.md:196`: "Vespertine renders IAMF to speakers and never marks that render BIT-PERFECT."
+- **Text:** `docs/FEATURES.md:200`: "Vespertine renders IAMF to speakers and never marks that render BIT-PERFECT."
 - **Property:** An IAMF presentation cannot earn BIT-PERFECT even with an integer LPCM input and a matching exclusive output.
 - **Governed by:** vespertine-rule
 - **Route:** `IAMFPlaybackTests.iamfRenderedSignalIsNeverBitPerfect` checks the verdict for a synthetic USB output. Reference WAV comparisons check the decoder separately.
