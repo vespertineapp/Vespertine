@@ -322,6 +322,16 @@ struct SignalPathView: View {
             s.append(Step(title: String(localized: "Decoder"), detail: path.decoderLine,
                           value: src.encoding == .lossy ? String(localized: "decoded") : String(localized: "lossless")))
         }
+        if let fallback = path.plan.receiverFallback {
+            let packing = fallback == .packing
+            let detail: String = switch fallback {
+            case .unlisted: String(localized: "No format matches “\(src.codec)”.")
+            case .unavailable: String(localized: "Bitstream requires exclusive, bit-transparent output")
+            case .refused, .packing: "\(packing ? "Dolby TrueHD" : src.codec) · \(String(localized: "failed"))"
+            }
+            s.append(Step(title: packing ? String(localized: "Packed as Dolby TrueHD") : String(localized: "Bitstream"),
+                          detail: detail, value: "PCM", tone: .changed))
+        }
         if path.concealedFrames > 0 {
             s.append(Step(title: String(localized: "Damaged audio"), detail: String(localized: "Frames missing or damaged in the image, played as silence"),
                           value: "\(path.concealedFrames) × 1/75 s", tone: .changed))

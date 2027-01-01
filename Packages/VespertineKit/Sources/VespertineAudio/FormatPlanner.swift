@@ -18,7 +18,7 @@ public enum FormatPlanner {
                             spatial: SpatialMode = .off, bitstream: Bool = false, spatializeStereo: Bool = false,
                             dsdToPCMForRoom: Bool = false, dsdToPCMForTransitions: Bool = false,
                             trueHDRefused: Bool = false, linkFormatRefused: Bool = false) -> OutputPlan {
-        // Dolby TrueHD the receiver can't be sent: decoded here like any other file, and the path says why.
+        // Decode locally when the requested carrier cannot be used.
         var decodedBecause = ""
         if bitstream, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName {
             if let rate = source.ac4CarrierRate, rate == source.sampleRate || rate == source.sampleRate * 4,
@@ -56,7 +56,10 @@ public enum FormatPlanner {
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)",
                                   encodedFormatID: id)
             }
-            if rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2, rawDevice.bestIntegerBitDepth(at: carrier) >= 16 {
+            // Only outputs with no compressed formats use the legacy carrier. A refused link must never
+            // be retried by putting those same bursts on an ordinary PCM stream.
+            let legacy = rawDevice.encodedFormats?.isEmpty != false && !(kind == .eac3 && rawDevice.isDisplayLink == true)
+            if !linkFormatRefused, legacy, rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2, rawDevice.bestIntegerBitDepth(at: carrier) >= 16 {
                 // The burst's words are 16 bits, so the link is too. In 24-bit words some Macs start an HDMI link with left and
                 // right swapped (docs/DEVICES.md): the burst's first two words then arrive the wrong way round and the
                 // receiver plays the stream as PCM noise.
@@ -65,10 +68,17 @@ public enum FormatPlanner {
                                   physicalBitDepth: depth, channels: 2, dsdConvertedToPCM: false,
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)")
             }
+            decodedBecause = linkFormatRefused
+                ? "The output refused its \(kind.name) format, so \(kind.name) is decoded here. "
+                : "The output offers no \(kind.name) link at \(SampleRate.format(carrier)) kHz, so \(kind.name) is decoded here. "
         }
         var plan = decodedPlan(source: source, device: rawDevice, policy: policy, spatial: spatial, spatializeStereo: spatializeStereo,
                                dsdToPCMForRoom: dsdToPCMForRoom, dsdToPCMForTransitions: dsdToPCMForTransitions)
-        if !decodedBecause.isEmpty { plan.reason = decodedBecause + plan.reason }
+        if !decodedBecause.isEmpty {
+            plan.reason = decodedBecause + plan.reason
+            let refused = BitstreamFormat(codec: source.codec) == .truehd ? trueHDRefused : linkFormatRefused
+            plan.receiverFallback = refused ? .refused : .unlisted
+        }
         return plan
     }
 

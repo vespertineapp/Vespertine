@@ -145,6 +145,8 @@ public struct DeviceCapabilities: Sendable, Hashable, Codable {
     /// Whether it lists a format for Dolby TrueHD, under any of the IDs macOS uses for one (`BitstreamFormat.trueHDFormatIDs`):
     /// what the planner sends TrueHD on, so what is said about the output's formats has to ask this too.
     public var offersTrueHD: Bool { encodedFormats?.contains { BitstreamFormat.trueHDFormatIDs.contains($0.formatID) } == true }
+    /// HDMI and DisplayPort require an explicit Dolby Digital Plus link. Older snapshots omit this field.
+    public var isDisplayLink: Bool?
 
     public init(sampleRates: [Double], physicalFormats: [PhysicalFormat], outputChannels: Int, supportsDoP: Bool,
                 speakerLayoutChannels: Int? = nil, streamFormats: [[PhysicalFormat]]? = nil, dopUnplayedCarriers: [Double]? = nil) {
@@ -236,6 +238,9 @@ public struct OutputPlan: Sendable, Hashable {
     /// "Keep speakers in place": the PCM (at `deviceSampleRate`, `channels`, after every step Vespertine applies) is packed
     /// losslessly into Dolby TrueHD and sent on the output's TrueHD format (`TrueHDPacking`). nil: sent as it is.
     public var packed: TrueHDPack? = nil
+    /// Why an enabled receiver option fell back to local playback.
+    public enum ReceiverFallback: Sendable, Hashable { case unlisted, refused, unavailable, packing }
+    public var receiverFallback: ReceiverFallback? = nil
 
     /// Channels the decoded stream (and ring) carries: `channels`. Channels written to the device:
     public var deviceChannels: Int { deviceChannelCount ?? channels }

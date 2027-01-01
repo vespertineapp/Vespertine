@@ -4,6 +4,7 @@
 //
 
 import CoreAudio
+import Foundation
 import Testing
 @testable import VespertineAudio
 
@@ -29,15 +30,61 @@ struct LinkFormatTests {
         #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
     }
 
-    @Test("Not listed, or refused: the same words go out as PCM, in 16 bits where the output has them")
+    @Test("Missing, wrong-rate and refused links decode locally without sending bursts in PCM words")
+    func localDecode() throws {
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus", DolbyAtmos.codecName] {
+            let source = TrueHDOutputTests.source(codec: codec, channels: 6)
+            let id = try #require(BitstreamFormat(codec: codec)?.linkFormatID)
+            for (listed, refused) in [(Self.receiver.encodedFormats?.filter { $0.formatID != id }, false),
+                                      (Self.encoded(id, [44_100]), false), (Self.receiver.encodedFormats, true)] {
+                let device = TrueHDOutputTests.receiver(listed)
+                let plan = FormatPlanner.plan(source: source, device: device, bitstream: true, linkFormatRefused: refused)
+                var local = FormatPlanner.plan(source: source, device: device)
+                #expect(plan.reason.contains("decoded here"))
+                #expect(plan.receiverFallback == (refused ? .refused : .unlisted))
+                local.receiverFallback = plan.receiverFallback
+                local.reason = plan.reason
+                #expect(plan == local)
+            }
+        }
+    }
+
+    @Test("The tested MAT receiver plans stay unchanged")
+    func receiverPlans() {
+        for (rate, carrier) in [(44_100.0, 705_600.0), (48_000, 768_000)] {
+            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(rate), device: Self.receiver, bitstream: true)
+            #expect(plan.mode == .bitstream && plan.encodedFormatID == BitstreamFormat.trueHDThirdFormatID)
+            #expect(plan.deviceSampleRate == carrier && plan.decodedSampleRate == carrier)
+            #expect(plan.channels == 2 && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+        }
+    }
+
+    @Test("With no compressed formats, legacy carriers prefer 16 bits and allow 24-bit adapters")
     func notListed() {
-        for (device, refused) in [(TrueHDOutputTests.receiver(nil), false), (Self.receiver, true)] {
-            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "Dolby Digital Plus", channels: 6), device: device, bitstream: true, linkFormatRefused: refused)
-            #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.deviceSampleRate == 192_000 && plan.physicalBitDepth == 16)
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus"] {
+            let plan = FormatPlanner.plan(source: TrueHDOutputTests.source(codec: codec, channels: 6), device: TrueHDOutputTests.receiver(nil), bitstream: true)
+            #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.physicalBitDepth == 16)
         }
         var only24 = TrueHDOutputTests.receiver(nil)
         only24.physicalFormats.removeAll { $0.bitDepth == 16 }
         #expect(FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "DTS", channels: 6), device: only24, bitstream: true).physicalBitDepth == 24)
+    }
+
+    @Test("DD+ with no listed formats decodes on HDMI and DisplayPort only", arguments: [Transport.hdmi, .displayPort, .usb, .unknown])
+    func noFormats(transport: Transport) {
+        let device = OutputDevice(id: 4211, uid: "extractor", name: "", manufacturer: "", modelUID: nil, transport: transport,
+                                  nominalSampleRate: 48_000, capabilities: TrueHDOutputTests.receiver([]), hasHardwareVolume: false, isDefault: true)
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus"] {
+            let source = TrueHDOutputTests.source(codec: codec, channels: 6)
+            let plan = FormatPlanner.plan(source: source, device: device.planningCapabilities, bitstream: true)
+            if codec == "Dolby Digital Plus", transport == .hdmi || transport == .displayPort {
+                #expect(plan.mode == .pcm && plan.reason.contains("decoded here"))
+            } else {
+                #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.physicalBitDepth == 16)
+                #expect(plan.deviceSampleRate == (codec == "Dolby Digital Plus" ? 192_000 : 48_000))
+            }
+            #expect(FormatPlanner.plan(source: source, device: device.planningCapabilities).mode == .pcm)
+        }
     }
 
     @Test("Refusing these formats doesn't touch TrueHD, nor the other way round")

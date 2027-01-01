@@ -24,9 +24,9 @@ extension OutputDevice {
     /// macOS moves it between (call mode is 24 kHz mono), and asking for one is refused for as long as a microphone is open.
     /// The device picker still shows everything the device lists (`capabilities`).
     public var planningCapabilities: DeviceCapabilities {
-        guard isBluetoothLink, nominalSampleRate > 0 else { return capabilities }
         var pinned = capabilities
-        pinned.sampleRates = [nominalSampleRate]
+        if transport == .hdmi || transport == .displayPort { pinned.isDisplayLink = true }
+        if isBluetoothLink, nominalSampleRate > 0 { pinned.sampleRates = [nominalSampleRate] }
         return pinned
     }
 }

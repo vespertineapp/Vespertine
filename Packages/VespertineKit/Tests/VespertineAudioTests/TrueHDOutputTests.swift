@@ -77,6 +77,8 @@ struct TrueHDOutputTests {
         // The same plan as with the switch off, but for the explanation.
         var off = FormatPlanner.plan(source: Self.source(), device: Self.receiver(encoded), bitstream: false)
         #expect(!off.reason.contains("TrueHD"))
+        #expect(plan.receiverFallback == .unlisted)
+        off.receiverFallback = plan.receiverFallback
         off.reason = plan.reason
         #expect(off == plan)
     }
