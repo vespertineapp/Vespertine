@@ -299,7 +299,7 @@ extension SignalPathView {
                           value: "\(r.sentCodec) \(sent)", tone: src.encoding == .lossy ? .plain : .good))
         } else {
             if !path.decoderName.isEmpty {
-                s.append(Step(title: String(localized: "Decoder"), detail: path.decoderName, value: String(localized: "decoded")))
+                s.append(Step(title: String(localized: "Decoder"), detail: path.decoderLine, value: String(localized: "decoded")))
             }
             if let room = path.roomCorrection {
                 s.append(Step(title: String(localized: "Room correction"), detail: room, value: String(localized: "on", comment: "A signal path step (equalizer, Spatial Audio) is switched on"), tone: .changed))

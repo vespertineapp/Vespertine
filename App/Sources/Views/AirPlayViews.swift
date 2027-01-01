@@ -340,7 +340,7 @@ extension SignalPathView {
         let format = src.bitDepth.map { String(localized: "\($0)-bit · \(SampleRate.format(src.sampleRate)) kHz") } ?? "\(SampleRate.format(src.sampleRate)) kHz"
         s.append(Step(title: String(localized: "Source", comment: "First step of the signal path: the file being played"), detail: src.codec, value: src.dsdName ?? format))
         if !path.decoderName.isEmpty {
-            s.append(Step(title: String(localized: "Decoder"), detail: path.decoderName, value: String(localized: "decoded")))
+            s.append(Step(title: String(localized: "Decoder"), detail: path.decoderLine, value: String(localized: "decoded")))
         }
         let changed = String(localized: "on", comment: "A signal path step (equalizer, Spatial Audio) is switched on")
         for step in r.processing {

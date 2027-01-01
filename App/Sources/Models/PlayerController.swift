@@ -156,6 +156,9 @@ final class PlayerController {
         (buffering && !playsWhileBuffering && state != .paused) || (requested != nil && current.map { shares.isNetwork($0.track) } == true)
     }
     var canCancelLoading: Bool { loading && requested != nil }
+    /// A song is on its way to the output: asked for and not playing yet, or playing or paused before its signal path is
+    /// known. Not once the queue has played to its end or playback was stopped: nothing is being prepared then.
+    var preparingOutput: Bool { requested != nil || state != .stopped }
     var upcoming: ArraySlice<QueueEntry> {
         guard let i = currentIndex, i + 1 < queue.count else { return [] }
         return queue[(i + 1)...]
@@ -976,6 +979,14 @@ final class PlayerController {
         countSkip()
         if i + 1 < queue.count { currentIndex = i + 1; start(queue[i + 1]) }
         else if repeatMode == .all, receiverSession == nil, let first = queue.first { currentIndex = 0; start(first) }
+        else if receiverSession == nil {
+            // Past the last song the queue ends, as it does when that song plays out (an album, a playlist, search results
+            // alike): playback stops with the song still shown, and Play starts the queue over from its first song.
+            stop()
+            playedToEnd = true
+            lastFM.playbackEnded()
+            updateNowPlayingInfo()
+        }
     }
 
     /// Next pressed on a song heard for a moment, before it counted as a play: one skip more for it, as Music counts them.

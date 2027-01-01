@@ -15,7 +15,10 @@ struct TransportBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            nowPlaying.frame(width: 320, alignment: .leading)
+            // 320 points wherever the window has room; in the smallest window it gives way (the title truncates) so the
+            // bar fits, rather than pushing the whole window's content out at both sides.
+            nowPlaying.frame(minWidth: 200, idealWidth: 320, maxWidth: 320, alignment: .leading)
+                .layoutPriority(1)
             Spacer(minLength: 12)
             TransportControls()
                 .frame(maxWidth: 600)

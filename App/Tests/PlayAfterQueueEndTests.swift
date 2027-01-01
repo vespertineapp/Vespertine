@@ -87,6 +87,37 @@ struct PlayAfterQueueEndTests {
         }
     }
 
+    @Test("Next on the last song, repeat off, ends the queue as playing it through does: Play then starts it from the first song")
+    func nextOnTheLastSongEndsTheQueue() throws {
+        try fixture { player, album, _ in
+            player.repeatMode = .off
+            player.play(album, startAt: 4)
+            let last = try #require(player.current)
+            try report(.trackStarted(last.item), to: player)
+
+            player.next()
+            #expect(player.current?.id == last.id, "the last song stays shown, as when it has played out")
+            #expect(player.state == .stopped)
+
+            player.togglePlayPause()
+            #expect(player.currentIndex == 0)
+            #expect(player.current?.track.title == "S1")
+        }
+    }
+
+    @Test("Next on the last song with repeat on starts the queue over at once")
+    func nextOnTheLastSongWithRepeat() throws {
+        try fixture { player, album, _ in
+            player.repeatMode = .all
+            player.play(album, startAt: 4)
+            try report(.trackStarted(try #require(player.current).item), to: player)
+
+            player.next()
+            #expect(player.currentIndex == 0)
+            #expect(player.current?.track.title == "S1")
+        }
+    }
+
     @Test("A last song that couldn't play is tried again, not skipped for the first one")
     func aFailedLastSongIsTriedAgain() throws {
         try fixture { player, album, _ in
@@ -97,6 +128,23 @@ struct PlayAfterQueueEndTests {
 
             player.togglePlayPause()
             #expect(player.current?.track.title == "S5")
+        }
+    }
+
+    @Test("Now Playing says the output is being prepared only while a song is on its way, not after the last one ended")
+    func preparingOnlyWhileASongIsOnItsWay() throws {
+        try fixture { player, album, _ in
+            player.play(album, startAt: 4)
+            #expect(player.preparingOutput, "asked for and not playing yet")
+            let last = try #require(player.current)
+            try report(.trackStarted(last.item), to: player)
+            try report(.queueEnded, to: player)
+            #expect(player.current?.id == last.id)
+            #expect(!player.preparingOutput, "the queue has ended: nothing is being prepared")
+
+            player.play(album, startAt: 0)
+            player.stop()
+            #expect(!player.preparingOutput, "stopped: nothing is being prepared")
         }
     }
 }

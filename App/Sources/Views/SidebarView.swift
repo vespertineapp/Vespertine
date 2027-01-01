@@ -22,7 +22,7 @@ struct SidebarView: View {
                     .contextMenu { playMenu(.albums) }
                 row(.artists, "Artists", "person", count: model.library.libraryStats.artists)
                     .contextMenu { playMenu(.artists, play: false) }
-                row(.songs, "Songs", "music.note", count: model.library.libraryStats.tracks)
+                row(.songs, "Songs", "music.note", count: model.library.songCount)
                     .contextMenu { playMenu(.songs) }
                 row(.genres, "Genres", "guitars", count: model.libraryGenreCount)
                     .contextMenu { playMenu(.genres, play: false) }
