@@ -15,15 +15,13 @@ import VespertineAudio
 final class HardwareVolume {
     let id: AudioObjectID
     private(set) var level: Float?
-    private var reported: Float?
-    private var confirmed: Float?
+    /// What the device last reported, when that was not the level asked for. Cleared by the next request.
+    private var conflicting: Float?
 
-    /// The slider may be ahead of the device. A conflicting read can lower the starting
-    /// point for a key without pulling the slider back to an earlier drag position.
-    var stepLevel: Float? {
-        guard let level, let reported, let confirmed else { return nil }
-        return min(level, reported, confirmed)
-    }
+    /// Where a volume key starts from. The slider may be ahead of the device: a knob turned down since the last request
+    /// lowers the starting point, without pulling the slider back to an earlier drag position. A key held down keeps
+    /// stepping from its own last level.
+    var stepLevel: Float? { level.map { min($0, conflicting ?? $0) } }
 
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
@@ -57,17 +55,17 @@ final class HardwareVolume {
                 self.reading = false
                 // Both queues are serial. A read queued before a write finishes here before that
                 // write's completion, so it can never replace a newer slider position.
-                self.reported = value
                 guard !self.writing else { return }
                 // A slow DAC can report earlier drag positions even after acknowledging the key.
                 // Recheck conflicts, including a missing value, without writing the level back.
                 // Accept rounding promptly. A knob change or ignored write wins at the deadline.
                 if let expected, value.map({ abs($0 - expected) < 0.005 && ($0 == 0) == (expected == 0) }) != true {
                     self.readAgain = false
+                    self.conflicting = value
                     self.scheduleRead()
                     return
                 }
-                self.confirmed = value
+                self.conflicting = nil
                 self.level = value
                 if self.readAgain {
                     self.readAgain = false
@@ -81,6 +79,7 @@ final class HardwareVolume {
         guard value.isFinite else { return }
         let value = min(1, max(0, value))
         level = value
+        conflicting = nil
         requested.withLock { $0 = value }
         readAgain = false
         lastWrite = nil

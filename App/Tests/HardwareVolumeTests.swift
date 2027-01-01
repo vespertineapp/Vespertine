@@ -57,6 +57,24 @@ struct HardwareVolumeTests {
         #expect(volume.stepLevel == 0.0625)
     }
 
+    @Test("A volume key held down keeps stepping while the device is slow")
+    func heldKey() async throws {
+        let hal = DispatchQueue(label: "test.volume.held")
+        let device = OSAllocatedUnfairLock(initialState: Float(0.5))
+        let volume = HardwareVolume(id: 1, hal: hal, read: { _ in device.withLock { $0 } },
+                                    write: { _, v in device.withLock { $0 = v } })
+        volume.refresh()
+        try await waitUntil { volume.level == 0.5 }
+        hal.suspend()
+        for _ in 0..<4 {
+            let base = try #require(volume.stepLevel)
+            volume.set(Float(VolumeControls.apply(.up, to: .init(level: Double(base))).level))
+        }
+        #expect(volume.level == 0.75)
+        hal.resume()
+        try await waitUntil { device.withLock { $0 } == 0.75 }
+    }
+
     @Test("A blocked HAL skips superseded levels, then the knob works again")
     func blockedQueue() async throws {
         let hal = DispatchQueue(label: "test.volume.blocked")
