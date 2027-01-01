@@ -112,6 +112,8 @@ final class AppSettings {
         if dopDeviceUIDs != choices.on { dopDeviceUIDs = choices.on }
         if dopOffDeviceUIDs != choices.off { dopOffDeviceUIDs = choices.off }
     }
+    /// Only opted-in HDMI UIDs. An empty address means local discovery.
+    var hdmiReceivers: [String: String] { didSet { defaults.set(hdmiReceivers, forKey: "hdmiReceivers") } }
     /// Outputs with an AV receiver: Dolby and DTS are sent to them untouched.
     var bitstreamDeviceUIDs: Set<String> { didSet { defaults.set(Array(bitstreamDeviceUIDs), forKey: "bitstreamDeviceUIDs") } }
     /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"). Off unless turned on.
@@ -324,6 +326,7 @@ final class AppSettings {
         outputFallback = OutputFallback(rawValue: defaults.string(forKey: "outputFallback") ?? "") ?? .bestAvailable
         dopDeviceUIDs = Set(defaults.stringArray(forKey: "dopDeviceUIDs") ?? [])
         dopOffDeviceUIDs = Set(defaults.stringArray(forKey: "dopOffDeviceUIDs") ?? [])
+        hdmiReceivers = defaults.dictionary(forKey: "hdmiReceivers") as? [String: String] ?? [:]
         bitstreamDeviceUIDs = Set(defaults.stringArray(forKey: "bitstreamDeviceUIDs") ?? [])
         packTrueHDDeviceUIDs = Set(defaults.stringArray(forKey: "packTrueHDDeviceUIDs") ?? [])
         spatializeStereoUIDs = Set(defaults.stringArray(forKey: "spatializeStereoUIDs") ?? [])

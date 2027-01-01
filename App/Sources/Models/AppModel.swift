@@ -193,6 +193,7 @@ final class AppModel {
     private(set) var airPlay: AirPlayOutputModel?
     /// This Mac as a UPnP receiver for control apps; nil unless the Settings switch (Receive from Other Apps (beta)) is on.
     private(set) var receiver: ReceiverModel?
+    let hdmiReceiver = HDMIReceiverModel()
     /// Music servers. Always there, and does nothing while every provider's switch is off: no provider is made, nothing is
     /// sent and no Keychain item is read (see StreamingModel).
     let streaming: StreamingModel
@@ -496,6 +497,7 @@ final class AppModel {
                 Task { await library.addFolders([url], mode: .reference, managedRoot: url) }
             }
         }
+        if !isolated { hdmiReceiver.observe(self) }
         // Hooks that open another window wait for the main window, which can open it.
         if !LaunchArguments().bool(forKey: "VespertineOpenMini") && LaunchArguments().string(forKey: "VespertineOpenWindow") == nil {
             Task { @MainActor [weak self] in self?.runDeveloperHooks(openWindow: nil) }

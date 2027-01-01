@@ -273,6 +273,9 @@ struct BrassSlider: View {
     var showsThumb = true
     /// A hardware control may report a rounded value while the pointer is held still.
     var followsPointer = false
+    /// For a receiver knob, clicking the track must never set an absolute level.
+    var relativeDrag = false
+    @State private var dragOrigin: Double?
     @GestureState private var pointer: Double?
     /// What VoiceOver calls it ("Position", "Volume"), how it reads the value, and how far one swipe moves it.
     var accessibilityName = ""
@@ -308,13 +311,19 @@ struct BrassSlider: View {
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .updating($pointer) { g, position, _ in
-                    if followsPointer { position = g.location.x / w }
+                    if followsPointer && !relativeDrag { position = g.location.x / w }
                 }
                 .onChanged { g in
-                    if !dragging { dragging = true; onEditingChanged(true) }
-                    value = max(0, min(1, g.location.x / w))
+                    guard w > 0 else { return }
+                    if !dragging {
+                        dragging = true
+                        if relativeDrag { dragOrigin = value }
+                        onEditingChanged(true)
+                    }
+                    let proposed = relativeDrag ? (dragOrigin ?? value) + g.translation.width / w : g.location.x / w
+                    value = max(0, min(1, proposed))
                 }
-                .onEnded { _ in dragging = false; onEditingChanged(false) })
+                .onEnded { _ in dragging = false; dragOrigin = nil; onEditingChanged(false) })
             .onHover { hovering = $0 }
         }
         .frame(height: 14)
