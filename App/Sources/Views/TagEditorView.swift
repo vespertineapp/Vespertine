@@ -842,6 +842,7 @@ struct SmartPlaylistEditor: View {
                         .onChange(of: rule.field) {
                             // Keep the comparison valid for the new field (e.g. no "contains" for a sample rate).
                             if !rule.field.operators.contains(rule.op) { rule.op = rule.field.operators[0] }
+                            if rule.field == .rating { rule.value = "0" }
                             if rule.field == .verdict, FileAnalysis.Verdict(rawValue: rule.value) == nil { rule.value = FileAnalysis.Verdict.upsampled.rawValue }
                         }
                     Picker("Condition", selection: $rule.op) { ForEach(rule.field.operators, id: \.self) { Text($0.label).tag($0) } }
@@ -851,6 +852,14 @@ struct SmartPlaylistEditor: View {
                             ForEach([FileAnalysis.Verdict.genuine, .possibleLossyOrigin, .upsampled, .paddedBitDepth, .bandwidthExtended, .notApplicable], id: \.self) {
                                 Text(AnalysisVerdictText.badge($0).localizedCapitalized).tag($0.rawValue)
                             }
+                        }
+                        .labelsHidden()
+                    } else if rule.field == .rating {
+                        Picker("Value", selection: $rule.value) {
+                            if !(0...5).contains(where: { String($0) == rule.value }) {
+                                Text(rule.value).tag(rule.value)
+                            }
+                            ForEach(0...5, id: \.self) { Text(String($0)).tag(String($0)) }
                         }
                         .labelsHidden()
                     } else if rule.op != .isTrue && rule.op != .isFalse {

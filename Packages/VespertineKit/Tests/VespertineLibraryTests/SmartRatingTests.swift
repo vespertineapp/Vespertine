@@ -90,4 +90,11 @@ struct SmartRatingTests {
         #expect(try names(db, .greaterOrEqual, "5") == ["b255", "p100", "s5"])
         #expect(try names(db, .lessOrEqual, "0") == ["zero"])
     }
+
+    @Test("A saved rule above five compares raw ratings")
+    func rawThreshold() throws {
+        let db = try library()
+        #expect(try names(db, .greaterOrEqual, "80") == Self.songs.filter { ($0.raw ?? 0) >= 80 }.map(\.name).sorted())
+        #expect(try names(db, .lessOrEqual, "80") == Self.songs.filter { ($0.raw ?? 999) <= 80 }.map(\.name).sorted())
+    }
 }
