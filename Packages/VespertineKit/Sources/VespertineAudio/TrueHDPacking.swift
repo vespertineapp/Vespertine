@@ -68,9 +68,10 @@ public enum TrueHDPacking {
     }
 
     /// The output's TrueHD format at `rate` on two channels (768 or 705.6 kHz), nil when it has none.
-    static func carrier(device: DeviceCapabilities, rate: Double) -> (id: UInt32, rate: Double)? {
+    static func carrier(device: DeviceCapabilities, rate: Double, refused: Set<OutputCarrier> = []) -> (id: UInt32, rate: Double)? {
         let formats = device.encodedFormats ?? []
-        for id in BitstreamFormat.trueHDFormatIDs where formats.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: rate) }) {
+        for id in BitstreamFormat.trueHDFormatIDs where !refused.contains(.encoded(id, rate: rate, channels: 2))
+            && formats.contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: rate) }) {
             return (id, rate)
         }
         return nil
@@ -96,7 +97,7 @@ public enum TrueHDPacking {
     /// `plan` packed as TrueHD for `device`, or nil when it stays as it is: the output offers no TrueHD format at
     /// 768 kHz, the plan isn't plain PCM (DoP, bitstream, Spatial Audio, upmix), or the source is neither mono, stereo nor 5.1.
     /// The ring then carries PCM at the packed rate in the stream's channel order (5.1 by speaker, not by HDMI slot).
-    public static func pack(_ plan: OutputPlan, source: SourceFormat, device: DeviceCapabilities) -> OutputPlan? {
+    public static func pack(_ plan: OutputPlan, source: SourceFormat, device: DeviceCapabilities, refused: Set<OutputCarrier> = []) -> OutputPlan? {
         guard plan.mode == .pcm, plan.spatial == .off, !plan.upmix, plan.encodedFormatID == nil,
               offered(by: device) else { return nil }
         let surround = fiveOne(source)
@@ -104,10 +105,10 @@ public enum TrueHDPacking {
         // 16-bit stereo already keeps its channels in order on a 16-bit link (docs/DEVICES.md), at its own rate.
         guard surround || plan.sixteenBit != .requested else { return nil }
         let channels = surround ? 6 : 2
-        let carrier441 = carrier(device: device, rate: 705_600) != nil
-        // Use the selected output rate, including a Live Set or a transition into an existing session.
+        let carrier441 = carrier(device: device, rate: 705_600, refused: refused) != nil
+        // Include a fixed output, a Live Set or a transition into an existing session.
         let rate = packedRate(source: plan.deviceSampleRate, channels: channels, carrier441: carrier441)
-        guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000) else { return nil }
+        guard let carrier = carrier(device: device, rate: SampleRate.isFamily441(rate) ? 705_600 : 768_000, refused: refused) else { return nil }
         var packed = plan
         packed.deviceSampleRate = rate
         packed.physicalBitDepth = 24
@@ -377,7 +378,7 @@ final class TrueHDPackStream {
 extension EngineSettings {
     /// Apply the same link choices to a planned format in playback and in the output list.
     public func linkPlan(_ plan: OutputPlan, source: SourceFormat, item: PlayableItem, device: OutputDevice,
-                         allowPacking: Bool = true) -> OutputPlan {
+                         allowPacking: Bool = true, refused: Set<OutputCarrier> = []) -> OutputPlan {
         guard plan.mode == .pcm, !GroupOutput.isGroupOutput(device) else { return plan }
         let eligible = (matchSixteenBit || device.transport == .hdmi || device.transport == .displayPort)
             && !transitions.avoidsUnmixableModes && exclusive && !device.alwaysShared
@@ -387,6 +388,11 @@ extension EngineSettings {
         let caps = device.planningCapabilities
         let matched = FormatPlanner.matchSixteenBit(plan, source: source, device: caps, eligible: eligible)
         guard allowPacking, plan.receiverFallback == nil, packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi else { return matched }
-        return TrueHDPacking.pack(matched, source: source, device: caps) ?? matched
+        if let packed = TrueHDPacking.pack(matched, source: source, device: caps, refused: refused) { return packed }
+        guard !refused.isEmpty, TrueHDPacking.pack(matched, source: source, device: caps) != nil else { return matched }
+        var local = matched
+        local.receiverFallback = .packing
+        local.reason = "TrueHD packing failed on this output. " + local.reason
+        return local
     }
 }

@@ -35,7 +35,7 @@ struct GroupFormatRulesTests {
     @Test("A Dolby or DTS bitstream is decoded to PCM on a group, never sent as IEC 61937")
     func bitstreamIsDecoded() {
         let ac3 = SourceFormat(encoding: .pcm, codec: "Dolby Digital", sampleRate: 48_000, bitDepth: nil, channels: 6)
-        let device = caps([44_100, 48_000, 96_000, 192_000], channels: 8)
+        let device = TrueHDOutputTests.receiver(nil)
         #expect(FormatPlanner.plan(source: ac3, device: device, bitstream: true).mode == .bitstream)
         let plan = GroupFormatRules.plan(source: ac3, device: device)
         #expect(plan.mode == .pcm)
