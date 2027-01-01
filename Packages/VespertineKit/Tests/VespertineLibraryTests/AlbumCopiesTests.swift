@@ -279,6 +279,10 @@ struct AlbumCopiesTests {
                       track(sacd + "/Stereo", "2-1.dsf", title: "Sweet Painted Lady", n: 1, disc: 2, seconds: 237.3, codec: "DSF", rate: 2_822_400),
                       track(cd, "1.flac", title: "Funeral for a Friend", n: 1, seconds: 670.9, rate: 44_100, bits: 16),
                       track(sacd + "/Stereo", "1-1.dsf", title: "Funeral for a Friend", n: 1, disc: 1, seconds: 670.5, codec: "DSF", rate: 2_822_400)]
+        let combined = LibraryCopies.counts(of: tracks, albums: [], combine: true, filesOnly: true, partners: [:])
+        let separate = LibraryCopies.counts(of: tracks, albums: [], combine: false, filesOnly: true, partners: [:])
+        #expect(combined.extra == 2 && separate.extra == 0)
+        #expect(combined.copies == separate.copies)
         let songs = TrackVersions.group(tracks)
         #expect(songs.count == 2 && songs.allSatisfy { $0.count == 2 })
     }

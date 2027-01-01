@@ -161,14 +161,55 @@ public struct AlbumCopies: Sendable {
 public enum LibraryCopies {
     /// The albums of `tracks` that are in more than one copy, with how many (by album key). The present tracks of the whole library.
     public static func copyCounts(of tracks: [Track]) -> [String: Int] {
-        var counts: [String: Int] = [:]
-        for (key, album) in Dictionary(grouping: tracks.filter { !$0.isMissing }, by: \.albumKey) {
-            // No album tag, no album to have copies of: files nobody tagged are an album per folder, never copies of one.
+        counts(of: tracks, albums: [], combine: false, filesOnly: false, partners: [:]).copies
+    }
+
+    /// Count from one snapshot on the library worker. Hidden server songs can join two
+    /// files through their links, but don't themselves count as files in the sidebar.
+    public static func counts(of tracks: [Track], albums: [Album], combine: Bool, filesOnly: Bool,
+                              partners: [String: Track]) -> (copies: [String: Int], extra: Int) {
+        let byAlbum = Dictionary(grouping: tracks.lazy.filter { !$0.isMissing }, by: \.albumKey)
+        var copies: [String: Int] = [:]
+        for (key, album) in byAlbum {
+            if Task.isCancelled { return ([:], 0) }
             if album.allSatisfy({ $0.album == nil }) { continue }
             let n = partition(album).count
-            if n > 1 { counts[key] = n }
+            if n > 1 { copies[key] = n }
         }
-        return counts
+        guard combine else { return (copies, 0) }
+        let editions = SongVersions.editions(albums)
+        var keys = Set(copies.keys).union(editions.keys)
+        for partner in partners.values { keys.insert(partner.albumKey) }
+
+        var extra = 0, linked: [String: String] = [:], listed = Set<String>()
+        func root(_ key: String) -> String {
+            var key = key
+            while let parent = linked[key], parent != key {
+                linked[key] = linked[parent] ?? parent
+                key = parent
+            }
+            return key
+        }
+        var done = Set<String>()
+        for key in keys where !done.contains(key) {
+            if Task.isCancelled { return ([:], 0) }
+            let family = editions[key] ?? [key]
+            done.formUnion(family)
+            let songs = family.count > 1 ? SongVersions.group(family.flatMap { byAlbum[$0] ?? [] })
+                : TrackVersions.group(byAlbum[key] ?? [])
+            for song in songs {
+                let visible = filesOnly ? song.filter { !$0.isStreamed }.count : song.count
+                extra += max(0, visible - 1)
+                guard !partners.isEmpty, let first = song.first else { continue }
+                for track in song {
+                    guard let peer = partners[track.location] else { continue }
+                    linked[root(peer.location)] = root(first.location)
+                    linked[root(track.location)] = root(first.location)
+                    if visible > 0 { listed.insert(first.location) }
+                }
+            }
+        }
+        return (copies, extra + listed.count - Set(listed.map(root)).count)
     }
 
     /// The copies of one album (`tracks`: all of one album key) and its songs across them.
