@@ -1035,6 +1035,9 @@ public final class PlaybackEngine: @unchecked Sendable {
                 restartFromCurrentPosition()
             } else if state == .playing, let atmos {
                 checkSystemRenderer(atmos)
+            } else if state == .paused, let session, session.plan.isPassthrough || session.carrier != nil,
+                      session.formatChanged() {
+                park()
             } else if state == .playing, session?.formatChanged() == true {
                 followFormatChange()
             } else if state == .playing {

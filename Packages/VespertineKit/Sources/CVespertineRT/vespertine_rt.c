@@ -554,7 +554,44 @@ typedef struct {
 #define ROOM_ADV_TAPS 16
 #define ROOM_ADV_REACH 8
 
+// HAL can deliver a notice after a listener has been removed. Give it a stable
+// address. A late notice can only ask a new owner for another readback.
+struct NRTCarrier {
+    _Atomic bool claimed;
+    _Atomic uint64_t generation;
+    _Atomic uint64_t confirmed;
+};
+
+static NRTCarrier carriers[64];
+
+NRTCarrier *nrt_carrier_claim(void) {
+    for (size_t i = 0; i < sizeof carriers / sizeof carriers[0]; i++) {
+        NRTCarrier *c = &carriers[i];
+        if (!atomic_exchange(&c->claimed, true)) {
+            atomic_fetch_add(&c->generation, 1);
+            return c;
+        }
+    }
+    return NULL;
+}
+
+void nrt_carrier_release(NRTCarrier *c) { atomic_store(&c->claimed, false); }
+
+OSStatus nrt_carrier_changed(AudioObjectID object, UInt32 count, const AudioObjectPropertyAddress *addresses, void *client) {
+    (void)object; (void)count; (void)addresses;
+    if (client) atomic_fetch_add(&((NRTCarrier *)client)->generation, 1);
+    return noErr;
+}
+
+uint64_t nrt_carrier_generation(const NRTCarrier *c) { return atomic_load(&c->generation); }
+void nrt_carrier_confirm(NRTCarrier *c, uint64_t generation) { atomic_store(&c->confirmed, generation); }
+bool nrt_carrier_ready(const NRTCarrier *c) {
+    return atomic_load(&c->confirmed) == atomic_load(&c->generation);
+}
+
 struct NRTRenderContext {
+    const NRTCarrier *carrier;
+    uint32_t carrierFrames;
     NRTRing *ring;
     float *scratch;
     uint32_t scratchFrames;
@@ -1298,6 +1335,11 @@ uint64_t nrt_context_discard(NRTRenderContext *ctx) {
 void nrt_context_cancel_discard(NRTRenderContext *ctx) { atomic_store(&ctx->discardTo, 0); }
 void nrt_context_set_draining(NRTRenderContext *ctx, bool d) { atomic_store(&ctx->draining, d); }
 void nrt_context_set_unscaled(NRTRenderContext *ctx, bool u) { atomic_store(&ctx->unscaled, u); }
+void nrt_context_guard_carrier(NRTRenderContext *ctx, NRTCarrier *carrier, uint32_t frames) {
+    ctx->carrier = carrier;
+    ctx->carrierFrames = frames;
+}
+
 void nrt_context_set_words16(NRTRenderContext *ctx, bool on, bool swapped) {
     atomic_store(&ctx->words16, on ? (swapped ? 2 : 1) : 0);
     if (on) atomic_store(&ctx->passthrough, true);
@@ -1851,6 +1893,20 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
     if (!ctx || !outOutputData || outOutputData->mNumberBuffers == 0) return noErr;
 
     const int words16 = atomic_load_explicit(&ctx->words16, memory_order_relaxed);
+    if (ctx->carrier) {
+        if (!nrt_carrier_ready(ctx->carrier)) {
+            silence_outputs(outOutputData);
+            return noErr;
+        }
+        const uint64_t bytes = (uint64_t)ctx->carrierFrames * (words16 ? sizeof(int16_t) : sizeof(float));
+        for (uint32_t i = 0; i < outOutputData->mNumberBuffers; i++) {
+            const AudioBuffer *b = &outOutputData->mBuffers[i];
+            if (!bytes || bytes > UINT32_MAX || bytes * b->mNumberChannels != b->mDataByteSize) {
+                silence_outputs(outOutputData);
+                return noErr;
+            }
+        }
+    }
     if (words16) {
         // An encoded stream (IEC 61937 bursts on a format of its own): the buffer holds 16-bit words, not floats. The ring
         // carries each word as the float it would be as PCM (word / 32768, exact), so this gives back the same word.

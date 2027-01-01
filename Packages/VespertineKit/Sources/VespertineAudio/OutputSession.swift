@@ -35,6 +35,56 @@ public struct AppliedFormat: Sendable, Hashable {
     public var members: [MemberApplied] = []
 }
 
+/// Keep the notice on the HAL thread. Only the playback worker reads the format.
+final class CarrierWatch: @unchecked Sendable {
+    let gate: OpaquePointer
+    let device: AudioObjectID
+    let streams: [AudioStreamID]
+    let frames: UInt32
+    private var installed: [(AudioObjectID, AudioObjectPropertyAddress)] = []
+
+    init(device: AudioObjectID, streams: [AudioStreamID], frames: UInt32) throws {
+        let refused = CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+        guard frames > 0, !streams.isEmpty, let gate = nrt_carrier_claim() else { throw refused }
+        self.gate = gate
+        self.device = device
+        self.streams = streams
+        self.frames = frames
+        let addresses = [(device, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate)),
+                         (device, .global(kAudioDevicePropertyBufferFrameSize)),
+                         (device, .global(kAudioDevicePropertyHogMode)),
+                         (device, .output(kAudioDevicePropertyStreams))]
+            + streams.flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
+                                 ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
+        for (object, address) in addresses {
+            var property = address
+            guard AudioObjectAddPropertyListener(object, &property, nrt_carrier_changed, UnsafeMutableRawPointer(gate)) == noErr
+            else { throw refused }
+            installed.append((object, address))
+        }
+    }
+
+    deinit {
+        for (object, address) in installed {
+            var property = address
+            AudioObjectRemovePropertyListener(object, &property, nrt_carrier_changed, UnsafeMutableRawPointer(gate))
+        }
+        nrt_carrier_release(gate)
+    }
+
+    var ready: Bool { nrt_carrier_ready(gate) }
+
+    func verify(_ matches: () -> Bool) -> Bool {
+        let generation = nrt_carrier_generation(gate)
+        guard DeviceQuery.outputStreams(device) == streams,
+              (try? HAL.get(device, .global(kAudioDevicePropertyBufferFrameSize), initial: UInt32(0))) == frames,
+              matches() else { return false }
+        // A notice during readback still wins.
+        nrt_carrier_confirm(gate, generation)
+        return ready
+    }
+}
+
 final class OutputSession: @unchecked Sendable {
     let deviceID: AudioObjectID
     let ring: OpaquePointer
@@ -48,6 +98,7 @@ final class OutputSession: @unchecked Sendable {
     private(set) var spatial: SpatialRenderer?
     private var ioProcID: AudioDeviceIOProcID?
     private var swappedWords = false
+    private var watch: CarrierWatch?
     /// Tests: what stands in for the device (see `init(simulating:rate:)`).
     private(set) var simulated: SimulatedOutput?
     private(set) var isRunning = false
@@ -214,12 +265,6 @@ final class OutputSession: @unchecked Sendable {
                                     speakerNames: [], streamCount: 1, integerMode: false, physicalFormatKnown: true)
             if plan.channels > 2, let labels = layout?.channelLabels, labels.count == plan.channels { applyTapMix(ctx, labels: labels) }
             packer = carrier.attach(ring: ring, context: ctx, rate: rate, channels: pack.channels)
-            let notice: @Sendable () -> Void = { [formatNotice] in formatNotice.withLock { (noticed: inout Bool) in noticed = true } }
-            let addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate)),
-                             (deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyHogMode))]
-                + DeviceQuery.outputStreams(deviceID).flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
-                                                                 ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
-            formatListeners = addresses.compactMap { PropertyListener($0.0, $0.1, queue: Self.formatQueue, notice) }
             return
         }
         // A packed carrier left running on the device by the last song stops before anything else is set up on it.
@@ -335,6 +380,9 @@ final class OutputSession: @unchecked Sendable {
             physicalFormatKnown: physicalFormatKnown,
             members: memberFormats)
 
+        if plan.isPassthrough {
+            watch = try CarrierWatch(device: deviceID, streams: streams, frames: bufferFrames)
+        }
         guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)) else {
             throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
         }
@@ -345,6 +393,7 @@ final class OutputSession: @unchecked Sendable {
         self.ring = ring
         self.context = ctx
         self.groupResources = group
+        if let watch { nrt_context_guard_carrier(ctx, watch.gate, bufferFrames) }
         nrt_context_set_passthrough(ctx, plan.isPassthrough)
         nrt_context_set_dop(ctx, plan.mode == .dop)
         nrt_context_set_integer(ctx, integerMode)
@@ -385,6 +434,10 @@ final class OutputSession: @unchecked Sendable {
         let inputStatus = IOProcStreamUsage.turnInputOff(device: deviceID, procID: procID)
         if inputStatus != noErr { log.notice("The device's inputs stay on for playback: \(CoreAudioError(inputStatus, "set I/O proc stream usage"))") }
 
+        if watch != nil {
+            ready = true
+            return
+        }
         // Installed once the device is configured; late notices of our own changes read back as no change.
         let notice: @Sendable () -> Void = { [formatNotice] in formatNotice.withLock { (noticed: inout Bool) in noticed = true } }
         var addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
@@ -456,11 +509,18 @@ final class OutputSession: @unchecked Sendable {
     /// song plays too fast or too slow while the signal path still names the old format. Reads the device only after
     /// Core Audio said something changed or when rechecking a receiver before reuse.
     func formatChanged(recheck: Bool = false) -> Bool {
-        if let carrier, !carrier.isAlive { return true }
+        if let carrier {
+            guard carrier.isAlive else { return true }
+            return (recheck || carrier.needsReadback) && !carrier.stillCarries()
+        }
         if let simulated { return applied.exclusive && simulated.lostExclusive.withLock { $0 } }
         let noticed = formatNotice.withLock { noticed in defer { noticed = false }; return noticed }
-        guard noticed || recheck && (applied.exclusive || carrier != nil) else { return false }
-        if let carrier { return !carrier.stillCarries() }
+        guard noticed || watch?.ready == false || recheck && applied.exclusive else { return false }
+        if let watch { return !watch.verify { !readbackChanged() } }
+        return readbackChanged()
+    }
+
+    private func readbackChanged() -> Bool {
         if applied.exclusive, groupResources == nil, DeviceControl.hogOwner(deviceID) != getpid() { return true }
         if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             // A stereo preference on a wider interface leaves the discrete route unchanged.
