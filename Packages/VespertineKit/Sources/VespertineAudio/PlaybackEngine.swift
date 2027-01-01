@@ -886,11 +886,43 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     /// The Dolby/DTS stream sent to a receiver as a bitstream, decoded again beside it for the meters and the visualizer.
     private var bitstreamMeter: (item: UUID, source: BedMeterSource)?
-    /// Outputs that list a Dolby TrueHD format but wouldn't be set to it: TrueHD is decoded for them from then on.
-    private var trueHDRefusedDevices: Set<String> = []
-    /// Outputs that refused the format they list for Dolby Digital, Dolby Digital Plus and DTS: sent as 16-bit PCM words there.
-    private var linkFormatRefusedDevices: Set<String> = []
+    private struct Link: Hashable {
+        let id: UInt32
+        let rate: Double
+        let channels: Int
+    }
+
+    /// A refusal belongs to one physical carrier on one connection. Packing and passthrough can fail independently.
+    private var refusedLinks: [String: Set<Link>] = [:]
+    private var refusedPacks: [String: Set<Link>] = [:]
+    private var failedEncoders: Set<String> = []
     private var ac4RefusedRates: [String: Set<Double>] = [:]
+
+    private func forgetReceiver(_ uid: String) {
+        refusedLinks[uid] = nil
+        refusedPacks[uid] = nil
+        ac4RefusedRates[uid] = nil
+        failedEncoders.remove(uid)
+    }
+
+    private func receiverChanged(_ old: OutputDevice, _ new: OutputDevice) -> Bool {
+        old.id != new.id || old.uid != new.uid || old.transport != new.transport || old.modelUID != new.modelUID
+            || old.name != new.name || Set(old.capabilities.encodedFormats ?? []) != Set(new.capabilities.encodedFormats ?? [])
+    }
+
+    private var receivers: [String: OutputDevice] = [:]
+
+    private func rememberReceivers(_ devices: [OutputDevice]) {
+        for device in devices where settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) {
+            if let old = receivers[device.uid], receiverChanged(old, device) {
+                refusedLinks[device.uid] = nil
+                refusedPacks[device.uid] = nil
+                ac4RefusedRates[device.uid] = nil
+                if old.id != device.id { failedEncoders.remove(device.uid) }
+            }
+            receivers[device.uid] = device
+        }
+    }
 
     // Reuse the per-output Spatialize stereo preference. Stereo files and
     // channel presentations keep their existing rendering paths.
@@ -969,7 +1001,10 @@ public final class PlaybackEngine: @unchecked Sendable {
             while !batchRest.isEmpty { handle(batchRest.removeFirst()) }
 
             var didWork = false
-            if state == .playing, let atmos {
+            if state != .stopped, session?.carrier?.encodingFailed == true, let device = sessionDevice {
+                failedEncoders.insert(device.uid)
+                restartFromCurrentPosition()
+            } else if state == .playing, let atmos {
                 checkSystemRenderer(atmos)
             } else if state == .playing, session?.formatChanged() == true {
                 followFormatChange()
@@ -983,7 +1018,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 checkAwaitedDevice()
             } else if state == .paused, let pausedAt, let session, session.applied.exclusive || session.isRunning,
                       Date().timeIntervalSince(pausedAt) > Self.pauseHold(release: settings.releaseExclusiveAfterPause,
-                                                                           running: session.isRunning) {
+                                                                           running: session.isRunning || session.carrier != nil) {
                 park()
             } else if state == .paused, let pausedAt, let group = session?.groupResources?.group,
                       settings.systemOutputGroupIDs.contains(group.id),
@@ -1192,11 +1227,15 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// Whether going from the settings `old` to `new` makes the output be set up again (a different device or mode, rate, spatial
     /// choice, a gain the open output can't apply) and the song reopened at its position, rather than carrying on.
     private func reopensOutput(from old: EngineSettings, to new: EngineSettings) -> Bool {
+        let activeUID = sessionDevice?.uid ?? old.deviceUID
+        let receiverChanged = activeUID.map { uid in
+            old.bitstreamDeviceUIDs.contains(uid) != new.bitstreamDeviceUIDs.contains(uid)
+                || old.packTrueHDDeviceUIDs.contains(uid) != new.packTrueHDDeviceUIDs.contains(uid)
+        } ?? false
         let deviceChanged = old.deviceUID != new.deviceUID || old.exclusive != new.exclusive
             || old.dopDeviceUIDs != new.dopDeviceUIDs || old.ratePolicies != new.ratePolicies
             || old.trueHDObjects != new.trueHDObjects || old.dolbyE != new.dolbyE || old.atmosBySystem != new.atmosBySystem || (atmos != nil && old.spatialModes != new.spatialModes)
-            || old.bitstreamDeviceUIDs != new.bitstreamDeviceUIDs || old.integerMode != new.integerMode
-            || old.packTrueHDDeviceUIDs != new.packTrueHDDeviceUIDs
+            || receiverChanged || old.integerMode != new.integerMode
             || old.matchSixteenBit != new.matchSixteenBit || old.spatializeStereoUIDs != new.spatializeStereoUIDs
             // Live Set's fixed rate, set or changed: the output is set up again at it (or back to following songs).
             || old.transitions.fixedRate != new.transitions.fixedRate
@@ -1218,7 +1257,6 @@ public final class PlaybackEngine: @unchecked Sendable {
                 || (session.map { new.appliedSpeed(plan: $0.plan) != nil } ?? false))
         // Room render belongs to the decoder and queued audio. Rebuild it for the output actually playing (or the
         // parked choice), including on/off; editing another group must not interrupt this song.
-        let activeUID = sessionDevice?.uid ?? old.deviceUID
         let roomRenderChanged = old.group(forOutputUID: activeUID)?.roomRender?.clamped
             != new.group(forOutputUID: activeUID)?.roomRender?.clamped
         return deviceChanged || leavesInteger || roomRenderChanged
@@ -1260,6 +1298,8 @@ public final class PlaybackEngine: @unchecked Sendable {
             if queuedTransportIntent() == .pause { return }
             if state == .paused, let atmos {
                 atmos.play(); state = .playing; pausedAt = nil
+            } else if state == .paused, let session, receiverNeedsReopen(session) {
+                restartFromCurrentPosition(autoplay: true)
             } else if state == .paused, let session, session.formatChanged() {
                 followFormatChange(autoplay: true)
             } else if state == .paused, let session {
@@ -1299,8 +1339,12 @@ public final class PlaybackEngine: @unchecked Sendable {
         case .settingsChanged(let new, let outputSwitched):
             let old = settings
             settings = new
-            if old.bitstreamDeviceUIDs != new.bitstreamDeviceUIDs {
-                ac4RefusedRates = ac4RefusedRates.filter { new.bitstreamDeviceUIDs.contains($0.key) }
+            for uid in old.bitstreamDeviceUIDs.symmetricDifference(new.bitstreamDeviceUIDs) {
+                refusedLinks[uid] = nil
+                ac4RefusedRates[uid] = nil
+            }
+            for uid in old.packTrueHDDeviceUIDs.symmetricDifference(new.packTrueHDDeviceUIDs) {
+                refusedPacks[uid] = nil
             }
             applyGain()
             let reopens = reopensOutput(from: old, to: new)
@@ -1321,7 +1365,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             guard state != .stopped else { return }
             if reloadCurrent { restartFromCurrentPosition() } else { replanUpcoming() }
         case .devicesChanged:
-            noteConnectedOutputs()
+            let outputs = receivers.isEmpty ? nil : listOutputs()
+            noteConnectedOutputs(outputs.map { Set($0.map(\.uid)) })
+            if let outputs { rememberReceivers(outputs) }
             if awaitingDevice != nil { checkAwaitedDevice(force: true); return }
             if let uid = settings.deviceUID, standingIn == uid, connectedUIDs?.contains(uid) == true, state != .stopped {
                 // The chosen output is back (plugged in again): playback moves to it from where it is.
@@ -1330,7 +1376,18 @@ public final class PlaybackEngine: @unchecked Sendable {
                 return
             }
             guard let device = sessionDevice else { return }
-            var alive = outputListing.flatMap { list in session?.groupResources == nil ? list().contains { $0.id == device.id } : nil } ?? DeviceQuery.allDeviceIDs().contains(device.id)
+            if let fresh = outputs?.first(where: { $0.uid == device.uid }),
+               settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid),
+               receiverChanged(device, fresh) {
+                restartFromCurrentPosition()
+                return
+            }
+            var alive: Bool
+            if session?.groupResources == nil, let outputs = outputs ?? outputListing?() {
+                alive = outputs.contains { $0.id == device.id && $0.uid == device.uid }
+            } else {
+                alive = DeviceQuery.allDeviceIDs().contains(device.id)
+            }
             // What the listener is told names the DAC that went away, not the group.
             var lostName = device.name
             // A speaker group's aggregate outlives a member that went away; the members are what decide.
@@ -1385,6 +1442,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         let devices = listOutputs()
         for device in devices { deviceNames[device.uid] = device.name }
         noteConnectedOutputs(Set(devices.map(\.uid)))
+        rememberReceivers(devices)
         if let group = settings.group(forOutputUID: settings.deviceUID) { return try resolveGroup(group, among: devices) }
         if let uid = settings.deviceUID {
             if let chosen = devices.first(where: { $0.uid == uid }) { standingIn = nil; return chosen }
@@ -1473,10 +1531,13 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let before = connectedUIDs {
             for gone in before.subtracting(now) {
                 lostAt[gone] = Date()
-                ac4RefusedRates[gone] = nil
+                receivers[gone] = nil
+                forgetReceiver(gone)
             }
         }
-        for uid in now { lostAt[uid] = nil }
+        for uid in now {
+            if lostAt.removeValue(forKey: uid) != nil { forgetReceiver(uid) }
+        }
         connectedUIDs = now
     }
 
@@ -1530,6 +1591,11 @@ public final class PlaybackEngine: @unchecked Sendable {
                 }
                 if plays {
                     do { try session?.start() } catch {
+                        if session?.carrier?.encodingFailed == true, let device = sessionDevice {
+                            failedEncoders.insert(device.uid)
+                            teardown(releaseHog: true)
+                            continue
+                        }
                         if let uid = settings.deviceUID, sessionDevice?.uid == uid {
                             throw ChosenDeviceNotReady(uid: uid, reason: "start: \(error.localizedDescription)")
                         }
@@ -1676,61 +1742,12 @@ public final class PlaybackEngine: @unchecked Sendable {
             // PCM only, no integer mode, no 16-bit match, no Spatial Audio: the group's rules (GroupFormatRules).
             plan = groupPlan(for: probed, device: device) ?? GroupFormatRules.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device))
         } else {
-            plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities,
-                                      policy: ratePolicy(for: device),
-                                      spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
-                                      dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                      dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
-                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid),
-                                      linkFormatRefused: linkFormatRefusedDevices.contains(device.uid))
-            plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
-            plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
-                                                 eligible: mayMatchSixteenBit(plan, item: item, device: device))
-            plan = packed(plan, probed: probed, device: device)
+            plan = playbackPlan(probed, item: item, device: device, bitstream: bitstream)
         }
-        if session == nil || !GroupOutput.isSameOutput(sessionDevice, device) || !(session!.plan.isDeviceCompatible(with: plan)) {
+        if session == nil || !GroupOutput.isSameOutput(sessionDevice, device) || !(session!.plan.isDeviceCompatible(with: plan))
+            || ((plan.mode == .bitstream || plan.packed != nil) && session!.formatChanged(recheck: true)) {
             do {
-                while true {
-                    do { try replaceSession(device: device, plan: plan); break }
-                    catch where (plan.encodedFormatID != nil || plan.packed != nil) && !isGroup {
-                        // Refusing one compressed format must not disable the others on the same device.
-                        let ac4 = plan.encodedFormatID == DolbyAC4.formatID
-                        if let id = plan.encodedFormatID, BitstreamFormat.linkFormatIDs.contains(id) {
-                            linkFormatRefusedDevices.insert(device.uid)
-                        } else if ac4 {
-                            // A receiver can advertise both normal and HBR4, yet refuse
-                            // one of them. Preflight the entire file on the other link.
-                            ac4RefusedRates[device.uid, default: []].insert(plan.deviceSampleRate)
-                            let remaining = ac4Rates(item, device).filter {
-                                $0 == probed.format.sampleRate || $0 == probed.format.sampleRate * 4
-                            }
-                            if !remaining.isEmpty,
-                               let retry = try? SourceOpener.probe(url, ac4Rates: remaining, estimateIMS: estimate, renderTrueHDObjects: settings.trueHDObjects, sceneLayout: layout, iamfOutput: speakers, iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE),
-                               retry.ac4Carrier != nil {
-                                let alternate = FormatPlanner.plan(source: retry.format, device: device.planningCapabilities, bitstream: true)
-                                if alternate.encodedFormatID == DolbyAC4.formatID, remaining.contains(alternate.deviceSampleRate) {
-                                    probed = retry
-                                    plan = alternate
-                                    continue
-                                }
-                            }
-                        } else { trueHDRefusedDevices.insert(device.uid) }
-                        log.notice("Encoded format refused (\(error.localizedDescription)); decoding to PCM")
-                        if ac4 && probed.format.codec == DolbyAC4.codecName { throw SourceOpenerError.undecodable(.ac4, probed.url) }
-                        plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities,
-                                                  policy: ratePolicy(for: device),
-                                                  spatial: settings.spatialMode(for: device), bitstream: bitstream && !ac4, spatializeStereo: settings.spatializesStereo(for: device),
-                                                  dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                                  dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
-                                                  trueHDRefused: plan.encodedFormatID.map { !BitstreamFormat.linkFormatIDs.contains($0) } ?? true,
-                                                  linkFormatRefused: linkFormatRefusedDevices.contains(device.uid))
-                        if ac4 { plan.reason = "The output refused its AC-4 carrier. " + plan.reason }
-                        plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
-                        plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
-                                                             eligible: mayMatchSixteenBit(plan, item: item, device: device))
-                        plan = packed(plan, probed: probed, device: device)
-                    }
-                }
+                try openOutput(device, item: item, probed: &probed, plan: &plan)
             } catch {
                 if let uid = settings.deviceUID, device.uid == uid {
                     throw ChosenDeviceNotReady(uid: uid, reason: "configure: \(error.localizedDescription)")
@@ -1827,13 +1844,62 @@ public final class PlaybackEngine: @unchecked Sendable {
         old.source.stop()
     }
 
+    /// The same negotiation for a direct play and a queued track. A busy output can be tried on another play.
+    private func openOutput(_ device: OutputDevice, item: PlayableItem, probed: inout ProbedSource, plan: inout OutputPlan) throws {
+        while true {
+            do { try replaceSession(device: device, plan: plan); return }
+            catch where plan.mode == .bitstream || plan.packed != nil {
+                let ac4 = plan.encodedFormatID == DolbyAC4.formatID
+                let refused = (error as? CoreAudioError)?.status == kAudioDeviceUnsupportedFormatError
+                let packing = plan.packed != nil
+                if let pack = plan.packed {
+                    if error is TrueHDPackError { failedEncoders.insert(device.uid) }
+                    if refused {
+                        refusedPacks[device.uid, default: []].insert(Link(id: pack.formatID, rate: pack.carrierRate, channels: 2))
+                    }
+                } else if ac4, (error as? CoreAudioError)?.status != kAudioHardwareIllegalOperationError {
+                    // A receiver can advertise both normal and HBR4, yet refuse
+                    // one of them. Preflight the entire file on the other link.
+                    ac4RefusedRates[device.uid, default: []].insert(plan.deviceSampleRate)
+                    let remaining = ac4Rates(item, device).filter {
+                        $0 == probed.format.sampleRate || $0 == probed.format.sampleRate * 4
+                    }
+                    if !remaining.isEmpty,
+                       let retry = try? SourceOpener.probe(probed.url, ac4Rates: remaining, estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE),
+                       retry.ac4Carrier != nil {
+                        let alternate = FormatPlanner.plan(source: retry.format, device: device.planningCapabilities, bitstream: true)
+                        if alternate.encodedFormatID == DolbyAC4.formatID, remaining.contains(alternate.deviceSampleRate) {
+                            probed = retry
+                            plan = alternate
+                            continue
+                        }
+                    }
+                } else if refused, let id = plan.encodedFormatID {
+                    refusedLinks[device.uid, default: []].insert(Link(id: id, rate: plan.deviceSampleRate, channels: plan.deviceChannels))
+                }
+                if ac4 && probed.format.codec == DolbyAC4.codecName { throw SourceOpenerError.undecodable(.ac4, probed.url) }
+                log.notice("Receiver output failed (\(error.localizedDescription)); decoding to PCM")
+                plan = playbackPlan(probed, item: item, device: device, bitstream: false, allowPacking: false)
+                if packing {
+                    plan.receiverFallback = .packing
+                    plan.reason = "TrueHD packing failed on this output. " + plan.reason
+                } else {
+                    plan.receiverFallback = refused ? .refused : .unavailable
+                    let why = refused ? "The output refused its carrier" : "The bitstream link is unavailable"
+                    plan.reason = "\(why), so \(probed.format.codec) is decoded here. " + plan.reason
+                }
+            }
+        }
+    }
+
     private func replaceSession(device: OutputDevice, plan: OutputPlan) throws {
         sessionLock.lock()
         let old = session
         session = nil
         sessionLock.unlock()
         if let sessionFactory {
-            old?.invalidate(releaseHog: false, restoreFormat: false)
+            let keep = sessionDevice?.id == device.id && plan.packed != nil
+            old?.invalidate(releaseHog: !keep, restoreFormat: !keep)
             let new = try sessionFactory(device, plan)
             transitionWindows.removeAll()
             sessionLock.lock()
@@ -1857,6 +1923,9 @@ public final class PlaybackEngine: @unchecked Sendable {
         // Moving to another output lets the old one go: it gets its own rate back (a DoP carrier rate is no music rate).
         old?.invalidate(releaseHog: !keep, restoreFormat: !keep, idle: old.map { $0.deviceID != device.id } ?? false)
         let new = try OutputSession(deviceID: device.id, plan: plan, exclusive: exclusive, leavingFormatAlone: device.isBluetoothLink)
+        if settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) {
+            new.watchReceiverFormats { [weak self] in self?.devicesChanged() }
+        }
         transitionWindows.removeAll()
         sessionLock.lock()
         session = new
@@ -2056,7 +2125,7 @@ public final class PlaybackEngine: @unchecked Sendable {
 
     /// How long a pause keeps the output. A held (exclusive) output is let go after the "Release device after pausing
     /// for" setting (10 s to 10 min, 30 s unless changed), so other apps get it back. A DoP output still running through
-    /// the pause (sending DSD silence, so the DAC stays locked) stops then too, and after `maxRunningPause` whatever the
+    /// the pause (sending DSD silence) or a TrueHD carrier sending silence stops then too, and after `maxRunningPause` whatever the
     /// setting: running I/O keeps the Mac from idle sleep and the DAC busy, and after that long one re-lock click on
     /// resume is no loss.
     static func pauseHold(release: TimeInterval, running: Bool) -> TimeInterval {
@@ -2072,6 +2141,15 @@ public final class PlaybackEngine: @unchecked Sendable {
         if let item = currentItem() { parked = (item, position) }
         teardown(releaseHog: true, idle: true)
         pausedAt = nil
+    }
+
+    /// Sleep can replace a sink without delivering a property notification to the paused session.
+    private func receiverNeedsReopen(_ session: OutputSession) -> Bool {
+        guard let device = sessionDevice,
+              settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) else { return false }
+        guard let fresh = listOutputs().first(where: { $0.uid == device.uid }) else { return true }
+        if session.carrier?.encodingFailed == true { failedEncoders.insert(device.uid) }
+        return receiverChanged(device, fresh) || session.formatChanged(recheck: true)
     }
 
     private func restartFromCurrentPosition(autoplay: Bool? = nil) {
@@ -2103,12 +2181,37 @@ public final class PlaybackEngine: @unchecked Sendable {
         restartFromCurrentPosition(autoplay: autoplay)
     }
 
-    /// "Keep speakers in place": `plan` packed as Dolby TrueHD where the output has it on and can take it (TrueHDPacking.pack);
-    /// as it is otherwise, and on an output that refused its TrueHD format before.
-    private func packed(_ plan: OutputPlan, probed: ProbedSource, device: OutputDevice) -> OutputPlan {
-        guard settings.packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi || sessionFactory != nil,
-              !GroupOutput.isGroupOutput(device), !trueHDRefusedDevices.contains(device.uid),
-              let packed = TrueHDPacking.pack(plan, source: probed.format, device: device.planningCapabilities) else { return plan }
+    private func playbackPlan(_ probed: ProbedSource, item: PlayableItem, device: OutputDevice, bitstream: Bool,
+                              policy: RatePolicy? = nil, allowPacking: Bool = true) -> OutputPlan {
+        let caps = device.planningCapabilities
+        let source = probed.format
+        let refused = refusedLinks[device.uid] ?? []
+        var denied = false
+        if bitstream, !refused.isEmpty, let kind = BitstreamFormat(codec: source.codec) {
+            if let id = kind.linkFormatID {
+                denied = refused.contains(Link(id: id, rate: kind.carrierRate(for: source.sampleRate), channels: 2))
+            } else if let mat = FormatPlanner.trueHDCarrier(source: source, device: caps) {
+                denied = refused.contains(Link(id: mat.formatID, rate: mat.rate, channels: mat.channels))
+            }
+        }
+        var plan = FormatPlanner.plan(source: source, device: caps, policy: policy ?? ratePolicy(for: device),
+                                      spatial: settings.spatialMode(for: device), bitstream: bitstream,
+                                      spatializeStereo: settings.spatializesStereo(for: device),
+                                      dsdToPCMForRoom: settings.convertsDSDForRoom(device),
+                                      dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
+                                      trueHDRefused: denied, linkFormatRefused: denied)
+        plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
+        plan = FormatPlanner.matchSixteenBit(plan, source: source, device: caps,
+                                             eligible: mayMatchSixteenBit(plan, item: item, device: device))
+        guard allowPacking, plan.receiverFallback == nil, settings.packTrueHDDeviceUIDs.contains(device.uid),
+              device.transport == .hdmi, !GroupOutput.isGroupOutput(device),
+              let packed = TrueHDPacking.pack(plan, source: source, device: caps), let pack = packed.packed else { return plan }
+        let link = Link(id: pack.formatID, rate: pack.carrierRate, channels: 2)
+        if failedEncoders.contains(device.uid) || refusedPacks[device.uid]?.contains(link) == true {
+            plan.receiverFallback = .packing
+            plan.reason = "TrueHD packing failed on this output. " + plan.reason
+            return plan
+        }
         return packed
     }
 
@@ -2607,16 +2710,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             var formatB = BoundaryFormat.systemRenderer
             var planB: OutputPlan?
             if !(probed.systemAtmos && settings.atmosBySystem && !bitstream) {
-                var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
-                                              spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
-                                              dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
-                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid),
-                                      linkFormatRefused: linkFormatRefusedDevices.contains(device.uid))
-                plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
-                plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
-                                                     eligible: mayMatchSixteenBit(plan, item: next, device: device))
-                plan = packed(plan, probed: probed, device: device)
+                var plan = playbackPlan(probed, item: next, device: device, bitstream: bitstream)
                 if let grouped = groupPlan(for: probed, device: device) { plan = grouped }
                 formatB = .plan(plan)
                 planB = plan
@@ -2693,13 +2787,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         guard settings.transitions.avoidsUnmixableModes, plan.mode == .pcm, session.plan.mode == .pcm,
               plan.deviceSampleRate != session.plan.deviceSampleRate else { return nil }
         let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: item)
-        var resampled = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: .fixed(session.plan.deviceSampleRate),
-                                           spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
-                                           dsdToPCMForRoom: settings.convertsDSDForRoom(device), dsdToPCMForTransitions: true,
-                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid),
-                                      linkFormatRefused: linkFormatRefusedDevices.contains(device.uid))
-        resampled.integerSamples = false
-        resampled = packed(resampled, probed: probed, device: device)
+        var resampled = playbackPlan(probed, item: item, device: device, bitstream: bitstream, policy: .fixed(session.plan.deviceSampleRate))
         if let grouped = groupPlan(for: probed, device: device, policy: .fixed(session.plan.deviceSampleRate)) { resampled = grouped }
         guard resampled.mode == .pcm, session.plan.isDeviceCompatible(with: resampled) else { return nil }
         return resampled
@@ -2770,16 +2858,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             let probed = try SourceOpener.probe(prepareFile(next), area: next.sacdArea, dvd: next.dvd, audioStream: next.audioStream, ac4Rates: ac4Rates(next, device), estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects, sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device), iamfMixID: next.iamfMixID, decodeDolbyE: settings.dolbyE)
             let bitstream = settings.bitstreamDeviceUIDs.contains(device.uid) && canBitstream(probed, item: next)
             guard !(probed.systemAtmos && settings.atmosBySystem && !bitstream) else { return skipFades(session) }
-            var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities, policy: ratePolicy(for: device),
-                                          spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
-                                          dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                          dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
-                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid),
-                                      linkFormatRefused: linkFormatRefusedDevices.contains(device.uid))
-            plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
-            plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
-                                                 eligible: mayMatchSixteenBit(plan, item: next, device: device))
-            plan = packed(plan, probed: probed, device: device)
+            var plan = playbackPlan(probed, item: next, device: device, bitstream: bitstream)
             if let grouped = groupPlan(for: probed, device: device) { plan = grouped }
             if !session.plan.isDeviceCompatible(with: plan),
                let resampled = resampledToSession(plan, probed: probed, item: next, device: device, session: session) { plan = resampled }
@@ -2957,17 +3036,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                     nrt_context_set_draining(session.context, true)
                     return
                 }
-                var plan = FormatPlanner.plan(source: probed.format, device: device.planningCapabilities,
-                                              policy: ratePolicy(for: device),
-                                              spatial: settings.spatialMode(for: device), bitstream: bitstream, spatializeStereo: settings.spatializesStereo(for: device),
-                                              dsdToPCMForRoom: settings.convertsDSDForRoom(device),
-                                              dsdToPCMForTransitions: settings.transitions.avoidsUnmixableModes,
-                                      trueHDRefused: trueHDRefusedDevices.contains(device.uid),
-                                      linkFormatRefused: linkFormatRefusedDevices.contains(device.uid))
-                plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
-                plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
-                                                     eligible: mayMatchSixteenBit(plan, item: next, device: device))
-                plan = packed(plan, probed: probed, device: device)
+                var plan = playbackPlan(probed, item: next, device: device, bitstream: bitstream)
                 if let grouped = groupPlan(for: probed, device: device) { plan = grouped }
                 if session.plan.isDeviceCompatible(with: plan) {
                     // Transitions: a gap between the songs is silence written ahead of the next one (DSD silence on
@@ -3052,11 +3121,11 @@ public final class PlaybackEngine: @unchecked Sendable {
             start(next, at: 0, autoplay: true)
             return
         }
-        if let pending {
+        if var pending = pending {
             self.pending = nil
             let startedAt = Date()
             do {
-                try replaceSession(device: pending.device, plan: pending.plan)
+                try openOutput(pending.device, item: pending.item, probed: &pending.probed, plan: &pending.plan)
                 guard let session = self.session else { return }
                 let decoder = try SourceOpener.decoder(for: pending.probed, plan: pending.plan, item: pending.item)
                 let streaming = isStreaming(pending.item)
@@ -3084,6 +3153,10 @@ public final class PlaybackEngine: @unchecked Sendable {
                 // A skip or stop came while the song waited on its share: the command that follows handles it. Nothing failed.
                 log.info("Stopped opening \(pending.item.url.lastPathComponent, privacy: .public) for another command")
                 teardownDecoding()
+            } catch where self.session?.carrier?.encodingFailed == true {
+                failedEncoders.insert(pending.device.uid)
+                teardown(releaseHog: true)
+                start(pending.item, at: 0, autoplay: true)
             } catch {
                 log.error("Next song couldn't start on \(pending.device.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
                 emitFailure(pending.item, error)

@@ -214,7 +214,8 @@ final class OutputSession: @unchecked Sendable {
             if plan.channels > 2, let labels = layout?.channelLabels, labels.count == plan.channels { applyTapMix(ctx, labels: labels) }
             packer = carrier.attach(ring: ring, context: ctx, rate: rate, channels: pack.channels)
             let notice: @Sendable () -> Void = { [formatNotice] in formatNotice.withLock { (noticed: inout Bool) in noticed = true } }
-            let addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
+            let addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate)),
+                             (deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyHogMode))]
                 + DeviceQuery.outputStreams(deviceID).flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
             formatListeners = addresses.compactMap { PropertyListener($0.0, $0.1, queue: Self.formatQueue, notice) }
@@ -392,6 +393,7 @@ final class OutputSession: @unchecked Sendable {
         var addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
             + streams.flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
                                  ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
+        if plan.mode == .bitstream { addresses.append((deviceID, .global(kAudioDevicePropertyHogMode))) }
         if group == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             addresses.append((deviceID, .output(kAudioDevicePropertyPreferredChannelLayout)))
         }
@@ -453,10 +455,14 @@ final class OutputSession: @unchecked Sendable {
     /// AirPods microphone switch changed its rate, a stream's physical format (the bit depth the signal path names)
     /// or the format the I/O proc is handed. The I/O proc would go on sending samples made for the old rate, so the
     /// song plays too fast or too slow while the signal path still names the old format. Reads the device only after
-    /// Core Audio said something changed.
-    func formatChanged() -> Bool {
-        if let carrier { return !carrier.isAlive || formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) && !carrier.stillCarries() }
-        guard formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) else { return false }
+    /// Core Audio said something changed or when rechecking a receiver before reuse.
+    func formatChanged(recheck: Bool = false) -> Bool {
+        if let carrier, !carrier.isAlive { return true }
+        let noticed = formatNotice.withLock { noticed in defer { noticed = false }; return noticed }
+        guard noticed || recheck && (plan.mode == .bitstream || carrier != nil) else { return false }
+        if let carrier { return !carrier.stillCarries() }
+        if simulated != nil { return false }
+        if plan.mode == .bitstream, DeviceControl.hogOwner(deviceID) != getpid() { return true }
         if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             // A stereo preference on a wider interface leaves the discrete route unchanged.
             let current = DeviceQuery.speakerLayout(deviceID).flatMap {
@@ -512,6 +518,15 @@ final class OutputSession: @unchecked Sendable {
             && (integer ? virtual.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0 && virtual.mFormatFlags & kAudioFormatFlagIsFloat == 0
                             && virtual.mBytesPerFrame == 4 * virtual.mChannelsPerFrame
                         : virtual.mFormatFlags & kAudioFormatFlagIsFloat != 0)
+    }
+
+    /// The display on a port can change without removing the Core Audio device or changing its current format.
+    func watchReceiverFormats(_ changed: @escaping @Sendable () -> Void) {
+        for stream in DeviceQuery.outputStreams(deviceID) {
+            if let listener = PropertyListener(stream, .global(kAudioStreamPropertyAvailablePhysicalFormats), queue: Self.formatQueue, changed) {
+                formatListeners.append(listener)
+            }
+        }
     }
 
     private func unwatchFormats() {

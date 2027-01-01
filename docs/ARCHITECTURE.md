@@ -81,7 +81,7 @@ A receiver in Stereo mode can play just substream 0 of a 5.1 stream. It carries 
 
 The position, lyrics, meters and taps follow what is heard: the session's `totalRead` is the carrier's read position mapped back through the encoder's delay and the frames each unit took from the ring, and the meters and taps are delayed by the same lead. The delay is about 60 ms from the worker's render to the I/O proc (encoder look-ahead plus the ready bursts) and 80 to 100 ms with the worker's fill granularity in the engine test.
 
-`TrueHDStreamCheck` measures peak rate, FIFO use, sync spacing and timing. An oversized or unframeable unit stops the stream before the offending burst is sent. The worker bounds each fill and stops after three encoder errors, failed creation attempts or consecutive batches without a burst. The engine reopens the song at the heard position as PCM and suppresses packing for that connection. Native TrueHD remains independent.
+`TrueHDStreamCheck` measures peak rate, FIFO use, sync spacing and timing. An oversized or unframeable unit stops the stream before the offending burst is sent. The worker bounds each fill and stops after three failed creation attempts or three consecutive batches without a burst. An encoding error can leave a unit missing, so the worker discards that batch and stops immediately. The engine reopens the song at the heard position as PCM and suppresses packing for that connection. Native TrueHD remains independent.
 
 ## Integer mode
 
