@@ -392,37 +392,7 @@ public actor TagWriter {
             guard let id = track.id, var t = try Track.fetchOne(db, key: id) else { return }
             let previous = try JSONEncoder().encode(t).base64EncodedString()
             let previousOverride = try Data.fetchOne(db, sql: "SELECT metadata FROM cueTagOverride WHERE trackId = ?", arguments: [id])
-            for (field, value) in edit.fields {
-                let s = value.flatMap { $0.isEmpty ? nil : $0 }
-                let n = s.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
-                switch field {
-                case .title: t.title = s ?? "Track \(t.trackNumber ?? 1)"
-                case .artist: t.artist = s
-                case .album: t.album = s
-                case .albumArtist: t.albumArtist = s
-                case .composer: t.composer = s
-                case .genre: t.genre = s
-                case .releaseDate: t.releaseDate = s; t.year = s.flatMap(MetadataReader.year(from:))
-                case .trackNumber: t.trackNumber = n
-                case .trackTotal: t.trackTotal = n
-                case .discNumber: t.discNumber = n
-                case .discTotal: t.discTotal = n
-                case .compilation: t.compilation = s.map { ["1", "true", "yes"].contains($0.lowercased()) } ?? false
-                case .comment: t.comment = s
-                case .grouping: t.grouping = s
-                case .label: t.label = s
-                case .lyrics: t.lyrics = s
-                case .bpm: t.bpm = n
-                case .rating: t.rating = n
-                case .isrc: t.isrc = s
-                case .titleSort: t.titleSort = s
-                case .artistSort: t.artistSort = s
-                case .albumSort: t.albumSort = s
-                case .albumArtistSort: t.albumArtistSort = s
-                case .musicBrainzReleaseID: t.musicBrainzReleaseID = s
-                case .musicBrainzRecordingID: t.musicBrainzRecordingID = s
-                }
-            }
+            Self.apply(edit.fields, to: &t)
             for (key, value) in edit.custom { t.extraTags[key.uppercased()] = value }
             switch edit.artwork {
             case .replace: t.artworkKey = cover
@@ -430,11 +400,83 @@ public actor TagWriter {
             case nil: break
             }
             var history = TagHistoryEntry(id: nil, trackId: id, editedAt: .now,
-                previous: ["__cueTrack": previous, "__cueOverride": previousOverride?.base64EncodedString() ?? ""], fileBackupPath: nil)
+                previous: ["__cueTrack": previous, "__cueOverride": previousOverride?.base64EncodedString() ?? "",
+                           "__fields": edit.fields.keys.map(\.rawValue).sorted().joined(separator: ",")], fileBackupPath: nil)
             try history.insert(db)
             try t.update(db)
             try db.execute(sql: "INSERT OR REPLACE INTO cueTagOverride (trackId, metadata) VALUES (?, ?)",
                            arguments: [id, try JSONEncoder().encode(t)])
+        }
+    }
+
+    /// Older overrides are whole snapshots. Compare each save to the row just before it,
+    /// so a title edit doesn't freeze the file's genre. Keep an incomplete history intact.
+    static func reapply(_ data: Data, to track: inout Track, in db: Database) throws {
+        let saved = try JSONDecoder().decode(Track.self, from: data)
+        let history = try TagHistoryEntry.fetchCursor(db, sql: """
+            SELECT * FROM tagHistory WHERE trackId = ? AND fileBackupPath IS NULL ORDER BY id DESC
+            """, arguments: [track.id])
+        var after = saved
+        var fields = Set<TagField>(), custom = Set<String>()
+        var artwork = false
+        while let entry = try history.next() {
+            let old = entry.previous
+            guard let raw = old["__cueTrack"].flatMap({ Data(base64Encoded: $0) }),
+                  let before = try? JSONDecoder().decode(Track.self, from: raw),
+                  let previous = old["__cueOverride"] else { break }
+            if let names = old["__fields"] {
+                fields.formUnion(names.split(separator: ",").compactMap { TagField(rawValue: String($0)) })
+            } else {
+                fields.formUnion(TagField.allCases.filter { $0.value(in: before) != $0.value(in: after) })
+            }
+            for key in Set(before.extraTags.keys).union(after.extraTags.keys) where before.extraTags[key] != after.extraTags[key] {
+                custom.insert(key)
+            }
+            artwork = artwork || before.artworkKey != after.artworkKey
+            if previous.isEmpty {
+                apply(Dictionary(uniqueKeysWithValues: fields.map { ($0, $0.value(in: saved)) }), to: &track)
+                for key in custom { track.extraTags[key] = saved.extraTags[key] }
+                if artwork { track.artworkKey = saved.artworkKey }
+                return
+            }
+            guard let bytes = Data(base64Encoded: previous),
+                  let prior = try? JSONDecoder().decode(Track.self, from: bytes) else { break }
+            after = prior
+        }
+        track.copyMetadata(from: saved)
+    }
+
+    private static func apply(_ fields: [TagField: String?], to t: inout Track) {
+        for (field, value) in fields {
+            let s = value.flatMap { $0.isEmpty ? nil : $0 }
+            let n = s.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+            switch field {
+            case .title: t.title = s ?? "Track \(t.trackNumber ?? 1)"
+            case .artist: t.artist = s
+            case .album: t.album = s
+            case .albumArtist: t.albumArtist = s
+            case .composer: t.composer = s
+            case .genre: t.genre = s
+            case .releaseDate: t.releaseDate = s; t.year = s.flatMap(MetadataReader.year(from:))
+            case .trackNumber: t.trackNumber = n
+            case .trackTotal: t.trackTotal = n
+            case .discNumber: t.discNumber = n
+            case .discTotal: t.discTotal = n
+            case .compilation: t.compilation = s.map { ["1", "true", "yes"].contains($0.lowercased()) } ?? false
+            case .comment: t.comment = s
+            case .grouping: t.grouping = s
+            case .label: t.label = s
+            case .lyrics: t.lyrics = s
+            case .bpm: t.bpm = n
+            case .rating: t.rating = n
+            case .isrc: t.isrc = s
+            case .titleSort: t.titleSort = s
+            case .artistSort: t.artistSort = s
+            case .albumSort: t.albumSort = s
+            case .albumArtistSort: t.albumArtistSort = s
+            case .musicBrainzReleaseID: t.musicBrainzReleaseID = s
+            case .musicBrainzRecordingID: t.musicBrainzRecordingID = s
+            }
         }
     }
 

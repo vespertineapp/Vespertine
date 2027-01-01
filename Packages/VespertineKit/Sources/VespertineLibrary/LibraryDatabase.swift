@@ -561,6 +561,14 @@ public final class LibraryDatabase: Sendable {
                     try db.execute(sql: "UPDATE track SET modifiedAt = ? WHERE id = ?", arguments: [saved.modifiedAt, id])
                 }
             }
+            // A sheet without its own genre inherits the file's tags. A library-only
+            // edit may have changed a different field and kept the old genre by accident.
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO metadataRefresh (trackId)
+                SELECT id FROM track WHERE isMissing = 0 AND
+                    (id IN (SELECT trackId FROM cueTagOverride)
+                     OR (cueStartFrame IS NOT NULL AND substr(location, length(filePath) + 1) GLOB '#[0-9]*'))
+                """)
             // A recording previously indexed as Dolby Digital can also carry AC-4.
             try db.execute(sql: """
                 INSERT OR REPLACE INTO metadataRefresh (trackId, inventory)

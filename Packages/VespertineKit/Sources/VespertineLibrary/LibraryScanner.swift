@@ -812,7 +812,7 @@ public actor LibraryScanner {
                     // Library-only edits (CUE tracks, files on read-only shares) outlast the file's own tags.
                     if let data = try Data.fetchOne(db,
                         sql: "SELECT metadata FROM cueTagOverride WHERE trackId = ?", arguments: [existing.id]) {
-                        track.copyMetadata(from: try JSONDecoder().decode(Track.self, from: data))
+                        try TagWriter.reapply(data, to: &track, in: db)
                     }
                     track.isMissing = false
                     try track.update(db)
