@@ -13,18 +13,28 @@ struct HDMIReceiverControls: View {
         let settings = model.settings
         let receiver = model.hdmiReceiver
         let saved = settings.hdmiReceivers[device.uid]
-        Toggle("Show what the receiver gets", isOn: Binding(get: { saved != nil }, set: { enabled in
+        Toggle(isOn: Binding(get: { saved != nil }, set: { enabled in
             if !enabled { receiver.disconnect() }
             settings.hdmiReceivers[device.uid] = enabled ? address : nil
-        }))
-        .font(Typeface.ui(12)).toggleStyle(.switch).controlSize(.mini)
+        })) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Show what the receiver gets").font(Typeface.ui(12))
+                Text("For a Pioneer or Onkyo receiver on this network: the signal path shows what it receives, and its volume is here.")
+                    .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.switch).controlSize(.mini)
         .onAppear { address = saved ?? "" }
 
         if let saved {
             VStack(alignment: .leading, spacing: 6) {
                 switch receiver.state {
-                case .off, .connecting: Text("Connecting…")
-                case .failed(let reason): Text(verbatim: message(reason))
+                case .off, .connecting:
+                    Text("Connecting…")
+                    addressField(saved)
+                case .failed(let reason):
+                    Text(verbatim: message(reason, searched: saved.isEmpty)).fixedSize(horizontal: false, vertical: true)
+                    addressField(saved)
                 case .linked(let status, _):
                     if status.poweredOn == false {
                         Text("Receiver is in standby.")
@@ -38,19 +48,24 @@ struct HDMIReceiverControls: View {
                         Text("Connected")
                     }
                 }
-                HStack {
-                    TextField("Address", text: $address)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit { connect(saved) }
-                    Button(action: { connect(saved) }) {
-                        if saved != address { Text("Connect") } else { Text("Reconnect") }
-                    }
-                }
-                .controlSize(.small)
             }
-            .font(Typeface.ui(11)).foregroundStyle(Palette.text2)
-            .fixedSize(horizontal: false, vertical: true)
+            .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3)
         }
+    }
+
+    /// Only while there is no link: an address to try, or an empty one to search this network again.
+    private func addressField(_ saved: String) -> some View {
+        HStack {
+            TextField("Address", text: $address)
+                .textFieldStyle(.roundedBorder)
+                .onSubmit { connect(saved) }
+            Button(action: { connect(saved) }) {
+                if address.trimmingCharacters(in: .whitespaces).isEmpty { Text("Find Receiver") }
+                else if saved != address { Text("Connect") } else { Text("Reconnect") }
+            }
+        }
+        .font(Typeface.ui(12)).foregroundStyle(Palette.text)
+        .controlSize(.small)
     }
 
     private func connect(_ saved: String) {
@@ -59,13 +74,17 @@ struct HDMIReceiverControls: View {
         else { model.settings.hdmiReceivers[device.uid] = address }
     }
 
-    private func message(_ failure: ReceiverFailure) -> String {
+    private func message(_ failure: ReceiverFailure, searched: Bool) -> String {
         switch failure {
         case .ambiguous: String(localized: "Several receivers match. Enter an address.")
-        case .wrongDevice, .unsupported: String(localized: "Unknown Device")
-        case .busy: String(localized: "it asks to wait before another try")
+        case .unavailable where searched: String(localized: "No receiver found on this network. Enter its address.")
+        case .unavailable: String(localized: "No answer at this address. Check that the receiver is on and on this network.")
+        case .invalidAddress: String(localized: "Enter the receiver’s address on this network, like 192.168.1.20.")
+        case .wrongDevice: String(localized: "The device at this address isn’t this output’s receiver.")
+        case .unsupported: String(localized: "This output’s HDMI name doesn’t say which receiver it is. Pioneer and Onkyo models work.")
+        case .busy: String(localized: "The receiver is busy. Try again in a moment.")
         case .disconnected: String(localized: "The connection was lost.")
-        case .invalidAddress, .unavailable, .invalidReply: String(localized: "Not connected yet.")
+        case .invalidReply: String(localized: "The receiver’s answer couldn’t be read.")
         }
     }
 }
@@ -78,7 +97,7 @@ private struct HDMIReceiverVolume: View {
 
     var body: some View {
         HStack {
-            Text("Receiver volume")
+            Text("Receiver volume").font(Typeface.ui(12)).foregroundStyle(Palette.text)
             BrassSlider(value: Binding(get: { ((preview ?? level) + 82) / 82 }, set: { preview = $0 * 82 - 82 }),
                         relativeDrag: true, accessibilityName: String(localized: "Receiver volume"),
                         accessibilityValueText: { _ in label }, accessibilityStep: 1 / 82,

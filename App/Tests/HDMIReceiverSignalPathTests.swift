@@ -40,4 +40,25 @@ struct HDMIReceiverSignalPathTests {
         path.plan.mode = .dop
         #expect(HDMIReceiverModel.format(path) == nil)
     }
+
+    @Test func lastStepToneFollowsVerdict() {
+        let plan = ReceiverPlan(codec: .dolbyDigitalPlus, rateHz: 48_000, channels: 6)
+        let confirmed = HDMIReceiverModel.step(plan: plan, model: "SC-81", codec: .dolbyDigitalPlus, rateHz: 48_000, channels: 6,
+                                               listeningMode: "Stereo", verdict: .confirmed)
+        #expect(confirmed.title == "Pioneer SC-81 receives Dolby Digital Plus, 48\u{00A0}kHz, 5.1")
+        #expect(confirmed.detail == "Plays it as: Stereo")
+        #expect(confirmed.value == "confirmed" && confirmed.tone == .good)
+
+        let different = HDMIReceiverModel.step(plan: plan, model: "TX-NR717", codec: .pcm, rateHz: 48_000, channels: 2,
+                                               listeningMode: nil, verdict: .different)
+        #expect(different.title == "Onkyo TX-NR717 receives PCM, 48\u{00A0}kHz, Stereo")
+        #expect(different.detail == "Vespertine sent Dolby Digital Plus, 48\u{00A0}kHz, 5.1.")
+        #expect(different.value == "different" && different.tone == .changed)
+
+        // Before lock, or with fields missing, nothing is claimed either way.
+        let unknown = HDMIReceiverModel.step(plan: plan, model: "SC-81", codec: .dolbyDigitalPlus, rateHz: nil, channels: 6,
+                                             listeningMode: nil, verdict: .unknown)
+        #expect(unknown.title == "Pioneer SC-81 receives Dolby Digital Plus, 5.1")
+        #expect(unknown.value.isEmpty && unknown.tone == .plain)
+    }
 }

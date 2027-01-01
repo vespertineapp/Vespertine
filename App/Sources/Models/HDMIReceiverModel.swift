@@ -90,27 +90,48 @@ final class HDMIReceiverModel {
         guard route?.uid == path.deviceUID, let plan, Self.format(path) == plan,
               case .linked(let status, let verdict) = state, status.poweredOn == true,
               status.hasSignal, let model = status.model, let codec = status.inputCodec else { return nil }
+        return Self.step(plan: plan, model: model, codec: codec, rateHz: status.rateHz, channels: status.channelsIn,
+                         listeningMode: status.listeningMode, verdict: verdict)
+    }
+
+    /// The signal path's last step. A match reads like the untouched steps before it (brass), a difference like a
+    /// step that changes the signal (copper); until the receiver has locked, neither is claimed.
+    static func step(plan: ReceiverPlan, model: String, codec: ReceiverCodec, rateHz: Int?, channels: Int?,
+                     listeningMode: String?, verdict: ReceiverVerdict) -> SignalPathView.Step {
         let brand: String
         if model.hasPrefix("TX-") || model.hasPrefix("PR-") { brand = "Onkyo" }
         else if model.hasPrefix("D") { brand = "Integra" }
         else { brand = "Pioneer" }
         let name = "\(brand) \(model)"
-        let received = Self.description(codec, status.rateHz, status.channelsIn)
+        let received = Self.description(codec, rateHz, channels)
         var details = [String]()
         if verdict == .different {
             let sent = Self.description(plan.codec, plan.rateHz, plan.channels)
             details.append(String(localized: "Vespertine sent \(sent)."))
         }
-        if let mode = status.listeningMode {
-            details.append(String(localized: "Plays it as: \(mode)"))
+        if let listeningMode {
+            details.append(String(localized: "Plays it as: \(listeningMode)"))
         }
-        return .init(title: String(localized: "\(name) receives \(received)"),
-                     detail: details.joined(separator: " "), value: verdict == .confirmed ? "✓" : "")
+        let value: String
+        let tone: SignalPathView.Step.Tone
+        switch verdict {
+        case .confirmed:
+            value = String(localized: "confirmed", comment: "Signal path: the receiver reports the format Vespertine sent")
+            tone = .good
+        case .different:
+            value = String(localized: "different", comment: "Signal path: the receiver reports another format than Vespertine sent")
+            tone = .changed
+        case .unknown:
+            value = ""
+            tone = .plain
+        }
+        return .init(title: String(localized: "\(name) receives \(received)"), detail: details.joined(separator: " "), value: value, tone: tone)
     }
 
     private static func description(_ codec: ReceiverCodec, _ hz: Int?, _ count: Int?) -> String {
         var fields = [codec.rawValue]
-        if let hz { fields.append("\(SampleRate.format(Double(hz))) kHz") }
+        // A no-break space: the rate never wraps away from its unit in the narrow inspector.
+        if let hz { fields.append("\(SampleRate.format(Double(hz)))\u{00A0}kHz") }
         if let count { fields.append(ChannelLayouts.name(channels: count)) }
         return fields.joined(separator: ", ")
     }
