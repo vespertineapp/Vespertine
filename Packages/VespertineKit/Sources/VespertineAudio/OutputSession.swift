@@ -707,14 +707,22 @@ public enum DeviceControl {
     /// `exactChannels`: bitstream. Its words go out on two channels, and an HDMI receiver reads an IEC 61937 burst
     /// (Dolby, DTS) only from a two-channel signal: sent inside an eight-channel link left over from a surround song, it was
     /// taken as PCM and played as hiss. So the link is set to exactly that many channels when the device offers it.
+    /// `narrowOnRateChange`: stereo or mono to an HDMI receiver. PCM keeps the width it finds so that songs at the same rate
+    /// don't renegotiate the link (a receiver takes a second or two to lock, and on some links each new lock can start the
+    /// channels in another order). When the rate changes the link renegotiates anyway: then stereo goes out on two channels,
+    /// not inside the eight a surround song left, so the receiver treats it as stereo and its stereo modes apply. Songs at the
+    /// same rate keep the eight-channel link: narrowing there would add a renegotiation of its own.
     static func bestPhysicalFormat(_ available: [AudioStreamRangedDescription], rate: Double, channels: Int, bitDepth: Int,
-                                   current: AudioStreamBasicDescription?, exactChannels: Bool = false) -> AudioStreamBasicDescription? {
+                                   current: AudioStreamBasicDescription?, exactChannels: Bool = false,
+                                   narrowOnRateChange: Bool = false) -> AudioStreamBasicDescription? {
         let candidates = available.filter {
             $0.mFormat.mFormatID == kAudioFormatLinearPCM
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                 && $0.mFormat.mChannelsPerFrame >= channels
         }
-        let wantedChannels = exactChannels ? UInt32(max(channels, 0)) : max(current?.mChannelsPerFrame ?? 0, UInt32(max(channels, 0)))
+        let renegotiates = current.map { abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM } ?? true
+        let wantedChannels = exactChannels || (narrowOnRateChange && renegotiates) ? UInt32(max(channels, 0))
+            : max(current?.mChannelsPerFrame ?? 0, UInt32(max(channels, 0)))
         func score(_ r: AudioStreamRangedDescription) -> Int {
             var s = 0
             if r.mFormat.mFormatFlags & kAudioFormatFlagIsSignedInteger != 0 { s += 1000 }
@@ -736,10 +744,11 @@ public enum DeviceControl {
 
     /// Puts one stream in `bestPhysicalFormat` (if it isn't already) and waits for the hardware to report it. A refusal is logged,
     /// not thrown: the stream then plays in the format it had, and the path says so from what is read back.
-    static func applyBestPhysicalFormat(stream: AudioStreamID, rate: Double, channels: Int, bitDepth: Int, exactChannels: Bool = false) {
+    static func applyBestPhysicalFormat(stream: AudioStreamID, rate: Double, channels: Int, bitDepth: Int, exactChannels: Bool = false,
+                                        narrowOnRateChange: Bool = false) {
         let current = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription())
         guard let best = bestPhysicalFormat(DeviceQuery.physicalFormats(stream), rate: rate, channels: channels, bitDepth: bitDepth, current: current,
-                                            exactChannels: exactChannels),
+                                            exactChannels: exactChannels, narrowOnRateChange: narrowOnRateChange),
               !(current.map { isSameFormat($0, best) } ?? false) else { return }
         do {
             try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), best)
@@ -823,8 +832,12 @@ public enum DeviceControl {
             return
         }
         if streams.count == 1, let stream = streams.first {
+            // Stereo and mono PCM to an HDMI or DisplayPort receiver: two channels when the link renegotiates anyway.
+            let transport = (try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0
+            let receiverLink = transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort
             applyBestPhysicalFormat(stream: stream, rate: rate, channels: plan.deviceChannels, bitDepth: plan.physicalBitDepth,
-                                    exactChannels: plan.mode == .bitstream)
+                                    exactChannels: plan.mode == .bitstream,
+                                    narrowOnRateChange: receiverLink && plan.mode == .pcm && plan.deviceChannels <= 2)
         }
 
         try setNominalRate(rate, on: device)

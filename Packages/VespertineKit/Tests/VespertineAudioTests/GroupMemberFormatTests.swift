@@ -95,4 +95,25 @@ struct BitstreamLinkTests {
         let pcm = try #require(DeviceControl.bestPhysicalFormat(Self.receiver(), rate: 48_000, channels: 2, bitDepth: 24, current: eight))
         #expect(pcm.mChannelsPerFrame == 8)
     }
+
+    @Test("Stereo to a receiver after a surround song: the same rate keeps the eight-channel link, a new rate goes to two channels")
+    func stereoAfterSurround() throws {
+        var eight = Self.receiver().first { $0.mFormat.mChannelsPerFrame == 8 && $0.mFormat.mBitsPerChannel == 24 }!.mFormat
+        eight.mSampleRate = 48_000
+        // Same rate: no renegotiation, as before (a new lock costs a second or two, and can start the channels out of order).
+        let same = try #require(DeviceControl.bestPhysicalFormat(Self.receiver(), rate: 48_000, channels: 2, bitDepth: 24, current: eight,
+                                                                 narrowOnRateChange: true))
+        #expect(same.mChannelsPerFrame == 8 && same.mBitsPerChannel == 24)
+        // Another rate: the link renegotiates anyway, so stereo goes out as stereo.
+        let other = try #require(DeviceControl.bestPhysicalFormat(Self.receiver(), rate: 192_000, channels: 2, bitDepth: 24, current: eight,
+                                                                  narrowOnRateChange: true))
+        #expect(other.mChannelsPerFrame == 2 && other.mBitsPerChannel == 24 && other.mSampleRate == 192_000)
+        // Nothing known about the link, or the link left in an encoded format: two channels.
+        #expect(try #require(DeviceControl.bestPhysicalFormat(Self.receiver(), rate: 48_000, channels: 2, bitDepth: 24, current: nil,
+                                                              narrowOnRateChange: true)).mChannelsPerFrame == 2)
+        // Surround is unaffected, and other devices keep the width they have whatever the rate.
+        #expect(try #require(DeviceControl.bestPhysicalFormat(Self.receiver(), rate: 192_000, channels: 6, bitDepth: 24, current: eight,
+                                                              narrowOnRateChange: false)).mChannelsPerFrame == 8)
+        #expect(try #require(DeviceControl.bestPhysicalFormat(Self.receiver(), rate: 192_000, channels: 2, bitDepth: 24, current: eight)).mChannelsPerFrame == 8)
+    }
 }
