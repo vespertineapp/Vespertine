@@ -58,7 +58,7 @@ ${install}
 
 The public download does not include Bedhold, local rendering of supported TrueHD Atmos objects, Eclipsa Audio (IAMF), expanded receiver passthrough (mtat, listed Dolby links and raw or Matroska DTS cores) or Keep speakers in place (TrueHD packing).
 
-[Receiver and DAC tests](${links.receivers}) used test builds before the final 1.5 output fixes. The Onkyo TX-NR717 and Pioneer SC-81 recognized Dolby Digital, Dolby Digital Plus and TrueHD over HDMI. The Pioneer SC-81 matched 18 of 18 inputs in each of three settings and 60 of 60 random changes with packing enabled. The FiiO KA15 matched PCM rates from 44.1 to 768 kHz and ran the DoP carriers for DSD64, DSD128 and DSD256 over USB.
+[Receiver and DAC tests](${links.receivers}) used 1.5 test builds. The Onkyo TX-NR717 and Pioneer SC-81 recognized Dolby Digital, Dolby Digital Plus and TrueHD over HDMI. The Pioneer SC-81 matched 18 of 18 inputs in each of three settings and 60 of 60 random changes, both with packing enabled and with it disabled. The FiiO KA15 matched PCM rates from 44.1 to 768 kHz and ran the DoP carriers for DSD64, DSD128 and DSD256 over USB.
 
 ## What it does
 

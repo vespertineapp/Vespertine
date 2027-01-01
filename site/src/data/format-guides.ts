@@ -236,7 +236,7 @@ const truehd: FormatGuide = {
     items: [
       'The current release plays the channel bed of TrueHD Atmos and DTS:X. Local rendering of supported TrueHD Atmos objects arrives in 1.5.',
       'DTS-HD Master Audio can’t be sent to a receiver untouched; it is decoded on the Mac and sent as PCM.',
-      `<a href="${links.receivers}">Both receivers recognized TrueHD in 1.5 test builds</a> before the final output fixes. The Onkyo display and light showed TrueHD. The Pioneer reported TrueHD 5.1 at 44.1, 48, 96 and 192 kHz.`,
+      `<a href="${links.receivers}">Both receivers recognized TrueHD in 1.5 test builds</a>. The Onkyo display and light showed TrueHD. The Pioneer reported TrueHD 5.1 at 44.1, 48, 96 and 192 kHz.`,
       'Blu-ray transport files play as single files: no disc menus, no playlists. Hardware confirmation for these containers is pending.',
       `An earlier Onkyo test captured the samples at the Mac. The Pioneer tests use the receiver’s input report and a microphone at the left earcup. Multichannel USB DACs are untested. <a href="${links.dacReport}">Reports are welcome</a>.`,
       'Vespertine is not made, certified or endorsed by Dolby or DTS.',
@@ -475,9 +475,9 @@ const surround: FormatGuide = {
   limits: {
     title: 'Limits, stated plainly',
     items: [
-      `In <a href="${links.receivers}">tests before the final 1.5 output fixes</a>, the Onkyo played 5.1 in the right speakers on 5 of 12 PCM starts and 13 of 13 starts with TrueHD encoded in advance. On the Pioneer, 24-bit PCM swapped left and right on 10 of 36 starts. Packed stereo kept both channels in place on all 36.`,
+      `In <a href="${links.receivers}">tests of 1.5 builds</a>, the Onkyo played 5.1 in the right speakers on 5 of 12 PCM starts and 13 of 13 starts with TrueHD encoded in advance. On the Pioneer, 24-bit PCM swapped left and right on 10 of 36 starts. Packed stereo kept both channels in place on all 36.`,
       'Keep speakers in place arrives in 1.5. It packs eligible PCM into TrueHD with a speaker map. On the Pioneer, packed 5.1 at 176.4 and 192 kHz played at 88.2 and 96 kHz. A 7.1 file stayed PCM. A matched 16-bit stereo request bypasses packing.',
-      `The Pioneer matched the expected link and input after <a href="${links.receivers}#switching-tracks-and-seeking">60 of 60 random track changes</a> with packing enabled. This test did not run with packing disabled. A separate timing test measured 0.0 ms of drift across 105 sweeps in 312 seconds.`,
+      `The Pioneer matched the expected link and input after <a href="${links.receivers}#switching-tracks-and-seeking">60 of 60 random track changes</a> with packing enabled, and again with it disabled. A separate timing test measured 0.0 ms of drift across 105 sweeps in 312 seconds.`,
       `Multichannel USB DACs remain untested. <a href="${links.dacReport}">Reports are welcome</a>.`,
       'On the Onkyo, 384 and 768 kHz files were resampled to 192 kHz, its highest rate, and badged RESAMPLED.',
       'Vespertine folds 7.1 down on a six-channel output. With eight HDMI slots and 5.1 speakers, check how the receiver mixes the back channels.',

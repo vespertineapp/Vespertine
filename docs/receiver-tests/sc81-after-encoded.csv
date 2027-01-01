@@ -1,0 +1,13 @@
+encoded_before,then,link,link_khz,link_channels,link_bits,mac_channel_order
+TrueHD Atmos damaged objects.thd,AC-4 5.1 voices.mp4,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+TrueHD Atmos damaged objects.thd,Calibration 5.1 48.flac,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+TrueHD Atmos damaged objects.thd,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,L R LFE C Ls Rs Lrs Rrs
+TrueHD 5.1 48.mka,AC-4 5.1 voices.mp4,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+TrueHD 5.1 48.mka,Calibration 5.1 48.flac,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+TrueHD 5.1 48.mka,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,L R LFE C Ls Rs Lrs Rrs
+Dolby Digital 5.1.ac3,AC-4 5.1 voices.mp4,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+Dolby Digital 5.1.ac3,Calibration 5.1 48.flac,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+Dolby Digital 5.1.ac3,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,L R LFE C Ls Rs Lrs Rrs
+Dolby Digital Plus 5.1.ec3,AC-4 5.1 voices.mp4,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+Dolby Digital Plus 5.1.ec3,Calibration 5.1 48.flac,lpcm,48,8,24,L R LFE C Ls Rs Lrs Rrs
+Dolby Digital Plus 5.1.ec3,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,L R LFE C Ls Rs Lrs Rrs

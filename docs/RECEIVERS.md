@@ -2,7 +2,7 @@
 
 **The Onkyo TX-NR717 and Pioneer SC-81 both recognized Dolby Digital, Dolby Digital Plus and TrueHD over HDMI.** The Pioneer also identified DTS from raw and Matroska files. On USB, the FiiO KA15 matched every PCM rate tested, from 44.1 to 768 kHz, and ran at all three DoP carrier rates for DSD64 through DSD256.
 
-These runs used **Vespertine 1.5 test builds** from before the last output fixes. The [device notes](DEVICES.md) also record earlier tests.
+These runs used **Vespertine 1.5 test builds**. The Onkyo results are from December 31. The Pioneer and the KA15 were tested again on January 1, 2027, with the later output fixes. The [device notes](DEVICES.md) also record earlier tests.
 
 **Passthrough** sends the file’s compressed audio to the receiver. **Keep speakers in place** arrives in 1.5 and is off by default. It packs eligible PCM into a new TrueHD stream with a speaker map. The encoder preserves the rendered 24-bit samples after processing and any rate conversion. We tested this option on the Pioneer. The Onkyo trials used TrueHD files encoded ahead of time.
 
@@ -26,7 +26,7 @@ The receiver advertised PCM and one compressed link to macOS, `mtat` at 768 kHz 
 
 ## Pioneer SC-81
 
-**Build 1.5.0 (105) matched the expected input on 18 of 18 files in each of three passes.** The receiver reported the format, sample rate and input channels. These readings do not establish where a sound was heard.
+**Build 1.5.0 (105) matched the expected input on 18 of 18 files in each of three passes.** The receiver reported the format, sample rate and input channels. These readings do not establish where a sound was heard. **Build 110 repeated all 54 readings on January 1 and every one was the same** ([data](receiver-tests/sc81-110.csv)).
 
 Each cell shows **what Vespertine sent → what the receiver reported**, in kHz. “Original” means passthrough of the file’s named codec. “Packed” means PCM encoded as TrueHD. PCM used eight HDMI slots, including for 5.1. File labels are shortened. The [54 readings](receiver-tests/sc81-105.csv) include link clocks, word sizes and channel labels. In the CSV, `on` means passthrough on and packing off, `pack` means both on, and `off` means passthrough and packing off.
 
@@ -57,7 +57,9 @@ Each cell shows **what Vespertine sent → what the receiver reported**, in kHz.
 
 ### Switching tracks and seeking
 
-- **60 of 60** random track-change cycles with packing enabled ended with the expected Mac link and receiver input. Each cycle switched rapidly between files before settling on one. The [settled readings](receiver-tests/sc81-changes.csv) matched the packing pass above. Median lock time was 0.8 seconds and the longest was 6.7 seconds. The packing-off run did not take place.
+- **60 of 60** random track-change cycles with packing enabled ended with the expected Mac link and receiver input. Each cycle switched rapidly between files before settling on one. The [settled readings](receiver-tests/sc81-changes.csv) matched the packing pass above. Median lock time was 0.8 seconds and the longest was 6.7 seconds. On January 1 the same test passed **60 of 60** with packing enabled (build 111) and **60 of 60** with packing disabled (build 110), again with the receiver muted. In those runs the longest lock took 1.7 seconds ([both runs](receiver-tests/sc81-changes-jan1.csv)).
+- **Surround after an encoded song.** The rerun found a fault in the 1.5 test builds. While an encoded format plays, macOS can report the HDMI speakers without names. Build 109 then sent the next 5.1 song in six slots in the file’s order, which put the center and subwoofer channels in each other’s slots. From build 110 the song goes out in the receiver’s own eight-slot order: **12 of 12** 5.1 songs, each started after a Dolby Digital, Dolby Digital Plus or TrueHD song ([layouts on the Mac](receiver-tests/sc81-after-encoded.csv)).
+- **A receiver with a new identity.** macOS identified the Pioneer differently on January 1 because the picture size it passes on from its TV had changed. Build 110 kept the passthrough switch set for it the day before, and Dolby Digital, Dolby Digital Plus, DTS and TrueHD still went out encoded.
 - The [timing test](receiver-tests/sc81-soak.csv) measured 105 sweeps spaced 3.0000 seconds apart, with 0.0 ms of measured drift over 312 seconds.
 - With **Stageweft** built into a separate test build, [22 AC-4 IMS stereo tracks](receiver-tests/sc81-stageweft.csv) played at 48 kHz. The app logged zero underruns and zero concealed frames at startup and after all 44 seeks, to 75 and 20 seconds on each track. The receiver was muted. The counters measure playback continuity. Nobody listened during this run.
 
@@ -94,7 +96,7 @@ The [USB readback](receiver-tests/ka15.csv) shows the stereo carrier running und
 | pcm-768000-32.wav | 32-bit PCM | Running at 768 kHz, 32-bit |
 | pcm-96000-32f.wav | 32-bit float PCM | Running at 96 kHz, 32-bit |
 
-All ten sample rates from 44.1 to 768 kHz matched their files. In a separate run, **20 of 20** random changes among 13 PCM and DSD files ended at the right rate.
+All ten sample rates from 44.1 to 768 kHz matched their files. In a separate run, **20 of 20** random changes among 13 PCM and DSD files ended at the right rate. Build 109 repeated the test on January 1 with [17 files](receiver-tests/ka15-109.csv) and **40 of 40** random changes ended at the right rate. Pausing, resuming and seeking in DSD64, DSD128 and PCM logged no underruns.
 
 ## Scope and repeat checks
 

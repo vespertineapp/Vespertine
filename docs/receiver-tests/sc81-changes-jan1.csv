@@ -1,0 +1,121 @@
+run,cycle,as_expected,lock_seconds,file,link,link_khz,link_channels,link_bits,receiver,receiver_khz,input_channels
+pack,0,yes,0.4,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,1,yes,1.1,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+pack,2,yes,0.7,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+pack,3,yes,1.0,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+pack,4,yes,0.7,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,5,yes,0.6,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+pack,6,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+pack,7,yes,0.7,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,8,yes,0.4,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+pack,9,yes,0.7,pcm-176400.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,10,yes,0.7,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,11,yes,0.7,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,12,yes,0.0,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,13,yes,0.1,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,14,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+pack,15,yes,1.0,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+pack,16,yes,0.8,DTS 5.1.mka,cac3,48,2,16,DTS,48,L C R SL SR LFE
+pack,17,yes,0.7,pcm-176400.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,18,yes,1.0,DTS 5.1.mka,cac3,48,2,16,DTS,48,L C R SL SR LFE
+pack,19,yes,1.0,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+pack,20,yes,1.0,pcm-88200.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,21,yes,0.7,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,22,yes,0.4,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,23,yes,1.0,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+pack,24,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+pack,25,yes,0.4,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+pack,26,yes,0.4,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+pack,27,yes,0.8,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+pack,28,yes,0.8,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+pack,29,yes,0.7,pcm-88200.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,30,yes,0.7,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+pack,31,yes,0.4,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,32,yes,0.7,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,33,yes,0.7,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,34,yes,0.7,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,35,yes,0.7,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,36,yes,1.0,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,37,yes,0.7,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,38,yes,1.0,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+pack,39,yes,0.7,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,40,yes,0.7,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+pack,41,yes,0.7,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+pack,42,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+pack,43,yes,1.0,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,44,yes,0.7,pcm-176400.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+pack,45,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+pack,46,yes,0.4,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,47,yes,0.7,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,48,yes,0.5,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+pack,49,yes,0.4,AC-4 5.1 voices.mp4,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,50,yes,0.8,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,51,yes,0.7,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,52,yes,1.0,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,53,yes,0.1,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+pack,54,yes,0.7,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,55,yes,0.7,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,56,yes,0.7,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+pack,57,yes,0.1,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,58,yes,0.7,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+pack,59,yes,0.7,pcm-176400.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+on,0,yes,0.8,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,1,yes,0.7,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,2,yes,1.0,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+on,3,yes,0.7,FLAC 5.1 96.flac,lpcm,96,8,24,PCM,96,L C R SL SR SBL SBR LFE
+on,4,yes,0.7,AC-4 5.1 voices.mp4,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,5,yes,1.3,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,PCM,44.1,L C R SL SR SBL SBR LFE
+on,6,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+on,7,yes,0.5,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,8,yes,0.7,AC-4 5.1 voices.mp4,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,9,yes,1.0,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,10,yes,0.7,DTS 5.1.mka,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,11,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+on,12,yes,0.4,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,PCM,44.1,L C R SL SR SBL SBR LFE
+on,13,yes,0.1,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,14,yes,0.7,DSD64 5.1.dsf,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+on,15,yes,0.7,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+on,16,yes,0.8,pcm-176400.flac,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+on,17,yes,0.9,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+on,18,yes,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+on,19,yes,0.7,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,20,yes,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+on,21,yes,0.7,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,22,yes,0.7,pcm-192000.flac,lpcm,192,8,24,PCM,192,L C R SL SR SBL SBR LFE
+on,23,yes,0.7,pcm-176400.flac,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+on,24,yes,0.8,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+on,25,yes,0.7,DTS 5.1.mka,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,26,yes,0.1,Calibration 5.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,27,yes,0.7,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+on,28,yes,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+on,29,yes,0.8,pcm-192000.flac,lpcm,192,8,24,PCM,192,L C R SL SR SBL SBR LFE
+on,30,yes,0.1,Calibration 5.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,31,yes,0.4,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+on,32,yes,0.7,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,33,yes,0.4,DSD64 5.1.dsf,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+on,34,yes,0.7,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,35,yes,0.7,DSD64 5.1.dsf,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+on,36,yes,0.5,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,37,yes,1.7,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,38,yes,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+on,39,yes,0.3,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+on,40,yes,0.7,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,41,yes,1.0,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+on,42,yes,0.7,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,PCM,44.1,L C R SL SR SBL SBR LFE
+on,43,yes,1.0,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,44,yes,0.8,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,45,yes,0.7,AC-4 5.1 voices.mp4,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,46,yes,1.0,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+on,47,yes,0.8,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+on,48,yes,0.5,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,PCM,44.1,L C R SL SR SBL SBR LFE
+on,49,yes,0.7,DSD64 5.1.dsf,lpcm,176.4,8,24,PCM,176.4,L C R SL SR SBL SBR LFE
+on,50,yes,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+on,51,yes,0.8,Calibration 5.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,52,yes,0.8,FLAC 5.1 96.flac,lpcm,96,8,24,PCM,96,L C R SL SR SBL SBR LFE
+on,53,yes,0.8,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+on,54,yes,0.1,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+on,55,yes,0.7,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+on,56,yes,0.7,FLAC 5.1 44.1.flac,lpcm,44.1,8,24,PCM,44.1,L C R SL SR SBL SBR LFE
+on,57,yes,0.7,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+on,58,yes,0.7,pcm-88200.flac,lpcm,88.2,8,24,PCM,88.2,L C R SL SR SBL SBR LFE
+on,59,yes,0.7,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
