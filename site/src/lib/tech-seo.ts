@@ -30,8 +30,8 @@ export const bedholdCode = {
 export const ac4Code = {
   '@type': 'SoftwareSourceCode',
   '@id': projectIds.ac4,
-  name: 'Vespertine AC-4',
-  alternateName: 'Vespertine AC-4 Decoder',
+  name: 'Stageweft',
+  alternateName: 'Vespertine AC-4',
   description: 'An independent AC-4 decoder and speaker renderer written from the published ETSI TS 103 190 standard, with a C11 interface, a C++20 engine, a Swift package and the ac4 command line.',
   url: `${SITE}${techPaths.ac4}`,
   codeRepository: repos.ac4,
@@ -41,5 +41,5 @@ export const ac4Code = {
   version: '0.1.0',
   datePublished: released,
   author: { '@id': ids.author },
-  keywords: 'AC-4 decoder, open-source AC-4 decoder, ETSI TS 103 190, A-JOC, Dolby Atmos, object audio renderer',
+  keywords: 'Stageweft, AC-4 decoder, open-source AC-4 decoder, ETSI TS 103 190, A-JOC, Dolby Atmos, object audio renderer',
 };

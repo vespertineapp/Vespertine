@@ -1,5 +1,5 @@
 ---
-// /technology/ac-4-decoder/ (English only): Vespertine AC-4, an independent decoder written from the ETSI standard.
+// /technology/ac-4-decoder/ (English only): Stageweft, an independent decoder written from the ETSI standard.
 // Words: src/data/technology.ts (`ac4`); numbers and limits as in the project's README and docs/limits.md.
 // Not translated, so it has no language menu and no hreflang beyond English.
 import '../styles/technology.css';
@@ -30,7 +30,6 @@ const jsonLd = innerGraph({
   about: { '@id': projectIds.ac4 },
   extra: [ac4Code],
 });
-const [h1a, h1b] = ['An open-source ', 'AC-4 decoder.'];
 ---
 <Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="ac4" ogAlt={c.ogAlt} jsonLd={jsonLd}>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,11 +39,11 @@ const [h1a, h1b] = ['An open-source ', 'AC-4 decoder.'];
     <div class="grain" aria-hidden="true"></div>
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="eyebrow"><a href={techPaths.index} class="crumb">Technology</a> · Vespertine AC-4</p>
-      <h1 class="page-title">{h1a}<span class="nowrap">{h1b}</span></h1>
+      <p class="eyebrow"><a href={techPaths.index} class="crumb">Technology</a> · {c.eyebrow}</p>
+      <h1 class="page-title">{c.h1}</h1>
       <p class="page-lede" set:html={c.lede} />
       <div class="guide__cta" data-placement="ac4-hero">
-        <GitHubButton lang="en" label="Vespertine AC-4 on GitHub" href={repos.ac4} />
+        <GitHubButton lang="en" label="Stageweft on GitHub" href={repos.ac4} />
         <a class="btn btn--text" href="#start">Quick start <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="ac4-figure">
@@ -66,13 +65,14 @@ const [h1a, h1b] = ['An open-source ', 'AC-4 decoder.'];
       <p>{c.what.lead}</p>
       <div class="table table--stack">
         <table>
-          <caption class="sr-only">What Vespertine AC-4 decodes, and what was checked on recordings</caption>
+          <caption class="sr-only">What Stageweft decodes and what was checked on recordings</caption>
           <thead><tr><th scope="col">Area</th><th scope="col">Decoder paths</th><th scope="col">Checked on recordings</th></tr></thead>
           <tbody>
             {c.what.rows.map(([a, b, r]) => <tr><th scope="row">{a}</th><td data-label="Decoder paths">{b}</td><td data-label="Checked on recordings">{r}</td></tr>)}
           </tbody>
         </table>
       </div>
+      <p class="note" set:html={c.what.readerTest} />
     </section>
 
     <section class="press-block" aria-labelledby="close-title">
@@ -100,11 +100,12 @@ const [h1a, h1b] = ['An open-source ', 'AC-4 decoder.'];
       <p class="tech-code-lead" set:html={c.use.cli} />
       <CodeBlock code={ac4Cli} lang="sh" label="The ac4 command" />
       <p class="tech-code-lead" set:html={c.use.c} />
-      <CodeBlock code={ac4C} lang="c" label="Open, describe, decode, route" />
+      <CodeBlock code={ac4C} lang="c" label="Open an MP4 presentation by ID" />
+      <p set:html={c.use.worker} />
       <p class="tech-code-lead" set:html={c.use.swift} />
       <CodeBlock code={ac4Swift} lang="swift" label="A preview from the middle" />
       <div class="guide__cta">
-        <GitHubButton lang="en" label="Vespertine AC-4 on GitHub" href={repos.ac4} />
+        <GitHubButton lang="en" label="Stageweft on GitHub" href={repos.ac4} />
       </div>
       <p class="links" style="margin-top:22px">{c.use.more.map((l) => <a href={l.href}>{l.text} <span class="ext-arrow" aria-hidden="true">↗</span></a>)}</p>
     </section>

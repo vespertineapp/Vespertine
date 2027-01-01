@@ -98,7 +98,7 @@ final class ProbedSource: @unchecked Sendable {
         if let joc = pcm as? JOCDecoder { return joc.sceneLayout == layout }
         guard let decoder = pcm as? AC4Decoder else { return true }
         if decoder.ims != 0 && decoder.estimateIMS != estimateIMS { return false }
-        return (decoder.objects == 0 && decoder.ims != 3) || decoder.sceneLayout == layout
+        return (!decoder.rendersObjects && decoder.ims != 3) || decoder.sceneLayout == layout
     }
     var iamfOutput: IAMFOutput? { (pcm as? IAMFDecoder)?.output }
     var systemAtmos: Bool { format.canUseSystemAtmos }
@@ -277,7 +277,7 @@ enum SourceOpener {
             let picked = AC4Presentations.presentation(forStream: audioStream)
             let decoder = AC4Decoder(url: url, estimateIMS: estimateIMS, sceneLayout: sceneLayout, presentation: picked)
             let carrier = AC4CarrierDecoder(url: url, rates: ac4Rates)
-            do { try decoder.open() } catch {
+            do { try decoder.open() } catch is CancellationError { throw CancellationError() } catch {
                 guard let carrier, picked == nil else { throw error }
                 var format = DolbyAC4.format(of: url) ?? SourceFormat(encoding: .lossy, codec: DolbyAC4.codecName,
                     sampleRate: carrier.baseRate, bitDepth: nil, channels: 0)
@@ -286,8 +286,8 @@ enum SourceOpener {
                 return ProbedSource(url: url, format: format, decoderName: DolbyAC4.codecName, pcm: nil, dsd: nil, ac4Carrier: carrier, ac4Rates: ac4Rates)
             }
             let f = decoder.processingFormat
-            let objects = decoder.objects > 0
-            var format = SourceFormat(encoding: .lossy, codec: objects ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
+            let codec = decoder.codec
+            var format = SourceFormat(encoding: .lossy, codec: codec,
                                       sampleRate: f.sampleRate, bitDepth: nil, channels: Int(f.channelCount))
             format.ac4CodecParameter = DolbyAC4.codecParameter(at: url)
             format.ac4CarrierRate = carrier?.processingFormat.sampleRate
@@ -534,7 +534,7 @@ enum SourceOpener {
                                  scanLimit: scanLimit)
         do { try decoder.open() } catch is CancellationError { throw CancellationError() } catch { throw SourceOpenerError.undecodable(.ac4, url) }
         let f = decoder.processingFormat
-        var format = SourceFormat(encoding: .lossy, codec: decoder.objects > 0 ? DolbyAC4.objectCodec : DolbyAC4.channelCodec,
+        var format = SourceFormat(encoding: .lossy, codec: decoder.codec,
                                   sampleRate: f.sampleRate, bitDepth: nil, channels: Int(f.channelCount))
         format.ac4CodecParameter = nil
         return ProbedSource(url: url, format: format, decoderName: decoder.decoderName, pcm: decoder, dsd: nil)

@@ -1,6 +1,6 @@
 // The words of the English-only technology pages: /technology/, /technology/bedhold/ and /technology/ac-4-decoder/.
-// Every number comes from the projects' own READMEs and docs (github.com/vespertineapp/bedhold and
-// github.com/vespertineapp/ac4-decoder, both 0.1.0, 31 December 2026). Change a number there first, then here.
+// Recording measurements are from the 0.1.0 project reports. API and container support describe current source.
+// Keep these two kinds of evidence separate when updating the pages.
 // Strings are trusted HTML. Listed in guides.ts (one spread), so the sitemap, llms.txt and the English footer read them.
 import type { Guide } from './guides';
 import { markdownish } from '../lib/text';
@@ -32,8 +32,8 @@ export const techGuides: Guide[] = [
   {
     path: techPaths.index,
     updated: '2026-12-31',
-    linkText: 'Technology: Bedhold and AC-4',
-    summary: 'the two open-source projects made for Vespertine, Bedhold and an independent AC-4 decoder, with links to their pages and code',
+    linkText: 'Technology · Bedhold and Stageweft',
+    summary: 'two open-source audio projects from Vespertine, Bedhold for object audio recovery and Stageweft for AC-4 decoding',
   },
   {
     path: techPaths.bedhold,
@@ -45,31 +45,33 @@ export const techGuides: Guide[] = [
   {
     path: techPaths.ac4,
     updated: '2026-12-31',
-    linkText: 'Vespertine AC-4, an open-source AC-4 decoder',
-    summary: 'an independent AC-4 decoder and speaker renderer (GPL-3.0-or-later) written from the published ETSI standard: what it plays, how close it is, its limits, quick start, library and command line',
+    linkText: 'Stageweft, an open-source AC-4 decoder',
+    summary: 'an independent AC-4 decoder and speaker renderer (GPL-3.0-or-later), with a quick start, C and Swift examples, measurements and limits',
     footer: false,
   },
 ];
 
 /** One line on the English home page, under the formats table (English only, like the footer's guide links). */
-export const techHomeLine = `Made for Vespertine, open to every player: <a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}), and <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a> is an independent, open-source AC-4 decoder. <a href="${techPaths.index}">See the <span class="nowrap">technology <span aria-hidden="true">→</span></span></a>`;
+export const techHomeLine = `<a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}). Source builds can also use <a href="${techPaths.ac4}">Stageweft</a>, Vespertine’s independent AC-4 decoder and speaker renderer. <a href="${techPaths.index}">Explore both open-source <span class="nowrap">projects <span aria-hidden="true">→</span></span></a>`;
 
 /** After the AC-4 blog post (outside its approved words, which stay as they are in ac4-post.ts). */
-export const techPostAside = `<strong>Since this post:</strong> the developer of Vespertine has published <a href="${techPaths.ac4}" class="nowrap">Vespertine AC-4</a>, an independent, open-source AC-4 decoder written from the ETSI standard, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when its position data is damaged. Vespertine itself still plays AC-4 with MacinDecode-AC4-Core, as described above. <a href="${techPaths.index}">About both</a>.`;
+export const techPostAside = `Since this post, the developer of Vespertine has published <a href="${techPaths.ac4}">Stageweft</a>, an independent AC-4 decoder, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when position data is damaged. The Vespertine download still uses MacinDecode-AC4-Core. <a href="${techPaths.index}">About both projects</a>.`;
+
+const ac4Status = `<strong>The Vespertine download uses <a href="https://github.com/SakuzyPeng/MacinDecode-AC4-Core">MacinDecode-AC4-Core</a></strong> by SakuzyPeng, credited in the app’s <a href="https://github.com/vespertineapp/Vespertine/blob/main/THIRD-PARTY-NOTICES.md">notices</a>. You can enable Stageweft when you <a href="https://github.com/vespertineapp/Vespertine/blob/main/docs/DEVELOPMENT.md">build Vespertine from source</a>.`;
 
 /** Under each technology page. */
 export const techTrademarks = {
   bedhold: 'Dolby, Dolby Atmos, Dolby TrueHD and Dolby Digital Plus are trademarks of Dolby Laboratories. Vespertine is independent of Dolby Laboratories and is not affiliated with, certified, licensed or endorsed by Dolby. Bedhold is not a Dolby technology.',
-  ac4: 'Dolby, Dolby Atmos and AC-4 are trademarks of Dolby Laboratories. Vespertine AC-4 is independent of Dolby and is not affiliated with, certified, licensed or endorsed by Dolby. Implementing a published standard does not grant patent rights. Check your own position before using or distributing the software.',
+  ac4: 'Dolby, Dolby Atmos and AC-4 are trademarks of Dolby Laboratories. Stageweft is independent of Dolby and is not affiliated with, certified, licensed or endorsed by Dolby. Implementing a published standard does not grant patent rights. Check your own position before using or distributing the software.',
   both: 'Dolby, Dolby Atmos, Dolby TrueHD, Dolby Digital Plus and AC-4 are trademarks of Dolby Laboratories. Vespertine and both projects are independent of Dolby and are not affiliated with, certified, licensed or endorsed by Dolby. Implementing a published standard does not grant patent rights.',
 };
 
 export const hub = {
   path: techPaths.index,
-  title: 'Vespertine technology: Bedhold and an open-source AC-4 decoder',
-  description: 'Two open-source audio projects made for Vespertine, the free Mac music player: Bedhold, which keeps Dolby Atmos music playing on its channel bed when object data is damaged, and an independent AC-4 decoder written from the ETSI standard.',
+  title: 'Bedhold and Stageweft · Vespertine technology',
+  description: 'Explore two open-source projects made for Vespertine. Bedhold keeps object audio playing when position data is damaged. Stageweft decodes AC-4 music and broadcasts.',
   crumb: 'Technology',
-  ogAlt: 'Vespertine technology: BedHold™ and Vespertine AC-4, two open-source audio projects made for the free Mac music player.',
+  ogAlt: 'Two open-source projects from Vespertine for object audio recovery and AC-4 decoding.',
   eyebrow: 'Technology',
   h1: 'Made for Vespertine. Open to every player.',
   lede: 'Two pieces of audio technology came out of building Vespertine. Both are open source on GitHub, with their tests, their measurements and their limits written down.',
@@ -80,10 +82,10 @@ export const hub = {
   },
   ac4: {
     meta: 'C11 · C++20 · Swift · GPL-3.0-or-later',
-    text: `AC-4 is the audio format behind some Dolby Atmos music. Vespertine AC-4 is an independent decoder and speaker renderer, written from the published ETSI standard. Across <strong>73 selections from 50 files</strong> it reproduces its own exact baseline byte for byte, and in a black-box comparison its error below 20 kHz was −115.05 to −99.31 dB. Nobody has listened to its output yet, and there is no conformance certificate.`,
+    text: `Stageweft decodes AC-4 music and broadcasts. Choose a language, save a channel mix or place moving sounds on up to 16 speakers. In the original recording tests, <strong>73 selections from 50 files</strong> reproduced the decoder’s exact baseline byte for byte. That checks repeatability. Nobody has listened to the output yet, and there is no conformance certificate.`,
     alt: 'AC-4 packets become a presentation, then channel or object signals, then timed audio for each speaker.',
   },
-  note: `Vespertine itself plays AC-4 today with a different open-source decoder, <a href="https://github.com/SakuzyPeng/MacinDecode-AC4-Core">MacinDecode-AC4-Core</a> by SakuzyPeng, credited in its <a href="https://github.com/vespertineapp/Vespertine/blob/main/THIRD-PARTY-NOTICES.md">notices</a>.`,
+  note: ac4Status,
 };
 
 export const bedhold = {
@@ -203,23 +205,24 @@ make -j 4 demo`;
 
 export const ac4 = {
   path: techPaths.ac4,
-  title: 'Vespertine AC-4: an open-source AC-4 decoder written from the ETSI standard',
-  description: 'An independent, open-source AC-4 decoder and speaker renderer (GPL-3.0-or-later) in C11, C++20 and Swift, written from the published ETSI TS 103 190 standard: what it plays, how close it is, its limits and how to use it.',
-  crumb: 'AC-4 decoder',
-  ogAlt: 'Vespertine AC-4: an independent, open-source AC-4 decoder written from the published ETSI standard. C11, C++20, Swift and a command line.',
-  eyebrow: 'Technology · Vespertine AC-4',
-  h1: 'An open-source AC-4 decoder.',
-  lede: `AC-4 is Dolby’s newer audio codec, used for some Dolby Atmos music and broadcasts, and published by ETSI as TS 103 190. Vespertine AC-4 is an independent decoder and speaker renderer, written from that published standard.`,
-  today: `<strong>Vespertine itself uses a different open-source decoder today:</strong> <a href="https://github.com/SakuzyPeng/MacinDecode-AC4-Core">MacinDecode-AC4-Core</a> by SakuzyPeng, credited in the app’s <a href="https://github.com/vespertineapp/Vespertine/blob/main/THIRD-PARTY-NOTICES.md">notices</a>. This decoder is a separate project.`,
+  title: 'Stageweft · Open-source AC-4 decoder and speaker renderer',
+  description: 'Stageweft decodes AC-4 music and broadcasts from raw streams, clear MP4 and MPEG-TS. Explore the C and Swift libraries, command line, measurements and limits.',
+  crumb: 'Stageweft AC-4 decoder',
+  ogAlt: 'An independent open-source AC-4 decoder with a C11 interface, C++20 engine, Swift package and command line.',
+  eyebrow: 'Open-source AC-4 decoder',
+  h1: 'Stageweft',
+  lede: `Stageweft is an independent AC-4 decoder and speaker renderer built from the published ETSI TS 103 190 standard. Pick a language in a broadcast, save a channel mix as a float WAV or follow a sound from the center speaker to the ceiling.`,
+  today: ac4Status,
   what: {
     title: 'What it plays.',
-    lead: 'Find the right language in a broadcast, save a channel mix as float WAV, or follow a moving sound from the center speaker to the ceiling. The right column is what was checked on real recordings.',
+    lead: 'Decoder paths describe the current source. The recording checks and measurements come from the original 0.1.0 report.',
+    readerTest: `A separate <a href="${ac('spectral-tests/movie_reader.cpp')}">test with generated packets</a> simulates two MP4 files, one conventional and one fragmented. Each has a 4 GiB gap the reader can’t access. The test checks the audio sample by sample, including a silent lead-in, repeated passages and six seeks in each file.`,
     rows: [
-      ['Containers', 'AC-4 sync streams, clear MP4 including fragments, MPEG-TS by PID', '47 MP4, 2 raw and 24 transport selections'],
+      ['Containers', 'Raw AC-4, clear MP4 with fragments and edits, MPEG-TS by program and optional language or by PID', '47 MP4, 2 raw and 24 transport selections'],
       ['Channels', 'Mono, stereo, surround, wide and height modes. Stereo fold-down', '23 stereo, 39 six-channel and 6 twelve-column presentations, including 5.1.4 with silent rears'],
       ['Objects', 'Direct objects, beds and A-JOC to 5.1, 7.1.4 or 9.1.6 speakers', '5 presentations rendered to 7.1.4, plus an isolated move in two rooms'],
       ['Frame rate', 'All 14 header rate indices, including fractional clocks and 2,048-sample frames', '23.4375, 25, 29.97 and 50 fps at 48 kHz'],
-      ['Access', 'Exact replay, or approximate pre-roll from an independent frame', '219 exact rereads and 66 preview positions across ten pre-roll lengths'],
+      ['Access', 'Exact replay with optional checkpoints, or approximate pre-roll for previews', '219 exact rereads and 66 preview positions across ten pre-roll lengths'],
     ] as [string, string, string][],
   },
   close: {
@@ -243,9 +246,10 @@ export const ac4 = {
   },
   use: {
     title: 'Library and command line.',
-    cli: `<code>info</code> shows languages, speaker layouts, objects, clock, protection, loudness and dynamic range control. <code>verify</code> decodes to the end and checks three seeks without writing audio. <code>render</code> places objects for a speaker layout. Choose the presentation and PID reported for your file.`,
-    c: `The C interface is <code>vespertine_ac4.h</code>, usable from C11 and C++20. A handle has one owner at a time: open, decode, seek and close it on a worker, and query each column’s speaker before routing.`,
-    swift: `The <code>VespertineAC4</code> Swift package wraps the same decoder.`,
+    cli: `<code>verify</code> checks a full decode and three seeks without writing audio. <code>render</code> writes a WAV for your speaker layout. For a broadcast, run <code>info</code> to list programs, languages and packet IDs. Substitute your recording’s values for <code>42</code> and <code>eng</code>. If several streams match, use <code>--pid</code> to pick one.`,
+    c: `The C and Swift libraries can read a seekable MP4 in pieces and apply its edits without loading the whole file. Call <code>vac4_catalogue</code> to list the first frame’s presentations, including IDs and language tags when available. This needs no numeric tables. To follow a channel mix even when its position in the list changes, open it by its unique ID.`,
+    worker: `Keep the reader alive until <code>vac4_close</code>. Use one worker to open, seek and decode. Before routing, check <code>vac4_active_columns</code> and <code>vac4_speaker</code>. Stageweft can save up to eight extra checkpoints during playback so exact seeks can reuse earlier decoder state.`,
+    swift: `Choose the <code>Stageweft</code> Swift package product. This example finds a channel mix by language and previews the middle of the file. Use <code>seek(to:)</code> for an exact cut.`,
     more: [
       { text: 'Commands', href: ac('docs/commands.md') },
       { text: 'How it works', href: ac('docs/tour.md') },
@@ -258,8 +262,8 @@ export const ac4 = {
   limits: {
     title: 'Limits.',
     items: [
-      'Local files only: up to 256 MiB for the command line. No encrypted MP4, live capture or device output.',
-      'MPEG-TS is extracted by PID, without service selection from a programme map or clock recovery.',
+      'The command line reads large raw streams and clear MP4 files directly from disk. The MP4 reader accepts one AC-4 track and up to one million samples. In-memory opens and joined command-line inputs have a 256 MiB limit.',
+      'The command line reads 188-, 192- and 204-byte transport packets in captures up to 64 GiB. Selected audio must fit in 256 MiB and one million sync frames. There is no live capture, clock recovery, parity repair or decryption.',
       'A valid but uncommon combination can still return <code>VAC4_UNSUPPORTED</code>. General speech interoperability is unverified.',
       'The moving-object comparison isolates one trajectory. It can’t validate an arbitrary scene, room acoustics or a perceptual match.',
       'Where the ETSI editions disagree, the choices are recorded clause by clause in the interpretation record and still need independent test vectors.',
@@ -283,29 +287,31 @@ build/ac4 decode programme.mp4 mix.wav`;
 export const ac4Cli = `build/ac4 info programme.mp4 --json
 build/ac4 verify programme.mp4 --index 1
 build/ac4 render objects.ac4 room.wav --layout 7.1.4
-build/ac4 info broadcast.ts --edges
-build/ac4 extract broadcast.ts audio.ac4 --pid 258 --edges`;
+build/ac4 info broadcast.m2ts --json
+build/ac4 extract broadcast.m2ts audio.ac4 --program 42 --language eng`;
 
-// From docs/api.md ("Open a selection", "Prepare and transfer", "Query the output").
-export const ac4C = `VAC4Status vac4_open(const uint8_t *input, size_t bytes, const char *tables,
-                     const VAC4Options *options, VAC4Decoder **out);
-VAC4Status vac4_describe(const VAC4Decoder *decoder, VAC4Info *info);
-VAC4Status vac4_decode_block(VAC4Decoder *decoder, float *output,
-                             size_t capacity, size_t *frames_read);
-void vac4_close(VAC4Decoder *decoder);
+export const ac4C = `#include "vespertine_ac4.h"
 
-uint32_t active = vac4_active_columns(decoder);
-for (uint32_t i = 0; i < info.channels; ++i) {
-    if (active & (UINT32_C(1) << i))
-        route(i, vac4_speaker(decoder, i));
+VAC4Status open_channels(const VAC4Reader *file, const char *tables,
+                         uint32_t id, VAC4Decoder **out) {
+    VAC4Options options = { .presentation_index = id };
+    VAC4Playback playback = { .flags = VAC4_BY_ID, .seek_points = 4 };
+    return vac4_open_playback(file, VAC4_MP4, tables, &options, &playback, out);
 }`;
 
-// From docs/integration.md ("Swift").
 export const ac4Swift = `import Foundation
-import VespertineAC4
+import Stageweft
 
-func preview(_ data: Data, tables: URL) throws -> [Float] {
-    let decoder = try Decoder(data: data, tables: tables)
+func preview(_ file: URL, tables: URL, language: String) throws -> [Float] {
+    let source = try Decoder.Source(file: file, container: .mp4)
+    let tracks = try Decoder.presentations(in: source)
+    guard let mix = tracks.first(where: {
+        $0.enabled && $0.language == language && $0.hasChannels &&
+        !$0.directObjects && !$0.ajoc
+    }) else { return [] }
+
+    let choice = mix.id.map(Decoder.Selection.id) ?? .index(mix.index)
+    let decoder = try Decoder(source: source, tables: tables, selection: choice)
     guard let cut = try decoder.seekFast(to: decoder.frames / 2) else { return [] }
     print(cut.approximate, cut.settlingFrames)
     var samples = [Float](repeating: 0, count: 512 * decoder.channels)
@@ -332,15 +338,21 @@ Measured: ${bedhold.measured.facts.map(([k, v]) => `${k}: ${markdownish(v)}`).jo
 
 Limits: ${bedhold.measured.limits.map(markdownish).join(' ')} ${markdownish(bedhold.does.prior)}
 
-### Vespertine AC-4
+### Stageweft AC-4 decoder
 
-${site}${techPaths.ac4} · code: ${repos.ac4} · GPL-3.0-or-later · C11 interface, C++20 engine, Swift package, ac4 command line · version 0.1.0.
+${site}${techPaths.ac4} · code: ${repos.ac4} · GPL-3.0-or-later · C11 interface, C++20 engine, Stageweft Swift product and ac4 command line.
 
 ${markdownish(ac4.lede)} ${markdownish(ac4.today)}
 
+${ac4.what.lead}
+
 ${ac4.what.rows.map(([a, b, r]) => `- ${a}: ${b}. Checked on recordings: ${r}.`).join('\n')}
 
+${markdownish(ac4.what.readerTest)}
+
 How close: ${ac4.close.headline.map(([n, t]) => `${n} ${t}`).join(' ')} ${ac4.close.details.map(markdownish).join(' ')} ${markdownish(ac4.close.honest)}
+
+${markdownish(ac4.use.c)} ${markdownish(ac4.use.worker)}
 
 Limits: ${ac4.limits.items.map(markdownish).join(' ')}
 
