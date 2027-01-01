@@ -486,7 +486,11 @@ public final class PlaybackEngine: @unchecked Sendable {
         } else if nextSongHold, retryAdvance == nil {
             nextSongHold = false
         }
-        let want = active && !draining ? UInt32(session.applied.sampleRate * rebufferSeconds) : 0
+        var want = active && !draining ? UInt32(session.applied.sampleRate * rebufferSeconds) : 0
+        if want > 0, let scene = decoding?.decoder as? SceneMixDecoding,
+           let limit = sceneLead(session, scene, mix: shared.withLock({ $0.sceneMix })) {
+            want = min(want, UInt32(limit))
+        }
         if rebuffer?.context != session.context || rebuffer?.frames != want {
             nrt_context_set_rebuffer(session.context, want)
             rebuffer = (session.context, want)
@@ -2599,6 +2603,12 @@ public final class PlaybackEngine: @unchecked Sendable {
         max(Int(rate * 0.35), bufferFrames * 4)
     }
 
+    // A stalled join must be able to fill as far as its resume threshold.
+    private func sceneLead(_ session: OutputSession, _ scene: SceneMixDecoding, mix: SceneMix) -> Int? {
+        guard mix != .off || scene.comparison.active || scene.catchingUp else { return nil }
+        return Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
+    }
+
     /// Decodes one chunk into the ring. Returns true when it did any work.
     @discardableResult
     private func fill() -> Bool {
@@ -2630,8 +2640,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             // next switch is heard soon. Where the queue could not be taken back, it plays out
             // before the choice, so the lead shrinks without a gap. It keeps the prefill and time for a gapless open.
             // So does the channel mix while the objects catch up after a seek, so they are heard soon after they are back.
-            if mix != .off || scene.comparison.active || scene.catchingUp {
-                let lead = Self.sceneMixLead(rate: session.applied.sampleRate, bufferFrames: Int(session.applied.bufferFrames))
+            if let lead = sceneLead(session, scene, mix: mix) {
                 guard session.readableFrames < lead else { return false }
             }
             if scene.comparison.mode != mix || appliedSceneMix != mix {
