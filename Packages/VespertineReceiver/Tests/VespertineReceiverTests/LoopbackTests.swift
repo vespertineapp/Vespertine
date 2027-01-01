@@ -93,6 +93,37 @@ struct LoopbackTests {
         Issue.record("Missing audio reply")
     }
 
+    /// The player that answered describes itself over HTTP: a Pioneer is kept with its model, another maker isn't.
+    @Test(.enabled(if: Loopback.permitted(SOCK_STREAM), "Loopback TCP bind denied"), arguments: [("PIONEER CORPORATION", true), ("Someone else", false)])
+    func description(_ maker: String, _ kept: Bool) async throws {
+        let server = try Loopback(SOCK_STREAM)
+        defer { close(server.fd) }
+        let url = try #require(URL(string: "http://127.0.0.1:\(server.port)/description.xml"))
+        async let found = ReceiverDiscovery.describe([ReceiverEndpoint(host: "127.0.0.1", description: url)])
+        let deadline = ContinuousClock.now + .seconds(2)
+        var peer: Int32 = -1
+        while peer < 0 && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+            peer = accept(server.fd, nil, nil)
+        }
+        try #require(peer >= 0)
+        var noPipe: Int32 = 1
+        setsockopt(peer, SOL_SOCKET, SO_NOSIGPIPE, &noPipe, 4)
+        var request = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while ContinuousClock.now < deadline, request.range(of: Data("\r\n\r\n".utf8)) == nil {
+            try await Task.sleep(for: .milliseconds(5))
+            let n = recv(peer, &buffer, buffer.count, MSG_DONTWAIT)
+            if n > 0 { request.append(contentsOf: buffer.prefix(n)) }
+        }
+        #expect(request.starts(with: Data("GET /description.xml HTTP/1.1\r\n".utf8)))
+        let body = "<root><device><manufacturer>\(maker)</manufacturer><modelName>SC-81/CUXJ</modelName></device></root>"
+        let reply = Data("HTTP/1.1 200 OK\r\nContent-Type: text/xml\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)".utf8)
+        #expect(reply.withUnsafeBytes { send(peer, $0.baseAddress, $0.count, 0) } == reply.count)
+        close(peer)
+        #expect(await found == (kept ? [ReceiverEndpoint(host: "127.0.0.1", advertisedModel: "SC-81")] : []))
+    }
+
     @Test(.enabled(if: Loopback.permitted(SOCK_DGRAM), "Loopback UDP bind denied"), arguments: ReceiverFamily.allCases)
     func udp(_ family: ReceiverFamily) async throws {
         let server = try Loopback(SOCK_DGRAM)
@@ -114,7 +145,7 @@ struct LoopbackTests {
         try #require(n > 0)
         #expect(Data(buffer.prefix(n)) == (family == .pioneer ? ReceiverDiscovery.search : ReceiverQuery.discoverOnkyo))
         let reply = family == .pioneer
-            ? Data("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nSERVER: Pioneer\r\n\r\n".utf8)
+            ? Data("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nLOCATION: http://127.0.0.1:8080/description.xml\r\n\r\n".utf8)
             : frame("ECNTX-NR717/60128/DX/")
         let sent = withUnsafePointer(to: &source) { pointer in
             pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { peer in

@@ -104,9 +104,27 @@ struct ReceiverTests {
         for host in ["example.com", "8.8.8.8", "192.168.0.5:23", "255.255.255.255", "10.1.1.1\rPF", ""] {
             #expect(!ReceiverDiscovery.validAddress(host))
         }
-        let ssdp = Data("HTTP/1.1 200 OK\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\nSERVER: Pioneer\r\nLOCATION: http://example.com/\r\n\r\n".utf8)
-        #expect(ReceiverDiscovery.parse(ssdp, from: a.host, family: .pioneer)?.host == a.host)
-        #expect(ReceiverDiscovery.parse(ssdp, from: "8.8.8.8", family: .pioneer) == nil)
+        // The reply an SC-81 gives.
+        func ssdp(_ location: String) -> Data {
+            Data("HTTP/1.1 200 OK\r\nEXT:\r\nLOCATION: \(location)\r\nSERVER: KnOS/3.2 UPnP/1.0 DMP/3.5\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n\r\n".utf8)
+        }
+        let reply = ReceiverDiscovery.parse(ssdp("http://127.0.0.1:8080/description.xml"), from: a.host, family: .pioneer)
+        #expect(reply?.host == a.host && reply?.description?.port == 8080)
+        #expect(ReceiverDiscovery.parse(ssdp("http://8.8.8.8/d.xml"), from: "8.8.8.8", family: .pioneer) == nil)
+        for elsewhere in ["http://example.com/", "http://127.0.0.2/d.xml", "https://127.0.0.1/d.xml", "http://me@127.0.0.1/d.xml", ""] {
+            #expect(ReceiverDiscovery.parse(ssdp(elsewhere), from: a.host, family: .pioneer) == nil)
+        }
+    }
+
+    @Test func descriptionNamesThePioneer() {
+        func model(_ maker: String, _ name: String) -> String? {
+            ReceiverDiscovery.pioneerModel(Data("<root><device><friendlyName>SC-99</friendlyName><manufacturer>\(maker)</manufacturer><modelName>\(name)</modelName></device></root>".utf8))
+        }
+        #expect(model("PIONEER CORPORATION", "SC-81/CUXJ") == "SC-81")
+        #expect(model("PIONEER CORPORATION", "VSX-1021") == "VSX-1021")
+        #expect(model("Another maker", "SC-81/CUXJ") == nil)
+        #expect(model("PIONEER CORPORATION", "N-50") == nil)
+        #expect(ReceiverDiscovery.pioneerModel(Data("<manufacturer>PIONEER".utf8)) == nil)
     }
 
     @Test func fixedCommandSet() throws {

@@ -6,6 +6,8 @@ import Network
 struct ReceiverEndpoint: Sendable, Hashable {
     let host: String
     var advertisedModel: String?
+    /// Where a UPnP player that answered the search describes itself, always on the same host.
+    var description: URL?
 }
 
 enum ReceiverDiscovery {
@@ -26,13 +28,16 @@ enum ReceiverDiscovery {
         guard validAddress(host) else { return nil }
         switch family {
         case .pioneer:
-            // Never follow LOCATION or trust an advertised control port. Verify the
-            // responder on the control socket before requesting any status.
-            let lines = String(decoding: data, as: UTF8.self).lowercased().components(separatedBy: "\r\n")
-            guard lines.first?.hasPrefix("http/1.1 200") == true,
-                  lines.contains(where: { $0.hasPrefix("st:") && $0.contains(":device:mediarenderer:") }),
-                  lines.contains(where: { $0.hasPrefix("server:") && $0.contains("pioneer") }) else { return nil }
-            return ReceiverEndpoint(host: host)
+            // Every UPnP player answers. The reply doesn't have to name its maker (an SC-81 signs as
+            // "KnOS/3.2 UPnP/1.0 DMP/3.5"), so its description decides. Only on the host that answered.
+            let lines = String(decoding: data, as: UTF8.self).components(separatedBy: "\r\n")
+            guard lines.first?.lowercased().hasPrefix("http/1.1 200") == true,
+                  lines.contains(where: { $0.lowercased().hasPrefix("st:") && $0.lowercased().contains(":device:mediarenderer:") }),
+                  let location = lines.first(where: { $0.lowercased().hasPrefix("location:") })?
+                      .dropFirst(9).trimmingCharacters(in: .whitespaces),
+                  let url = URL(string: location), url.scheme?.lowercased() == "http", url.host() == host,
+                  url.user() == nil, url.password() == nil else { return nil }
+            return ReceiverEndpoint(host: host, description: url)
         case .onkyo:
             var stream = ReplyStream(.onkyo)
             guard let reply = try? stream.feed(data).first, reply.hasPrefix("ECN") else { return nil }
@@ -43,6 +48,56 @@ enum ReceiverDiscovery {
         }
     }
 
+    /// The model in a Pioneer receiver's UPnP description ("SC-81" from "SC-81/CUXJ"), nil for anything else.
+    static func pioneerModel(_ description: Data) -> String? {
+        let text = String(decoding: description, as: UTF8.self)
+        func field(_ name: String) -> String? {
+            guard let open = text.range(of: "<\(name)>"),
+                  let close = text.range(of: "</\(name)>", range: open.upperBound..<text.endIndex) else { return nil }
+            return text[open.upperBound..<close.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard field("manufacturer")?.lowercased().contains("pioneer") == true,
+              let name = field("modelName")?.split(separator: "/").first,
+              let parsed = ReceiverFamily.identify(String(name)), parsed.family == .pioneer else { return nil }
+        return parsed.model
+    }
+
+    /// Ask each player that answered for its description and keep the Pioneer receivers.
+    static func describe(_ replies: Set<ReceiverEndpoint>) async -> Set<ReceiverEndpoint> {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 2
+        configuration.timeoutIntervalForResource = 3
+        configuration.connectionProxyDictionary = [:]
+        configuration.httpShouldSetCookies = false
+        let session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+        defer { session.invalidateAndCancel() }
+        return await withTaskGroup(of: ReceiverEndpoint?.self) { group in
+            for reply in replies {
+                guard let url = reply.description else { continue }
+                group.addTask {
+                    guard let (bytes, response) = try? await session.bytes(from: url),
+                          (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+                    var data = Data()
+                    do {
+                        for try await byte in bytes {
+                            data.append(byte)
+                            if data.count >= 65_536 { break }
+                        }
+                    } catch { return nil }
+                    return pioneerModel(data).map { ReceiverEndpoint(host: reply.host, advertisedModel: $0) }
+                }
+            }
+            var found = Set<ReceiverEndpoint>()
+            for await endpoint in group { if let endpoint { found.insert(endpoint) } }
+            return found
+        }
+    }
+
+    private final class NoRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest) async -> URLRequest? { nil }
+    }
+
     static func select(_ replies: Set<ReceiverEndpoint>, model: String) throws -> ReceiverEndpoint {
         let matches = replies.filter { $0.advertisedModel == nil || $0.advertisedModel == model }
         guard let only = matches.first else { throw replies.isEmpty ? ReceiverFailure.unavailable : .wrongDevice }
@@ -50,7 +105,7 @@ enum ReceiverDiscovery {
         return only
     }
 
-    /// One short discovery window per connection. A datagram socket accepts replies
+    /// One short discovery window per connection, asked twice. A datagram socket accepts replies
     /// from multiple addresses, including unicast replies to the broadcast.
     static func find(_ family: ReceiverFamily, model: String, address: String?) async throws -> ReceiverEndpoint {
         if let address {
@@ -59,8 +114,8 @@ enum ReceiverDiscovery {
         }
         let host = family == .pioneer ? "239.255.255.250" : "255.255.255.255"
         let port: UInt16 = family == .pioneer ? 1900 : 60128
-        let replies = try await collect(family, host: host, port: port, window: .milliseconds(1600))
-        return try select(replies, model: model)
+        let replies = try await collect(family, host: host, port: port, window: .seconds(2))
+        return try select(family == .pioneer ? await describe(replies) : replies, model: model)
     }
 
     static func collect(_ family: ReceiverFamily, host: String, port: UInt16,
@@ -80,17 +135,25 @@ enum ReceiverDiscovery {
         guard inet_pton(AF_INET, host, &target.sin_addr) == 1 else { throw ReceiverFailure.invalidAddress }
         let bytes = Array(family == .pioneer ? search : ReceiverQuery.discoverOnkyo)
         try Task.checkCancellation()
-        let sent = withUnsafePointer(to: &target) { address in
-            address.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                sendto(fd, bytes, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
+        func ask() -> Bool {
+            withUnsafePointer(to: &target) { address in
+                address.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    sendto(fd, bytes, bytes.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+                }
+            } == bytes.count
         }
-        guard sent == bytes.count else { throw ReceiverFailure.unavailable }
+        guard ask() else { throw ReceiverFailure.unavailable }
+        // Wi-Fi can lose the one datagram, so it goes out a second time.
+        var again: ContinuousClock.Instant? = .now + window / 4
         let deadline = ContinuousClock.now + window
         var replies = Set<ReceiverEndpoint>()
         var buffer = [UInt8](repeating: 0, count: 4096)
         while ContinuousClock.now < deadline {
             try Task.checkCancellation()
+            if let due = again, ContinuousClock.now >= due {
+                again = nil
+                _ = ask()
+            }
             var sender = sockaddr_in()
             var size = socklen_t(MemoryLayout<sockaddr_in>.size)
             let count = withUnsafeMutablePointer(to: &sender) { address in
