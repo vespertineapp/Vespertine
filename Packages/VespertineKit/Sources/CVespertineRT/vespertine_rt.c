@@ -1826,9 +1826,18 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
         // An encoded stream (IEC 61937 bursts on a format of its own): the buffer holds 16-bit words, not floats. The ring
         // carries each word as the float it would be as PCM (word / 32768, exact), so this gives back the same word.
         AudioBuffer *b = &outOutputData->mBuffers[0];
-        const uint32_t outCh = b->mNumberChannels ? b->mNumberChannels : 1;
         const uint32_t ch = nrt_ring_channels(ctx->ring);
-        const uint32_t frames = b->mDataByteSize / (uint32_t)(sizeof(int16_t) * outCh);
+        const size_t stride = sizeof(int16_t) * ch;
+        // The callback can see a new layout before the format listener runs. Never scatter a
+        // burst across it or consume part of the preamble while the engine reopens the link.
+        if (outOutputData->mNumberBuffers != 1 || b->mNumberChannels != ch || b->mDataByteSize % stride != 0) {
+            for (uint32_t bi = 0; bi < outOutputData->mNumberBuffers; bi++) {
+                AudioBuffer *buffer = &outOutputData->mBuffers[bi];
+                if (buffer->mData) memset(buffer->mData, 0, buffer->mDataByteSize);
+            }
+            return noErr;
+        }
+        const uint32_t frames = (uint32_t)(b->mDataByteSize / stride);
         int16_t *out = (int16_t *)b->mData;
         if (!out) return noErr;
         uint32_t done = 0;
@@ -1837,21 +1846,16 @@ OSStatus nrt_device_ioproc(AudioObjectID inDevice, const AudioTimeStamp *inNow, 
             if (n > ctx->scratchFrames) n = ctx->scratchFrames;
             pull(ctx, n);
             for (uint32_t f = 0; f < n; f++) {
-                int16_t *o = out + (size_t)(done + f) * outCh;
+                int16_t *o = out + (size_t)(done + f) * ch;
                 const float *s = ctx->scratch + (size_t)f * ch;
-                for (uint32_t c = 0; c < outCh; c++) {
-                    float v = c < ch ? s[c] * 32768.f : 0.f;
+                for (uint32_t c = 0; c < ch; c++) {
+                    float v = s[c] * 32768.f;
                     if (v > 32767.f) v = 32767.f; else if (v < -32768.f) v = -32768.f;
                     const uint16_t w = (uint16_t)(int16_t)lrintf(v);
                     o[c] = (int16_t)(words16 == 2 ? (uint16_t)(w << 8 | w >> 8) : w);
                 }
             }
             done += n;
-        }
-        // Other buffers (there should be none on a device set to an encoded format): silence.
-        for (uint32_t bi = 1; bi < outOutputData->mNumberBuffers; bi++) {
-            AudioBuffer *other = &outOutputData->mBuffers[bi];
-            if (other->mData) memset(other->mData, 0, other->mDataByteSize);
         }
         atomic_fetch_add_explicit(&ctx->framesRendered, frames, memory_order_relaxed);
         return noErr;
