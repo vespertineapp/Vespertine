@@ -62,10 +62,10 @@ public enum FormatPlanner {
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)",
                                   encodedFormatID: id)
             }
-            // Older digital outputs list only PCM. Keep that opt-in route, but never substitute
-            // PCM words for a missing or refused codec on a link that advertises Dolby formats.
+            // A MAT-only receiver can still recognize stereo IEC bursts. If the receiver lists
+            // this codec's own link, even at another clock, never send those words as PCM.
             let stereo = rawDevice.physicalFormats.filter { $0.channels == 2 && $0.isInteger && $0.bitDepth >= 16 && $0.supports(rate: carrier) }
-            let legacy = links.isEmpty && !(kind == .eac3 && rawDevice.isDisplayLink == true)
+            let legacy = !links.contains { $0.formatID == kind.linkFormatID }
             if legacy && refused.contains(.iecOverPCM(rate: carrier)) { denied = true }
             if !denied, legacy, rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2,
                (rawDevice.streamFormats?.count ?? 1) == 1, let deepest = stereo.map(\.bitDepth).max() {

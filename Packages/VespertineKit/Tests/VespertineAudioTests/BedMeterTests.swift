@@ -343,7 +343,7 @@ struct BedMeterTests {
     /// at 192 kHz on 8 channels too), and returns the bed the engine names for the meters and the highest level each meter
     /// reached while the song played, with the plan it played on.
     private static func receiverMeters(_ name: String, trueHD: Bool = false) throws -> (plan: OutputPlan?, bed: BedMeterLayout?, peaks: [Float]) {
-        // DD+ on HDMI requires a listed link. Keep AC-3 and DTS on the legacy stereo path.
+        // Exercise the listed DD+ link. Keep AC-3 and DTS on the legacy stereo path.
         var encoded = trueHD ? [TrueHDOutputTests.mat(192_000, channels: 8)] : nil
         if name.hasSuffix(".ec3") { encoded = LinkFormatTests.encoded(BitstreamFormat.eac3LinkFormatID, [192_000]) }
         let device = OutputDevice(id: 4260, uid: "sim-receiver", name: "Receiver", manufacturer: "", modelUID: nil,

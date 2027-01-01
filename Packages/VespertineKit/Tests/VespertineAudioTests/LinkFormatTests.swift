@@ -13,7 +13,7 @@ struct LinkFormatTests {
     static let cec3 = BitstreamFormat.eac3LinkFormatID
 
     static func encoded(_ id: UInt32, _ rates: [Double]) -> [EncodedFormat] { rates.map { EncodedFormat(formatID: id, minRate: $0, maxRate: $0, channels: 2) } }
-    /// What macOS 27.2 lists for a Pioneer SC-81 and an Onkyo TX-NR717.
+    /// What macOS 27.2 lists for a Pioneer SC-81.
     static let receiver = TrueHDOutputTests.receiver(encoded(kAudioFormat60958AC3, [32_000, 44_100, 48_000]) + encoded(cec3, [176_400, 192_000])
                                                      + encoded(BitstreamFormat.trueHDThirdFormatID, [705_600, 768_000]))
 
@@ -34,13 +34,12 @@ struct LinkFormatTests {
         #expect(PlaybackEngine.takesDevice(ReceiverSessionTests.output(), plan: plan, exclusiveSetting: false))
     }
 
-    @Test("Missing, wrong-rate and refused links decode locally without sending bursts in PCM words")
+    @Test("Listed links at the wrong rate and refused links decode locally without sending bursts in PCM words")
     func localDecode() throws {
         for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus", DolbyAtmos.codecName] {
             let source = TrueHDOutputTests.source(codec: codec, channels: 6)
             let id = try #require(BitstreamFormat(codec: codec)?.linkFormatID)
-            for (listed, refused) in [(Self.receiver.encodedFormats?.filter { $0.formatID != id }, false),
-                                      (Self.encoded(id, [44_100]), false), (Self.receiver.encodedFormats, true)] {
+            for (listed, refused) in [(Self.encoded(id, [44_100]), false), (Self.receiver.encodedFormats, true)] {
                 let device = TrueHDOutputTests.receiver(listed)
                 let plan = FormatPlanner.plan(source: source, device: device, bitstream: true, linkFormatRefused: refused)
                 var local = FormatPlanner.plan(source: source, device: device)
@@ -77,22 +76,37 @@ struct LinkFormatTests {
         #expect(FormatPlanner.plan(source: TrueHDOutputTests.source(codec: "DTS", channels: 6), device: only24, bitstream: true).physicalBitDepth == 24)
     }
 
-    @Test("DD+ with no listed formats decodes on HDMI and DisplayPort only", arguments: [Transport.hdmi, .displayPort, .usb, .unknown])
-    func noFormats(transport: Transport) {
-        let device = OutputDevice(id: 4211, uid: "extractor", name: "", manufacturer: "", modelUID: nil, transport: transport,
-                                  nominalSampleRate: 48_000, capabilities: TrueHDOutputTests.receiver([]), hasHardwareVolume: false, isDefault: true)
-        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus"] {
+    private func checkLinks(_ ids: [UInt32], display: Bool = true) throws {
+        var device = TrueHDOutputTests.receiver(Self.receiver.encodedFormats?.filter { ids.contains($0.formatID) })
+        device.isDisplayLink = display
+        for codec in ["Dolby Digital", "DTS", "Dolby Digital Plus", DolbyAtmos.codecName] {
             let source = TrueHDOutputTests.source(codec: codec, channels: 6)
-            let plan = FormatPlanner.plan(source: source, device: device.planningCapabilities, bitstream: true)
-            if codec == "Dolby Digital Plus", transport == .hdmi || transport == .displayPort {
-                #expect(plan.mode == .pcm && plan.reason.contains("decoded here"))
-            } else {
-                #expect(plan.mode == .bitstream && plan.encodedFormatID == nil && plan.physicalBitDepth == 16)
-                #expect(plan.deviceSampleRate == (codec == "Dolby Digital Plus" ? 192_000 : 48_000))
-            }
-            #expect(FormatPlanner.plan(source: source, device: device.planningCapabilities).mode == .pcm)
+            let id = try #require(BitstreamFormat(codec: codec)?.linkFormatID)
+            let rate = id == Self.cec3 ? 192_000.0 : 48_000.0
+            let listed = OutputCarrier.encoded(id, rate: rate, channels: 2)
+            let plan = FormatPlanner.plan(source: source, device: device, bitstream: true)
+            #expect(plan.mode == .bitstream && plan.deviceChannels == 2 && plan.physicalBitDepth == 16)
+            #expect(plan.carrier == (ids.contains(id) ? listed : .iecOverPCM(rate: rate)))
+            #expect(FormatPlanner.plan(source: source, device: device).mode == .pcm)
+            let refused = FormatPlanner.plan(source: source, device: device, bitstream: true, refused: [listed])
+            #expect(refused.mode == .pcm && refused.receiverFallback == .refused)
         }
     }
+
+    @Test("Onkyo TX-NR717 lists only MAT and uses stereo IEC for DD, DTS and DD+")
+    func onkyoLinks() throws { try checkLinks([BitstreamFormat.trueHDThirdFormatID]) }
+
+    @Test("A Dolby Digital link carries DD and DTS, leaving stereo IEC for DD+")
+    func ac3Links() throws { try checkLinks([kAudioFormat60958AC3]) }
+
+    @Test("Pioneer SC-81 always uses the matching link and never substitutes PCM words")
+    func pioneerLinks() throws { try checkLinks([kAudioFormat60958AC3, Self.cec3, BitstreamFormat.trueHDThirdFormatID]) }
+
+    @Test("An optical output with no compressed list uses stereo IEC at the exact clock")
+    func opticalLinks() throws { try checkLinks([], display: false) }
+
+    @Test("An empty list also permits stereo IEC on display links")
+    func noFormats() throws { try checkLinks([]) }
 
     @Test("A shared output refuses every burst before even checking the device rate")
     func ownership() {
