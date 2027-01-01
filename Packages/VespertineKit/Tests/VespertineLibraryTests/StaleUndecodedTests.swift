@@ -70,6 +70,7 @@ struct StaleUndecodedTests {
         let queue = try DatabaseQueue(configuration: LibraryDatabase.queueConfiguration())
         try LibraryDatabase.migrator.migrate(queue, upTo: "v29-every-genre")
         try queue.write { db in
+            try db.addReaderColumns()
             try db.execute(sql: "INSERT INTO source (path, mode, addedAt) VALUES ('/Share', 'reference', '2025-01-01 00:00:00.000')")
             for (path, codec) in [("/Share/fragmented.m4a", "Dolby AC-4"), ("/Share/mpegh.mp4", "MPEG-H 3D Audio"),
                                   ("/Share/a.flac", "FLAC"), ("/Share/decoded.m4a", DolbyAC4.channelCodec)] {
@@ -78,7 +79,7 @@ struct StaleUndecodedTests {
             }
         }
         try LibraryDatabase.migrator.migrate(queue)
-        let stale = try queue.read { try String.fetchAll($0, sql: "SELECT filePath FROM track WHERE modifiedAt = '1970-01-01 00:00:00.000'") }
+        let stale = try queue.read { try String.fetchAll($0, sql: "SELECT filePath FROM track JOIN metadataRefresh ON id = trackId WHERE inventory") }
         #expect(Set(stale) == ["/Share/fragmented.m4a", "/Share/decoded.m4a"])
     }
 

@@ -61,7 +61,7 @@ struct DownmixWordingTests {
                                   channelLabels: c.labels)
         let plan = OutputPlan(mode: .pcm, deviceSampleRate: 48_000, decodedSampleRate: 48_000, physicalBitDepth: 24,
                               channels: c.outputs, dsdConvertedToPCM: false, reason: "")
-        let path = SignalPath(source: source, decoderName: "test", plan: plan,
+        var path = SignalPath(source: source, decoderName: "test", plan: plan,
                               applied: AppliedFormat(sampleRate: 48_000, physicalBitDepth: 24, physicalIsInteger: true,
                                                      virtualChannels: c.outputs, exclusive: true, bufferFrames: 512),
                               deviceName: "Receiver", deviceUID: "test",
@@ -69,6 +69,18 @@ struct DownmixWordingTests {
         #expect(path.channelHandling == .downmix(channels: c.outputs))
         #expect(path.downmixDetail == c.detail, "\(c.name)")
         #expect(path.downmixValue == c.value, "\(c.name)")
+        if c.labels.count == 12 && c.outputs == 8 {
+            path.source.bedChannels = 8
+            path.channelMixHeard = true
+            #expect(path.channelHandling == .discrete)
+            #expect(path.downmixValue == nil)
+            #expect(path.conversion?.downmix == nil)
+            path.foldedOnto = "7.1"
+            #expect(path.downmixValue == nil)
+            #expect(path.conversion?.downmix == nil)
+            path.concealedFrames = 1536
+            #expect(path.concealedDuration == 0.032)
+        }
     }
 
     @Test("No downmix, no words")

@@ -398,6 +398,7 @@ struct SACDDamageTests {
                               deviceProfile: DeviceProfile(kind: .usbDAC, tag: "USB", canBeBitPerfect: true, symbol: "x"), volume: .hardware)
         #expect(path.isBitPerfect && path.statusLine == "NATIVE DSD · DoP")
         path.concealedFrames = 2
+        #expect(path.concealedDuration == 2.0 / 75)
         #expect(!path.isBitPerfect && path.statusLine == "DAMAGED FRAMES SILENCED")
     }
 

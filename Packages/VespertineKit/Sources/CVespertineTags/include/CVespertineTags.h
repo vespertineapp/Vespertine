@@ -10,6 +10,9 @@
 extern "C" {
 #endif
 
+/// For MP3 and FLAC files with a rating, whether the winning tag is an ID3 byte.
+int nvt_rating_is_popm(const char *_Nonnull path);
+
 /// The fields of a file's tags that hold more than one value, by their TagLib property names.
 typedef struct NVTMultiValued NVTMultiValued;
 

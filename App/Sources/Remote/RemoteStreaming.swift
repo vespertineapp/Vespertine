@@ -80,6 +80,10 @@ struct PhoneTranscoder: StreamTranscoding {
         }
     }
 
+    func allowsOriginal(_ facts: StreamSourceFacts) async -> Bool {
+        await Task.detached(priority: .userInitiated) { SourceInspector.allowsOriginal(facts.url) }.value
+    }
+
     func channelLabels(of facts: StreamSourceFacts) async -> [UInt32]? {
         guard let playable = await item(facts.id) else { return nil }
         return await Task.detached(priority: .utility) { FLACStreamTranscoder.channelLabels(of: playable) }.value

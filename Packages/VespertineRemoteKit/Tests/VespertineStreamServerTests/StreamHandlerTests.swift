@@ -9,6 +9,7 @@ import VespertineRemoteProtocol
 @testable import VespertineStreamServer
 
 private struct NoConversion: StreamTranscoding {
+    func allowsOriginal(_ facts: StreamSourceFacts) async -> Bool { true }
     func transcode(_ request: TranscodeRequest, to destination: URL, progress: @Sendable (Double) -> Void) async throws -> TranscodeResult {
         throw TranscodeFailure(message: "not in this test")
     }

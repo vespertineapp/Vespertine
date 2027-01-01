@@ -94,6 +94,7 @@ public actor StreamPreparer {
             // The phone's own way with a file it reads itself: a Mac never plans it.
             return .failed(StreamWords.say(.cannotStream))
         case .original:
+            guard await transcoder.allowsOriginal(facts) else { return .failed(StreamWords.say(.cannotStream)) }
             let url = facts.url
             guard let handle = StreamFile(url) else { return .failed(StreamWords.say(.cannotReadNow)) }
             let size = ((try? FileManager.default.attributesOfItem(atPath: url.path)[.size]) as? NSNumber)?.int64Value ?? facts.fileSize

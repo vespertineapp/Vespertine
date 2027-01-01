@@ -172,6 +172,7 @@ struct UntaggedAlbumsTests {
             let queue = try DatabaseQueue(path: url.path)
             try LibraryDatabase.migrator.migrate(queue, upTo: "v26-copy-links")
             try queue.write { db in
+                try db.addReaderColumns()
                 try db.execute(sql: "INSERT INTO source (path, mode, addedAt, isOnline, isWritable) VALUES ('/m', 'reference', datetime('now'), 1, 0)")
                 for f in files { var t = untagged(f); try t.insert(db) }
                 #expect(try Int.fetchOne(db, sql: "SELECT count(DISTINCT albumKey) FROM track") == 1)

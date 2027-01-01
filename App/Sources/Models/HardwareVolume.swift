@@ -15,6 +15,14 @@ import VespertineAudio
 final class HardwareVolume {
     let id: AudioObjectID
     private(set) var level: Float?
+    /// What the device last reported, when that was not the level asked for. Cleared by the next request.
+    private var conflicting: Float?
+
+    /// Where a volume key starts from. The slider may be ahead of the device: a knob turned down since the last request
+    /// lowers the starting point, without pulling the slider back to an earlier drag position. A key held down keeps
+    /// stepping from its own last level.
+    var stepLevel: Float? { level.map { min($0, conflicting ?? $0) } }
+
     private let hal: DispatchQueue
     private let read: @Sendable (AudioObjectID) -> Float?
     private let write: @Sendable (AudioObjectID, Float) -> Void
@@ -53,9 +61,11 @@ final class HardwareVolume {
                 // Accept rounding promptly. A knob change or ignored write wins at the deadline.
                 if let expected, value.map({ abs($0 - expected) < 0.005 && ($0 == 0) == (expected == 0) }) != true {
                     self.readAgain = false
+                    self.conflicting = value
                     self.scheduleRead()
                     return
                 }
+                self.conflicting = nil
                 self.level = value
                 if self.readAgain {
                     self.readAgain = false
@@ -69,6 +79,7 @@ final class HardwareVolume {
         guard value.isFinite else { return }
         let value = min(1, max(0, value))
         level = value
+        conflicting = nil
         requested.withLock { $0 = value }
         readAgain = false
         lastWrite = nil

@@ -238,35 +238,25 @@ final class LibraryStore {
         copyCountTask = Task { [weak self] in
             // A scan changes albums many times a second: count once things settle.
             if !first { try? await Task.sleep(for: .seconds(1)) }
-            guard !Task.isCancelled else { return }
-            let counts = await Task.detached(priority: .utility) { () -> [String: Int] in
-                LibraryCopies.copyCounts(of: (try? database.allTracks()) ?? [])
-            }.value
             guard !Task.isCancelled, let self else { return }
+            let albums = self.albums, partners = self.copyPartners, combine = self.combinesVersions
+            let filesOnly = self.filesOn && !self.streamedAccounts.isEmpty
+            let worker = Task.detached(priority: .utility) {
+                LibraryCopies.counts(of: (try? database.allTracks()) ?? [], albums: albums, combine: combine,
+                                     filesOnly: filesOnly, partners: partners)
+            }
+            let counts = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
+            guard !Task.isCancelled else { return }
             self.copyCountsReady = true
-            if self.copyCounts != counts { self.copyCounts = counts }
+            self.copyCounts = counts.copies
             self.copyCountsCurrent = true
-            await self.countFilesListedWithTheirSong()
+            self.filesListedWithTheirSong = counts.extra
         }
     }
 
     /// How many songs the Songs page lists: what the sidebar's Songs counts. A song in several copies or versions is one row
     /// there while versions are combined, so it is one song here too; otherwise each file is.
     var songCount: Int { max(0, libraryStats.tracks - (combinesVersions ? filesListedWithTheirSong : 0)) }
-
-    /// Only albums in several copies or editions can hold a song more than once: just those are read, grouped as the Songs
-    /// page groups them (`songs(listing:)`), and the files beyond one per song counted.
-    private func countFilesListedWithTheirSong() async {
-        let keys = Set(copyCounts.keys).union(combinesVersions ? Set(editions.keys) : [])
-        let database = database
-        // Read away from the main thread: a large collection in several copies is thousands of songs.
-        var tracks = keys.isEmpty ? [] : await Task.detached(priority: .utility) { (try? database.tracks(albumKeys: keys.sorted())) ?? [] }.value
-        guard !Task.isCancelled else { return }
-        // As the Songs page lists them: a music server's songs are on its own page.
-        if filesOn && !streamedAccounts.isEmpty { tracks = tracks.filter { !$0.isStreamed } }
-        let extra = tracks.count - songs(listing: tracks).count
-        if filesListedWithTheirSong != extra { filesListedWithTheirSong = extra }
-    }
 
     /// A location as people should see it: files on a network share read "Music Share › Artist/Album"
     /// (never the mount folder, which carries the server's address); local files use ~ paths.
@@ -979,11 +969,11 @@ final class LibraryStore {
     @discardableResult
     func revert(_ tracks: [Track]) async -> Int {
         var restored = 0
-        for t in tracks {
-            guard let id = t.id else { continue }
-            do { if try await tagWriter.revertLastEdit(trackID: id) { restored += 1 } }
-            catch { lastError = error.localizedDescription }
-        }
+        do {
+            let result = try await tagWriter.revertLastEdits(trackIDs: tracks.compactMap(\.id))
+            restored = result.restored
+            if let error = result.failure { lastError = error.localizedDescription }
+        } catch { lastError = error.localizedDescription }
         revision += 1
         artworkRevision += 1
         return restored

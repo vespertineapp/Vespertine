@@ -86,3 +86,10 @@ extension SourceInspector {
         return presentationStreams(url)
     }
 }
+
+extension PlayableItem {
+    /// A receiver would choose its own presentation from the original stream.
+    public var hasExplicitAC4Presentation: Bool {
+        AC4Presentations.presentation(forStream: audioStream) != nil
+    }
+}

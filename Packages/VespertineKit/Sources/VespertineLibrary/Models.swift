@@ -95,6 +95,8 @@ public struct Track: Codable, Sendable, Hashable, Identifiable, FetchableRecord,
     public var albumArtist: String?
     public var composer: String?
     public var genre: String?
+    /// Whole spelling reported by the old reader for a confirmed multi-value field.
+    var genreAlias: String?
     public var releaseDate: String?
     public var year: Int?
     public var trackNumber: Int?
@@ -107,6 +109,8 @@ public struct Track: Codable, Sendable, Hashable, Identifiable, FetchableRecord,
     public var lyrics: String?
     public var bpm: Int?
     public var rating: Int?
+    /// The raw value goes back to the file. Its scale is only for display and comparisons.
+    var ratingScale: RatingScale?
     public var isrc: String?
     public var label: String?
     public var musicBrainzReleaseID: String?
@@ -331,10 +335,10 @@ extension Track {
 extension Track {
     mutating func copyMetadata(from t: Track) {
         title = t.title; artist = t.artist; album = t.album; albumArtist = t.albumArtist
-        composer = t.composer; genre = t.genre; releaseDate = t.releaseDate; year = t.year
+        composer = t.composer; genre = t.genre; genreAlias = t.genreAlias; releaseDate = t.releaseDate; year = t.year
         trackNumber = t.trackNumber; trackTotal = t.trackTotal; discNumber = t.discNumber; discTotal = t.discTotal
         compilation = t.compilation; grouping = t.grouping; comment = t.comment; lyrics = t.lyrics
-        bpm = t.bpm; rating = t.rating; isrc = t.isrc; label = t.label
+        bpm = t.bpm; rating = t.rating; ratingScale = t.ratingScale; isrc = t.isrc; label = t.label
         musicBrainzReleaseID = t.musicBrainzReleaseID; musicBrainzRecordingID = t.musicBrainzRecordingID
         titleSort = t.titleSort; artistSort = t.artistSort; albumSort = t.albumSort; albumArtistSort = t.albumArtistSort
         extraTags = t.extraTags; artworkKey = t.artworkKey

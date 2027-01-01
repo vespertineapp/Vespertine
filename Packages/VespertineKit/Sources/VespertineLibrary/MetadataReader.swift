@@ -102,6 +102,8 @@ public enum MetadataReader {
         // DTS CDs sit in a PCM file whose bitrate (1411k) is the carrier's, not the DTS stream's.
         let dtsInPCM = codec == "DTS" && ["wav", "flac"].contains(home.pathExtension.lowercased())
         let title = md.title.flatMap(nonEmpty) ?? inferred.flatMap { nonEmpty($0.title) } ?? url.deletingPathExtension().lastPathComponent
+        let oldGenre = md.genre.flatMap(nonEmpty)
+        let allGenres = genre(oldGenre, of: url)
         return Track(
             id: nil, sourceId: nil,
             location: url.path, filePath: url.path,
@@ -119,7 +121,7 @@ public enum MetadataReader {
             // Various Artists, as Music and most players do (the file isn't changed).
             albumArtist: md.albumArtist.flatMap(nonEmpty) ?? ((md.isCompilation ?? false) ? Track.variousArtists : nil),
             composer: md.composer.flatMap(nonEmpty),
-            genre: genre(md.genre.flatMap(nonEmpty), of: url), releaseDate: releaseDate.map(displayDate),
+            genre: allGenres, genreAlias: allGenres == oldGenre ? nil : oldGenre, releaseDate: releaseDate.map(displayDate),
             year: originalYear(extra, releaseYear: releaseDate.flatMap(year(from:))),
             // A number of 0 is no number. Missing numbers come from the file name ("… - 05 - Title", "05 Title"),
             // a missing disc from a numbered disc folder ("CD 02"), so albums with incomplete tags still list in order.
@@ -130,6 +132,7 @@ public enum MetadataReader {
             compilation: md.isCompilation ?? false,
             grouping: md.grouping.flatMap(nonEmpty), comment: md.comment.flatMap(nonEmpty),
             lyrics: md.lyrics.flatMap(nonEmpty), bpm: md.bpm, rating: md.rating,
+            ratingScale: md.rating.map { _ in RatingScale.read(from: url) },
             isrc: md.isrc.flatMap(nonEmpty), label: label,
             musicBrainzReleaseID: md.musicBrainzReleaseID.flatMap(nonEmpty),
             musicBrainzRecordingID: md.musicBrainzRecordingID.flatMap(nonEmpty),

@@ -57,7 +57,7 @@ extension AppModel {
         let engine = settings.engineSettings()
         let source = song.format.forecastSource(on: device, settings: engine)
         let grouped = GroupOutput.isGroupOutput(device)
-        let bitstream = !grouped && engine.bitstreamDeviceUIDs.contains(device.uid)
+        let bitstream = !grouped && !song.item.hasExplicitAC4Presentation && engine.bitstreamDeviceUIDs.contains(device.uid)
             && SourceInspector.canBitstream(song.item.url, codec: source.codec)
         let plan = player.engine.forecastPlan(source: source, item: song.item, device: device, settings: engine, bitstream: bitstream)
         let link: RouteForecast.DeviceLink = switch device.profile.kind {

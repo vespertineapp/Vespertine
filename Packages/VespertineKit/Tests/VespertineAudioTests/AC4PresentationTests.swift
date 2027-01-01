@@ -23,6 +23,8 @@ struct AC4PresentationTests {
             #expect(AC4TransportStream.pid(forStream: plain) == nil)
             let ts = AC4Presentations.stream(pid: 0x1FFE, presentation: p)
             #expect(AC4Presentations.presentation(forStream: ts) == p)
+            #expect(PlayableItem(url: URL(fileURLWithPath: "/test.ts"), audioStream: ts).hasExplicitAC4Presentation)
+            #expect(PlayableItem(url: URL(fileURLWithPath: "/test.ac4"), audioStream: plain).hasExplicitAC4Presentation)
             #expect(AC4TransportStream.pid(forStream: ts) == 0x1FFE)
         }
         #expect(AC4TransportStream.pid(forStream: 0x1_0100) == 0x100)

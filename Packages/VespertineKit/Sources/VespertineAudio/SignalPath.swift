@@ -54,8 +54,18 @@ public struct SignalPath: Sendable, Hashable {
     public var group: GroupSignalPath? = nil
     /// Shared mode only: another app is sending sound to the same device right now, so macOS mixes it in.
     public var otherAppsPlaying = false
-    /// Frames of this track the decoder played as silence because the file is damaged there (SACD images).
+    /// Decoder units affected by damage. Packet counts alone do not tell us a duration.
     public var concealedFrames = 0
+
+    public var concealedDuration: TimeInterval? {
+        guard concealedFrames > 0 else { return nil }
+        if source.encoding == .dsd { return Double(concealedFrames) / 75 }
+        if plan.mode == .pcm, source.sampleRate > 0, source.bedChannels != nil || decoderName.hasPrefix("OpenJOC") {
+            return Double(concealedFrames) / source.sampleRate
+        }
+        return nil
+    }
+
     /// Frames of this track in which a decoded Dolby peak that would have passed full scale was turned down (`PeakGuardDecoder`).
     /// Every other sample is as decoded.
     public var limitedFrames = 0
@@ -343,10 +353,10 @@ public struct SignalPath: Sendable, Hashable {
         if plan.spatial != .off {
             return plan.spatial == .headTracked ? String(localized: "SPATIAL · HEAD TRACKED", comment: "Status badge (short, uppercase).") : String(localized: "SPATIAL AUDIO", comment: "Status badge (short, uppercase).")
         }
-        if let onto = foldedOnto { return foldNotice(onto: onto) }
+        if let onto = heardFold { return foldNotice(onto: onto) }
         if isBluetoothCallMode { return String(localized: "BLUETOOTH · CALL MODE", comment: "Status badge (short, uppercase): a Bluetooth headset is in its hands-free call mode, so music plays at phone quality.") }
         // A bitstream's two channels are IEC 61937 frames that carry all of the source's: nothing is mixed down.
-        if plan.mode == .pcm, plan.channels < source.channels { return downmixNotice(from: ChannelLayouts.name(channels: source.channels), channels: plan.channels) }
+        if plan.mode == .pcm, plan.channels < heardChannels { return downmixNotice(from: heardLayoutName, channels: plan.channels) }
         if !deviceProfile.canBeBitPerfect && !isResampling && !plan.dsdConvertedToPCM {
             switch deviceProfile.kind {
             case .airPlay: return String(localized: "AIRPLAY", comment: "Status badge (short, uppercase).")
@@ -392,7 +402,7 @@ public struct SignalPath: Sendable, Hashable {
 
     /// The notice for a fold onto a speaker setup, as for a downmix: "5.1.2 → 7.1".
     private func foldNotice(onto: String) -> String {
-        "\(ChannelLayouts.name(labels: source.channelLabels, channels: source.channels)) → \(onto.uppercased())"
+        "\(heardLayoutName) → \(onto.uppercased())"
     }
 
     /// A source's channels mixed into fewer ("5.1" → "Stereo").
@@ -421,11 +431,23 @@ public struct SignalPath: Sendable, Hashable {
         case discrete
     }
 
+    private var heardChannels: Int {
+        channelMixHeard ? source.bedChannels ?? source.channels : source.channels
+    }
+
+    /// A fold set up for the renderer's height channels can have nothing to do while the bed plays.
+    private var heardFold: String? {
+        guard let foldedOnto, channelMixHeard, let labels = foldSourceLabels else { return foldedOnto }
+        let outputs = ChannelLayouts.normalizedSurrounds(foldOutputLabels(plan.channels)).map(ChannelLayouts.canonical)
+        let bed = Set(ChannelLayouts.normalizedSurrounds(labels).map(ChannelLayouts.canonical))
+        return bed.isSubset(of: outputs) ? nil : foldedOnto
+    }
+
     public var channelHandling: ChannelHandling {
         if plan.mode == .bitstream { return .none }
         if plan.spatial != .off { return .spatial }
-        if plan.channels < source.channels { return .downmix(channels: plan.channels) }
-        return source.channels > 2 ? .discrete : .none
+        if plan.channels < heardChannels || (channelMixHeard && heardFold != nil) { return .downmix(channels: plan.channels) }
+        return heardChannels > 2 ? .discrete : .none
     }
 
     /// What a downmix folds, and where, for its step in the signal path: the source's speakers that the output has none of
@@ -533,8 +555,8 @@ public struct SignalPath: Sendable, Hashable {
     /// nil: neither happened.
     public var conversion: Conversion? {
         let from = heardLayoutName
-        let downmix = foldedOnto.map { Downmix(from: from, to: $0) }
-            ?? (plan.mode == .pcm && plan.spatial == .off && plan.channels < source.channels
+        let downmix = heardFold.map { Downmix(from: from, to: $0) }
+            ?? (plan.mode == .pcm && plan.spatial == .off && plan.channels < heardChannels
                 ? Downmix(from: from, to: ChannelLayouts.name(channels: plan.channels)) : nil)
         guard plan.dsdConvertedToPCM || downmix != nil else { return nil }
         return Conversion(dsdToPCM: plan.dsdConvertedToPCM, downmix: downmix)
@@ -554,7 +576,7 @@ public struct SignalPath: Sendable, Hashable {
         if conversion.dsdToPCM, statusLine != Self.convertedFromDSD { badges.append(Self.convertedFromDSD) }
         // The status line says a downmix itself, unless damaged frames take its place.
         if let mix = conversion.downmix, concealedFrames > 0 {
-            badges.append(foldedOnto.map(foldNotice(onto:)) ?? downmixNotice(from: mix.from, channels: plan.channels))
+            badges.append(heardFold.map(foldNotice(onto:)) ?? downmixNotice(from: mix.from, channels: plan.channels))
         }
         return badges
     }

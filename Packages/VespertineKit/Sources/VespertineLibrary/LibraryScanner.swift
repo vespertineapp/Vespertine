@@ -219,11 +219,15 @@ public actor LibraryScanner {
             return signatures
         }
 
-        struct Known: Sendable { var id: Int64; var codec: String; var size: Int64; var modified: Date; var isMissing: Bool; var hasArt: Bool }
+        struct Known: Sendable { var id: Int64; var codec: String; var size: Int64; var modified: Date; var pending: Bool; var isMissing: Bool; var hasArt: Bool }
         let known: [String: Known] = try await database.writer.read { db in
             var map: [String: Known] = [:]
-            for row in try Row.fetchAll(db, sql: "SELECT id, location, codec, fileSize, modifiedAt, isMissing, artworkKey IS NOT NULL AS hasArt FROM track WHERE sourceId = ?", arguments: [sourceID]) {
-                map[row["location"]] = Known(id: row["id"], codec: row["codec"], size: row["fileSize"], modified: row["modifiedAt"], isMissing: row["isMissing"], hasArt: row["hasArt"])
+            let pending = try db.tableExists("metadataRefresh") ? "id IN (SELECT trackId FROM metadataRefresh)" : "0"
+            for row in try Row.fetchAll(db, sql: """
+                SELECT id, location, codec, fileSize, modifiedAt, isMissing, artworkKey IS NOT NULL AS hasArt,
+                       \(pending) AS pending FROM track WHERE sourceId = ?
+                """, arguments: [sourceID]) {
+                map[row["location"]] = Known(id: row["id"], codec: row["codec"], size: row["fileSize"], modified: row["modifiedAt"], pending: row["pending"], isMissing: row["isMissing"], hasArt: row["hasArt"])
             }
             return map
         }
@@ -264,7 +268,7 @@ public actor LibraryScanner {
                 locations.forEach { seen.insert($0) }
                 if priorCues[url.path] == cue.signature, locations.allSatisfy({ location in
                     guard let k = known[location] else { return false }
-                    return k.size == size && abs(k.modified.timeIntervalSince(modified)) < 0.001 && !k.isMissing && !coverAppeared(k, url)
+                    return k.size == size && abs(k.modified.timeIntervalSince(modified)) < 0.001 && !k.isMissing && !k.pending && !coverAppeared(k, url)
                 }) { continue }
                 toRead.append(url)
             } else if var locations = imageTracks[url.path] {
@@ -274,12 +278,12 @@ public actor LibraryScanner {
                 locations.forEach { seen.insert($0) }
                 if locations.allSatisfy({ location in
                     guard let k = known[location] else { return false }
-                    return k.size == size && abs(k.modified.timeIntervalSince(modified)) < 0.001 && !k.isMissing && !coverAppeared(k, url)
+                    return k.size == size && abs(k.modified.timeIntervalSince(modified)) < 0.001 && !k.isMissing && !k.pending && !coverAppeared(k, url)
                 }) { continue }
                 toRead.append(url)
             } else {
                 seen.insert(url.path)
-                if let k = known[url.path], k.size == size, abs(k.modified.timeIntervalSince(modified)) < 0.001, !k.isMissing, !coverAppeared(k, url),
+                if let k = known[url.path], k.size == size, abs(k.modified.timeIntervalSince(modified)) < 0.001, !k.isMissing, !k.pending, !coverAppeared(k, url),
                    !Self.isFallbackLabel(k.codec) { continue }
                 toRead.append(url)
             }
@@ -345,10 +349,13 @@ public actor LibraryScanner {
                         if let cue = cueByAudio[url.path] {
                             for entry in cue.tracks { seen.remove("\(url.path)#\(entry.number)") }
                         }
-                        // Likewise an SACD image re-read with fewer tracks (or none: it's no longer an SACD), or a file
-                        // with several streams that no longer has the one at its own location.
-                        for location in imageTracks[url.path] ?? [] { seen.remove(location) }
-                        if imageTracks[url.path] != nil { seen.remove(url.path) }
+                        // An audio stream may be absent from a partial probe (an unreadable PID or
+                        // presentation). Only a missing file proves those versions are gone.
+                        let siblings = imageTracks[url.path] ?? []
+                        if !siblings.contains(where: { AudioStreamRef(location: $0) != nil }) {
+                            for location in siblings { seen.remove(location) }
+                            if !siblings.isEmpty { seen.remove(url.path) }
+                        }
                         for track in tracks { seen.insert(track.location) }
                         let kept = skipping && !opened.contains(url.path) ? tracks.filter(MusicFinder.keepsInLibrary) : tracks
                         summary.skipped += tracks.count - kept.count
@@ -729,7 +736,7 @@ public actor LibraryScanner {
             }
             // An AC-4 stream with several presentations (languages, a commentary, layouts): one track for each. The one that
             // plays by default stays the file's track.
-            if remote == nil, ac4Extensions.contains(ext) {
+            if ac4Extensions.contains(ext) {
                 let versions = SourceInspector.ac4PresentationStreams(in: url)
                 return ContainerStreamTracks.split(base, url: url, streams: versions, plainStream: versions.first { $0.isDefault }?.index)
             }
@@ -754,7 +761,7 @@ public actor LibraryScanner {
             t.artist = entry.performer ?? cue.sheet.performer ?? base.artist
             t.album = cue.sheet.title ?? base.album
             t.albumArtist = cue.sheet.performer ?? base.albumArtist
-            t.genre = cue.sheet.genre ?? base.genre
+            if let genre = cue.sheet.genre { t.genre = genre; t.genreAlias = nil }
             t.releaseDate = cue.sheet.date ?? base.releaseDate
             t.year = (cue.sheet.date).flatMap(MetadataReader.year(from:)) ?? base.year
             t.trackNumber = entry.number
@@ -770,6 +777,7 @@ public actor LibraryScanner {
         guard !tracks.isEmpty else { return (0, 0) }
         return try await database.writer.write { db in
             var added = 0, updated = 0
+            let hasRefresh = try db.tableExists("metadataRefresh")
             for var track in tracks {
                 track.sourceId = sourceID
                 // The same file under another spelling of its path (accents precomposed or decomposed) is the same song, not a
@@ -785,7 +793,10 @@ public actor LibraryScanner {
                     track.lastPlayedAt = existing.lastPlayedAt
                     track.skipCount = existing.skipCount
                     track.lastSkippedAt = existing.lastSkippedAt
-                    if track.rating == nil { track.rating = existing.rating }
+                    if track.rating == nil {
+                        track.rating = existing.rating
+                        if track.ratingScale == nil || existing.ratingScale == .stars { track.ratingScale = existing.ratingScale }
+                    }
                     // Re-read but unchanged (a forced re-read, a tag-only look): its analysis still holds.
                     let stored = existing.codec == track.codec ? try Data.fetchOne(db, sql: """
                         SELECT data FROM analysis WHERE trackId = ? AND fileSize = ? AND modifiedAt = ?
@@ -804,10 +815,13 @@ public actor LibraryScanner {
                     // Library-only edits (CUE tracks, files on read-only shares) outlast the file's own tags.
                     if let data = try Data.fetchOne(db,
                         sql: "SELECT metadata FROM cueTagOverride WHERE trackId = ?", arguments: [existing.id]) {
-                        track.copyMetadata(from: try JSONDecoder().decode(Track.self, from: data))
+                        try TagWriter.reapply(data, to: &track, in: db)
                     }
                     track.isMissing = false
                     try track.update(db)
+                    if hasRefresh {
+                        try db.execute(sql: "DELETE FROM metadataRefresh WHERE trackId = ?", arguments: [existing.id])
+                    }
                     updated += 1
                 } else {
                     try track.insert(db)
@@ -843,7 +857,7 @@ public actor LibraryScanner {
     }
 
     /// Reads again, one file at a time, the songs whose rows still carry one of those names and which an upgrade marked
-    /// stale (v28, v30): a "Dolby AC-4" read before AC-4 could be decoded, or before its versions were listed. No folder is walked and no other file is read, so
+    /// stale (v28, v31): a "Dolby AC-4" read before AC-4 could be decoded, or before its versions were listed. No folder is walked and no other file is read, so
     /// this runs with automatic scanning off. A file that isn't there is left as it is (not marked missing); a source that
     /// doesn't answer ends the pass. Either way the row stays stale, for the next pass or the next scan. Plays, the
     /// library's rating, favorites, playlists and the date added are kept; the file is only read. Returns how many were read.
@@ -852,8 +866,10 @@ public actor LibraryScanner {
         if ids?.isEmpty == true { return 0 }
         let names = Self.recheckedCodecs
         var sql = """
-            SELECT * FROM track WHERE isMissing = 0 AND location = filePath AND modifiedAt = '1970-01-01 00:00:00.000'
-              AND codec IN (\(names.map { _ in "?" }.joined(separator: ", ")))
+            SELECT * FROM track WHERE isMissing = 0 AND cueStartFrame IS NULL AND (
+                id IN (SELECT trackId FROM metadataRefresh WHERE inventory)
+                OR (location = filePath AND modifiedAt = '1970-01-01 00:00:00.000' AND codec IN (\(names.map { _ in "?" }.joined(separator: ", "))))
+            )
             """
         var arguments = StatementArguments(names)
         if let ids {
@@ -863,7 +879,9 @@ public actor LibraryScanner {
         let rows = try await database.writer.read { [sql, arguments] db in try Track.fetchAll(db, sql: sql, arguments: arguments) }
         let timeout = responseTimeout, artwork = artwork, hook = beforeRead
         var read = 0
+        var visited = Set<String>()
         for row in rows {
+            guard visited.insert(row.filePath).inserted else { continue }
             try Task.checkCancellation()
             // A scan of its source reads it anyway.
             guard let sourceID = row.sourceId, activeScans[sourceID] == nil else { continue }

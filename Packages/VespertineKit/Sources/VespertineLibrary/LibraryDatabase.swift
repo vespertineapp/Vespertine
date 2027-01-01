@@ -5,6 +5,7 @@
 
 import Foundation
 import GRDB
+import os
 import VespertineAudio
 
 public final class LibraryDatabase: Sendable {
@@ -24,8 +25,40 @@ public final class LibraryDatabase: Sendable {
             Self.addSortFunction(to: db)
         }
         let pool = try DatabasePool(path: url.path, configuration: config)
+        let applied = try pool.read { try Self.migrator.appliedIdentifiers($0) }
+        if applied.contains("v28-ac4-and-dvd-audio"), !applied.contains("v29-every-genre") {
+            // No room for a copy is no reason to keep the library closed: the upgrade itself keeps everything.
+            do { try Self.saveBeforeUpgrade(pool, at: url) } catch {
+                Logger(subsystem: "org.szeremeta.vespertine.library", category: "upgrade").error(
+                    "No copy kept from before the upgrade: \(error.localizedDescription, privacy: .public)")
+            }
+        }
         Self.opened(pool, at: url)
         try self.init(writer: pool)
+    }
+
+    /// The 1.4.8 scanner can delete a file's original playlist entries once it sees
+    /// alternate presentations. Save a standalone database, including uncheckpointed rows.
+    private static func saveBeforeUpgrade(_ pool: DatabasePool, at url: URL) throws {
+        let fm = FileManager.default
+        let backup = url.deletingPathExtension().appendingPathExtension("before-1.5.sqlite")
+        let temporary = backup.appendingPathExtension(UUID().uuidString)
+        defer {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                try? fm.removeItem(atPath: temporary.path + suffix)
+            }
+        }
+        let copy = try DatabaseQueue(path: temporary.path)
+        try pool.backup(to: copy)
+        try copy.writeWithoutTransaction { db in
+            _ = try String.fetchOne(db, sql: "PRAGMA journal_mode = DELETE")
+        }
+        try copy.close()
+        if fm.fileExists(atPath: backup.path) {
+            _ = try fm.replaceItemAt(backup, withItemAt: temporary)
+        } else {
+            try fm.moveItem(at: temporary, to: backup)
+        }
     }
 
     // MARK: Closing
@@ -103,6 +136,11 @@ public final class LibraryDatabase: Sendable {
         })
         db.add(function: DatabaseFunction("vesperFolder", argumentCount: 1, pure: true) { values in
             String.fromDatabaseValue(values[0]).map(folderOf)
+        })
+        db.add(function: DatabaseFunction("vesperStars", argumentCount: 3, pure: true) { values -> Int? in
+            guard let value = Int.fromDatabaseValue(values[0]) else { return nil }
+            let scale = Int.fromDatabaseValue(values[1]).flatMap(RatingScale.init(rawValue:))
+            return RatingStars.count(value, scale: scale, path: String.fromDatabaseValue(values[2]) ?? "")
         })
         // Smart playlist rules on genre: whether a tag holding several genres has this one (see `Genres.split`).
         db.add(function: DatabaseFunction("vesperHasGenre", argumentCount: 2, pure: true) { values in
@@ -516,14 +554,78 @@ public final class LibraryDatabase: Sendable {
                 )
                 """)
         }
-        m.registerMigration("v29-every-genre") { db in try db.execute(sql: Self.everyGenreRecheckSQL) }
-        m.registerMigration("v30-ac4-recheck") { db in
-            // 1.4.8 still named the AC-4 files it refused (fragmented MP4) "Dolby AC-4", with their real dates, so v28 never
-            // reached them; most play now. Those it decoded may hold several presentations, which are now listed as versions.
-            // Stale, both are read again (`LibraryScanner.recheckUndecoded`, or the next scan).
+        // Private builds used these identifiers to invalidate dates. Keep the identifiers
+        // so both those libraries and public v28 libraries reach the same repair below.
+        m.registerMigration("v29-every-genre") { db in try Self.createRefreshTable(db) }
+        m.registerMigration("v30-ac4-recheck") { _ in }
+        m.registerMigration("v31-metadata-refresh") { db in
+            let privateBuild = try !db.tableExists("metadataRefresh")
+            if privateBuild { try Self.createRefreshTable(db) }
+            try db.execute(sql: Self.everyGenreRecheckSQL)
             try db.execute(sql: """
-                UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
-                WHERE isMissing = 0 AND codec LIKE 'Dolby AC-4%' AND location = filePath
+                INSERT OR REPLACE INTO metadataRefresh (trackId, inventory)
+                SELECT id, 1 FROM track WHERE isMissing = 0 AND codec LIKE 'Dolby AC-4%' AND location = filePath
+                """)
+            // Only a private upgrade lost these dates. Recover a unique recorded timestamp
+            // for this very track and size, even if the share is offline. Keep it queued.
+            if privateBuild {
+                try db.execute(sql: """
+                    WITH dates AS (
+                        SELECT trackId, fileSize, modifiedAt FROM analysis
+                        UNION ALL SELECT trackId, fileSize, modifiedAt FROM transitionProfile
+                    ), recovered AS (
+                        SELECT t.id, min(d.modifiedAt) AS modifiedAt FROM track t
+                        JOIN metadataRefresh r ON r.trackId = t.id
+                        JOIN dates d ON d.trackId = t.id AND d.fileSize = t.fileSize
+                        WHERE t.modifiedAt = '1970-01-01 00:00:00.000' AND d.modifiedAt != t.modifiedAt
+                        GROUP BY t.id HAVING count(DISTINCT d.modifiedAt) = 1
+                    )
+                    UPDATE track SET modifiedAt = recovered.modifiedAt FROM recovered WHERE track.id = recovered.id
+                    """)
+                // A library-only edit also kept a dated snapshot. Use it only for the
+                // same row and file, and never to break a tie between other dates.
+                let edits = try Row.fetchAll(db, sql: """
+                    SELECT t.id, t.filePath, t.fileSize, o.metadata FROM track t
+                    JOIN metadataRefresh r ON r.trackId = t.id
+                    JOIN cueTagOverride o ON o.trackId = t.id
+                    WHERE t.modifiedAt = '1970-01-01 00:00:00.000'
+                      AND NOT EXISTS (SELECT 1 FROM analysis WHERE trackId = t.id AND fileSize = t.fileSize)
+                      AND NOT EXISTS (SELECT 1 FROM transitionProfile WHERE trackId = t.id AND fileSize = t.fileSize)
+                    """)
+                for row in edits {
+                    guard let saved = try? JSONDecoder().decode(Track.self, from: row["metadata"]),
+                          let id = saved.id, id == row["id"], saved.filePath == row["filePath"],
+                          saved.fileSize == row["fileSize"] else { continue }
+                    try db.execute(sql: "UPDATE track SET modifiedAt = ? WHERE id = ?", arguments: [saved.modifiedAt, id])
+                }
+            }
+            // A sheet without its own genre inherits the file's tags. A library-only
+            // edit may have changed a different field and kept the old genre by accident.
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO metadataRefresh (trackId)
+                SELECT id FROM track WHERE isMissing = 0 AND
+                    (id IN (SELECT trackId FROM cueTagOverride)
+                     OR (cueStartFrame IS NOT NULL AND substr(location, length(filePath) + 1) GLOB '#[0-9]*'))
+                """)
+            // A recording previously indexed as Dolby Digital can also carry AC-4.
+            try db.execute(sql: """
+                INSERT OR REPLACE INTO metadataRefresh (trackId, inventory)
+                SELECT id, 1 FROM track WHERE isMissing = 0 AND cueStartFrame IS NULL AND
+                    (filePath LIKE '%.ts' OR filePath LIKE '%.m2ts' OR filePath LIKE '%.mts' OR filePath LIKE '%.m2t')
+                """)
+        }
+        m.registerMigration("v32-genre-alias") { db in
+            if try !db.columns(in: "track").contains(where: { $0.name == "genreAlias" }) {
+                try db.execute(sql: "ALTER TABLE track ADD COLUMN genreAlias TEXT")
+            }
+        }
+        m.registerMigration("v33-rating-scale") { db in
+            if try !db.columns(in: "track").contains(where: { $0.name == "ratingScale" }) {
+                try db.execute(sql: "ALTER TABLE track ADD COLUMN ratingScale INTEGER")
+            }
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO metadataRefresh (trackId)
+                SELECT id FROM track WHERE rating IS NOT NULL AND isMissing = 0
                 """)
         }
         return m
@@ -531,11 +633,16 @@ public final class LibraryDatabase: Sendable {
 }
 
 extension LibraryDatabase {
-    /// After 1.4.8, every value of a genre tag holding several is read (#645); before, only the first of a Vorbis comment's
-    /// (FLAC, Ogg, Opus), ID3v2 and APE values joined with " / " as one name, MP4 values with ", ". Marks those tracks
-    /// stale (a changed date makes the next scan read the file again), without changing their identity or history.
+    private static func createRefreshTable(_ db: Database) throws {
+        try db.create(table: "metadataRefresh") { t in
+            t.primaryKey("trackId", .integer).references("track", onDelete: .cascade)
+            t.column("inventory", .boolean).notNull().defaults(to: false)
+        }
+    }
+
+    /// Older readers kept just the first genre or joined the names into one.
     static let everyGenreRecheckSQL = """
-        UPDATE track SET modifiedAt = '1970-01-01 00:00:00.000'
+        INSERT OR IGNORE INTO metadataRefresh (trackId) SELECT id FROM track
         WHERE isMissing = 0 AND cueStartFrame IS NULL AND location = filePath AND genre IS NOT NULL AND (
             genre LIKE '% / %' OR genre LIKE '%, %' OR lower(filePath) LIKE '%.flac' OR lower(filePath) LIKE '%.ogg'
             OR lower(filePath) LIKE '%.oga' OR lower(filePath) LIKE '%.opus' OR lower(filePath) LIKE '%.spx')
@@ -1244,7 +1351,10 @@ Self.albumOrder(try Track.fetchAll(db, sql: "SELECT * FROM track WHERE filePath 
 
     func setRating(_ rating: Int?, trackIDs: [Int64]) throws {
         try writer.write { db in
-            for id in trackIDs { try db.execute(sql: "UPDATE track SET rating = ? WHERE id = ?", arguments: [rating, id]) }
+            let scale = rating.flatMap { $0 <= 5 ? RatingScale.stars.rawValue : nil }
+            for id in trackIDs {
+                try db.execute(sql: "UPDATE track SET rating = ?, ratingScale = ? WHERE id = ?", arguments: [rating, scale, id])
+            }
         }
     }
 
@@ -1591,6 +1701,7 @@ extension LibraryDatabase {
                 WHEN (SELECT lastSkippedAt FROM track WHERE id = :old) IS NULL THEN lastSkippedAt
                 WHEN lastSkippedAt IS NULL THEN (SELECT lastSkippedAt FROM track WHERE id = :old)
                 ELSE max(lastSkippedAt, (SELECT lastSkippedAt FROM track WHERE id = :old)) END,
+              ratingScale = CASE WHEN rating IS NULL THEN (SELECT ratingScale FROM track WHERE id = :old) ELSE ratingScale END,
               rating = coalesce(rating, (SELECT rating FROM track WHERE id = :old)),
               addedAt = min(addedAt, (SELECT addedAt FROM track WHERE id = :old))
             WHERE id = :new

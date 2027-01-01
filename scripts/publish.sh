@@ -16,6 +16,12 @@ cd "$(dirname $0)/.."
 repo=vespertineapp/Vespertine
 out=${VESPERTINE_OUT:-build/Release}
 notes=${1:?usage: scripts/publish.sh <release-notes.md>}
+/usr/bin/python3 - "$notes" <<'PYNOTES'
+import pathlib, re, sys
+notes = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+if not notes.strip() or re.search(r"\b(?:preview|when\s+1\.5\s+ships)\b", notes, re.I):
+    sys.exit("Use final release notes before publishing.")
+PYNOTES
 app="$out/Vespertine.app"
 version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist")
 dmg="$out/Vespertine-$version.dmg"
