@@ -136,3 +136,80 @@ extension Database {
         }
     }
 }
+
+extension UpgradeTests {
+    private func legacy(_ url: URL) throws {
+        let old = try DatabaseQueue(path: url.path)
+        try LibraryDatabase.migrator.migrate(old, upTo: "v28-ac4-and-dvd-audio")
+        try old.write { try $0.execute(sql: "INSERT INTO playlist (name, createdAt) VALUES ('Current', datetime('now'))") }
+        try old.close()
+    }
+
+    @Test("A full disk or a migrated snapshot stops the upgrade before publication", arguments: [false, true])
+    func failedSnapshot(_ migrated: Bool) throws {
+        let dir = try tempDir()
+        let fm = FileManager.default
+        defer { LibraryDatabase.closeAll(under: dir); try? fm.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("Library.sqlite")
+        let backup = dir.appendingPathComponent("Library.before-1.5.sqlite")
+        try legacy(url)
+        try Data("previous".utf8).write(to: backup)
+        let failure = #expect(throws: LibraryDatabase.SnapshotFailure.self) {
+            try LibraryDatabase(url: url) { source, copy in
+                if !migrated {
+                    // Cap the destination, leaving the source and the disk alone.
+                    try copy.writeWithoutTransaction { try $0.execute(sql: "PRAGMA max_page_count = 4") }
+                }
+                try source.backup(to: copy)
+                if migrated { try LibraryDatabase.migrator.migrate(copy) }
+            }.close()
+        }
+        if !migrated { #expect(failure?.reason == CocoaError(.fileWriteOutOfSpace).localizedDescription) }
+        let db = try DatabaseQueue(path: url.path)
+        let applied = try db.read { try LibraryDatabase.migrator.appliedIdentifiers($0) }
+        try db.close()
+        #expect(applied.contains("v28-ac4-and-dvd-audio") && !applied.contains("v29-every-genre"))
+        #expect(!fm.fileExists(atPath: backup.path))
+        let archived = try fm.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("Library.before-1.5.") }
+        try #require(archived.count == 1)
+        #expect(try Data(contentsOf: dir.appendingPathComponent(archived[0])) == Data("previous".utf8))
+        try LibraryDatabase(url: url, allowUpgradeWithoutBackup: !migrated).close()
+        #expect(fm.fileExists(atPath: backup.path) == migrated)
+        let upgraded = try DatabaseQueue(path: url.path)
+        #expect(try upgraded.read { try LibraryDatabase.migrator.hasCompletedMigrations($0) })
+        try upgraded.close()
+    }
+
+    @Test("Concurrent opens publish a single current snapshot and clean abandoned copies")
+    func concurrentUpgrade() throws {
+        let dir = try tempDir()
+        let fm = FileManager.default
+        defer { LibraryDatabase.closeAll(under: dir); try? fm.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("Library.sqlite")
+        let backup = dir.appendingPathComponent("Library.before-1.5.sqlite")
+        try legacy(url)
+        try Data("old".utf8).write(to: backup)
+        let abandoned = backup.appendingPathExtension(UUID().uuidString)
+        for suffix in ["", "-journal", "-wal", "-shm", ".keep"] { try Data().write(to: URL(fileURLWithPath: abandoned.path + suffix)) }
+        let group = DispatchGroup()
+        for _ in 0..<6 {
+            group.enter()
+            DispatchQueue.global().async {
+                defer { group.leave() }
+                do { try LibraryDatabase(url: url).close() } catch { Issue.record(error) }
+            }
+        }
+        try #require(group.wait(timeout: .now() + 15) == .success)
+        let copies = try fm.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("Library.before-1.5.") }
+        #expect(copies.count == 3)
+        #expect(copies.contains(abandoned.lastPathComponent + ".keep"))
+        let archived = try #require(copies.first { $0.hasSuffix(".sqlite") && $0 != backup.lastPathComponent })
+        #expect(try Data(contentsOf: dir.appendingPathComponent(archived)) == Data("old".utf8))
+        let current = try DatabaseQueue(path: backup.path)
+        try current.read { db throws -> Void in
+            #expect(try LibraryDatabase.migrator.appliedIdentifiers(db).contains("v29-every-genre") == false)
+            #expect(try String.fetchOne(db, sql: "SELECT name FROM playlist WHERE name = 'Current'") == "Current")
+        }
+        try current.close()
+    }
+}
