@@ -345,10 +345,13 @@ public actor LibraryScanner {
                         if let cue = cueByAudio[url.path] {
                             for entry in cue.tracks { seen.remove("\(url.path)#\(entry.number)") }
                         }
-                        // Likewise an SACD image re-read with fewer tracks (or none: it's no longer an SACD), or a file
-                        // with several streams that no longer has the one at its own location.
-                        for location in imageTracks[url.path] ?? [] { seen.remove(location) }
-                        if imageTracks[url.path] != nil { seen.remove(url.path) }
+                        // An audio stream may be absent from a partial probe (an unreadable PID or
+                        // presentation). Only a missing file proves those versions are gone.
+                        let siblings = imageTracks[url.path] ?? []
+                        if !siblings.contains(where: { AudioStreamRef(location: $0) != nil }) {
+                            for location in siblings { seen.remove(location) }
+                            if !siblings.isEmpty { seen.remove(url.path) }
+                        }
                         for track in tracks { seen.insert(track.location) }
                         let kept = skipping && !opened.contains(url.path) ? tracks.filter(MusicFinder.keepsInLibrary) : tracks
                         summary.skipped += tracks.count - kept.count
@@ -729,7 +732,7 @@ public actor LibraryScanner {
             }
             // An AC-4 stream with several presentations (languages, a commentary, layouts): one track for each. The one that
             // plays by default stays the file's track.
-            if remote == nil, ac4Extensions.contains(ext) {
+            if ac4Extensions.contains(ext) {
                 let versions = SourceInspector.ac4PresentationStreams(in: url)
                 return ContainerStreamTracks.split(base, url: url, streams: versions, plainStream: versions.first { $0.isDefault }?.index)
             }
