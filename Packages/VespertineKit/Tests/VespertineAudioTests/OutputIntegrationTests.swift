@@ -126,3 +126,103 @@ extension DACSweepTests {
         #expect(engine.currentSessionForTesting?.applied.exclusive == true)
     }
 }
+
+private func slowLock(_ rate: Double) throws {
+    var elapsed = 0
+    try DeviceControl.waitForRate(rate, now: { Double(elapsed) / 1e6 }, sleep: { elapsed += Int($0) }) {
+        elapsed == 0 ? rate : 32_000
+    }
+}
+
+extension DACSweepTests {
+    @Test("A slow first DoP lock converts only that song, the next DSD song gets DoP")
+    func dopSlowLock() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let item = try SweepTrack.dsd64.make(in: directory)
+        let engine = PlaybackEngine()
+        defer { engine.stopAndWait() }
+        let dac = SweepDAC.dop64
+        let output = dac.device()
+        let attempts = Locked<[OutputPlan.Mode]>([])
+        engine.outputListing = { [output] }
+        engine.sessionFactory = { device, plan in
+            if attempts.withLock({ $0.append(plan.mode); return $0.count == 1 }) {
+                try slowLock(plan.deviceSampleRate)
+            }
+            return try dac.open(device, plan, exclusive: false)
+        }
+        var settings = EngineSettings()
+        settings.deviceUID = output.uid
+        settings.dopDeviceUIDs = [output.uid]
+        engine.update(settings: settings)
+        for expected in [OutputPlan.Mode.pcm, .dop] {
+            engine.play(item)
+            try #require(engine.waitForCommandsForTesting(timeout: 10))
+            #expect(engine.currentSessionForTesting?.plan.mode == expected)
+            engine.stopAndWait()
+        }
+        #expect(attempts.withLock { $0 } == [.dop, .pcm, .dop])
+    }
+}
+
+extension ReceiverSessionTests {
+    private static var alternatives: OutputDevice {
+        output(TrueHDOutputTests.receiver(BitstreamFormat.trueHDFormatIDs.flatMap { LinkFormatTests.encoded($0, [768_000]) }))
+    }
+
+    @Test("One slow lock skips the remaining MAT IDs and leaves the first ID available next song", arguments: [true, false])
+    func slowMAT(packing: Bool) throws {
+        let count = Locked(0)
+        let rig = Rig { plan in
+            guard count.withLock({ $0 += 1; return $0 == 1 }) else { return nil }
+            do { try slowLock(plan.deviceSampleRate) }
+            catch let error as CoreAudioError { return error.status }
+            catch { Issue.record(error) }
+            return nil
+        }
+        try rig.plug(Self.alternatives)
+        if packing {
+            rig.settings.packTrueHDDeviceUIDs = ["port"]
+            rig.engine.update(settings: rig.settings)
+        }
+        let file = packing ? "truehd-source.flac" : "truehd-tones.mka"
+        let first = try rig.play(file)
+        #expect(first.carrier == nil && first.receiverFallback == (packing ? .packing : .unavailable))
+        let second = try rig.play(file)
+        let preferred = OutputCarrier.encoded(BitstreamFormat.trueHDFormatID, rate: 768_000, channels: 2)
+        #expect(second.carrier == preferred)
+        #expect(rig.attempts.withLock { $0.map(\.carrier) } == [preferred, nil, preferred])
+    }
+
+    @Test("Transport changes during an open take priority over another MAT attempt", arguments: ["pause", "stop", "skip"])
+    func interruptedOpen(action: String) throws {
+        let entered = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
+        let first = Locked(true)
+        let rig = Rig { _ in
+            guard first.withLock({ let wasFirst = $0; $0 = false; return wasFirst }) else { return nil }
+            entered.signal()
+            _ = release.wait(timeout: .now() + 5)
+            return kAudioDeviceUnsupportedFormatError
+        }
+        try rig.plug(Self.alternatives)
+        let item = PlayableItem(url: TrueHDBitstreamTests.url("truehd-tones.mka"))
+        rig.engine.play(item)
+        try #require(entered.wait(timeout: .now() + 5) == .success)
+        switch action {
+        case "pause": rig.engine.pause()
+        case "stop": rig.engine.stop()
+        default: rig.engine.play(PlayableItem(url: TrueHDBitstreamTests.url("truehd-source.flac")))
+        }
+        release.signal()
+        try rig.sync()
+        #expect(rig.attempts.withLock { $0.map(\.mode) } == (action == "skip" ? [.bitstream, .pcm] : [.bitstream]))
+        if action == "pause" {
+            #expect(rig.wait { rig.engine.snapshot.state == .paused && rig.engine.snapshot.item?.id == item.id })
+            rig.engine.resume()
+            try rig.sync()
+            #expect(rig.engine.currentSessionForTesting?.plan.mode == .bitstream)
+        }
+    }
+}

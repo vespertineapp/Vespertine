@@ -149,7 +149,7 @@ public enum DeviceRestore {
         for (selector, format) in [(kAudioStreamPropertyPhysicalFormat, physical), (kAudioStreamPropertyVirtualFormat, virtual)] {
             guard let format, format.mFormatID == kAudioFormatLinearPCM, !isBack(selector, format), (try? io.write(selector, format)) != nil else { continue }
             var reads = 0
-            while reads < polls, !isBack(selector, format) { io.pause(); reads += 1 }
+            while reads < polls, ProcessInfo.processInfo.systemUptime < DeviceControl.switchDeadline, !isBack(selector, format) { io.pause(); reads += 1 }
             io.settle()
         }
     }

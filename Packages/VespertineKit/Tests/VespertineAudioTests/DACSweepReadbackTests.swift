@@ -44,6 +44,29 @@ struct DACSweepReadbackTests {
         #expect(elapsed == 3_000_000)
     }
 
+    @Test("Encoded and PCM switches share the remaining wait and report a transient timeout")
+    func switchBudget() {
+        var elapsed = 0
+        func now() -> TimeInterval { Double(elapsed) / 1e6 }
+        func sleep(_ delay: useconds_t) { elapsed += Int(delay) }
+        DeviceControl.$switchDeadline.withValue(5.5) {
+            for step in 0..<3 {
+                do {
+                    if step == 2 {
+                        try DeviceControl.waitForRate(96_000, now: now, sleep: sleep) { 48_000 }
+                    } else {
+                        try DeviceControl.waitForFormat(now: now, sleep: sleep) { false }
+                    }
+                    Issue.record("An unsettled switch succeeded")
+                } catch let error as CoreAudioError {
+                    #expect(error.status == DeviceControl.switchTimedOut)
+                    #expect(error.status != kAudioDeviceUnsupportedFormatError)
+                } catch { Issue.record(error) }
+            }
+        }
+        #expect(elapsed == 5_500_000)
+    }
+
     @Test("Fold to the stereo pair only when there are too few discrete outputs")
     func configuredStereo() {
         var caps = SweepDAC.balanced.device().capabilities

@@ -1626,6 +1626,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 // the seek that ended this start would wait behind it (a play or stop clears it the same way).
                 carried = nil
                 parked = (current, offset)
+                if queuedTransportIntent() == .pause { state = .paused }
                 return
             } catch let error where error is ChosenDeviceMissing || error is ChosenDeviceNotReady {
                 // Hold the song where it was and wait for the output to come back (or to be ready).
@@ -1756,6 +1757,8 @@ public final class PlaybackEngine: @unchecked Sendable {
             || (session!.applied.exclusive && session!.formatChanged(recheck: true)) {
             do {
                 try openOutput(device, item: item, probed: &probed, plan: &plan)
+            } catch is Superseded {
+                throw Superseded()
             } catch {
                 if let uid = settings.deviceUID, device.uid == uid {
                     throw ChosenDeviceNotReady(uid: uid, reason: "configure: \(error.localizedDescription)")
@@ -1855,11 +1858,18 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// The same negotiation for a direct play and a queued track. A busy output can be tried on another play.
     private func openOutput(_ device: OutputDevice, item: PlayableItem, probed: inout ProbedSource, plan: inout OutputPlan) throws {
         let path = plan.mode
+        let started = ProcessInfo.processInfo.systemUptime
+        let deadline = plan.carrier == nil ? TimeInterval.infinity : started + 5.5
         var tried: Set<OutputCarrier> = []
         var confirmed: Set<OutputCarrier> = []
+        func interrupted() -> Bool { startSuperseded || queuedTransportIntent() == .pause }
         while true {
+            if !tried.isEmpty, interrupted() { throw Superseded() }
+            let attempt = ProcessInfo.processInfo.systemUptime
             do {
-                try replaceSession(device: device, plan: plan)
+                try DeviceControl.$switchDeadline.withValue(deadline) {
+                    try replaceSession(device: device, plan: plan)
+                }
                 if settings.bitstreamDeviceUIDs.contains(device.uid) || settings.packTrueHDDeviceUIDs.contains(device.uid) || settings.dopDeviceUIDs.contains(device.uid),
                    let active = listOutputs().first(where: { $0.uid == device.uid && $0.id == device.id }),
                    receiverChanged(device, active) {
@@ -1870,26 +1880,35 @@ public final class PlaybackEngine: @unchecked Sendable {
                 return
             } catch {
                 guard let carrier = plan.carrier, tried.insert(carrier).inserted else { throw error }
+                if interrupted() { throw Superseded() }
                 let status = (error as? CoreAudioError)?.status
-                let busy = status == kAudioHardwareIllegalOperationError
-                let refused = status == kAudioDeviceUnsupportedFormatError
-                // A lost DoP hold waits for the chosen DAC. A rejected format can play as PCM.
-                if status == kAudioHardwareBadDeviceError || (path == .dop && !refused) { throw error }
+                let now = ProcessInfo.processInfo.systemUptime
+                let timeout = status == DeviceControl.switchTimedOut || now - attempt >= 2
+                let refused = status == kAudioDeviceUnsupportedFormatError && !timeout
+                // A lost hold waits for the chosen DAC. A slow first lock can play
+                // this song as PCM without ruling out DoP for the next one.
+                if status == kAudioHardwareBadDeviceError || (path == .dop && (status == kAudioHardwareIllegalOperationError || !refused && !timeout)) { throw error }
                 if refused { confirmed.insert(carrier) }
                 if error is TrueHDPackError { failedEncoders.insert(device.uid) }
 
+                // Reserve time to restore the device and open PCM. Never spend a
+                // second lock timeout walking other IDs or widths of the same link.
+                let retry = !timeout && status != kAudioHardwareIllegalOperationError && now - started < 2
                 if plan.encodedFormatID == DolbyAC4.formatID {
-                    // Preflight the same audio stream on its other clock before sending any words.
                     let remaining = ac4Rates(item, device).filter {
                         ($0 == probed.format.sampleRate || $0 == probed.format.sampleRate * 4)
                             && !tried.contains(.encoded(DolbyAC4.formatID, rate: $0, channels: 2))
                     }
-                    if !busy, !remaining.isEmpty,
-                       let retry = try? SourceOpener.probe(probed.url, audioStream: item.audioStream, ac4Rates: remaining,
-                                                           estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects,
-                                                           sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device),
-                                                           iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE),
-                       retry.ac4Carrier != nil {
+                    // An alternate clock can require reading the entire stream again.
+                    let url = probed.url
+                    let alternateProbe = retry && !remaining.isEmpty ? try? NetworkPlaybackCache.cancellingReads(when: interrupted) {
+                        try SourceOpener.probe(url, area: item.sacdArea, dvd: item.dvd, audioStream: item.audioStream, ac4Rates: remaining,
+                                               estimateIMS: estimateIMS(on: device), renderTrueHDObjects: settings.trueHDObjects,
+                                               sceneLayout: immersiveLayout(on: device), iamfOutput: iamfOutput(on: device),
+                                               iamfMixID: item.iamfMixID, decodeDolbyE: settings.dolbyE)
+                    } : nil
+                    if interrupted() { throw Superseded() }
+                    if let retry = alternateProbe, retry.ac4Carrier != nil {
                         let alternate = playbackPlan(retry, item: item, device: device, bitstream: true, excluding: tried)
                         if alternate.encodedFormatID == DolbyAC4.formatID, remaining.contains(alternate.deviceSampleRate) {
                             probed = retry
@@ -1898,7 +1917,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         }
                     }
                     if probed.format.codec == DolbyAC4.codecName { throw SourceOpenerError.undecodable(.ac4, probed.url) }
-                } else if !busy {
+                } else if retry || path == .dop {
                     // Exhaust other MAT IDs and widths once. A rejected bitstream must never be repacked.
                     let next = playbackPlan(probed, item: item, device: device, bitstream: path == .bitstream,
                                             allowPacking: path == .pcm, excluding: tried)
@@ -3161,6 +3180,10 @@ public final class PlaybackEngine: @unchecked Sendable {
                 // A skip or stop came while the song waited on its share: the command that follows handles it. Nothing failed.
                 log.info("Stopped opening \(pending.item.url.lastPathComponent, privacy: .public) for another command")
                 teardownDecoding()
+                if queuedTransportIntent() == .pause {
+                    parked = (pending.item, 0)
+                    state = .paused
+                }
             } catch where self.session?.carrier?.encodingFailed == true {
                 failedEncoders.insert(pending.device.uid)
                 teardown(releaseHog: true)

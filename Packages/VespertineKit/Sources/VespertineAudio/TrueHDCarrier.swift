@@ -189,7 +189,7 @@ final class TrueHDCarrier: @unchecked Sendable {
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
               let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
               OutputSession.carries(pack.formatID, physical: physical, virtual: virtual, rate: pack.carrierRate, channels: 2) else {
-            throw CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+            throw CoreAudioError(DeviceControl.switchTimedOut, String(localized: "Bitstream requires exclusive, bit-transparent output"))
         }
         swapped = virtual.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
         let buffer = (try? HAL.get(deviceID, .global(kAudioDevicePropertyBufferFrameSize), initial: UInt32(512))) ?? 512
