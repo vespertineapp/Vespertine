@@ -46,6 +46,19 @@ struct PlayAfterQueueEndTests {
         handler(event)
     }
 
+    @Test("A paused song with its output released is not preparing a device")
+    func parkedPause() throws {
+        try fixture { player, _, _ in
+            var snapshot = EngineSnapshot()
+            snapshot.state = .playing
+            player.poll(snapshot)
+            #expect(player.preparingOutput)
+            snapshot.state = .paused
+            player.poll(snapshot)
+            #expect(!player.preparingOutput)
+        }
+    }
+
     @Test("After the queue has played to its end, Play starts it from the first song")
     func playStartsTheQueueOver() throws {
         try fixture { player, album, _ in

@@ -739,3 +739,36 @@ extension SceneRecoveryTests {
         #expect(recovery.measuredGain == 1)
     }
 }
+
+extension SceneRecoveryTests {
+    @Test("A crossfade shows the incoming mix at and after the midpoint", arguments: [91, 110])
+    func overlapStatus(_ fault: Int) throws {
+        let clean = try SceneMixTests.repeatedJOC(12)
+        let damaged = try damagedJOC([fault, fault + 2], copies: 12)
+        let run = SceneMixLatencyTests.Run()
+        defer {
+            run.engine.stopAndWait()
+            for file in [clean, damaged] { try? FileManager.default.removeItem(at: file) }
+        }
+        var settings = EngineSettings()
+        settings.deviceUID = "sim-1"
+        settings.atmosBySystem = false
+        settings.transitions.enabled = true
+        settings.transitions.trimSilence = false
+        settings.transitions.crossfadeSeconds = 6
+        run.engine.update(settings: settings)
+        run.engine.setSceneMix(.objects)
+        let a = PlayableItem(url: clean), b = PlayableItem(url: damaged)
+        run.engine.nextItemProvider = { $0.id == a.id ? b : nil }
+        run.engine.play(a)
+        try #require(run.reached { $0.item?.id == a.id && $0.signalPath?.sceneMix == .objects })
+        try #require(run.reached(20) {
+            $0.item?.id == a.id && $0.signalPath?.transition?.audible == true && $0.signalPath?.channelMixHeard == false
+        })
+        #expect(run.reached(15) { snapshot in
+            guard snapshot.item?.id == b.id, snapshot.position >= max(3, Double(fault) * 0.032),
+                  snapshot.position < 5.4, let path = snapshot.signalPath else { return false }
+            return path.transition?.audible == true && path.channelMixHeard && path.sceneMix == nil
+        })
+    }
+}
