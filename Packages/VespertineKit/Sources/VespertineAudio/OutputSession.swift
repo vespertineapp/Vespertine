@@ -62,6 +62,11 @@ final class OutputSession: @unchecked Sendable {
     private var formatListeners: [PropertyListener] = []
     /// A speaker group: its aggregate and held members. nil for a single output.
     private(set) var groupResources: GroupSessionResources?
+    /// Packed as Dolby TrueHD ("Keep speakers in place"): the carrier this session's PCM feeds, and its place in it. The ring
+    /// and render context are the usual ones (the engine's gain, equalizer, room correction and fades apply as ever); the
+    /// carrier's worker renders them instead of an I/O proc.
+    private(set) var carrier: TrueHDCarrier?
+    private(set) var packer: TrueHDCarrier.Attachment?
     private static let formatQueue = DispatchQueue(label: "org.szeremeta.vespertine.format-changes")
 
     /// Multichannel routing: the source's own speakers for Spatial Audio (the standard bed when it doesn't
@@ -182,6 +187,45 @@ final class OutputSession: @unchecked Sendable {
          leavingFormatAlone: Bool = false) throws {
         self.deviceID = deviceID
         self.plan = plan
+        if let pack = plan.packed {
+            // Packed TrueHD: the device is held, set to its TrueHD format and fed by the carrier (kept from the last song when
+            // it is running there already). Never for a group or a Bluetooth link: the planner only packs for HDMI.
+            let refused = CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
+            guard group == nil, !leavingFormatAlone, DeviceControl.acquireHog(deviceID) else { throw refused }
+            let carrier: TrueHDCarrier
+            do { carrier = try TrueHDCarrier.carrier(on: deviceID, pack: pack, rate: plan.deviceSampleRate) } catch {
+                DeviceControl.releaseHog(deviceID)
+                throw error
+            }
+            let rate = plan.deviceSampleRate
+            guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
+                  let ctx = nrt_context_create(ring, 4096) else {
+                TrueHDCarrier.release(deviceID: deviceID, restore: true)
+                DeviceControl.releaseHog(deviceID)
+                throw CoreAudioError(-1, String(localized: "allocate ring buffer", comment: "Followed by “failed: <error code>”."))
+            }
+            let layout = Self.routeLayout(plan: plan, speakers: nil)
+            let scale = rate / pack.carrierRate
+            self.ring = ring
+            self.context = ctx
+            self.carrier = carrier
+            decodedLayout = layout
+            latencyFrames = Int(Double(carrier.latencyFrames) * scale)
+            applied = AppliedFormat(sampleRate: rate, physicalBitDepth: 24, physicalIsInteger: true, virtualChannels: plan.channels,
+                                    exclusive: true, bufferFrames: max(1, Int(Double(carrier.bufferFrames) * scale)),
+                                    channelNames: layout?.shortNames ?? (plan.channels == 1 ? ["M"] : ["L", "R"]),
+                                    speakerNames: [], streamCount: 1, integerMode: false, physicalFormatKnown: true)
+            if plan.channels > 2, let labels = layout?.channelLabels, labels.count == plan.channels { applyTapMix(ctx, labels: labels) }
+            packer = carrier.attach(ring: ring, context: ctx, rate: rate, channels: pack.channels)
+            let notice: @Sendable () -> Void = { [formatNotice] in formatNotice.withLock { (noticed: inout Bool) in noticed = true } }
+            let addresses = [(deviceID, AudioObjectPropertyAddress.global(kAudioDevicePropertyNominalSampleRate))]
+                + DeviceQuery.outputStreams(deviceID).flatMap { [($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyPhysicalFormat)),
+                                                                 ($0, AudioObjectPropertyAddress.global(kAudioStreamPropertyVirtualFormat))] }
+            formatListeners = addresses.compactMap { PropertyListener($0.0, $0.1, queue: Self.formatQueue, notice) }
+            return
+        }
+        // A packed carrier left running on the device by the last song stops before anything else is set up on it.
+        if group == nil { TrueHDCarrier.release(deviceID: deviceID, restore: false) }
 
         let hogged = exclusive && group == nil && !leavingFormatAlone ? DeviceControl.acquireHog(deviceID) : false
         if plan.encodedFormatID == DolbyAC4.formatID, !hogged {
@@ -368,6 +412,27 @@ final class OutputSession: @unchecked Sendable {
         }
     }
 
+    /// Tests: a packed session on a simulated carrier (`TrueHDCarrier(simulating:)`), as the device init sets one up.
+    init(simulatingPacked plan: OutputPlan, carrier: TrueHDCarrier) throws {
+        guard let pack = plan.packed else { throw TrueHDPackError.unsupported }
+        deviceID = 0
+        self.plan = plan
+        let rate = plan.deviceSampleRate
+        guard let ring = nrt_ring_create(Self.ringFrames(rate: rate, channels: plan.channels), UInt32(plan.channels)),
+              let ctx = nrt_context_create(ring, 4096) else { throw CoreAudioError(-1, "allocate ring buffer") }
+        self.ring = ring
+        self.context = ctx
+        self.carrier = carrier
+        let layout = Self.routeLayout(plan: plan, speakers: nil)
+        decodedLayout = layout
+        latencyFrames = 0
+        applied = AppliedFormat(sampleRate: rate, physicalBitDepth: 24, physicalIsInteger: true, virtualChannels: plan.channels,
+                                exclusive: true, bufferFrames: max(1, carrier.bufferFrames * Int(rate) / Int(pack.carrierRate)),
+                                channelNames: layout?.shortNames ?? (plan.channels == 1 ? ["M"] : ["L", "R"]),
+                                speakerNames: [], streamCount: 1, integerMode: false)
+        packer = carrier.attach(ring: ring, context: ctx, rate: rate, channels: pack.channels)
+    }
+
     /// Tests: a session with no device behind it. Its ring and render context are the real ones, driven by `SimulatedOutput`
     /// while it is started, so what the engine does to them (mute, fade, flush, start, stop) is what a device would get.
     init(simulating plan: OutputPlan, rate: Double, bufferFrames: Int = 480) throws {
@@ -396,6 +461,7 @@ final class OutputSession: @unchecked Sendable {
     /// song plays too fast or too slow while the signal path still names the old format. Reads the device only after
     /// Core Audio said something changed.
     func formatChanged() -> Bool {
+        if let carrier { return !carrier.isAlive || formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) && !carrier.stillCarries() }
         guard formatNotice.withLock({ noticed in defer { noticed = false }; return noticed }) else { return false }
         if groupResources == nil, plan.mode == .pcm, plan.spatial == .off, plan.channels > 2 {
             // A stereo preference on a wider interface leaves the discrete route unchanged.
@@ -459,6 +525,10 @@ final class OutputSession: @unchecked Sendable {
     }
 
     func start() throws {
+        if let packer {
+            guard carrier?.isAlive == true else { throw CoreAudioError(kAudioHardwareNotRunningError, "TrueHD carrier") }
+            packer.start(); isRunning = true; return
+        }
         if let simulated, !isRunning { simulated.start(); isRunning = true; return }
         guard !isRunning, let ioProcID else { return }
         try check(AudioDeviceStart(deviceID, ioProcID), "AudioDeviceStart")
@@ -469,8 +539,12 @@ final class OutputSession: @unchecked Sendable {
     /// run dry, the I/O proc sends DSD silence behind the markers (see `nrt_context_set_dop`), so a DoP output keeps
     /// running through pauses, seeks and skips: stopping it makes the DAC drop out of DSD and lock again with a pop.
     var isDoP: Bool { plan.mode == .dop }
+    /// Kept running through a pause (muted): DoP, so the DAC stays in DSD, and packed TrueHD, whose carrier never stops.
+    var keepsRunning: Bool { isDoP || packer != nil }
 
     func stop() {
+        // Packed: the session stops feeding the carrier; the carrier goes on with silence (the receiver stays locked).
+        if let packer { packer.stop(); isRunning = false; return }
         if let simulated, isRunning { simulated.stop(); isRunning = false; return }
         guard isRunning, let ioProcID else { return }
         // DoP: the last frames the DAC gets are DSD silence, not a cut in the middle of the music.
@@ -499,6 +573,8 @@ final class OutputSession: @unchecked Sendable {
     /// buffered on its next cycle and sends DSD silence until playback is unmuted, so the DAC stays locked in DSD.
     /// Anything else stops the device, as does a DoP output whose I/O proc doesn't get to it in time.
     func flush() {
+        // Packed: what was rendered into the carrier plays out (at most its short lead); the ring and room history start over.
+        if let packer { packer.flush(); isRunning = false; return }
         if isRunning, isDoP {
             nrt_context_set_muted(context, true)
             let target = nrt_context_discard(context)
@@ -518,6 +594,16 @@ final class OutputSession: @unchecked Sendable {
     /// next song's session.
     func invalidate(releaseHog: Bool, restoreFormat: Bool = true, idle: Bool = false) {
         unwatchFormats()
+        if let packer, let carrier {
+            // Kept for the next session (a song at another rate or channel count) unless the output is being let go.
+            self.packer = nil
+            carrier.detach(packer, release: releaseHog || restoreFormat || idle)
+            isRunning = false
+            nrt_context_destroy(context)
+            nrt_ring_destroy(ring)
+            if releaseHog, deviceID != 0 { DeviceControl.releaseHog(deviceID) }
+            return
+        }
         stop()
         simulated?.shutdown()
         if let ioProcID { AudioDeviceDestroyIOProcID(deviceID, ioProcID) }
@@ -551,10 +637,43 @@ final class OutputSession: @unchecked Sendable {
         if releaseHog, applied.exclusive { DeviceControl.releaseHog(deviceID) }
     }
 
-    var readableFrames: Int { Int(nrt_ring_readable(ring)) }
+    /// Packed: what is written and not yet heard, the carrier's lead included, so a drain waits until the receiver has it all.
+    var readableFrames: Int {
+        guard packer != nil else { return Int(nrt_ring_readable(ring)) }
+        let written = totalWritten
+        return Int(written - min(totalRead, written))
+    }
     var writableFrames: Int { Int(nrt_ring_writable(ring)) }
     var totalWritten: UInt64 { nrt_ring_total_written(ring) }
-    var totalRead: UInt64 { nrt_ring_total_read(ring) }
+    /// The ring position heard: what the I/O proc has read, or for packed TrueHD, what the carrier has sent of it.
+    var totalRead: UInt64 { packer?.heardRead ?? nrt_ring_total_read(ring) }
+
+    /// Packed TrueHD: frames the render context (and so its meters and taps) runs ahead of what is heard. 0 otherwise.
+    var renderLead: Int {
+        guard packer != nil else { return 0 }
+        let rendered = nrt_ring_total_read(ring)
+        return Int(rendered - min(totalRead, rendered))
+    }
+
+    /// Readings of the meters not yet heard (packed TrueHD), by when they were taken.
+    private var delayedPeaks: [(at: TimeInterval, peaks: [Float])] = []
+
+    /// The peak of each of the first `channels` channels since the last call. Packed TrueHD: the readings are held back by
+    /// `renderLead`, so the meters move with what is heard, not with what the carrier's worker rendered ahead of it.
+    func takePeaks(channels: Int) -> [Float] {
+        let now = (0..<channels).map { nrt_context_take_peak(context, UInt32($0)) }
+        guard packer != nil else { return now }
+        let clock = ProcessInfo.processInfo.systemUptime
+        delayedPeaks.append((clock, now))
+        let lead = Double(renderLead) / applied.sampleRate
+        var out = [Float](repeating: 0, count: channels)
+        while let first = delayedPeaks.first, first.at <= clock - lead {
+            for c in 0..<min(channels, first.peaks.count) { out[c] = max(out[c], first.peaks[c]) }
+            delayedPeaks.removeFirst()
+        }
+        if delayedPeaks.count > 64 { delayedPeaks.removeFirst(delayedPeaks.count - 64) }
+        return out
+    }
 }
 
 /// Stateless device operations.

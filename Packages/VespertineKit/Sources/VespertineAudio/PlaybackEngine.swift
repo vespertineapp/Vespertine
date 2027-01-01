@@ -134,6 +134,9 @@ public struct EngineSettings: Sendable, Equatable {
     public var dolbyE = false
     /// Outputs with an AV receiver that decodes Dolby and DTS: those are sent untouched (IEC 61937).
     public var bitstreamDeviceUIDs: Set<String> = []
+    /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"): a receiver puts each
+    /// channel of an encoded stream on its own speaker, where plain PCM on some links starts rotated. Off unless turned on.
+    public var packTrueHDDeviceUIDs: Set<String> = []
     /// Integer mode for devices that offer it (exclusive access only): PCM that needs no processing goes
     /// to the DAC as 32-bit integers with no float step, so 32-bit sources arrive exact.
     public var integerMode = false
@@ -773,8 +776,7 @@ public final class PlaybackEngine: @unchecked Sendable {
         // macOS renders, or a receiver decodes: the bed decoded beside the output, in the order of `bedMeters`.
         if let systemTap { return systemTap.takeChannelPeaks() ?? [] }
         guard let session else { return [] }
-        let n = min(session.plan.channels, Int(NRT_METER_CHANNELS))
-        return (0..<n).map { nrt_context_take_peak(session.context, UInt32($0)) }
+        return session.takePeaks(channels: min(session.plan.channels, Int(NRT_METER_CHANNELS)))
     }
 
     /// One read of the visualizer tap (`copyVisualizerTap`).
@@ -800,8 +802,18 @@ public final class PlaybackEngine: @unchecked Sendable {
             return read.sampleRate
         }
         guard let session, !buffer.isEmpty else { return nil }
-        let n = UInt32(min(buffer.count, Int(NRT_TAP_SIZE)))
-        buffer.withUnsafeMutableBufferPointer { _ = nrt_context_copy_tap(session.context, $0.baseAddress!, n) }
+        // Packed TrueHD renders ahead of what is heard: the samples that lead is behind the newest.
+        let lead = min(session.renderLead, Int(NRT_TAP_SIZE) / 2)
+        let n = min(buffer.count, Int(NRT_TAP_SIZE) - lead)
+        if lead == 0 {
+            buffer.withUnsafeMutableBufferPointer { _ = nrt_context_copy_tap(session.context, $0.baseAddress!, UInt32(n)) }
+        } else {
+            var taken = [Float](repeating: 0, count: n + lead)
+            taken.withUnsafeMutableBufferPointer { _ = nrt_context_copy_tap(session.context, $0.baseAddress!, UInt32(n + lead)) }
+            let pad = buffer.count - n
+            for i in 0..<pad { buffer[i] = 0 }
+            for i in 0..<n { buffer[pad + i] = taken[i] }
+        }
         return session.applied.sampleRate
     }
 
@@ -823,6 +835,22 @@ public final class PlaybackEngine: @unchecked Sendable {
             return systemTap.copy(left: &left, right: &right)
         }
         guard let session, visualizerTap, session.plan.mode != .bitstream, !left.isEmpty, left.count == right.count else { return nil }
+        // Packed TrueHD renders ahead of what is heard: the frames that lead is behind the newest, and the position with them.
+        let lead = min(session.renderLead, Int(NRT_VIZ_TAP_SIZE / 4))
+        if lead > 0 {
+            let n = min(left.count, Int(NRT_VIZ_TAP_SIZE / 2) - lead)
+            var l = [Float](repeating: 0, count: n + lead), r = l
+            var position: UInt64 = 0
+            let got = l.withUnsafeMutableBufferPointer { lb in
+                r.withUnsafeMutableBufferPointer { rb in nrt_context_copy_viz(session.context, lb.baseAddress!, rb.baseAddress!, UInt32(n + lead), &position) }
+            }
+            guard got > 0 else { return VisualizerTapRead(frames: 0, position: position, sampleRate: session.applied.sampleRate, isDSD: false) }
+            let pad = left.count - n
+            for i in 0..<pad { left[i] = 0; right[i] = 0 }
+            for i in 0..<n { left[pad + i] = l[i]; right[pad + i] = r[i] }
+            return VisualizerTapRead(frames: left.count, position: position - min(position, UInt64(lead)), sampleRate: session.applied.sampleRate,
+                                     isDSD: false)
+        }
         let n = UInt32(min(left.count, Int(NRT_VIZ_TAP_SIZE / 2)))
         var position: UInt64 = 0
         let got = left.withUnsafeMutableBufferPointer { l in
@@ -1157,6 +1185,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             || old.dopDeviceUIDs != new.dopDeviceUIDs || old.ratePolicies != new.ratePolicies
             || old.trueHDObjects != new.trueHDObjects || old.dolbyE != new.dolbyE || old.atmosBySystem != new.atmosBySystem || (atmos != nil && old.spatialModes != new.spatialModes)
             || old.bitstreamDeviceUIDs != new.bitstreamDeviceUIDs || old.integerMode != new.integerMode
+            || old.packTrueHDDeviceUIDs != new.packTrueHDDeviceUIDs
             || old.matchSixteenBit != new.matchSixteenBit || old.spatializeStereoUIDs != new.spatializeStereoUIDs
             // Live Set's fixed rate, set or changed: the output is set up again at it (or back to following songs).
             || old.transitions.fixedRate != new.transitions.fixedRate
@@ -1205,8 +1234,9 @@ public final class PlaybackEngine: @unchecked Sendable {
             guard state == .playing else { return }
             awaitFadeOut()
             atmos?.pause()
-            if let session, session.isDoP {
-                // DoP keeps running, muted: the DAC gets DSD silence and stays locked in DSD, so resuming doesn't pop.
+            if let session, session.keepsRunning {
+                // DoP keeps running, muted: the DAC gets DSD silence and stays locked in DSD, so resuming doesn't pop. Packed
+                // TrueHD too: its carrier goes on with encoded silence, so the receiver doesn't lock again on resume.
                 // It stops after `pauseHold` like any held output.
                 nrt_context_set_muted(session.context, true)
             } else {
@@ -1644,12 +1674,13 @@ public final class PlaybackEngine: @unchecked Sendable {
             plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
             plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                  eligible: mayMatchSixteenBit(plan, item: item, device: device))
+            plan = packed(plan, probed: probed, device: device)
         }
         if session == nil || !GroupOutput.isSameOutput(sessionDevice, device) || !(session!.plan.isDeviceCompatible(with: plan)) {
             do {
                 while true {
                     do { try replaceSession(device: device, plan: plan); break }
-                    catch where plan.encodedFormatID != nil && !isGroup {
+                    catch where (plan.encodedFormatID != nil || plan.packed != nil) && !isGroup {
                         // Refusing one compressed format must not disable the others on the same device.
                         let ac4 = plan.encodedFormatID == DolbyAC4.formatID
                         if ac4 {
@@ -1681,6 +1712,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                         plan.integerSamples = wantsIntegerMode(plan, source: probed, item: item, device: device)
                         plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                              eligible: mayMatchSixteenBit(plan, item: item, device: device))
+                        plan = packed(plan, probed: probed, device: device)
                     }
                 }
             } catch {
@@ -1821,7 +1853,7 @@ public final class PlaybackEngine: @unchecked Sendable {
     /// sole access, so they always take it; the Mac's built-in output never (macOS keeps it for the system: a DoP or bitstream plan
     /// there fails to open rather than take it away).
     static func takesDevice(_ device: OutputDevice, plan: OutputPlan, exclusiveSetting: Bool) -> Bool {
-        !device.alwaysShared && (exclusiveSetting || plan.isPassthrough)
+        !device.alwaysShared && (exclusiveSetting || plan.isPassthrough || plan.packed != nil)
     }
 
     /// A speaker group's session: its members configured at the plan's rate (held, when exclusive), combined into a private
@@ -2052,6 +2084,15 @@ public final class PlaybackEngine: @unchecked Sendable {
         }
         log.notice("\(device.name, privacy: .public) changed under playback (\(session.applied.sampleRate, privacy: .public) → \(rate, privacy: .public) Hz); reopening at the current position")
         restartFromCurrentPosition(autoplay: autoplay)
+    }
+
+    /// "Keep speakers in place": `plan` packed as Dolby TrueHD where the output has it on and can take it (TrueHDPacking.pack);
+    /// as it is otherwise, and on an output that refused its TrueHD format before.
+    private func packed(_ plan: OutputPlan, probed: ProbedSource, device: OutputDevice) -> OutputPlan {
+        guard settings.packTrueHDDeviceUIDs.contains(device.uid), device.transport == .hdmi || sessionFactory != nil,
+              !GroupOutput.isGroupOutput(device), !trueHDRefusedDevices.contains(device.uid),
+              let packed = TrueHDPacking.pack(plan, source: probed.format, device: device.planningCapabilities) else { return plan }
+        return packed
     }
 
     private func ratePolicy(for device: OutputDevice) -> RatePolicy {
@@ -2554,6 +2595,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
                 plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                      eligible: mayMatchSixteenBit(plan, item: next, device: device))
+                plan = packed(plan, probed: probed, device: device)
                 if let grouped = groupPlan(for: probed, device: device) { plan = grouped }
                 formatB = .plan(plan)
                 planB = plan
@@ -2635,6 +2677,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                                            dsdToPCMForRoom: settings.convertsDSDForRoom(device), dsdToPCMForTransitions: true,
                                       trueHDRefused: trueHDRefusedDevices.contains(device.uid))
         resampled.integerSamples = false
+        resampled = packed(resampled, probed: probed, device: device)
         if let grouped = groupPlan(for: probed, device: device, policy: .fixed(session.plan.deviceSampleRate)) { resampled = grouped }
         guard resampled.mode == .pcm, session.plan.isDeviceCompatible(with: resampled) else { return nil }
         return resampled
@@ -2713,6 +2756,7 @@ public final class PlaybackEngine: @unchecked Sendable {
             plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
             plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                  eligible: mayMatchSixteenBit(plan, item: next, device: device))
+            plan = packed(plan, probed: probed, device: device)
             if let grouped = groupPlan(for: probed, device: device) { plan = grouped }
             if !session.plan.isDeviceCompatible(with: plan),
                let resampled = resampledToSession(plan, probed: probed, item: next, device: device, session: session) { plan = resampled }
@@ -2899,6 +2943,7 @@ public final class PlaybackEngine: @unchecked Sendable {
                 plan.integerSamples = wantsIntegerMode(plan, source: probed, item: next, device: device)
                 plan = FormatPlanner.matchSixteenBit(plan, source: probed.format, device: device.planningCapabilities,
                                                      eligible: mayMatchSixteenBit(plan, item: next, device: device))
+                plan = packed(plan, probed: probed, device: device)
                 if let grouped = groupPlan(for: probed, device: device) { plan = grouped }
                 if session.plan.isDeviceCompatible(with: plan) {
                     // Transitions: a gap between the songs is silence written ahead of the next one (DSD silence on

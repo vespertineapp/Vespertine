@@ -1,0 +1,29 @@
+--- a/libavcodec/mlpenc.c
++++ b/libavcodec/mlpenc.c
+@@ -525,7 +525,11 @@
+     }
+     ctx->coded_sample_rate[1] = -1 & 0xf;
+ 
+-    ctx->coded_peak_bitrate = mlp_peak_bitrate(9600000, avctx->sample_rate);
++    /* Vespertine: TrueHD declares the format's own limit, 18 Mb/s, which the caller keeps every access unit within
++     * (8 x bytes x rate / samples per unit). The 9.6 Mb/s FFmpeg declares is below what 96 and 192 kHz material
++     * needs, so the header would not be true. MLP keeps FFmpeg's value. */
++    ctx->coded_peak_bitrate = mlp_peak_bitrate(avctx->codec_id == AV_CODEC_ID_TRUEHD ? 18000000 : 9600000,
++                                               avctx->sample_rate);
+ 
+     ctx->substream_info |= SUBSTREAM_INFO_ALWAYS_SET;
+     if (avctx->ch_layout.nb_channels <= 2)
+@@ -590,9 +594,10 @@
+             ctx->thd_substream_info  = 0x14;
+             break;
+         case AV_CH_LAYOUT_STEREO:
+-            ctx->ch2_presentation_mod= 1;
+-            ctx->ch6_presentation_mod= 1;
+-            ctx->ch8_presentation_mod= 1;
++            /* Vespertine: plain stereo (0), not Lt/Rt (1): a receiver must not matrix-decode ordinary stereo. */
++            ctx->ch2_presentation_mod= 0;
++            ctx->ch6_presentation_mod= 0;
++            ctx->ch8_presentation_mod= 0;
+             ctx->thd_substream_info  = 0x14;
+             break;
+         case AV_CH_LAYOUT_2POINT1:

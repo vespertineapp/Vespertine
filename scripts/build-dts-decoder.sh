@@ -5,7 +5,12 @@
 # .thd/.mlp, .ac3/.ec3, Matroska) and DSD at any rate (.dsf/.dff: FFmpeg's DSD to PCM conversion). Also TAK
 # (.tak) and the codecs Matroska/WebM audio carries (FLAC, ALAC, AAC incl. xHE-AAC/USAC, MP3, Vorbis, Opus,
 # WavPack, TTA, Monkey's, PCM; FFmpeg's Opus decoder needs libswresample, so that is linked too). DST is not built: FFmpeg's decoder returns PCM, and `vespertine_dst.c` decodes it to
-# DSD for DoP. Only those decoders, parsers and demuxers (LGPL-2.1+), static, universal
+# DSD for DoP. One encoder: Dolby TrueHD (libavcodec/mlpenc.c, mono to 5.1), which packs what
+# Vespertine plays losslessly for an HDMI receiver ("Keep speakers in place"), with one small change kept in
+# scripts/patches/ffmpeg-9.0.2-mlpenc-truehd.patch (LGPL-2.1-or-later, like the file it changes): its headers declare
+# TrueHD's own 18 Mb/s peak instead of 9.6 Mb/s (Vespertine keeps every unit within it), and stereo as plain stereo
+# instead of Lt/Rt (Dolby Surround). Only those decoders, parsers, demuxers
+# and that encoder (LGPL-2.1+), static, universal
 # (arm64 + x86_64), packaged as Packages/VespertineKit/Vendor/FFmpegDCA.xcframework.
 #
 #   scripts/build-dts-decoder.sh [path/to/ffmpeg-X.Y.Z.tar.xz]
@@ -31,6 +36,7 @@ parsers=dca,mlp,ac3,tak,flac,aac,aac_latm,mpegaudio,opus,vorbis
 parsers+=,sbc,dolby_e
 demuxers=dts,dtshd,truehd,mlp,ac3,eac3,matroska,dsf,iff,tak
 demuxers+=,s337m,mpegts,mpegps,mov,ac4,asf,mp3,aac,loas,oma,rm,wav,w64,caf,avi,ogg,flv,sbc,qoa
+encoders=truehd
 
 tarball=${1:-}
 if [[ -z $tarball ]]; then
@@ -40,6 +46,7 @@ fi
 echo "$sha256  $tarball" | shasum -a 256 -c - >/dev/null || { print -u2 "Checksum mismatch for $tarball"; exit 1; }
 tar -xf "$tarball" -C "$work"
 src="$work/ffmpeg-$version"
+patch -s -d "$src" -p1 < scripts/patches/ffmpeg-$version-mlpenc-truehd.patch
 
 for arch in arm64 x86_64; do
   build="$work/build-$arch"
@@ -50,7 +57,7 @@ for arch in arm64 x86_64; do
     --enable-static --disable-shared --disable-programs --disable-doc --disable-network \
     --disable-autodetect --disable-everything --disable-avdevice --disable-avfilter \
     --disable-swscale --disable-x86asm \
-    --enable-decoder=$decoders --enable-parser=$parsers \
+    --enable-decoder=$decoders --enable-parser=$parsers --enable-encoder=$encoders \
     --enable-demuxer=$demuxers --enable-protocol=file >/dev/null)
   make -C "$build" -j"${JOBS:-4}" >/dev/null
   make -C "$build" DESTDIR="$work/install-$arch" install >/dev/null
@@ -76,5 +83,5 @@ EOF
 rm -rf "$out"
 xcodebuild -create-xcframework -library "$work/libffmpegdca.a" -headers "$headers" -output "$out" >/dev/null
 cp "$src/COPYING.LGPLv2.1" "$out/LICENSE.FFmpeg-LGPL-2.1.txt"
-echo "FFmpeg $version (decoders: ${decoders//,/ }; parsers: ${parsers//,/ }; demuxers: ${demuxers//,/ }), built $(date -u +%Y-%m-%d)" > "$out/VERSION.txt"
+echo "FFmpeg $version (decoders: ${decoders//,/ }; parsers: ${parsers//,/ }; demuxers: ${demuxers//,/ }; encoders: ${encoders//,/ }), built $(date -u +%Y-%m-%d)" > "$out/VERSION.txt"
 echo "Built $out"

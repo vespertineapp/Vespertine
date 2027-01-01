@@ -78,11 +78,14 @@ public struct MATFramer: Sendable {
     /// The last unit's size as the receiver counts it (the codes that fell inside it included), and its timing word.
     private var previousSize = 0
     private var previousTime: UInt16 = 0
+    /// Units that began before the one before them had ended on the carrier (their timing left less room than their size),
+    /// sent straight after it instead. Packing keeps every unit small enough that this stays 0.
+    public private(set) var overlaps = 0
 
     public init() {}
 
     /// Starts over, as for a new stream (after a seek): the next unit starts a new MAT frame.
-    public mutating func reset() { self = MATFramer() }
+    public mutating func reset() { let overlaps = overlaps; self = MATFramer(); self.overlaps = overlaps }
 
     /// Adds one access unit; returns the MAT frames it completed (none, or one). Throws for a unit that can't be sent:
     /// cut short (`notAFrame`), before the stream's first major sync (`noSync`), or not TrueHD (`wrongCodec`).
@@ -102,6 +105,7 @@ public struct MATFramer: Sendable {
             let samples = Int(time &- previousTime)
             padding = samples * Self.bytesPerUnit / samplesPerUnit - previousSize
             // A jump in the timing (a splice, a damaged unit): no padding rather than a frame of zeros or a negative count.
+            if padding < 0 { overlaps += 1 }
             if padding < 0 || padding >= Self.frameBytes / 2 { padding = 0 }
         }
 

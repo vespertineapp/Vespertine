@@ -114,6 +114,8 @@ final class AppSettings {
     }
     /// Outputs with an AV receiver: Dolby and DTS are sent to them untouched.
     var bitstreamDeviceUIDs: Set<String> { didSet { defaults.set(Array(bitstreamDeviceUIDs), forKey: "bitstreamDeviceUIDs") } }
+    /// HDMI outputs where what plays is packed losslessly as Dolby TrueHD ("Keep speakers in place"). Off unless turned on.
+    var packTrueHDDeviceUIDs: Set<String> { didSet { defaults.set(Array(packTrueHDDeviceUIDs), forKey: "packTrueHDDeviceUIDs") } }
     /// Spatialize stereo, per device (empty = off everywhere: the original stays the default).
     var spatializeStereoUIDs: Set<String> { didSet { defaults.set(Array(spatializeStereoUIDs), forKey: "spatializeStereoUIDs") } }
     /// Spatial Audio for multichannel music, per device (unset = head tracked on AirPods/Beats, off elsewhere).
@@ -318,6 +320,7 @@ final class AppSettings {
         dopDeviceUIDs = Set(defaults.stringArray(forKey: "dopDeviceUIDs") ?? [])
         dopOffDeviceUIDs = Set(defaults.stringArray(forKey: "dopOffDeviceUIDs") ?? [])
         bitstreamDeviceUIDs = Set(defaults.stringArray(forKey: "bitstreamDeviceUIDs") ?? [])
+        packTrueHDDeviceUIDs = Set(defaults.stringArray(forKey: "packTrueHDDeviceUIDs") ?? [])
         spatializeStereoUIDs = Set(defaults.stringArray(forKey: "spatializeStereoUIDs") ?? [])
         spatialModes = defaults.dictionary(forKey: "spatialModes") as? [String: String] ?? [:]
         rateChoices = defaults.dictionary(forKey: "rateChoices") as? [String: String] ?? [:]
@@ -465,6 +468,7 @@ final class AppSettings {
         if dopDeviceUIDs.contains(old) { dopDeviceUIDs.insert(new) }
         if dopOffDeviceUIDs.contains(old) { dopOffDeviceUIDs.insert(new) }
         if bitstreamDeviceUIDs.contains(old) { bitstreamDeviceUIDs.insert(new) }
+        if packTrueHDDeviceUIDs.contains(old) { packTrueHDDeviceUIDs.insert(new) }
         if spatializeStereoUIDs.contains(old) { spatializeStereoUIDs.insert(new) }
         if spatialModes[new] == nil, let mode = spatialModes[old] { spatialModes[new] = mode }
         if rateChoices[new] == nil, let choice = rateChoices[old] { rateChoices[new] = choice }
@@ -553,6 +557,7 @@ final class AppSettings {
         s.outputFallback = outputFallback
         s.dopDeviceUIDs = effectiveDoPUIDs
         s.bitstreamDeviceUIDs = bitstreamDeviceUIDs
+        s.packTrueHDDeviceUIDs = packTrueHDDeviceUIDs
         s.spatializeStereoUIDs = spatializeStereoUIDs
         s.spatialModes = spatialModes.compactMapValues(SpatialMode.init(rawValue:))
         s.ratePolicies = rateChoices.mapValues { RateChoice(code: $0).policy }

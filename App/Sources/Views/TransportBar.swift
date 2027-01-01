@@ -507,6 +507,21 @@ struct DeviceSettings: View {
                 }
                 .toggleStyle(.switch).controlSize(.mini)
             }
+            // Only where macOS lists a TrueHD format for the output: an HDMI receiver that decodes TrueHD.
+            if device.transport == .hdmi, TrueHDPacking.offered(by: device.planningCapabilities) {
+                Toggle(isOn: Binding(get: { settings.packTrueHDDeviceUIDs.contains(device.uid) },
+                                     set: { on in
+                                         if on { settings.packTrueHDDeviceUIDs.insert(device.uid) } else { settings.packTrueHDDeviceUIDs.remove(device.uid) }
+                                         model.syncEngine()
+                                     })) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Keep speakers in place (pack as Dolby TrueHD)").font(Typeface.ui(12))
+                        Text("Sends stereo and 5.1 as lossless Dolby TrueHD, which carries its own speaker map, for receivers that put plain PCM on the wrong speakers.")
+                            .font(Typeface.ui(10.5)).foregroundStyle(Palette.text3)
+                    }
+                }
+                .toggleStyle(.switch).controlSize(.mini)
+            }
         }
         .padding(.horizontal, 8)
     }

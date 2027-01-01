@@ -140760,6 +140760,274 @@
         }
       }
     },
+    "Every sample as played, encoded losslessly at 24 bits; the receiver decodes it": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "እያንዳንዱ ናሙና እንደተጫወተ፣ በ24 ቢት ያለ ኪሳራ ተቀይሯል፤ ሪሲቨሩ ይፈታዋል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل عيّنة كما شُغّلت، مرمّزة دون فقدان بدقة 24 بت؛ ويفك جهاز الاستقبال ترميزها"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতিটি নমুনা যেমন বাজানো হয়েছে, 24 বিটে লসলেসভাবে এনকোড করা; রিসিভার এটি ডিকোড করে"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každý vzorek tak, jak hraje, bezztrátově zakódovaný ve 24 bitech; dekóduje ho receiver"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hver sample som afspillet, kodet tabsfrit i 24 bit; receiveren afkoder den"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Sample wie gespielt, verlustfrei mit 24 Bit codiert; der Receiver decodiert es"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κάθε δείγμα όπως παίζεται, κωδικοποιημένο χωρίς απώλειες στα 24 bit· το αποκωδικοποιεί ο ενισχυτής"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada muestra tal como suena, codificada sin pérdida a 24 bits; el receptor la decodifica"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هر نمونه همان‌طور که پخش شده، بدون اتلاف با ۲۴ بیت رمزگذاری شده؛ گیرنده آن را رمزگشایی می‌کند"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jokainen näyte soitettuna, koodattu häviöttömästi 24-bittisenä; vahvistin purkaa sen"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bawat sample gaya ng pagtugtog, naka-encode nang lossless sa 24 bit; ang receiver ang nagde-decode nito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque échantillon tel que joué, encodé sans perte en 24 bits ; l’amplificateur le décode"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "દરેક નમૂનો જેમ વગાડ્યો તેમ, 24 બિટમાં લૉસલેસ એન્કોડ કરેલો; રિસીવર તેને ડીકોડ કરે છે"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kowane samfuri kamar yadda aka kunna, an sanya shi cikin lamba ba tare da asara ba a bit 24; risiva ce ke warware shi"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל דגימה כפי שהושמעה, מקודדת ללא אובדן ב-24 ביט; המקלט מפענח אותה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर सैंपल जैसा बजाया गया, 24 बिट पर लॉसलेस एन्कोड किया गया; रिसीवर इसे डिकोड करता है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden minta úgy, ahogy szól, veszteségmentesen 24 biten kódolva; az erősítő dekódolja"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap sampel seperti yang diputar, dienkode lossless pada 24 bit; receiver yang mendekodenya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni campione così come viene riprodotto, codificato senza perdita a 24 bit; lo decodifica il sintoamplificatore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生されるすべてのサンプルを24ビットでロスレスにエンコード。デコードはレシーバーが行います"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನುಡಿಸಿದಂತೆಯೇ ಪ್ರತಿಯೊಂದು ಮಾದರಿ, 24 ಬಿಟ್‌ನಲ್ಲಿ ಲಾಸ್‌ಲೆಸ್ ಆಗಿ ಎನ್‌ಕೋಡ್ ಮಾಡಲಾಗಿದೆ; ರಿಸೀವರ್ ಅದನ್ನು ಡಿಕೋಡ್ ಮಾಡುತ್ತದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생되는 모든 샘플을 24비트 무손실로 인코딩하며, 디코딩은 리시버가 합니다"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "പ്ലേ ചെയ്തതുപോലെ ഓരോ സാമ്പിളും, 24 ബിറ്റിൽ ലോസ്‌ലെസ് ആയി എൻകോഡ് ചെയ്തത്; റിസീവർ അത് ഡീകോഡ് ചെയ്യുന്നു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रत्येक नमुना जसा वाजवला तसा, 24 बिटमध्ये लॉसलेस एन्कोड केलेला; रिसीव्हर तो डिकोड करतो"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap sampel seperti yang dimainkan, dikodkan tanpa kehilangan pada 24 bit; penerima menyahkodnya"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hver sample slik den spilles, kodet tapsfritt i 24 bit; receiveren dekoder den"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke sample zoals gespeeld, verliesloos gecodeerd op 24 bit; de receiver decodeert het"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਹਰ ਨਮੂਨਾ ਜਿਵੇਂ ਵਜਾਇਆ ਗਿਆ, 24 ਬਿਟ 'ਤੇ ਲੌਸਲੈੱਸ ਐਨਕੋਡ ਕੀਤਾ; ਰਿਸੀਵਰ ਇਸਨੂੰ ਡੀਕੋਡ ਕਰਦਾ ਹੈ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każda próbka tak, jak gra, zakodowana bezstratnie w 24 bitach; dekoduje ją amplituner"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada amostra como tocada, codificada sem perdas em 24 bits; o receiver a decodifica"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada amostra tal como é reproduzida, codificada sem perdas a 24 bits; o recetor descodifica-a"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiecare eșantion așa cum se redă, codat fără pierderi pe 24 de biți; receiverul îl decodează"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje sampel som det spelas, förlustfritt kodat i 24 bitar; receivern avkodar det"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kila sampuli kama ilivyochezwa, imesimbwa bila kupoteza ubora kwa biti 24; risiva huifumbua"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இயக்கப்பட்டபடியே ஒவ்வொரு மாதிரியும், 24 பிட்டில் லாஸ்லெஸ் ஆக என்கோட் செய்யப்பட்டது; ரிசீவர் அதை டிகோட் செய்கிறது"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్లే అయినట్లే ప్రతి నమూనా, 24 బిట్‌లో లాస్‌లెస్‌గా ఎన్‌కోడ్ చేయబడింది; రిసీవర్ దాన్ని డీకోడ్ చేస్తుంది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทุกตัวอย่างเสียงตามที่เล่น เข้ารหัสแบบไม่สูญเสียคุณภาพที่ 24 บิต รีซีฟเวอร์เป็นผู้ถอดรหัส"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalındığı haliyle her örnek, 24 bitte kayıpsız kodlanır; alıcı çözer"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожен семпл, як він звучить, закодований без втрат у 24 біти; ресивер його декодує"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہر نمونہ جیسے چلایا گیا، 24 بٹ پر لاس لیس انکوڈ کیا گیا؛ ریسیور اسے ڈیکوڈ کرتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi mẫu như khi phát, mã hóa không mất dữ liệu ở 24 bit; receiver giải mã"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每個取樣按播放原樣以 24 位元無損編碼；由擴音機解碼"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个采样按播放原样以 24 位无损编码；由功放解码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每個取樣依播放原樣以 24 位元無損編碼；由擴大機解碼"
+          }
+        }
+      }
+    },
     "Experimental Dolby E playback": {
       "comment": "Settings › Playback › Surround formats: switch title. Dolby E is a broadcast audio format that packs several programmes into a 2-channel PCM file; the feature is experimental.",
       "extractionState": "manual",
@@ -142374,6 +142642,274 @@
           "stringUnit": {
             "state": "translated",
             "value": "格狀"
+          }
+        }
+      }
+    },
+    "Keep speakers in place (pack as Dolby TrueHD)": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ድምጽ ማጉያዎችን በቦታቸው አቆይ (እንደ Dolby TrueHD አሽግ)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إبقاء السماعات في أماكنها (تغليف بصيغة Dolby TrueHD)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্পিকার নিজের জায়গায় রাখুন (Dolby TrueHD হিসেবে প্যাক করুন)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachovat reproduktory na místě (zabalit jako Dolby TrueHD)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold højttalerne på plads (pak som Dolby TrueHD)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautsprecher an ihrem Platz halten (als Dolby TrueHD verpacken)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διατήρηση ηχείων στη θέση τους (πακετάρισμα ως Dolby TrueHD)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener los altavoces en su sitio (empaquetar como Dolby TrueHD)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگه داشتن بلندگوها در جای خود (بسته‌بندی به‌صورت Dolby TrueHD)"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pidä kaiuttimet paikallaan (pakkaa Dolby TrueHD:ksi)"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panatilihin sa puwesto ang mga speaker (i-pack bilang Dolby TrueHD)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder les enceintes à leur place (encapsuler en Dolby TrueHD)"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સ્પીકરને તેમની જગ્યાએ રાખો (Dolby TrueHD તરીકે પૅક કરો)"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajiye lasifika a wurarensu (naɗe a matsayin Dolby TrueHD)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירת הרמקולים במקומם (אריזה כ-Dolby TrueHD)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पीकर अपनी जगह पर रखें (Dolby TrueHD के रूप में पैक करें)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangszórók a helyükön (csomagolás Dolby TrueHD-ként)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pertahankan speaker di tempatnya (kemas sebagai Dolby TrueHD)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni gli altoparlanti al loro posto (incapsula come Dolby TrueHD)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スピーカーの配置を保つ（Dolby TrueHDとしてパック）"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸ್ಪೀಕರ್‌ಗಳನ್ನು ಅವುಗಳ ಸ್ಥಾನದಲ್ಲೇ ಇರಿಸಿ (Dolby TrueHD ಆಗಿ ಪ್ಯಾಕ್ ಮಾಡಿ)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스피커 위치 유지(Dolby TrueHD로 패킹)"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്പീക്കറുകൾ അവയുടെ സ്ഥാനത്ത് നിലനിർത്തുക (Dolby TrueHD ആയി പാക്ക് ചെയ്യുക)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्पीकर त्यांच्या जागी ठेवा (Dolby TrueHD म्हणून पॅक करा)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kekalkan pembesar suara di tempatnya (bungkus sebagai Dolby TrueHD)"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold høyttalerne på plass (pakk som Dolby TrueHD)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luidsprekers op hun plek houden (verpakken als Dolby TrueHD)"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਪੀਕਰਾਂ ਨੂੰ ਉਹਨਾਂ ਦੀ ਥਾਂ 'ਤੇ ਰੱਖੋ (Dolby TrueHD ਵਜੋਂ ਪੈਕ ਕਰੋ)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowaj głośniki na miejscu (pakuj jako Dolby TrueHD)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter as caixas no lugar (empacotar como Dolby TrueHD)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter as colunas no sítio (empacotar como Dolby TrueHD)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Păstrează difuzoarele la locul lor (împachetează ca Dolby TrueHD)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Håll högtalarna på plats (packa som Dolby TrueHD)"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weka spika mahali pake (funga kama Dolby TrueHD)"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஸ்பீக்கர்களை அவற்றின் இடத்திலேயே வைத்திரு (Dolby TrueHD ஆக பேக் செய்)"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్పీకర్‌లను వాటి స్థానంలోనే ఉంచు (Dolby TrueHDగా ప్యాక్ చేయి)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คงตำแหน่งลำโพงไว้ (แพ็กเป็น Dolby TrueHD)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoparlörleri yerinde tut (Dolby TrueHD olarak paketle)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати динаміки на місці (пакувати як Dolby TrueHD)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسپیکرز کو ان کی جگہ پر رکھیں (Dolby TrueHD کے طور پر پیک کریں)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ loa đúng vị trí (đóng gói thành Dolby TrueHD)"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持喇叭位置（封裝為 Dolby TrueHD）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持扬声器位置（打包为 Dolby TrueHD）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持喇叭位置（封裝為 Dolby TrueHD）"
           }
         }
       }
@@ -145333,6 +145869,274 @@
         }
       }
     },
+    "Packed as Dolby TrueHD": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "እንደ Dolby TrueHD ታሽጓል"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مغلّف بصيغة Dolby TrueHD"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD হিসেবে প্যাক করা"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zabaleno jako Dolby TrueHD"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakket som Dolby TrueHD"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Dolby TrueHD verpackt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πακεταρισμένο ως Dolby TrueHD"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empaquetado como Dolby TrueHD"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بسته‌بندی‌شده به‌صورت Dolby TrueHD"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakattu Dolby TrueHD:ksi"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-pack bilang Dolby TrueHD"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encapsulé en Dolby TrueHD"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD તરીકે પૅક કરેલું"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An naɗe a matsayin Dolby TrueHD"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ארוז כ-Dolby TrueHD"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD के रूप में पैक किया गया"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD-ként csomagolva"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikemas sebagai Dolby TrueHD"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incapsulato come Dolby TrueHD"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHDとしてパック"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD ಆಗಿ ಪ್ಯಾಕ್ ಮಾಡಲಾಗಿದೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD로 패킹됨"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD ആയി പാക്ക് ചെയ്തു"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD म्हणून पॅक केलेले"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dibungkus sebagai Dolby TrueHD"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pakket som Dolby TrueHD"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verpakt als Dolby TrueHD"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD ਵਜੋਂ ਪੈਕ ਕੀਤਾ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spakowane jako Dolby TrueHD"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empacotado como Dolby TrueHD"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empacotado como Dolby TrueHD"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Împachetat ca Dolby TrueHD"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packat som Dolby TrueHD"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imefungwa kama Dolby TrueHD"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD ஆக பேக் செய்யப்பட்டது"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHDగా ప్యాక్ చేయబడింది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แพ็กเป็น Dolby TrueHD"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD olarak paketlendi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запаковано як Dolby TrueHD"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolby TrueHD کے طور پر پیک شدہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng gói thành Dolby TrueHD"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已封裝為 Dolby TrueHD"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打包为 Dolby TrueHD"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已封裝為 Dolby TrueHD"
+          }
+        }
+      }
+    },
     "protected": {
       "localizations": {
         "am": {
@@ -146672,6 +147476,274 @@
           "stringUnit": {
             "state": "translated",
             "value": "黑膠唱片"
+          }
+        }
+      }
+    },
+    "Sends stereo and 5.1 as lossless Dolby TrueHD, which carries its own speaker map, for receivers that put plain PCM on the wrong speakers.": {
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ስቴሪዮ እና 5.1ን የራሱን የድምጽ ማጉያ ካርታ በሚይዝ ኪሳራ-አልባ Dolby TrueHD ይልካል፤ ቀላል PCMን በተሳሳተ ድምጽ ማጉያ ላይ ለሚያጫውቱ ሪሲቨሮች።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسل الستيريو و5.1 بصيغة Dolby TrueHD دون فقدان، وهي تحمل خريطة سماعاتها الخاصة، لأجهزة الاستقبال التي تضع PCM العادي على السماعات الخطأ."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্টেরিও ও 5.1 লসলেস Dolby TrueHD হিসেবে পাঠায়, যা নিজের স্পিকার ম্যাপ বহন করে, সেই রিসিভারের জন্য যেগুলো সাধারণ PCM ভুল স্পিকারে বাজায়।"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posílá stereo a 5.1 jako bezztrátové Dolby TrueHD, které nese vlastní mapu reproduktorů, pro receivery, jež obyčejné PCM pouštějí do špatných reproduktorů."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender stereo og 5.1 som tabsfri Dolby TrueHD, der har sit eget højttalerkort, til receivere, der sender almindelig PCM til de forkerte højttalere."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet Stereo und 5.1 als verlustfreies Dolby TrueHD mit eigener Lautsprecherzuordnung – für Receiver, die einfaches PCM auf die falschen Lautsprecher legen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στέλνει στερεοφωνικό και 5.1 ως Dolby TrueHD χωρίς απώλειες, που φέρει τον δικό του χάρτη ηχείων, για ενισχυτές που βάζουν το απλό PCM σε λάθος ηχεία."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía estéreo y 5.1 como Dolby TrueHD sin pérdida, que lleva su propio mapa de altavoces, para receptores que ponen el PCM normal en los altavoces equivocados."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استریو و 5.1 را به‌صورت Dolby TrueHD بدون اتلاف می‌فرستد که نقشهٔ بلندگوی خودش را دارد، برای گیرنده‌هایی که PCM ساده را روی بلندگوهای اشتباه پخش می‌کنند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lähettää stereon ja 5.1:n häviöttömänä Dolby TrueHD:nä, jossa on oma kaiutinkarttansa, vahvistimille, jotka ohjaavat tavallisen PCM:n vääriin kaiuttimiin."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipinapadala ang stereo at 5.1 bilang lossless na Dolby TrueHD, na may sariling mapa ng speaker, para sa mga receiver na naglalagay ng plain PCM sa maling speaker."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie la stéréo et le 5.1 en Dolby TrueHD sans perte, qui porte sa propre carte des enceintes, pour les amplificateurs qui placent le PCM simple sur les mauvaises enceintes."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "સ્ટીરિયો અને 5.1ને લૉસલેસ Dolby TrueHD તરીકે મોકલે છે, જે પોતાનો સ્પીકર નકશો સાથે રાખે છે, એવા રિસીવર માટે જે સાદું PCM ખોટા સ્પીકર પર વગાડે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yana aika sitiriyo da 5.1 a matsayin Dolby TrueHD ba tare da asara ba, wanda ke ɗauke da taswirar lasifikarsa, don risiva da ke sa PCM na yau da kullum a lasifikan da ba daidai ba."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שולח סטריאו ו-5.1 כ-Dolby TrueHD ללא אובדן, שנושא מפת רמקולים משלו, עבור מקלטים שמשמיעים PCM רגיל ברמקולים הלא נכונים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टीरियो और 5.1 को लॉसलेस Dolby TrueHD के रूप में भेजता है, जो अपना स्पीकर मैप साथ रखता है, उन रिसीवर के लिए जो सादा PCM गलत स्पीकर पर चलाते हैं।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sztereót és az 5.1-et veszteségmentes Dolby TrueHD-ként küldi, amely saját hangszórótérképet visz, olyan erősítőknek, amelyek a sima PCM-et rossz hangszórókra teszik."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengirim stereo dan 5.1 sebagai Dolby TrueHD lossless, yang membawa peta speakernya sendiri, untuk receiver yang menaruh PCM biasa di speaker yang salah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia stereo e 5.1 come Dolby TrueHD senza perdita, che porta la propria mappa degli altoparlanti, per i sintoamplificatori che mettono il PCM semplice sugli altoparlanti sbagliati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステレオと5.1を、独自のスピーカー配置情報を持つロスレスのDolby TrueHDとして送ります。通常のPCMを誤ったスピーカーで鳴らすレシーバー向けです。"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸ್ಟೀರಿಯೋ ಮತ್ತು 5.1 ಅನ್ನು ತನ್ನದೇ ಸ್ಪೀಕರ್ ನಕ್ಷೆಯನ್ನು ಹೊಂದಿರುವ ಲಾಸ್‌ಲೆಸ್ Dolby TrueHD ಆಗಿ ಕಳುಹಿಸುತ್ತದೆ, ಸಾಮಾನ್ಯ PCM ಅನ್ನು ತಪ್ಪು ಸ್ಪೀಕರ್‌ಗಳಲ್ಲಿ ನುಡಿಸುವ ರಿಸೀವರ್‌ಗಳಿಗಾಗಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스테레오와 5.1을 자체 스피커 배치 정보를 담은 무손실 Dolby TrueHD로 보냅니다. 일반 PCM을 엉뚱한 스피커로 재생하는 리시버용입니다."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്റ്റീരിയോയും 5.1-ഉം സ്വന്തം സ്പീക്കർ മാപ്പ് ഉള്ള ലോസ്‌ലെസ് Dolby TrueHD ആയി അയയ്ക്കുന്നു, സാധാരണ PCM തെറ്റായ സ്പീക്കറുകളിൽ പ്ലേ ചെയ്യുന്ന റിസീവറുകൾക്കായി."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्टिरिओ आणि 5.1 स्वतःचा स्पीकर नकाशा असलेल्या लॉसलेस Dolby TrueHD म्हणून पाठवते, साधे PCM चुकीच्या स्पीकरवर वाजवणाऱ्या रिसीव्हरसाठी."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghantar stereo dan 5.1 sebagai Dolby TrueHD tanpa kehilangan, yang membawa peta pembesar suaranya sendiri, untuk penerima yang meletakkan PCM biasa pada pembesar suara yang salah."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender stereo og 5.1 som tapsfri Dolby TrueHD, som har sitt eget høyttalerkart, til receivere som legger vanlig PCM på feil høyttalere."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuurt stereo en 5.1 als verliesloze Dolby TrueHD, die een eigen luidsprekerindeling meedraagt, voor receivers die gewone PCM op de verkeerde luidsprekers zetten."
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਸਟੀਰੀਓ ਅਤੇ 5.1 ਨੂੰ ਲੌਸਲੈੱਸ Dolby TrueHD ਵਜੋਂ ਭੇਜਦਾ ਹੈ, ਜੋ ਆਪਣਾ ਸਪੀਕਰ ਨਕਸ਼ਾ ਨਾਲ ਰੱਖਦਾ ਹੈ, ਉਹਨਾਂ ਰਿਸੀਵਰਾਂ ਲਈ ਜੋ ਸਾਦਾ PCM ਗਲਤ ਸਪੀਕਰਾਂ 'ਤੇ ਵਜਾਉਂਦੇ ਹਨ।"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysyła stereo i 5.1 jako bezstratny Dolby TrueHD, który niesie własną mapę głośników, dla amplitunerów kierujących zwykłe PCM do niewłaściwych głośników."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia estéreo e 5.1 como Dolby TrueHD sem perdas, que leva seu próprio mapa de caixas, para receivers que colocam o PCM simples nas caixas erradas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia estéreo e 5.1 como Dolby TrueHD sem perdas, que leva o seu próprio mapa de colunas, para recetores que colocam o PCM simples nas colunas erradas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimite stereo și 5.1 ca Dolby TrueHD fără pierderi, care își poartă propria hartă a difuzoarelor, pentru receiverele care pun PCM-ul simplu pe difuzoarele greșite."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skickar stereo och 5.1 som förlustfri Dolby TrueHD, som bär sin egen högtalarkarta, till receivrar som lägger vanlig PCM på fel högtalare."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hutuma stereo na 5.1 kama Dolby TrueHD isiyopoteza ubora, inayobeba ramani yake ya spika, kwa risiva zinazoweka PCM ya kawaida kwenye spika zisizo sahihi."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஸ்டீரியோவையும் 5.1-ஐயும் தன் சொந்த ஸ்பீக்கர் வரைபடத்தைக் கொண்ட லாஸ்லெஸ் Dolby TrueHD ஆக அனுப்புகிறது, சாதாரண PCM-ஐத் தவறான ஸ்பீக்கர்களில் இயக்கும் ரிசீவர்களுக்காக."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్టీరియో మరియు 5.1ని సొంత స్పీకర్ మ్యాప్ ఉన్న లాస్‌లెస్ Dolby TrueHDగా పంపుతుంది, సాధారణ PCMని తప్పు స్పీకర్‌లలో ప్లే చేసే రిసీవర్‌ల కోసం."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งสเตอริโอและ 5.1 เป็น Dolby TrueHD แบบไม่สูญเสียคุณภาพ ซึ่งมีแผนผังลำโพงของตัวเอง สำหรับรีซีฟเวอร์ที่เล่น PCM ธรรมดาผิดลำโพง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stereo ve 5.1'i kendi hoparlör haritasını taşıyan kayıpsız Dolby TrueHD olarak gönderir; düz PCM'i yanlış hoparlörlere veren alıcılar için."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилає стерео та 5.1 як Dolby TrueHD без втрат, що несе власну карту динаміків, для ресиверів, які виводять звичайний PCM не на ті динаміки."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسٹیریو اور 5.1 کو لاس لیس Dolby TrueHD کے طور پر بھیجتا ہے، جو اپنا اسپیکر نقشہ ساتھ رکھتا ہے، ان ریسیورز کے لیے جو سادہ PCM غلط اسپیکرز پر چلاتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi stereo và 5.1 dưới dạng Dolby TrueHD không nén mất dữ liệu, mang theo sơ đồ loa riêng, cho các receiver đưa PCM thường ra sai loa."
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將立體聲及 5.1 以無損 Dolby TrueHD 傳送，它自帶喇叭對應，適用於把一般 PCM 送到錯誤喇叭的擴音機。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将立体声和 5.1 以无损 Dolby TrueHD 发送，它自带扬声器映射，适用于把普通 PCM 送到错误扬声器的功放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將立體聲與 5.1 以無損 Dolby TrueHD 傳送，它自帶喇叭對應，適用於把一般 PCM 送到錯誤喇叭的擴大機。"
           }
         }
       }
