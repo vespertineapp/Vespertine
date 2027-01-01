@@ -485,23 +485,6 @@ enum SourceOpener {
             throw error
         }
         if let ambisonics { return try soundField(decoder, ambisonics) }
-        // A DTS CD / DTS-WAV: 16-bit stereo "PCM" that is really a DTS bitstream (noise if played as PCM).
-        if DTSDecoder.carriesDTS(decoder) {
-            let dts = DTSDecoder(carrier: decoder)
-            do {
-                try dts.open()
-                let f = dts.processingFormat
-                let format = SourceFormat(encoding: .lossy, codec: "DTS", sampleRate: f.sampleRate, bitDepth: nil,
-                                          channels: Int(f.channelCount))
-                return ProbedSource(url: url, format: format, decoderName: "FFmpeg DTS (DCA)", pcm: dts, dsd: nil)
-            } catch DTSError.noStream {
-                // FFmpeg found no DTS frames after all: the file is the ordinary PCM it looks like.
-                try? decoder.seek(to: 0)
-            }
-        }
-        // The DTS check reads the first frames. A decoder that can't seek back to the start (Shorten without
-        // a seek table) is opened again, so playback doesn't begin a fraction of a second in.
-        if decoder.position != 0 { (raw, decoder) = try openDecoder() }
         let processing = decoder.processingFormat.streamDescription.pointee
         let source = decoder.sourceFormat.streamDescription.pointee
         let lossless = decoder.decodingIsLossless
@@ -528,15 +511,31 @@ enum SourceOpener {
                                   sampleRate: processing.mSampleRate, bitDepth: bits,
                                   channels: Int(processing.mChannelsPerFrame))
         var name = decoderName(for: raw)
-        // Dolby E in PCM would play as full-scale noise.
-        if lossless, let carrier = try dolbyECarrier(ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
-            guard decodeDolbyE else { throw SourceOpenerError.undecodable(.dolbyE, url) }
-            let player = try DolbyEDecoder(reader: decoder, carrier: carrier, programme: audioStream ?? 0)
-            let output = player.processingFormat
-            let programme = SourceFormat(encoding: .lossy, codec: "Dolby E", sampleRate: output.sampleRate,
-                                         bitDepth: nil, channels: Int(output.channelCount))
-            return ProbedSource(url: url, format: programme, decoderName: "FFmpeg Dolby E · Programme \(player.programme + 1)",
-                                pcm: player, dsd: nil)
+        if lossless, (2...32).contains(format.channels), [16, 20, 24, 32].contains(bits ?? 0) {
+            let start = try PCMCarrier.start(decoder)
+            if let carrier = start.dolbyE {
+                guard decodeDolbyE else { throw SourceOpenerError.undecodable(.dolbyE, url) }
+                let player = try DolbyEDecoder(reader: decoder, carrier: carrier, programme: audioStream ?? 0)
+                let output = player.processingFormat
+                let programme = SourceFormat(encoding: .lossy, codec: "Dolby E", sampleRate: output.sampleRate,
+                                             bitDepth: nil, channels: Int(output.channelCount))
+                return ProbedSource(url: url, format: programme, decoderName: "FFmpeg Dolby E · Programme \(player.programme + 1)",
+                                    pcm: player, dsd: nil)
+            }
+            if let offset = start.dts {
+                guard bits == 16, processing.mFormatFlags & kAudioFormatFlagIsFloat == 0,
+                      [44_100, 48_000].contains(format.sampleRate) else { throw DTSError.unsupported("DTS") }
+                let dts = DTSDecoder(carrier: decoder, start: offset)
+                try dts.open()
+                let f = dts.processingFormat
+                let stream = SourceFormat(encoding: .lossy, codec: "DTS", sampleRate: f.sampleRate, bitDepth: nil,
+                                          channels: Int(f.channelCount))
+                return ProbedSource(url: url, format: stream, decoderName: "FFmpeg DTS (DCA)", pcm: dts, dsd: nil)
+            }
+            // Reopen a decoder without a seek table. Never start after the probe.
+            if !decoder.supportsSeeking || (try? decoder.seek(to: 0)) == nil || decoder.position != 0 {
+                (raw, decoder) = try openDecoder()
+            }
         }
         // MQA and Auro-3D are ordinary PCM to everything here: it plays as that, and the signal path says so.
         if lossless, let carried = pcmCarriedFormat(url: url, ext: ext, open: { try openDecoder().decoder }, bits: bits, channels: format.channels) {
@@ -702,22 +701,6 @@ enum SourceOpener {
             } else { return nil }
         }
         return UndecodedFormat.hasMQASync(left: left, right: right) ? .mqa : nil
-    }
-
-    /// SMPTE 337M Dolby E in the first 8,192 frames of an uncompressed 16, 20 or 24-bit file, read through a decoder of its own.
-    private static func dolbyECarrier(ext: String, open: () throws -> GuardedDecoder, bits: Int?, channels: Int) throws -> DolbyECarrier? {
-        guard ["wav", "wave", "bwf", "w64", "rf64", "bw64", "aif", "aiff"].contains(ext),
-              [16, 20, 24].contains(bits ?? 0), (2...32).contains(channels) else { return nil }
-        // This only looks: a file the scan can't read plays, or fails, exactly as it would without it.
-        do {
-            let scan = try open()
-            defer { try? scan.close() }
-            return try DolbyECarrier.find(DolbyECarrier.read(scan, frames: 8192))
-        } catch let error as CancellationError {
-            throw error
-        } catch {
-            return nil
-        }
     }
 
     /// RF64 / BW64 (EBU Tech 3306, ITU-R BS.2088) or Sony Wave64, by the file's first bytes.
