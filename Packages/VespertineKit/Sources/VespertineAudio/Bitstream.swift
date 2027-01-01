@@ -37,8 +37,10 @@ public enum BitstreamFormat: String, Sendable, Hashable {
     public static let trueHDFormatID: UInt32 = 0x6D74_632B
     /// Its sibling some outputs list instead ('mtct'): used where 'mtc+' isn't offered.
     public static let trueHDAlternateFormatID: UInt32 = 0x6D74_6374
-    /// Both, in order of preference.
-    public static let trueHDFormatIDs: [UInt32] = [trueHDFormatID, trueHDAlternateFormatID]
+    /// The one macOS 27.2 lists for an Onkyo TX-NR717 on a MacBook Pro's HDMI port ('mtat'), with neither of the others.
+    public static let trueHDThirdFormatID: UInt32 = 0x6D74_6174
+    /// All of them, in order of preference.
+    public static let trueHDFormatIDs: [UInt32] = [trueHDFormatID, trueHDAlternateFormatID, trueHDThirdFormatID]
 
     /// The carrier's sample rate for a stream at `rate`: Dolby Digital Plus needs four times the rate
     /// (HDMI only); Dolby TrueHD 768 kHz whatever its own (705.6 kHz for 44.1 kHz and its multiples; HDMI only, and on a

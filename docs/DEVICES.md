@@ -21,7 +21,7 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 
 **How it was checked.** A macOS process tap recorded exactly what Vespertine sent on each of the eight HDMI channels, and the channel each tone arrived on was identified. Separately, a voice was played straight onto each raw HDMI channel and the developer noted which speaker it came from: 1 front left, 2 front right, 3 subwoofer, 4 centre, 5 surround left, 6 surround right (7 and 8 are the surround back pair, which this setup doesn't have). That is the order macOS names (L R LFE C Ls Rs Lrs Rrs), so the capture shows which speaker each channel reached.
 
-**What the receiver advertises.** Linear PCM up to 8 channels, 16, 20 and 24 bit, at 32, 44.1, 48, 88.2, 96, 176.4 and 192 kHz. The list of sample rates macOS shows also says 768 kHz, but there is no format at that rate; Vespertine does not use it.
+**What the receiver advertises.** Linear PCM up to 8 channels, 16, 20 and 24 bit, at 32, 44.1, 48, 88.2, 96, 176.4 and 192 kHz. The list of sample rates macOS shows also says 768 kHz. That is the rate of its one TrueHD format (`mtat`, not PCM), so since 1.5 Vespertine lists 192 kHz as the highest.
 
 | Test | Result |
 |---|---|
@@ -40,7 +40,7 @@ DACs known to decode DoP, with the source for each entry, are listed in [`dop-da
 
 - macOS reports an HDMI output's speakers for the channel count the link is at now. Before November 2026, a receiver left at 2 or 6 channels by another app read as a stereo or 5.1 setup and surround was folded down; Vespertine now always uses an 8-channel receiver's 8-channel layout.
 - With the receiver's Audio TV Out, HDMI CEC or HDMI Through switched on, it sometimes renegotiated the HDMI link by itself and offered the Mac only 2 channels, and 8-channel audio was silent until it offered 8 again. With all three off it stayed at 8 channels.
-- Dolby TrueHD needs a format of its own on the HDMI output (`mtc+`, at 768 kHz), which macOS lists only when the receiver says it takes TrueHD. It is not linear PCM, which is why the list of PCM formats above has nothing at 768 kHz. No receiver has been checked with it yet.
+- Dolby TrueHD needs a format of its own on the HDMI output (`mtc+`, `mtct` or `mtat`, at 768 kHz), which macOS lists only when the receiver says it takes TrueHD. It is not linear PCM, which is why the list of PCM formats above has nothing at 768 kHz. No receiver has been checked with it yet.
 - The receiver takes a second or two to lock onto a new stream, so the first moment of a song can be lost when the format changes.
 - Speakers wired to the wrong terminals (surrounds on the surround back terminals) sound like a channel-mapping fault. The receiver's own level calibration test tone tells them apart.
 
