@@ -17,7 +17,7 @@ public enum FormatPlanner {
     public static func plan(source: SourceFormat, device rawDevice: DeviceCapabilities, policy: RatePolicy = .matchSource,
                             spatial: SpatialMode = .off, bitstream: Bool = false, spatializeStereo: Bool = false,
                             dsdToPCMForRoom: Bool = false, dsdToPCMForTransitions: Bool = false,
-                            trueHDRefused: Bool = false) -> OutputPlan {
+                            trueHDRefused: Bool = false, linkFormatRefused: Bool = false) -> OutputPlan {
         // Dolby TrueHD the receiver can't be sent: decoded here like any other file, and the path says why.
         var decodedBecause = ""
         if bitstream, DolbyAC4.decoded(source.codec) || source.codec == DolbyAC4.codecName {
@@ -49,9 +49,20 @@ public enum FormatPlanner {
         } else if bitstream, let kind = BitstreamFormat(codec: source.codec) {
             // A receiver on this output decodes Dolby and DTS itself: send the frames untouched.
             let carrier = kind.carrierRate(for: source.sampleRate)
-            if rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2, rawDevice.bestIntegerBitDepth(at: carrier) >= 16 {
+            if !linkFormatRefused, let id = kind.linkFormatID,
+               (rawDevice.encodedFormats ?? []).contains(where: { $0.formatID == id && $0.channels == 2 && $0.supports(rate: carrier) }) {
                 return OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier,
-                                  physicalBitDepth: rawDevice.bestIntegerBitDepth(at: carrier), channels: 2, dsdConvertedToPCM: false,
+                                  physicalBitDepth: 16, channels: 2, dsdConvertedToPCM: false,
+                                  reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)",
+                                  encodedFormatID: id)
+            }
+            if rawDevice.supports(rate: carrier), rawDevice.outputChannels >= 2, rawDevice.bestIntegerBitDepth(at: carrier) >= 16 {
+                // The burst's words are 16 bits, so the link is too. In 24-bit words some Macs start an HDMI link with left and
+                // right swapped (docs/DEVICES.md): the burst's first two words then arrive the wrong way round and the
+                // receiver plays the stream as PCM noise.
+                let depth = rawDevice.offersInteger(bits: 16, at: carrier, channels: 2) ? 16 : rawDevice.bestIntegerBitDepth(at: carrier)
+                return OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier,
+                                  physicalBitDepth: depth, channels: 2, dsdConvertedToPCM: false,
                                   reason: "\(kind.name) sent untouched to the receiver (IEC 61937 at \(SampleRate.format(carrier)) kHz)")
             }
         }

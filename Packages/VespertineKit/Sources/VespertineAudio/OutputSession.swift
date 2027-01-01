@@ -720,7 +720,9 @@ public enum DeviceControl {
                 && rate >= $0.mSampleRateRange.mMinimum - 0.5 && rate <= $0.mSampleRateRange.mMaximum + 0.5
                 && $0.mFormat.mChannelsPerFrame >= channels
         }
-        let renegotiates = current.map { abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM } ?? true
+        let renegotiates = current.map {
+            abs($0.mSampleRate - rate) >= 0.5 || $0.mFormatID != kAudioFormatLinearPCM || Int($0.mBitsPerChannel) != bitDepth
+        } ?? true
         let wantedChannels = exactChannels || (narrowOnRateChange && renegotiates) ? UInt32(max(channels, 0))
             : max(current?.mChannelsPerFrame ?? 0, UInt32(max(channels, 0)))
         func score(_ r: AudioStreamRangedDescription) -> Int {
