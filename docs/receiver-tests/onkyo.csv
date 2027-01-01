@@ -1,0 +1,5 @@
+layout,output,correct,total
+5.1,Vespertine PCM,5,12
+stereo,Core Audio PCM 24-bit,13,18
+5.1,Vespertine TrueHD made in advance,13,13
+stereo,Core Audio TrueHD made in advance,14,14

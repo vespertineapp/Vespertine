@@ -15,7 +15,7 @@
     "copyFailed": "Valitse teksti",
     "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus ja Dolby TrueHD ovat Dolby Laboratoriesin tavaramerkkejä. DTS, DTS-HD Master Audio ja DTS:X ovat DTS, Inc:n tavaramerkkejä. Apple, AirPods, AirPods Max, Mac, macOS ja Tilaääni (Spatial Audio) ovat Apple Inc:n tavaramerkkejä. TIDAL on omistajansa tavaramerkki. Vespertine mainitsee ne vain kertoakseen, mitä se toistaa ja missä; Dolby, DTS, Apple tai TIDAL ei ole sertifioinut, lisensoinut eikä hyväksynyt sitä.",
     "trailerLabel": "Vespertine-traileri, 55 sekuntia",
-    "untested": "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan."
+    "untested": "Vespertine 1.5:n testeissä Onkyo TX-NR717 ja Pioneer SC-81 tunnistivat HDMI:n kautta lähetetyn signaalin (Dolby TrueHD)."
   },
   "nav": {
     "label": "Päävalikko",
@@ -200,11 +200,11 @@
         "title": "5.1-levysi samassa kirjastossa.",
         "lede": "Monikanavainen musiikki soi AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen) tai miksataan stereo-DAC:lle stereoksi kanavakokoonpanon mukaan.",
         "body": [
-          "DTS CD -levyt dekoodataan 5.1-ääneksi. SACD-levykuvat, puretut SACD-raidat, monikanavainen FLAC, TrueHD ja DTS-HD MA renderöidään AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen) tai miksataan stereoksi stereo-DAC:lle. Atmosia sisältävä Dolby Digital Plus käyttää macOS:n objektirenderöijää; TrueHD Atmos ja DTS:X toistavat kanavapohjaisen pohjakerroksensa. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot). Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan."
+          "DTS CD -levyt dekoodataan 5.1-ääneksi. SACD-levykuvat, puretut SACD-raidat, monikanavainen FLAC, TrueHD ja DTS-HD MA renderöidään AirPods-kuulokkeilla Applen tilaäänirenderöijän kautta (pään seurannalla, jos macOS tarjoaa sen) tai miksataan stereoksi stereo-DAC:lle. Atmosia sisältävä Dolby Digital Plus käyttää macOS:n objektirenderöijää; TrueHD Atmos ja DTS:X toistavat kanavapohjaisen pohjakerroksensa. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot)."
         ],
         "list": [
           "Albumin stereo- ja surround-versiot näkyvät listassa kerran; Vespertine toistaa sen, joka sopii ulostuloon, tai sen, jonka kiinnität.",
-          "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan. Kantosignaalin testeissä käytetään FFmpegin S/PDIF-lukijaa. Dolby TrueHD voi myös lähteä muuttumattomana HDMI-vastaanottimelle, kun macOS tarjoaa muodon; ei vielä vahvistettu vastaanottimella. DTS-HD MA dekoodataan PCM:ksi.",
+          "Vespertine 1.5:n testeissä Onkyo TX-NR717 ja Pioneer SC-81 tunnistivat HDMI:n kautta lähetetyn signaalin (Dolby Digital / Dolby Digital Plus / Dolby TrueHD). DTS-HD MA dekoodataan PCM:ksi. “Pidä kaiuttimet paikallaan (pakkaa Dolby TrueHD:ksi)” (tulossa versioon 1.5).",
           "Vie tilaääntä varten binauraalisena stereona kuulokkeille tai monikanavaisena ALAC-tiedostona Apple-laitteille, tagien ja kansikuvien kanssa."
         ],
         "alt": "Elton Johnin Goodbye Yellow Brick Road, 24-bit / 88,2 kHz 5.1-albumi, soi tilaäänenä pään seurannalla AirPods Max -kuulokkeilla; näkyvissä signaalipolku ja mittari jokaiselle kanavalle.",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "Kokeellinen. Dekoodataan MacinDecodella. A-JOC-miksaukset renderöidään 7.1.4:ään; IMS toistetaan yhteensopivana stereona, ja valinnainen 7.1.4-arvio ei pysty palauttamaan alkuperäisiä sijainteja. AC-4:ää HDMI:n kautta ei ole vahvistettu vastaanottimella."
+          "text": "Kokeellinen. Dekoodataan MacinDecodella. A-JOC-miksaukset renderöidään 7.1.4:ään; IMS toistetaan yhteensopivana stereona, ja valinnainen 7.1.4-arvio ei pysty palauttamaan alkuperäisiä sijainteja. Version 1.5 HDMI-testissä Onkyo toisti PCM-muotoon puretun AC-4 5.1 -äänen."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Häviötön, voi olla bittitarkka. TrueHD Atmosista toistetaan kanavapohja, objekteja ei renderöidä. Dolby TrueHD voi myös lähteä muuttumattomana HDMI-vastaanottimelle, kun macOS tarjoaa muodon; ei vielä vahvistettu vastaanottimella."
+          "text": "Häviötön purku. Läpivienti · TrueHD → HDMI mtat (tulossa versioon 1.5)."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA on häviötön ja voi olla bittitarkka. DTS:X-raidoista toistetaan kanavapohja. Raaka DTS dekoodataan, ja DTS-CD-bittivirralla on oma erillinen polkunsa."
+          "text": "MA on häviötön ja voi olla bittitarkka. DTS:X-raidoista toistetaan kanavapohja. Raaka DTS dekoodataan, ja DTS-CD-bittivirralla on oma erillinen polkunsa. Läpivienti · DTS (.dts, .mka, .mkv) → HDMI (tulossa versioon 1.5)."
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "macOS dekoodaa. Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md). Raportteja kaivataan."
+          "text": "macOS dekoodaa. Läpivienti · HDMI cec3 (tulossa versioon 1.5). Pioneer tunnisti Dolby Digital Plus -äänen kaikilla 12 käynnistyskerralla."
         },
         {
           "name": "DTS-CD:t ja DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ Apple Music oli macOS 27:ssä bittitarkka 16/24-bit-sananpituuksilla <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">ASR:ssä raportoiduissa kolmannen osapuolen loopback-testeissä</a> 100 %:n äänenvoimakkuudella. Kyseessä ei ole Vespertinen mittaus, eikä alkuperäistä raporttia voitu tarkistaa uudelleen riippumattomasti tätä päivitystä varten. Macissa siitä puuttuvat edelleen automaattinen taajuudenvaihto, hog-tila, FLAC ja DSD.",
-        "² Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md). Raportteja kaivataan.",
+        "² Vespertine 1.5:n testeissä Onkyo TX-NR717 ja Pioneer SC-81 tunnistivat HDMI:n kautta lähetetyn signaalin (Dolby Digital / Dolby Digital Plus / Dolby TrueHD). Monikanavaisia USB-DAC-laitteita ei ole testattu.",
         "³ Apple dokumentoi pään liikkeitä seuraavan Tilaäänen Apple Music -katalogin Dolby Atmos -kappaleille. Omien monikanavaisten tiedostojesi tilallista renderöintiä se ei dokumentoi.",
         "⁴ Testattu foobar2000:n versiolla 2.26 (macOS 27.0.1) ilman komponentteja: DSF-, DFF- ja SACD ISO -tiedostot eivät avaudu, vaan antavat virheen ”Unsupported file format”. DSF ja DFF toistuvat vain 352,8 kHz:n PCM:nä, kun FFmpeg on asennettu erikseen ja ne on lisätty foobar2000:n FFmpeg Decoder Wrapper -komponenttiin. SACD ISO ei edelleenkään toimi.",
-        "⁵ Kokeellinen. Raa’at .ac4-tiedostot ja AC-4 tavallisissa MP4- ja M4A-tiedostoissa toimivat; 29,97 kuvan sekuntinopeuden virrat ja pilkotut MP4-tiedostot hylätään toistaiseksi. Immersive Stereo (IMS) soi stereona, ja valinnainen arvio ei pysty palauttamaan alkuperäisiä sijainteja. AC-4:ää HDMI:n kautta ei ole vahvistettu millään vastaanottimella. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Näin se toimii</a> (englanniksi)."
+        "⁵ Kokeellinen. Raa’at .ac4-tiedostot ja AC-4 tavallisissa MP4- ja M4A-tiedostoissa toimivat; 29,97 kuvan sekuntinopeuden virrat ja pilkotut MP4-tiedostot hylätään toistaiseksi. Immersive Stereo (IMS) soi stereona, ja valinnainen arvio ei pysty palauttamaan alkuperäisiä sijainteja. Version 1.5 HDMI-testissä Onkyo toisti PCM-muotoon puretun AC-4 5.1 -äänen. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Näin se toimii</a> (englanniksi)."
       ],
       "sources": "<a href=\"{href.comparison}\">Lähteet ja rajaus</a>. Korjaukset ovat tervetulleita: <a href=\"{href.issues}\">avaa issue</a>."
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Toistaako se Dolby Atmosia?",
-          "a": "Dolby Digital Plus Atmosilla toistuu macOS:n objektirenderöijän kautta, AirPodseilla Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). TrueHD Atmos- ja DTS:X-raidoista toistetaan häviötön kanavapohja, mutta niiden objekteja ei renderöidä. Bittivirta AV-vahvistimelle on testattu yhdellä vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot). Dolby AC-4 A-JOC mukaan lukien toistuu kokeellisesti; TrueHD:tä ja AC-4:ää HDMI:n kautta ei ole vahvistettu millään vastaanottimella."
+          "a": "Dolby Digital Plus Atmosilla toistuu macOS:n objektirenderöijän kautta, AirPodseilla Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). TrueHD Atmos- ja DTS:X-raidoista toistetaan häviötön kanavapohja, mutta niiden objekteja ei renderöidä. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot). Dolby AC-4 A-JOC mukaan lukien toistuu kokeellisesti. Tuettujen TrueHD Atmos -objektien paikallinen renderöinti (tulossa versioon 1.5)."
         },
         {
           "q": "Muuttaako se tiedostojani?",
@@ -621,7 +621,7 @@
         },
         {
           "q": "Millä laitteilla sitä on testattu?",
-          "a": "Toistoa on testattu Fosi Audio ZD3:lla PCM:nä 768 kHz:iin ja DSD:nä DSD256:een asti. FiiO K11:llä sitä on testattu PCM:nä 384 kHz:iin ja DSD:nä DSD128:aan asti (kehittäjän raportit; katso docs/DEVICES.md), ja K11:llä testattiin myös kokonaislukutila. Toistoa on testattu myös AirPods Maxilla USB-C:n ja Bluetoothin kautta, MacBook Pron kaiuttimilla sekä Sony-televisiolla HDMI:n kautta 5.1-muodossa. Intel-laitteistoa ei ole testattu. Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md). <a href=\"{href.dacReport}\">Raportteja kaivataan</a>."
+          "a": "Toistoa on testattu Fosi Audio ZD3:lla PCM:nä 768 kHz:iin ja DSD:nä DSD256:een asti. FiiO K11:llä sitä on testattu PCM:nä 384 kHz:iin ja DSD:nä DSD128:aan asti (kehittäjän raportit; katso docs/DEVICES.md), ja K11:llä testattiin myös kokonaislukutila. Toistoa on testattu myös AirPods Maxilla USB-C:n ja Bluetoothin kautta, MacBook Pron kaiuttimilla sekä Sony-televisiolla HDMI:n kautta 5.1-muodossa. Intel-laitteistoa ei ole testattu. <a href=\"{href.receivers}\">Vespertine 1.5 (testiversio)</a>:n testeissä Onkyo TX-NR717 ja Pioneer SC-81 tunnistivat HDMI:n kautta lähetetyn signaalin (Dolby Digital / Dolby Digital Plus / Dolby TrueHD). Monikanavaisia USB-DAC-laitteita ei ole testattu. FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256. <a href=\"{href.dacReport}\">Raportteja kaivataan</a>."
         },
         {
           "q": "Onko se minun kielelläni?",
@@ -674,7 +674,7 @@
     "eyebrow": "Lehdistöpaketti",
     "heading": "Kaikki, mitä tarvitset kirjoittaaksesi {name}-sovelluksesta.",
     "lede": "Vespertine on ilmainen, avoimen lähdekoodin Mac-soitin surround- ja hi-res-musiikkikokoelmille. SACD- ja DVD-Video-levykuvat, puretut SACD-levyjen 5.1-raidat, DTS CD:t sekä DTS-HD MA -, TrueHD-, AC-4- ja Atmos-tiedostot ovat samassa kirjastossa, ja AirPodeilla ne soivat Tilaäänenä (pään liikkeitä seuraavana, jos macOS tarjoaa sen). Signaalipolku näyttää jokaisen vaiheen tiedostosta ulostuloon, ja ehdot ja testit ovat GPL-lähdekoodissa, jonka kuka tahansa voi tarkastaa.",
-    "fine": "Surround-ulostulo ja bittivirta on testattu yhdellä AV-vahvistimella, Onkyo TX-NR717:llä HDMI:n kautta, ja yhdellä Sonyn televisiolla, mutta ei vielä monikanavaisilla USB-DAC-muuntimilla (katso docs/DEVICES.md); raportteja kaivataan. Dolby Digital Plus Atmosin objektit renderöi macOS; TrueHD Atmosista ja DTS:X:stä toistetaan niiden kanavapohja. Vespertine voi myös renderöidä Dolby Digital Plus -äänen Atmoksella itse 7.1.4:ään (OpenJOC, 48 kHz:n tiedostot).",
+    "fine": "Vespertine 1.5:n testeissä Onkyo TX-NR717 ja Pioneer SC-81 tunnistivat HDMI:n kautta lähetetyn signaalin (Dolby Digital / Dolby Digital Plus / Dolby TrueHD). Bedhold · Tuettujen TrueHD Atmos -objektien paikallinen renderöinti · Eclipsa Audio · “Pidä kaiuttimet paikallaan (pakkaa Dolby TrueHD:ksi)” (tulossa versioon 1.5).",
     "facts": {
       "eyebrow": "Tietolehti",
       "title": "Faktat.",
@@ -696,7 +696,7 @@
       "install": "Asennus",
       "installValue": "<a href=\"{href.dmg}\">Lataa DMG</a> tai {brew}",
       "tested": "Testattu laitteilla",
-      "testedValue": "Fosi Audio ZD3 (PCM 768 kHz:iin asti, DSD256 DoP:n kautta), FiiO K11 (PCM 384 kHz:iin asti, DSD128 DoP:n kautta, kokonaislukutila), FiiO KA15 (DSD256 DoP:n kautta), AirPods Max USB-C:n ja Bluetoothin kautta, MacBook Pron kaiuttimet, Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (PCM 768 kHz:iin asti, DSD256 DoP:n kautta), FiiO K11 (PCM 384 kHz:iin asti, DSD128 DoP:n kautta, kokonaislukutila), FiiO KA15 (DSD256 DoP:n kautta), AirPods Max USB-C:n ja Bluetoothin kautta, MacBook Pron kaiuttimet, Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · testiversio)",
       "links": "Linkit",
       "website": "Verkkosivusto",
       "source": "Lähdekoodi",

@@ -1,0 +1,61 @@
+cycle,lock_seconds,file,link,link_khz,link_channels,link_bits,receiver,receiver_khz,input_channels
+0,0.1,pcm-176400.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+1,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+2,0.8,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+3,0.8,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+4,0.8,pcm-88200.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+5,0.8,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+6,0.4,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+7,0.4,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+8,1.2,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+9,0.8,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+10,0.5,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+11,0.4,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+12,0.1,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+13,0.8,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+14,0.1,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+15,0.9,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+16,0.8,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+17,1.2,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+18,0.4,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+19,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+20,0.5,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+21,0.5,AC-4 5.1 voices.mp4,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+22,0.8,TrueHD Atmos damaged objects.thd,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR SBL SBR LFE
+23,0.5,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+24,0.8,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+25,0.1,AC-4 5.1 voices.mp4,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+26,0.1,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+27,0.7,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+28,0.7,pcm-176400.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+29,0.8,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+30,0.8,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+31,0.8,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+32,0.8,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+33,0.7,Dolby Digital 5.1.ac3,cac3,48,2,16,DOLBY DIGITAL,48,L C R SL SR LFE
+34,0.9,pcm-88200.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+35,1.8,FLAC 5.1 96.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+36,0.9,AC-4 5.1 voices.mp4,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+37,0.7,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+38,0.5,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+39,1.2,AC-4 5.1 voices.mp4,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+40,1.0,AC-4 5.1 voices.mp4,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+41,0.9,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+42,0.8,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+43,0.8,TrueHD 5.1 48.mka,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+44,0.4,pcm-192000.flac,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+45,0.8,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+46,0.0,pcm-88200.flac,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+47,0.7,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+48,0.9,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+49,0.7,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+50,1.4,FLAC 7.1 48.flac,lpcm,48,8,24,PCM,48,L C R SL SR SBL SBR LFE
+51,0.8,Dolby Digital Plus 5.1.ec3,cec3,192,2,16,DOLBY DIGITAL PLUS,48,L C R SL SR LFE
+52,0.7,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+53,0.8,FLAC 5.1 44.1.flac,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE
+54,0.8,DTS 5.1.dts,cac3,48,2,16,DTS,48,L C R SL SR LFE
+55,6.7,thd-192000.mka,mtat,768,2,16,DOLBY TrueHD,192,L C R SL SR LFE
+56,0.8,DSD64 5.1.dsf,mtat,705.6,2,16,DOLBY TrueHD,88.2,L C R SL SR LFE
+57,0.4,Calibration 5.1 48.flac,mtat,768,2,16,DOLBY TrueHD,48,L C R SL SR LFE
+58,0.4,TrueHD 5.1 96.mka,mtat,768,2,16,DOLBY TrueHD,96,L C R SL SR LFE
+59,0.7,thd-44100.mka,mtat,705.6,2,16,DOLBY TrueHD,44.1,L C R SL SR LFE

@@ -2,6 +2,7 @@
 // Recording measurements are from the 0.1.0 project reports. API and container support describe current source.
 // Keep these two kinds of evidence separate when updating the pages.
 // Strings are trusted HTML. Listed in guides.ts (one spread), so the sitemap, llms.txt and the English footer read them.
+import { links } from './app';
 import type { Guide } from './guides';
 import { markdownish } from '../lib/text';
 
@@ -31,20 +32,20 @@ export const techPaths = {
 export const techGuides: Guide[] = [
   {
     path: techPaths.index,
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: 'Technology · Bedhold and Stageweft',
     summary: 'two open-source audio projects from Vespertine, Bedhold for object audio recovery and Stageweft for AC-4 decoding',
   },
   {
     path: techPaths.bedhold,
-    updated: '2026-12-31',
-    linkText: 'BedHold™: keep object audio playing on the bed',
-    summary: 'Bedhold (Apache 2.0, C11 and Swift): when the object data in a Dolby Atmos stream is damaged, it fades to the channel bed at the same sample position and can fade back after a level check; with its measured demo, results, limits and code for players',
+    updated: '2027-01-01',
+    linkText: `BedHold™ recovery for object audio (${bedholdStatus.short})`,
+    summary: 'a measured demo of the switch to the channel bed when object data is damaged, with results, limits and code for players',
     footer: false,
   },
   {
     path: techPaths.ac4,
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: 'Stageweft, an open-source AC-4 decoder',
     summary: 'an independent AC-4 decoder and speaker renderer (GPL-3.0-or-later), with a quick start, C and Swift examples, measurements and limits',
     footer: false,
@@ -55,9 +56,11 @@ export const techGuides: Guide[] = [
 export const techHomeLine = `<a href="${techPaths.bedhold}">BedHold™</a> keeps Atmos music playing on its channel bed when the object data is damaged (${bedholdStatus.short.replace(/^\S/, (c) => c.toLowerCase())}). Source builds can also use <a href="${techPaths.ac4}">Stageweft</a>, Vespertine’s independent AC-4 decoder and speaker renderer. <a href="${techPaths.index}">Explore both open-source <span class="nowrap">projects <span aria-hidden="true">→</span></span></a>`;
 
 /** After the AC-4 blog post (outside its approved words, which stay as they are in ac4-post.ts). */
-export const techPostAside = `Since this post, the developer of Vespertine has published <a href="${techPaths.ac4}">Stageweft</a>, an independent AC-4 decoder, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when position data is damaged. The Vespertine download still uses MacinDecode-AC4-Core. <a href="${techPaths.index}">About both projects</a>.`;
+export const techPostAside = `Since this post, the developer of Vespertine has published <a href="${techPaths.ac4}">Stageweft</a>, an independent AC-4 decoder, and <a href="${techPaths.bedhold}">BedHold™</a>, which keeps object audio playing on the channel bed when position data is damaged. ${bedholdStatus.long} The download uses MacinDecode-AC4-Core. A listener heard each decoded AC-4 5.1 channel at the right speaker on the Onkyo TX-NR717. See the <a href="${links.receivers}">prerelease HDMI results</a>. <a href="${techPaths.index}">About both projects</a>.`;
 
-const ac4Status = `<strong>The Vespertine download uses <a href="https://github.com/SakuzyPeng/MacinDecode-AC4-Core">MacinDecode-AC4-Core</a></strong> by SakuzyPeng, credited in the app’s <a href="https://github.com/vespertineapp/Vespertine/blob/main/THIRD-PARTY-NOTICES.md">notices</a>. You can enable Stageweft when you <a href="https://github.com/vespertineapp/Vespertine/blob/main/docs/DEVELOPMENT.md">build Vespertine from source</a>.`;
+const ac4Status = `<strong>The Vespertine download uses MacinDecode-AC4-Core.</strong> See the <a href="${links.notices}">decoder credits</a>. You can enable Stageweft when you <a href="https://github.com/vespertineapp/Vespertine/blob/main/docs/DEVELOPMENT.md#stageweft">build Vespertine from source</a>.`;
+
+const playbackCheck = `In a 1.5 test build with Stageweft, Vespertine played <a href="${links.receivers}#switching-tracks-and-seeking">22 AC-4 stereo tracks through a Pioneer SC-81 over HDMI</a>. It reported zero underruns at startup and after 44 seeks. The receiver was muted. This check measured playback continuity. The separate Onkyo listening check used the decoder in the public download.`;
 
 /** Under each technology page. */
 export const techTrademarks = {
@@ -85,7 +88,7 @@ export const hub = {
     text: `Stageweft decodes AC-4 music and broadcasts. Choose a language, save a channel mix or place moving sounds on up to 16 speakers. In the original recording tests, <strong>73 selections from 50 files</strong> reproduced the decoder’s exact baseline byte for byte. That checks repeatability. Nobody has listened to the output yet, and there is no conformance certificate.`,
     alt: 'AC-4 packets become a presentation, then channel or object signals, then timed audio for each speaker.',
   },
-  note: ac4Status,
+  note: `${ac4Status} ${playbackCheck}`,
 };
 
 export const bedhold = {
@@ -212,7 +215,7 @@ export const ac4 = {
   eyebrow: 'Open-source AC-4 decoder',
   h1: 'Stageweft',
   lede: `Stageweft is an independent AC-4 decoder and speaker renderer built from the published ETSI TS 103 190 standard. Pick a language in a broadcast, save a channel mix as a float WAV or follow a sound from the center speaker to the ceiling.`,
-  today: ac4Status,
+  today: `${ac4Status} ${playbackCheck}`,
   what: {
     title: 'What it plays.',
     lead: 'Decoder paths describe the current source. The recording checks and measurements come from the original 0.1.0 report.',

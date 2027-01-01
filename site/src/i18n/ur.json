@@ -15,7 +15,7 @@
     "copyFailed": "اسے منتخب کریں",
     "trademarks": "Dolby، Dolby Atmos، Dolby Digital، Dolby Digital Plus اور Dolby TrueHD، Dolby Laboratories کے ٹریڈ مارکس ہیں۔ DTS، DTS-HD Master Audio اور DTS:X، DTS, Inc. کے ٹریڈ مارکس ہیں۔ Apple، AirPods، AirPods Max، Mac، macOS اور اسپیشل آڈیو، Apple Inc. کے ٹریڈ مارکس ہیں۔ TIDAL اپنے مالک کا ٹریڈ مارک ہے۔ Vespertine ان کے نام صرف یہ بتانے کے لیے لیتا ہے کہ وہ کیا چلاتا ہے اور کہاں؛ یہ Dolby، DTS، Apple یا TIDAL سے سرٹیفائیڈ، لائسنس یافتہ یا توثیق شدہ نہیں ہے۔",
     "trailerLabel": "Vespertine کا ٹریلر، 55 سیکنڈ",
-    "untested": "سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ رپورٹس درکار ہیں۔"
+    "untested": "Vespertine 1.5 کی آزمائشوں میں Onkyo TX-NR717 اور Pioneer SC-81 نے HDMI کے ذریعے بھیجے گئے Dolby TrueHD کو پہچانا۔"
   },
   "nav": {
     "label": "مرکزی",
@@ -200,11 +200,11 @@
         "title": "آپ کی 5.1 ڈسکس، اسی لائبریری میں۔",
         "lede": "ملٹی چینل موسیقی AirPods پر Apple کے اسپیشل آڈیو رینڈرر کے ذریعے چلتی ہے (جہاں macOS فراہم کرے وہاں ہیڈ ٹریکنگ کے ساتھ)، یا اسٹیریو DAC پر چینل لے آؤٹ کے مطابق ڈاؤن مکس ہوتی ہے۔",
         "body": [
-          "DTS CDs، 5.1 میں ڈی کوڈ ہوتی ہیں۔ SACD امیجز، نکالے گئے SACD ٹریکس، ملٹی چینل FLAC، TrueHD اور DTS-HD MA، AirPods پر Apple کے اسپیشل آڈیو رینڈرر کے ذریعے رینڈر ہوتے ہیں (جہاں macOS فراہم کرے وہاں ہیڈ ٹریکنگ کے ساتھ) یا اسٹیریو DAC پر ڈاؤن مکس ہوتے ہیں۔ Atmos والا Dolby Digital Plus، macOS کا آبجیکٹ رینڈرر استعمال کرتا ہے؛ TrueHD Atmos اور DTS:X اپنا چینل بیڈ چلاتے ہیں۔ Vespertine Atmos والے Dolby Digital Plus کو خود بھی 7.1.4 میں رینڈر کر سکتا ہے (OpenJOC، 48 kHz فائلیں)۔ سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ رپورٹس درکار ہیں۔"
+          "DTS CDs، 5.1 میں ڈی کوڈ ہوتی ہیں۔ SACD امیجز، نکالے گئے SACD ٹریکس، ملٹی چینل FLAC، TrueHD اور DTS-HD MA، AirPods پر Apple کے اسپیشل آڈیو رینڈرر کے ذریعے رینڈر ہوتے ہیں (جہاں macOS فراہم کرے وہاں ہیڈ ٹریکنگ کے ساتھ) یا اسٹیریو DAC پر ڈاؤن مکس ہوتے ہیں۔ Atmos والا Dolby Digital Plus، macOS کا آبجیکٹ رینڈرر استعمال کرتا ہے؛ TrueHD Atmos اور DTS:X اپنا چینل بیڈ چلاتے ہیں۔ Vespertine Atmos والے Dolby Digital Plus کو خود بھی 7.1.4 میں رینڈر کر سکتا ہے (OpenJOC، 48 kHz فائلیں)۔"
         ],
         "list": [
           "کسی البم کے اسٹیریو اور سراؤنڈ ورژنز ایک ہی بار درج ہوتے ہیں؛ Vespertine وہ چلاتا ہے جو آؤٹ پٹ کے مطابق ہو، یا وہ جسے آپ پِن کریں۔",
-          "سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ رپورٹس درکار ہیں۔ کیریئر ٹیسٹ FFmpeg کا S/PDIF ریڈر استعمال کرتے ہیں۔ جب macOS یہ فارمیٹ پیش کرے تو Dolby TrueHD کو بغیر تبدیلی کے HDMI ریسیور تک بھی بھیجا جا سکتا ہے؛ ریسیور پر ابھی تصدیق نہیں ہوئی۔ DTS-HD MA کو PCM میں ڈی کوڈ کیا جاتا ہے۔",
+          "Vespertine 1.5 کی آزمائشوں میں Onkyo TX-NR717 اور Pioneer SC-81 نے HDMI کے ذریعے بھیجے گئے Dolby Digital / Dolby Digital Plus / Dolby TrueHD کو پہچانا۔ DTS-HD MA کو PCM میں ڈی کوڈ کیا جاتا ہے۔ “اسپیکرز کو ان کی جگہ پر رکھیں (Dolby TrueHD کے طور پر پیک کریں)” (1.5 میں آ رہا ہے)۔",
           "اسپیشل آڈیو کے لیے برآمد کریں، ہیڈ فونز کے لیے بائنورل اسٹیریو یا Apple ڈیوائسز کے لیے ملٹی چینل ALAC کی صورت میں، ٹیگز اور آرٹ ورک سمیت۔"
         ],
         "alt": "Elton John کا Goodbye Yellow Brick Road، ایک 24-bit / 88.2 kHz 5.1 البم، AirPods Max پر ہیڈ ٹریکنگ کے ساتھ اسپیشل آڈیو کے طور پر چل رہا ہے، سگنل پاتھ اور ہر چینل کے میٹر کے ساتھ۔",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "تجرباتی۔ ڈی کوڈنگ MacinDecode سے ہوتی ہے۔ A-JOC مکس 7.1.4 میں رینڈر ہوتے ہیں؛ IMS مطابقت پذیر اسٹیریو کے طور پر چلتا ہے، اور اختیاری 7.1.4 تخمینہ اصل پوزیشنیں بحال نہیں کر سکتا۔ HDMI پر AC-4 کی کسی ریسیور پر تصدیق نہیں ہوئی۔"
+          "text": "تجرباتی۔ ڈی کوڈنگ MacinDecode سے ہوتی ہے۔ A-JOC مکس 7.1.4 میں رینڈر ہوتے ہیں؛ IMS مطابقت پذیر اسٹیریو کے طور پر چلتا ہے، اور اختیاری 7.1.4 تخمینہ اصل پوزیشنیں بحال نہیں کر سکتا۔ 1.5 کے HDMI ٹیسٹ میں Onkyo نے PCM میں ڈی کوڈ کی گئی AC-4 5.1 آڈیو چلائی۔"
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "لاس لیس، بٹ پرفیکٹ ہو سکتا ہے؛ TrueHD Atmos اپنا چینل بیڈ چلاتا ہے، اس کے آبجیکٹس رینڈر نہیں ہوتے۔ جب macOS یہ فارمیٹ پیش کرے تو Dolby TrueHD کو بغیر تبدیلی کے HDMI ریسیور تک بھی بھیجا جا سکتا ہے؛ ریسیور پر ابھی تصدیق نہیں ہوئی۔"
+          "text": "معیار کھوئے بغیر ڈی کوڈنگ۔ براہ راست ترسیل · TrueHD → HDMI mtat (1.5 میں آ رہا ہے)۔"
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA لاس لیس ہے اور بٹ پرفیکٹ ہو سکتا ہے؛ DTS:X اپنا چینل بیڈ چلاتا ہے۔ خام DTS ڈی کوڈ ہوتا ہے؛ DTS-CD بٹ اسٹریم ایک الگ پاتھ ہے۔"
+          "text": "MA لاس لیس ہے اور بٹ پرفیکٹ ہو سکتا ہے؛ DTS:X اپنا چینل بیڈ چلاتا ہے۔ خام DTS ڈی کوڈ ہوتا ہے؛ DTS-CD بٹ اسٹریم ایک الگ پاتھ ہے۔ براہ راست ترسیل · DTS (.dts, .mka, .mkv) → HDMI (1.5 میں آ رہا ہے)۔"
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "macOS ڈی کوڈ کرتا ہے۔ سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ رپورٹس درکار ہیں۔"
+          "text": "macOS ڈی کوڈ کرتا ہے۔ براہ راست ترسیل · HDMI cec3 (1.5 میں آ رہا ہے)۔ پلے بیک شروع ہونے پر Pioneer نے تمام 12 بار Dolby Digital Plus کو پہچانا۔"
         },
         {
           "name": "DTS CDs اور DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ macOS 27 پر Apple Music، <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">ASR پر رپورٹ کیے گئے تیسرے فریق کے لوپ بیک ٹیسٹس</a> میں 100% والیوم پر 16/24-bit پر بٹ بہ بٹ یکساں تھا۔ یہ Vespertine کی پیمائش نہیں ہے؛ اس اپ ڈیٹ کے لیے اصل رپورٹ کی آزادانہ دوبارہ جانچ نہیں ہو سکی۔ Mac پر اب بھی نہ خودکار ریٹ سوئچنگ ہے، نہ hog موڈ، نہ FLAC اور نہ DSD۔",
-        "² سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ رپورٹس درکار ہیں۔",
+        "² Vespertine 1.5 کی آزمائشوں میں Onkyo TX-NR717 اور Pioneer SC-81 نے HDMI کے ذریعے بھیجے گئے Dolby Digital / Dolby Digital Plus / Dolby TrueHD کو پہچانا۔ ملٹی چینل USB DAC کی آزمائش نہیں ہوئی۔",
         "³ Apple اپنی دستاویزات میں Apple Music کیٹلاگ کے Dolby Atmos ٹریکس کے لیے ہیڈ ٹریکنگ کے ساتھ اسپیشل آڈیو کا ذکر کرتا ہے، آپ کی اپنی ملٹی چینل فائلوں کی اسپیشل رینڈرنگ کا نہیں۔",
         "⁴ foobar2000 2.26 (macOS 27.0.1) پر، بغیر کسی کمپوننٹ کے، ٹیسٹ کیا گیا: DSF، DFF اور SACD ISO فائلیں “Unsupported file format” کے ساتھ ناکام ہو جاتی ہیں۔ DSF اور DFF صرف 352.8 kHz PCM کے طور پر چلتی ہیں، وہ بھی FFmpeg کو الگ سے انسٹال کرنے اور انہیں foobar2000 کے FFmpeg Decoder Wrapper میں شامل کرنے کے بعد؛ SACD ISO پھر بھی ناکام رہتی ہے۔",
-        "⁵ تجرباتی۔ خام ‎.ac4 فائلیں اور عام MP4 اور M4A میں AC-4 چلتے ہیں؛ 29.97 فریم فی سیکنڈ والی اسٹریمز اور ٹکڑوں والی MP4 فی الحال مسترد ہوتی ہیں۔ Immersive Stereo (IMS) اسٹیریو کے طور پر چلتا ہے، ایک اختیاری تخمینے کے ساتھ جو اصل پوزیشنیں بحال نہیں کر سکتا۔ HDMI پر AC-4 کی کسی ریسیور پر تصدیق نہیں ہوئی۔ <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">یہ کیسے کام کرتا ہے</a> (انگریزی میں)۔"
+        "⁵ تجرباتی۔ خام ‎.ac4 فائلیں اور عام MP4 اور M4A میں AC-4 چلتے ہیں؛ 29.97 فریم فی سیکنڈ والی اسٹریمز اور ٹکڑوں والی MP4 فی الحال مسترد ہوتی ہیں۔ Immersive Stereo (IMS) اسٹیریو کے طور پر چلتا ہے، ایک اختیاری تخمینے کے ساتھ جو اصل پوزیشنیں بحال نہیں کر سکتا۔ 1.5 کے HDMI ٹیسٹ میں Onkyo نے PCM میں ڈی کوڈ کی گئی AC-4 5.1 آڈیو چلائی۔ <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">یہ کیسے کام کرتا ہے</a> (انگریزی میں)۔"
       ],
       "sources": "<a href=\"{href.comparison}\">ذرائع اور دائرہ کار</a>۔ تصحیحات کا خیرمقدم ہے: <a href=\"{href.issues}\">ایشو کھولیں</a>۔"
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "کیا یہ Dolby Atmos چلاتا ہے؟",
-          "a": "Atmos کے ساتھ Dolby Digital Plus، macOS کے آبجیکٹ رینڈرر کے ذریعے چلتا ہے، AirPods پر اسپیشل آڈیو کے طور پر (جہاں macOS فراہم کرے وہاں ہیڈ ٹریکنگ کے ساتھ)۔ TrueHD Atmos اور DTS:X اپنا لاس لیس چینل بیڈ چلاتے ہیں؛ ان کے آبجیکٹس رینڈر نہیں ہوتے۔ AV ریسیور کو بھیجی جانے والی بٹ اسٹریم کو ایک ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، پر آزمایا جا چکا ہے۔ Vespertine Atmos والے Dolby Digital Plus کو خود بھی 7.1.4 میں رینڈر کر سکتا ہے (OpenJOC، 48 kHz فائلیں)۔ A-JOC سمیت Dolby AC-4 تجرباتی طور پر چلتا ہے؛ HDMI پر TrueHD اور AC-4 کی کسی ریسیور پر تصدیق نہیں ہوئی۔"
+          "a": "Atmos کے ساتھ Dolby Digital Plus، macOS کے آبجیکٹ رینڈرر کے ذریعے چلتا ہے، AirPods پر اسپیشل آڈیو کے طور پر (جہاں macOS فراہم کرے وہاں ہیڈ ٹریکنگ کے ساتھ)۔ TrueHD Atmos اور DTS:X اپنا لاس لیس چینل بیڈ چلاتے ہیں؛ ان کے آبجیکٹس رینڈر نہیں ہوتے۔ Vespertine Atmos والے Dolby Digital Plus کو خود بھی 7.1.4 میں رینڈر کر سکتا ہے (OpenJOC، 48 kHz فائلیں)۔ A-JOC سمیت Dolby AC-4 تجرباتی طور پر چلتا ہے۔ معاونت یافتہ TrueHD Atmos آبجیکٹس کی مقامی رینڈرنگ (1.5 میں آ رہا ہے)۔"
         },
         {
           "q": "کیا یہ میری فائلوں میں تبدیلی کرے گا؟",
@@ -621,7 +621,7 @@
         },
         {
           "q": "یہ کس ہارڈ ویئر پر ٹیسٹ ہو چکا ہے؟",
-          "a": "PCM پلے بیک Fosi Audio ZD3 پر 768 kHz اور DSD256 تک، اور FiiO K11 پر 384 kHz اور DSD128 تک (ڈیولپر کی رپورٹس؛ docs/DEVICES.md دیکھیں) ٹیسٹ ہو چکا ہے، جہاں انٹیجر موڈ بھی ٹیسٹ کیا گیا۔ یہ USB-C اور بلوٹوتھ کے ذریعے AirPods Max، MacBook Pro کے اسپیکرز، اور HDMI کے ذریعے 5.1 میں ایک Sony TV پر بھی ٹیسٹ ہو چکا ہے۔ Intel ہارڈ ویئر ٹیسٹ نہیں ہوا۔ سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ <a href=\"{href.dacReport}\">رپورٹس درکار ہیں</a>۔"
+          "a": "PCM پلے بیک Fosi Audio ZD3 پر 768 kHz اور DSD256 تک، اور FiiO K11 پر 384 kHz اور DSD128 تک (ڈیولپر کی رپورٹس؛ docs/DEVICES.md دیکھیں) ٹیسٹ ہو چکا ہے، جہاں انٹیجر موڈ بھی ٹیسٹ کیا گیا۔ یہ USB-C اور بلوٹوتھ کے ذریعے AirPods Max، MacBook Pro کے اسپیکرز، اور HDMI کے ذریعے 5.1 میں ایک Sony TV پر بھی ٹیسٹ ہو چکا ہے۔ Intel ہارڈ ویئر ٹیسٹ نہیں ہوا۔ <a href=\"{href.receivers}\">Vespertine 1.5 (آزمائشی ورژن)</a> کی آزمائشوں میں Onkyo TX-NR717 اور Pioneer SC-81 نے HDMI کے ذریعے بھیجے گئے Dolby Digital / Dolby Digital Plus / Dolby TrueHD کو پہچانا۔ ملٹی چینل USB DAC کی آزمائش نہیں ہوئی۔ FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256۔ <a href=\"{href.dacReport}\">رپورٹس درکار ہیں</a>۔"
         },
         {
           "q": "کیا یہ میری زبان میں ہے؟",
@@ -674,7 +674,7 @@
     "eyebrow": "پریس کٹ",
     "heading": "{name} کے بارے میں لکھنے کے لیے درکار سب کچھ۔",
     "lede": "Vespertine سراؤنڈ اور ہائی ریز موسیقی کے ذخیروں کے لیے Mac کا مفت، اوپن سورس پلیئر ہے۔ SACD اور DVD-Video ڈسک امیجز، نکالے گئے SACD 5.1 ٹریکس، DTS CDs، DTS-HD MA، TrueHD، AC-4 اور Atmos فائلیں ایک ہی لائبریری میں رہتی ہیں، اور AirPods پر اسپیشل آڈیو ملتا ہے (جہاں macOS فراہم کرے وہاں ہیڈ ٹریکنگ کے ساتھ)۔ سگنل پاتھ فائل سے آؤٹ پٹ تک ہر مرحلہ دکھاتا ہے، اور اس کی شرائط اور ٹیسٹس GPL سورس کوڈ میں ہیں جس کا کوئی بھی آڈٹ کر سکتا ہے۔",
-    "fine": "سراؤنڈ آؤٹ پٹ اور بٹ اسٹریم کو ایک AV ریسیور، یعنی HDMI سے جڑے Onkyo TX-NR717، اور ایک Sony ٹی وی پر آزمایا جا چکا ہے، مگر ملٹی چینل USB DAC پر ابھی نہیں (دیکھیں docs/DEVICES.md)؛ رپورٹس درکار ہیں۔ Dolby Digital Plus Atmos کے آبجیکٹس macOS رینڈر کرتا ہے؛ TrueHD Atmos اور DTS:X کا صرف چینل بیڈ چلتا ہے۔ Vespertine Atmos والے Dolby Digital Plus کو خود بھی 7.1.4 میں رینڈر کر سکتا ہے (OpenJOC، 48 kHz فائلیں)۔",
+    "fine": "Vespertine 1.5 کی آزمائشوں میں Onkyo TX-NR717 اور Pioneer SC-81 نے HDMI کے ذریعے بھیجے گئے Dolby Digital / Dolby Digital Plus / Dolby TrueHD کو پہچانا۔ Bedhold · معاونت یافتہ TrueHD Atmos آبجیکٹس کی مقامی رینڈرنگ · Eclipsa Audio · “اسپیکرز کو ان کی جگہ پر رکھیں (Dolby TrueHD کے طور پر پیک کریں)” (1.5 میں آ رہا ہے)۔",
     "facts": {
       "eyebrow": "فیکٹ شیٹ",
       "title": "حقائق۔",
@@ -696,7 +696,7 @@
       "install": "انسٹال",
       "installValue": "<a href=\"{href.dmg}\">DMG ڈاؤن لوڈ کریں</a> یا {brew}",
       "tested": "جن کے ساتھ جانچا گیا",
-      "testedValue": "Fosi Audio ZD3 (768 kHz تک PCM، DoP پر DSD256)، FiiO K11 (384 kHz تک PCM، DoP پر DSD128، انٹیجر موڈ)، FiiO KA15 (DoP پر DSD256)، USB-C اور بلوٹوتھ پر AirPods Max، MacBook Pro کے اسپیکرز، Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (768 kHz تک PCM، DoP پر DSD256)، FiiO K11 (384 kHz تک PCM، DoP پر DSD128، انٹیجر موڈ)، FiiO KA15 (DoP پر DSD256)، USB-C اور بلوٹوتھ پر AirPods Max، MacBook Pro کے اسپیکرز، Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · آزمائشی ورژن)",
       "links": "لنکس",
       "website": "ویب سائٹ",
       "source": "سورس کوڈ",

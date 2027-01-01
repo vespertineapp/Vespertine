@@ -30,7 +30,6 @@ const jsonLd = innerGraph({
   about: { '@id': projectIds.bedhold },
   extra: [bedholdCode],
 });
-const TM = '<span class="tm" aria-hidden="true">™</span>';
 ---
 <Base lang="en" page="article" path={c.path} title={c.title} description={c.description} og="bedhold" ogAlt={c.ogAlt} jsonLd={jsonLd}>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +41,7 @@ const TM = '<span class="tm" aria-hidden="true">™</span>';
     <div class="wrap tech-hero">
       <div>
       <p class="eyebrow"><a href={techPaths.index} class="crumb">Technology</a> · Open source</p>
-      <h1 class="page-title">BedHold<span class="tm" aria-hidden="true">™</span><span class="sr-only">™</span></h1>
+      <h1 class="page-title">BedHold<span class="tm">™</span></h1>
       <p class="page-lede">{c.lede}</p>
       <p class="status" data-bedhold-status>{bedholdStatus.long}</p>
       <div class="guide__cta" data-placement="bedhold-hero">

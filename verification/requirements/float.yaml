@@ -5,9 +5,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 57"
+    section: "line 59"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 57, from: "the float path carries every possible 24-bit sample unchanged at unity gain", to: "the float path carries every possible 24-bit sample unchanged at unity gain" }
+    cache: { repo: docs/VERIFICATION.md, lines: 59, from: "the float path carries every possible 24-bit sample unchanged at unity gain", to: "the float path carries every possible 24-bit sample unchanged at unity gain" }
   requirement: "For every 24-bit sample value k, the Float32 k ÷ 2^23 written to the stage comes out with exactly the same value."
   quote_sha256: 6b8f596cb01c883d6449e879cbf6a1040b2346c9842c523a0dd4d3e64f68c747
   kind: vespertine-rule
@@ -35,9 +35,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 18"
+    section: "line 20"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 18, from: "only when every sample of the file reaches the device's input unaltered", to: "unaltered." }
+    cache: { repo: docs/VERIFICATION.md, lines: 20, from: "only when every sample of the file reaches the device's input unaltered", to: "unaltered." }
   requirement: "Samples keep their channel and their order: frame n channel c in is frame n channel c out, nothing dropped or repeated, however writes and renders are sized."
   quote_sha256: e93f7bb6e4d90a3a03645d429df86a86805eb5edbec5d02204f3b6eb107d74c2
   kind: vespertine-rule
@@ -65,9 +65,9 @@
   source:
     doc: "Vespertine docs/VERIFICATION.md"
     version: "98cad1a"
-    section: "line 63"
+    section: "line 65"
     availability: repository
-    cache: { repo: docs/VERIFICATION.md, lines: 63, from: "mute and rebuffering never alter or skip music", to: "where playback is actually held" }
+    cache: { repo: docs/VERIFICATION.md, lines: 65, from: "mute and rebuffering never alter or skip music", to: "where playback is actually held" }
   requirement: "While muted, or when no written samples remain, the stage outputs silence (every sample equal to zero) and consumes nothing; afterwards the next sample out is the next one not yet played."
   quote_sha256: 68de57b5fc481ef6014697b41409a3af28a71429101e03f15186dc2e054128b1
   kind: vespertine-rule

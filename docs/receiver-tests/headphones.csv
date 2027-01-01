@@ -1,0 +1,5 @@
+encoder,rate_khz,left_db,center_db,surround_left_db,surround_right_db
+old,48,79,3,1,1
+mix,48,72,69,69,42
+old,96,78,5,8,7
+mix,96,71,68,68,41

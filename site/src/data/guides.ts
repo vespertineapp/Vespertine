@@ -24,7 +24,7 @@ export const guides: Guide[] = [
   // One page per format people search for (src/data/format-guides.ts); `updated` is each page's last real edit.
   ...formatGuides.map((g) => ({
     path: g.path,
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: g.crumb,
     summary: g.summary,
     guideColumn: true,
@@ -51,7 +51,7 @@ export const guides: Guide[] = [
   },
   ...rivals.map((r) => ({
     path: `/compare/${r.slug}/`,
-    updated: '2026-12-31',
+    updated: '2027-01-01',
     linkText: `Vespertine compared with ${r.name}`,
     summary: r.description,
     footer: false,

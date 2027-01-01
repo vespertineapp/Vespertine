@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="206" viewBox="0 0 648 206" role="img" aria-labelledby="title desc">
+  <title id="title">Stereo starts with left and right swapped</title>
+  <desc id="desc">Core Audio tool on Onkyo, 5 of 18 PCM starts and 0 of 14 TrueHD starts. Vespertine on Pioneer, 10 of 36 PCM starts and 0 of 36 TrueHD starts.</desc>
+  <style>
+    text { font: 15px system-ui, sans-serif; fill: #202734 }
+    .head { font-weight: 650 }
+    .track { fill: #e6e9ed }
+    .swap { fill: #a64b21 }
+    .paper { fill: #fff }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #f0f2f6 }
+      .paper { fill: #171b22 }
+      .track { fill: #394351 }
+      .swap { fill: #ffad79 }
+    }
+  </style>
+  <rect class="paper" width="648" height="206" rx="10"/>
+  <text class="head" x="18" y="28">Stereo starts with left and right swapped</text>
+  <text x="18" y="65" class="head">Onkyo</text>
+  <text x="18" y="144" class="head">Pioneer</text>
+  <text x="106" y="65">24-bit PCM</text>
+  <text x="106" y="97">TrueHD</text>
+  <text x="106" y="144">24-bit PCM</text>
+  <text x="106" y="176">TrueHD</text>
+  <g class="track">
+    <rect x="237" y="48" width="270" height="18" rx="3"/>
+    <rect x="237" y="80" width="270" height="18" rx="3"/>
+    <rect x="237" y="127" width="270" height="18" rx="3"/>
+    <rect x="237" y="159" width="270" height="18" rx="3"/>
+  </g>
+  <g class="swap">
+    <rect x="237" y="48" width="75" height="18" rx="3"/>
+    <rect x="237" y="127" width="75" height="18" rx="3"/>
+  </g>
+  <g text-anchor="end">
+    <text x="628" y="65">5/18 · 27.8%</text>
+    <text x="628" y="97">0/14 · 0%</text>
+    <text x="628" y="144">10/36 · 27.8%</text>
+    <text x="628" y="176">0/36 · 0%</text>
+  </g>
+</svg>

@@ -51,7 +51,7 @@ const atmos: FormatGuide = {
   description: 'How to play Dolby Atmos music files you own on a Mac: Dolby Digital Plus with Atmos (.ec3, .m4a, .mp4) through macOS’s renderer or rendered to 7.1.4, TrueHD Atmos and AC-4, on AirPods, speakers or a receiver.',
   crumb: 'Dolby Atmos music on a Mac',
   summary: 'how to play Dolby Atmos music files you own on a Mac: Dolby Digital Plus with Atmos, TrueHD Atmos and AC-4, on AirPods, speakers or an AV receiver, and the limits',
-  answer: 'To play Dolby Atmos music files you own on a Mac, you need a player that opens them: Apple documents Dolby Atmos in the Music app for the Apple Music catalog. Vespertine (free, open source, macOS 14.4 or later) plays Dolby Digital Plus with Atmos (.ec3, .m4a, .mp4) either through macOS’s own object renderer (Spatial Audio on AirPods, height channels on a multichannel device) or rendered by Vespertine itself to 7.1.4 with OpenJOC (supported 48 kHz streams); it plays the lossless channel bed of Dolby TrueHD Atmos (the objects are not rendered), and plays Dolby AC-4 experimentally. Choose the renderer in Settings › Playback › Surround formats › Dolby Atmos. With "Send Dolby and DTS to a receiver (bitstream)" on, Dolby Digital Plus goes to an HDMI receiver untouched; Atmos in Dolby Digital Plus over HDMI is not yet confirmed on a receiver. DRM-protected files, such as Apple Music downloads, do not play.',
+  answer: 'To play Dolby Atmos music files you own on a Mac, you need a player that opens them: Apple documents Dolby Atmos in the Music app for the Apple Music catalog. Vespertine (free, open source, macOS 14.4 or later) plays Dolby Digital Plus with Atmos (.ec3, .m4a, .mp4) either through macOS’s own object renderer (Spatial Audio on AirPods, height channels on a multichannel device) or rendered by Vespertine itself to 7.1.4 with OpenJOC (supported 48 kHz streams); it plays the lossless channel bed of Dolby TrueHD Atmos (rendering its objects locally arrives in 1.5), and plays Dolby AC-4 experimentally. Choose the renderer in Settings › Playback › Surround formats › Dolby Atmos. With "Send Dolby and DTS to a receiver (bitstream)" on, Dolby Digital Plus goes to an HDMI receiver untouched; an Onkyo TX-NR717 and a Pioneer SC-81 both recognized Dolby Digital Plus 5.1 in 1.5 test builds. DRM-protected files, such as Apple Music downloads, do not play.',
   ogAlt,
   eyebrow: 'Dolby Atmos on a Mac',
   h1: 'Play your own Dolby Atmos music on a Mac.',
@@ -73,7 +73,7 @@ const atmos: FormatGuide = {
       'Choose where it plays: click the output chip at the bottom right of the window and pick your AirPods, DAC, interface or receiver.',
       'Choose who renders the objects: <strong>Settings › Playback › Surround formats › Dolby Atmos</strong>. <strong>Rendered by macOS (objects)</strong> uses the same renderer as Apple Music; <strong>Vespertine</strong> renders supported 48 kHz streams to 7.1.4 itself with OpenJOC, before speaker routing or headphone processing.',
       'Play a song. Now Playing shows the DOLBY ATMOS badge, and the signal path says which renderer is in use (for example OBJECTS RENDERED BY MACOS).',
-      'For an AV receiver or soundbar on HDMI, turn on <strong>Send Dolby and DTS to a receiver (bitstream)</strong> in the output chip’s panel, and only then: anything that isn’t a receiver plays a bitstream as loud noise. Dolby Digital Plus needs HDMI.',
+      'For an AV receiver or soundbar on HDMI, turn on <strong>Send Dolby and DTS to a receiver (bitstream)</strong> in the output chip’s panel if the device decodes the format. Other outputs can play loud noise. Dolby Digital Plus needs HDMI.',
     ],
   },
 
@@ -90,33 +90,33 @@ const atmos: FormatGuide = {
         format: 'Dolby Digital Plus with Atmos (E-AC-3 JOC)',
         files: '.ec3 .m4a .mp4',
         plays: 'Objects rendered by macOS, or by Vespertine to 7.1.4 (OpenJOC, supported 48 kHz streams), or the decoded channel bed',
-        receiver: 'Rendered PCM, or the frames untouched with bitstream on (HDMI). Dolby Digital Plus bitstream was shown by one receiver; Atmos over HDMI isn’t confirmed on one yet',
+        receiver: 'Rendered PCM or the original frames over HDMI. The 1.5 receiver tests covered standard Dolby Digital Plus 5.1',
         headphones: 'AirPods: Apple’s Spatial Audio renderer, head-tracked where macOS provides it',
       },
       {
         format: 'Dolby TrueHD with Atmos',
         files: '.thd .mka, streams in .m2ts',
-        plays: 'The lossless channel bed; the objects are not rendered',
-        receiver: 'Multichannel PCM; or TrueHD untouched where macOS offers a TrueHD format on the output, not yet confirmed on a receiver',
+        plays: 'The public download plays the lossless bed. Local rendering of supported objects arrives in 1.5',
+        receiver: 'PCM or the original TrueHD stream on compatible outputs. In a 1.5 test the Pioneer reported TrueHD 7.1',
         headphones: 'The bed through Spatial Audio on AirPods, or a stereo downmix',
       },
       {
         format: 'Dolby AC-4 (experimental)',
         files: '.ac4, AC-4 in .mp4 .m4a',
         plays: 'A-JOC mixes rendered to 7.1.4; Immersive Stereo (IMS) as stereo, with an optional 7.1.4 estimate',
-        receiver: 'Decoded PCM; the AC-4 HDMI carrier has only been tested in software',
+        receiver: 'Decoded PCM. In 1.5 tests, each channel reached its speaker on the Onkyo',
         headphones: 'IMS as stereo; Spatialize stereo with Spatial Audio for the estimate',
       },
     ],
-    note: `The full list of formats is on the <a href="/#formats">home page</a>. How AC-4 plays, and what nobody has been able to test yet: <a href="${links.ac4Post}">Playing AC-4 and Dolby Atmos on a Mac</a>.`,
+    note: `The full list of formats is on the <a href="/#formats">home page</a>. For AC-4 playback details, see <a href="${links.ac4Post}">Playing AC-4 and Dolby Atmos on a Mac</a>.`,
   },
 
   limits: {
     title: 'Limits, stated plainly',
     items: [
-      'TrueHD Atmos and DTS:X play their lossless channel bed. Their objects are not rendered.',
+      'The current release plays the lossless channel bed of TrueHD Atmos and DTS:X. Local rendering of supported TrueHD Atmos objects arrives in 1.5.',
       'Vespertine’s own render covers supported 48 kHz Dolby Digital Plus streams and goes to 7.1.4. If the object decode is unavailable, the channel decoder still plays.',
-      'Receiver bitstream has been tried on one AV receiver, an Onkyo TX-NR717 over HDMI, which showed Dolby Digital and Dolby Digital Plus. Dolby Atmos in Dolby Digital Plus, Dolby TrueHD and AC-4 over HDMI have not been confirmed on any receiver. Multichannel USB DACs are untested. <a href="' + links.dacReport + '">Reports are welcome</a>.',
+      `In <a href="${links.receivers}">1.5 HDMI tests</a>, the Onkyo TX-NR717 and Pioneer SC-81 recognized Dolby Digital, Dolby Digital Plus and TrueHD. The Pioneer reported TrueHD 7.1 for a file with damaged object data. These tests did not verify receiver rendering of Atmos objects.`,
       'AC-4 is experimental: encrypted tracks, fragmented MP4, streams at 29.97 frames a second and some object profiles are refused. The IMS estimate can’t recover the original object positions.',
       'While macOS renders the objects, the channel meters and spectrum show the bed from a second decode that never touches what you hear.',
       'Vespertine is not made, certified or endorsed by Dolby, and shows no Dolby logos.',
@@ -141,7 +141,7 @@ const atmos: FormatGuide = {
     },
     {
       q: 'Does Vespertine render the Atmos objects itself?',
-      a: 'For Dolby Digital Plus with Atmos, yes, if you choose Vespertine in Settings › Playback › Surround formats: it renders supported 48 kHz streams to 7.1.4 with OpenJOC. Or it hands the stream to macOS’s own renderer, the one Apple Music uses. TrueHD Atmos objects are not rendered; its lossless channel bed plays.',
+      a: 'Vespertine renders supported 48 kHz Dolby Digital Plus Atmos streams to 7.1.4 with OpenJOC. You can also choose the macOS renderer. Local rendering of supported TrueHD Atmos objects arrives in 1.5, along with Bedhold recovery when object data is damaged.',
     },
     {
       q: 'Will Atmos be head-tracked on my AirPods?',
@@ -149,11 +149,11 @@ const atmos: FormatGuide = {
     },
     {
       q: 'Can it send Atmos to my AV receiver?',
-      a: 'With Send Dolby and DTS to a receiver (bitstream) on, Dolby Digital Plus frames, Atmos included, go out untouched over HDMI for the receiver to decode. One receiver has shown Dolby Digital Plus from it; Atmos over HDMI has not been confirmed on a receiver yet. Without bitstream, the receiver gets rendered or decoded PCM.',
+      a: `<strong>Send Dolby and DTS to a receiver</strong> lets compatible outputs carry the original Dolby Digital Plus or TrueHD stream. Support for the TrueHD link listed as <code>mtat</code> arrives in 1.5. The receiver needs an Atmos decoder to play objects. See the <a href="${links.receivers}">input readings</a>.`,
     },
     {
       q: 'Does it play Dolby AC-4?',
-      a: `Experimentally. Vespertine is one of the first Mac music players to play AC-4 and render Dolby Atmos objects locally. A-JOC mixes render to 7.1.4 and Immersive Stereo plays as stereo. <a href="${links.ac4Post}">What works, and what is only an estimate</a>.`,
+      a: `Experimentally. Vespertine is one of the first Mac music players to play AC-4 and render Dolby Atmos objects locally. A-JOC mixes render to 7.1.4 and Immersive Stereo plays as stereo. <a href="${links.ac4Post}">AC-4 formats and limits</a>.`,
     },
     {
       q: 'Is Vespertine made or licensed by Dolby?',
@@ -169,7 +169,7 @@ const truehd: FormatGuide = {
   description: 'Play Dolby TrueHD and DTS-HD Master Audio music on a Mac, lossless: .thd, .mka, .dts, .dtshd and Blu-ray .m2ts streams, to a receiver over HDMI, a stereo DAC or AirPods. Free and open source.',
   crumb: 'TrueHD and DTS-HD on a Mac',
   summary: 'how to play Dolby TrueHD and DTS-HD Master Audio files on a Mac losslessly, from .thd, .mka, .dts and Blu-ray .m2ts files, to a receiver, a DAC or AirPods, and the limits',
-  answer: 'To play Dolby TrueHD or DTS-HD Master Audio music on a Mac, you need a player that decodes them: Apple’s HDMI passthrough list for the Mac names Dolby Digital, Dolby Digital Plus and Dolby Atmos in E-AC-3, and neither TrueHD nor DTS. Vespertine (free, open source, macOS 14.4 or later) decodes Dolby TrueHD, MLP and DTS-HD Master Audio losslessly from .thd, .mlp, .mka, .dts and .dtshd files and from selectable streams in Blu-ray .m2ts files, and plays them as multichannel PCM to an AV receiver over HDMI, as Spatial Audio on AirPods, or as a stereo downmix; lossless playback can be bit-perfect. TrueHD Atmos and DTS:X play their channel bed (objects not rendered). TrueHD can go to a receiver untouched where macOS offers a TrueHD format, not yet confirmed on a receiver; DTS-HD Master Audio passthrough is not supported. No Blu-ray menus or playlists.',
+  answer: 'To play Dolby TrueHD or DTS-HD Master Audio music on a Mac, you need a player that decodes them: Apple’s HDMI passthrough list for the Mac names Dolby Digital, Dolby Digital Plus and Dolby Atmos in E-AC-3, and neither TrueHD nor DTS. Vespertine (free, open source, macOS 14.4 or later) decodes Dolby TrueHD, MLP and DTS-HD Master Audio losslessly from .thd, .mlp, .mka, .dts and .dtshd files and from selectable streams in Blu-ray .m2ts files, and plays them as multichannel PCM to an AV receiver over HDMI, as Spatial Audio on AirPods, or as a stereo downmix; lossless playback can be bit-perfect. TrueHD Atmos and DTS:X play their channel bed; rendering supported TrueHD Atmos objects arrives in 1.5. TrueHD can go to a receiver untouched where macOS offers a TrueHD format, and 1.5 adds the mtat format. In test builds, an Onkyo TX-NR717 and a Pioneer SC-81 both recognized it; DTS-HD Master Audio passthrough is not supported. No Blu-ray menus or playlists.',
   ogAlt,
   eyebrow: 'TrueHD and DTS-HD on a Mac',
   h1: 'Dolby TrueHD and DTS-HD Master Audio on a Mac, lossless.',
@@ -179,7 +179,7 @@ const truehd: FormatGuide = {
     title: 'What you need',
     paragraphs: [
       `<strong>Unencrypted files.</strong> TrueHD comes as <span class="mono">.thd</span> or inside Matroska (<span class="mono">.mka</span>, <span class="mono">.mkv</span>), DTS-HD as <span class="mono">.dts</span> or <span class="mono">.dtshd</span>, and both as streams inside Blu-ray transport files (<span class="mono">.m2ts</span>, <span class="mono">.mts</span>). Vespertine plays your own unencrypted rips; it doesn’t decrypt discs.`,
-      `<strong>An output for the channels.</strong> An AV receiver or TV on the Mac’s HDMI port gets every channel as multichannel PCM. On AirPods, surround plays through Apple’s Spatial Audio renderer; on a stereo DAC or the Mac’s speakers, it folds down to stereo by channel layout.`,
+      `<strong>An output for the channels.</strong> An AV receiver or TV can take multichannel PCM over HDMI. On AirPods, surround plays through Apple’s Spatial Audio renderer; on a stereo DAC or the Mac’s speakers, it folds down to stereo by channel layout.`,
       `<strong>A Mac with macOS 14.4 or later</strong>, Apple silicon or Intel, and Vespertine, which is free.`,
     ],
   },
@@ -191,7 +191,7 @@ const truehd: FormatGuide = {
       'Click the output chip at the bottom right and choose your receiver, DAC or AirPods. For a receiver, keep <strong>Exclusive access</strong> on in the same panel.',
       'In that panel, <strong>Spatial Audio</strong> set to <strong>Off</strong> sends every channel to a multichannel device’s speakers. On AirPods, choose <strong>Head Tracked</strong> or <strong>Fixed</strong>.',
       'Play. The signal path names the decoder and the layout, and shows BIT-PERFECT when the rate is native and nothing changes the samples.',
-      'Optional, for TrueHD only: with <strong>Send Dolby and DTS to a receiver (bitstream)</strong> on, TrueHD goes out untouched where macOS lists a TrueHD format for the HDMI output. Otherwise it is decoded, and the signal path says why.',
+      'For a receiver that decodes TrueHD, turn on <strong>Send Dolby and DTS to a receiver (bitstream)</strong>. Support for HDMI outputs that macOS lists as <code>mtat</code> arrives in 1.5. If the link lacks the required format, the signal path explains why Vespertine decoded the track.',
     ],
   },
 
@@ -202,8 +202,8 @@ const truehd: FormatGuide = {
       {
         format: 'Dolby TrueHD, MLP',
         files: '.thd .mlp .mka, streams in .m2ts',
-        plays: 'Lossless decode, can be bit-perfect. TrueHD Atmos plays its channel bed',
-        receiver: 'Multichannel PCM; or TrueHD untouched where macOS offers the format, not yet confirmed on a receiver',
+        plays: 'Lossless channel decode. Local rendering of supported TrueHD Atmos objects arrives in 1.5',
+        receiver: 'Multichannel PCM or untouched TrueHD where supported. Support for mtat arrives in 1.5',
         headphones: 'Spatial Audio on AirPods, or a stereo downmix',
       },
       {
@@ -234,11 +234,11 @@ const truehd: FormatGuide = {
   limits: {
     title: 'Limits, stated plainly',
     items: [
-      'Objects are not rendered: TrueHD Atmos and DTS:X play their lossless channel bed.',
+      'The current release plays the channel bed of TrueHD Atmos and DTS:X. Local rendering of supported TrueHD Atmos objects arrives in 1.5.',
       'DTS-HD Master Audio can’t be sent to a receiver untouched; it is decoded on the Mac and sent as PCM.',
-      'TrueHD sent to a receiver untouched matches FFmpeg’s S/PDIF muxer byte for byte in tests, but no receiver has confirmed it yet.',
+      `<a href="${links.receivers}">Both receivers recognized TrueHD in 1.5 test builds</a> before the final output fixes. The Onkyo display and light showed TrueHD. The Pioneer reported TrueHD 5.1 at 44.1, 48, 96 and 192 kHz.`,
       'Blu-ray transport files play as single files: no disc menus, no playlists. Hardware confirmation for these containers is pending.',
-      'Multichannel PCM over HDMI has been checked with a capture on one AV receiver (Onkyo TX-NR717, 5.1) and seen on one Sony TV; multichannel USB DACs are untested. <a href="' + links.dacReport + '">Reports are welcome</a>.',
+      `An earlier Onkyo test captured the samples at the Mac. The Pioneer tests use the receiver’s input report and a microphone at the left earcup. Multichannel USB DACs are untested. <a href="${links.dacReport}">Reports are welcome</a>.`,
       'Vespertine is not made, certified or endorsed by Dolby or DTS.',
     ],
   },
@@ -261,11 +261,11 @@ const truehd: FormatGuide = {
     },
     {
       q: 'Can I bitstream TrueHD or DTS-HD Master Audio to my receiver?',
-      a: 'TrueHD, yes where macOS lists a TrueHD format for the HDMI output, which it does for a receiver that reports TrueHD; no receiver has confirmed it yet. DTS-HD Master Audio, no: it is decoded on the Mac and the receiver gets multichannel PCM, which carries the same lossless audio.',
+      a: `TrueHD can pass through on compatible links. Support for <code>mtat</code> arrives in 1.5. <a href="${links.receivers}">Both receivers recognized TrueHD in test builds</a>. DTS-HD Master Audio goes out as decoded PCM.`,
     },
     {
       q: 'Does Vespertine render Dolby Atmos or DTS:X objects from Blu-ray audio?',
-      a: 'Not from TrueHD or DTS:X: those play their lossless channel bed. Dolby Atmos in Dolby Digital Plus can be rendered, by macOS or by Vespertine.',
+      a: 'The current release plays the lossless bed for TrueHD Atmos and DTS:X. Local rendering of supported 48 kHz TrueHD Atmos objects arrives in 1.5. macOS or Vespertine can render Dolby Digital Plus with Atmos.',
     },
     {
       q: 'Can it play a Blu-ray disc?',
@@ -285,7 +285,7 @@ const sacd: FormatGuide = {
   description: 'Play SACD ISO images and DSD files on a Mac: straight from the image, stereo and multichannel, DSF and DFF from DSD64 to DSD512, as DoP to your DAC or converted to PCM. Free and open source.',
   crumb: 'SACD ISO and DSD on a Mac',
   summary: 'how to play SACD ISO images and DSF and DFF files on a Mac, stereo and multichannel, as DoP or PCM, with the DACs it has been tried on',
-  answer: 'To play SACD ISO images and DSD files on a Mac, you need a player that reads them and a way to get DSD to your DAC: packed as DoP if the DAC decodes it, otherwise converted to PCM. Vespertine (free, open source, macOS 14.4 or later) plays SACD ISO images straight from the image, stereo and multichannel areas, DST-compressed or plain, each song listed once with its stereo and 5.1 versions; DSF and DSDIFF (.dff) files from DSD64 to DSD512; and DSD in WavPack. DoP is turned on per DAC ("DSD over PCM (DoP)" in the output panel; on from the start for DACs on its known list). DoP is reported to work up to DSD256 on a Fosi Audio ZD3 and a FiiO KA15 and up to DSD128 on a FiiO K11 (developer reports); DSD512 over DoP is untested on hardware. SACD images are tested with synthesized images.',
+  answer: 'To play SACD ISO images and DSD files on a Mac, you need a player that reads them and a way to get DSD to your DAC: packed as DoP if the DAC decodes it, otherwise converted to PCM. Vespertine (free, open source, macOS 14.4 or later) plays SACD ISO images straight from the image, stereo and multichannel areas, DST-compressed or plain, each song listed once with its stereo and 5.1 versions; DSF and DSDIFF (.dff) files from DSD64 to DSD512; and DSD in WavPack. DoP is turned on per DAC ("DSD over PCM (DoP)" in the output panel; on from the start for DACs on its known list). DoP works up to DSD256 on a Fosi Audio ZD3 and a FiiO KA15 and up to DSD128 on a FiiO K11 (developer reports, plus a USB readback on the KA15). Over HDMI, DSD goes out as PCM: a Pioneer SC-81 reported 176.4 kHz for a DSD64 5.1 file; DSD512 over DoP is untested on hardware. SACD images are tested with synthesized images.',
   ogAlt,
   eyebrow: 'SACD ISO and DSD on a Mac',
   h1: 'SACD ISO and DSD on a Mac, straight from the image.',
@@ -323,14 +323,14 @@ const sacd: FormatGuide = {
         format: 'SACD images',
         files: '.iso',
         plays: 'Stereo and multichannel areas, DST or plain, DSD64; DST is decoded to the original DSD',
-        receiver: 'Converted to PCM, every channel in place (the receivers tried take no DoP)',
+        receiver: 'Converted to PCM. The 1.5 receiver checks used a DSD64 5.1 file in DSF',
         headphones: 'Through a DAC as DoP or PCM; the 5.1 area through Spatial Audio on AirPods',
       },
       {
         format: 'DSF, DSDIFF',
         files: '.dsf .dff',
         plays: 'DSD64 to DSD512, plain or DST-compressed',
-        receiver: 'Converted to PCM',
+        receiver: 'Converted to PCM. The Pioneer reported 176.4 kHz for DSD64 5.1 with packing off in a 1.5 test',
         headphones: 'DoP when the DAC supports the carrier rate, otherwise PCM',
       },
       {
@@ -341,17 +341,17 @@ const sacd: FormatGuide = {
         headphones: 'DoP, or the same PCM conversion as DSDIFF',
       },
     ],
-    note: 'The full list of formats is on the <a href="/#formats">home page</a>; bit-perfect PCM and file analysis are on the <a href="/hi-res-audio-player-for-mac/">hi-res guide</a>.',
+    note: `See the <a href="${links.receivers}">receiver and DAC tables</a> for the HDMI input readings and the <a href="${links.receivers}#fiio-ka15">KA15 USB carriers</a>. The <a href="/hi-res-audio-player-for-mac/">hi-res guide</a> covers PCM and file analysis.`,
   },
 
   limits: {
     title: 'Limits, stated plainly',
     items: [
       'DSD goes out as DoP or is converted to PCM; there is no other DSD transport. A conversion is shown in the signal path and is not bit-perfect.',
-      'DoP is reported to work up to DSD256 on a Fosi Audio ZD3 and a FiiO KA15, and up to DSD128 on a FiiO K11 (developer reports, no capture). DSD512 over DoP has not been tested on hardware, and DSD512 file support doesn’t establish native playback at that rate.',
+      'A 1.5 test build ran the DSD64, DSD128 and DSD256 carriers on the FiiO KA15. Core Audio reported stereo at 176.4, 352.8 and 705.6 kHz. Earlier listening reports cover DSD256 on the KA15 and Fosi Audio ZD3 and DSD128 on the FiiO K11. DSD512 over DoP remains untested on hardware.',
       'A FiiO K11 doesn’t play DoP at the 192 and 384 kHz carriers, so DSD that would need them is converted to PCM for it.',
       'SACD images are tested with synthesized images, including 5.0, multichannel-only and DSD128+ discs.',
-      'Other DACs are untested. <a href="' + links.dacReport + '">DAC reports are welcome</a>.',
+      `<a href="${links.dacReport}">Report another DAC</a>.`,
     ],
   },
 
@@ -381,7 +381,7 @@ const sacd: FormatGuide = {
     },
     {
       q: 'Which DSD rates play?',
-      a: 'DSF and DSDIFF files from DSD64 to DSD512. SACD images are DSD64. Over DoP, DSD256 is reported to work on a Fosi Audio ZD3 and a FiiO KA15; DSD512 over DoP is untested.',
+      a: 'Vespertine reads DSF and DSDIFF from DSD64 to DSD512. The FiiO KA15 ran all three DoP carriers through DSD256 in a 1.5 test build. DSD512 over DoP remains unverified on hardware.',
     },
     {
       q: 'What happens with a DAC that doesn’t decode DoP?',
@@ -397,7 +397,7 @@ const surround: FormatGuide = {
   description: 'Play 5.1 and 7.1 music on a Mac: multichannel FLAC, WAV and ALAC, SACD 5.1, DTS CDs and Blu-ray audio, to an AV receiver over HDMI, a multichannel interface, or AirPods with Spatial Audio. Free and open source.',
   crumb: 'Surround music on a Mac',
   summary: 'how to play 5.1 and 7.1 music on a Mac (multichannel FLAC, SACD 5.1, DTS CDs) to an AV receiver, a multichannel interface or AirPods with Spatial Audio, and what has been tested',
-  answer: 'To play 5.1 or 7.1 music on a Mac, you need a player that keeps every channel and sends each one to its speaker, or renders the mix for headphones. Vespertine (free, open source, macOS 14.4 or later) plays multichannel FLAC, WAV, ALAC and AIFF, SACD 5.1, DTS CDs and DTS-WAV (detected and decoded to 5.1), Dolby Digital, TrueHD and DTS-HD; it sends each channel to its own output channel on an AV receiver or multichannel interface, renders surround as Apple Spatial Audio on AirPods (head-tracked where macOS provides it), or folds it to stereo on a stereo DAC. Channel-for-channel output over HDMI was checked with a capture on one AV receiver (Onkyo TX-NR717, 5.1, unchanged samples at matched rates to 192 kHz) and seen on one Sony TV; multichannel USB DACs are untested. Dolby Digital, Dolby Digital Plus and DTS-CD can be sent to a receiver as a bitstream.',
+  answer: 'To play 5.1 or 7.1 music on a Mac, you need a player that keeps every channel and sends each one to its speaker, or renders the mix for headphones. Vespertine (free, open source, macOS 14.4 or later) plays multichannel FLAC, WAV, ALAC and AIFF, SACD 5.1, DTS CDs and DTS-WAV (detected and decoded to 5.1), Dolby Digital, TrueHD and DTS-HD; it sends each channel to its own output channel on an AV receiver or multichannel interface, renders surround as Apple Spatial Audio on AirPods (head-tracked where macOS provides it), or folds it to stereo on a stereo DAC. Channel-for-channel output over HDMI was checked with a capture on one AV receiver (Onkyo TX-NR717, 5.1, unchanged samples at matched rates to 192 kHz) and a Pioneer SC-81 named the right input for all 18 test files in each of three settings (1.5 test builds). Multichannel USB DACs are untested. Dolby Digital, Dolby Digital Plus and DTS-CD can be sent to a receiver as a bitstream.',
   ogAlt,
   eyebrow: 'Surround music on a Mac',
   h1: 'Surround music on a Mac: to a receiver, speakers or AirPods.',
@@ -437,35 +437,35 @@ const surround: FormatGuide = {
         format: 'Multichannel FLAC, WAV, ALAC, AIFF',
         files: '.flac .wav .m4a .aiff, CUE sheets',
         plays: '5.1 and 7.1 at the file’s own rate and depth',
-        receiver: 'Each channel on its own HDMI channel, samples unchanged at a matched rate (one receiver, to 192 kHz)',
+        receiver: 'Multichannel PCM. The Mac capture for the Onkyo showed unchanged samples at matched rates up to 192 kHz with processing off',
         headphones: 'Spatial Audio on AirPods, or a stereo downmix',
       },
       {
         format: 'SACD 5.1, DSD 5.1',
         files: '.iso .dsf .dff',
         plays: 'The multichannel area or file, DSD64',
-        receiver: 'Converted to PCM, every channel in place',
+        receiver: 'PCM. On the Pioneer, a DSD64 5.1 file produced 176.4 kHz PCM with packing off',
         headphones: 'Spatial Audio on AirPods, or the stereo version',
       },
       {
         format: 'DTS CDs, DTS-WAV',
         files: '.wav .flac, with optional .cue',
         plays: 'Detected and decoded to 5.1, including CUE-split albums',
-        receiver: 'Decoded PCM, or the DTS stream as stored with bitstream on (the receiver showed DTS)',
+        receiver: 'Decoded PCM, or the DTS stream as stored with bitstream on (the Onkyo showed DTS for DTS-WAV)',
         headphones: 'Spatial Audio on AirPods, or a stereo downmix',
       },
       {
         format: 'Dolby Digital, Dolby Digital Plus',
         files: '.ac3 .ec3, Dolby in .m4a .mp4',
         plays: 'Decoded by macOS',
-        receiver: 'PCM, or the frames untouched with bitstream on (the receiver showed Dolby D and D+)',
+        receiver: 'PCM or the original frames. Both receivers recognized both formats in 1.5 tests',
         headphones: 'Spatial Audio on AirPods, or a stereo downmix',
       },
       {
         format: 'TrueHD, DTS-HD Master Audio',
         files: '.thd .mka .dts .dtshd .m2ts',
         plays: 'Lossless decode; see the <a href="/truehd-dts-hd-player-for-mac/">TrueHD and DTS-HD guide</a>',
-        receiver: 'Multichannel PCM',
+        receiver: 'Multichannel PCM or TrueHD passthrough on compatible HDMI outputs. Support for mtat arrives in 1.5',
         headphones: 'Spatial Audio on AirPods, or a stereo downmix',
       },
     ],
@@ -475,9 +475,12 @@ const surround: FormatGuide = {
   limits: {
     title: 'Limits, stated plainly',
     items: [
-      'Channel-for-channel output is tested on one AV receiver, an Onkyo TX-NR717 over HDMI in 5.1 (checked with a capture of each channel), and one Sony TV, and untested on multichannel USB DACs. <a href="' + links.dacReport + '">Reports are welcome</a>.',
-      'On that receiver, 384 and 768 kHz files were resampled to 192 kHz, its highest rate, and badged RESAMPLED.',
-      'A 7.1 file on a 5.1 device is folded into 5.1 by speaker position, and is not labelled BIT-PERFECT.',
+      `In <a href="${links.receivers}">tests before the final 1.5 output fixes</a>, the Onkyo played 5.1 in the right speakers on 5 of 12 PCM starts and 13 of 13 starts with TrueHD encoded in advance. On the Pioneer, 24-bit PCM swapped left and right on 10 of 36 starts. Packed stereo kept both channels in place on all 36.`,
+      'Keep speakers in place arrives in 1.5. It packs eligible PCM into TrueHD with a speaker map. On the Pioneer, packed 5.1 at 176.4 and 192 kHz played at 88.2 and 96 kHz. A 7.1 file stayed PCM. A matched 16-bit stereo request bypasses packing.',
+      `The Pioneer matched the expected link and input after <a href="${links.receivers}#switching-tracks-and-seeking">60 of 60 random track changes</a> with packing enabled. This test did not run with packing disabled. A separate timing test measured 0.0 ms of drift across 105 sweeps in 312 seconds.`,
+      `Multichannel USB DACs remain untested. <a href="${links.dacReport}">Reports are welcome</a>.`,
+      'On the Onkyo, 384 and 768 kHz files were resampled to 192 kHz, its highest rate, and badged RESAMPLED.',
+      'Vespertine folds 7.1 down on a six-channel output. With eight HDMI slots and 5.1 speakers, check how the receiver mixes the back channels.',
       'With a receiver’s Audio TV Out, HDMI CEC or HDMI Through on, the receiver sometimes renegotiated the link to 2 channels; with all three off it stayed at 8.',
       'Spatial Audio on AirPods is Apple’s renderer: it changes the samples by design, so it is never labelled BIT-PERFECT.',
       'Speaker Groups are a beta, off by default; only the leading DAC’s channels can be bit-perfect.',
@@ -502,7 +505,7 @@ const surround: FormatGuide = {
     },
     {
       q: 'Does it send every channel to my AV receiver over HDMI?',
-      a: 'Yes, with Spatial Audio off for that output: each channel goes to its own HDMI channel. On an Onkyo TX-NR717 in 5.1, a capture showed every channel in place with its samples unchanged at matched rates up to 192 kHz. Other receivers are untested.',
+      a: `Vespertine maps each channel to its HDMI slot. Speaker order can still change when PCM starts. We tested the upcoming 1.5 option <strong>Keep speakers in place</strong> on the Pioneer. The <a href="${links.receivers}">Onkyo runs</a> used TrueHD encoded in advance.`,
     },
     {
       q: 'What is a DTS CD, and why does it play as noise elsewhere?',
@@ -559,7 +562,7 @@ const dvd: FormatGuide = {
         format: 'DVD-Video LPCM',
         files: 'DVD .iso, VIDEO_TS folder',
         plays: '16, 20 and 24-bit at 48 and 96 kHz, 1 to 8 channels within DVD-Video’s limit, bit for bit',
-        receiver: 'PCM, every channel in place',
+        receiver: 'Multichannel PCM. Check the speaker order after an HDMI link change',
         headphones: 'Stereo as is; multichannel through Spatial Audio on AirPods, or a downmix',
       },
       {

@@ -15,7 +15,7 @@
     "copyFailed": "Hãy tự chọn lệnh",
     "trademarks": "Dolby, Dolby Atmos, Dolby Digital, Dolby Digital Plus và Dolby TrueHD là nhãn hiệu của Dolby Laboratories. DTS, DTS-HD Master Audio và DTS:X là nhãn hiệu của DTS, Inc. Apple, AirPods, AirPods Max, Mac, macOS và Âm thanh không gian là nhãn hiệu của Apple Inc. TIDAL là nhãn hiệu của chủ sở hữu. Vespertine nêu tên các nhãn hiệu này chỉ để mô tả những gì ứng dụng phát và phát trên thiết bị nào; Vespertine không được Dolby, DTS, Apple hay TIDAL chứng nhận, cấp phép hoặc bảo trợ.",
     "trailerLabel": "Đoạn giới thiệu Vespertine, 55 giây",
-    "untested": "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo."
+    "untested": "Trong các thử nghiệm Vespertine 1.5, Onkyo TX-NR717 và Pioneer SC-81 đều nhận diện được Dolby TrueHD qua HDMI."
   },
   "nav": {
     "label": "Điều hướng chính",
@@ -200,11 +200,11 @@
         "title": "Đĩa 5.1 của bạn, trong cùng thư viện.",
         "lede": "Nhạc đa kênh phát qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ), hoặc được downmix theo bố cục kênh trên DAC stereo.",
         "body": [
-          "Đĩa DTS CD được giải mã thành 5.1. Ảnh đĩa SACD, các bản nhạc SACD đã trích xuất, FLAC đa kênh, TrueHD và DTS-HD MA được kết xuất qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ) hoặc được downmix trên DAC stereo. Dolby Digital Plus kèm Atmos dùng bộ kết xuất đối tượng của macOS; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz). Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo."
+          "Đĩa DTS CD được giải mã thành 5.1. Ảnh đĩa SACD, các bản nhạc SACD đã trích xuất, FLAC đa kênh, TrueHD và DTS-HD MA được kết xuất qua bộ kết xuất Âm thanh không gian của Apple trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ) hoặc được downmix trên DAC stereo. Dolby Digital Plus kèm Atmos dùng bộ kết xuất đối tượng của macOS; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz)."
         ],
         "list": [
           "Phiên bản stereo và âm thanh vòm của một album chỉ được liệt kê một lần; Vespertine phát bản phù hợp với đầu ra, hoặc bản bạn đã ghim.",
-          "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo. Các bài kiểm tra tín hiệu mang dùng trình đọc S/PDIF của FFmpeg. Dolby TrueHD cũng có thể được gửi nguyên vẹn tới đầu thu HDMI khi macOS cung cấp định dạng này; chưa được xác nhận trên đầu thu AV. DTS-HD MA được giải mã sang PCM.",
+          "Trong các thử nghiệm Vespertine 1.5, Onkyo TX-NR717 và Pioneer SC-81 đều nhận diện được Dolby Digital / Dolby Digital Plus / Dolby TrueHD qua HDMI. DTS-HD MA được giải mã sang PCM. “Giữ loa đúng vị trí (đóng gói thành Dolby TrueHD)” (sắp có trong bản 1.5).",
           "Xuất cho Âm thanh không gian dưới dạng stereo binaural cho tai nghe hoặc ALAC đa kênh cho thiết bị Apple, kèm thẻ và ảnh bìa."
         ],
         "alt": "Goodbye Yellow Brick Road của Elton John, một album 5.1 24 bit / 88,2 kHz, đang phát dưới dạng Âm thanh không gian theo dõi chuyển động đầu trên AirPods Max, kèm đường tín hiệu và đồng hồ đo cho từng kênh.",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "Thử nghiệm. Giải mã bằng MacinDecode. Bản phối A-JOC được kết xuất sang 7.1.4; IMS phát dưới dạng stereo tương thích, kèm ước tính 7.1.4 tùy chọn không thể khôi phục vị trí gốc. AC-4 qua HDMI chưa được xác nhận trên đầu thu AV."
+          "text": "Thử nghiệm. Giải mã bằng MacinDecode. Bản phối A-JOC được kết xuất sang 7.1.4; IMS phát dưới dạng stereo tương thích, kèm ước tính 7.1.4 tùy chọn không thể khôi phục vị trí gốc. Trong thử nghiệm HDMI với bản 1.5, Onkyo đã phát âm thanh AC-4 5.1 được giải mã thành PCM."
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "Không tổn hao, có thể bit-perfect; TrueHD Atmos phát lớp kênh nền, các đối tượng của nó không được kết xuất. Dolby TrueHD cũng có thể được gửi nguyên vẹn tới đầu thu HDMI khi macOS cung cấp định dạng này; chưa được xác nhận trên đầu thu AV."
+          "text": "Giải mã không mất dữ liệu. Truyền trực tiếp · TrueHD → HDMI mtat (sắp có trong bản 1.5)."
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MA không tổn hao và có thể bit-perfect; DTS:X phát lớp kênh nền. DTS thô được giải mã; bitstream DTS-CD là một đường xử lý riêng."
+          "text": "MA không tổn hao và có thể bit-perfect; DTS:X phát lớp kênh nền. DTS thô được giải mã; bitstream DTS-CD là một đường xử lý riêng. Truyền trực tiếp · DTS (.dts, .mka, .mkv) → HDMI (sắp có trong bản 1.5)."
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "Do macOS giải mã. Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo."
+          "text": "Do macOS giải mã. Truyền trực tiếp · HDMI cec3 (sắp có trong bản 1.5). Pioneer nhận diện được Dolby Digital Plus trong cả 12 lần bắt đầu phát."
         },
         {
           "name": "CD DTS và DTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ Apple Music trên macOS 27 cho kết quả khớp từng bit ở 16/24 bit trong <a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">các bài kiểm tra loopback của bên thứ ba được báo cáo trên ASR</a>, ở âm lượng 100%. Đây không phải là phép đo của Vespertine; báo cáo gốc chưa thể được kiểm tra lại một cách độc lập cho lần cập nhật này. Trên Mac, ứng dụng này vẫn không có tự chuyển tần số lấy mẫu, chế độ hog, FLAC hay DSD.",
-        "² Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo.",
+        "² Trong các thử nghiệm Vespertine 1.5, Onkyo TX-NR717 và Pioneer SC-81 đều nhận diện được Dolby Digital / Dolby Digital Plus / Dolby TrueHD qua HDMI. Chưa thử nghiệm DAC USB đa kênh.",
         "³ Tài liệu của Apple mô tả Âm thanh không gian có theo dõi chuyển động đầu cho các bài Dolby Atmos trong kho nhạc Apple Music, chứ không phải kết xuất không gian cho tệp đa kênh của riêng bạn.",
         "⁴ Đã kiểm thử trên foobar2000 2.26 (macOS 27.0.1), không cài thành phần nào: các tệp DSF, DFF và SACD ISO đều lỗi với thông báo “Unsupported file format”. DSF và DFF chỉ phát được dưới dạng PCM 352,8 kHz sau khi cài FFmpeg riêng và thêm chúng vào FFmpeg Decoder Wrapper của foobar2000; SACD ISO vẫn lỗi.",
-        "⁵ Thử nghiệm. Phát được tệp .ac4 thô và AC-4 trong MP4 và M4A thông thường; luồng 29,97 khung hình/giây và MP4 phân mảnh tạm thời bị từ chối. Immersive Stereo (IMS) phát dạng stereo, kèm ước tính tùy chọn không thể khôi phục vị trí gốc. AC-4 qua HDMI chưa được xác nhận trên đầu thu AV nào. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cách hoạt động</a> (tiếng Anh)."
+        "⁵ Thử nghiệm. Phát được tệp .ac4 thô và AC-4 trong MP4 và M4A thông thường; luồng 29,97 khung hình/giây và MP4 phân mảnh tạm thời bị từ chối. Immersive Stereo (IMS) phát dạng stereo, kèm ước tính tùy chọn không thể khôi phục vị trí gốc. Trong thử nghiệm HDMI với bản 1.5, Onkyo đã phát âm thanh AC-4 5.1 được giải mã thành PCM. <a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">Cách hoạt động</a> (tiếng Anh)."
       ],
       "sources": "<a href=\"{href.comparison}\">Nguồn và phạm vi so sánh</a>. Rất hoan nghênh góp ý chỉnh sửa: <a href=\"{href.issues}\">mở issue</a>."
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Có phát Dolby Atmos không?",
-          "a": "Dolby Digital Plus có Atmos được phát qua bộ kết xuất đối tượng của macOS, thành Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). TrueHD Atmos và DTS:X phát lớp kênh nền không tổn hao; các đối tượng của chúng không được kết xuất. Bitstream tới receiver AV đã được thử trên một receiver, chiếc Onkyo TX-NR717 qua HDMI. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz). Dolby AC-4, kể cả A-JOC, phát ở mức thử nghiệm; TrueHD và AC-4 qua HDMI chưa được xác nhận trên đầu thu AV nào."
+          "a": "Dolby Digital Plus có Atmos được phát qua bộ kết xuất đối tượng của macOS, thành Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). TrueHD Atmos và DTS:X phát lớp kênh nền không tổn hao; các đối tượng của chúng không được kết xuất. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz). Dolby AC-4, kể cả A-JOC, phát ở mức thử nghiệm. Kết xuất cục bộ các đối tượng TrueHD Atmos được hỗ trợ (sắp có trong bản 1.5)."
         },
         {
           "q": "Ứng dụng có thay đổi tệp của tôi không?",
@@ -621,7 +621,7 @@
         },
         {
           "q": "Đã được kiểm thử trên phần cứng nào?",
-          "a": "Phát lại đã được kiểm thử với PCM tới 768 kHz và DSD256 trên Fosi Audio ZD3, và với PCM tới 384 kHz và DSD128 trên FiiO K11 (báo cáo của nhà phát triển; xem docs/DEVICES.md); trên thiết bị này, chế độ số nguyên cũng đã được kiểm thử. Ứng dụng cũng đã được kiểm thử trên AirPods Max qua USB-C và Bluetooth, loa MacBook Pro, và một TV Sony qua HDMI ở cấu hình 5.1. Phần cứng Intel chưa được kiểm thử. Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); <a href=\"{href.dacReport}\">rất mong nhận được báo cáo</a>."
+          "a": "Phát lại đã được kiểm thử với PCM tới 768 kHz và DSD256 trên Fosi Audio ZD3, và với PCM tới 384 kHz và DSD128 trên FiiO K11 (báo cáo của nhà phát triển; xem docs/DEVICES.md); trên thiết bị này, chế độ số nguyên cũng đã được kiểm thử. Ứng dụng cũng đã được kiểm thử trên AirPods Max qua USB-C và Bluetooth, loa MacBook Pro, và một TV Sony qua HDMI ở cấu hình 5.1. Phần cứng Intel chưa được kiểm thử. Trong các thử nghiệm <a href=\"{href.receivers}\">Vespertine 1.5 (bản thử nghiệm)</a>, Onkyo TX-NR717 và Pioneer SC-81 đều nhận diện được Dolby Digital / Dolby Digital Plus / Dolby TrueHD qua HDMI. Chưa thử nghiệm DAC USB đa kênh. FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256. <a href=\"{href.dacReport}\">rất mong nhận được báo cáo</a>."
         },
         {
           "q": "Có ngôn ngữ của tôi không?",
@@ -674,7 +674,7 @@
     "eyebrow": "Tài liệu báo chí",
     "heading": "Mọi thứ bạn cần để viết bài về {name}.",
     "lede": "Vespertine là trình phát miễn phí, mã nguồn mở trên Mac dành cho các bộ sưu tập nhạc âm thanh vòm và hi-res. Ảnh đĩa SACD và DVD-Video, các bản nhạc SACD 5.1 đã trích xuất, CD DTS, tệp DTS-HD MA, TrueHD, AC-4 và Atmos cùng nằm trong một thư viện, kèm Âm thanh không gian trên AirPods (có theo dõi chuyển động đầu khi macOS hỗ trợ). Đường tín hiệu cho thấy từng bước từ tệp đến đầu ra, với các điều kiện và bài kiểm thử nằm trong mã nguồn GPL mà ai cũng có thể kiểm tra.",
-    "fine": "Đầu ra surround và bitstream đã được thử trên một receiver AV, chiếc Onkyo TX-NR717 qua HDMI, và một TV Sony, nhưng chưa thử trên DAC USB đa kênh (xem docs/DEVICES.md); rất mong nhận được báo cáo. Đối tượng Atmos trong Dolby Digital Plus do macOS kết xuất; TrueHD Atmos và DTS:X phát lớp kênh nền của chúng. Vespertine cũng có thể tự kết xuất Dolby Digital Plus có Atmos sang 7.1.4 (OpenJOC, tệp 48 kHz).",
+    "fine": "Trong các thử nghiệm Vespertine 1.5, Onkyo TX-NR717 và Pioneer SC-81 đều nhận diện được Dolby Digital / Dolby Digital Plus / Dolby TrueHD qua HDMI. Bedhold · Kết xuất cục bộ các đối tượng TrueHD Atmos được hỗ trợ · Eclipsa Audio · “Giữ loa đúng vị trí (đóng gói thành Dolby TrueHD)” (sắp có trong bản 1.5).",
     "facts": {
       "eyebrow": "Bảng thông tin",
       "title": "Thông tin chính.",
@@ -696,7 +696,7 @@
       "install": "Cài đặt",
       "installValue": "<a href=\"{href.dmg}\">Tải tệp DMG</a> hoặc {brew}",
       "tested": "Đã thử với",
-      "testedValue": "Fosi Audio ZD3 (PCM đến 768 kHz, DSD256 qua DoP), FiiO K11 (PCM đến 384 kHz, DSD128 qua DoP, chế độ số nguyên), FiiO KA15 (DSD256 qua DoP), AirPods Max qua USB-C và Bluetooth, loa MacBook Pro, Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3 (PCM đến 768 kHz, DSD256 qua DoP), FiiO K11 (PCM đến 384 kHz, DSD128 qua DoP, chế độ số nguyên), FiiO KA15 (DSD256 qua DoP), AirPods Max qua USB-C và Bluetooth, loa MacBook Pro, Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · bản thử nghiệm)",
       "links": "Liên kết",
       "website": "Trang web",
       "source": "Mã nguồn",

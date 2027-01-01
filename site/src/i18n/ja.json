@@ -15,7 +15,7 @@
     "copyFailed": "選択してください",
     "trademarks": "Dolby、Dolby Atmos、Dolby Digital、Dolby Digital PlusおよびDolby TrueHDは、Dolby Laboratoriesの商標です。DTS、DTS-HD Master AudioおよびDTS:Xは、DTS, Inc.の商標です。Apple、AirPods、AirPods Max、Mac、macOSおよび空間オーディオは、Apple Inc.の商標です。TIDALは、その所有者の商標です。Vespertineがこれらの名称を用いるのは、何をどこで再生できるかを説明するためだけです。Vespertineは、Dolby、DTS、Apple、TIDALのいずれからも認証、ライセンス供与、推奨を受けていません。",
     "trailerLabel": "Vespertineのトレーラー（55秒）",
-    "untested": "サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。動作報告を募集しています。"
+    "untested": "Vespertine 1.5のテストでは、Onkyo TX-NR717とPioneer SC-81の両方がHDMI経由でDolby TrueHDを認識しました。"
   },
   "nav": {
     "label": "メイン",
@@ -200,11 +200,11 @@
         "title": "5.1のディスクも、同じライブラリに。",
         "lede": "マルチチャンネルの音楽は、AirPodsではAppleの空間オーディオレンダラー経由で再生され（macOSが提供する環境ではヘッドトラッキング付き）、ステレオDACではチャンネルレイアウトに応じてダウンミックスされます。",
         "body": [
-          "DTS CDは5.1にデコードされます。SACDイメージ、抽出したSACDトラック、マルチチャンネルFLAC、TrueHD、DTS-HD MAは、AirPodsではAppleの空間オーディオレンダラー経由でレンダリングされ（macOSが提供する環境ではヘッドトラッキング付き）、ステレオDACではダウンミックスされます。Atmosを含むDolby Digital PlusはmacOSのオブジェクトレンダラーを使用し、TrueHD AtmosとDTS:Xはチャンネルベッドを再生します。VespertineはAtmosを含むDolby Digital Plusを自分で7.1.4にレンダリングすることもできます（OpenJOC、48 kHzのファイル）。サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。動作報告を募集しています。"
+          "DTS CDは5.1にデコードされます。SACDイメージ、抽出したSACDトラック、マルチチャンネルFLAC、TrueHD、DTS-HD MAは、AirPodsではAppleの空間オーディオレンダラー経由でレンダリングされ（macOSが提供する環境ではヘッドトラッキング付き）、ステレオDACではダウンミックスされます。Atmosを含むDolby Digital PlusはmacOSのオブジェクトレンダラーを使用し、TrueHD AtmosとDTS:Xはチャンネルベッドを再生します。VespertineはAtmosを含むDolby Digital Plusを自分で7.1.4にレンダリングすることもできます（OpenJOC、48 kHzのファイル）。"
         ],
         "list": [
           "アルバムのステレオ版とサラウンド版を1つの項目にまとめて表示します。Vespertineは出力に合った版、または固定した版を再生します。",
-          "サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。動作報告を募集しています。キャリアのテストにはFFmpegのS/PDIFリーダーを使用しています。macOSがフォーマットを提供する場合、Dolby TrueHDはHDMIレシーバーへそのまま出力することもできます。レシーバーではまだ確認していません。DTS-HD MAはPCMにデコードされます。",
+          "Vespertine 1.5のテストでは、Onkyo TX-NR717とPioneer SC-81の両方がHDMI経由でDolby Digital / Dolby Digital Plus / Dolby TrueHDを認識しました。DTS-HD MAはPCMにデコードされます。“スピーカーの配置を保つ（Dolby TrueHDとしてパック）”（1.5で対応予定）。",
           "「空間オーディオ用に書き出す」で、ヘッドフォン向けのバイノーラルステレオ、またはAppleデバイス向けのマルチチャンネルALACとして、タグとアートワーク付きで書き出せます。"
         ],
         "alt": "Elton JohnのGoodbye Yellow Brick Road（24ビット / 88.2 kHzの5.1アルバム）を、AirPods Maxでヘッドトラッキング対応の空間オーディオとして再生中。信号経路とチャンネルごとのメーターを表示。",
@@ -341,19 +341,19 @@
         },
         {
           "name": "Dolby AC-4",
-          "text": "実験的機能です。デコードにはMacinDecodeを使用します。A-JOCのミックスは7.1.4にレンダリングされ、IMSは互換ステレオとして再生されます。元の位置を復元できない7.1.4の推定も任意で利用できます。HDMI経由のAC-4はレシーバーでは未確認です。"
+          "text": "実験的機能です。デコードにはMacinDecodeを使用します。A-JOCのミックスは7.1.4にレンダリングされ、IMSは互換ステレオとして再生されます。元の位置を復元できない7.1.4の推定も任意で利用できます。1.5のHDMIテストでは、PCMにデコードしたAC-4 5.1をOnkyoで再生しました。"
         },
         {
           "name": "Dolby TrueHD, MLP",
-          "text": "ロスレスで、ビットパーフェクトでの再生も可能です。TrueHD Atmosはチャンネルベッドを再生し、オブジェクトはレンダリングされません。macOSがフォーマットを提供する場合、Dolby TrueHDはHDMIレシーバーへそのまま出力することもできます。レシーバーではまだ確認していません。"
+          "text": "ロスレスデコードに対応しています。パススルー · TrueHD → HDMI mtat（1.5で対応予定）。"
         },
         {
           "name": "DTS-HD Master Audio, DTS-HD HR, DTS",
-          "text": "MAはロスレスで、ビットパーフェクトでの再生も可能です。DTS:Xはチャンネルベッドを再生します。生のDTSはデコードされ、DTS-CDのビットストリームは別の経路で処理されます。"
+          "text": "MAはロスレスで、ビットパーフェクトでの再生も可能です。DTS:Xはチャンネルベッドを再生します。生のDTSはデコードされ、DTS-CDのビットストリームは別の経路で処理されます。パススルー · DTS (.dts, .mka, .mkv) → HDMI（1.5で対応予定）。"
         },
         {
           "name": "Dolby Digital (Plus)",
-          "text": "macOSでデコードします。サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。報告を募集しています。"
+          "text": "macOSでデコードします。パススルー · HDMI cec3（1.5で対応予定）。Pioneerは12回の再生開始時に毎回Dolby Digital Plusを認識しました。"
         },
         {
           "name": "DTS CDとDTS-WAV",
@@ -562,10 +562,10 @@
       ],
       "notes": [
         "¹ macOS 27のApple Musicは、<a href=\"https://www.audiosciencereview.com/forum/index.php?threads/music-app-on-macos-27-and-ios-27-finally-plays-bit-perfect.73373/\">ASRで報告された第三者によるループバックテスト</a>において、音量100%で16/24ビットのビット一致を示しました。これはVespertineによる測定ではなく、今回の更新にあたって元の報告を独自に再確認することはできませんでした。Macでは今もなお、サンプルレートの自動切り替え、ホグモード、FLAC、DSDには対応していません。",
-        "² サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。報告を募集しています。",
+        "² Vespertine 1.5のテストでは、Onkyo TX-NR717とPioneer SC-81の両方がHDMI経由でDolby Digital / Dolby Digital Plus / Dolby TrueHDを認識しました。マルチチャンネルUSB DACは未検証です。",
         "³ Appleがドキュメントで説明しているのは、Apple MusicカタログのDolby Atmosトラックにおけるヘッドトラッキング付きの空間オーディオであり、手持ちのマルチチャンネルファイルを空間レンダリングすることではありません。",
         "⁴ foobar2000 2.26（macOS 27.0.1）でコンポーネントなしでテストしたところ、DSF、DFF、SACD ISOファイルは「Unsupported file format」となり再生できませんでした。FFmpegを別途インストールし、foobar2000のFFmpeg Decoder Wrapperに追加すると、DSFとDFFは352.8 kHzのPCMとしてのみ再生されますが、SACD ISOは依然として再生できません。",
-        "⁵ 実験的機能です。生の.ac4ファイルと、通常のMP4・M4Aに入ったAC-4を再生できます。毎秒29.97フレームのストリームと断片化MP4は、現時点では再生を拒否します。Immersive Stereo（IMS）はステレオで再生され、元の位置を復元できない推定を任意で使えます。HDMI経由のAC-4はレシーバーでは未確認です。<a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">仕組み</a>（英語）。"
+        "⁵ 実験的機能です。生の.ac4ファイルと、通常のMP4・M4Aに入ったAC-4を再生できます。毎秒29.97フレームのストリームと断片化MP4は、現時点では再生を拒否します。Immersive Stereo（IMS）はステレオで再生され、元の位置を復元できない推定を任意で使えます。1.5のHDMIテストでは、PCMにデコードしたAC-4 5.1をOnkyoで再生しました。<a href=\"https://vespertineapp.com/blog/playing-ac-4-and-dolby-atmos-on-a-mac/\">仕組み</a>（英語）。"
       ],
       "sources": "<a href=\"{href.comparison}\">出典と対象範囲</a>。訂正は歓迎します。<a href=\"{href.issues}\">Issueを作成</a>してください。"
     },
@@ -613,7 +613,7 @@
         },
         {
           "q": "Dolby Atmosは再生できますか？",
-          "a": "Atmosを含むDolby Digital PlusはmacOSのオブジェクトレンダラーを通して再生され、AirPodsでは空間オーディオになります（macOSが提供する環境ではヘッドトラッキング付き）。TrueHD AtmosとDTS:Xはロスレスのチャンネルベッドを再生し、オブジェクトはレンダリングされません。AVレシーバーへのビットストリーム出力は、レシーバー1台（HDMI接続のOnkyo TX-NR717）でテスト済みです。VespertineはAtmosを含むDolby Digital Plusを自分で7.1.4にレンダリングすることもできます（OpenJOC、48 kHzのファイル）。A-JOCを含むDolby AC-4は実験的に再生されます。HDMI経由のTrueHDとAC-4は、どのレシーバーでも未確認です。"
+          "a": "Atmosを含むDolby Digital PlusはmacOSのオブジェクトレンダラーを通して再生され、AirPodsでは空間オーディオになります（macOSが提供する環境ではヘッドトラッキング付き）。TrueHD AtmosとDTS:Xはロスレスのチャンネルベッドを再生し、オブジェクトはレンダリングされません。VespertineはAtmosを含むDolby Digital Plusを自分で7.1.4にレンダリングすることもできます（OpenJOC、48 kHzのファイル）。A-JOCを含むDolby AC-4は実験的に再生されます。対応するTrueHD Atmosオブジェクトのローカルレンダリング（1.5で対応予定）。"
         },
         {
           "q": "ファイルが変更されることはありますか？",
@@ -621,7 +621,7 @@
         },
         {
           "q": "どのハードウェアでテストされていますか？",
-          "a": "再生は、Fosi Audio ZD3でPCM 768 kHz・DSD256まで、FiiO K11でPCM 384 kHz・DSD128までテストしており（開発者の報告による。docs/DEVICES.mdを参照）、FiiO K11では整数モードもテストしました。このほか、USB-CおよびBluetooth接続のAirPods Max、MacBook Proのスピーカー、HDMI経由・5.1でのSony製テレビでもテストしています。Intel搭載機は未テストです。サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。<a href=\"{href.dacReport}\">報告を募集しています</a>。"
+          "a": "再生は、Fosi Audio ZD3でPCM 768 kHz・DSD256まで、FiiO K11でPCM 384 kHz・DSD128までテストしており（開発者の報告による。docs/DEVICES.mdを参照）、FiiO K11では整数モードもテストしました。このほか、USB-CおよびBluetooth接続のAirPods Max、MacBook Proのスピーカー、HDMI経由・5.1でのSony製テレビでもテストしています。Intel搭載機は未テストです。<a href=\"{href.receivers}\">Vespertine 1.5（テスト版）</a>のテストでは、Onkyo TX-NR717とPioneer SC-81の両方がHDMI経由でDolby Digital / Dolby Digital Plus / Dolby TrueHDを認識しました。マルチチャンネルUSB DACは未検証です。FiiO KA15 (USB) · DoP · DSD64 / DSD128 / DSD256。<a href=\"{href.dacReport}\">報告を募集しています</a>。"
         },
         {
           "q": "使っている言語に対応していますか？",
@@ -674,7 +674,7 @@
     "eyebrow": "プレスキット",
     "heading": "{name}の記事に必要なものは、すべてここに。",
     "lede": "Vespertineは、サラウンドとハイレゾの音楽コレクションのための、無料でオープンソースのMac用プレーヤーです。SACDとDVD-Videoのディスクイメージ、抽出したSACDの5.1トラック、DTS CD、DTS-HD MA、TrueHD、AC-4、Atmosのファイルを1つのライブラリにまとめ、AirPodsでは空間オーディオで聴けます（macOSが提供する環境ではヘッドトラッキング付き）。信号経路にはファイルから出力までの各ステップが表示され、その条件とテストは誰でも監査できるGPLのソースコードにあります。",
-    "fine": "サラウンド出力とビットストリーム出力は、AVレシーバー1台（HDMI接続のOnkyo TX-NR717）とSony製テレビ1台でテスト済みで、マルチチャンネルUSB DACではまだテストしていません（docs/DEVICES.mdを参照）。報告をお待ちしています。Dolby Digital PlusのAtmosオブジェクトはmacOSがレンダリングします。TrueHD AtmosとDTS:Xはチャンネルベッドを再生します。VespertineはAtmosを含むDolby Digital Plusを自分で7.1.4にレンダリングすることもできます（OpenJOC、48 kHzのファイル）。",
+    "fine": "Vespertine 1.5のテストでは、Onkyo TX-NR717とPioneer SC-81の両方がHDMI経由でDolby Digital / Dolby Digital Plus / Dolby TrueHDを認識しました。Bedhold · 対応するTrueHD Atmosオブジェクトのローカルレンダリング · Eclipsa Audio · “スピーカーの配置を保つ（Dolby TrueHDとしてパック）”（1.5で対応予定）。",
     "facts": {
       "eyebrow": "ファクトシート",
       "title": "基本情報",
@@ -696,7 +696,7 @@
       "install": "インストール",
       "installValue": "<a href=\"{href.dmg}\">DMGをダウンロード</a>、または{brew}",
       "tested": "テスト環境",
-      "testedValue": "Fosi Audio ZD3（PCM 768 kHzまで、DoPでDSD256）、FiiO K11（PCM 384 kHzまで、DoPでDSD128、整数モード）、FiiO KA15（DoPでDSD256）、USB-CおよびBluetooth経由のAirPods Max、MacBook Proのスピーカー、Onkyo TX-NR717 (HDMI)",
+      "testedValue": "Fosi Audio ZD3（PCM 768 kHzまで、DoPでDSD256）、FiiO K11（PCM 384 kHzまで、DoPでDSD128、整数モード）、FiiO KA15（DoPでDSD256）、USB-CおよびBluetooth経由のAirPods Max、MacBook Proのスピーカー、Onkyo TX-NR717, Pioneer SC-81 (HDMI, 1.5 · テスト版)",
       "links": "リンク",
       "website": "Webサイト",
       "source": "ソースコード",
