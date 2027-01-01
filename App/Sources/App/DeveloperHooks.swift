@@ -736,6 +736,8 @@ private struct QAChosenRendererDetails: View {
 /// then emptied).
 extension DeveloperHooks {
     static func runTidalLive(_ model: AppModel, dir: String) async {
+        // A test library leaves the receiver display off; given one on the command line, this pass reads it too.
+        if !model.settings.hdmiReceivers.isEmpty { model.hdmiReceiver.observe(model) }
         setvbuf(stdout, nil, _IOLBF, 0)
         let folder = URL(fileURLWithPath: (dir as NSString).expandingTildeInPath, isDirectory: true)
         let commands = folder.appending(path: "cmd")
@@ -828,6 +830,12 @@ extension DeveloperHooks {
                 model.player.next()
             case "stop":
                 model.player.stop()
+            case "receiver-volume":
+                // The receiver's own volume, moved by this many dB from where it is now, as a drag does.
+                if case .linked(let status, _) = model.hdmiReceiver.state, let level = status.volumeDB,
+                   let uid = model.activeDevice?.uid, let delta = Double(arg) {
+                    model.hdmiReceiver.adjust(uid: uid, session: model.hdmiReceiver.session, from: level, by: delta)
+                }
             case "probe":
                 print(liveProbe(model, arg))
             case "watch":
@@ -914,6 +922,12 @@ extension DeveloperHooks {
             line += " · path -"
         }
         if let rendering = player.systemRendering { line += " · macOS renders: \(rendering)" }
+        if case .linked(let status, _) = model.hdmiReceiver.state {
+            line += " · receiver linked at \(status.volumeDB.map { "\($0) dB" } ?? "-")"
+        } else if !model.settings.hdmiReceivers.isEmpty {
+            line += " · receiver \(model.hdmiReceiver.state)"
+        }
+        if let step = player.signalPath.flatMap(model.hdmiReceiver.step) { line += " · step \"\(step.title)\" \"\(step.detail)\" \(step.value)" }
         line += " · underruns \(player.underruns) · buffering \(player.buffering)"
         return line
     }
