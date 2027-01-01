@@ -491,6 +491,8 @@ final class TrueHDChannelLead {
     private var mask: UInt64 = 0
     private var decoded = [Float](repeating: 0, count: 16 * 40)
     private var routed = [Float](repeating: 0, count: 40 * TrueHDChannelLead.channels)
+    private var clock = TrueHDClock()
+    // Negative while playing missing time before this unit.
     private var cursor = 40
     private(set) var position: Int64
     private var gainFrom: Float
@@ -542,7 +544,7 @@ final class TrueHDChannelLead {
             // As the channel mix after damage: a unit that can't be decoded is silence, in its time.
             for i in routed.indices { routed[i] = 0 }
         }
-        cursor = 0
+        cursor = -clock.advance(unit)
         return true
     }
 
@@ -560,7 +562,10 @@ final class TrueHDChannelLead {
                 }
                 let g = gain
                 if rampDone < Self.ramp { rampDone += 1 }
-                for c in 0..<Self.channels { out[c][done + f] = routed[(cursor + f) * Self.channels + c] * g }
+                let source = cursor + f
+                for c in 0..<Self.channels {
+                    out[c][done + f] = source < 0 ? 0 : routed[source * Self.channels + c] * g
+                }
             }
             cursor += n
             done += n
