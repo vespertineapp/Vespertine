@@ -414,9 +414,9 @@ final class LibraryStore {
     /// already leaves out the accounts of those that are off. Nil (tests, tools) leaves nothing out. `showsFiles`: the Local
     /// Library switch, set as early for the same reason.
     init(dataDirectory: URL, automaticScanning: @escaping () -> Bool = { false }, shownProviders: Set<String>? = nil,
-         showsFiles: Bool = true) throws {
+         showsFiles: Bool = true, openedDatabase: LibraryDatabase? = nil) throws {
         self.automaticScanning = automaticScanning
-        database = try LibraryDatabase(url: dataDirectory.appendingPathComponent("Library.sqlite"))
+        database = try openedDatabase ?? LibraryDatabase(url: dataDirectory.appendingPathComponent("Library.sqlite"))
         database.shownProviders = shownProviders
         database.showsFiles = showsFiles
         filesOn = showsFiles

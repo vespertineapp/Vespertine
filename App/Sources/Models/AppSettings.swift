@@ -322,8 +322,7 @@ final class AppSettings {
         defaults.set(true, forKey: automaticWorkOptInKey)
     }
 
-    init(defaults: UserDefaults = .standard, dataDirectory: URL? = nil) {
-        self.defaults = defaults
+    nonisolated static func libraryDirectory(defaults: UserDefaults = .standard, dataDirectory: URL? = nil) -> URL {
         let resolvedDataDirectory: URL
         if let dataDirectory {
             resolvedDataDirectory = dataDirectory
@@ -336,6 +335,12 @@ final class AppSettings {
             let side = Bundle.main.bundleIdentifier.flatMap { $0.hasSuffix(".dev") ? "Vespertine Dev" : $0.hasSuffix(".roomtest") ? "Vespertine Room Test" : nil }
             resolvedDataDirectory = side.map { standard.deletingLastPathComponent().appendingPathComponent($0, isDirectory: true) } ?? standard
         }
+        return resolvedDataDirectory
+    }
+
+    init(defaults: UserDefaults = .standard, dataDirectory: URL? = nil) {
+        self.defaults = defaults
+        let resolvedDataDirectory = Self.libraryDirectory(defaults: defaults, dataDirectory: dataDirectory)
         roomStore = RoomProfileStore(directory: resolvedDataDirectory)
         defaults.register(defaults: [
             "exclusiveMode": false, "keepDisplayAwake": true, "atmosBySystem": true, "trueHDObjects": true, "integerMode": true, "matchSixteenBit": false, "releaseAfterPause": 30.0, "replayGain": "off", "replayGainPreamp": 0.0,

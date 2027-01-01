@@ -370,7 +370,7 @@ final class AppModel {
     /// The Settings window's tab showing.
     var settingsTab: SettingsTab = .playback
 
-    init(dataDirectory: URL? = nil) throws {
+    init(dataDirectory: URL? = nil, openedDatabase: LibraryDatabase? = nil) throws {
         let settings = AppSettings(dataDirectory: dataDirectory)
         self.settings = settings
         let arguments = LaunchArguments()
@@ -380,7 +380,8 @@ final class AppModel {
         if let filtersURL { filters = FilterStore.load(from: filtersURL) }
         // Which streaming providers are on is known before the library is first read: one that is off is in no list.
         library = try LibraryStore(dataDirectory: settings.dataDirectory, automaticScanning: { [weak settings] in settings?.watchFolders ?? false },
-                                   shownProviders: StreamingModel.enabled(in: settings.store), showsFiles: settings.localLibrary)
+                                   shownProviders: StreamingModel.enabled(in: settings.store), showsFiles: settings.localLibrary,
+                                   openedDatabase: openedDatabase)
         showSetup = Self.needsSetup(settings: settings, library: library, arguments: arguments)
         devices = DeviceStore()
         loopback = LoopbackTest(dataDirectory: settings.dataDirectory)

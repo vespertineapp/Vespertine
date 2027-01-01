@@ -39,3 +39,22 @@ struct LibraryLaunchStateTests {
         #expect(library.sources == sources && library.playlists == playlists && library.stats == stats)
     }
 }
+
+extension LibraryLaunchStateTests {
+    @Test("The sidebar uses the already opened database")
+    func preparedDatabase() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { removeScratch(root) }
+        // A file in place of the directory forces the open to fail.
+        try Data().write(to: root)
+        let (folder, failure) = await LibraryStartup.prepare(at: root)
+        #expect(folder == root)
+        #expect(throws: (any Error).self) { try failure.get() }
+        try FileManager.default.removeItem(at: root)
+        let (retry, result) = await LibraryStartup.prepare(at: folder)
+        let db = try result.get()
+        #expect(retry == root)
+        let library = try LibraryStore(dataDirectory: retry, openedDatabase: db)
+        #expect(library.database === db)
+    }
+}
