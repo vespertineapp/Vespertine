@@ -120,8 +120,10 @@ enum DeviceQuery {
     /// 2 or 6 channels (by another app, or by its own handshake) read as a stereo or 5.1 setup and multichannel music was
     /// folded down to it. Only expand a stereo or 5.1 report. A configured quad or other
     /// custom layout should keep its speaker positions even on a wider link.
+    /// While the link carries Dolby or DTS, macOS names no speakers at all. Planned from that, a surround song after an
+    /// encoded one left in file order (L R C LFE) on a link that takes L R LFE C: center and LFE changed places.
     static func hdmiCorrected(_ layout: AVAudioChannelLayout, device: AudioObjectID) -> AVAudioChannelLayout {
-        guard layout.channelCount == 2 || layout.channelCount == 6 else { return layout }
+        guard layout.channelCount == 2 || layout.channelCount == 6 || unnamed(layout.channelLabels) else { return layout }
         // The transport first: only HDMI and DisplayPort outputs have their stream formats read here.
         let transport = Transport((try? HAL.get(device, .global(kAudioDevicePropertyTransportType), initial: UInt32(0))) ?? 0)
         guard transport == .hdmi || transport == .displayPort else { return layout }
@@ -137,10 +139,15 @@ enum DeviceQuery {
 
     /// The pure rule of `hdmiCorrected`.
     static func speakers(reported: [AudioChannelLabel], transport: Transport, maxChannels: Int) -> [AudioChannelLabel] {
-        guard transport == .hdmi || transport == .displayPort, maxChannels == 6 || maxChannels == 8,
-              reported.count < maxChannels, reported.count == 2 || reported.count == 6,
+        guard transport == .hdmi || transport == .displayPort, maxChannels == 6 || maxChannels == 8 else { return reported }
+        if unnamed(reported) { return Array(ChannelLayouts.hdmiEightChannelLabels.prefix(maxChannels)) }
+        guard reported.count < maxChannels, reported.count == 2 || reported.count == 6,
               Set(reported) == Set(ChannelLayouts.hdmiEightChannelLabels.prefix(reported.count)) else { return reported }
         return Array(ChannelLayouts.hdmiEightChannelLabels.prefix(maxChannels))
+    }
+
+    private static func unnamed(_ labels: [AudioChannelLabel]) -> Bool {
+        !labels.isEmpty && labels.allSatisfy { $0 == kAudioChannelLabel_Unknown }
     }
 
     /// The device's speaker arrangement (Audio MIDI Setup → Configure Speakers) for `channels` channels.

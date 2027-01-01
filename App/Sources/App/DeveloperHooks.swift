@@ -909,7 +909,7 @@ extension DeveloperHooks {
             line += " · delivery -"
         }
         if let path = player.signalPath {
-            line += " · source \(path.source.codec) \(path.source.bitDepth.map { "\($0)-bit" } ?? "-") \(Int(path.source.sampleRate)) Hz \(path.source.channels) ch · decoder \(path.decoderName) · device \(path.deviceName) at \(Int(path.applied.sampleRate)) Hz \(path.applied.physicalBitDepth)-bit integer \(path.applied.physicalIsInteger) exclusive \(path.applied.exclusive) · bit-perfect \(path.isBitPerfect) · concealed \(path.concealedFrames) · converted \(path.convertedByServer) · next \(String(describing: path.transition?.next))"
+            line += " · source \(path.source.codec) \(path.source.bitDepth.map { "\($0)-bit" } ?? "-") \(Int(path.source.sampleRate)) Hz \(path.source.channels) ch · decoder \(path.decoderName) · speakers \(path.applied.channelNames.joined(separator: " ")) on \(path.applied.speakerNames.joined(separator: " ")) · device \(path.deviceName) at \(Int(path.applied.sampleRate)) Hz \(path.applied.physicalBitDepth)-bit integer \(path.applied.physicalIsInteger) exclusive \(path.applied.exclusive) · bit-perfect \(path.isBitPerfect) · concealed \(path.concealedFrames) · converted \(path.convertedByServer) · next \(String(describing: path.transition?.next))"
         } else {
             line += " · path -"
         }
