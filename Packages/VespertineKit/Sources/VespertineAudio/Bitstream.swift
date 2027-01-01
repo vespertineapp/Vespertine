@@ -610,6 +610,21 @@ final class BitstreamDecoder: NSObject, PCMDecoding, ConcealingDecoder {
         let start = try source.seek(toSample: sample)
         pendingSamples.removeAll(); eac3Group.reset(); eac3Sets.reset(); done = false
         position_ = start * ratio
+        // A sparse index can also land partway through a six-block DD+ group. Skip
+        // its tail, including dependents, before collecting the next full burst.
+        if format == .eac3, !start.isMultiple(of: 1536) {
+            var cursor = start
+            while let part = try source.next() {
+                guard part.startsAudio else { continue }
+                if cursor.isMultiple(of: 1536) {
+                    _ = eac3Group.add(part)
+                    break
+                }
+                cursor += Int64(part.blocks * 256)
+                guard cursor <= sample else { throw BurstError.notAFrame }
+            }
+            position_ = cursor * ratio
+        }
         // A sparse container index can land well before the requested burst. Discard only
         // complete bursts. The engine uses position for both its playhead and meter.
         while position_ < target, !done {

@@ -236,6 +236,36 @@ struct BitstreamTests {
         #expect(samples[(6144 * 2)..<(6144 * 4)].allSatisfy { $0 == 0 })
     }
 
+    @Test("A sparse DD+ index landing inside an earlier group keeps the requested burst and its dependents")
+    func sparseSeek() throws {
+        final class SparseSource: DolbyFrameSource {
+            let sampleRate = 48_000.0, isEnhanced = true
+            let frames: [DolbyFrames.Frame]
+            var totalSamples: Int64 { Int64(frames.count / 2 * 256) }
+            var index = 0
+            init(_ frames: [DolbyFrames.Frame]) { self.frames = frames }
+            func next() -> DolbyFrames.Frame? {
+                guard index < frames.count else { return nil }
+                defer { index += 1 }
+                return frames[index]
+            }
+            func seek(toSample sample: Int64) -> Int64 {
+                index = sample == 0 ? 0 : 2
+                return sample == 0 ? 0 : 256
+            }
+        }
+        let stream = dependentStream(units: 24, blocks: 1)
+        let url = try temporaryFile(stream)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let decoder = BitstreamDecoder(url: url, source: SparseSource(DolbyFrames.frames(in: stream)))
+        try decoder.open()
+        let whole = try Self.carrier(decoder)
+        try decoder.seek(to: 2 * 6144 + 17)
+        #expect(decoder.position == 2 * 6144)
+        let tail = try Self.carrier(decoder)
+        #expect(!tail.isEmpty && tail.elementsEqual(whole.dropFirst(2 * 6144 * 2)))
+    }
+
     @Test("A seek drops a burst that was half collected")
     func seekClearsGroup() throws {
         let url = try temporaryFile(dependentStream(units: 30, blocks: 1))

@@ -47,6 +47,9 @@ final class ContainerDolbySource: DolbyFrameSource {
         guard let handle = decoder.rawHandle, nff_seek_packets(handle, max(0, sample - 1536)) else { throw DTSError.decoding }
         nextSample = 0
         guard try readPacket(), nextSample <= sample else { throw DTSError.decoding }
-        return nextSample
+        // Container timestamps can be rounded to milliseconds. Restore the audio block
+        // boundary before counting frames from a sparse index entry.
+        let unit: Int64 = isEnhanced ? 256 : 1536
+        return (nextSample + unit / 2) / unit * unit
     }
 }
