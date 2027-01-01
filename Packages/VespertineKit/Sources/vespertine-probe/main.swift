@@ -1,6 +1,7 @@
 //
 // vespertine-probe: verifies device handling on real hardware.
 //   vespertine-probe list
+//   vespertine-probe capabilities <device-name-or-uid>   prints DeviceCapabilities as JSON, with no device identifiers
 //   vespertine-probe play <device-name-or-uid> <seconds> <file> [file…]   (plays files in sequence, gapless where possible)
 //   vespertine-probe watch <seconds>          prints every device's volume and the system output whenever they change
 //   vespertine-probe pausetest <device> <file> <volume 0…1> <pause seconds> <release-after seconds>
@@ -25,6 +26,12 @@ import VespertineAudio
 import VespertineGroupProbe
 import VespertineUPnP
 
+func formatCode(_ id: UInt32) -> String {
+    withUnsafeBytes(of: id.bigEndian) { bytes in
+        bytes.allSatisfy { (32...126).contains($0) } ? String(decoding: bytes, as: UTF8.self) : String(format: "0x%08X", id)
+    }
+}
+
 func readback(_ id: AudioObjectID) -> (rate: Double, physical: String, hogPID: pid_t) {
     var addr = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     var rate = Float64(0); var size = UInt32(MemoryLayout<Float64>.size)
@@ -35,7 +42,9 @@ func readback(_ id: AudioObjectID) -> (rate: Double, physical: String, hogPID: p
     var asbd = AudioStreamBasicDescription(); size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
     var paddr = AudioObjectPropertyAddress(mSelector: kAudioStreamPropertyPhysicalFormat, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     AudioObjectGetPropertyData(stream, &paddr, 0, nil, &size, &asbd)
-    let kind = asbd.mFormatFlags & kAudioFormatFlagIsFloat != 0 ? "float" : "int"
+    let kind = asbd.mFormatID == kAudioFormatLinearPCM
+        ? (asbd.mFormatFlags & kAudioFormatFlagIsFloat != 0 ? "float" : "int")
+        : formatCode(asbd.mFormatID) + " "
     var hog = pid_t(-1); size = UInt32(MemoryLayout<pid_t>.size)
     var haddr = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyHogMode, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     AudioObjectGetPropertyData(id, &haddr, 0, nil, &size, &hog)
@@ -45,6 +54,34 @@ func readback(_ id: AudioObjectID) -> (rate: Double, physical: String, hogPID: p
 let args = CommandLine.arguments
 if args.count >= 2, GroupProbeCLI.commands.contains(args[1]) { exit(GroupProbeCLI.run(args[1], Array(args.dropFirst(2)))) }
 let devices = OutputDevices.list()
+
+if args.count >= 2, args[1] == "capabilities" {
+    func fail(_ message: String) -> Never {
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+        exit(2)
+    }
+    guard args.count == 3, !args[2].isEmpty else { fail("Usage: vespertine-probe capabilities <device-name-or-uid>") }
+    let query = args[2]
+    var matches = devices.filter { $0.uid == query }
+    if matches.isEmpty { matches = devices.filter { $0.name == query } }
+    if matches.isEmpty { matches = devices.filter { $0.name.localizedCaseInsensitiveContains(query) } }
+    guard let device = matches.first else { fail("No matching output. Run vespertine-probe list to see connected devices.") }
+    guard matches.count == 1 else { fail("More than one output matched. Use the UID from vespertine-probe list.") }
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+    do {
+        // Device enumeration deduplicates these lists using sets. Keep successive reports diffable.
+        // Preserve stream order, which determines where channels go.
+        var caps = device.capabilities
+        caps.physicalFormats.sort {
+            ($0.minRate, $0.maxRate, $0.channels, $0.bitDepth, $0.isInteger ? 1 : 0, $0.isMixable ? 1 : 0)
+                < ($1.minRate, $1.maxRate, $1.channels, $1.bitDepth, $1.isInteger ? 1 : 0, $1.isMixable ? 1 : 0)
+        }
+        caps.encodedFormats?.sort { ($0.formatID, $0.minRate, $0.maxRate, $0.channels) < ($1.formatID, $1.minRate, $1.maxRate, $1.channels) }
+        print(String(decoding: try encoder.encode(caps), as: UTF8.self))
+    } catch { fail("Couldn't encode the output capabilities. Check the device's reported sample rates.") }
+    exit(0)
+}
 
 if args.count >= 2, args[1] == "sonos" {
     let files = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
@@ -113,6 +150,12 @@ if args.count < 2 || args[1] == "list" {
             .sorted { ($0.bitDepth, $0.minRate) < ($1.bitDepth, $1.minRate) }
             .map { "\($0.isInteger ? "int" : "float")\($0.bitDepth)\($0.isMixable ? "" : "(non-mix)") \($0.channels)ch \(SampleRate.format($0.minRate))–\(SampleRate.format($0.maxRate))" }
         print("   physical: \(Set(formats).sorted().joined(separator: " | "))")
+        for link in (d.capabilities.encodedFormats ?? []).sorted(by: {
+            ($0.formatID, $0.minRate, $0.maxRate, $0.channels) < ($1.formatID, $1.minRate, $1.maxRate, $1.channels)
+        }) {
+            let rates = link.minRate == link.maxRate ? SampleRate.format(link.minRate) : "\(SampleRate.format(link.minRate))–\(SampleRate.format(link.maxRate))"
+            print("   encoded: \(formatCode(link.formatID)) \(link.channels)ch \(rates) kHz")
+        }
         print("   hw volume: \(d.hasHardwareVolume) \(DeviceControl.hardwareVolume(d.id).map { String(format: "(%.2f)", $0) } ?? "") · default: \(d.isDefault) · hog owner: \(DeviceControl.hogOwner(d.id))")
         if let note = d.profile.note { print("   note: \(note)") }
     }
