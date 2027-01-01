@@ -365,8 +365,9 @@ struct SignalPathView: View {
                           value: path.plan.spatial == .headTracked ? String(localized: "head tracked")
                               : String(localized: "fixed", comment: "Spatial Audio without head tracking"), tone: .changed))
         case .downmix(let channels):
-            s.append(Step(title: String(localized: "Downmix"), detail: String(localized: "Standard channel-layout mix (centre and surrounds folded in)"),
-                          value: "\(ChannelLayouts.name(channels: src.channels)) → \(ChannelLayouts.name(channels: channels))", tone: .changed))
+            // What is folded, and where: the heights of a 7.1.4 on 7.1, the back pair of a 7.1 on 5.1, centre and surrounds on stereo.
+            s.append(Step(title: String(localized: "Downmix"), detail: path.downmixDetail ?? "",
+                          value: path.downmixValue ?? "\(ChannelLayouts.name(channels: src.channels)) → \(ChannelLayouts.name(channels: channels))", tone: .changed))
         case .discrete:
             s.append(Step(title: String(localized: "Channels"), detail: String(localized: "Every channel to its speaker (device layout)"),
                           value: String(localized: "\(ChannelLayouts.name(channels: src.channels)) discrete"), tone: .good))

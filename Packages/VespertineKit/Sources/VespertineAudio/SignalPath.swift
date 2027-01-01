@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
+import CoreAudio
 import Foundation
 
 public struct SignalPath: Sendable, Hashable {
@@ -425,6 +426,79 @@ public struct SignalPath: Sendable, Hashable {
         if plan.spatial != .off { return .spatial }
         if plan.channels < source.channels { return .downmix(channels: plan.channels) }
         return source.channels > 2 ? .discrete : .none
+    }
+
+    /// What a downmix folds, and where, for its step in the signal path: the source's speakers that the output has none of
+    /// (the LFE aside, which no sentence here claims either way). nil when the channels aren't mixed down.
+    public var downmixDetail: String? {
+        guard case .downmix(let channels) = channelHandling else { return nil }
+        return Self.foldDetail(source: foldSourceLabels, outputs: foldOutputLabels(channels))
+    }
+
+    /// The downmix step's value: "7.1.4 → 7.1", by speakers where they're known.
+    public var downmixValue: String? {
+        guard case .downmix(let channels) = channelHandling else { return nil }
+        let outputs = foldOutputLabels(channels)
+        return "\(heardLayoutName) → \(ChannelLayouts.name(labels: outputs.count > 2 ? outputs : nil, channels: channels))"
+    }
+
+    /// The speakers of what is mixed down: the channel mix's own while it plays, else the file's (the standard order for
+    /// its count when it names none).
+    private var foldSourceLabels: [AudioChannelLabel]? {
+        if channelMixHeard, let bed = source.bedChannels { return ChannelLayouts.standardLabels(channels: bed) }
+        return ChannelLayouts.speakerLabels(source.channelLabels) ?? ChannelLayouts.standardLabels(channels: source.channels)
+    }
+
+    /// The speakers it is mixed down to: a speaker setup's, else the standard layout of the output's channel count.
+    private func foldOutputLabels(_ channels: Int) -> [AudioChannelLabel] {
+        if let set = plan.destinationLabels ?? plan.routeLabels, set.count == channels { return set }
+        switch channels {
+        case 1: return [kAudioChannelLabel_Mono]
+        case 2: return [kAudioChannelLabel_Left, kAudioChannelLabel_Right]
+        default: return ChannelLayouts.standardLabels(channels: channels) ?? []
+        }
+    }
+
+    /// Whole sentences, so each language can order them its own way; one that is true of any fold where none of the others fits.
+    static func foldDetail(source: [AudioChannelLabel]?, outputs: [AudioChannelLabel]) -> String {
+        let general = String(localized: "Channels without a speaker of their own folded into the nearest ones",
+                             comment: "Signal path, Downmix step: what the downmix does, when no more exact description fits.")
+        if outputs.count == 1 {
+            return String(localized: "Every channel mixed into one", comment: "Signal path, Downmix step: a multichannel track mixed down to mono.")
+        }
+        guard let source, !outputs.isEmpty else { return general }
+        let have = Set(ChannelLayouts.normalizedSurrounds(outputs).map(ChannelLayouts.canonical))
+        let missing = Set(ChannelLayouts.normalizedSurrounds(source).map(ChannelLayouts.canonical))
+            .subtracting(have).subtracting(ChannelLayouts.lfeLabels)
+        let surrounds: Set<AudioChannelLabel> = [kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround,
+                                                 kAudioChannelLabel_LeftSurroundDirect, kAudioChannelLabel_RightSurroundDirect,
+                                                 kAudioChannelLabel_RearSurroundLeft, kAudioChannelLabel_RearSurroundRight,
+                                                 kAudioChannelLabel_CenterSurround]
+        let back: Set<AudioChannelLabel> = [kAudioChannelLabel_RearSurroundLeft, kAudioChannelLabel_RearSurroundRight,
+                                            kAudioChannelLabel_CenterSurround]
+        let heights = missing.intersection(ChannelLayouts.heightLabels), folded = missing.intersection(surrounds)
+        let center = missing.contains(kAudioChannelLabel_Center)
+        guard missing.subtracting(heights).subtracting(folded).subtracting([kAudioChannelLabel_Center]).isEmpty, !missing.isEmpty
+        else { return general }
+        if have == [kAudioChannelLabel_Left, kAudioChannelLabel_Right] {
+            guard center, !folded.isEmpty else { return general }
+            return heights.isEmpty
+                ? String(localized: "Center and surrounds folded into left and right", comment: "Signal path, Downmix step: 5.1 or 7.1 mixed down to stereo.")
+                : String(localized: "Center, surrounds and height channels folded into left and right", comment: "Signal path, Downmix step: 7.1.4 or the like mixed down to stereo.")
+        }
+        // Onto surround speakers: the heights into the speakers at ear level, the back pair into the surround pair.
+        let sides = have.isSuperset(of: [kAudioChannelLabel_LeftSurround, kAudioChannelLabel_RightSurround])
+        guard !center, folded.isSubset(of: back), folded.isEmpty || sides else { return general }
+        switch (heights.isEmpty, folded.isEmpty) {
+        case (false, true):
+            return String(localized: "Height channels folded into the ear-level speakers", comment: "Signal path, Downmix step: 7.1.4 onto 7.1, 5.1.2 onto 5.1 and the like.")
+        case (true, false):
+            return String(localized: "Back surrounds folded into the surrounds", comment: "Signal path, Downmix step: 7.1 onto 5.1.")
+        case (false, false):
+            return String(localized: "Height channels and back surrounds folded into the ear-level speakers", comment: "Signal path, Downmix step: 7.1.4 onto 5.1.")
+        case (true, true):
+            return general
+        }
     }
 
     /// The channels heard now, by layout ("7.1.4"): the channel mix's own while it plays (carried on the render's speakers).
