@@ -13,6 +13,7 @@ struct SidebarView: View {
     @State private var removingSource: LibrarySource?
     @State private var deletingPlaylist: Playlist?
     @State private var newName = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         @Bindable var model = model
@@ -136,6 +137,14 @@ struct SidebarView: View {
             TidalSidebarSection()
         }
         .listStyle(.sidebar)
+        .focused($focused)
+        // The library opens after its window, so macOS no longer hands the first focus to this list (the brass row).
+        // Taken only while nothing else in the window has it.
+        .onAppear {
+            DispatchQueue.main.async {
+                if let window = NSApp.keyWindow ?? NSApp.mainWindow, window.firstResponder === window { focused = true }
+            }
+        }
         .background(SidebarReclick { model.clickedSidebar(model.sidebar) })
         .tint(Palette.brass)
         // A folder picked elsewhere (a QA launch, a folder's page) shows in the tree: the folders above it open.

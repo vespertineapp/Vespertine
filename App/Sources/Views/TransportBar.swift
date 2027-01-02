@@ -42,6 +42,8 @@ struct TransportBar: View {
                     .help("Inspector (⌥⌘I)")
                     .accessibilityLabel("Inspector")
             }
+            // Asked first: the output's name and rate stay whole while the title and the scrubber can still give way.
+            .layoutPriority(2)
         }
         .padding(.horizontal, 20)
         .frame(height: 76)
