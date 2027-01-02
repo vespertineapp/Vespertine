@@ -127,8 +127,12 @@ struct SceneMixLatencyTests {
         func backToAutomatic() throws {
             // Heard (or given up on) before the next choice, so one choice can't overtake another unheard.
             _ = run.reached(3) { _ in run.output.rendered > firstChoices.last!.at + 24_000 }
+            // Timed from the switch back itself, as on a busy Mac it is made late: it is heard within half a second too, and
+            // the samples compared below (the last 0.2 s before the next choice) all come after that.
+            clearOfJoin()
+            let back = run.output.rendered
             engine.setSceneMix(.objects)
-            try #require(run.reached(5) { _ in run.output.rendered > firstChoices.last!.at + 48_000 })
+            try #require(run.reached(5) { _ in run.output.rendered > back + 24_000 + 2 * 48_000 / 10 })
             engine.setSceneMix(.off)
             // Ordinary playback again: the ring fills past the short lead (seconds, as fast as the decoder goes).
             try #require(run.reached(40) { _ in run.queued() >= 2 * 48_000 }, "queued \(run.queued()) after Automatic")
