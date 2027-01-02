@@ -750,6 +750,7 @@ struct TrackMenu: View {
         Button("Get Info") {
             model.selectedTrackIDs = Set(tracks.compactMap(\.id))
             model.inspectorTab = .details
+            model.showSelection()
             model.showInspector = true
         }
         // Analysis reads a file and a lookup writes tags to one: a song on a music server has none.

@@ -70,7 +70,18 @@ final class PlayerController {
 
     private(set) var queue: [QueueEntry] = []
     private var originalOrder: [QueueEntry] = []
-    private(set) var currentIndex: Int?
+    private(set) var currentIndex: Int? {
+        didSet {
+            let song = current?.track.id
+            guard song != reportedSong else { return }
+            let before = reportedSong
+            reportedSong = song
+            playingSongChanged?(before, song)
+        }
+    }
+    @ObservationIgnored private var reportedSong: Int64?
+    /// Another song is the current one: the library IDs before and after (nil for a song outside the library).
+    @ObservationIgnored var playingSongChanged: ((Int64?, Int64?) -> Void)?
     var shuffle = false { didSet { if !settingShuffle { applyShuffle() } } }
     /// Set while `play` turns shuffle on or off for the queue it's about to build (the old queue stays as it is).
     @ObservationIgnored private var settingShuffle = false

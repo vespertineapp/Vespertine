@@ -491,6 +491,7 @@ struct AlbumMenu: View {
         Button("Get Info") {
             model.selectedTrackIDs = Set(tracks.compactMap(\.id))
             model.inspectorTab = .details
+            model.showSelection()
             model.showInspector = true
         }
         Button("Enrich Metadata…") { model.enrichAlbumKeys = [album.key] }
