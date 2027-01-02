@@ -971,9 +971,28 @@ public enum DeviceControl {
         if took() {
             guard needsFreshLink(from: before, to: quad) else { return }   // kept from the previous song
             restoreLinearPCM(device)
+            playSilence(on: device, seconds: 0.25)
+            log.notice("link set up again before a 176.4 or 192 kHz TrueHD stream")
         }
         try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)
         try waitForFormat(matches: took)
+    }
+
+    /// Runs a held device on digital silence for a moment. HDMI sends a new format only once the device runs in it: a
+    /// format set and changed back while it is stopped never reaches the receiver.
+    private static func playSilence(on device: AudioObjectID, seconds: Double) {
+        var id: AudioDeviceIOProcID?
+        let status = AudioDeviceCreateIOProcIDWithBlock(&id, device, nil) { _, _, _, output, _ in
+            for buffer in UnsafeMutableAudioBufferListPointer(output) {
+                if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
+            }
+        }
+        guard status == noErr, let id else { return }
+        defer { AudioDeviceDestroyIOProcID(device, id) }
+        guard AudioDeviceStart(device, id) == noErr else { return }
+        usleep(useconds_t(seconds * 1_000_000))
+        AudioDeviceStop(device, id)
+        settle()
     }
 
     /// Whether the last encoded stream sent to each device was a TrueHD one at four times the base rate.
