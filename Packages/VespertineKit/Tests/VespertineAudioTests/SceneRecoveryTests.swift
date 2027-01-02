@@ -565,7 +565,9 @@ extension SceneRecoveryTests {
         let decoder = JOCDecoder(url: file, source: try ElementaryDolbySource(url: file), stream: nil)
         try decoder.open()
         try checkBudget(decoder, losses: 4, returns: 3)
-        #expect(decoder.handoffs.losses == [25, 87, 150, 212].map { Int64($0 * 1536 - 1568) })
+        let hits: [Int64] = [25, 87, 150, 212]
+        let losses = hits.map { (hit: Int64) -> Int64 in hit * 1536 - 1568 }
+        #expect(decoder.handoffs.losses == losses)
     }
 
     @Test("A fault in the pending JOC window spends a slot without releasing the candidate")
@@ -575,7 +577,9 @@ extension SceneRecoveryTests {
         let decoder = JOCDecoder(url: file, source: try ElementaryDolbySource(url: file), stream: nil)
         try decoder.open()
         try checkBudget(decoder, losses: 3, returns: 2)
-        #expect(decoder.handoffs.losses == [25, 87, 150].map { Int64($0 * 1536 - 1568) })
+        let hits: [Int64] = [25, 87, 150]
+        let losses = hits.map { (hit: Int64) -> Int64 in hit * 1536 - 1568 }
+        #expect(decoder.handoffs.losses == losses)
     }
 
     @Test("TrueHD returns on later major syncs, stops after three charges and resets on seek",
@@ -594,7 +598,9 @@ extension SceneRecoveryTests {
         defer { try? FileManager.default.removeItem(at: file) }
         let decoder = try #require(SourceOpener.pcmDecoder(for: file) as? TrueHDObjectDecoder)
         try checkBudget(decoder, losses: 4, returns: 3)
-        #expect(decoder.handoffs.losses == [480, 2400, 4320, 7200].map { Int64($0 * 40) })
+        let hits: [Int64] = [480, 2400, 4320, 7200]
+        let losses = hits.map { (hit: Int64) -> Int64 in hit * 40 }
+        #expect(decoder.handoffs.losses == losses)
     }
 
     @Test("The signal path follows every return and starts a new budget at a gapless join")

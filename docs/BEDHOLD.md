@@ -30,14 +30,18 @@ is available. There is no new setting.
   on a complete six-block unit. Verify only after both the warm-up and
   48,000 frames from the last switch to channels. A hit during the wait
   costs nothing. A hit inside a check discards the whole candidate.
-- Retry comparisons use exactly 6,624 pairs. Reject a gap over 3 dB,
+- Retry comparisons use at least 6,624 pairs, through the end of the
+  packet. First compare every millisecond on its own, with the energy of
+  all channels but LFE combined and LFE separate. Reject a difference
+  over 12 dB above the noise floor, or a correlation below −0.9.
+  Then judge the whole window. Reject a gap over 3 dB,
   correlation below −0.5 or normalized high-frequency distance above
   0.25. Above 1.5 dB or with candidate energy at or below the quiet floor,
   wait for another window. A marginal pass needs two consecutive passes.
   A pass is marginal within 10 dB of the floor, above 1 dB of level
-  difference, below 0.5 correlation or above 0.10 distance. After
-  acceptance, ordinary pairs beyond the window count toward the next
-  gain estimate.
+  difference, below 0.5 correlation or above 0.10 distance. None of the
+  checked samples count toward the next gain estimate. Measuring resumes
+  with the next ordinary packet.
 - Fade back over 240 frames. Retain a further 240 for a later loss.
   After the third charge, a new loss stays on channels. A new track or
   decoder restart gets a fresh history. Seeking by replay rebuilds the
@@ -51,6 +55,10 @@ channel mix stays selected. A TrueHD seek that plays channels during
 catch-up keeps the separate seek label.
 
 ## Offline checks
+
+These measurements are from the version that introduced the three
+attempts (`0a4da002`), before retries compared every millisecond and
+the whole packet.
 
 The comparison is with the earlier single-return version (`a9e9de3a`),
 called main below. On short clips, **25 of 37** damaged copies returned,
