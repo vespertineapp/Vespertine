@@ -946,7 +946,10 @@ public enum DeviceControl {
 
     /// Sets a single-stream device to an encoded format (Dolby TrueHD in MAT frames) and waits for the hardware to report
     /// it. Thrown, not logged: nothing but that format may be written the words.
-    static func applyEncodedFormat(_ id: UInt32, device: AudioObjectID, stream: AudioStreamID?, rate: Double, channels: Int) throws {
+    /// `trueHDRate`: the rate of the TrueHD stream to come. When the device still has the format from a stream the receiver
+    /// can't follow it with (`TrueHDUnits.isQuadRate`), the link goes through linear PCM once so the receiver starts afresh.
+    static func applyEncodedFormat(_ id: UInt32, device: AudioObjectID, stream: AudioStreamID?, rate: Double, channels: Int,
+                                   trueHDRate: Double? = nil) throws {
         func refused() -> CoreAudioError {
             log.error("encoded format \(id, privacy: .public) at \(rate, privacy: .public) Hz on \(channels, privacy: .public) channels: not offered, or not taken")
             return CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
@@ -963,10 +966,21 @@ public enum DeviceControl {
         func took() -> Bool {
             current().map { OutputSession.encodedWords($0, id: id, channels: channels, physical: true) && abs($0.mSampleRate - rate) < 0.5 } ?? false
         }
-        if took() { return }   // kept from the previous song
+        let quad = trueHDRate.map(TrueHDUnits.isQuadRate) ?? false
+        let before = lastQuadRate.withLock { $0.updateValue(quad, forKey: device) }
+        if took() {
+            guard needsFreshLink(from: before, to: quad) else { return }   // kept from the previous song
+            restoreLinearPCM(device)
+        }
         try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)
         try waitForFormat(matches: took)
     }
+
+    /// Whether the last encoded stream sent to each device was a TrueHD one at four times the base rate.
+    private static let lastQuadRate = OSAllocatedUnfairLock(initialState: [AudioObjectID: Bool]())
+
+    /// The format is already set: whether the receiver still needs the link set up again. Not known (nil): it does.
+    static func needsFreshLink(from before: Bool?, to quad: Bool) -> Bool { quad && before != true }
 
     /// Puts a single-stream device left in an encoded format back on linear PCM: the format it had before Vespertine
     /// changed it when that is known, else its best two-channel one at 48 kHz.
@@ -1004,7 +1018,8 @@ public enum DeviceControl {
                                          String(localized: "Bitstream requires exclusive, bit-transparent output"))
                 }
             }
-            try applyEncodedFormat(encoded, device: device, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels)
+            try applyEncodedFormat(encoded, device: device, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels,
+                                   trueHDRate: plan.trueHDRate)
             return
         }
         if streams.count == 1, let stream = streams.first {

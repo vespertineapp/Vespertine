@@ -29,6 +29,8 @@ final class TrueHDCarrier: @unchecked Sendable {
     let deviceID: AudioObjectID
     let formatID: UInt32
     let carrierRate: Double
+    /// Whether its streams run at 176.4 or 192 kHz: the two kinds never share a carrier (`TrueHDUnits.isQuadRate`).
+    let quadRate: Bool
     let ring: OpaquePointer
     let context: OpaquePointer
     private var ioProcID: AudioDeviceIOProcID?
@@ -149,7 +151,7 @@ final class TrueHDCarrier: @unchecked Sendable {
         }
         if let running = open[deviceID] {
             if running.formatID == pack.formatID, abs(running.carrierRate - pack.carrierRate) < 0.5,
-               running.stillCarries(), running.reserve() { return running }
+               running.quadRate == TrueHDUnits.isQuadRate(rate), running.stillCarries(), running.reserve() { return running }
             running.shutdown(restore: false)
         }
         do {
@@ -180,13 +182,15 @@ final class TrueHDCarrier: @unchecked Sendable {
         self.deviceID = deviceID
         formatID = pack.formatID
         carrierRate = pack.carrierRate
+        quadRate = TrueHDUnits.isQuadRate(first.rate)
         manual = false
         let streams = DeviceQuery.outputStreams(deviceID)
         // What the device was set to before Vespertine changed it, so quitting can put it back.
         DeviceRestore.remember(deviceID)
         var ready = false
         defer { if !ready { DeviceControl.restoreLinearPCM(deviceID) } }
-        try DeviceControl.applyEncodedFormat(pack.formatID, device: deviceID, stream: streams.count == 1 ? streams.first : nil, rate: pack.carrierRate, channels: 2)
+        try DeviceControl.applyEncodedFormat(pack.formatID, device: deviceID, stream: streams.count == 1 ? streams.first : nil, rate: pack.carrierRate, channels: 2,
+                                             trueHDRate: first.rate)
         guard let stream = streams.first,
               let physical = try? HAL.get(stream, .global(kAudioStreamPropertyPhysicalFormat), initial: AudioStreamBasicDescription()),
               let virtual = try? HAL.get(stream, .global(kAudioStreamPropertyVirtualFormat), initial: AudioStreamBasicDescription()),
@@ -243,6 +247,7 @@ final class TrueHDCarrier: @unchecked Sendable {
         deviceID = 0
         formatID = pack.formatID
         carrierRate = pack.carrierRate
+        quadRate = TrueHDUnits.isQuadRate(rate)
         self.manual = manual
         swapped = false
         latencyFrames = 0

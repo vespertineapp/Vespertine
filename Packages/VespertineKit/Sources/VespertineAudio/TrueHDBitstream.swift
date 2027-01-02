@@ -43,6 +43,11 @@ public enum TrueHDUnits {
         let base = SampleRate.isFamily441(rate) ? 44_100.0 : 48_000.0
         return 40 * max(1, Int((rate / base).rounded()))
     }
+
+    /// Whether `rate` is four times the base rate (176.4 or 192 kHz). A receiver that is decoding a 44.1 to 96 kHz stream
+    /// can lose the signal for good when one of these follows in the same HDMI format (a Pioneer SC-81 does, every time
+    /// after 48 kHz), so the two kinds never share an output session and the link is set up again between them.
+    static func isQuadRate(_ rate: Double) -> Bool { samplesPerUnit(rate: rate) >= 160 }
 }
 
 /// Packs TrueHD access units into MAT frames (IEC 61937-9). A MAT frame is 61,424 bytes: a start code, the units, a

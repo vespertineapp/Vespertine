@@ -274,6 +274,8 @@ public struct OutputPlan: Sendable, Hashable {
     /// Bitstream on a device format of its own rather than as 16-bit PCM: the Core Audio format ID the stream is set to
     /// (Dolby TrueHD in MAT frames, `BitstreamFormat.trueHDFormatID`). The words are written to it as they are. nil: PCM.
     public var encodedFormatID: UInt32? = nil
+    /// The sample rate of the TrueHD stream sent in `encodedFormatID` (the carrier's own rate is `deviceSampleRate`).
+    public var trueHDRate: Double? = nil
     /// "Keep speakers in place": the PCM (at `deviceSampleRate`, `channels`, after every step Vespertine applies) is packed
     /// losslessly into Dolby TrueHD and sent on the output's TrueHD format (`TrueHDPacking`). nil: sent as it is.
     public var packed: TrueHDPack? = nil
@@ -302,6 +304,7 @@ public struct OutputPlan: Sendable, Hashable {
             && physicalBitDepth == other.physicalBitDepth && channels == other.channels
             && deviceChannels == other.deviceChannels && spatial == other.spatial && spatialBed == other.spatialBed && upmix == other.upmix
             && encodedFormatID == other.encodedFormatID && packed == other.packed
+            && trueHDRate.map(TrueHDUnits.isQuadRate) == other.trueHDRate.map(TrueHDUnits.isQuadRate)
             && destinationLabels == other.destinationLabels
     }
 }
