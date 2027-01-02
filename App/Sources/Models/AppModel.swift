@@ -282,30 +282,57 @@ final class AppModel {
         didSet {
             if selectedTrackIDs != oldValue {
                 selectionChangedAt = .now
-                playingDetailsOverride = nil
+                showSelection()
             }
         }
     }
     /// When the selection last changed; the Analysis tab shows whichever changed last, selection or playback.
     private(set) var selectionChangedAt: Date = .distantPast
     // Get Info can explicitly request Details again, even for an unchanged selection.
-    var inspectorTab: InspectorTab = .nowPlaying { didSet { playingDetailsOverride = nil } }
+    var inspectorTab: InspectorTab = .nowPlaying {
+        didSet {
+            playingDetailsOverride = nil
+            if let heldDetails, !library.tagEditorDrafts.isPending(for: heldDetails) { self.heldDetails = nil }
+        }
+    }
     private(set) var playingDetailsOverride: Int64?
+    /// The selected song was playing and playback moved on: Details moved on with it.
+    private var selectionFollowsPlayback = false
+    /// The songs Details stays on because their tags were being edited when the playing song changed.
+    private var heldDetails: Set<Int64>?
+    /// A field of the tag editor has the cursor, or its picture chooser is open.
+    @ObservationIgnored var editingDetails = false
 
-    func showSelection() { playingDetailsOverride = nil }
+    func showSelection() {
+        playingDetailsOverride = nil
+        selectionFollowsPlayback = false
+        heldDetails = nil
+    }
 
     var playingDetailsID: Int64? { player.isPlaying ? player.current?.track.id : nil }
 
-    var detailsTrackIDs: Set<Int64> {
+    var detailsTrackIDs: Set<Int64> { heldDetails ?? details(playing: player.current?.track.id) }
+
+    private func details(playing: Int64?) -> Set<Int64> {
         if let playingDetailsOverride { return [playingDetailsOverride] }
-        if !selectedTrackIDs.isEmpty { return selectedTrackIDs }
-        return player.current?.track.id.map { [$0] } ?? []
+        if let playing, selectedTrackIDs.isEmpty || selectionFollowsPlayback { return [playing] }
+        return selectedTrackIDs
     }
 
-    /// Keep editing the song the listener asked about, even if playback advances.
+    /// Details on the song that was playing goes on to the next one (#704). A selection of other songs stays, and so
+    /// does a song whose tags are being edited: what is typed must not land in the next song's.
+    private func playingSongChanged(from old: Int64?, to new: Int64?) {
+        let shown = heldDetails ?? details(playing: old)
+        if playingDetailsOverride != nil { playingDetailsOverride = new }
+        if let old, selectedTrackIDs == [old] { selectionFollowsPlayback = true }
+        let editing = editingDetails || library.tagEditorDrafts.isPending(for: shown)
+        heldDetails = editing && !shown.isEmpty ? shown : nil
+    }
+
     func showPlayingDetails() {
         guard let id = playingDetailsID else { return }
         inspectorTab = .details
+        showSelection()
         playingDetailsOverride = id
         showInspector = true
     }
@@ -440,6 +467,7 @@ final class AppModel {
         }
         followChosenOutput()
         player.wantsMultichannel = { [weak self] in self?.outputWantsMultichannel() }
+        player.playingSongChanged = { [weak self] in self?.playingSongChanged(from: $0, to: $1) }
         player.rendererArtworkKey = { [weak self] track in self?.artworkKey(track) }
         player.rendererGrace = { [weak self] in self?.renderers?.searching == true || self?.airPlay?.searching == true }
         // Which groups are published decides how long a pause keeps one from the other apps.

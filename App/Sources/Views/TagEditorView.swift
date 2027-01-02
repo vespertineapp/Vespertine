@@ -31,6 +31,11 @@ final class TagEditorDrafts {
         return draft
     }
 
+    /// These songs have edits that aren't saved yet, or a save still running.
+    func isPending(for ids: Set<Int64>) -> Bool {
+        recent.contains { $0.ids == ids && ($0.draft.hasEdits || $0.draft.saving) }
+    }
+
     func prune(in database: LibraryDatabase) {
         pruning?.cancel()
         let selections = recent.map(\.ids)
@@ -159,6 +164,7 @@ struct TagEditorView: View {
 
     @State private var editor = TagEditor()
     @State private var showArtworkPicker = false
+    @FocusState private var typing: Bool
     private var tracks: [Track] { editor.tracks }
     private var draft: TagEditorDraft { editor.draft }
     private var mixed: Set<TagField> { editor.mixed.subtracting(draft.edited) }
@@ -184,10 +190,12 @@ struct TagEditorView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        if model.playingDetailsOverride != nil {
+                        if model.playingDetailsOverride != nil || (!model.selectedTrackIDs.isEmpty && ids != model.selectedTrackIDs) {
                             HStack(spacing: 6) {
-                                Text("Playing song").foregroundStyle(Palette.text2)
-                                Text(verbatim: "·").foregroundStyle(Palette.text3)
+                                if ids == model.player.current?.track.id.map({ [$0] }) {
+                                    Text("Playing song").foregroundStyle(Palette.text2)
+                                    Text(verbatim: "·").foregroundStyle(Palette.text3)
+                                }
                                 Button("Show Selection") { model.showSelection() }
                                     .buttonStyle(.plain).foregroundStyle(Palette.brass)
                             }
@@ -223,6 +231,8 @@ struct TagEditorView: View {
                 footer
             }
         }
+        .onChange(of: typing || showArtworkPicker) { _, editing in model.editingDetails = editing }
+        .onDisappear { model.editingDetails = false }
         // Cheap to compare on every update, unlike the sorted list of a large selection.
         .task(id: [ids.hashValue, ids.count, model.library.revision]) { await editor.load(in: model) }
         .fileImporter(isPresented: $showArtworkPicker, allowedContentTypes: [.image]) { result in
@@ -316,6 +326,7 @@ struct TagEditorView: View {
         return TextField("", text: Binding(
             get: { draft.values[f] ?? "" },
             set: { editor.set(f, to: $0) }))
+            .focused($typing)
             .textFieldStyle(.plain)
             .font(Typeface.ui(12.5))
             .foregroundStyle(Palette.text)
@@ -340,6 +351,7 @@ struct TagEditorView: View {
         VStack(alignment: .leading, spacing: 6) {
             SectionLabel(text: String(localized: "Lyrics"))
             TextEditor(text: Binding(get: { draft.values[.lyrics] ?? "" }, set: { editor.set(.lyrics, to: $0) }))
+                .focused($typing)
                 .font(Typeface.ui(12))
                 .scrollContentBackground(.hidden)
                 .padding(6)
@@ -371,10 +383,10 @@ struct TagEditorView: View {
                             .padding(.horizontal, 4)
                             .frame(maxWidth: 190, alignment: .leading)
                         Text("KEY").font(Typeface.mono(11)).hidden().fixedSize()
-                        TextField("KEY", text: $tag.key).font(Typeface.mono(11))
+                        TextField("KEY", text: $tag.key).focused($typing).font(Typeface.mono(11))
                     }
                     Text("=").foregroundStyle(Palette.text3)
-                    TextField("value", text: $tag.value).font(Typeface.mono(11))
+                    TextField("value", text: $tag.value).focused($typing).font(Typeface.mono(11))
                     Button { tag.value = ""; tag.key = tag.key.isEmpty ? "" : tag.key } label: { Image(systemName: "xmark.circle.fill") }
                         .buttonStyle(.plain).foregroundStyle(Palette.text3).help("Clear value (removes the tag on save)")
                         .accessibilityLabel("Clear value")
@@ -514,7 +526,7 @@ final class TagEditor {
         let ids = model.detailsTrackIDs
         guard let loaded = await Self.latestSummary(ids, in: model.library), ids == model.detailsTrackIDs else { return }
         tracks = loaded.tracks
-        if tracks.isEmpty, model.playingDetailsOverride != nil { model.showSelection() }
+        if tracks.isEmpty, ids != model.selectedTrackIDs { model.showSelection() }
         if ids != loadedIDs {
             loadedIDs = ids
             draft = model.library.tagEditorDrafts.draft(for: ids)

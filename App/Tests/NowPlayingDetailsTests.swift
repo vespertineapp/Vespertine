@@ -74,11 +74,75 @@ struct NowPlayingDetailsTests {
 
             try play(4, in: model)
             model.selectedTrackIDs = [2, 1]
-            #expect(model.detailsTrackIDs == [3])
+            #expect(model.detailsTrackIDs == [4])
             model.selectedTrackIDs = [5]
             #expect(model.detailsTrackIDs == [5])
             model.selectedTrackIDs = []
             #expect(model.detailsTrackIDs == [4])
+        }
+    }
+
+    @Test func detailsOnThePlayedSongGoesOnWithPlayback() async throws {
+        try await fixture { model in
+            model.inspectorTab = .details
+            try play(1, in: model)
+            model.selectedTrackIDs = [1]
+            try play(2, in: model)
+            #expect(model.detailsTrackIDs == [2])
+            #expect(model.selectedTrackIDs == [1])
+            model.inspectorTab = .nowPlaying
+            try play(3, in: model)
+            model.inspectorTab = .details
+            #expect(model.detailsTrackIDs == [3])
+            model.showSelection()
+            #expect(model.detailsTrackIDs == [1])
+            // Songs chosen apart from playback stay, whatever plays.
+            model.selectedTrackIDs = [5]
+            try play(4, in: model)
+            #expect(model.detailsTrackIDs == [5])
+            model.selectedTrackIDs = [4, 5]
+            try play(6, in: model)
+            #expect(model.detailsTrackIDs == [4, 5])
+        }
+    }
+
+    @Test func detailsStaysOnASongBeingEdited() async throws {
+        try await fixture { model in
+            try await insertSongs(in: model)
+            model.inspectorTab = .details
+            try play(1, in: model)
+            model.selectedTrackIDs = [1]
+            let editor = TagEditor()
+            await editor.load(in: model)
+            // The cursor is in a field, nothing typed yet.
+            model.editingDetails = true
+            try play(2, in: model)
+            #expect(model.detailsTrackIDs == [1])
+            model.editingDetails = false
+            try play(3, in: model)
+            #expect(model.detailsTrackIDs == [3])
+            await editor.load(in: model)
+            editor.set(.album, to: "Unsaved")
+            try play(2, in: model)
+            #expect(model.detailsTrackIDs == [3])
+            model.inspectorTab = .nowPlaying
+            model.inspectorTab = .details
+            #expect(model.detailsTrackIDs == [3])
+            await editor.save(in: model)?.value
+            #expect(model.library.tracks(ids: [2, 3]).map(\.album) == ["Album", "Unsaved"])
+            try play(1, in: model)
+            #expect(model.detailsTrackIDs == [1])
+        }
+    }
+
+    @Test func nothingSelectedStillHoldsTheSongBeingEdited() async throws {
+        try await fixture { model in
+            try play(1, in: model)
+            model.editingDetails = true
+            try play(2, in: model)
+            #expect(model.detailsTrackIDs == [1])
+            model.selectedTrackIDs = [3]
+            #expect(model.detailsTrackIDs == [3])
         }
     }
 
