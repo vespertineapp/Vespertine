@@ -973,7 +973,7 @@ public enum DeviceControl {
         if took(), !fresh { return }   // kept from the previous song
         if fresh {
             restoreLinearPCM(device)
-            playSilence(on: device, seconds: 0.25)
+            playSilence(on: device, seconds: 0.6)
             log.notice("link set up again before a 176.4 or 192 kHz TrueHD stream")
         }
         try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)
@@ -981,7 +981,8 @@ public enum DeviceControl {
     }
 
     /// Runs a held device on digital silence for a moment. HDMI sends a new format only once the device runs in it: a
-    /// format set and changed back while it is stopped never reaches the receiver.
+    /// format set and changed back while it is stopped never reaches the receiver. A quarter of a second was too
+    /// short for a Pioneer SC-81 still locking on to the song before (3 of 18 jumps missed it); half a second never was.
     private static func playSilence(on device: AudioObjectID, seconds: Double) {
         var id: AudioDeviceIOProcID?
         let status = AudioDeviceCreateIOProcIDWithBlock(&id, device, nil) { _, _, _, output, _ in
