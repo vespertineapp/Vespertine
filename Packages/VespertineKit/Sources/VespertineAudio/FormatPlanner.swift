@@ -41,7 +41,7 @@ public enum FormatPlanner {
                                     + "(MAT frames, IEC 61937 at \(SampleRate.format(carrier.rate)) kHz"
                                     + (carrier.channels == 8 ? " on 8 channels)" : ")")
                                     + (atmos ? "; a receiver with Dolby Atmos renders the objects" : ""),
-                                  encodedFormatID: carrier.formatID)
+                                  encodedFormatID: carrier.formatID, trueHDRate: source.sampleRate)
             } else if trueHDRefused || trueHDCarrier(source: source, device: rawDevice) != nil {
                 denied = true
                 decodedBecause = "The output didn't take its Dolby TrueHD format, so TrueHD is decoded here. "

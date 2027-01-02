@@ -163,11 +163,26 @@ struct TrueHDOutputTests {
         let a = FormatPlanner.plan(source: Self.source(48_000), device: device, bitstream: true)
         let b = FormatPlanner.plan(source: Self.source(96_000, codec: "Dolby Atmos (TrueHD)"), device: device, bitstream: true)
         #expect(a.isDeviceCompatible(with: b))                                   // both 768 kHz: gapless from one to the next
+        // 192 kHz never follows a lower rate (or the other way round) on the same session: the receiver loses the signal.
+        let c = FormatPlanner.plan(source: Self.source(192_000), device: device, bitstream: true)
+        #expect(c.encodedFormatID == a.encodedFormatID && c.deviceSampleRate == a.deviceSampleRate && c.trueHDRate == 192_000)
+        #expect(!a.isDeviceCompatible(with: c) && !b.isDeviceCompatible(with: c) && !c.isDeviceCompatible(with: a))
+        #expect(c.isDeviceCompatible(with: c))
         var pcm = a; pcm.encodedFormatID = nil
         #expect(!a.isDeviceCompatible(with: pcm))
         let ac3 = FormatPlanner.plan(source: SourceFormat(encoding: .lossy, codec: "Dolby Digital", sampleRate: 48_000, bitDepth: nil, channels: 6),
                                      device: device, bitstream: true)
         #expect(!a.isDeviceCompatible(with: ac3))
+    }
+
+    @Test("The link is set up again only for a 176.4 or 192 kHz stream that follows anything else")
+    func freshLink() {
+        #expect([44_100, 48_000, 88_200, 96_000].allSatisfy { !TrueHDUnits.isQuadRate($0) })
+        #expect([176_400, 192_000].allSatisfy { TrueHDUnits.isQuadRate($0) })
+        #expect(DeviceControl.needsFreshLink(from: false, to: true) && DeviceControl.needsFreshLink(from: nil, to: true))
+        #expect(!DeviceControl.needsFreshLink(from: true, to: true))
+        #expect(!DeviceControl.needsFreshLink(from: true, to: false) && !DeviceControl.needsFreshLink(from: false, to: false)
+            && !DeviceControl.needsFreshLink(from: nil, to: false))
     }
 
     private static func ranged(_ id: UInt32, _ rate: Double, _ channels: UInt32, bits: UInt32 = 16) -> AudioStreamRangedDescription {

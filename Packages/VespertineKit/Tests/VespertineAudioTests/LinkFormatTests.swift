@@ -59,7 +59,7 @@ struct LinkFormatTests {
             let exact = OutputPlan(mode: .bitstream, deviceSampleRate: carrier, decodedSampleRate: carrier, physicalBitDepth: 16,
                                    channels: 2, dsdConvertedToPCM: false,
                                    reason: "Dolby TrueHD sent untouched to the receiver (MAT frames, IEC 61937 at \(SampleRate.format(carrier)) kHz)",
-                                   encodedFormatID: BitstreamFormat.trueHDThirdFormatID)
+                                   encodedFormatID: BitstreamFormat.trueHDThirdFormatID, trueHDRate: rate)
             #expect(plan == exact)
             #expect(PlaybackEngine.takesDevice(ReceiverSessionTests.output(), plan: plan, exclusiveSetting: false))
         }

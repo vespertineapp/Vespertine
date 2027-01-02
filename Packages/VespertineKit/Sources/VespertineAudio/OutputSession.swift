@@ -946,7 +946,10 @@ public enum DeviceControl {
 
     /// Sets a single-stream device to an encoded format (Dolby TrueHD in MAT frames) and waits for the hardware to report
     /// it. Thrown, not logged: nothing but that format may be written the words.
-    static func applyEncodedFormat(_ id: UInt32, device: AudioObjectID, stream: AudioStreamID?, rate: Double, channels: Int) throws {
+    /// `trueHDRate`: the rate of the TrueHD stream to come. When the device is still on TrueHD from a stream the receiver
+    /// can't follow with this one (`TrueHDUnits.isQuadRate`), the link goes through linear PCM once so the receiver starts afresh.
+    static func applyEncodedFormat(_ id: UInt32, device: AudioObjectID, stream: AudioStreamID?, rate: Double, channels: Int,
+                                   trueHDRate: Double? = nil) throws {
         func refused() -> CoreAudioError {
             log.error("encoded format \(id, privacy: .public) at \(rate, privacy: .public) Hz on \(channels, privacy: .public) channels: not offered, or not taken")
             return CoreAudioError(kAudioDeviceUnsupportedFormatError, String(localized: "Bitstream requires exclusive, bit-transparent output"))
@@ -963,10 +966,43 @@ public enum DeviceControl {
         func took() -> Bool {
             current().map { OutputSession.encodedWords($0, id: id, channels: channels, physical: true) && abs($0.mSampleRate - rate) < 0.5 } ?? false
         }
-        if took() { return }   // kept from the previous song
+        let quad = trueHDRate.map(TrueHDUnits.isQuadRate) ?? false
+        let before = lastQuadRate.withLock { $0.updateValue(quad, forKey: device) }
+        // The carrier's rate may change too (705.6 to 768 kHz): the receiver holds on to the old stream just the same.
+        let fresh = current()?.mFormatID == id && needsFreshLink(from: before, to: quad)
+        if took(), !fresh { return }   // kept from the previous song
+        if fresh {
+            restoreLinearPCM(device)
+            playSilence(on: device, seconds: 0.6)
+            log.notice("link set up again before a 176.4 or 192 kHz TrueHD stream")
+        }
         try HAL.set(stream, .global(kAudioStreamPropertyPhysicalFormat), format)
         try waitForFormat(matches: took)
     }
+
+    /// Runs a held device on digital silence for a moment. HDMI sends a new format only once the device runs in it: a
+    /// format set and changed back while it is stopped never reaches the receiver. A quarter of a second was too
+    /// short for a Pioneer SC-81 still locking on to the song before (3 of 18 jumps missed it); half a second never was.
+    private static func playSilence(on device: AudioObjectID, seconds: Double) {
+        var id: AudioDeviceIOProcID?
+        let status = AudioDeviceCreateIOProcIDWithBlock(&id, device, nil) { _, _, _, output, _ in
+            for buffer in UnsafeMutableAudioBufferListPointer(output) {
+                if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
+            }
+        }
+        guard status == noErr, let id else { return }
+        defer { AudioDeviceDestroyIOProcID(device, id) }
+        guard AudioDeviceStart(device, id) == noErr else { return }
+        usleep(useconds_t(seconds * 1_000_000))
+        AudioDeviceStop(device, id)
+        settle()
+    }
+
+    /// Whether the last encoded stream sent to each device was a TrueHD one at four times the base rate.
+    private static let lastQuadRate = OSAllocatedUnfairLock(initialState: [AudioObjectID: Bool]())
+
+    /// The device is already on TrueHD: whether the receiver needs the link set up again. Not known (nil): it does.
+    static func needsFreshLink(from before: Bool?, to quad: Bool) -> Bool { quad && before != true }
 
     /// Puts a single-stream device left in an encoded format back on linear PCM: the format it had before Vespertine
     /// changed it when that is known, else its best two-channel one at 48 kHz.
@@ -1004,7 +1040,8 @@ public enum DeviceControl {
                                          String(localized: "Bitstream requires exclusive, bit-transparent output"))
                 }
             }
-            try applyEncodedFormat(encoded, device: device, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels)
+            try applyEncodedFormat(encoded, device: device, stream: streams.count == 1 ? streams.first : nil, rate: rate, channels: plan.deviceChannels,
+                                   trueHDRate: plan.trueHDRate)
             return
         }
         if streams.count == 1, let stream = streams.first {
