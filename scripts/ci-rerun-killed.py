@@ -9,7 +9,8 @@ marked failed by GitHub, and which of these it says depends on how the machine w
     annotation such a job has, and its log ends with "The runner has received a shutdown signal";
   - "The operation was canceled." with the same line in the log;
   - "... lost communication with the server" when the machine just went.
-Any of the three is a lost runner. A job that failed for another reason (a test, a build, exit code 1) is not, and is
+Any of the three is a lost runner. So is a job that never got one: when GitHub is short of Macs it gives up after 15
+minutes, marks the job canceled and says "was not acquired by Runner". A job that failed for another reason (a test, a build, exit code 1) is not, and is
 never run again.
 
 Three things this takes care of, each from a run that stayed red for 15 hours:
@@ -27,6 +28,7 @@ import json, os, re, sys, time, urllib.error, urllib.request
 LOST_MESSAGES = ("lost communication with the server", "The runner has received a shutdown signal")
 EXIT_143 = re.compile(r"exit code 143(?!\d)")
 CANCELED = "The operation was canceled"
+NEVER_STARTED = "was not acquired by Runner"
 # The labels only the fast Mac carries; a run again keeps the labels the first attempt chose.
 ONE_MAC_LABELS = ("vespertine-fast", "vespertine-shared")
 
@@ -125,9 +127,15 @@ def log_text(api, job_id, sleep, attempts, delay):
 
 
 def runner_lost_jobs(api, repository, jobs, sleep=time.sleep, attempts=4, delay=10):
-    """The ids of the failed jobs whose runner went away."""
+    """The ids of the failed jobs whose runner went away, and of the canceled ones that never got a runner."""
     lost = []
     for job in jobs:
+        if job.get("conclusion") == "cancelled":
+            messages = annotation_messages(api, job["id"], sleep, attempts, delay)
+            if any(NEVER_STARTED in message for message in messages):
+                print(f"job {job['id']} ({job.get('name', '')}): never got a runner")
+                lost.append(job["id"])
+            continue
         if job.get("conclusion") != "failure":
             continue
         job_id = job["id"]

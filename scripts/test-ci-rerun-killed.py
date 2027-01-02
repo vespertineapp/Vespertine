@@ -123,10 +123,18 @@ class AJobThatReallyFailed(unittest.TestCase):
                        "actions/jobs/1/logs": TEST_FAILURE_LOG})
         self.assertEqual(decide(api, [job(1)]), [])
 
-    def test_only_failed_jobs_are_looked_at(self):
+    def test_passed_and_skipped_jobs_are_not_looked_at(self):
         api = FakeApi({"check-runs/2/annotations": annotations("Process completed with exit code 143.")})
-        self.assertEqual(decide(api, [job(1, "success"), job(2, "skipped"), job(3, "cancelled")]), [])
+        self.assertEqual(decide(api, [job(1, "success"), job(2, "skipped")]), [])
         self.assertEqual(api.calls, [])
+
+    def test_a_canceled_job_that_never_got_a_runner_counts(self):
+        api = FakeApi({"check-runs/1/annotations": annotations(
+            "The job was not acquired by Runner of type hosted even after multiple attempts",
+            "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."),
+            "check-runs/2/annotations": annotations("The run was canceled.")})
+        jobs = [job(1, conclusion="cancelled"), job(2, conclusion="cancelled")]
+        self.assertEqual(rerun.runner_lost_jobs(api, "o/r", jobs, sleep=NoSleep().sleep), [1])
 
     def test_several_jobs_only_the_lost_ones_are_named(self):
         api = FakeApi({"check-runs/1/annotations": annotations("Process completed with exit code 1."),

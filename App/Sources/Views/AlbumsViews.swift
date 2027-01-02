@@ -630,31 +630,48 @@ struct AlbumDetailView: View {
                 if let mark = album.formatMark, mark.family != .lossless {
                     FormatMarkView(mark: mark, size: 9.5, showsCarrier: false).padding(.top, 10)
                 }
-                HStack(spacing: 10) {
-                    Button { model.player.play(shown, shuffled: false) } label: { Label("Play", systemImage: "play.fill") }
-                        .buttonStyle(BrassButtonStyle())
-                        .fixedSize()
-                    Button { model.player.play(shown, shuffled: true) } label: { Label("Shuffle", systemImage: "shuffle") }
-                        .buttonStyle(QuietButtonStyle())
-                        .fixedSize()
-                    Menu {
-                        AlbumMenu(album: album)
-                    } label: {
-                        Image(systemName: "ellipsis")
-                    }
-                    .accessibilityLabel("More")
-                    .menuStyle(.button)
-                    .buttonStyle(QuietButtonStyle())
-                    .menuIndicator(.hidden)
-                    .fixedSize()
+                // In the narrowest window the words give way, so the page never grows wider than its space.
+                ViewThatFits(in: .horizontal) {
+                    heroButtons(album, shown: shown, playIcon: false, shuffleIcon: false)
+                    heroButtons(album, shown: shown, playIcon: false, shuffleIcon: true)
+                    heroButtons(album, shown: shown, playIcon: true, shuffleIcon: true)
                 }
                 .padding(.top, 16)
             }
             .frame(height: 220)
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 24)
+    }
+
+    private func heroButtons(_ album: Album, shown: [Track], playIcon: Bool, shuffleIcon: Bool) -> some View {
+        HStack(spacing: 10) {
+            Button { model.player.play(shown, shuffled: false) } label: {
+                if playIcon { Image(systemName: "play.fill") } else { Label("Play", systemImage: "play.fill") }
+            }
+            .buttonStyle(BrassButtonStyle())
+            .help("Play")
+            .accessibilityLabel("Play")
+            .fixedSize()
+            Button { model.player.play(shown, shuffled: true) } label: {
+                if shuffleIcon { Image(systemName: "shuffle") } else { Label("Shuffle", systemImage: "shuffle") }
+            }
+            .buttonStyle(QuietButtonStyle())
+            .help("Shuffle")
+            .accessibilityLabel("Shuffle")
+            .fixedSize()
+            Menu {
+                AlbumMenu(album: album)
+            } label: {
+                Image(systemName: "ellipsis")
+            }
+            .accessibilityLabel("More")
+            .menuStyle(.button)
+            .buttonStyle(QuietButtonStyle())
+            .menuIndicator(.hidden)
+            .fixedSize()
+        }
     }
 
     private func kicker(_ a: Album, shown: [Track]) -> String {
