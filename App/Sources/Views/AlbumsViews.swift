@@ -12,7 +12,6 @@ import SwiftUI
 struct PageHeader<Trailing: View>: View {
     let title: String
     let meta: String
-    var metaHelp: String? = nil
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
@@ -40,10 +39,7 @@ struct PageHeader<Trailing: View>: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(Typeface.serif(26, weight: .medium)).foregroundStyle(Palette.text)
-            let count = Text(meta).font(Typeface.mono(11)).foregroundStyle(Palette.text3)
-            if let metaHelp {
-                count.help(metaHelp).accessibilityHint(metaHelp)
-            } else { count }
+            Text(meta).font(Typeface.mono(11)).foregroundStyle(Palette.text3)
         }
         .lineLimit(1)
     }
@@ -155,8 +151,7 @@ struct AlbumsGridView: View {
     @ViewBuilder
     private func header(_ families: [AlbumFamily], base: [Album], filter: LibraryFilter) -> some View {
         @Bindable var library = model.library
-        PageHeader(title: title, meta: meta(families, base: base, filter: filter),
-                   metaHelp: isLibrary && filter.isEmpty ? library.libraryStats.bytes.byteString : nil) {
+        PageHeader(title: title, meta: meta(families, base: base, filter: filter)) {
             if isLibrary {
                 Picker("Sort", selection: $library.albumSort) {
                     Text("Artist").tag(AlbumSort.artist)
@@ -195,10 +190,9 @@ struct AlbumsGridView: View {
         let count = families.count
         if !filter.isEmpty { return String(localized: "\(count) of \(AlbumFamilies.group(base).count) albums") }
         guard isLibrary else { return String(localized: "\(count) albums") }
-        // The editions only when some albums have more than one; the songs are counted beside Songs in the sidebar.
         let s = model.library.libraryStats
-        guard s.albums != count else { return String(localized: "\(count) albums") }
-        return [String(localized: "\(count) albums"), String(localized: "\(s.albums) editions")].joined(separator: " · ")
+        return [String(localized: "\(count) albums"), String(localized: "\(s.albums) editions"),
+                String(localized: "\(model.library.songCount) songs"), s.bytes.byteString].joined(separator: " · ")
     }
 }
 

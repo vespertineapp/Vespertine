@@ -57,19 +57,35 @@ struct FilterBar: View {
 
     var body: some View {
         let filter = model.filter(scope)
+        let available = FilterAvailability(items.facts, favorite: items.favorite)
+            .union(FilterAvailability(items.alsoOffering, favorite: { _ in false }))
         let tokens = tokens(filter)
-        // One row: the Filters button, then only what is in use (quick chips that are on, the panel's choices). The
-        // chips that are off wait in the panel, at its top, so a page no longer opens on a row of nine buttons.
-        let on = QuickChip.allCases.filter { $0 != .all && $0.isOn(filter) && (scope.offersFavorites || $0 != .favorite) }
-        HStack(spacing: 10) {
-            FiltersButton(count: tokens.count + on.count, isOpen: showPanel) { panelFacet = nil; showPanel.toggle() }
-                .popover(isPresented: $showPanel, arrowEdge: .bottom) {
-                    FilterPanel(scope: scope, items: items, facet: $panelFacet).environment(model)
-                }
-            if !tokens.isEmpty || !on.isEmpty {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 10) {
+                FiltersButton(count: tokens.count, isOpen: showPanel) { panelFacet = nil; showPanel.toggle() }
+                    .popover(isPresented: $showPanel, arrowEdge: .bottom) {
+                        FilterPanel(scope: scope, items: items, facet: $panelFacet).environment(model)
+                    }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(on) { chip($0, filter) }
+                        chip(.all, filter)
+                        ForEach(QuickChip.formats.filter { available.offers($0, in: filter) }) { chip($0, filter) }
+                        let conditions = QuickChip.conditions.filter { available.offers($0, in: filter) }
+                        if !conditions.isEmpty { divider }
+                        ForEach(conditions) { chip($0, filter) }
+                        if scope.offersFavorites && available.offers(.favorite, in: filter) {
+                            divider
+                            chip(.favorite, filter)
+                        }
+                    }
+                    .padding(.vertical, 1)
+                    .padding(.trailing, Self.fade)
+                }
+                .mask(Self.edgeFade)
+            }
+            if !tokens.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
                         ForEach(tokens, id: \.facet) { token in
                             FilterToken(title: token.facet.label, values: token.values) {
                                 panelFacet = token.facet
@@ -94,7 +110,6 @@ struct FilterBar: View {
                 .transition(.opacity)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
         .animation(.easeOut(duration: 0.15), value: tokens.count)
         .onChange(of: model.filterPanelRequest, initial: true) { _, request in
@@ -112,6 +127,10 @@ struct FilterBar: View {
             Color.black
             LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: fade)
         }
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Palette.hairlineStrong).frame(width: 1, height: 14).padding(.horizontal, 2)
     }
 
     private func chip(_ chip: QuickChip, _ filter: LibraryFilter) -> some View {
@@ -132,33 +151,6 @@ struct FilterBar: View {
             let ordered = facet == .decade ? facet.sorted(keys).reversed() : facet.sorted(keys)
             let list = ordered.map { names[$0] ?? facet.name(of: $0) }
             return (facet, list.count > 3 ? list.prefix(2).joined(separator: ", ") + " +\(list.count - 2)" : list.joined(separator: ", "))
-        }
-    }
-}
-
-/// The one-click formats and conditions (and Favorites), at the top of the Filters panel.
-struct QuickChipRow: View {
-    @Environment(AppModel.self) private var model
-    let scope: FilterScope
-    let items: FilterItems
-
-    var body: some View {
-        let filter = model.filter(scope)
-        let available = FilterAvailability(items.facts, favorite: items.favorite)
-            .union(FilterAvailability(items.alsoOffering, favorite: { _ in false }))
-        WrappingRow {
-            chip(.all, filter)
-            ForEach(QuickChip.formats.filter { available.offers($0, in: filter) }) { chip($0, filter) }
-            ForEach(QuickChip.conditions.filter { available.offers($0, in: filter) }) { chip($0, filter) }
-            if scope.offersFavorites && available.offers(.favorite, in: filter) { chip(.favorite, filter) }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func chip(_ chip: QuickChip, _ filter: LibraryFilter) -> some View {
-        Chip(title: chip.label(in: filter), symbol: chip.symbol, isOn: chip.isOn(filter)) {
-            model.updateFilter(scope) { chip.toggle(&$0) }
         }
     }
 }
@@ -256,9 +248,6 @@ struct FilterPanel: View {
         let facets = offered(filter)
         let current = facet.flatMap { facets.contains($0) ? $0 : nil } ?? facets.first
         VStack(spacing: 0) {
-            QuickChipRow(scope: scope, items: items)
-                .padding(.horizontal, 14).padding(.vertical, 10)
-            Hairline()
             HStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 2) {
@@ -294,7 +283,7 @@ struct FilterPanel: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
-        .frame(width: 580, height: 484)
+        .frame(width: 580, height: 440)
         .background(Palette.surface)
         .onChange(of: current) { search = "" }
     }
