@@ -42,6 +42,8 @@ struct TransportBar: View {
                     .help("Inspector (⌥⌘I)")
                     .accessibilityLabel("Inspector")
             }
+            // Asked first: the output's name and rate stay whole while the title and the scrubber can still give way.
+            .layoutPriority(2)
         }
         .padding(.horizontal, 20)
         .frame(height: 76)
@@ -567,8 +569,7 @@ struct VolumeControl: View {
                     .environment(\.layoutDirection, .leftToRight)
                     .id(device.id)
                     .frame(width: 72)
-                    // The usual case says nothing beside the slider; the copper "DIG" and "FIXED" below mark the others.
-                    .help("Hardware volume on the device; samples are untouched")
+                Text("HW", comment: "Short label: hardware volume").font(Typeface.mono(9.5)).fixedSize().foregroundStyle(Palette.text3).help("Hardware volume on the device; samples are untouched").accessibilityHidden(true)
             } else if let device, model.volumeRoute == .software {
                 BrassSlider(value: Binding(get: { settings.appVolumeLevel(for: device.uid) },
                                            set: { settings.setAppVolumeLevel($0, for: device.uid); model.syncEngine() }),
@@ -627,8 +628,6 @@ struct VolumeControl: View {
 
 /// Left/right balance for the output playing: a chip beside the volume that opens the slider. Off center it says which
 /// way and how far (in the chip itself, not only by its colour), because a balance that was forgotten sounds like a fault.
-/// Centered, it waits in the Controls menu (Balance Left and Balance Right, with their keys) and the chip goes away, but
-/// not while its slider is open: a drag across the middle would close the slider under the pointer.
 struct BalanceChip: View {
     @Environment(AppModel.self) private var model
     let device: OutputDevice
@@ -644,25 +643,23 @@ struct BalanceChip: View {
         let balance = model.settings.balance(for: device.uid)
         let points = BalanceLaw.points(balance)
         let applied = points != 0 && model.balanceBypass == nil
-        if points != 0 || showBalance {
-            Button { showBalance.toggle() } label: {
-                HStack(spacing: 3) {
-                    // The arrows are the same in every language, and always point at the speaker that is louder.
-                    if points < 0 { Text(verbatim: "◀\(-points)").font(Typeface.mono(9.5)).fixedSize() }
-                    Text("BAL", comment: "Short label: left/right balance").font(Typeface.mono(9.5)).fixedSize()
-                    if points > 0 { Text(verbatim: "\(points)▶").font(Typeface.mono(9.5)).fixedSize() }
-                    Image(systemName: "chevron.up").font(.system(size: 7, weight: .semibold))
-                }
-                .foregroundStyle(applied ? Palette.copper : Palette.text3)
-                .environment(\.layoutDirection, .leftToRight)
-                .contentShape(Rectangle())
+        Button { showBalance.toggle() } label: {
+            HStack(spacing: 3) {
+                // The arrows are the same in every language, and always point at the speaker that is louder.
+                if points < 0 { Text(verbatim: "◀\(-points)").font(Typeface.mono(9.5)).fixedSize() }
+                Text("BAL", comment: "Short label: left/right balance").font(Typeface.mono(9.5)).fixedSize()
+                if points > 0 { Text(verbatim: "\(points)▶").font(Typeface.mono(9.5)).fixedSize() }
+                Image(systemName: "chevron.up").font(.system(size: 7, weight: .semibold))
             }
-            .buttonStyle(.plain)
-            .help(Text("Balance"))
-            .accessibilityLabel(Text("Balance"))
-            .accessibilityValue(Text(Self.spoken(balance, bypass: model.balanceBypass)))
-            .popover(isPresented: $showBalance, arrowEdge: .top) { BalancePanel(device: device).environment(model) }
+            .foregroundStyle(applied ? Palette.copper : Palette.text3)
+            .environment(\.layoutDirection, .leftToRight)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .help(Text("Balance"))
+        .accessibilityLabel(Text("Balance"))
+        .accessibilityValue(Text(Self.spoken(balance, bypass: model.balanceBypass)))
+        .popover(isPresented: $showBalance, arrowEdge: .top) { BalancePanel(device: device).environment(model) }
     }
 }
 

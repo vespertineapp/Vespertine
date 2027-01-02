@@ -950,8 +950,8 @@ private struct SetupSound: View {
             }
             .frame(maxWidth: 680)
             .padding(.top, 28)
-            // Balance has no switch in Settings: it's in the Controls menu, named here as the menu is.
-            (Text("Left and right balance is in the Controls menu.") + Text(verbatim: " ")
+            // Balance has no switch in Settings: it's the BAL chip in the player bar, named here as the chip is.
+            (Text("Left and right balance is the BAL button in the player.") + Text(verbatim: " ")
                 + Text("Sample rates, DSD, surround and every other detail are in Settings › Playback."))
                 .font(Typeface.ui(12)).foregroundStyle(Palette.text3)
                 .multilineTextAlignment(.center)

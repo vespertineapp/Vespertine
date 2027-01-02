@@ -272047,6 +272047,275 @@
         }
       }
     },
+    "HW": {
+      "comment": "Short label: hardware volume",
+      "localizations": {
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عتاد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAT"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NA'URA"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חומרה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SPRZ."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAUNZI"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DON"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "АПАР."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HW"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬體"
+          }
+        }
+      }
+    },
     "Ice": {
       "comment": "Visualizer colours: blues and white.",
       "localizations": {
@@ -436283,271 +436552,271 @@
         }
       }
     },
-    "Left and right balance is in the Controls menu.": {
-      "comment": "Setup assistant, Sound page, small print. “Controls” is the name of a menu at the top of the screen: write it exactly as the key “Controls” is translated in your language.",
+    "Left and right balance is the BAL button in the player.": {
+      "comment": "Setup assistant, Sound page, small print. “BAL” is the short label on the balance button in the player bar: write it exactly as the key “BAL” is translated in your language.",
       "localizations": {
         "am": {
           "stringUnit": {
             "state": "translated",
-            "value": "የግራና ቀኝ ሚዛን በ“መቆጣጠሪያዎች” ምናሌ ውስጥ ነው።"
+            "value": "የግራና ቀኝ ሚዛን በማጫወቻው ላይ ያለው BAL አዝራር ነው።"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "توازن اليسار واليمين موجود في قائمة «عناصر التحكم»."
+            "value": "توازن اليسار واليمين هو زر BAL في المشغّل."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "বাম-ডান ব্যালেন্স “নিয়ন্ত্রণ” মেনুতে আছে।"
+            "value": "বাম-ডান ব্যালেন্স হলো প্লেয়ারের BAL বোতাম।"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vyvážení levého a pravého kanálu je v nabídce Ovládání."
+            "value": "Vyvážení levého a pravého kanálu je tlačítko BAL v přehrávači."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balancen mellem venstre og højre findes i menuen Betjening."
+            "value": "Balancen mellem venstre og højre er knappen BAL i afspilleren."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Links-rechts-Balance ist im Menü „Steuerung“."
+            "value": "Die Links-rechts-Balance ist die Taste BAL im Player."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Η ισορροπία αριστερά-δεξιά βρίσκεται στο μενού «Χειριστήρια»."
+            "value": "Η ισορροπία αριστερά-δεξιά είναι το κουμπί BAL στο πρόγραμμα αναπαραγωγής."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El balance izquierda-derecha está en el menú Controles."
+            "value": "El balance izquierda-derecha es el botón BAL del reproductor."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بالانس چپ و راست در منوی «کنترل‌ها» است."
+            "value": "بالانس چپ و راست همان دکمهٔ BAL در پخش‌کننده است."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vasemman ja oikean tasapaino on Säätimet-valikossa."
+            "value": "Vasemman ja oikean tasapaino on soittimen BAL-painike."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ang balance ng kaliwa at kanan ay nasa menu na Mga Kontrol."
+            "value": "Ang balance ng kaliwa at kanan ay ang BAL button sa player."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La balance gauche-droite est dans le menu Commandes."
+            "value": "La balance gauche-droite est le bouton BAL du lecteur."
           }
         },
         "gu": {
           "stringUnit": {
             "state": "translated",
-            "value": "ડાબા-જમણા બૅલેન્સ “નિયંત્રણો” મેનૂમાં છે."
+            "value": "ડાબા-જમણા બૅલેન્સ માટે પ્લેયરમાં BAL બટન છે."
           }
         },
         "ha": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daidaiton hagu da dama yana cikin menu na Sarrafawa."
+            "value": "Daidaiton hagu da dama shi ne maɓallin BAL a cikin mai kunnawa."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "איזון ימין-שמאל נמצא בתפריט \"פקדים\"."
+            "value": "איזון ימין-שמאל הוא הכפתור BAL בנגן."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "बाएँ-दाएँ संतुलन “नियंत्रण” मेनू में है।"
+            "value": "बाएँ-दाएँ संतुलन के लिए प्लेयर में BAL बटन है।"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A bal–jobb balansz a(z) Vezérlők menüben van."
+            "value": "A bal–jobb balansz a lejátszó BAL gombja."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keseimbangan kiri-kanan ada di menu Kontrol."
+            "value": "Keseimbangan kiri-kanan adalah tombol BAL di pemutar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il bilanciamento sinistra-destra è nel menu Controlli."
+            "value": "Il bilanciamento sinistra-destra è il pulsante BAL nel lettore."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左右のバランスは「コントロール」メニューにあります。"
+            "value": "左右のバランスは、プレーヤーのBALボタンで調整します。"
           }
         },
         "kn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ಎಡ-ಬಲ ಬ್ಯಾಲೆನ್ಸ್ “ನಿಯಂತ್ರಣಗಳು” ಮೆನುವಿನಲ್ಲಿದೆ."
+            "value": "ಎಡ-ಬಲ ಬ್ಯಾಲೆನ್ಸ್‌ಗಾಗಿ ಪ್ಲೇಯರ್‌ನಲ್ಲಿ BAL ಬಟನ್ ಇದೆ."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "좌우 균형은 ‘제어’ 메뉴에 있습니다."
+            "value": "좌우 균형은 플레이어의 BAL 버튼으로 조절합니다."
           }
         },
         "ml": {
           "stringUnit": {
             "state": "translated",
-            "value": "ഇടത്-വലത് ബാലൻസ് “നിയന്ത്രണങ്ങൾ” മെനുവിലുണ്ട്."
+            "value": "ഇടത്-വലത് ബാലൻസിന് പ്ലെയറിൽ BAL ബട്ടൺ ഉണ്ട്."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "डावा-उजवा बॅलन्स “नियंत्रणे” मेनूमध्ये आहे."
+            "value": "डाव्या-उजव्या बॅलन्ससाठी प्लेअरमध्ये BAL बटण आहे."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imbangan kiri-kanan ada dalam menu Kawalan."
+            "value": "Imbangan kiri-kanan ialah butang BAL pada pemain."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balansen mellom venstre og høyre finnes i menyen Kontroller."
+            "value": "Balansen mellom venstre og høyre er knappen BAL i spilleren."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De links-rechtsbalans staat in het menu Regelaars."
+            "value": "De links-rechtsbalans is de knop BAL in de speler."
           }
         },
         "pa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ਖੱਬੇ-ਸੱਜੇ ਬੈਲੰਸ “ਕੰਟਰੋਲ” ਮੀਨੂ ਵਿੱਚ ਹੈ।"
+            "value": "ਖੱਬੇ-ਸੱਜੇ ਬੈਲੰਸ ਲਈ ਪਲੇਅਰ ਵਿੱਚ BAL ਬਟਨ ਹੈ।"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balans lewo-prawo jest w menu Sterowanie."
+            "value": "Balans lewo-prawo to przycisk BAL w odtwarzaczu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O balanço esquerda-direita fica no menu Controles."
+            "value": "O balanço esquerda-direita é o botão BAL no reprodutor."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O balanço esquerda-direita está no menu Controlos."
+            "value": "O balanço esquerda-direita é o botão BAL no leitor."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balansul stânga-dreapta este în meniul Comenzi."
+            "value": "Balansul stânga-dreapta este butonul BAL din player."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balansen mellan vänster och höger finns i menyn Reglage."
+            "value": "Balansen mellan vänster och höger är knappen BAL i spelaren."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usawa wa kushoto na kulia upo kwenye menyu ya Vidhibiti."
+            "value": "Usawa wa kushoto na kulia ni kitufe cha BAL kwenye kichezaji."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இடது-வலது சமநிலை “கட்டுப்பாடுகள்” மெனுவில் உள்ளது."
+            "value": "இடது-வலது சமநிலைக்கு பிளேயரில் BAL பொத்தான் உள்ளது."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఎడమ-కుడి బ్యాలెన్స్ “నియంత్రణలు” మెనూలో ఉంది."
+            "value": "ఎడమ-కుడి బ్యాలెన్స్ కోసం ప్లేయర్‌లో BAL బటన్ ఉంది."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สมดุลซ้าย-ขวาอยู่ในเมนู “ตัวควบคุม”"
+            "value": "สมดุลซ้าย-ขวาคือปุ่ม BAL ในเครื่องเล่น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sol-sağ dengesi Denetimler menüsündedir."
+            "value": "Sol-sağ dengesi, oynatıcıdaki BAL düğmesidir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Баланс лівого й правого каналів — у меню «Керування»."
+            "value": "Баланс лівого й правого каналів — це кнопка БАЛ у програвачі."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "بائیں دائیں بیلنس “کنٹرولز” مینو میں ہے۔"
+            "value": "بائیں دائیں بیلنس کے لیے پلیئر میں BAL بٹن ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cân bằng trái-phải nằm trong menu Điều khiển."
+            "value": "Cân bằng trái-phải là nút BAL trong trình phát."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "左右平衡在“控制”菜单中。"
+            "value": "左右平衡是播放器中的“平衡”按钮。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "左右平衡在「控制」選單中。"
+            "value": "左右平衡是播放器中的「平衡」按鈕。"
           }
         },
         "zh-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "左右平衡在「控制」選單中。"
+            "value": "左右平衡是播放器中的「平衡」按鈕。"
           }
         }
       }
